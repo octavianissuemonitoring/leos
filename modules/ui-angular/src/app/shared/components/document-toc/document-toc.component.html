@@ -60,8 +60,16 @@
                 euiIconButton
                 euiBasicButton
                 euiSecondary
-                euiTooltip="More options"
-                [attr.aria-label]="'More options'"
+                [euiTooltip]="
+                  tranlsateService.instant(
+                    'page.editor.toc.tree-node.more-options'
+                  )
+                "
+                [attr.aria-label]="
+                  tranlsateService.instant(
+                    'page.editor.toc.tree-node.more-options'
+                  )
+                "
               >
                 <span
                   euiIcon
@@ -147,8 +155,16 @@
                 euiIconButton
                 euiBasicButton
                 euiSecondary
-                euiTooltip="More options"
-                [attr.aria-label]="'More options'"
+                [euiTooltip]="
+                  tranlsateService.instant(
+                    'page.editor.toc.tree-node.more-options'
+                  )
+                "
+                [attr.aria-label]="
+                  tranlsateService.instant(
+                    'page.editor.toc.tree-node.more-options'
+                  )
+                "
               >
                 <span
                   euiIcon
@@ -201,20 +217,26 @@
     </mat-tree>
   </div>
   <div class="d-flex flex-column" *ngIf="isEditMode() && isNodeSelected()">
-    <h3>Selected Element</h3>
+    <h3>{{ 'page.editor.selected-element.title' | translate }}</h3>
     <div class="d-flex flex-column">
       <div class="d-flex flex-row">
         <div class="m-2">
-          <label euiLabel class="font-weight-bold" for="">Type</label
+          <label euiLabel class="font-weight-bold" for="">{{
+            'page.editor.toc.selected-element.heading' | translate
+          }}</label
           ><input euiInputText disabled type="text" [(ngModel)]="type" />
         </div>
         <div class="m-2">
-          <label class="font-weight-bold" euiLabel for="">Number</label
+          <label class="font-weight-bold" euiLabel for="">{{
+            'page.editor.toc.selected-element.number' | translate
+          }}</label
           ><input euiInputText type="text" disabled [(ngModel)]="number" />
         </div>
       </div>
       <div class="">
-        <label euiLabel class="font-weight-bold" for="">Heading</label>
+        <label euiLabel class="font-weight-bold" for="">{{
+          'page.editor.toc.selected-element.heading' | translate
+        }}</label>
         <input
           euiInputText
           type="text"
@@ -224,7 +246,7 @@
       </div>
       <div class="mt-2 align-self-end">
         <button euiButton class="w-25" euiDanger (click)="hanldeTocRemove()">
-          Delete
+          {{ 'page.editor.toc.selected-element.delete' | translate }}
         </button>
       </div>
     </div>

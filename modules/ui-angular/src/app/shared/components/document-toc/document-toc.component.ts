@@ -4,6 +4,7 @@ import { DOCUMENT, ViewportScroller } from '@angular/common';
 import { Component, Inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { MatTreeNestedDataSource } from '@angular/material/tree';
 import { ActivatedRoute } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { cloneDeep } from 'lodash-es';
 import { Subject, take, takeUntil } from 'rxjs';
 
@@ -45,6 +46,7 @@ export class DocumentTocComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private editotService: CKEditorService,
     private viewPortScroller: ViewportScroller,
+    public tranlsateService: TranslateService,
     @Inject(DOCUMENT) private document: Document,
   ) {
     this.documentService.tocItems$
@@ -98,9 +100,9 @@ export class DocumentTocComponent implements OnInit, OnDestroy {
       case 'ARTICLE':
         return `Article ${node.number} - ${node.heading}`;
       default:
-        return `${node.number ? node.number : ''} ${
-          node.heading ? node.heading : node.content
-        }`;
+        return [node.number, node.heading || node.content]
+          .filter(Boolean)
+          .join(' ');
     }
   }
 
@@ -212,8 +214,8 @@ export class DocumentTocComponent implements OnInit, OnDestroy {
           }
           this.clearDragInfo(true);
         },
-        error: () => {
-          console.log('error');
+        error: (err) => {
+          console.error(err);
           this.clearDragInfo(true);
         },
       });
