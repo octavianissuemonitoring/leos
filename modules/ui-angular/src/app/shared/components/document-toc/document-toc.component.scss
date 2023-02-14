@@ -23,6 +23,7 @@
   position: absolute;
   right: 0%;
   top: 10%;
+
   li {
     font-size: 14px;
     padding: 1rem;
@@ -35,16 +36,16 @@ mat-tree {
 
 .mat-tree-node {
   background-color: transparent !important;
-  min-width: 20rem;
   display: flex;
   flex-direction: row;
   gap: 1rem;
   margin: 0.3rem;
+  min-width: 20rem;
 }
 
 .eui-dropdown {
-  padding: 0;
   margin: 0;
+  padding: 0;
 }
 
 ul,
