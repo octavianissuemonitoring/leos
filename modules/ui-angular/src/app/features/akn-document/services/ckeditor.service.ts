@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/member-ordering */
+import { coerceStringArray } from '@angular/cdk/coercion';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, OnDestroy } from '@angular/core';
 import {
@@ -688,7 +689,7 @@ export class CKEditorService implements OnDestroy {
     getElement: (...args) => document.getElementById('docContainer'),
     getState: () => ({
       instanceType: 'OS',
-      isImplicitSaveEnabled: false,
+      isImplicitSaveEnabled: true,
       isSpellCheckerEnabled: false,
       spellCheckerServiceUrl:
         'https://webgate.acceptance.ec.testa.eu/qas/spellcheck',
@@ -781,6 +782,10 @@ export class CKEditorService implements OnDestroy {
       });
     },
     closeElement: () => {},
+    addResizeListener: (event) => {
+      console.log('test', event);
+    },
+    removeResizeListener: (element) => {},
     releaseElement: () => {
       const documentRef = this.documentRefBS.value;
       this.documentService.setDocumentId(documentRef);
@@ -919,6 +924,19 @@ export class CKEditorService implements OnDestroy {
               toolbarPositionAdapter,
             ) => {
               subscriber.next(toolbarPositionAdapter);
+            });
+          }),
+      ),
+    );
+
+    const inlineLeosEditor$ = this.leosLegacyService.require$.pipe(
+      switchMap(
+        (require) =>
+          new Observable((subscriber) => {
+            require([
+              'js/editor/plugins/leosInlineEditor/leosInlineEditorPlugin',
+            ], (inlineLeosEditor) => {
+              subscriber.next(inlineLeosEditor);
             });
           }),
       ),
