@@ -652,8 +652,6 @@ public class FinancialStatementPresenter extends AbstractLeosPresenter {
         financialStatement = financialStatementService.updateFinancialStatement(financialStatement, updatedXmlContent,
                 VersionType.MINOR, messageHelper.getMessage("operation.financial.block.inserted"));
         if (financialStatement != null) {
-            eventBus.post(new NotificationEvent(NotificationEvent.Type.INFO, "document.financial.block.inserted",
-                    StringUtils.capitalize(tagName)));
             eventBus.post(new RefreshDocumentEvent());
             eventBus.post(new DocumentUpdatedEvent());
             leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
@@ -677,8 +675,6 @@ public class FinancialStatementPresenter extends AbstractLeosPresenter {
             financialStatement = financialStatementService.updateFinancialStatement(financialStatement, updatedXmlContent,
                     VersionType.MINOR, messageHelper.getMessage("operation.financial.block.deleted"));
             if (financialStatement != null) {
-                eventBus.post(new NotificationEvent(NotificationEvent.Type.INFO, "document.financial.block.deleted",
-                        StringUtils.capitalize(tagName)));
                 eventBus.post(new RefreshDocumentEvent());
                 eventBus.post(new DocumentUpdatedEvent());
                 leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
