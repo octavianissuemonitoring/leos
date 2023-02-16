@@ -35,7 +35,7 @@ public class BillApiServiceImpl implements BillApiService{
     @Override
     public List<TableOfContentItemVO> getToc(String documentRef) {
         Bill bill = this.billService.findBillByRef(documentRef);
-        this.setStructureContext(bill.getMetadata().getOrError(() -> "Annex metadata is required!").getDocTemplate());
+        this.setStructureContext(bill.getMetadata().getOrError(() -> "Bill metadata is required!").getDocTemplate());
         return this.billService.getTableOfContent(bill, TocMode.SIMPLIFIED);
     }
 

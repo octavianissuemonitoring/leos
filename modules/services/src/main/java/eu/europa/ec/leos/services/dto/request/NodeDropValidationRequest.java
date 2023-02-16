@@ -1,55 +1,51 @@
 package eu.europa.ec.leos.services.dto.request;
 
+import eu.europa.ec.leos.domain.cmis.LeosCategory;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
+import eu.europa.ec.leos.vo.toc.TocItemPosition;
+
+import java.util.List;
 
 public class NodeDropValidationRequest {
-    private TableOfContentItemVO nodeDragged;
-    private TableOfContentItemVO nodeDroppedAt;
-    private String documentType;
+    private List<TableOfContentItemVO> nodeDragged;
+    private TableOfContentItemVO targetNode;
+
+    private TocItemPosition position;
+
+    private LeosCategory documentType;
     private String documentRef;
 
     public NodeDropValidationRequest() {
         super();
     }
-    public NodeDropValidationRequest(TableOfContentItemVO nodeDragged, TableOfContentItemVO nodeDroppedAt, String documentType, String documentRef) {
+    public NodeDropValidationRequest(List<TableOfContentItemVO> nodeDragged, TableOfContentItemVO targetNode, TocItemPosition position,
+            LeosCategory documentType, String documentRef) {
         super();
         this.nodeDragged = nodeDragged;
-        this.nodeDroppedAt = nodeDroppedAt;
+        this.targetNode = targetNode;
+        this.position = position;
         this.documentType = documentType;
         this.documentRef = documentRef;
     }
 
-    public TableOfContentItemVO getNodeDragged() {
+    public List<TableOfContentItemVO> getDraggedNodes() {
         return nodeDragged;
     }
 
-    public void setNodeDragged(TableOfContentItemVO nodeDragged) {
-        this.nodeDragged = nodeDragged;
+    public TableOfContentItemVO getTargetNode() {
+        return targetNode;
     }
 
-    public TableOfContentItemVO getNodeDroppedAt() {
-        return nodeDroppedAt;
+    public TocItemPosition getPosition() {
+        return position;
     }
 
-    public void setNodeDroppedAt(TableOfContentItemVO nodeDroppedAt) {
-        this.nodeDroppedAt = nodeDroppedAt;
-    }
-
-    public String getDocumentType() {
+    public LeosCategory getDocumentType() {
         return documentType;
-    }
-
-    public void setDocumentType(String documentType) {
-        this.documentType = documentType;
     }
 
     public String getDocumentRef() {
         return documentRef;
     }
-
-    public void setDocumentRef(String documentRef) {
-        this.documentRef = documentRef;
-    }
-
 
 }
