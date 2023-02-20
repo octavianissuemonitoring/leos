@@ -78,7 +78,7 @@ li ul {
   margin-left: -41px;
 }
 
-.drop-inside {
+.drop-as_children {
   border: 1px solid #00f;
   border-radius: 2rem;
   // max-width: fit-content;
@@ -96,7 +96,7 @@ li ul {
   // max-width: fit-content;
 }
 
-.drop-inside-invalid {
+.drop-as_children-invalid {
   border: 1px solid red;
   border-radius: 2rem;
   // max-width: fit-content;

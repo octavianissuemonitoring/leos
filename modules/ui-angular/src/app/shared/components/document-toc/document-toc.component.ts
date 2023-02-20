@@ -186,10 +186,11 @@ export class DocumentTocComponent implements OnInit, OnDestroy {
     // validate Drop
     this.documentService
       .validateNodeDrop(
-        this.documentRef,
-        this.documentType,
-        event.item.data,
+        [event.item.data],
         nodeDropped,
+        this.dragAction.action,
+        this.documentType,
+        this.documentRef,
       )
       .pipe(takeUntil(this.destroy$))
       .subscribe({
@@ -207,7 +208,7 @@ export class DocumentTocComponent implements OnInit, OnDestroy {
               case 'BEFORE':
                 this.insertBefore(nodeDropped);
                 break;
-              case 'INSIDE':
+              case 'AS_CHILDREN':
                 this.insertChild(nodeDropped);
                 break;
             }
@@ -256,7 +257,7 @@ export class DocumentTocComponent implements OnInit, OnDestroy {
         };
       } else {
         this.dragAction = {
-          action: 'INSIDE',
+          action: 'AS_CHILDREN',
           targetId,
           level,
           isAdd,
@@ -300,7 +301,9 @@ export class DocumentTocComponent implements OnInit, OnDestroy {
     console.log(node);
     // wrap the label not the tree
     const labelContainer =
-      this.dragAction.action === 'INSIDE' ? node : node.children[0].children[0];
+      this.dragAction.action === 'AS_CHILDREN'
+        ? node
+        : node.children[0].children[0];
     labelContainer.classList.add(
       `drop-${this.dragAction.action.toLocaleLowerCase()}`,
     );
@@ -326,8 +329,8 @@ export class DocumentTocComponent implements OnInit, OnDestroy {
       .querySelectorAll('.drop-after')
       .forEach((element) => element.classList.remove('drop-after'));
     this.document
-      .querySelectorAll('.drop-inside')
-      .forEach((element) => element.classList.remove('drop-inside'));
+      .querySelectorAll('.drop-as_children')
+      .forEach((element) => element.classList.remove('drop-as_children'));
   }
 
   private clearInvalidDrop() {
@@ -338,8 +341,10 @@ export class DocumentTocComponent implements OnInit, OnDestroy {
       .querySelectorAll('.drop-after-invalid')
       .forEach((element) => element.classList.remove('drop-after-invalid'));
     this.document
-      .querySelectorAll('.drop-inside-invalid')
-      .forEach((element) => element.classList.remove('drop-inside-invalid'));
+      .querySelectorAll('.drop-as_children-invalid')
+      .forEach((element) =>
+        element.classList.remove('drop-as_children-invalid'),
+      );
   }
 
   private scrollToElement(node: TableOfContentItemVO) {
