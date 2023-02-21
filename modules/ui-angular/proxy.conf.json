@@ -18,5 +18,10 @@
     "target": "http://localhost:8080/leos-pilot",
     "pathRewrite": { "^/leos/ui2": "" },
     "secure": false
+  },
+  "/leos/ui2/js": {
+    "target": "http://localhost:8080/leos-pilot",
+    "pathRewrite": { "^/leos/ui2": "" },
+    "secure": false
   }
 }

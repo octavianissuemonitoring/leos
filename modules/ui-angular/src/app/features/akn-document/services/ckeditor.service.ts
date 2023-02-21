@@ -672,6 +672,9 @@ const params = {
     '{"id":"_body_level_1","levelNum":"1.","levelDepth":1,"origin":null,"children":[{"id":"_body_level_1_1","levelNum":"1.1.","levelDepth":2,"origin":null,"children":[]}]}',
   isClonedProposal: false,
 };
+type ResizeListener<T extends Element = Element> = (event: {
+  element: T;
+}) => void;
 
 @Injectable({
   providedIn: 'root',
@@ -681,6 +684,8 @@ export class CKEditorService implements OnDestroy {
   private documentRefBS = new BehaviorSubject<string>(null);
   private xmlBS = new BehaviorSubject<string>('');
   private documentTypeBS = new BehaviorSubject<string>(null);
+  private resizeObserver?: ResizeObserver;
+  resizeListeners = new Map<Element, Set<ResizeListener>>();
   elementEditor$: Observable<any>;
   xml$ = this.xmlBS.asObservable();
   documentRef$ = this.documentRefBS.asObservable();
@@ -788,10 +793,30 @@ export class CKEditorService implements OnDestroy {
       });
     },
     closeElement: () => {},
-    addResizeListener: (event) => {
-      console.log('test', event);
+
+    addResizeListener: <T extends Element>(
+      element: T,
+      callbackFunction: ResizeListener<T>,
+    ) => {
+      console.log('addResizeListerer abstract in editoer service');
+      if (!this.resizeListeners.has(element)) {
+        this.resizeListeners.set(element, new Set());
+        this.getResizeObserver().observe(element);
+      }
+      this.resizeListeners.get(element).add(callbackFunction);
     },
-    removeResizeListener: (element) => {},
+    removeResizeListener: <T extends Element>(
+      element: T,
+      callbackFunction: ResizeListener<T>,
+    ) => {
+      if (this.resizeListeners.has(element)) {
+        this.resizeListeners.get(element).delete(callbackFunction);
+        if (this.resizeListeners.get(element).size === 0) {
+          this.resizeListeners.delete(element);
+          this.resizeObserver?.unobserve(element);
+        }
+      }
+    },
     releaseElement: () => {
       const documentRef = this.documentRefBS.value;
       this.documentService.setDocumentId(documentRef);
@@ -1080,5 +1105,16 @@ export class CKEditorService implements OnDestroy {
       { position: position.toUpperCase() },
       { responseType: 'arraybuffer' },
     );
+  }
+  private getResizeObserver() {
+    if (!this.resizeObserver) {
+      const fireResizeListeners = (el: Element) =>
+        this.resizeListeners.get(el)?.forEach((cb) => cb({ element: el }));
+      const callback: ResizeObserverCallback = (entries) => {
+        entries.map((e) => e.target).forEach(fireResizeListeners);
+      };
+      this.resizeObserver = new ResizeObserver(callback);
+    }
+    return this.resizeObserver;
   }
 }
