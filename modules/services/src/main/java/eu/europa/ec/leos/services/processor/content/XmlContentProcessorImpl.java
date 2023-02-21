@@ -40,6 +40,7 @@ import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import eu.europa.ec.leos.vo.toc.TocItem;
 import eu.europa.ec.leos.vo.toc.TocItemTypeName;
 import io.atlassian.fugue.Pair;
+import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 import org.apache.commons.lang3.tuple.ImmutableTriple;
@@ -71,6 +72,7 @@ import static eu.europa.ec.leos.services.processor.content.XmlContentProcessorHe
 import static eu.europa.ec.leos.services.processor.content.XmlContentProcessorHelper.isSoftDeletedOrMovedTo;
 import static eu.europa.ec.leos.services.support.XercesUtils.addAttribute;
 import static eu.europa.ec.leos.services.support.XercesUtils.addSibling;
+import static eu.europa.ec.leos.services.support.XercesUtils.createElement;
 import static eu.europa.ec.leos.services.support.XercesUtils.createNodeFromXmlFragment;
 import static eu.europa.ec.leos.services.support.XercesUtils.createXercesDocument;
 import static eu.europa.ec.leos.services.support.XercesUtils.getAttributeValue;
@@ -85,8 +87,6 @@ import static eu.europa.ec.leos.services.support.XercesUtils.getParentId;
 import static eu.europa.ec.leos.services.support.XercesUtils.importNodeInDocument;
 import static eu.europa.ec.leos.services.support.XercesUtils.insertOrUpdateAttributeValue;
 import static eu.europa.ec.leos.services.support.XercesUtils.insertOrUpdateStylingAttribute;
-import static eu.europa.ec.leos.services.support.XercesUtils.is;
-import static eu.europa.ec.leos.services.support.XercesUtils.isFirstSubParagraph;
 import static eu.europa.ec.leos.services.support.XercesUtils.nodeToByteArray;
 import static eu.europa.ec.leos.services.support.XercesUtils.nodeToString;
 import static eu.europa.ec.leos.services.support.XercesUtils.nodeToStringSimple;
@@ -106,6 +106,8 @@ import static eu.europa.ec.leos.services.support.XmlHelper.DIR_FILE_PREFIX;
 import static eu.europa.ec.leos.services.support.XmlHelper.DOC;
 import static eu.europa.ec.leos.services.support.XmlHelper.EC;
 import static eu.europa.ec.leos.services.support.XmlHelper.ELEMENTS_IN_TOC;
+import static eu.europa.ec.leos.services.support.XmlHelper.EMPTY_STRING;
+import static eu.europa.ec.leos.services.support.XmlHelper.TLC_CONCEPT_INP_ID;
 import static eu.europa.ec.leos.services.support.XmlHelper.STAT_FINANC_LEGIS;
 import static eu.europa.ec.leos.services.support.XmlHelper.HEADING;
 import static eu.europa.ec.leos.services.support.XmlHelper.HREF;
@@ -153,10 +155,13 @@ import static eu.europa.ec.leos.services.support.XmlHelper.STATUS_IGNORED_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.STATUS_IGNORED_ATTR_VALUE;
 import static eu.europa.ec.leos.services.support.XmlHelper.SUBPARAGRAPH;
 import static eu.europa.ec.leos.services.support.XmlHelper.SUBPOINT;
+import static eu.europa.ec.leos.services.support.XmlHelper.TLC_CONCEPT;
+import static eu.europa.ec.leos.services.support.XmlHelper.TLC_CONCEPT_WRP_ID;
 import static eu.europa.ec.leos.services.support.XmlHelper.UTF_8;
 import static eu.europa.ec.leos.services.support.XmlHelper.WHITESPACE;
 import static eu.europa.ec.leos.services.support.XmlHelper.XMLID;
 import static eu.europa.ec.leos.services.support.XmlHelper.XML_NAME;
+import static eu.europa.ec.leos.services.support.XmlHelper.XML_SHOW_AS;
 import static eu.europa.ec.leos.services.support.XmlHelper.determinePrefixForChildren;
 import static eu.europa.ec.leos.services.support.XmlHelper.getDateAsXml;
 import static eu.europa.ec.leos.services.support.XmlHelper.getEditableAttribute;
@@ -506,16 +511,6 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
     }
 
     @Override
-    public Boolean isListIntro(byte[] xmlContent, String idAttributeValue) {
-        Document document = createXercesDocument(xmlContent);
-        Node node = XercesUtils.getElementById(document, idAttributeValue);
-        if (node != null) {
-            return XercesUtils.isListIntro(node);
-        }
-        return false;
-    }
-
-    @Override
     public Element getSiblingElement(byte[] xmlContent, String tagName, String idAttributeValue, List<String> elementTags, boolean before) {
         Document document = createXercesDocument(xmlContent);
         Node node = XercesUtils.getElementById(document, idAttributeValue);
@@ -565,27 +560,6 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
                             element = new Element(elementId, elementTagName, elementFragment);
                         }
                     }
-                }
-            }
-        }
-        return element;
-    }
-
-    @Override
-    public Element getLastChildElement(byte[] xmlContent, String tagName, String idAttributeValue, List<String> elementTags) {
-        Document document = createXercesDocument(xmlContent);
-        Node node = XercesUtils.getElementById(document, idAttributeValue);
-        Element element = null;
-        if (node != null) {
-            List<Node> nodeList = getChildren(node);
-            String elementTagName;
-            for (int i = 0; i < nodeList.size(); i++) {
-                node = nodeList.get(i);
-                elementTagName = node.getNodeName();
-                if (elementTags.contains(elementTagName) || elementTags.isEmpty()) {
-                    String elementId = getId(node) != null ? getId(node) : "";
-                    String elementFragment = nodeToString(node);
-                    element = new Element(elementId, elementTagName, elementFragment);
                 }
             }
         }
@@ -753,8 +727,7 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         injectTagIdsInNode(node, IdGenerator.DEFAULT_PREFIX);
         modifyAuthorialNoteMarkers(node, 1);
         updateReferences(node.getOwnerDocument());
-        convertAlineasToSubparagraphs(node.getOwnerDocument());
-        moveSubparagraphsInList(node.getOwnerDocument());
+        updateMetaReferences(node);
     }
 
     @Override
@@ -795,6 +768,7 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
 
         // Move subparagraphs as intro and conclusion
         moveSubparagraphsInList(document);
+        updateMetaReferences(document.getFirstChild());
         long moveSubparagraphsInListTime = stopwatch.elapsed(TimeUnit.MILLISECONDS);
 
         LOG.trace("Finished doXMLPostProcessing: Ids Injected at {}ms, authNote Renumbering at {}ms, mref udpated at {}ms, convert alineas to subparagraphs " +
@@ -818,13 +792,13 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
                 String subElementOrigin = getAttributeValue(subElement, LEOS_ORIGIN_ATTR);
                 if (j == 0 && elementOrigin.equals(EC) && (subElementOrigin == null)) {
                     createTransformationNode(node, subElement);
-                } else if (is(subElement, LIST)) {
+                } else if (subElement.getNodeName().equalsIgnoreCase(LIST)) {
                     List<Node> listSubElements = XercesUtils.getChildren(subElement, subElementTagName);
                     for (int k = 0; k < listSubElements.size(); k++) {
                         Node listSubElement = listSubElements.get(k);
                         String listSubElementOrigin = getAttributeValue(listSubElement, LEOS_ORIGIN_ATTR);
                         String listSubElementSoftAction = getAttributeValue(listSubElement, LEOS_SOFT_ACTION_ATTR);
-                        if (k==0 && j==0 && is(listSubElement, SUBPARAGRAPH) && elementOrigin.equals(EC) && (listSubElementOrigin == null
+                        if (k==0 && j==0 && listSubElement.getNodeName().equalsIgnoreCase(SUBPARAGRAPH) && elementOrigin.equals(EC) && (listSubElementOrigin == null
                                 || !listSubElementOrigin.equals(EC))
                                 && (listSubElementSoftAction == null
                                 || isSoftAdded(listSubElement))) {
@@ -860,10 +834,10 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
             originAttr = parentOrigin;
         }
 
-        if (originAttr.equals(parentOrigin) && !is(node, LIST)) {
+        if (originAttr.equals(parentOrigin) && !node.getNodeName().equalsIgnoreCase(LIST)) {
             XercesUtils.addAttribute(node, LEOS_ORIGIN_ATTR, originAttr);
             String softAction = getAttributeValue(node, LEOS_SOFT_ACTION_ATTR);
-            if (softAction == null && !CN.equals(originOfDocument) && !is(node, MAIN_BODY)) {
+            if (softAction == null && !CN.equals(originOfDocument) && !node.getNodeName().equalsIgnoreCase(MAIN_BODY)) {
                 XercesUtils.addAttribute(node, LEOS_SOFT_ACTION_ATTR, SoftActionType.ADD.getSoftAction());
                 XercesUtils.addAttribute(node, LEOS_SOFT_USER_ATTR, getSoftUserAttribute(securityContext.getUser()));
                 XercesUtils.addAttribute(node, LEOS_SOFT_DATE_ATTR, getDateAsXml());
@@ -913,10 +887,10 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
             boolean moved = false;
             if (((!isSoftDeletedOrMovedTo(subpara) && !isSoftDeletedOrMovedTo(nextSiblingList)) || (isSoftDeletedOrMovedTo(subpara) && isSoftDeletedOrMovedTo(nextSiblingList)))
                     && nextSiblingList != null
-                    && is(nextSiblingList, LIST)) {
+                    && nextSiblingList.getNodeName().equalsIgnoreCase(LIST)) {
                 Node firstChildList = XercesUtils.getFirstChild(nextSiblingList);
                 if ((firstChildList == null
-                        || !is(firstChildList, SUBPARAGRAPH) || isSoftDeletedOrMovedTo(firstChildList)) && (compareSoftAction(subpara,
+                        || !firstChildList.getNodeName().equalsIgnoreCase(SUBPARAGRAPH) || isSoftDeletedOrMovedTo(firstChildList)) && (compareSoftAction(subpara,
                         nextSiblingList) || isSoftAdded(nextSiblingList))) {
                     if (nextSiblingList.getFirstChild() != null) {
                         nextSiblingList.insertBefore(subpara, nextSiblingList.getFirstChild());
@@ -928,29 +902,29 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
             }
             if (!moved) {
                 Node previousSiblingList = XercesUtils.getPrevSibling(subpara);
-                if (previousSiblingList != null && is(previousSiblingList, LIST)
+                if (previousSiblingList != null && previousSiblingList.getNodeName().equalsIgnoreCase(LIST)
                         && ((!isSoftDeletedOrMovedTo(subpara) && !isSoftDeletedOrMovedTo(previousSiblingList))
                         || (isSoftDeletedOrMovedTo(subpara) && isSoftDeletedOrMovedTo(previousSiblingList)))) {
                     List<Node> children = XercesUtils.getChildren(previousSiblingList);
                     Node lastChildList = children.get(children.size()-1);
-                    if (lastChildList == null || !is(lastChildList, SUBPARAGRAPH)  || isSoftDeletedOrMovedTo(lastChildList)) {
+                    if (lastChildList == null || !lastChildList.getNodeName().equalsIgnoreCase(SUBPARAGRAPH)  || isSoftDeletedOrMovedTo(lastChildList)) {
                         previousSiblingList.appendChild(subpara);
                     }
                 }
             }
-            if (is(subpara.getParentNode(), LIST)) {
+            if (subpara.getParentNode().getNodeName().equalsIgnoreCase(LIST)) {
                 List<Node> children = XercesUtils.getChildren(subpara.getParentNode());
                 int index = children.indexOf(subpara);
                 if (index == 0) {
                     addAttribute(subpara, XmlHelper.REFERS_TO_ATTR, XmlHelper.INTRODUCTORY_PART);
                 } else if (index == children.size()-1) {
                     addAttribute(subpara, XmlHelper.REFERS_TO_ATTR, XmlHelper.ENDING_PART);
-                } else if (index == children.size()-2 && is(children.get(index+1), SUBPARAGRAPH)) {
+                } else if (index == children.size()-2 && children.get(index+1).getNodeName().equals(SUBPARAGRAPH)) {
                     addAttribute(subpara, XmlHelper.REFERS_TO_ATTR, XmlHelper.ENDING_PART);
                     Node nextSibling = children.get(index+1);
                     removeAttribute(nextSibling, XmlHelper.REFERS_TO_ATTR);
                     subpara.getParentNode().getParentNode().insertBefore(nextSibling, subpara.getParentNode().getNextSibling());
-                } else if (index == 1 && is(children.get(0), SUBPARAGRAPH)) {
+                } else if (index == 1 && children.get(0).getNodeName().equals(SUBPARAGRAPH)) {
                     addAttribute(subpara, XmlHelper.REFERS_TO_ATTR, XmlHelper.INTRODUCTORY_PART);
                     Node prevSibling = children.get(0);
                     removeAttribute(prevSibling, XmlHelper.REFERS_TO_ATTR);
@@ -1062,6 +1036,43 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
             }
         }
         return updated;
+    }
+
+    private void updateMetaReferences(Node node) {
+
+        NodeList metaReferencesNodeList = XercesUtils.getElementsByXPath(node, xPathCatalog.getXPathMetaReferences(), true);
+        Node metaReferences = metaReferencesNodeList.item(0);
+
+        NodeList subparagraphWithReferToINPAttributeNodeList = XercesUtils.getElementsByXPath(node, xPathCatalog.getXPathSubparagraphWithReferToINPAttribute(), true);
+        NodeList INPListNodes = XercesUtils.getElementsByXPath(node, xPathCatalog.getXPathMetaReferenceForINP(), true);
+        if (subparagraphWithReferToINPAttributeNodeList.getLength() > 0) {
+            if (INPListNodes.getLength() == 0) {
+                Node tclNode = createElement(node.getOwnerDocument(), TLC_CONCEPT, TLC_CONCEPT_INP_ID, EMPTY_STRING);
+                XercesUtils.insertOrUpdateAttributeValue(tclNode, HREF, "http://publications.europa.eu/resource/authority/subdivision/INP");
+                XercesUtils.insertOrUpdateAttributeValue(tclNode, XML_SHOW_AS, "introductory part");
+                metaReferences.appendChild(tclNode);
+            }
+        } else {
+            for (int i = 0; i < INPListNodes.getLength(); i++) {
+                metaReferences.removeChild(INPListNodes.item(i));
+            }
+        }
+
+        NodeList subparagraphWithReferToWRPAttributeNodeList = XercesUtils.getElementsByXPath(node, xPathCatalog.getXPathSubparagraphWithReferToWRPAttribute(), true);
+        NodeList WRPListNodes = XercesUtils.getElementsByXPath(node, xPathCatalog.getXPathMetaReferenceForWRP(), true);
+        if (subparagraphWithReferToWRPAttributeNodeList.getLength() > 0 && WRPListNodes.getLength() == 0) {
+            if (WRPListNodes.getLength() == 0) {
+                Node tclNode = createElement(node.getOwnerDocument(), TLC_CONCEPT, TLC_CONCEPT_WRP_ID, EMPTY_STRING);
+                XercesUtils.insertOrUpdateAttributeValue(tclNode, HREF, "http://publications.europa.eu/resource/authority/subdivision/WRP");
+                XercesUtils.insertOrUpdateAttributeValue(tclNode, XML_SHOW_AS, "closing part");
+                metaReferences.appendChild(tclNode);
+            }
+        } else {
+            for (int i = 0; i < WRPListNodes.getLength(); i++) {
+                metaReferences.removeChild(WRPListNodes.item(i));
+            }
+        }
+
     }
 
     private List<Ref> findReferences(Node node, String documentRefSource) {
@@ -1314,7 +1325,7 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
     }
 
     private Node setAttributeForDefinitionArticle(Node node) {
-        if (is(node, ARTICLE)) {
+        if (node.getNodeName().equals(ARTICLE)) {
             // Will check here if it is a definitions' article.
             // The checking is done thanks to the points' numbering scheme of the article
             // That could be done just checking the heading, but I found it not accurate, because:
@@ -1443,7 +1454,7 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
                     } else {
                         Node parent = node.getParentNode();
                         while (parent != null) {
-                            if (is(parent, Arrays.asList(NUMBERED_AND_LEVEL_ITEMS))) {
+                            if (ArrayUtils.contains(NUMBERED_AND_LEVEL_ITEMS, parent.getLocalName())) {
                                 depth++;
                             }
                             parent = parent.getParentNode();
@@ -1637,16 +1648,6 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         Element splitElement;
         if (Arrays.asList(SUBPARAGRAPH, SUBPOINT).contains(tagName) || (PARAGRAPH.equals(tagName) && !content.contains("<" + SUBPARAGRAPH + ">"))) {
             splitElement = getSiblingElement(xmlContent, tagName, idAttributeValue, Collections.emptyList(), false);
-            // Case when subparagraph is a list's wrap up
-            if (splitElement == null) {
-                Element parentElement = getParentElement(xmlContent, idAttributeValue);
-                Element listSibling = parentElement != null ? getSiblingElement(xmlContent, parentElement.getElementTagName(), parentElement.getElementId(),
-                        Collections.emptyList(),
-                        false) : null;
-                splitElement = listSibling != null ? getChildElement(xmlContent, listSibling.getElementTagName(), listSibling.getElementId(),
-                        Arrays.asList(tagName),
-                        1) : null;
-            }
         } else if (LEVEL.equals(tagName)) {
             return null;
         } else if (CONTENT.equals(tagName)) {
@@ -1654,8 +1655,7 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         } else {
             splitElement = getChildElement(xmlContent, tagName, idAttributeValue, Arrays.asList(SUBPARAGRAPH, SUBPOINT), 2);
         }
-        // Case when subparagraph is outside of a list and part of next sibling's list
-        if (splitElement != null && splitElement.getElementTagName().equals(LIST)) {
+        if (splitElement.getElementTagName().equals(LIST)) {
             splitElement = getChildElement(xmlContent, tagName, splitElement.getElementId(), Arrays.asList(tagName), 1);
         }
 
@@ -1674,14 +1674,14 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         boolean singleChild = siblings.size() <= 1;
         boolean firstChild = siblings.indexOf(node) == 0;
 
-        if ((Arrays.asList(SUBPARAGRAPH, SUBPOINT).contains(tagName) && firstChild && !is(parentNode, LIST))
+        if ((Arrays.asList(SUBPARAGRAPH, SUBPOINT).contains(tagName) && firstChild && !parentNode.getNodeName().equalsIgnoreCase(LIST))
                 || (Arrays.asList(POINT, INDENT, INDENT).contains(tagName) && singleChild)) {
             // Cases when the deleted element should be the wrapping element
             node = parentNode;
-        } else if (tagName.equals(SUBPARAGRAPH) && is(parentNode, LIST) && firstChild) {
+        } else if (tagName.equals(SUBPARAGRAPH) && parentNode.getNodeName().equalsIgnoreCase(LIST) && firstChild) {
             // Cases when the deleted element should be the wrapping element (subparagraph is intro of the first list)
             Node grandParentNode = parentNode.getParentNode();
-            if (grandParentNode != null && !is(grandParentNode,LEVEL)) {
+            if (grandParentNode != null && !grandParentNode.getNodeName().equalsIgnoreCase(LEVEL)) {
                 List<Node> parentNodeSiblings = XercesUtils.getChildren(grandParentNode, Arrays.asList(SUBPARAGRAPH, LIST));
                 if (parentNodeSiblings.indexOf(parentNode) == 0) {
                     node = grandParentNode;
@@ -1689,7 +1689,6 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
             }
         }
 
-        Node list = is(node.getParentNode(),LIST) ? node.getParentNode() : null;
         if (isSoftMovedFrom) {
             softDeleteOriginalNode(node);
             restoreTransformedNodeToContent(node);
@@ -1700,11 +1699,6 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         } else {
             restoreTransformedNodeToContent(node);
             XercesUtils.deleteElement(node);
-        }
-
-        // Delete empty lists
-        if (list != null && XercesUtils.getChildren(list).isEmpty()) {
-            XercesUtils.deleteElement(list);
         }
 
         doXMLPostProcessing(document);
@@ -1807,18 +1801,12 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
     /**
      * When deleting "sub2", check if previous node is EC transformed and in that case, restore to content.
      *
-     * Input Node that would be deleted:
+     * Input Node:
      * <subparagraph leos:origin="cn" xml:id="sub2">
      *     <content>
      *         <p>icle 4</p>
      *     </content>
-     * </point>
-     * OR
-     * <aubparagraph leos:origin="cn" xml:id="sub2">
-     *     <content>
-     *         <p>icle 4</p>
-     *     </content>
-     * </point>
+     * </subparagraph>
      *
      * Full structure:
      * <paragraph>
@@ -1833,62 +1821,16 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
      *         </content>
      *     </subparagraph>
      * </paragraph>
-     *
-     * Output structure:
-     * <paragraph>
-     *     <content>
-     *         <p>Art</p>
-     *     </content>
-     *     <subparagraph leos:origin="cn" xml:id="sub2">
-     *         <content>
-     *             <p>icle 4</p>
-     *         </content>
-     *     </subparagraph>
-     * </paragraph>
-     *
-     * Alternative Full structure:
-     * <paragraph>
-     *     <list>
-     *       <subparagraph leos:origin="ec" xml:id="sub1">
-     *          <content>
-     *              <p>Art</p>
-     *          </content>
-     *        </subparagraph>
-     *        <point leos:origin="cn" xml:id="sub2">
-     *          <content>
-     *             <p>icle 4</p>
-     *          </content>
-     *        </point>
-     *     </list>
-     * </paragraph>
-     *
-     * Output structure:
-     * <paragraph>
-     *     <content>
-     *         <p>Art</p>
-     *     </content>
-     *     <list>
-     *          <subparagraph leos:origin="cn" xml:id="sub2">
-     *             <content>
-     *                 <p>icle 4</p>
-     *             </content>
-     *          </subparagraph>
-     *     </list>
-     * </paragraph>
      */
-
     protected void restoreTransformedNodeToContent(Node node) {
+        String parentTag = node.getParentNode().getNodeName().toLowerCase();
         Node prevSibling = XercesUtils.getPrevSibling(node);
-        Node nextSibling = XercesUtils.getNextSibling(node);
-        boolean isFirstSubParagraph = isFirstSubParagraph(prevSibling);
-        if (nextSibling == null) {
-            if (XercesUtils.isListIntro(prevSibling)) {
-                node.getParentNode().getParentNode().insertBefore(prevSibling, node.getParentNode());
-                if (XercesUtils.getNextSibling(node.getParentNode()) != null) {
-                    return;
+        if (prevSibling != null) {
+            SoftActionType actionType = XercesUtils.getAttributeForSoftAction(prevSibling, LEOS_SOFT_ACTION_ATTR);
+            if (Arrays.asList(SoftActionType.TRANSFORM, SoftActionType.DELETE).contains(actionType)) {
+                if (parentTag.equals(LIST)) {
+                    node.getParentNode().getParentNode().insertBefore(prevSibling, node.getParentNode());
                 }
-            }
-            if (isFirstSubParagraph) {
                 Node contentNode = XercesUtils.getFirstChild(prevSibling, CONTENT);
                 XercesUtils.replaceElement(contentNode, prevSibling);
             }
@@ -1955,8 +1897,7 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         for (int i = 0; i < children.size(); i++) {
             Node child = children.get(i);
             String origin = XercesUtils.getAttributeValue(child, LEOS_ORIGIN_ATTR);
-            if (CN.equals(origin) && is(child, Arrays.asList(SUBPARAGRAPH, SUBPOINT))) { // The CN part of the split should be
-                // removed
+            if (CN.equals(origin) && Arrays.asList(SUBPARAGRAPH, SUBPOINT).contains(child.getNodeName())) { // The CN part of the split should be removed
                 restoreTransformedNodeToContent(child);
                 XercesUtils.deleteElement(child);
             } else {
@@ -1970,7 +1911,7 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         cleanMoveFromAttributes(node);
         updateXMLIDAttributeFullStructureNode(node, SOFT_DELETE_PLACEHOLDER_ID_PREFIX, false);
 
-        if(is(node, ELEMENTS_IN_TOC)) {
+        if(ELEMENTS_IN_TOC.contains(node.getNodeName())) {
             updateSoftAttributes(actionType, node, false);
         }
 
