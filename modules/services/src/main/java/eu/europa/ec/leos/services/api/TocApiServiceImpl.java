@@ -3,10 +3,12 @@ package eu.europa.ec.leos.services.api;
 import eu.europa.ec.leos.domain.cmis.LeosCategory;
 import eu.europa.ec.leos.domain.cmis.document.Annex;
 import eu.europa.ec.leos.domain.cmis.document.Bill;
+import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.services.document.AnnexService;
 import eu.europa.ec.leos.services.document.BillService;
 import eu.europa.ec.leos.services.dto.request.NodeDropValidationRequest;
 import eu.europa.ec.leos.services.dto.response.NodeValidationResponse;
+import eu.europa.ec.leos.services.processor.content.TableOfContentHelper;
 import eu.europa.ec.leos.services.toc.StructureContext;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import eu.europa.ec.leos.vo.toc.TocDropResult;
@@ -36,17 +38,21 @@ public abstract class TocApiServiceImpl implements TocApiService {
 
     private String docTemplate;
 
+    private MessageHelper messageHelper;
+
     @Autowired
-    public TocApiServiceImpl(Provider<StructureContext> structureContextProvider, BillService billService, AnnexService annexService) {
+    public TocApiServiceImpl(Provider<StructureContext> structureContextProvider, BillService billService, AnnexService annexService,
+            MessageHelper messageHelper) {
         this.structureContextProvider = structureContextProvider;
         this.billService = billService;
         this.annexService = annexService;
+        this.messageHelper = messageHelper;
     }
 
     @Override
     public NodeValidationResponse nodeValidationDrop(NodeDropValidationRequest request) {
         TocDropResult result = new TocDropResult(true, "toc.edit.window.drop.success.message",
-                request.getDraggedNodes().get(0), request.getTargetNode());
+                request.getNodeDragged(), request.getTargetNode());
         String documentRef = request.getDocumentRef();
         LeosCategory category = request.getDocumentType();
         switch(category) {
@@ -63,16 +69,17 @@ public abstract class TocApiServiceImpl implements TocApiService {
         }
         Map<TocItem, List<TocItem>> tableOfContentRules = structureContextProvider.get().getTocRules();
 
-        for (TableOfContentItemVO sourceItem : request.getDraggedNodes()) {
-            if (isItemDroppedOnSameTarget(result, sourceItem, request.getTargetNode()) ||
-                    !validateAddingItemAsChildOrSibling(result, sourceItem, request.getTargetNode(), tableOfContentRules,
-                            request.getTargetNode().getParentItem(), request.getPosition())) {
-                return new NodeValidationResponse(result);
-            }
+        if (!isItemDroppedOnSameTarget(result, request.getNodeDragged(), request.getTargetNode())) {
+            validateAddingItemAsChildOrSibling(result, request.getNodeDragged(), request.getTargetNode(), tableOfContentRules,
+                    request.getTargetNode().getParentItem(), request.getPosition());
         }
+        final String srcItemType = TableOfContentHelper.getDisplayableTocItem(result.getSourceItem().getTocItem(), messageHelper);
+        final String targetItemType = TableOfContentHelper.getDisplayableTocItem(result.getTargetItem().getTocItem(), messageHelper);
+
+        result.setMessageKey(messageHelper.getMessage(result.getMessageKey(), srcItemType, targetItemType));
+
         return new NodeValidationResponse(result);
     }
-
 
     private boolean isItemDroppedOnSameTarget(final TocDropResult result, final TableOfContentItemVO sourceItem,
             final TableOfContentItemVO targetItem) {
@@ -145,7 +152,7 @@ public abstract class TocApiServiceImpl implements TocApiService {
         if (parentTocItems == null || parentTocItems.size() == 0 || !parentTocItems.contains(sourceItem.getTocItem())
                 || !sourceItem.getTocItem().isSameParentAsChild() && parentTocItem.getAknTag().value().equals(sourceItem.getTocItem().getAknTag().value())){
             result.setSuccess(false);
-            result.setMessageKey("toc.edit.window.drop.error.message");
+            result.setMessageKey("toc.edit.window.drop.error.same.item.message");
             result.setSourceItem(sourceItem);
             result.setTargetItem(parentItem);
             return false;
@@ -158,7 +165,7 @@ public abstract class TocApiServiceImpl implements TocApiService {
             int maxDepthRule = Integer.valueOf(targetItem.getTocItem().getMaxDepth());
             if (maxDepthRule > 0 && targetItem.getItemDepth() >= maxDepthRule) {
                 result.setSuccess(false);
-                result.setMessageKey("toc.edit.window.drop.error.depth.message");
+                result.setMessageKey("toc.edit.window.drop.error.same.item.message");
                 result.setSourceItem(sourceItem);
                 result.setTargetItem(targetItem);
                 return false;

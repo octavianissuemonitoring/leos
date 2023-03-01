@@ -1,6 +1,7 @@
 package eu.europa.ec.leos.services.api;
 
 import eu.europa.ec.leos.domain.common.InstanceType;
+import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.services.document.AnnexService;
 import eu.europa.ec.leos.services.document.BillService;
@@ -26,8 +27,8 @@ import static eu.europa.ec.leos.services.support.XmlHelper.POINT;
 public class MandateTocApiServiceImpl extends TocApiServiceImpl {
 
     public MandateTocApiServiceImpl(Provider<StructureContext> structureContextProvider,
-            BillService billService, AnnexService annexService) {
-        super(structureContextProvider, billService, annexService);
+            BillService billService, AnnexService annexService, MessageHelper messageHelper) {
+        super(structureContextProvider, billService, annexService, messageHelper);
     }
 
     @Override

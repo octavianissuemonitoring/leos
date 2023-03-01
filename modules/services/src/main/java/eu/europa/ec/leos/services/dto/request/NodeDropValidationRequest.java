@@ -4,31 +4,17 @@ import eu.europa.ec.leos.domain.cmis.LeosCategory;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import eu.europa.ec.leos.vo.toc.TocItemPosition;
 
-import java.util.List;
+import java.io.Serializable;
 
-public class NodeDropValidationRequest {
-    private List<TableOfContentItemVO> nodeDragged;
+public class NodeDropValidationRequest implements Serializable {
+
+    private TableOfContentItemVO nodeDragged;
     private TableOfContentItemVO targetNode;
-
     private TocItemPosition position;
-
     private LeosCategory documentType;
     private String documentRef;
 
-    public NodeDropValidationRequest() {
-        super();
-    }
-    public NodeDropValidationRequest(List<TableOfContentItemVO> nodeDragged, TableOfContentItemVO targetNode, TocItemPosition position,
-            LeosCategory documentType, String documentRef) {
-        super();
-        this.nodeDragged = nodeDragged;
-        this.targetNode = targetNode;
-        this.position = position;
-        this.documentType = documentType;
-        this.documentRef = documentRef;
-    }
-
-    public List<TableOfContentItemVO> getDraggedNodes() {
+    public TableOfContentItemVO getNodeDragged() {
         return nodeDragged;
     }
 
@@ -52,5 +38,30 @@ public class NodeDropValidationRequest {
         this.documentRef = documentRef;
     }
 
+    public void setNodeDragged(TableOfContentItemVO nodeDragged) {
+        this.nodeDragged = nodeDragged;
+    }
 
+    public void setTargetNode(TableOfContentItemVO targetNode) {
+        this.targetNode = targetNode;
+    }
+
+    public void setPosition(TocItemPosition position) {
+        this.position = position;
+    }
+
+    public void setDocumentType(LeosCategory documentType) {
+        this.documentType = documentType;
+    }
+
+    @Override
+    public String toString() {
+        return "NodeDropValidationRequest{" +
+                "nodeDragged=" + nodeDragged +
+                ", targetNode=" + targetNode +
+                ", position=" + position +
+                ", documentType=" + documentType +
+                ", documentRef='" + documentRef + '\'' +
+                '}';
+    }
 }

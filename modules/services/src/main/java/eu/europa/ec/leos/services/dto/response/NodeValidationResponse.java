@@ -13,4 +13,11 @@ public class NodeValidationResponse {
     public TocDropResult getResult() {
         return result;
     }
+
+    @Override
+    public String toString() {
+        return "NodeValidationResponse{" +
+                "result=" + result +
+                '}';
+    }
 }
