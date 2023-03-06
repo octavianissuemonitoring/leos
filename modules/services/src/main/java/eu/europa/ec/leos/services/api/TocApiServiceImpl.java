@@ -24,7 +24,10 @@ import java.util.Map;
 
 import static eu.europa.ec.leos.services.processor.content.TableOfContentProcessor.getTagValueFromTocItemVo;
 import static eu.europa.ec.leos.services.support.XmlHelper.CROSSHEADING;
+import static eu.europa.ec.leos.services.support.XmlHelper.DIVISION;
+import static eu.europa.ec.leos.services.support.XmlHelper.INDENT;
 import static eu.europa.ec.leos.services.support.XmlHelper.LIST;
+import static eu.europa.ec.leos.services.support.XmlHelper.POINT;
 import static eu.europa.ec.leos.services.support.XmlHelper.SOFT_MOVE_PLACEHOLDER_ID_PREFIX;
 import static eu.europa.ec.leos.services.support.XmlHelper.SUBPARAGRAPH;
 
@@ -52,7 +55,7 @@ public abstract class TocApiServiceImpl implements TocApiService {
     @Override
     public NodeValidationResponse nodeValidationDrop(NodeDropValidationRequest request) {
         TocDropResult result = new TocDropResult(true, "toc.edit.window.drop.success.message",
-                request.getNodeDragged(), request.getTargetNode());
+                request.getNodeDragged().get(0), request.getTargetNode());
         String documentRef = request.getDocumentRef();
         LeosCategory category = request.getDocumentType();
         switch(category) {
@@ -69,9 +72,9 @@ public abstract class TocApiServiceImpl implements TocApiService {
         }
         Map<TocItem, List<TocItem>> tableOfContentRules = structureContextProvider.get().getTocRules();
 
-        if (!isItemDroppedOnSameTarget(result, request.getNodeDragged(), request.getTargetNode())) {
-            validateAddingItemAsChildOrSibling(result, request.getNodeDragged(), request.getTargetNode(), tableOfContentRules,
-                    request.getTargetNode().getParentItem(), request.getPosition());
+        if (!isItemDroppedOnSameTarget(result, request.getNodeDragged().get(0), request.getTargetNode())) {
+            validateAddingItemAsChildOrSibling(result, request.getNodeDragged().get(0), request.getTargetNode(), tableOfContentRules,
+                    request.getParentNode(), request.getPosition());
         }
         final String srcItemType = TableOfContentHelper.getDisplayableTocItem(result.getSourceItem().getTocItem(), messageHelper);
         final String targetItemType = TableOfContentHelper.getDisplayableTocItem(result.getTargetItem().getTocItem(), messageHelper);
@@ -93,10 +96,25 @@ public abstract class TocApiServiceImpl implements TocApiService {
         return false;
     }
 
-    protected abstract boolean validateAddingItemAsChildOrSibling(final TocDropResult result, final TableOfContentItemVO sourceItem,
+    protected boolean validateAddingItemAsChildOrSibling(final TocDropResult result, final TableOfContentItemVO sourceItem,
             final TableOfContentItemVO targetItem,
             final Map<TocItem, List<TocItem>> tableOfContentRules,
-            final TableOfContentItemVO parentItem, final TocItemPosition position);
+            final TableOfContentItemVO parentItem, final TocItemPosition position) {
+
+        TocItem targetTocItem = targetItem.getTocItem();
+        List<TocItem> targetTocItems = tableOfContentRules.get(targetTocItem);
+        if (isSourceDivision(sourceItem) || isCrossheading(sourceItem) || isDroppedOnPointOrIndent(sourceItem, targetItem) || getTagValueFromTocItemVo(sourceItem).
+                equals(getTagValueFromTocItemVo(targetItem))) {
+            TableOfContentItemVO actualTargetItem = getActualTargetItem(sourceItem, targetItem, parentItem, position, true);
+            return validateAddingToActualTargetItem(result, sourceItem, targetItem, tableOfContentRules, actualTargetItem, position);
+        } else if (targetTocItems != null && targetTocItems.size() > 0 && targetTocItems.contains(sourceItem.getTocItem())) {
+            //If target item type is root, source item will be added as child, else validate dropping item at dragged location
+            TableOfContentItemVO actualTargetItem = getActualTargetItem(sourceItem, targetItem, parentItem, position, false);
+            return targetTocItem.isRoot() || validateAddingToActualTargetItem(result, sourceItem, targetItem, tableOfContentRules, actualTargetItem, position);
+        } else { // If child elements not allowed in target validate adding it to its parent
+            return validateAddingItemAsSibling(result, sourceItem, targetItem, tableOfContentRules, parentItem, position);
+        }
+    }
 
     protected TableOfContentItemVO getActualTargetItem(final TableOfContentItemVO sourceItem, final TableOfContentItemVO targetItem, final TableOfContentItemVO parentItem,
             final TocItemPosition position, boolean isTocItemSibling) {
@@ -124,6 +142,17 @@ public abstract class TocApiServiceImpl implements TocApiService {
         return sourceTagValue.equalsIgnoreCase(CROSSHEADING);
     }
 
+    private boolean isDroppedOnPointOrIndent(TableOfContentItemVO sourceItem, TableOfContentItemVO targetItem) {
+        String sourceTagValue = getTagValueFromTocItemVo(sourceItem);
+        String targetTagValue = getTagValueFromTocItemVo(targetItem);
+        return (sourceTagValue.equalsIgnoreCase(CROSSHEADING) || sourceTagValue.equals(POINT) || sourceTagValue.equals(INDENT)) && (targetTagValue.equals(POINT) || targetTagValue.equals(INDENT));
+    }
+
+    private boolean isSourceDivision(TableOfContentItemVO sourceItem) {
+        String sourceTagValue = getTagValueFromTocItemVo(sourceItem);
+        return sourceTagValue.equals(DIVISION);
+    }
+
     protected boolean validateAddingItemAsSibling(final TocDropResult result, final TableOfContentItemVO sourceItem,
             final TableOfContentItemVO targetItem, final Map<TocItem, List<TocItem>> tableOfContentRules, final TableOfContentItemVO parentItem,
             final TocItemPosition position) {
@@ -138,8 +167,8 @@ public abstract class TocApiServiceImpl implements TocApiService {
         List<TocItem> parentTocItems = tableOfContentRules.get(parentTocItem);
         boolean parentAndSourceTypeCompatible = validateParentAndSourceTypeCompatibility(result, sourceItem, actualTargetItem, parentTocItem, parentTocItems);
         boolean validAddingToItem = validateAddingToItem(result, sourceItem, targetItem, actualTargetItem, position);
-        boolean maxDepthReached = validateMaxDepth(result, sourceItem, targetItem);
-        return parentAndSourceTypeCompatible && validAddingToItem && !maxDepthReached;
+        boolean maxDepthNotReached = validateMaxDepth(result, sourceItem, targetItem);
+        return parentAndSourceTypeCompatible && validAddingToItem && maxDepthNotReached;
     }
 
     protected abstract boolean validateAddingToItem(final TocDropResult result, final TableOfContentItemVO sourceItem, final TableOfContentItemVO targetItem,
@@ -150,7 +179,7 @@ public abstract class TocApiServiceImpl implements TocApiService {
             final TocItem parentTocItem, final List<TocItem> parentTocItems) {
 
         if (parentTocItems == null || parentTocItems.size() == 0 || !parentTocItems.contains(sourceItem.getTocItem())
-                || !sourceItem.getTocItem().isSameParentAsChild() && parentTocItem.getAknTag().value().equals(sourceItem.getTocItem().getAknTag().value())){
+                || (!sourceItem.getTocItem().isSameParentAsChild() && parentTocItem.getAknTag().value().equals(sourceItem.getTocItem().getAknTag().value()))){
             result.setSuccess(false);
             result.setMessageKey("toc.edit.window.drop.error.same.item.message");
             result.setSourceItem(sourceItem);

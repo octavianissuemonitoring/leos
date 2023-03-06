@@ -5,21 +5,32 @@ import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import eu.europa.ec.leos.vo.toc.TocItemPosition;
 
 import java.io.Serializable;
+import java.util.List;
 
 public class NodeDropValidationRequest implements Serializable {
 
-    private TableOfContentItemVO nodeDragged;
+    private List<TableOfContentItemVO> nodeDragged;
     private TableOfContentItemVO targetNode;
+
+    private TableOfContentItemVO parentNode;
     private TocItemPosition position;
     private LeosCategory documentType;
     private String documentRef;
 
-    public TableOfContentItemVO getNodeDragged() {
+    public List<TableOfContentItemVO> getNodeDragged() {
         return nodeDragged;
     }
 
     public TableOfContentItemVO getTargetNode() {
         return targetNode;
+    }
+
+    public TableOfContentItemVO getParentNode() {
+        return parentNode;
+    }
+
+    public void setParentNode(TableOfContentItemVO parentNode) {
+        this.parentNode = parentNode;
     }
 
     public TocItemPosition getPosition() {
@@ -38,7 +49,7 @@ public class NodeDropValidationRequest implements Serializable {
         this.documentRef = documentRef;
     }
 
-    public void setNodeDragged(TableOfContentItemVO nodeDragged) {
+    public void setNodeDragged(List<TableOfContentItemVO> nodeDragged) {
         this.nodeDragged = nodeDragged;
     }
 
@@ -54,14 +65,4 @@ public class NodeDropValidationRequest implements Serializable {
         this.documentType = documentType;
     }
 
-    @Override
-    public String toString() {
-        return "NodeDropValidationRequest{" +
-                "nodeDragged=" + nodeDragged +
-                ", targetNode=" + targetNode +
-                ", position=" + position +
-                ", documentType=" + documentType +
-                ", documentRef='" + documentRef + '\'' +
-                '}';
-    }
 }
