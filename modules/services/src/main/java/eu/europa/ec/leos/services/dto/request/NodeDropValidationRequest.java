@@ -1,7 +1,6 @@
 package eu.europa.ec.leos.services.dto.request;
 
 import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import eu.europa.ec.leos.vo.toc.TocItemPosition;
 
 import java.io.Serializable;
@@ -9,28 +8,27 @@ import java.util.List;
 
 public class NodeDropValidationRequest implements Serializable {
 
-    private List<TableOfContentItemVO> nodeDragged;
-    private TableOfContentItemVO targetNode;
-
-    private TableOfContentItemVO parentNode;
+    private List<String> draggedNodeId;
+    private String targetNodeId;
+    private String parentNodeId;
     private TocItemPosition position;
     private LeosCategory documentType;
     private String documentRef;
 
-    public List<TableOfContentItemVO> getNodeDragged() {
-        return nodeDragged;
+    public List<String> getDraggedNodeId() {
+        return draggedNodeId;
     }
 
-    public TableOfContentItemVO getTargetNode() {
-        return targetNode;
+    public String getTargetNodeId() {
+        return targetNodeId;
     }
 
-    public TableOfContentItemVO getParentNode() {
-        return parentNode;
+    public String getParentNodeId() {
+        return parentNodeId;
     }
 
-    public void setParentNode(TableOfContentItemVO parentNode) {
-        this.parentNode = parentNode;
+    public void setParentNodeId(String parentNodeId) {
+        this.parentNodeId = parentNodeId;
     }
 
     public TocItemPosition getPosition() {
@@ -49,12 +47,12 @@ public class NodeDropValidationRequest implements Serializable {
         this.documentRef = documentRef;
     }
 
-    public void setNodeDragged(List<TableOfContentItemVO> nodeDragged) {
-        this.nodeDragged = nodeDragged;
+    public void setDraggedNodeId(List<String> draggedNodeId) {
+        this.draggedNodeId = draggedNodeId;
     }
 
-    public void setTargetNode(TableOfContentItemVO targetNode) {
-        this.targetNode = targetNode;
+    public void setTargetNodeId(String targetNodeId) {
+        this.targetNodeId = targetNodeId;
     }
 
     public void setPosition(TocItemPosition position) {

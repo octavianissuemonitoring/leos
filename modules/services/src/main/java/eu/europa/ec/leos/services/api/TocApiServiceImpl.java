@@ -10,6 +10,7 @@ import eu.europa.ec.leos.services.dto.request.NodeDropValidationRequest;
 import eu.europa.ec.leos.services.dto.response.NodeValidationResponse;
 import eu.europa.ec.leos.services.processor.content.TableOfContentHelper;
 import eu.europa.ec.leos.services.toc.StructureContext;
+import eu.europa.ec.leos.vo.toc.NumberingConfig;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import eu.europa.ec.leos.vo.toc.TocDropResult;
 import eu.europa.ec.leos.vo.toc.TocItem;
@@ -17,12 +18,17 @@ import eu.europa.ec.leos.vo.toc.TocItemPosition;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.w3c.dom.Document;
+import org.w3c.dom.Node;
 
 import javax.inject.Provider;
 import java.util.List;
 import java.util.Map;
 
 import static eu.europa.ec.leos.services.processor.content.TableOfContentProcessor.getTagValueFromTocItemVo;
+import static eu.europa.ec.leos.services.processor.content.XmlContentProcessorHelper.buildTableOfContentsItemVO;
+import static eu.europa.ec.leos.services.support.XercesUtils.createXercesDocument;
+import static eu.europa.ec.leos.services.support.XercesUtils.getElementById;
 import static eu.europa.ec.leos.services.support.XmlHelper.CROSSHEADING;
 import static eu.europa.ec.leos.services.support.XmlHelper.DIVISION;
 import static eu.europa.ec.leos.services.support.XmlHelper.INDENT;
@@ -54,27 +60,40 @@ public abstract class TocApiServiceImpl implements TocApiService {
 
     @Override
     public NodeValidationResponse nodeValidationDrop(NodeDropValidationRequest request) {
-        TocDropResult result = new TocDropResult(true, "toc.edit.window.drop.success.message",
-                request.getNodeDragged().get(0), request.getTargetNode());
         String documentRef = request.getDocumentRef();
         LeosCategory category = request.getDocumentType();
+        byte[] xmlContent = new byte[0];
         switch(category) {
             case BILL:
                 Bill bill = billService.findBillByRef(documentRef);
+                xmlContent = bill.getContent().getOrError(() -> "Document content is required!").getSource().getBytes();
                 this.setStructureContext(bill.getMetadata().getOrError(() -> "BIll metadata is required!").getDocTemplate());
                 break;
             case ANNEX:
                 Annex annex = annexService.findAnnexByRef(documentRef);
+                xmlContent = annex.getContent().getOrError(() -> "Document content is required!").getSource().getBytes();
                 this.setStructureContext(annex.getMetadata().getOrError(() -> "Annex metadata is required!").getDocTemplate());
                 break;
             default:
                 LOG.error("Invalid document type");
         }
         Map<TocItem, List<TocItem>> tableOfContentRules = structureContextProvider.get().getTocRules();
+        List<TocItem> tocItems = structureContextProvider.get().getTocItems();
+        List<NumberingConfig> numberingConfigs = structureContextProvider.get().getNumberingConfigs();
+        Document document = createXercesDocument(xmlContent);
+        Node draggedNode = getElementById(document, request.getDraggedNodeId().get(0));
+        TableOfContentItemVO draggedTocItemVO = buildTableOfContentsItemVO(numberingConfigs, tocItems, draggedNode);
+        Node targetNode = getElementById(document, request.getTargetNodeId());
+        TableOfContentItemVO targetTocItemVO = buildTableOfContentsItemVO(numberingConfigs, tocItems, targetNode);
+        Node parentNode = getElementById(document, request.getParentNodeId());
+        TableOfContentItemVO parentTocItemVO = buildTableOfContentsItemVO(numberingConfigs, tocItems, parentNode);
 
-        if (!isItemDroppedOnSameTarget(result, request.getNodeDragged().get(0), request.getTargetNode())) {
-            validateAddingItemAsChildOrSibling(result, request.getNodeDragged().get(0), request.getTargetNode(), tableOfContentRules,
-                    request.getParentNode(), request.getPosition());
+        TocDropResult result = new TocDropResult(true, "toc.edit.window.drop.success.message",
+                draggedTocItemVO, targetTocItemVO);
+
+        if (!isItemDroppedOnSameTarget(result, draggedTocItemVO, targetTocItemVO)) {
+            validateAddingItemAsChildOrSibling(result, draggedTocItemVO, targetTocItemVO, tableOfContentRules,
+                    parentTocItemVO, request.getPosition());
         }
         final String srcItemType = TableOfContentHelper.getDisplayableTocItem(result.getSourceItem().getTocItem(), messageHelper);
         final String targetItemType = TableOfContentHelper.getDisplayableTocItem(result.getTargetItem().getTocItem(), messageHelper);
