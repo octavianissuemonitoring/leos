@@ -13,9 +13,7 @@
  */
 package eu.europa.ec.leos.vo.toc;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIdentityInfo;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import eu.europa.ec.leos.model.action.SoftActionType;
 import eu.europa.ec.leos.vo.coedition.CoEditionVO;
@@ -28,14 +26,15 @@ import java.util.Collections;
 import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.stream.Stream;
+
+import static eu.europa.ec.leos.util.LeosDomainUtil.addDateIfNotNull;
 import static eu.europa.ec.leos.util.LeosDomainUtil.addFieldIfNotNull;
 import static eu.europa.ec.leos.util.LeosDomainUtil.addListFieldIfNotNull;
 import static eu.europa.ec.leos.util.LeosDomainUtil.calculateLeftPadd;
-import static eu.europa.ec.leos.util.LeosDomainUtil.addDateIfNotNull;
 
 @JsonIdentityInfo(
         generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+        property = "id", scope = TableOfContentItemVO.class)
 public class TableOfContentItemVO implements Serializable {
 
     public static final long serialVersionUID = -1;
@@ -57,9 +56,7 @@ public class TableOfContentItemVO implements Serializable {
     private boolean isCrossHeading;
     private boolean isCrossHeadingInList;
     private TocItemTypeName tocItemType = TocItemTypeName.REGULAR;
-    @JsonManagedReference
     private final List<TableOfContentItemVO> childItems = new ArrayList<>();
-    @JsonBackReference
     private TableOfContentItemVO parentItem;
     private SoftActionType softActionAttr;
     private Boolean isSoftActionRoot;
@@ -581,57 +578,8 @@ public class TableOfContentItemVO implements Serializable {
 
     @Override
     public String toString() {
-        return "TableOfContentItemVO{" +
-                "tocItem=" + tocItem +
-                ", id='" + id + '\'' +
-                ", originAttr='" + originAttr + '\'' +
-                ", number='" + number + '\'' +
-                ", initialNum='" + initialNum + '\'' +
-                ", originNumAttr='" + originNumAttr + '\'' +
-                ", heading='" + heading + '\'' +
-                ", originHeadingAttr='" + originHeadingAttr + '\'' +
-                ", content='" + content + '\'' +
-                ", node=" + node +
-                ", list='" + list + '\'' +
-                ", movedOnEmptyParent=" + movedOnEmptyParent +
-                ", undeleted=" + undeleted +
-                ", isBlock=" + isBlock +
-                ", isCrossHeading=" + isCrossHeading +
-                ", isCrossHeadingInList=" + isCrossHeadingInList +
-                ", tocItemType=" + tocItemType +
-                ", childItems=" + childItems +
-                ", parentItem=" + parentItem +
-                ", softActionAttr=" + softActionAttr +
-                ", isSoftActionRoot=" + isSoftActionRoot +
-                ", softMoveTo='" + softMoveTo + '\'' +
-                ", softMoveFrom='" + softMoveFrom + '\'' +
-                ", softTransFrom='" + softTransFrom + '\'' +
-                ", softUserAttr='" + softUserAttr + '\'' +
-                ", softDateAttr=" + softDateAttr +
-                ", coEditionVos=" + coEditionVos +
-                ", isAffected=" + isAffected +
-                ", isNumberingToggled=" + isNumberingToggled +
-                ", numSoftActionAttr=" + numSoftActionAttr +
-                ", headingSoftActionAttr=" + headingSoftActionAttr +
-                ", restored=" + restored +
-                ", itemDepth=" + itemDepth +
-                ", originalIndentLevel=" + originalIndentLevel +
-                ", indentLevel=" + indentLevel +
-                ", elementNumberId='" + elementNumberId + '\'' +
-                ", indentOriginType=" + indentOriginType +
-                ", indentOriginIndentLevel=" + indentOriginIndentLevel +
-                ", indentOriginNumId='" + indentOriginNumId + '\'' +
-                ", indentOriginNumValue='" + indentOriginNumValue + '\'' +
-                ", indentOriginNumOrigin='" + indentOriginNumOrigin + '\'' +
-                ", style='" + style + '\'' +
-                ", isAutoNumOverwritten=" + isAutoNumOverwritten +
-                '}';
-    }
-
-    /*    @Override
-    public String toString() {
         return printTocAsTree(this, 0);
-    }*/
+    }
 
     public String printTocAsTree(TableOfContentItemVO item, int deep) {
         // change RIGHT_CHAR=", " and LEFT_CHAR="", in case you want all in one line. Or overload the method.
