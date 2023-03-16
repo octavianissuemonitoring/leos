@@ -55,7 +55,13 @@
                   {{ 'page.collection.exports.table.actions.edit' | translate }}
                 </button>
 
-                <eui-dialog #editTitleExport title="Edit title export">
+                <eui-dialog
+                  #editTitleExport
+                  [title]="
+                    'page.collection.exports.table.dialog.edit-title.title'
+                      | translate
+                  "
+                >
                   <div euiInputGroup class="flex-row align-items-center">
                     <label class="label">
                       {{

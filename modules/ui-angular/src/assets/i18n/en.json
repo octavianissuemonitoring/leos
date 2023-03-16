@@ -89,6 +89,7 @@
   "page.collection.collaborators.dialog.form.entity": "Entity",
   "page.collection.collaborators.dialog.form.role": "Role",
   "page.collection.exports.table.actions.edit": "Edit title",
+  "page.collection.exports.table.dialog.edit-title.title": "Edit export title",
   "page.collection.exports.table.actions.re-export": "Re-export to eConsilium",
   "page.collection.exports.table.actions.preview": "Preview",
   "page.collection.exports.table.actions.delete": "Delete",
