@@ -111,16 +111,6 @@
                 (click)="$event.preventDefault()"
                 ><strong>{{ row.title }}</strong></a
               >
-              <button
-                *ngIf="!row.title"
-                euiButton
-                euiBasicButton
-                euiPrimary
-                class="eui-u-mr-s"
-                (click)="handleAnnexEditTitle(row)"
-              >
-                Edit title
-              </button>
             </td>
             <td>{{ row.language }}</td>
             <td>{{ row.updatedBy }}</td>
@@ -133,8 +123,14 @@
                   euiIconButton
                   euiBasicButton
                   euiSecondary
-                  euiTooltip="Annex actions"
-                  [attr.aria-label]="'Annex actions'"
+                  [euiTooltip]="
+                    'page.collection.drafts.explanatory.table.actions.tooltip'
+                      | translate
+                  "
+                  [attr.aria-label]="
+                    'page.collection.drafts.explanatory.table.actions.tooltip'
+                      | translate
+                  "
                 >
                   <span euiIcon iconClass="eui-icon eui-icon-more-vertical">
                   </span>
@@ -146,7 +142,10 @@
                       class="p-3"
                       (click)="hanldeConfirmationDeleteExpl(row)"
                     >
-                      <span class="eui-u-color-danger-100">Delete</span>
+                      <span class="eui-u-color-danger-100">{{
+                        'page.collection.drafts.explanatory.table.actions.button.delete'
+                          | translate
+                      }}</span>
                     </li>
                   </ul>
                 </eui-dropdown-content></eui-dropdown
@@ -289,8 +288,14 @@
                     euiIconButton
                     euiBasicButton
                     euiSecondary
-                    euiTooltip="Annex actions"
-                    [attr.aria-label]="'Annex actions'"
+                    [euiTooltip]="
+                      'page.collection.drafts.annex.table.tr.actions.tooltip'
+                        | translate
+                    "
+                    [attr.aria-label]="
+                      'page.collection.drafts.annex.table.tr.actions.tooltip'
+                        | translate
+                    "
                   >
                     <span
                       euiIcon
@@ -370,7 +375,10 @@
   (confirmDeletion)="handleExplanatoryDelete()"
 ></app-confirm-delete-dialog>
 
-<eui-dialog #editTitle title="Edit title">
+<eui-dialog
+  #editTitle
+  [title]="'page.collection.drafts.annex.title-dialog.title' | translate"
+>
   <div euiInputGroup class="flex-row align-items-center">
     <label class="label">
       {{ 'page.collection.drafts.annex.title-dialog.label' | translate }}</label
