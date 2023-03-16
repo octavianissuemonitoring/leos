@@ -50,7 +50,7 @@ export class ProposalDetailsService {
   );
 
   private userAutocompleteDataResponse$ = this.userInputFieldChangeBS.pipe(
-    filter((name) => name !== null),
+    filter((name) => name !== null && name.length > 2),
     switchMap((name) => this.searchUsers(name)),
   );
 
