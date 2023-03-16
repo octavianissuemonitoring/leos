@@ -246,7 +246,6 @@ export class ProposalDetailsService {
     this.deleteProposalCollaborators(req)
       .pipe()
       .subscribe(() => {
-        console.log('fethcijg collaborators');
         this.getAllCollaborators(proposalId);
       });
   }

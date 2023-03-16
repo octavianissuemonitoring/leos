@@ -144,28 +144,13 @@
                     <li
                       euiListItem
                       class="p-3"
-                      (click)="hanldeConfirmationDeleteExpl()"
+                      (click)="hanldeConfirmationDeleteExpl(row)"
                     >
                       <span class="eui-u-color-danger-100">Delete</span>
                     </li>
                   </ul>
                 </eui-dropdown-content></eui-dropdown
               >
-
-              <app-confirm-delete-dialog
-                #confirmationForDeleteExpl
-                [title]="
-                  this.tranlsateService.instant(
-                    'page.collection.drafts.explanatory.table.actions.delete-dialog.title'
-                  )
-                "
-                [description]="
-                  this.tranlsateService.instant(
-                    'page.collection.drafts.explanatory.table.actions.delete-dialog.desc'
-                  )
-                "
-                (confrimDelete)="handleExplanatoryDelete(row)"
-              ></app-confirm-delete-dialog>
             </td>
           </tr>
         </ng-template>
@@ -341,20 +326,6 @@
                                 | translate
                             }}
                           </button>
-                          <app-confirm-delete-dialog
-                            #confirmationForDelete
-                            [title]="
-                              this.tranlsateService.instant(
-                                'page.collection.drafts.annex.delete-dialog.title'
-                              )
-                            "
-                            [description]="
-                              this.tranlsateService.instant(
-                                'page.collection.drafts.annex.delete-dialog.desc'
-                              )
-                            "
-                            (confrimDelete)="hanldeConfirmationDelete(row)"
-                          ></app-confirm-delete-dialog>
                         </li>
                       </ng-container>
                     </ul>
@@ -368,6 +339,36 @@
     </ng-container>
   </eui-card-content>
 </eui-card>
+
+<app-confirm-delete-dialog
+  #confirmationForDelete
+  [title]="
+    this.tranlsateService.instant(
+      'page.collection.drafts.annex.delete-dialog.title'
+    )
+  "
+  [description]="
+    this.tranlsateService.instant(
+      'page.collection.drafts.annex.delete-dialog.desc'
+    )
+  "
+  (confirmDeletion)="hanldeConfirmationDelete()"
+></app-confirm-delete-dialog>
+
+<app-confirm-delete-dialog
+  #confirmationForDeleteExpl
+  [title]="
+    this.tranlsateService.instant(
+      'page.collection.drafts.explanatory.table.actions.delete-dialog.title'
+    )
+  "
+  [description]="
+    this.tranlsateService.instant(
+      'page.collection.drafts.explanatory.table.actions.delete-dialog.desc'
+    )
+  "
+  (confirmDeletion)="handleExplanatoryDelete()"
+></app-confirm-delete-dialog>
 
 <eui-dialog #editTitle title="Edit title">
   <div euiInputGroup class="flex-row align-items-center">
