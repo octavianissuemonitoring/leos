@@ -37,24 +37,10 @@ import org.springframework.stereotype.Service;
 public class DocumentApiServiceProposalImpl extends DocumentApiServiceImpl {
     private static final Logger LOG = LoggerFactory.getLogger(DocumentApiServiceProposalImpl.class);
 
-    protected final DocumentContentService documentContentService;
-    protected final PackageService packageService;
-    protected final ProposalService proposalService;
-    protected final ExportService exportService;
-    protected final SecurityContext securityContext;
-    protected final MessageHelper messageHelper;
-
     protected DocumentApiServiceProposalImpl(DocumentContentService documentContentService, PackageService packageService,
                                              ProposalService proposalService, ExportService exportService, SecurityContext securityContext,
                                              MessageHelper messageHelper) {
-//        super();
         super(documentContentService, packageService, proposalService, exportService, securityContext, messageHelper);
-        this.documentContentService = documentContentService;
-        this.packageService = packageService;
-        this.proposalService = proposalService;
-        this.exportService = exportService;
-        this.securityContext = securityContext;
-        this.messageHelper = messageHelper;
     }
 
     @Override

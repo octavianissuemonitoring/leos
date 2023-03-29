@@ -18,9 +18,7 @@ import eu.europa.ec.leos.domain.cmis.LeosCategoryClass;
 import eu.europa.ec.leos.domain.cmis.LeosPackage;
 import eu.europa.ec.leos.domain.cmis.document.Proposal;
 import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
-import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.i18n.MessageHelper;
-import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.document.DocumentContentService;
 import eu.europa.ec.leos.services.document.ProposalService;
@@ -29,10 +27,7 @@ import eu.europa.ec.leos.services.export.ExportService;
 import eu.europa.ec.leos.services.store.PackageService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Service;
 
-@Instance(InstanceType.COMMISSION)
-@Service
 public abstract class DocumentApiServiceImpl implements DocumentApiService {
     private static final Logger LOG = LoggerFactory.getLogger(DocumentApiServiceImpl.class);
 
@@ -75,7 +70,6 @@ public abstract class DocumentApiServiceImpl implements DocumentApiService {
 
     abstract protected ExportOptions getExportOptions(XmlDocument original, XmlDocument currentDocument, Class<XmlDocument> clazz, boolean isWithAnnotations);
 
-    // TODO We can put this in a generic DocumentService
     private Proposal getProposal(String documentId) {
         LeosPackage leosPackage = packageService.findPackageByDocumentId(documentId);
         return proposalService.findProposalByPackagePath(leosPackage.getPath());
