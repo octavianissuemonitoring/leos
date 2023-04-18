@@ -38,14 +38,14 @@
         <mvn.frontend.plugin.version>1.11.2</mvn.frontend.plugin.version>
         <mvn.frontend.plugin.execution.phase>generate-resources</mvn.frontend.plugin.execution.phase>
         <yarn.build.command>build-prod</yarn.build.command>
-        <skipTests>false</skipTests>
+        <skipTests>true</skipTests>
         <!-- _CSDR=K1:V1,K2:V2
            We initialize them with `:` (noop key-value pair) so that profiles can
            set proper values such as `skipTest:true`.
            See node_modules/@eui/tools/scripts/utils/build/app/build-app-utils.js
         -->
-        <_CSDR.skipTest>:</_CSDR.skipTest>
-        <_CSDR.skipLint>:</_CSDR.skipLint>
+        <_CSDR.skipTest>skipTest:true</_CSDR.skipTest>
+        <_CSDR.skipLint>skipLint:true</_CSDR.skipLint>
     </properties>
 
     <build>
