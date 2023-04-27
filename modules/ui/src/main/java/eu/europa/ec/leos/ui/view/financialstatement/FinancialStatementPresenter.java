@@ -19,6 +19,7 @@ import com.google.common.eventbus.Subscribe;
 import com.vaadin.server.VaadinServletService;
 import eu.europa.ec.leos.cmis.domain.ContentImpl;
 import eu.europa.ec.leos.cmis.domain.SourceImpl;
+import eu.europa.ec.leos.domain.annotation.AnnotationStatus;
 import eu.europa.ec.leos.domain.cmis.Content;
 import eu.europa.ec.leos.domain.cmis.LeosCategory;
 import eu.europa.ec.leos.domain.cmis.LeosPackage;
@@ -28,6 +29,7 @@ import eu.europa.ec.leos.domain.cmis.document.Proposal;
 import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
 import eu.europa.ec.leos.domain.cmis.metadata.FinancialStatementMetadata;
 import eu.europa.ec.leos.domain.cmis.metadata.LeosMetadata;
+import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.domain.common.Result;
 import eu.europa.ec.leos.domain.common.TocMode;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
@@ -78,6 +80,8 @@ import eu.europa.ec.leos.ui.event.DownloadActualVersionRequestEvent;
 import eu.europa.ec.leos.ui.event.DownloadXmlVersionRequestEvent;
 import eu.europa.ec.leos.ui.event.InitLeosEditorEvent;
 import eu.europa.ec.leos.ui.event.MergeElementRequestEvent;
+import eu.europa.ec.leos.ui.event.metadata.SearchMetadataRequest;
+import eu.europa.ec.leos.ui.event.metadata.SearchMetadataResponse;
 import eu.europa.ec.leos.ui.event.revision.OpenRevisionDocumentEvent;
 import eu.europa.ec.leos.ui.event.metadata.DocumentMetadataRequest;
 import eu.europa.ec.leos.ui.event.metadata.DocumentMetadataResponse;
@@ -102,6 +106,7 @@ import eu.europa.ec.leos.web.event.component.VersionListResponseEvent;
 import eu.europa.ec.leos.web.event.view.document.ComparisonEvent;
 import eu.europa.ec.leos.web.event.view.document.ConvertAkn4euVersionDocument;
 import eu.europa.ec.leos.web.event.view.document.FetchUserPermissionsRequest;
+import eu.europa.ec.leos.web.event.view.document.InstanceTypeResolver;
 import eu.europa.ec.leos.web.event.view.document.RequestFilteredAnnotations;
 import eu.europa.ec.leos.web.event.view.document.MergeSuggestionRequest;
 import eu.europa.ec.leos.web.event.view.document.MergeSuggestionsRequest;
@@ -220,6 +225,7 @@ public class FinancialStatementPresenter extends AbstractLeosPresenter {
     protected final AttachmentProcessor attachmentProcessor;
     private final AnnotateService annotateService;
     private final CommonDelegate<FinancialStatement> commonDelegate;
+    private InstanceTypeResolver instanceTypeResolver;
 
     private final static SimpleDateFormat dateFormatter = new SimpleDateFormat("dd/MM/yyyy HH:mm");
     private String documentRef;
@@ -247,7 +253,8 @@ public class FinancialStatementPresenter extends AbstractLeosPresenter {
                                           LegService legService, ProposalService proposalService, SearchService searchService,
                                           ExportPackageService exportPackageService, NotificationService notificationService,
                                           CloneContext cloneContext, AttachmentProcessor attachmentProcessor,
-                                          AnnotateService annotateService, CommonDelegate<FinancialStatement> commonDelegate, TemplateConfigurationService templateConfigurationService) {
+                                          AnnotateService annotateService, CommonDelegate<FinancialStatement> commonDelegate,
+                                          TemplateConfigurationService templateConfigurationService, InstanceTypeResolver instanceTypeResolver) {
         super(securityContext, httpSession, eventBus, leosApplicationEventBus, uuidHelper, packageService, workspaceService);
         this.financialStatementScreen = financialStatementScreen;
         this.financialStatementProcessor = financialStatementProcessor;
@@ -280,6 +287,7 @@ public class FinancialStatementPresenter extends AbstractLeosPresenter {
         this.commonDelegate = commonDelegate;
         this.openElementEditors = new ArrayList<>();
         this.templateConfigurationService = templateConfigurationService;
+        this.instanceTypeResolver = instanceTypeResolver;
     }
 
     @Override
@@ -759,6 +767,20 @@ public class FinancialStatementPresenter extends AbstractLeosPresenter {
                     documentUpdatedByCoEditorEvent.getUser().getName()));
             financialStatementScreen.displayDocumentUpdatedByCoEditorWarning();
         }
+    }
+
+
+    @Subscribe
+    public void fetchSearchMetadata(SearchMetadataRequest event) {
+        List<AnnotateMetadata> metadataList = new ArrayList<>();
+        if (instanceTypeResolver.getInstanceType().equals(InstanceType.COMMISSION.toString()) || instanceTypeResolver.getInstanceType().equals(InstanceType.COUNCIL.toString())) {
+            AnnotateMetadata metadata = new AnnotateMetadata();
+            List<String> statusList = new ArrayList<String>();
+            statusList.add(AnnotationStatus.ALL.name());
+            metadata.setStatus(statusList);
+            metadataList.add(metadata);
+        }
+        eventBus.post(new SearchMetadataResponse(metadataList));
     }
 
     private boolean isCurrentInfoId(String versionSeriesId) {

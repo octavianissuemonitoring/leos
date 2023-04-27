@@ -302,13 +302,14 @@ define(function elementEditorModule(require) {
         if (!editor.readOnly || editor.config.isClause) {
             _removeZeroWidthSpaces(elementId);
             if (!_isEmptyElement(elementId, editor)) {
+                var eventData = _removeNonBreakingSpaceFromElement(elementId, event.data.data);
                 // set read-only to prevent changes
                 editor.setReadOnly(true);
                 // save the element being edited
                 var data = {
                     elementId: elementId,
                     elementType: elementType,
-                    elementFragment: event.data.data,
+                    elementFragment: eventData,
                     isSplit: event.data.origin === "split" ? true : false
                 };
                 editor.LEOS.saveCmdExecuted = true;

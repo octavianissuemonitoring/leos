@@ -76,7 +76,7 @@
             <level leos:depth="2" xml:id="_body__level_13" leos:editable="false" leos:deletable="false">
                 <num xml:id="_body__level_13__num">1.3.</num>
                 <heading xml:id="_body__level_13__heading" leos:editable="false">
-                    <b xml:id="_body__level_13__heading__b">The proposal/initiative relates to</b>
+                    <b xml:id="_body__level_13__heading__b">The proposal/initiative relates to:</b>
                 </heading>
                 <list leos:editable="false" class="~CHECK" xml:id="_body__level_13__list">
                     <indent xml:id="_body__level_13__list__indent_1">
@@ -101,7 +101,7 @@
                             <p xml:id="_body__level_13__list__indent_2_2__content__p">
                                 <b xml:id="_body__level_13__list__indent_2_2__content__p__b">a new action following a pilot project/preparatory action
                                     <authorialNote marker="1" placement="bottom" xml:id="_body__level_13__list__indent_2_2__content__p__b__authorialnote">
-                                        <p xml:id="_body__level_13__list__indent_2_2__content__p__b__authorialnote__p">As referred to in Article 58(2)(a) or (b)of the Regulation.</p>
+                                        <p xml:id="_body__level_13__list__indent_2_2__content__p__b__authorialnote__p">As referred to in Article 58(2)(a) or (b) of the Financial Regulation.</p>
                                     </authorialNote>
                                 </b>
                             </p>
@@ -220,7 +220,7 @@
             <level leos:depth="3" xml:id="_body__level_152" leos:editable="true" leos:deletable="false">
                 <num xml:id="_body__level_152__num">1.5.2.</num>
                 <heading xml:id="_body__level_152__heading" leos:editable="false">
-                    <i xml:id="_body__level_152__heading__i" leos:editable="false">Added value of Union involvement (it may result from different factors, e.g. coordination gains, legal certainty, greater effectiveness or complementarities). For the purposes of this point 'added value of Union involvement' is the value resulting from Union intervention which is additional to the value that would have been otherwise created by Member States alone.</i>
+                    <i xml:id="_body__level_152__heading__i" leos:editable="false">Added value of Union involvement (it may result from different factors, e.g. coordination gains, legal certainty, greater effectiveness or complementarities). For the purposes of this point 'added value of Union involvement' is the value resulting from Union intervention, which is additional to the value that would have been otherwise created by Member States alone.</i>
                 </heading>
                 <subparagraph xml:id="_body__level_152__subparagraph_3">
                     <content xml:id="_body__level_152__subparagraph_3__content">
@@ -322,22 +322,15 @@
                         </subparagraph>
                         <list class="~CHECK" xml:id="_body__level_16__list__indent_2__list" leos:editable="false">
                             <indent xml:id="_body__level_16__list__indent_2__list__indent_1">
-                                <num xml:id="_body__level_16__list__indent_2__list__indent_1__num">
-                                    <inline name="unchecked" xml:id="_body__level_16__list__indent_2__list__indent_1__num__inline">&#x2610;</inline>
-                                </num>
                                 <content xml:id="_body__level_16__list__indent_2__list__indent_1__content">
                                     <p xml:id="_body__level_16__list__indent_2__list__indent_1__content__p">Implementation with a start-up period from
                                         <inline name="date" period="yy" xml:id="_body__level_16__list__indent_2__list__indent_1__content__p__inline_1">YYYY</inline>
                                         to
-                                        <inline name="date" period="yy" xml:id="_body__level_16__list__indent_2__list__indent_1__content__p__inline_2">YYYY</inline>
-                                        ,
+                                        <inline name="date" period="yy" xml:id="_body__level_16__list__indent_2__list__indent_1__content__p__inline_2">YYYY</inline>,
                                     </p>
                                 </content>
                             </indent>
                             <indent xml:id="_body__level_16__list__indent_2__list__indent_2">
-                                <num xml:id="_body__level_16__list__indent_2__list__indent_2__num">
-                                    <inline name="unchecked" xml:id="_body__level_16__list__indent_2__list__indent_2__num__inline">&#x2610;</inline>
-                                </num>
                                 <content xml:id="_body__level_16__list__indent_2__list__indent_2__content">
                                     <p xml:id="_body__level_16__list__indent_2__list__indent_2__content__p">followed by full-scale operation.</p>
                                 </content>
@@ -438,7 +431,7 @@
                                     <inline name="unchecked" xml:id="_body__level_17__list__indent_3__list__indent_4_4__num__inline">&#x2610;</inline>
                                 </num>
                                 <content xml:id="_body__level_17__list__indent_3__list__indent_4_4__content">
-                                    <p xml:id="_body__level_17__list__indent_3__list__indent_4_4__content__p">bodies referred to in Articles 70 and 71 of the Financial Regulation</p>
+                                    <p xml:id="_body__level_17__list__indent_3__list__indent_4_4__content__p">bodies referred to in Articles 70 and 71 of the Financial Regulation;</p>
                                 </content>
                             </indent>
                             <indent leos:editable="false" xml:id="_body__level_17__list__indent_3__list__indent_5_5">
@@ -645,7 +638,7 @@
                             </tr>
                             <tr xml:id="_body__level_31__subparagraph_5_5__content__table__tr_3">
                                 <td style="border:1px solid black;text-align:center;" xml:id="_body__level_31__subparagraph_5_5__content__table__tr_3__td_1">
-                                    <p xml:id="_body__level_31__subparagraph_5_5__content__table__tr_3__td_1__p">[...]</p>
+                                    <p xml:id="_body__level_31__subparagraph_5_5__content__table__tr_3__td_1__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:left" xml:id="_body__level_31__subparagraph_5_5__content__table__tr_3__td_2_2">
                                     <p xml:id="_body__level_31__subparagraph_5_5__content__table__tr_3__td_2_2__p">[XX.YY.YY.YY]</p>
@@ -730,7 +723,7 @@
                             </tr>
                             <tr xml:id="_body__level_31__subparagraph_8__content__table__tr_3">
                                 <td style="border:1px solid black;text-align:center;" xml:id="_body__level_31__subparagraph_8__content__table__tr_3__td_1">
-                                    <p xml:id="_body__level_31__subparagraph_8__content__table__tr_3__td_1__p">[...]</p>
+                                    <p xml:id="_body__level_31__subparagraph_8__content__table__tr_3__td_1__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:left" xml:id="_body__level_31__subparagraph_8__content__table__tr_3__td_2_2">
                                     <p xml:id="_body__level_31__subparagraph_8__content__table__tr_3__td_2_2__p">[XX.YY.YY.YY]</p>
@@ -785,10 +778,15 @@
                         </content>
                     </indent>
                 </list>
+                <subparagraph leos:editable="false" xml:id="_body__level_321__subparagraph_4_4a">
+                    <content xml:id="_body__level_321__subparagraph_4_4a__content_a">
+                        <p style="text-align: right;padding-right: 12%;" xml:id="_body__level_321__subparagraph_4_4a__content_content__p_2">EUR million (to three decimal places)</p>
+                    </content>
+                </subparagraph>
                 <subparagraph leos:editable="true" leos:deletable="false" xml:id="_body__level_321__subparagraph_4">
                     <content xml:id="_body__level_321__subparagraph_4__content">
                         <!-- rotated table (landscape) -->
-                        <table style="border-collapse:collapse;width:72%;margin-left:0%;" xml:id="_body__level_321__subparagraph_4__content__table">
+                        <table style="border-collapse:collapse;width:90%;margin-left:0%;" xml:id="_body__level_321__subparagraph_4__content__table">
                             <tr xml:id="_body__level_321__subparagraph_4__content__table__tr">
                                 <td style="background-color:#D3D3D3;border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_4__content__table__tr__td_1">
                                     <p xml:id="_body__level_321__subparagraph_4__content__table__tr__td_1__p">
@@ -802,7 +800,7 @@
                                     <p xml:id="_body__level_321__subparagraph_4__content__table__tr__td_2_2__p">Number</p>
                                 </td>
                                 <td style="border:1px solid black;text-align:left;width:63.1%" xml:id="_body__level_321__subparagraph_4__content__table__tr__td_3">
-                                    <p xml:id="_body__level_321__subparagraph_4__content__table__tr__td_3__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_4__content__table__tr__td_3__p"></p>
                                 </td>
                             </tr>
                         </table>
@@ -903,7 +901,7 @@
                                 <td style="width: 72.0pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_1__tr_3_3__td_2_2">
                                     <p style="margin: 1.0pt 0cm 1.0pt 0cm;" xml:id="_body__level_321__subparagraph_5_5__content__table_1__tr_3_3__td_2_2__p">Commitments</p>
                                 </td>
-                                <td colspan="2" style="width: 32.7pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_1__tr_3_3__td_3_3">
+                                <td colspan="2" style="width: 56.5pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_1__tr_3_3__td_3_3">
                                     <p style="text-align: center; margin: 1.0pt 0cm 1.0pt 0cm;" xml:id="_body__level_321__subparagraph_5_5__content__table_1__tr_3_3__td_3_3__p">(1a)</p>
                                 </td>
                                 <td style="width: 43.4pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_1__tr_3_3__td_4_4">
@@ -978,7 +976,7 @@
                                 <td style="width: 72.0pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_1__tr_5_5__td_2_2">
                                     <p style="margin: 1.0pt 0cm 1.0pt 0cm;" xml:id="_body__level_321__subparagraph_5_5__content__table_1__tr_5_5__td_2_2__p">Commitments</p>
                                 </td>
-                                <td colspan="2" style="width: 32.7pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_1__tr_5_5__td_3_3">
+                                <td colspan="2" style="width: 56.5pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_1__tr_5_5__td_3_3">
                                     <p style="text-align: center; margin: 1.0pt 0cm 1.0pt 0cm;" xml:id="_body__level_321__subparagraph_5_5__content__table_1__tr_5_5__td_3_3__p">(1b)</p>
                                 </td>
                                 <td style="width: 43.4pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_1__tr_5_5__td_4_4">
@@ -1158,7 +1156,7 @@
                                 <td style="width: 72.0pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_1__tr_9_9__td_2_2">
                                     <p xml:id="_body__level_321__subparagraph_5_5__content__table_1__tr_9_9__td_2_2__p">Commitments</p>
                                 </td>
-                                <td colspan="2" style="width: 32.7pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_1__tr_9_9__td_3_3">
+                                <td colspan="2" style="width: 56.5pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_1__tr_9_9__td_3_3">
                                     <p style="text-align: center;" xml:id="_body__level_321__subparagraph_5_5__content__table_1__tr_9_9__td_3_3__p">=1a+1b +3</p>
                                 </td>
                                 <td style="width: 43.4pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_1__tr_9_9__td_4_4">
@@ -1280,7 +1278,7 @@
                                 <td style="width: 72.0pt; border: solid windowtext 1.0pt; border-left: none; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_1__td_2_2">
                                     <p style="margin: 2.4pt 0cm 2.4pt 0cm;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_1__td_2_2__p">Commitments</p>
                                 </td>
-                                <td style="width: 32.7pt; border: solid windowtext 1.0pt; border-left: none; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_1__td_3_3">
+                                <td style="width: 56.5pt; border: solid windowtext 1.0pt; border-left: none; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_1__td_3_3">
                                     <p style="text-align: center; margin: 2.4pt 0cm 2.4pt 0cm;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_1__td_3_3__p">(4)</p>
                                 </td>
                                 <td style="width: 43.4pt; border: solid windowtext 1.0pt; border-left: none; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_1__td_4_4">
@@ -1316,7 +1314,7 @@
                                 <td style="width: 72.0pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_2_2__td_1">
                                     <p style="margin: 2.4pt 0cm 2.4pt 0cm;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_2_2__td_1__p">Payments</p>
                                 </td>
-                                <td style="width: 32.7pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_2_2__td_2_2">
+                                <td style="width: 43.4pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_2_2__td_2_2">
                                     <p style="text-align: center; margin: 2.4pt 0cm 2.4pt 0cm;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_2_2__td_2_2__p">(5)</p>
                                 </td>
                                 <td style="width: 43.4pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_2_2__td_3_3">
@@ -1352,7 +1350,7 @@
                                 <td colspan="2" style="width: 270.0pt; border: solid windowtext 1.0pt; border-top: none; padding: 0cm 5.4pt 0cm 5.4pt; height: 26.65pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_3_3__td_1">
                                     <p style="margin: 2.4pt 0cm 2.4pt 0cm;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_3_3__td_1__p">• TOTAL appropriations of an administrative nature financed from the envelope for specific programmes</p>
                                 </td>
-                                <td style="width: 32.7pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 26.65pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_3_3__td_2_2">
+                                <td style="width: 43.4pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 26.65pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_3_3__td_2_2">
                                     <p style="text-align: center; margin: 2.4pt 0cm 2.4pt 0cm;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_3_3__td_2_2__p">(6)</p>
                                 </td>
                                 <td style="width: 43.4pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 26.65pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_3_3__td_3_3">
@@ -1409,8 +1407,8 @@
                                 <td style="width: 72.0pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_4_4__td_2_2">
                                     <p xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_4_4__td_2_2__p">Commitments</p>
                                 </td>
-                                <td style="width: 32.7pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_4_4__td_3_3">
-                                    <p style="text-align: center;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_4_4__td_3_3__p">=4+ 6</p>
+                                <td style="width: 56.5pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_4_4__td_3_3">
+                                    <p style="text-align: center;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_4_4__td_3_3__p">=4+6</p>
                                 </td>
                                 <td style="width: 43.4pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_4_4__td_4_4">
                                     <p style="text-align: right; margin: 1.0pt 0cm 1.0pt 0cm;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_4_4__td_4_4__p"> </p>
@@ -1445,8 +1443,8 @@
                                 <td style="width: 72.0pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_5__td_1">
                                     <p xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_5__td_1__p">Payments</p>
                                 </td>
-                                <td style="width: 32.7pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_5__td_2_2">
-                                    <p style="text-align: center;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_5__td_2_2__p">=5+ 6</p>
+                                <td style="width: 43.4pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_5__td_2_2">
+                                    <p style="text-align: center;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_5__td_2_2__p">=5+6</p>
                                 </td>
                                 <td style="width: 43.4pt; border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_5__td_3_3">
                                     <p style="text-align: right; margin: 1.0pt 0cm 1.0pt 0cm;" xml:id="_body__level_321__subparagraph_5_5__content__table_2__tr_5__td_3_3__p"> </p>
@@ -1495,67 +1493,75 @@
                         <!-- rotated table -->
                         <table style="border-collapse:collapse;margin-left:0%;" xml:id="_body__level_321__subparagraph_7_7__content__table">
                             <tr xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1">
-                                <td rowspan="2" style="border:1px solid black;text-align:left;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_1">
+                                <td rowspan="2" style="width: 198.0pt; border:1px solid black;text-align:left;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_1">
                                     <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_1__p">• TOTAL operational appropriations (all operational headings)</p>
                                 </td>
-                                <td style="border:1px solid black;text-align:left;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_2_2">
+                                <td style="width: 72.0pt; border:1px solid black;text-align:left; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;"
+                                    xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_2_2">
                                     <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_2_2__p">Commitments</p>
                                 </td>
-                                <td style="border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_3_3">
+                                <td style="width: 56.5pt; border:1px solid black;text-align:center; padding: 0cm 5.4pt 0cm 5.4pt;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_3_3">
                                     <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_3_3__p">(4)</p>
                                 </td>
-                                <td style="border:1px solid black;text-align:right;width: 50px;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_4_4">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_4_4__p">[...]</p>
+                                <td style="width: 43.4pt; border:1px solid black;text-align:right;padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_4_4">
+                                    <p style="margin: 1.0pt 0cm 1.0pt 0cm;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_4_4__p"> </p>
                                 </td>
-                                <td style="border:1px solid black;text-align:right;width: 50px;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_5_5">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_5_5__p">[...]</p>
+                                <td style="width: 43.4pt; border:1px solid black;text-align:right;padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_5_5">
+                                    <p style="margin: 1.0pt 0cm 1.0pt 0cm;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_5_5__p"> </p>
                                 </td>
-                                <td style="border:1px solid black;text-align:right;width: 50px;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_6_6">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_6_6__p">[...]</p>
+                                <td style="width: 43.4pt; border:1px solid black;text-align:right;padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_6_6">
+                                    <p style="margin: 1.0pt 0cm 1.0pt 0cm;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_6_6__p"> </p>
                                 </td>
-                                <td style="border:1px solid black;text-align:right;width: 50px;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_7_7">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_7_7__p">[...]</p>
+                                <td style="width: 43.4pt; border:1px solid black;text-align:right;padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_7_7">
+                                    <p style="margin: 1.0pt 0cm 1.0pt 0cm;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_7_7__p"> </p>
                                 </td>
-                                <td style="border:1px solid black;text-align:right;width: 50px;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_8_8">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_8_8__p">[...]</p>
+                                <td style="width: 43.4pt; border:1px solid black;text-align:right;padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_8_8">
+                                    <p style="margin: 1.0pt 0cm 1.0pt 0cm;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_8_8__p"> </p>
                                 </td>
-                                <td style="border:1px solid black;text-align:right;width: 50px;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_9_9">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_9_9__p">[...]</p>
+                                <td style="width: 43.4pt; border:1px solid black;text-align:right;padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_9_9">
+                                    <p style="margin: 1.0pt 0cm 1.0pt 0cm;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_9_9__p"> </p>
                                 </td>
-                                <td style="border:1px solid black;text-align:right;width: 50px;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_10">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_10__p">
-                                        <b xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_10__p__b">[...]</b>
+                                <td style="width: 43.4pt; border:1px solid black;text-align:right;padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_10_10">
+                                    <p style="margin: 1.0pt 0cm 1.0pt 0cm;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_10_10__p"> </p>
+                                </td>
+                                <td style="width: 88.85pt; border:1px solid black;text-align:right;padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_11">
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_11__p">
+                                        <b xml:id="_body__level_321__subparagraph_7_7__content__table__tr_1__td_11__p__b"> </b>
                                     </p>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2">
-                                <td style="border:1px solid black;text-align:left;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_1">
+                                <td style="width: 72.0pt; border:1px solid black;text-align:left; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;"
+                                    xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_1">
                                     <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_1__p">Payments</p>
                                 </td>
                                 <td style="border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_2_2">
                                     <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_2_2__p">(5)</p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_3_3">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_3_3__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_3_3__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_4_4">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_4_4__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_4_4__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_5_5">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_5_5__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_5_5__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_6_6">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_6_6__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_6_6__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_7_7">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_7_7__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_7_7__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_8_8">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_8_8__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_8_8__p"></p>
                                 </td>
-                                <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_9">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_9__p">
-                                        <b xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_9__p__b">[...]</b>
+                                <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_9_9">
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_9_9__p"></p>
+                                </td>
+                                <td style="width: 88.85pt; border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_10">
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_10__p">
+                                        <b xml:id="_body__level_321__subparagraph_7_7__content__table__tr_2_2__td_10__p__b"></b>
                                     </p>
                                 </td>
                             </tr>
@@ -1568,26 +1574,29 @@
                                     <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_2_2__p">(6)</p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_3_3">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_3_3__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_3_3__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_4_4">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_4_4__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_4_4__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_5_5">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_5_5__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_5_5__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_6_6">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_6_6__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_6_6__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_7_7">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_7_7__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_7_7__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_8_8">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_8_8__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_8_8__p"></p>
                                 </td>
-                                <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_9">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_9__p">
-                                        <b xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_9__p__b">[...]</b>
+                                <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_9_9">
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_9_9__p"></p>
+                                </td>
+                                <td style="width: 88.85pt; border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_10">
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_10__p">
+                                        <b xml:id="_body__level_321__subparagraph_7_7__content__table__tr_3_3__td_10__p__b"></b>
                                     </p>
                                 </td>
                             </tr>
@@ -1604,64 +1613,72 @@
                                         (Reference amount)
                                     </p>
                                 </td>
-                                <td style="border:1px solid black;text-align:left;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_2_2">
+                                <td style="width: 72.0pt; border:1px solid black;text-align:left; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;"
+                                    xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_2_2">
                                     <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_2_2__p">Commitments</p>
                                 </td>
                                 <td style="border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_3_3">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_3_3__p">=4+ 6</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_3_3__p">=4+6</p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_4_4">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_4_4__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_4_4__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_5_5">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_5_5__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_5_5__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_6_6">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_6_6__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_6_6__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_7_7">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_7_7__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_7_7__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_8_8">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_8_8__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_8_8__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_9_9">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_9_9__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_9_9__p"></p>
                                 </td>
-                                <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_10">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_10__p">
-                                        <b xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_10__p__b">[...]</b>
+                                <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_10_10">
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_10_10__p"></p>
+                                </td>
+                                <td style="width: 88.85pt; border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_11">
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_11__p">
+                                        <b xml:id="_body__level_321__subparagraph_7_7__content__table__tr_4_4__td_11__p__b"></b>
                                     </p>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5">
-                                <td style="border:1px solid black;text-align:left;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_1">
+                                <td style="width: 72.0pt; border:1px solid black;text-align:left; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;"
+                                    xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_1">
                                     <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_1__p">Payments</p>
                                 </td>
                                 <td style="border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_2_2">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_2_2__p">=5+ 6</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_2_2__p">=5+6</p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_3_3">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_3_3__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_3_3__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_4_4">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_4_4__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_4_4__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_5_5">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_5_5__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_5_5__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_6_6">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_6_6__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_6_6__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_7_7">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_7_7__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_7_7__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_8_8">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_8_8__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_8_8__p"></p>
                                 </td>
-                                <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_9">
-                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_9__p">
-                                        <b xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_9__p__b">[...]</b>
+                                <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_9_9">
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_9_9__p"></p>
+                                </td>
+                                <td style="width: 88.85pt; border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_10">
+                                    <p xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_10__p">
+                                        <b xml:id="_body__level_321__subparagraph_7_7__content__table__tr_5__td_10__p__b"></b>
                                     </p>
                                 </td>
                             </tr>
@@ -1715,31 +1732,28 @@
                         <!-- rotated table -->
                         <table style="border-collapse:collapse;margin-left:0%;" xml:id="_body__level_321__subparagraph_9_9__content__table">
                             <tr xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1">
-                                <td style="border:none;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_1">
+                                <td style="border:none; width: 198.0pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_1">
                                     <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_1__p"/>
                                 </td>
-                                <td style="border:none;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_2_2">
+                                <td style="border:none; width: 145pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_2_2">
                                     <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_2_2__p"/>
                                 </td>
-                                <td style="border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_3_3">
+                                <td style="width: 43.4pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_3_3">
                                     <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_3_3__p">Year N</p>
                                 </td>
-                                <td style="border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_4_4">
+                                <td style="width: 43.4pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_4_4">
                                     <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_4_4__p">Year N+1</p>
                                 </td>
-                                <td style="border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_5_5">
+                                <td style="width: 43.4pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_5_5">
                                     <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_5_5__p">Year N+2</p>
                                 </td>
-                                <td style="border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_6_6">
+                                <td style="width: 43.4pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_6_6">
                                     <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_6_6__p">Year N+3</p>
                                 </td>
-                                <td style="border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_7_7">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_7_7__p"/>
+                                <td colspan = "3" style="width: 130pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_7_7">
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_7_7__p">Enter as many years as necessary to show the duration of the impact (see point 1.6)</p>
                                 </td>
-                                <td style="border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_8_8">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_8_8__p">Enter as many years as necessary to show the duration of the impact (see point 1.6)</p>
-                                </td>
-                                <td style="border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_9">
+                                <td style="width: 88.85pt; border: solid black;text-align:center;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_9">
                                     <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_9__p">
                                         <b xml:id="_body__level_321__subparagraph_9_9__content__table__tr_1__td_9__p__b">TOTAL</b>
                                     </p>
@@ -1749,7 +1763,7 @@
                                 <td style="border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_2_2__td_1">
                                     <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_2_2__td_1__p">DG: &lt;…….&gt;</p>
                                 </td>
-                                <td colspan="8" style=";border:none;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_2_2__td_2">
+                                <td colspan="9" style=";border:none;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_2_2__td_2">
                                     <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_2_2__td_2__p"/>
                                 </td>
                             </tr>
@@ -1758,25 +1772,30 @@
                                     <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_1__p">• Human Resources</p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_2_2">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_2_2__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_2_2__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_3_3">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_3_3__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_3_3__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_4_4">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_4_4__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_4_4__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_5_5">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_5_5__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_5_5__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_6_6">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_6_6__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_6_6__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_7_7">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_7_7__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_7_7__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_8">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_8__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_8__p"></p>
+                                </td>
+                                <td style="border:solid black;text-align:right; border-bottom: 1px solid;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_9">
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_9__p">
+                                        <b xml:id="_body__level_321__subparagraph_9_9__content__table__tr_3_3__td_9__p__b"> </b>
+                                    </p>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4">
@@ -1784,25 +1803,30 @@
                                     <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_1__p">• Other administrative expenditure</p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_2_2">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_2_2__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_2_2__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_3_3">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_3_3__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_3_3__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_4_4">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_4_4__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_4_4__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_5_5">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_5_5__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_5_5__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_6_6">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_6_6__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_6_6__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_7_7">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_7_7__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_7_7__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_8">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_8__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_8__p"></p>
+                                </td>
+                                <td style="border: solid black;text-align:right; border-top: 1px solid; border-bottom: 1px solid;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_9">
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_9__p">
+                                        <b xml:id="_body__level_321__subparagraph_9_9__content__table__tr_4_4__td_9__p__b"> </b>
+                                    </p>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5">
@@ -1815,25 +1839,30 @@
                                     <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_2_2__p">Appropriations</p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_3_3">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_3_3__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_3_3__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_4_4">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_4_4__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_4_4__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_5_5">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_5_5__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_5_5__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_6_6">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_6_6__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_6_6__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_7_7">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_7_7__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_7_7__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_8_8">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_8_8__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_8_8__p"></p>
                                 </td>
                                 <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_9">
-                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_9__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_9__p"></p>
+                                </td>
+                                <td style="border:solid black;text-align:right;border-top: 1px solid;" xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_10">
+                                    <p xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_10__p">
+                                        <b xml:id="_body__level_321__subparagraph_9_9__content__table__tr_5__td_10__p__b"> </b>
+                                    </p>
                                 </td>
                             </tr>
                         </table>
@@ -1845,7 +1874,7 @@
                         <!-- rotated table -->
                         <table style="border-collapse:collapse;margin-left:0%;" xml:id="_body__level_321__subparagraph_10_10__content__table">
                             <tr xml:id="_body__level_321__subparagraph_10_10__content__table__tr">
-                                <td style="border:1px solid black;text-align:center; background-color:#D3D3D3;" xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_1">
+                                <td style="border:1px solid black;text-align:center; background-color:#D3D3D3; width: 198.0pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_1">
                                     <p xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_1__p">
                                         <b xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_1__p__b">TOTAL appropriations
                                             <br xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_1__p__b__br"/>
@@ -1855,29 +1884,32 @@
                                         of the multiannual financial framework 
                                     </p>
                                 </td>
-                                <td style="border:1px solid black;text-align:left;" xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_2_2">
+                                <td style="border:1px solid black;text-align:left; width: 145pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_2_2">
                                     <p xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_2_2__p">(Total commitments = Total payments)</p>
                                 </td>
-                                <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_3_3">
-                                    <p xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_3_3__p">[...]</p>
+                                <td style="width: 43.4pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_3_3">
+                                    <p xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_3_3__p"></p>
                                 </td>
-                                <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_4_4">
-                                    <p xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_4_4__p">[...]</p>
+                                <td style="width: 43.4pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_4_4">
+                                    <p xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_4_4__p"></p>
                                 </td>
-                                <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_5_5">
-                                    <p xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_5_5__p_1">[...]</p>
+                                <td style="width: 43.4pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_5_5">
+                                    <p xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_5_5__p_1"></p>
                                 </td>
-                                <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_6_6">
-                                    <p xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_6_6__p_1">[...]</p>
+                                <td style="width: 43.4pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_6_6">
+                                    <p xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_6_6__p_1"></p>
                                 </td>
-                                <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_7_7">
-                                    <p xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_7_7__p">[...]</p>
+                                <td style="width: 43.4pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_7_7">
+                                    <p xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_7_7__p"></p>
                                 </td>
-                                <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_8_8">
-                                    <p xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_8_8__p">[...]</p>
+                                <td style="width: 43.4pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_8_8">
+                                    <p xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_8_8__p"></p>
                                 </td>
-                                <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_9">
-                                    <p xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_9__p">[...]</p>
+                                <td style="width: 43.4pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt; border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_9">
+                                    <p xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_9__p"></p>
+                                </td>
+                                <td style="width: 88.85pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt; border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_10">
+                                    <p xml:id="_body__level_321__subparagraph_10_10__content__table__tr__td_10__p"></p>
                                 </td>
                             </tr>
                         </table>
@@ -1894,42 +1926,39 @@
                         <!-- rotated table -->
                         <table style="border-collapse:collapse;margin-bottom:25px;margin-left:0%" xml:id="_body__level_321__subparagraph_12__content__table">
                             <tr xml:id="_body__level_321__subparagraph_12__content__table__tr_1">
-                                <td style="border:none;" xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_1">
+                                <td style="border:none; width: 198.0pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_1">
                                     <p xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_1__p"/>
                                 </td>
-                                <td style="border:none;" xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_2_2">
+                                <td style="border:none; width: 145pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;" xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_2_2">
                                     <p xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_2_2__p"/>
                                 </td>
-                                <td style="border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_3_3">
+                                <td style="width: 43.4pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_3_3">
                                     <p xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_3_3__p">Year N
                                         <authorialNote marker="9" placement="bottom" xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_3_3__p__authorialnote">
                                             <p xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_3_3__p__authorialnote__p">Year N is the year in which implementation of the proposal/initiative starts. Please replace "N" by the expected first year of implementation (for instance: 2021). The same for the following years.</p>
                                         </authorialNote>
                                     </p>
                                 </td>
-                                <td style="border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_4_4">
+                                <td style="width: 43.4pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_4_4">
                                     <p xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_4_4__p">Year N+1</p>
                                 </td>
-                                <td style="border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_5_5">
+                                <td style="width: 43.4pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_5_5">
                                     <p xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_5_5__p">Year N+2</p>
                                 </td>
-                                <td style="border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_6_6">
+                                <td style="width: 43.4pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_6_6">
                                     <p xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_6_6__p">Year N+3</p>
                                 </td>
-                                <td style="border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_7_7">
-                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_7_7__p"/>
+                                <td colspan="3" style="width: 130pt; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_7_7">
+                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_7_7__p">Enter as many years as necessary to show the duration of the impact (see point 1.6)</p>
                                 </td>
-                                <td style="border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_8_8">
-                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_8_8__p">Enter as many years as necessary to show the duration of the impact (see point 1.6)</p>
-                                </td>
-                                <td style="border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_9">
-                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_9__p">
-                                        <b xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_9__p__b">TOTAL</b>
+                                <td style="width: 88.85pt; border:1px solid black;text-align:center;" xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_8">
+                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_8__p">
+                                        <b xml:id="_body__level_321__subparagraph_12__content__table__tr_1__td_8__p__b">TOTAL</b>
                                     </p>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2">
-                                <td rowspan="2" style="border:1px solid          black;text-align:center;" xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_1">
+                                <td rowspan="2" style="border:1px solid black; background-color:#D3D3D3; text-align:center;" xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_1">
                                     <p xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_1__p">
                                         <b xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_1__p__b">TOTAL appropriations
                                             <br xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_1__p__b__br"/>
@@ -1939,58 +1968,66 @@
                                         of the multiannual financial framework 
                                     </p>
                                 </td>
-                                <td style="border:1px solid          black;text-align:left;" xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_2_2">
+                                <td style="width: 72.0pt; border:1px solid black;text-align:left; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;"
+                                    xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_2_2">
                                     <p xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_2_2__p">Commitments</p>
                                 </td>
-                                <td style="border:1px solid          black;text-align:right;" xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_3_3">
-                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_3_3__p">[...]</p>
+                                <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_3_3">
+                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_3_3__p"></p>
                                 </td>
-                                <td style="border:1px solid          black;text-align:right;" xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_4_4">
-                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_4_4__p">[...]</p>
+                                <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_4_4">
+                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_4_4__p"></p>
                                 </td>
-                                <td style="border:1px solid          black;text-align:right;" xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_5_5">
-                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_5_5__p">[...]</p>
+                                <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_5_5">
+                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_5_5__p"></p>
                                 </td>
-                                <td style="border:1px solid          black;text-align:right;" xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_6_6">
-                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_6_6__p">[...]</p>
+                                <td style="border:1px solid black;text-align:right;" xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_6_6">
+                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_6_6__p"></p>
                                 </td>
                                 <td style="border:1px solid          black;text-align:right;" xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_7_7">
-                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_7_7__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_7_7__p"></p>
                                 </td>
                                 <td style="border:1px solid          black;text-align:right;" xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_8_8">
-                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_8_8__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_8_8__p"></p>
                                 </td>
                                 <td style="border:1px solid          black;text-align:right;" xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_9">
-                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_9__p">
-                                        <b xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_9__p__b">[...]</b>
+                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_9__p"></p>
+                                </td>
+                                <td style="border:1px solid          black;text-align:right;" xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_10">
+                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_10__p">
+                                        <b xml:id="_body__level_321__subparagraph_12__content__table__tr_2_2__td_10__p__b"></b>
                                     </p>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_321__subparagraph_12__content__table__tr_3">
-                                <td style="border:1px solid          black;text-align:left;" xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_1">
+                                <td style="width: 72.0pt; border:1px solid black;text-align:left; padding: 0cm 5.4pt 0cm 5.4pt; height: 13.85pt;"
+                                    xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_1">
                                     <p xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_1__p">Payments</p>
                                 </td>
                                 <td style="border:1px solid          black;text-align:right;" xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_2_2">
-                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_2_2__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_2_2__p"></p>
                                 </td>
                                 <td style="border:1px solid          black;text-align:right;" xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_3_3">
-                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_3_3__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_3_3__p"></p>
                                 </td>
                                 <td style="border:1px solid          black;text-align:right;" xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_4_4">
-                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_4_4__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_4_4__p"></p>
                                 </td>
                                 <td style="border:1px solid          black;text-align:right;" xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_5_5">
-                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_5_5__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_5_5__p"></p>
                                 </td>
                                 <td style="border:1px solid          black;text-align:right;" xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_6_6">
-                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_6_6__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_6_6__p"></p>
                                 </td>
                                 <td style="border:1px solid          black;text-align:right;" xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_7_7">
-                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_7_7__p">[...]</p>
+                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_7_7__p"></p>
                                 </td>
                                 <td style="border:1px solid          black;text-align:right;" xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_8">
-                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_8__p">
-                                        <b xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_8__p__b">[...]</b>
+                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_8__p"></p>
+                                </td>
+                                <td style="border:1px solid          black;text-align:right;" xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_9">
+                                    <p xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_9__p">
+                                        <b xml:id="_body__level_321__subparagraph_12__content__table__tr_3__td_9__p__b"></b>
                                     </p>
                                 </td>
                             </tr>
@@ -2145,58 +2182,58 @@
                                     <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_1__p">- Output</p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_2_2">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_2_2__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_2_2__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_3_3">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_3_3__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_3_3__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_4_4">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_4_4__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_4_4__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_5_5">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_5_5__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_5_5__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_6_6">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_6_6__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_6_6__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_7_7">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_7_7__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_7_7__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_8_8">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_8_8__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_8_8__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_9_9">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_9_9__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_9_9__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_10_10">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_10_10__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_10_10__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_11_11">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_11_11__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_11_11__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_12_12">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_12_12__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_12_12__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_13_13">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_13_13__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_13_13__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_14_14">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_14_14__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_14_14__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_15_15">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_15_15__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_15_15__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_16_16">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_16_16__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_16_16__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_17_17">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_17_17__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_17_17__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_18_18">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_18_18__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_18_18__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_19">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_19__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_5_5__td_19__p"></p>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6">
@@ -2204,58 +2241,58 @@
                                     <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_1__p">- Output</p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_2_2">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_2_2__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_2_2__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_3_3">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_3_3__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_3_3__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_4_4">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_4_4__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_4_4__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_5_5">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_5_5__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_5_5__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_6_6">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_6_6__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_6_6__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_7_7">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_7_7__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_7_7__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_8_8">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_8_8__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_8_8__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_9_9">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_9_9__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_9_9__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_10_10">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_10_10__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_10_10__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_11_11">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_11_11__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_11_11__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_12_12">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_12_12__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_12_12__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_13_13">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_13_13__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_13_13__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_14_14">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_14_14__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_14_14__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_15_15">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_15_15__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_15_15__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_16_16">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_16_16__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_16_16__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_17_17">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_17_17__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_17_17__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_18_18">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_18_18__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_18_18__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_19">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_19__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_6_6__td_19__p"></p>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7">
@@ -2263,58 +2300,58 @@
                                     <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_1__p">- Output</p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_2_2">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_2_2__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_2_2__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_3_3">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_3_3__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_3_3__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_4_4">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_4_4__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_4_4__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_5_5">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_5_5__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_5_5__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_6_6">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_6_6__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_6_6__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_7_7">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_7_7__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_7_7__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_8_8">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_8_8__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_8_8__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_9_9">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_9_9__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_9_9__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_10_10">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_10_10__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_10_10__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_11_11">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_11_11__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_11_11__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_12_12">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_12_12__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_12_12__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_13_13">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_13_13__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_13_13__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_14_14">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_14_14__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_14_14__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_15_15">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_15_15__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_15_15__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_16_16">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_16_16__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_16_16__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_17_17">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_17_17__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_17_17__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_18_18">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_18_18__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_18_18__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_19">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_19__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_7_7__td_19__p"></p>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8">
@@ -2322,52 +2359,52 @@
                                     <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_1__p">Subtotal for specific objective No 1</p>
                                 </td>
                                 <td style="border:1px solid black;border-bottom:solid;" xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_2_2">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_2_2__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_2_2__p"></p>
                                 </td>
                                 <td style="border:1px solid black;border-bottom:solid;" xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_3_3">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_3_3__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_3_3__p"></p>
                                 </td>
                                 <td style="border:1px solid black;border-bottom:solid;" xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_4_4">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_4_4__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_4_4__p"></p>
                                 </td>
                                 <td style="border:1px solid black;border-bottom:solid;" xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_5_5">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_5_5__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_5_5__p"></p>
                                 </td>
                                 <td style="border:1px solid black;border-bottom:solid;" xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_6_6">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_6_6__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_6_6__p"></p>
                                 </td>
                                 <td style="border:1px solid black;border-bottom:solid;" xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_7_7">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_7_7__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_7_7__p"></p>
                                 </td>
                                 <td style="border:1px solid black;border-bottom:solid;" xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_8_8">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_8_8__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_8_8__p"></p>
                                 </td>
                                 <td style="border:1px solid black;border-bottom:solid;" xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_9_9">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_9_9__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_9_9__p"></p>
                                 </td>
                                 <td style="border:1px solid black;border-bottom:solid;" xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_10_10">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_10_10__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_10_10__p"></p>
                                 </td>
                                 <td style="border:1px solid black;border-bottom:solid;" xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_11_11">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_11_11__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_11_11__p"></p>
                                 </td>
                                 <td style="border:1px solid black;border-bottom:solid;" xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_12_12">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_12_12__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_12_12__p"></p>
                                 </td>
                                 <td style="border:1px solid black;border-bottom:solid;" xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_13_13">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_13_13__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_13_13__p"></p>
                                 </td>
                                 <td style="border:1px solid black;border-bottom:solid;" xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_14_14">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_14_14__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_14_14__p"></p>
                                 </td>
                                 <td style="border:1px solid black;border-bottom:solid;" xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_15_15">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_15_15__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_15_15__p"></p>
                                 </td>
                                 <td style="border:1px solid black;border-bottom:solid;" xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_16_16">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_16_16__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_16_16__p"></p>
                                 </td>
                                 <td style="border:1px solid black;border-bottom:solid;" xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_17">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_17__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_8_8__td_17__p"></p>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_322__subparagraph_4__content__table__tr_9_9">
@@ -2383,58 +2420,58 @@
                                     <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_1__p">- Output</p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_2_2">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_2_2__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_2_2__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_3_3">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_3_3__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_3_3__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_4_4">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_4_4__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_4_4__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_5_5">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_5_5__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_5_5__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_6_6">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_6_6__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_6_6__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_7_7">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_7_7__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_7_7__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_8_8">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_8_8__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_8_8__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_9_9">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_9_9__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_9_9__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_10_10">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_10_10__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_10_10__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_11_11">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_11_11__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_11_11__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_12_12">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_12_12__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_12_12__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_13_13">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_13_13__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_13_13__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_14_14">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_14_14__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_14_14__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_15_15">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_15_15__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_15_15__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_16_16">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_16_16__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_16_16__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_17_17">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_17_17__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_17_17__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_18_18">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_18_18__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_18_18__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_19">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_19__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_10_10__td_19__p"></p>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11">
@@ -2442,107 +2479,107 @@
                                     <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_1__p">Subtotal for specific objective No 2</p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_2_2">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_2_2__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_2_2__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_3_3">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_3_3__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_3_3__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_4_4">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_4_4__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_4_4__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_5_5">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_5_5__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_5_5__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_6_6">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_6_6__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_6_6__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_7_7">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_7_7__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_7_7__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_8_8">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_8_8__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_8_8__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_9_9">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_9_9__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_9_9__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_10_10">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_10_10__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_10_10__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_11_11">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_11_11__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_11_11__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_12_12">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_12_12__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_12_12__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_13_13">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_13_13__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_13_13__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_14_14">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_14_14__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_14_14__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_15_15">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_15_15__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_15_15__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_16_16">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_16_16__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_16_16__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_17">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_17__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_11_11__td_17__p"></p>
                                 </td>
                             </tr>
                             <tr style="border: solid;" xml:id="_body__level_322__subparagraph_4__content__table__tr_12">
                                 <td colspan="3" xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_1">
                                     <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_1__p">
-                                        <b xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_1__p__b">TOTAL COST</b>
+                                        <b xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_1__p__b">TOTALS</b>
                                     </p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_2_2">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_2_2__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_2_2__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_3_3">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_3_3__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_3_3__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_4_4">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_4_4__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_4_4__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_5_5">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_5_5__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_5_5__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_6_6">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_6_6__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_6_6__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_7_7">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_7_7__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_7_7__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_8_8">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_8_8__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_8_8__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_9_9">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_9_9__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_9_9__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_10_10">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_10_10__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_10_10__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_11_11">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_11_11__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_11_11__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_12_12">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_12_12__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_12_12__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_13_13">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_13_13__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_13_13__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_14_14">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_14_14__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_14_14__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_15_15">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_15_15__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_15_15__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_16_16">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_16_16__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_16_16__p"></p>
                                 </td>
                                 <td style="border:1px solid black;" xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_17">
-                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_17__p">[...]</p>
+                                    <p xml:id="_body__level_322__subparagraph_4__content__table__tr_12__td_17__p"></p>
                                 </td>
                             </tr>
                         </table>
@@ -2575,7 +2612,7 @@
                 </list>
                 <subparagraph style="text-align: right;padding-right:20%;" xml:id="_body__level_323__subparagraph_4">
                     <content xml:id="_body__level_323__subparagraph_4__content">
-                        <p xml:id="_body__level_323__subparagraph_4__content__p">Commitment appropriations in EUR million (to three decimal places)</p>
+                        <p xml:id="_body__level_323__subparagraph_4__content__p">EUR million (to three decimal places)</p>
                     </content>
                 </subparagraph>
                 <subparagraph leos:editable="true" leos:deletable="false" xml:id="_body__level_323__subparagraph_5">
@@ -2616,7 +2653,7 @@
                                 <td style="border: solid windowtext 1.0pt; border-left: none; " xml:id="_body__level_323__subparagraph_5__content__table__tr_1__td_6_6">
                                     <p xml:id="_body__level_323__subparagraph_5__content__table__tr_1__td_6_6__p">Enter as many years as necessary to show the duration of the impact (see point 1.6)</p>
                                 </td>
-                                <td xml:id="_body__level_323__subparagraph_5__content__table__tr_1__td_7">
+                                <td style="border:solid;" xml:id="_body__level_323__subparagraph_5__content__table__tr_1__td_7">
                                     <p xml:id="_body__level_323__subparagraph_5__content__table__tr_1__td_7__p">
                                         <b xml:id="_body__level_323__subparagraph_5__content__table__tr_1__td_7__p__b">TOTAL</b>
                                     </p>
@@ -2652,8 +2689,10 @@
                                 <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_3_3__td_6_6">
                                     <p xml:id="_body__level_323__subparagraph_5__content__table__tr_3_3__td_6_6__p"> </p>
                                 </td>
-                                <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_3_3__td_7">
-                                    <p xml:id="_body__level_323__subparagraph_5__content__table__tr_3_3__td_7__p"> </p>
+                                <td style="border: solid; border-bottom: 1px solid;" xml:id="_body__level_323__subparagraph_5__content__table__tr_3_3__td_7">
+                                    <p xml:id="_body__level_323__subparagraph_5__content__table__tr_3_3__td_7__p">
+                                        <b xml:id="_body__level_323__subparagraph_5__content__table__tr_3_3__td_7__p__b"> </b>
+                                    </p>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_323__subparagraph_5__content__table__tr_4_4">
@@ -2675,8 +2714,10 @@
                                 <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_4_4__td_6_6">
                                     <p xml:id="_body__level_323__subparagraph_5__content__table__tr_4_4__td_6_6__p"> </p>
                                 </td>
-                                <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_4_4__td_7">
-                                    <p xml:id="_body__level_323__subparagraph_5__content__table__tr_4_4__td_7__p"> </p>
+                                <td style="border: solid; border-top: 1px solid; border-bottom: 1px solid;" xml:id="_body__level_323__subparagraph_5__content__table__tr_4_4__td_7">
+                                    <p xml:id="_body__level_323__subparagraph_5__content__table__tr_4_4__td_7__p">
+                                        <b xml:id="_body__level_323__subparagraph_5__content__table__tr_4_4__td_7__p__b"> </b>
+                                    </p>
                                 </td>
                             </tr>
                             <tr style="height: 29.25pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_5_5">
@@ -2698,8 +2739,10 @@
                                 <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_5_5__td_6_6">
                                     <p xml:id="_body__level_323__subparagraph_5__content__table__tr_5_5__td_6_6__p"> </p>
                                 </td>
-                                <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_5_5__td_7">
-                                    <p xml:id="_body__level_323__subparagraph_5__content__table__tr_5_5__td_7__p"> </p>
+                                <td style="border: solid; border-top: 1px solid; border-bottom: 1px solid;" xml:id="_body__level_323__subparagraph_5__content__table__tr_5_5__td_7">
+                                    <p xml:id="_body__level_323__subparagraph_5__content__table__tr_5_5__td_7__p">
+                                        <b xml:id="_body__level_323__subparagraph_5__content__table__tr_5_5__td_7__p__b"> </b>
+                                    </p>
                                 </td>
                             </tr>
                             <tr style="height: 29.25pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_6_6">
@@ -2726,8 +2769,10 @@
                                 <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_6_6__td_6_6">
                                     <p xml:id="_body__level_323__subparagraph_5__content__table__tr_6_6__td_6_6__p"> </p>
                                 </td>
-                                <td style="border: solid windowtext 1.0pt; " xml:id="_body__level_323__subparagraph_5__content__table__tr_6_6__td_7">
-                                    <p xml:id="_body__level_323__subparagraph_5__content__table__tr_6_6__td_7__p"> </p>
+                                <td style="border: solid; border-top: 1px solid; border-bottom: 1px solid; " xml:id="_body__level_323__subparagraph_5__content__table__tr_6_6__td_7">
+                                    <p xml:id="_body__level_323__subparagraph_5__content__table__tr_6_6__td_7__p">
+                                        <b xml:id="_body__level_323__subparagraph_5__content__table__tr_6_6__td_7__p__b"> </b>
+                                    </p>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_323__subparagraph_5__content__table__tr_7_7">
@@ -2760,8 +2805,10 @@
                                 <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_7_7__td_6_6">
                                     <p xml:id="_body__level_323__subparagraph_5__content__table__tr_7_7__td_6_6__p"/>
                                 </td>
-                                <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_7_7__td_7">
-                                    <p xml:id="_body__level_323__subparagraph_5__content__table__tr_7_7__td_7__p"/>
+                                <td style="border: solid; border-top: 1px solid; border-bottom: 1px solid;" xml:id="_body__level_323__subparagraph_5__content__table__tr_7_7__td_7">
+                                    <p xml:id="_body__level_323__subparagraph_5__content__table__tr_7_7__td_7__p">
+                                        <b xml:id="_body__level_323__subparagraph_5__content__table__tr_7_7__td_7__p__b"> </b>
+                                    </p>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_323__subparagraph_5__content__table__tr_8_8">
@@ -2783,8 +2830,10 @@
                                 <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_8_8__td_6_6">
                                     <p xml:id="_body__level_323__subparagraph_5__content__table__tr_8_8__td_6_6__p"/>
                                 </td>
-                                <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_8_8__td_7">
-                                    <p xml:id="_body__level_323__subparagraph_5__content__table__tr_8_8__td_7__p"/>
+                                <td style="border: solid; border-top: 1px solid; border-bottom: 1px solid;" xml:id="_body__level_323__subparagraph_5__content__table__tr_8_8__td_7">
+                                    <p xml:id="_body__level_323__subparagraph_5__content__table__tr_8_8__td_7__p">
+                                        <b xml:id="_body__level_323__subparagraph_5__content__table__tr_8_8__td_7__p__b"> </b>
+                                    </p>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_323__subparagraph_5__content__table__tr_9_9">
@@ -2809,8 +2858,10 @@
                                 <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_9_9__td_6_6">
                                     <p xml:id="_body__level_323__subparagraph_5__content__table__tr_9_9__td_6_6__p"/>
                                 </td>
-                                <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_9_9__td_7">
-                                    <p xml:id="_body__level_323__subparagraph_5__content__table__tr_9_9__td_7__p"/>
+                                <td style="border: solid; border-top: 1px solid; border-bottom: 1px solid; " xml:id="_body__level_323__subparagraph_5__content__table__tr_9_9__td_7">
+                                    <p xml:id="_body__level_323__subparagraph_5__content__table__tr_9_9__td_7__p">
+                                        <b xml:id="_body__level_323__subparagraph_5__content__table__tr_9_9__td_7__p__b"> </b>
+                                    </p>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_323__subparagraph_5__content__table__tr_10_10">
@@ -2839,8 +2890,10 @@
                                 <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_10_10__td_6_6">
                                     <p xml:id="_body__level_323__subparagraph_5__content__table__tr_10_10__td_6_6__p"/>
                                 </td>
-                                <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_10_10__td_7">
-                                    <p xml:id="_body__level_323__subparagraph_5__content__table__tr_10_10__td_7__p"/>
+                                <td style="border: solid; border-top: 1px solid;" xml:id="_body__level_323__subparagraph_5__content__table__tr_10_10__td_7">
+                                    <p xml:id="_body__level_323__subparagraph_5__content__table__tr_10_10__td_7__p">
+                                        <b xml:id="_body__level_323__subparagraph_5__content__table__tr_10_10__td_7__p__b"> </b>
+                                    </p>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_323__subparagraph_5__content__table__tr_11_11">
@@ -2848,26 +2901,31 @@
                                     <p xml:id="_body__level_323__subparagraph_5__content__table__tr_11_11__td__p"/>
                                 </td>
                             </tr>
-                            <tr style="border:solid" xml:id="_body__level_323__subparagraph_5__content__table__tr_12">
-                                <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_1">
+                            <tr xml:id="_body__level_323__subparagraph_5__content__table__tr_12">
+                                <td style="border: solid windowtext; border-right: 1px solid;" xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_1">
                                     <p xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_1__p">
                                         <b xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_1__p__b">TOTAL</b>
                                     </p>
                                 </td>
-                                <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_2_2">
+                                <td style="border: solid; border-left: 1px solid;border-right: 1px solid;" xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_2_2">
                                     <p xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_2_2__p"> </p>
                                 </td>
-                                <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_3_3">
+                                <td style="border: solid; border-left: 1px solid;border-right: 1px solid;" xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_3_3">
                                     <p xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_3_3__p"> </p>
                                 </td>
-                                <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_4_4">
+                                <td style="border: solid; border-left: 1px solid;border-right: 1px solid;" xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_4_4">
                                     <p xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_4_4__p"> </p>
                                 </td>
-                                <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_5_5">
+                                <td style="border: solid; border-left: 1px solid;border-right: 1px solid;" xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_5_5">
                                     <p xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_5_5__p"> </p>
                                 </td>
-                                <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_6">
+                                <td style="border: solid; border-left: 1px solid;" xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_6">
                                     <p xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_6__p"> </p>
+                                </td>
+                                <td style="border: solid;" xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_7">
+                                    <p xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_7__p">
+                                        <b xml:id="_body__level_323__subparagraph_5__content__table__tr_12__td_7__p__b"> </b>
+                                    </p>
                                 </td>
                             </tr>
                         </table>
@@ -2911,7 +2969,7 @@
                     <content xml:id="_body__level_3231__subparagraph_5_5__content">
                         <table style="text-align:center;border-collapse:collapse;margin-left:0%;" xml:id="_body__level_3231__subparagraph_5_5__content__table">
                             <tr xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_1">
-                                <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_1__td_1">
+                                <td colspan="2" style="border: solid windowtext 1.0pt;" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_1__td_1">
                                     <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_1__td_1__p"> </p>
                                 </td>
                                 <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_1__td_2_2">
@@ -2941,14 +2999,14 @@
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_2_2">
-                                <td colspan="8" style="border: solid windowtext 1.0pt;text-align:left;" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_2_2__td">
+                                <td colspan="9" style="border: solid windowtext 1.0pt;text-align:left;" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_2_2__td">
                                     <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_2_2__td__p">
                                         <b xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_2_2__td__p__b">• Establishment plan posts (officials and temporary staff)</b>
                                     </p>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_3_3">
-                                <td style="border: solid windowtext 1.0pt;text-align:left" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_3_3__td_1">
+                                <td colspan="2" style="border: solid windowtext 1.0pt;text-align:left" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_3_3__td_1">
                                     <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_3_3__td_1__p">20 01 02 01 (Headquarters and Commission’s Representation Offices)</p>
                                 </td>
                                 <td style="border: solid windowtext 1.0pt; border-left: none; " xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_3_3__td_2_2">
@@ -2974,7 +3032,7 @@
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_4_4">
-                                <td style="border: solid windowtext 1.0pt;text-align:left" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_4_4__td_1">
+                                <td colspan="2" style="border: solid windowtext 1.0pt;text-align:left" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_4_4__td_1">
                                     <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_4_4__td_1__p">20 01 02 03 (Delegations)</p>
                                 </td>
                                 <td style="border: solid windowtext 1.0pt; border-left: none; " xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_4_4__td_2_2">
@@ -3000,7 +3058,7 @@
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_5_5">
-                                <td style="border: solid windowtext 1.0pt;text-align:left" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_5_5__td_1">
+                                <td colspan="2" style="border: solid windowtext 1.0pt;text-align:left" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_5_5__td_1">
                                     <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_5_5__td_1__p">01 01 01 01  (Indirect research)</p>
                                 </td>
                                 <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_5_5__td_2_2">
@@ -3026,7 +3084,7 @@
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_6_6">
-                                <td style="border: solid windowtext 1.0pt; border-top:none;text-align:left" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_6_6__td_1">
+                                <td colspan="2" style="border: solid windowtext 1.0pt; border-top:none;text-align:left" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_6_6__td_1">
                                     <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_6_6__td_1__p"> 01 01 01 11 (Direct research)</p>
                                 </td>
                                 <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_6_6__td_2_2">
@@ -3052,7 +3110,7 @@
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_7_7">
-                                <td style="border: solid windowtext 1.0pt; border-top: none;text-align:left" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_7_7__td_1">
+                                <td colspan="2" style="border: solid windowtext 1.0pt; border-top: none;text-align:left" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_7_7__td_1">
                                     <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_7_7__td_1__p">Other budget lines (specify)</p>
                                 </td>
                                 <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_7_7__td_2_2">
@@ -3078,7 +3136,7 @@
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_8_8">
-                                <td colspan="8" style="border: solid windowtext 1.0pt;text-align:left" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_8_8__td">
+                                <td colspan="9" style="border: solid windowtext 1.0pt;text-align:left" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_8_8__td">
                                     <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_8_8__td__p_1">
                                         <b xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_8_8__td__p_1__b">• External staff (in Full Time Equivalent unit: FTE)
                                             <authorialNote marker="14" placement="bottom" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_8_8__td__p_1__b__authorialnote">
@@ -3111,6 +3169,9 @@
                                 <td style="border: solid windowtext 1.0pt; border-left: none; " xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_9_9__td_7">
                                     <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_9_9__td_7__p"/>
                                 </td>
+                                <td style="border: solid windowtext 1.0pt; border-left: none; " xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_9_9__td_8">
+                                    <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_9_9__td_8__p"/>
+                                </td>
                             </tr>
                             <tr xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_10_10">
                                 <td colspan="2" style="border: solid windowtext 1.0pt; border-top: none; " xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_10_10__td_1">
@@ -3133,6 +3194,9 @@
                                 </td>
                                 <td style="border: solid windowtext 1.0pt; border-left: none; " xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_10_10__td_7">
                                     <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_10_10__td_7__p"/>
+                                </td>
+                                <td style="border: solid windowtext 1.0pt; border-left: none; " xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_10_10__td_9">
+                                    <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_10_10__td_9__p"/>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_11_11">
@@ -3172,6 +3236,9 @@
                                 <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_11_11__td_8">
                                     <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_11_11__td_8__p"/>
                                 </td>
+                                <td style="border: solid windowtext 1.0pt;" xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_11_11__td_9">
+                                    <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_11_11__td_9__p"/>
+                                </td>
                             </tr>
                             <tr xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_12_12">
                                 <td style="border: solid windowtext 1.0pt; border-left: none; " xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_12_12__td_1">
@@ -3194,6 +3261,9 @@
                                 </td>
                                 <td style="border: solid windowtext 1.0pt; border-left: none; " xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_12_12__td_7">
                                     <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_12_12__td_7__p"/>
+                                </td>
+                                <td style="border: solid windowtext 1.0pt; border-left: none; " xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_12_12__td_8">
+                                    <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_12_12__td_8__p"/>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_13_13">
@@ -3218,6 +3288,9 @@
                                 <td style="border: solid windowtext 1.0pt; border-left: none; " xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_13_13__td_7">
                                     <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_13_13__td_7__p"> </p>
                                 </td>
+                                <td style="border: solid windowtext 1.0pt; border-left: none; " xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_13_13__td_8">
+                                    <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_13_13__td_8__p"> </p>
+                                </td>
                             </tr>
                             <tr xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_14_14">
                                 <td colspan="2" style="border: solid windowtext 1.0pt; border-top: none; " xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_14_14__td_1">
@@ -3241,6 +3314,9 @@
                                 <td style="border: solid windowtext 1.0pt; border-left: none; " xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_14_14__td_7">
                                     <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_14_14__td_7__p"> </p>
                                 </td>
+                                <td style="border: solid windowtext 1.0pt; border-left: none; " xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_14_14__td_8">
+                                    <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_14_14__td_8__p"> </p>
+                                </td>
                             </tr>
                             <tr xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_15_15">
                                 <td colspan="2" style="border: solid windowtext 1.0pt; border-top: none; " xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_15_15__td_1">
@@ -3263,6 +3339,9 @@
                                 </td>
                                 <td style="border: solid windowtext 1.0pt; border-left: none; " xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_15_15__td_7">
                                     <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_15_15__td_7__p"> </p>
+                                </td>
+                                <td style="border: solid windowtext 1.0pt; border-left: none; " xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_15_15__td_8">
+                                    <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_15_15__td_8__p"> </p>
                                 </td>
                             </tr>
                             <tr xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_16">
@@ -3299,6 +3378,11 @@
                                 <td style="border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; " xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_16__td_7">
                                     <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_16__td_7__p">
                                         <b xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_16__td_7__p__b"> </b>
+                                    </p>
+                                </td>
+                                <td style="border-top: none; border-left: none; border-bottom: solid windowtext 1.0pt; border-right: solid windowtext 1.0pt; " xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_16__td_8">
+                                    <p xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_16__td_8__p">
+                                        <b xml:id="_body__level_3231__subparagraph_5_5__content__table__tr_16__td_8__p__b"> </b>
                                     </p>
                                 </td>
                             </tr>
@@ -3406,6 +3490,11 @@
                 <heading leos:editable="false" xml:id="_body__level_325__heading">
                     <i xml:id="_body__level_325__heading__i">Third-party contributions</i>
                 </heading>
+                <subparagraph leos:editable="false" xml:id="_body__level_325__subparagraph">
+                    <content xml:id="_body__level_325__subparagraph__content">
+                        <p leos:editable="false" xml:id="_body__level_325__subparagraph__content__p">The proposal/initiative:</p>
+                    </content>
+                </subparagraph>
                 <list leos:editable="false" class="~CHECK" xml:id="_body__level_325__list">
                     <indent xml:id="_body__level_325__list__indent_1">
                         <num xml:id="_body__level_325__list__indent_1__num">
