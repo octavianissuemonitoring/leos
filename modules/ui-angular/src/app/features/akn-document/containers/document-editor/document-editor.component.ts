@@ -59,7 +59,7 @@ import { capitalizeFirstLetter } from '@/shared/utils/string.utils';
 import { findNodeById } from '@/shared/utils/toc.utils';
 
 import { CKEditorService } from '../../services/ckeditor.service';
-import { TableOfContentService } from '../../services/tableOfContent.service';
+import { TableOfContentService } from '../../services/table-of-content.service';
 
 @Component({
   selector: 'app-document-editor',

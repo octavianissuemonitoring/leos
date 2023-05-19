@@ -931,13 +931,13 @@ export const isDroppedOnPointOrIndent = (
 
 export const removeTag = (itemContent: string) => {
   for (const element of ELEMENTS_TO_REMOVE_FROM_CONTENT) {
-    itemContent = itemContent.replaceAll(
+    itemContent = itemContent?.replaceAll(
       '<' + element + '.*?</' + element + '>',
       '',
     );
   }
-  itemContent = itemContent.replaceAll('<[^>]+>', '');
-  return itemContent.replaceAll('\\s+', ' ').trim();
+  itemContent = itemContent?.replaceAll('<[^>]+>', '');
+  return itemContent?.replaceAll('\\s+', ' ').trim();
 };
 
 export const getItemSoftStyle = (

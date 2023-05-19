@@ -18,7 +18,7 @@ import { getUserDetails, UserDetails } from '@eui/core';
 import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
 import { cloneDeep, result, some, truncate, update } from 'lodash-es';
-import { Subject, take, takeUntil } from 'rxjs';
+import { filter, Observable, Subject, take, takeUntil } from 'rxjs';
 
 import {
   ADD,
@@ -95,7 +95,8 @@ import {
   TableOfContentItemVO,
   TocItem,
 } from '../../../../shared/models/toc.model';
-import { TableOfContentService } from '../../services/tableOfContent.service';
+import { TableOfContentService } from '../../services/table-of-content.service';
+import { ValidateTocService } from '../../services/validate-toc.service';
 
 @Component({
   selector: 'app-document-toc',
@@ -148,6 +149,7 @@ export class DocumentTocComponent implements OnInit, OnDestroy {
     public elementRef: ElementRef,
     private cdRef: ChangeDetectorRef,
     private store: Store,
+    private validateTocService: ValidateTocService,
     @Inject(DOCUMENT) private document: Document,
   ) {
     this.treeControl = new NestedTreeControl<TableOfContentItemVO>(
@@ -156,7 +158,10 @@ export class DocumentTocComponent implements OnInit, OnDestroy {
     this.dataSource = new MatTreeNestedDataSource();
     this.documentService.documentConfig$
       .pipe(takeUntil(this.destroy$))
-      .subscribe((dConfig) => (this.documentConfig = dConfig));
+      .subscribe((dConfig) => {
+        this.validateTocService.setDocumentConfig(dConfig);
+        this.documentConfig = dConfig;
+      });
 
     this.store
       .select(getUserDetails)
@@ -167,6 +172,12 @@ export class DocumentTocComponent implements OnInit, OnDestroy {
       this.getChildren,
     );
     this.dataSource = new MatTreeNestedDataSource();
+
+    this.validateTocService.dropValidationResult$
+      .pipe(takeUntil(this.destroy$), filter(Boolean))
+      .subscribe((result) => {
+        this.handleNodeValidationResult(result);
+      });
   }
 
   ngOnDestroy(): void {
@@ -980,6 +991,24 @@ export class DocumentTocComponent implements OnInit, OnDestroy {
     }
   }
 
+  private handleNodeValidationResult(result: NodeValidation) {
+    this.populateValidationMessage(result);
+    setTimeout(() => {
+      this.clearValidationMessage();
+    }, TIME_TO_CLEAR_INVALID);
+
+    if (!result.success) {
+      return;
+    }
+
+    this.handleAddNodeAfterValidation(
+      result.targetItem,
+      result.sourceItem,
+      this.dragAction.isAdd,
+      this.dragAction.action,
+    );
+  }
+
   private clearSelectedNode() {
     this.selectedNode = null;
     this.document
@@ -1111,116 +1140,79 @@ export class DocumentTocComponent implements OnInit, OnDestroy {
     position: string,
     isAdd: boolean = false,
   ) {
-    this.documentService
-      .validateNodeDrop(
-        [nodeDragged.id],
-        nodeDragged.tocItem.aknTag,
-        nodeTarget.id,
-        nodeTarget.tocItem.aknTag,
-        parentNode.id,
-        parentNode.tocItem.aknTag,
+    this.validateTocService.validateNodeDrop(
+      this.treeControl.dataNodes,
+      parentNode,
+      nodeTarget,
+      nodeDragged,
+      [nodeDragged.id],
+      nodeDragged.tocItem.aknTag,
+      nodeTarget.id,
+      nodeTarget.tocItem.aknTag,
+      parentNode.id,
+      parentNode.tocItem.aknTag,
+      position,
+      this.documentType,
+      this.documentRef,
+    );
+  }
+
+  private handleAddNodeAfterValidation(
+    nodeTarget: TableOfContentItemVO,
+    nodeDragged: TableOfContentItemVO,
+    isAdd: boolean,
+    position: string,
+  ) {
+    // same type nodes will validate to response.success since in the validation processs , it will validates if it can drop as sibling and not as children
+    // so the resutl.success will now mean that it can be dropped as a sibling
+    if (position === 'AS_CHILDREN') {
+      switch (this.documentType) {
+        case 'council_explanatory':
+          position = checkPositionAfterValidationExplanatory(
+            nodeTarget,
+            nodeDragged,
+            position,
+          );
+          break;
+        default:
+          position = checkPositionAfterValidation(
+            nodeTarget,
+            nodeDragged,
+            position,
+          );
+      }
+    }
+    try {
+      const newTree = cloneDeep(this.treeControl.dataNodes);
+      const newEventItem = isAdd
+        ? nodeDragged
+        : this.findNodeById(newTree, nodeDragged.id);
+      const newTargetItem = this.findNodeById(newTree, nodeTarget.id);
+      this.addDefaultToNewItem(
+        newTree,
+        isAdd,
+        newEventItem,
+        newTargetItem,
         position,
-        this.documentType,
-        this.documentRef,
-      )
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (response) => {
-          this.populateValidationMessage(response.result);
-          setTimeout(() => {
-            this.clearValidationMessage();
-          }, TIME_TO_CLEAR_INVALID);
-          if (response.result.success) {
-            if (position === 'AS_CHILDREN') {
-              const validationResult: NodeValidation = {
-                success: true,
-                targetItem: nodeTarget,
-                sourceItem: nodeDragged,
-                messageKey: 'toc.edit.window.drop.success.message',
-              };
-              const resultOfValidation =
-                this.validateAddingItemAsChildOrSibling(
-                  validationResult,
-                  nodeDragged,
-                  nodeTarget,
-                  this.treeControl.dataNodes,
-                  parentNode,
-                  position,
-                );
-              if (!validationResult?.success) {
-                this.populateValidationMessage(validationResult);
-                return;
-              }
-            }
-            // same type nodes will validate to response.success since in the validation processs , it will validates if it can drop as sibling and not as children
-            // so the resutl.success will now mean that it can be dropped as a sibling
-            if (position === 'AS_CHILDREN') {
-              switch (this.documentType) {
-                case 'council_explanatory':
-                  position = checkPositionAfterValidationExplanatory(
-                    nodeTarget,
-                    nodeDragged,
-                    position,
-                  );
-                  break;
-                default:
-                  position = checkPositionAfterValidation(
-                    nodeTarget,
-                    nodeDragged,
-                    position,
-                  );
-              }
-            }
-            try {
-              const newTree = cloneDeep(this.treeControl.dataNodes);
-              const newEventItem = isAdd
-                ? nodeDragged
-                : this.findNodeById(newTree, nodeDragged.id);
-              const newTargetItem = this.findNodeById(newTree, nodeTarget.id);
-              this.addDefaultToNewItem(
-                newTree,
-                isAdd,
-                newEventItem,
-                newTargetItem,
-                position,
-              );
-              if (isAdd) {
-                this.reBuildTocItems.emit(true);
-              }
-              this.isToCDraft = true;
-              this.selectedNodeToMove = null;
-              setTimeout(() => {
-                this.hanldeNodeSelect(nodeDragged);
-              });
-            } catch (e) {
-              this.clearDragInfo(true);
-              return;
-            }
-          } else {
-            this.clearDragInfo(false);
-          }
-        },
-        error: (err) => {
-          this.clearDragInfo(true);
-        },
+      );
+      if (isAdd) {
+        this.reBuildTocItems.emit(true);
+      }
+      this.isToCDraft = true;
+      this.selectedNodeToMove = null;
+      setTimeout(() => {
+        this.hanldeNodeSelect(nodeDragged);
       });
+    } catch (e) {
+      console.log(e);
+      this.clearDragInfo(true);
+      return;
+    }
   }
 
   private resetUserInfo(sourceItem: TableOfContentItemVO) {
     sourceItem.softUserAttr = null;
     sourceItem.softUserAttr = null;
-  }
-  private handleLevelMove(
-    sourceItem: TableOfContentItemVO,
-    targetItem: TableOfContentItemVO,
-  ) {
-    // when moving back a LEVEL restore the initial depth
-    if (
-      sourceItem.tocItem.aknTag === 'LEVEL' &&
-      targetItem.tocItem.aknTag === 'LEVEL'
-    ) {
-      sourceItem.itemDepth = targetItem.itemDepth;
-    }
   }
 
   private moveOriginAttribute(
@@ -1635,128 +1627,4 @@ export class DocumentTocComponent implements OnInit, OnDestroy {
     setItemDepth(sourceItem, targetItem, position);
     setItemLevel(tocTree, sourceItem, targetItem, position);
   }
-
-  private validateAddingItemAsChildOrSibling(
-    validationResult: NodeValidation,
-    sourceItem: TableOfContentItemVO,
-    targetItem: TableOfContentItemVO,
-    tocTree: TableOfContentItemVO[],
-    parentItem: TableOfContentItemVO,
-    position: string,
-  ): boolean {
-    const targetTocItem = targetItem.tocItem;
-    const targetRules = [
-      targetTocItem.aknTag.toUpperCase(),
-      targetTocItem.numberingType.toUpperCase(),
-    ].join('_');
-    const targetTocItems: TocItem[] = this.documentConfig.tocRules[targetRules];
-
-    console.log(targetTocItems);
-    if (
-      isSourceDivision(sourceItem) ||
-      isCrossheading(sourceItem) ||
-      isDroppedOnPointOrIndent(sourceItem, targetItem) ||
-      sourceItem.tocItem.aknTag === targetItem.tocItem.aknTag
-    ) {
-      const actualTargetItem = getActualTargetItem(
-        sourceItem,
-        targetItem,
-        parentItem,
-        position,
-        true,
-      );
-      return this.validateAddingToActualTargetItem(
-        validationResult,
-        sourceItem,
-        targetItem,
-        tocTree,
-        actualTargetItem,
-        position,
-      );
-    }
-    //TODO : Add toc rules current problem rules are of type -> Map<TocItem,List<TocItem>> this cant't be parsed as json , and because some values have the same toc item key (aknTag) we can't map them by this identifier
-    else if (
-      targetTocItems?.length > 0 &&
-      targetTocItems.some((item) => isTocItemsEqual(item, sourceItem.tocItem))
-    ) {
-      //If target item type is root, source item will be added as child, else validate dropping item at dragged location
-      const actualTargetItem = getActualTargetItem(
-        sourceItem,
-        targetItem,
-        parentItem,
-        position,
-        false,
-      );
-      return (
-        // isRootElement(targetItem) ||
-        this.validateAddingToActualTargetItem(
-          validationResult,
-          sourceItem,
-          targetItem,
-          tocTree,
-          actualTargetItem,
-          position,
-        )
-      );
-    } else {
-      // If child elements not allowed in target validate adding it to its parent
-      return this.validateAddingItemAsSibling(
-        validationResult,
-        sourceItem,
-        targetItem,
-        tocTree,
-        parentItem,
-        position,
-      );
-    }
-  }
-
-  private validateAddingItemAsSibling(
-    validationResult: NodeValidation,
-    sourceItem: TableOfContentItemVO,
-    targetItem: TableOfContentItemVO,
-    tocTree: TableOfContentItemVO[],
-    parentItem: TableOfContentItemVO,
-    position: string,
-  ) {
-    const actualTargetItem = getActualTargetItem(
-      sourceItem,
-      targetItem,
-      parentItem,
-      position,
-      true,
-    );
-    return this.validateAddingToActualTargetItem(
-      validationResult,
-      sourceItem,
-      targetItem,
-      tocTree,
-      actualTargetItem,
-      position,
-    );
-  }
-
-  private validateAddingToActualTargetItem = (
-    validationResult: NodeValidation,
-    sourceItem: TableOfContentItemVO,
-    targetItem: TableOfContentItemVO,
-    tocTree: TableOfContentItemVO[],
-    actualTargetItem: TableOfContentItemVO,
-    position: string,
-  ): boolean => {
-    const validAddingToItem = validateAddingToItem(
-      validationResult,
-      sourceItem,
-      targetItem,
-      tocTree,
-      actualTargetItem,
-      position,
-    );
-    const maxDepthReached = validateMaxDepth(
-      validationResult,
-      sourceItem,
-      targetItem,
-    );
-    return validAddingToItem && !maxDepthReached;
-  };
 }

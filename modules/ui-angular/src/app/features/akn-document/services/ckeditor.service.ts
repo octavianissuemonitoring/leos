@@ -30,7 +30,7 @@ import { CoEditionServiceWS } from '@/shared/services/coEdition.websocket.servic
 import { DocumentService } from '@/shared/services/document.service';
 
 import { TocItem } from '../models/toc.model';
-import { TableOfContentService } from './tableOfContent.service';
+import { TableOfContentService } from './table-of-content.service';
 
 @Injectable()
 export class CKEditorService implements OnDestroy {

@@ -24,6 +24,9 @@ import { DocumentEditorComponent } from './containers/document-editor/document-e
 import { DocumentTocComponent } from './containers/document-toc/document-toc.component';
 import { VersionsPaneComponent } from './containers/versions-pane/versions-pane.component';
 import { CKEditorService } from './services/ckeditor.service';
+import { ValidateTocService } from './services/validate-toc.service';
+import { ValidateTocMandateService } from './services/validate-toc-mandate.service';
+import { ValidateTocProposalService } from './services/validate-toc-proposal.service';
 
 @NgModule({
   declarations: [
@@ -54,6 +57,13 @@ import { CKEditorService } from './services/ckeditor.service';
   providers: [
     CKEditorService,
     { provide: RouteReuseStrategy, useClass: AknRouteReUseStrategy },
+    {
+      provide: ValidateTocService,
+      useClass:
+        process.env.NG_APP_LEOS_INSTANCE.toLowerCase() === 'cn'
+          ? ValidateTocMandateService
+          : ValidateTocProposalService,
+    },
   ],
 })
 export class AknDocumentModule {}
