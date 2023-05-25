@@ -16,7 +16,7 @@
                     <FRBRuri value=""/>
                     <FRBRdate date="9999-01-01" name=""/>
                     <FRBRauthor href=""/>
-                    <FRBRlanguage xml:id="_FRBRlanguage" language="en"/>
+                    <FRBRlanguage language="en"/>
                 </FRBRExpression>
                 <FRBRManifestation>
                     <FRBRthis value=""/>
@@ -43,7 +43,7 @@
                 <TLCConcept xml:id="_council_explanatory" href="/software/leos/council_explanatory" showAs="Council Explanatory"/>
             </references>
             <proprietary source="~_leos">
-                <leos:templateVersion>3.0.0</leos:templateVersion>
+                <leos:templateVersion>3.1.0</leos:templateVersion>
                 <leos:docVersion>0.1.0</leos:docVersion>
                 <leos:template>CN-001</leos:template>
                 <leos:docTemplate>IDC-001</leos:docTemplate>
