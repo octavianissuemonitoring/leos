@@ -73,7 +73,7 @@ public abstract class ProposalConverterServiceImpl implements ProposalConverterS
     /**
      * Creates a DocumentVO for the leg file passed as parameter.
      * After the computation the file will be deleted from the filesystem.
-     * <p>
+     *
      * The xml files inside the leg/zip file are mapped into array source[] of DocumentVO.
      * When canModifySource is true, some tags are not included in the source[] field, otherwise when is false the
      * array source contains the xml as it is in the zip/leg file.
