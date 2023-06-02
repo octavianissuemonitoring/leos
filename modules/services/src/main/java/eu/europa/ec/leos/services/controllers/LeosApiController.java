@@ -37,6 +37,8 @@ import eu.europa.ec.leos.services.document.TransformationService;
 import eu.europa.ec.leos.services.dto.response.AppConfigResponse;
 import eu.europa.ec.leos.services.dto.response.MilestonePDFDownloadResponse;
 import eu.europa.ec.leos.services.dto.response.MilestoneViewResponse;
+import eu.europa.ec.leos.services.exception.ErrorCodes;
+import eu.europa.ec.leos.services.exception.LeosException;
 import eu.europa.ec.leos.services.export.ExportLW;
 import eu.europa.ec.leos.services.export.ExportOptions;
 import eu.europa.ec.leos.services.export.ExportService;
@@ -420,7 +422,7 @@ public class LeosApiController {
         if (requestedProposal.isPresent()) {
             return ResponseEntity.ok(requestedProposal.get());
         } else {
-            return new ResponseEntity<>("No result found", HttpStatus.NOT_FOUND);
+            throw new LeosException(ErrorCodes.PROPOSAL_NOT_FOUND_EXCEPTION, "Proposal Not found");
         }
 
     }

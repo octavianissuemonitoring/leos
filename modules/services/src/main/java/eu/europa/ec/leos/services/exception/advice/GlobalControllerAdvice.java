@@ -16,9 +16,10 @@ package eu.europa.ec.leos.services.exception.advice;
 
 
 import eu.europa.ec.leos.services.controllers.AnnexController;
-import eu.europa.ec.leos.services.dto.request.ImportElementRequest;
+import eu.europa.ec.leos.services.dto.response.LeosExceptionResponse;
 import eu.europa.ec.leos.services.exception.CollaboratorException;
 import eu.europa.ec.leos.services.exception.ImportElementException;
+import eu.europa.ec.leos.services.exception.LeosException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -35,6 +36,13 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 @ControllerAdvice
 public class GlobalControllerAdvice extends ResponseEntityExceptionHandler {
     private static final Logger LOG = LoggerFactory.getLogger(AnnexController.class);
+
+    @ExceptionHandler(LeosException.class)
+    @ResponseBody
+    public ResponseEntity<LeosExceptionResponse> handleLeosException(LeosException exception) {
+        LOG.info(" ---- Controller Advice --- handle LeosException: {}", exception.getMessage());
+        return ResponseEntity.status(exception.getErrorCode().getHttpStatus()).body(new LeosExceptionResponse(exception));
+    }
 
     @ExceptionHandler(AccessDeniedException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
