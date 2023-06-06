@@ -58,6 +58,7 @@ import eu.europa.ec.leos.services.dto.response.MilestoneDocumentView;
 import eu.europa.ec.leos.services.dto.response.MilestonePDFDownloadResponse;
 import eu.europa.ec.leos.services.dto.response.MilestoneViewResponse;
 import eu.europa.ec.leos.services.dto.response.WorkspaceProposalResponse;
+import eu.europa.ec.leos.services.exception.LeosException;
 import eu.europa.ec.leos.services.export.ExportLW;
 import eu.europa.ec.leos.services.export.ExportOptions;
 import eu.europa.ec.leos.services.export.ExportPackageVO;
@@ -110,6 +111,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.StampedLock;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import static eu.europa.ec.leos.services.exception.ErrorCodes.CONTRIBUTION_FAILED_TO_CREATE_CLONE_PROPOSAL;
 
 
 @Service
@@ -1016,6 +1019,7 @@ public class ApiServiceImpl implements ApiService {
                     user.getDefaultEntity().getName());
             if (createCollectionResult != null && createCollectionResult.getError() != null) {
                 LOG.error("Error Occurred while cloning proposal from the Leg file: " + createCollectionResult.getError().getMessage());
+                throw new LeosException(CONTRIBUTION_FAILED_TO_CREATE_CLONE_PROPOSAL, "Error Occurred while cloning proposal from the Leg file:");
             } else {
             }
             LOG.info("Proposal id '{}' name '{}' sent for revision to user '{}' in {} milliseconds ({} sec)", proposal.getId(), leosPackage.getName(), user.getLogin(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));

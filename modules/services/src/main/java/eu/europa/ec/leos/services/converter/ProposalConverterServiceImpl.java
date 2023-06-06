@@ -18,7 +18,8 @@ import eu.europa.ec.leos.domain.cmis.LeosCategory;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.domain.vo.MetadataVO;
 import eu.europa.ec.leos.services.document.DocumentContentService;
-import eu.europa.ec.leos.services.exception.ImportElementException;
+import eu.europa.ec.leos.services.exception.ErrorCodes;
+import eu.europa.ec.leos.services.exception.LeosException;
 import eu.europa.ec.leos.services.export.ZipPackageUtil;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor;
@@ -73,7 +74,7 @@ public abstract class ProposalConverterServiceImpl implements ProposalConverterS
     /**
      * Creates a DocumentVO for the leg file passed as parameter.
      * After the computation the file will be deleted from the filesystem.
-     *
+     * <p>
      * The xml files inside the leg/zip file are mapped into array source[] of DocumentVO.
      * When canModifySource is true, some tags are not included in the source[] field, otherwise when is false the
      * array source contains the xml as it is in the zip/leg file.
@@ -90,7 +91,7 @@ public abstract class ProposalConverterServiceImpl implements ProposalConverterS
         Map<String, Object> unzippedFiles = ZipPackageUtil.unzipFiles(file, "/unzip/");
         String proposalFileKey = unzippedFiles.keySet().stream().filter(x -> x.startsWith(PROPOSAL_FILE))
                 .findFirst()
-                .orElseThrow(() -> new ImportElementException("A proposal file is required to upload a valid legislative document."));
+                .orElseThrow(() -> new LeosException(ErrorCodes.PROPOSAL_UPLOAD_NO_DOCUMENT_ID_VALIDATION_EXCEPTION, "A proposal file is required to upload a valid legislative document."));
         try {
             if (unzippedFiles.containsKey(proposalFileKey)) {
                 List<DocumentVO> propChildDocs = new ArrayList<>();
