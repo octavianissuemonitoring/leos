@@ -13,7 +13,6 @@
  */
 package eu.europa.ec.leos.services.api;
 
-
 import eu.europa.ec.leos.domain.cmis.LeosPackage;
 import eu.europa.ec.leos.domain.cmis.document.Annex;
 import eu.europa.ec.leos.domain.cmis.document.Proposal;
@@ -38,7 +37,8 @@ import javax.inject.Provider;
 public class MandateAnnexApiService extends AnnexApiServiceImpl {
     private static final Logger LOG = LoggerFactory.getLogger(MandateAnnexApiService.class);
 
-    MandateAnnexApiService(Provider<StructureContext> structureContext, Provider<CloneContext> cloneContext, Provider<BillContextService> context, Provider<AnnexContextService> annexContext) {
+    MandateAnnexApiService(Provider<StructureContext> structureContext, Provider<CloneContext> cloneContext, Provider<BillContextService> context,
+            Provider<AnnexContextService> annexContext) {
         super(structureContext, cloneContext, context, annexContext);
     }
 
