@@ -61,6 +61,7 @@ import eu.europa.ec.leos.services.processor.node.XmlNodeConfig;
 import eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeProcessor;
 import eu.europa.ec.leos.services.processor.rendition.HtmlRenditionProcessor;
+import eu.europa.ec.leos.services.support.LeosXercesUtils;
 import eu.europa.ec.leos.services.support.XPathCatalog;
 import eu.europa.ec.leos.services.support.XercesUtils;
 import eu.europa.ec.leos.services.support.XmlHelper;
@@ -1259,23 +1260,34 @@ public class LegServiceImpl implements LegService {
 
     private void addHtmlRendition(Map<String, Object> contentToZip, String xmlDocumentName, byte[] xmlContent, String styleSheetName, String tocJson, String proposalRef) {
         RenderedDocument htmlDocument = new RenderedDocument();
-        htmlDocument.setContent(new ByteArrayInputStream(xmlContent));
         htmlDocument.setStyleSheetName(styleSheetName);
         String htmlName = HTML_RENDITION + xmlDocumentName.replaceAll(".xml", ".html");
         String trackChangesCss = this.createTrackChangesCss(xmlContent, proposalRef);
-        contentToZip.put(htmlName, htmlRenditionProcessor.processTemplate(htmlDocument, trackChangesCss).getBytes(UTF_8));
+
+        //build html_docName_toc.html
+        RenderedDocument tocHtmlDocument = new RenderedDocument();
 
         // Build toc_docName.js file
-        RenderedDocument tocHtmlDocument = new RenderedDocument();
-        tocHtmlDocument.setContent(new ByteArrayInputStream(xmlContent));
-        tocHtmlDocument.setStyleSheetName(styleSheetName);
+        RenderedDocument tocHtmlDocumentJS = new RenderedDocument();
+
+        if (xmlDocumentName.startsWith(XmlHelper.STAT_FINANC_LEGIS)) {
+            Document document = XercesUtils.createXercesDocument(xmlContent);
+            byte[] htmlRenditionContent = LeosXercesUtils.wrapWithPageOrientationDivs(document);
+            htmlDocument.setContent(new ByteArrayInputStream(htmlRenditionContent));
+            tocHtmlDocument.setContent(new ByteArrayInputStream(htmlRenditionContent));
+            tocHtmlDocumentJS.setContent(new ByteArrayInputStream(htmlRenditionContent));
+        } else {
+            htmlDocument.setContent(new ByteArrayInputStream(xmlContent));
+            tocHtmlDocument.setContent(new ByteArrayInputStream(xmlContent));
+            tocHtmlDocumentJS.setContent(new ByteArrayInputStream(xmlContent));
+        }
+        contentToZip.put(htmlName, htmlRenditionProcessor.processTemplate(htmlDocument, trackChangesCss).getBytes(UTF_8));
+
+        tocHtmlDocumentJS.setStyleSheetName(styleSheetName);
         final String tocJsName = xmlDocumentName.substring(0, xmlDocumentName.indexOf(".xml")) + "_toc" + ".js";
         final String tocJsFile = JS_DEST_DIR + tocJsName;
         contentToZip.put(tocJsFile, htmlRenditionProcessor.processJsTemplate(tocJson).getBytes(UTF_8));
 
-        //build html_docName_toc.html
-        tocHtmlDocument = new RenderedDocument();
-        tocHtmlDocument.setContent(new ByteArrayInputStream(xmlContent));
         tocHtmlDocument.setStyleSheetName(styleSheetName);
         String tocHtmlFile = HTML_RENDITION + xmlDocumentName;
         tocHtmlFile = tocHtmlFile.substring(0, tocHtmlFile.indexOf(".xml")) + "_toc" + ".html";
