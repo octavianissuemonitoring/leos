@@ -8,16 +8,14 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { EuiDialogComponent } from '@eui/components/eui-dialog';
 import { UxWizardStep } from '@eui/components/legacy/ux-wizard-step';
-import { from, Subject, takeUntil } from 'rxjs';
+import { Subject, takeUntil, tap } from 'rxjs';
 
 import { ProposalDetailsService } from '@/features/proposal-view/services/proposal-details.service';
-import { createPromise } from '@/shared/utils';
 import { noWhitespaceValidator } from '@/shared/utils/validators';
 
 import {
   CatalogItem,
   CreateDraftBody,
-  CreateDraftResponse,
   CreateExplanatoryDocument,
 } from '../../../features/proposals/models';
 import { ProposalService } from '../../../features/proposals/services/proposal.service';
@@ -61,6 +59,10 @@ export class ProposalCreateDraftComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.initForm();
+  }
+
+  initForm() {
     if (this.fromProposal) {
       this.createForm = this.fb.group({
         templateId: new FormControl('', { validators: Validators.required }),
@@ -235,5 +237,7 @@ export class ProposalCreateDraftComponent implements OnInit, OnDestroy {
     this.createForm.reset();
     this.stepSelected = null;
     this.currentStepIndex = 1;
+    this.initForm();
+    this.isNavigationAllowed = false;
   }
 }
