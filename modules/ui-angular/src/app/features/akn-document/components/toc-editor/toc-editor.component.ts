@@ -83,6 +83,7 @@ export class TocEditorComponent implements OnInit, OnChanges {
 
   //article type
   previousHeading: string;
+  previousContent: string;
   previousType: string;
   restored: boolean;
 
@@ -94,6 +95,7 @@ export class TocEditorComponent implements OnInit, OnChanges {
   number: string;
   numberConfig: NumberingConfig;
   type: string;
+  content: string;
   tocType: string;
   possibleDivisionType: any[];
   isDeleteButtonEnabled: boolean;
@@ -112,6 +114,7 @@ export class TocEditorComponent implements OnInit, OnChanges {
   private typingTimer;
   private numberInvalid = false;
   private headingInvalid = false;
+  private crossInvalid = false;
 
   constructor(
     private translateService: TranslateService,
@@ -150,8 +153,8 @@ export class TocEditorComponent implements OnInit, OnChanges {
     return [POINT, INDENT].includes(tocItem.aknTag);
   }
 
-  isCrossFading(tocItem: TocItem) {
-    return tocItem.aknTag === BLOCK;
+  isCrossHeading(tocItem: TocItem) {
+    return tocItem.aknTag === BLOCK || tocItem.aknTag === CROSSHEADING;
   }
 
   showTypeField(tocItem: TocItem) {
@@ -208,7 +211,15 @@ export class TocEditorComponent implements OnInit, OnChanges {
           );
         return this.translateService.instant(config.msgValidationError);
       case 'cross':
-        return '';
+        if (node.content.length === 0) {
+          return this.translateService.instant(
+            'toc.edit.window.item.selected.content.empty.message',
+          );
+        } else {
+          return this.translateService.instant(
+            'toc.edit.window.item.selected.content.error.message',
+          );
+        }
     }
   }
 
@@ -230,6 +241,9 @@ export class TocEditorComponent implements OnInit, OnChanges {
     this.selectedNode = node;
     this.heading = node.heading;
     this.type = this.getDisplayableTocItem(node.tocItem);
+    this.content = this.translateService.instant(
+      'toc.item.template.crossheading.content.text',
+    );
     this.number = node.number;
     this.numberConfig = getNumberingByName(
       this.documentConfig.numberingConfig,
@@ -279,7 +293,7 @@ export class TocEditorComponent implements OnInit, OnChanges {
     if (this.isIndentList(node.tocItem)) {
       this.active_point_style = node.tocItem.numberingType;
     }
-    if (this.isCrossFading(node.tocItem)) {
+    if (this.isCrossHeading(node.tocItem)) {
       this.active_block_style = node.tocItem.numberingType;
     }
     if (this.showNumParagraphToggle(node)) {
@@ -298,7 +312,7 @@ export class TocEditorComponent implements OnInit, OnChanges {
         (this.selectedNode.tocItem.itemHeading === 'MANDATORY' && value)
       ) {
         //clear invalid
-        if (!this.numberInvalid) {
+        if (!this.numberInvalid && !this.crossInvalid) {
           this.removeInvalidNode();
           this.invalidNodes.delete(this.selectedNode);
           this.handleInvalidNodes.emit(this.invalidNodes);
@@ -328,6 +342,41 @@ export class TocEditorComponent implements OnInit, OnChanges {
     }, TYPING_TIME);
   }
 
+  handleContentChange(value: string) {
+    clearTimeout(this.typingTimer);
+    this.typingTimer = setTimeout(() => {
+      if (
+        (this.selectedNode.tocItem.aknTag === CROSSHEADING ||
+          this.selectedNode.tocItem.aknTag === BLOCK) &&
+        value
+      ) {
+        //clear invalid
+        if (!this.numberInvalid && !this.headingInvalid) {
+          this.removeInvalidNode();
+          this.invalidNodes.delete(this.selectedNode);
+          this.handleInvalidNodes.emit(this.invalidNodes);
+        }
+        //save snapshot of previous tree
+        this.handleNodeChanges(this.toc, true);
+        this.invalidCrossMsg = null;
+        this.previousContent = this.content;
+        this.selectedNode.content = value;
+        this.crossInvalid = false;
+      } else {
+        this.selectedNode.content = value;
+        this.invalidCrossMsg = this.getTocItemMessageValidationError(
+          this.selectedNode,
+          'cross',
+        );
+        this.invalidNodes.add(this.selectedNode);
+        this.crossInvalid = true;
+        this.handleInvalidNodes.emit(this.invalidNodes);
+      }
+
+      this.handleNodeChanges(this.toc);
+    }, TYPING_TIME);
+  }
+
   removeInvalidNode() {
     for (const node of this.invalidNodes) {
       if (node.id === this.selectedNode.id) {
@@ -345,7 +394,7 @@ export class TocEditorComponent implements OnInit, OnChanges {
       console.log(this.numberConfig);
       if (number && numberRegex.test(number)) {
         //clear invalid
-        if (!this.headingInvalid) {
+        if (!this.headingInvalid && !this.crossInvalid) {
           this.removeInvalidNode();
           this.invalidNodes.delete(this.selectedNode);
           this.handleInvalidNodes.emit(this.invalidNodes);

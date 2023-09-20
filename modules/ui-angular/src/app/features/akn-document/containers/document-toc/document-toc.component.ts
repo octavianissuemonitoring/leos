@@ -1012,6 +1012,9 @@ export class DocumentTocComponent implements OnInit, OnDestroy, AfterViewInit {
         }
         case 'CROSS_HEADING': {
           eventItem.tocItem.numberingType = 'NONE';
+          eventItem.content = this.translateService.instant(
+            'toc.item.template.crossheading.content.text',
+          );
           break;
         }
         case 'ARTICLE': {
