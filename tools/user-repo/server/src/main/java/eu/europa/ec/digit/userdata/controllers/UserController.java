@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 European Commission
+ * Copyright 2019 European Commission
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -25,13 +25,9 @@ import eu.europa.ec.digit.userdata.request.SpecialEntityRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
 import java.util.Random;
@@ -45,10 +41,13 @@ public class UserController {
 
     @Autowired
     UserRepository userRepository;
+
     @Autowired
     EntityRepository entityRepository;
+
     @Autowired
     SpecialEntityRepository specialEntityRepository;
+
     @Autowired
     SpecialUserRepository specialUserRepository;
 
@@ -69,22 +68,24 @@ public class UserController {
         return userRepository.findByLogin(userId);
     }
 
-    @RequestMapping(method = RequestMethod.GET, path = "/entities")
-    @Transactional(readOnly = true)
-    public Collection<String> getAllOrganizations() {
-        return entityRepository.findAllOrganizations()
-                .collect(Collectors.toList());
+    @RequestMapping(method = RequestMethod.POST, path = "/users")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void saveUser(@RequestBody User user) {
+        userRepository.save(user);
     }
 
-    @RequestMapping(method = RequestMethod.GET, path = "/entities/{org}/users")
+    @RequestMapping(method = RequestMethod.DELETE, path = "/users")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteUser(@RequestBody User user) {
+        userRepository.delete(user);
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/usersBySubgroup")
     @Transactional(readOnly = true)
-    public Collection<User> searchUsersByOrganizationAndKey(
-            @PathVariable(value = "org", required = false) String organization,
+    public Collection<User> findUsersBySubgroup(
             @RequestParam(value = "searchKey", required = true) String searchKey) {
         return userRepository
-                .findUsersByKeyAndOrganization(
-                        searchKey.trim().replace(" ", "%").concat("%"),
-                        organization)
+                .findUsersBySubgroup(searchKey.trim().replace(" ", "%").concat("%"))
                 .limit(MAX_RECORDS).collect(Collectors.toList());
     }
 
@@ -96,7 +97,7 @@ public class UserController {
         if (specialUser == null) {
             LOG.debug("Special user does not exists, adding to the special user table");
             User user = getUser(request.getUserId());
-            specialUser = new SpecialUser(user.getLogin(), user.getPerId(), user.getLastName(), user.getFirstName(),
+            specialUser = new SpecialUser(user.getLogin(), user.getId(), user.getLastName(), user.getFirstName(),
                     user.getEmail());
             specialUser = specialUserRepository.save(specialUser);
             LOG.debug("Added special user to LEOS_SPECIAL_USER table in ud-repo");

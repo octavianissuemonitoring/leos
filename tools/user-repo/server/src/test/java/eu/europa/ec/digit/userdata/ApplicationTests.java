@@ -66,16 +66,16 @@ public class ApplicationTests {
         User user = userRepository.findByLogin("jane");
         assertNotNull(user);
         assertEquals(user.getLogin(), "jane");
-        assertEquals(user.getRoles().get(0), "SUPPORT");
-        assertEquals(user.getPerId(), Long.valueOf(3)); // from data-h2.sql
-        assertEquals(user.getEntities().get(0).getName(), "DGT.R.3");
+        assertEquals(user.getRoles().get(0).getRole(), "SUPPORT");
+        assertEquals(user.getId(), Long.valueOf(3)); // from data-h2.sql
+        assertEquals(user.getEntities().get(0).getName(), "DIGIT");
     }
 
     @Test
     @Transactional(readOnly = true)
     public void test_findAllOrganizations() {
         Stream<String> organizations = entityRepository.findAllOrganizations();
-        assertEquals(organizations.count(), 3); // unique dgs from data-h2.sql
+        assertEquals(organizations.count(), 34); // unique dgs from data-h2.sql
     }
 
     @Test
@@ -84,7 +84,7 @@ public class ApplicationTests {
         Stream<Entity> entities = entityRepository
                 .findAllFullPathEntities(Arrays.asList("4", "8"));
         List<Entity> test = entities.collect(Collectors.toList());
-        assertEquals(test.size(), 8);
+        assertEquals(test.size(), 3);
     }
     @Test
     @Transactional

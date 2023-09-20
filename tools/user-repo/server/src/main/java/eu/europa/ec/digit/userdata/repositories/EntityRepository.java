@@ -22,7 +22,10 @@ import java.util.stream.Stream;
 
 public interface EntityRepository extends Repository<Entity, String> {
 
-    @Query(value = "SELECT DISTINCT(ENTITY_ORG_NAME) FROM LEOS_ENTITY ORDER BY ENTITY_ORG_NAME", nativeQuery = true)
+    @Query(value = "SELECT * FROM LEOS_ENTITY ORDER BY ENTITY_ORG_NAME", nativeQuery = true)
+    Stream<Entity> findAllEntities();
+
+    @Query(value = "SELECT DISTINCT(ENTITY_NAME) FROM LEOS_ENTITY ORDER BY ENTITY_NAME", nativeQuery = true)
     Stream<String> findAllOrganizations();
 
     @Query(value = "WITH ANCESTORS(ENTITY_ID, ENTITY_NAME, ENTITY_PARENT_ID, ENTITY_ORG_NAME) AS "
@@ -33,4 +36,9 @@ public interface EntityRepository extends Repository<Entity, String> {
             + " ) "
             + " SELECT DISTINCT ENTITY_ID, ENTITY_NAME, ENTITY_PARENT_ID, ENTITY_ORG_NAME FROM ANCESTORS ORDER BY ENTITY_ORG_NAME, ENTITY_NAME ", nativeQuery = true)
     Stream<Entity> findAllFullPathEntities(List<String> entitiesIds);
+
+    @Query(value = "SELECT * FROM LEOS_ENTITY"
+            + " WHERE deAccent(LEOS_ENTITY.ENTITY_NAME) LIKE deAccent(?1)"
+            + " ORDER BY ENTITY_NAME", nativeQuery = true)
+    Stream<Entity> findEntitiesByKey(String key);
 }

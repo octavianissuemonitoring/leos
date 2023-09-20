@@ -24,22 +24,38 @@ public interface UserRepository extends Repository<User, Long> {
     User findByLogin(String login);
 
     // FIXME: shift functions to DB later
-    @Query(value = "SELECT * FROM LEOS_USER " + " WHERE "
-            + " deAccent(USER_LASTNAME || ' ' || USER_FIRSTNAME) LIKE deAccent(?1) "
+    @Query(value = "SELECT * FROM LEOS_USER WHERE"
+            + " deAccent(USER_LASTNAME || ' ' || USER_FIRSTNAME) LIKE deAccent(?1)"
             + " OR "
-            + " deAccent(USER_FIRSTNAME || ' ' || USER_LASTNAME) LIKE deAccent(?1) "
+            + " deAccent(USER_FIRSTNAME || ' ' || USER_LASTNAME) LIKE deAccent(?1)"
             + " ORDER BY USER_LASTNAME, USER_FIRSTNAME ", nativeQuery = true)
     Stream<User> findUsersByKey(String key);
 
     // FIXME: shift functions to DB later
-    @Query(value = "SELECT DISTINCT LEOS_USER.* FROM LEOS_USER INNER JOIN LEOS_USER_ENTITY ON LEOS_USER.USER_LOGIN = LEOS_USER_ENTITY.USER_LOGIN "
-            + " INNER JOIN LEOS_ENTITY ON LEOS_USER_ENTITY.ENTITY_ID = LEOS_ENTITY.ENTITY_ID "
+    @Query(value = "SELECT DISTINCT LEOS_USER.* FROM LEOS_USER"
+            + " INNER JOIN LEOS_USER_ENTITY ON LEOS_USER.USER_LOGIN = LEOS_USER_ENTITY.USER_LOGIN"
+            + " INNER JOIN LEOS_ENTITY ON LEOS_USER_ENTITY.ENTITY_ID = LEOS_ENTITY.ENTITY_ID"
+            + " INNER JOIN LEOS_USER_SUBGROUP ON LEOS_USER.USER_LOGIN = LEOS_USER_SUBGROUP.USER_LOGIN"
+            + " INNER JOIN LEOS_SUBGROUP ON LEOS_USER_SUBGROUP.SUBGROUP_ID = LEOS_SUBGROUP.SUBGROUP_ID"
             + " WHERE "
             + " (deAccent(USER_LASTNAME || ' ' || USER_FIRSTNAME) LIKE deAccent(?1) "
             + " OR "
             + " deAccent(USER_FIRSTNAME || ' ' || USER_LASTNAME) LIKE deAccent(?1)) "
             + " AND "
-            + " deAccent(LEOS_ENTITY.ENTITY_ORG_NAME) LIKE deAccent(?2) "
+            + " deAccent(LEOS_ENTITY.ENTITY_ORG_NAME) LIKE deAccent(?2)"
             + " ORDER BY USER_LASTNAME, USER_FIRSTNAME ", nativeQuery = true)
     Stream<User> findUsersByKeyAndOrganization(String key, String organization);
+
+
+    // FIXME: shift functions to DB later
+    @Query(value = "SELECT DISTINCT LEOS_USER.* FROM LEOS_USER INNER JOIN LEOS_USER_SUBGROUP ON LEOS_USER.USER_LOGIN = LEOS_USER_SUBGROUP.USER_LOGIN "
+            + " INNER JOIN LEOS_SUBGROUP ON LEOS_USER_SUBGROUP.SUBGROUP_ID = LEOS_SUBGROUP.SUBGROUP_ID "
+            + " WHERE"
+            + " deAccent(LEOS_SUBGROUP.SUBGROUP_NAME) LIKE deAccent(?1)"
+            + " ORDER BY USER_LASTNAME, USER_FIRSTNAME ", nativeQuery = true)
+    Stream<User> findUsersBySubgroup(String key);
+
+    User save(User user);
+
+    void delete(User user);
 }

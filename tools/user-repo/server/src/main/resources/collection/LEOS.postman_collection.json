@@ -1,0 +1,364 @@
+{
+	"info": {
+		"_postman_id": "b9aa46fc-8cbb-4362-bad0-189934f7ee65",
+		"name": "LEOS",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "9370267"
+	},
+	"item": [
+		{
+			"name": "GET User By Key",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/vnd.api+json",
+						"type": "text",
+						"disabled": true
+					}
+				],
+				"url": {
+					"raw": "http://localhost:9095/ud-repo/users?searchKey=jane",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9095",
+					"path": [
+						"ud-repo",
+						"users"
+					],
+					"query": [
+						{
+							"key": "searchKey",
+							"value": "jane"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET All Users",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/vnd.api+json",
+						"type": "text",
+						"disabled": true
+					}
+				],
+				"url": {
+					"raw": "http://localhost:9095/ud-repo/users?searchKey=",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9095",
+					"path": [
+						"ud-repo",
+						"users"
+					],
+					"query": [
+						{
+							"key": "searchKey",
+							"value": ""
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET User By UserId (Login)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:9095/ud-repo/users/c3po",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9095",
+					"path": [
+						"ud-repo",
+						"users",
+						"c3po"
+					],
+					"query": [
+						{
+							"key": "",
+							"value": "",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET  Entities by Key (Entity Name)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:9095/ud-repo/entities?searchKey=EU",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9095",
+					"path": [
+						"ud-repo",
+						"entities"
+					],
+					"query": [
+						{
+							"key": "searchKey",
+							"value": "EU"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET User By Entity (Organization) and Key (Login)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:9095/ud-repo/entities/EU/users?searchKey=jane",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9095",
+					"path": [
+						"ud-repo",
+						"entities",
+						"EU",
+						"users"
+					],
+					"query": [
+						{
+							"key": "searchKey",
+							"value": "jane"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET All SubGroups",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:9095/ud-repo/subgroups",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9095",
+					"path": [
+						"ud-repo",
+						"subgroups"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET SubGroups by Name",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:9095/ud-repo/subgroups",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9095",
+					"path": [
+						"ud-repo",
+						"subgroups"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET SubgroupNames",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:9095/ud-repo/subgroups",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9095",
+					"path": [
+						"ud-repo",
+						"subgroups"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET Users By SubGroup Name",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:9095/ud-repo/usersBySubgroup?searchKey=SEC",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9095",
+					"path": [
+						"ud-repo",
+						"usersBySubgroup"
+					],
+					"query": [
+						{
+							"key": "searchKey",
+							"value": "SEC"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST User",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n   \"id\":8,\r\n   \"login\":\"c3po\",\r\n   \"firstName\":\"c3po\",\r\n   \"lastName\":\"C-3PO\",\r\n   \"email\":\"c3po.test@mail.com\",\r\n   \"entities\":[\r\n      {\r\n         \"id\":\"3\",\r\n         \"name\":\"Italy\",\r\n         \"organizationName\":\"EU\"\r\n      }\r\n   ],\r\n   \"roles\":[\r\n      {\r\n         \"role\":\"ADMIN\",\r\n         \"roleDesc\":\"\"\r\n      }\r\n   ],\r\n   \"subgroups\":[]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:9095/ud-repo/users",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9095",
+					"path": [
+						"ud-repo",
+						"users"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET All Roles",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:9095/ud-repo/roles",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9095",
+					"path": [
+						"ud-repo",
+						"roles"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET All Entities",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:9095/ud-repo/entities",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9095",
+					"path": [
+						"ud-repo",
+						"entities"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE User",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n   \"id\":8,\r\n   \"login\":\"c3po\",\r\n   \"firstName\":\"c3po\",\r\n   \"lastName\":\"C-3PO\",\r\n   \"entities\":[\r\n      {\r\n         \"id\":\"3\",\r\n         \"name\":\"Italy\",\r\n         \"organizationName\":\"EU\"\r\n      }\r\n   ],\r\n   \"email\":\"c3po.test@mail.com\",\r\n   \"roleEntities\":[\r\n      \r\n   ]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:9095/ud-repo/users",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9095",
+					"path": [
+						"ud-repo",
+						"users"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
