@@ -15,6 +15,7 @@ package eu.europa.ec.leos.security;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.GrantedAuthority;
@@ -44,7 +45,7 @@ public class LeosSecuritySAMLUserService implements SAMLUserDetailsService {
             AuthenticatedUser authenticatedUser = new AuthenticatedUser(user);
             List<GrantedAuthority> allRoles = new ArrayList<GrantedAuthority>();
             if (user instanceof SecurityUser) {
-                List<String> leosRoles = ((SecurityUser) user).getRoles();
+                Set<String> leosRoles = ((SecurityUser) user).getRolesToString();
                 leosRoles.forEach(auth -> {
                  allRoles.add(new SimpleGrantedAuthority(auth));
                 });

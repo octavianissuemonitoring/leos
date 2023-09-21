@@ -37,6 +37,7 @@ import eu.europa.ec.leos.domain.common.Result;
 import eu.europa.ec.leos.domain.vo.*;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.integration.rest.UserJSON;
+import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.repository.LeosRepository;
 import eu.europa.ec.leos.security.LeosPermissionAuthorityMap;
 import eu.europa.ec.leos.security.SecurityContext;
@@ -309,7 +310,7 @@ public class ApiServiceImpl implements ApiService {
     }
 
     @Override
-    public List<UserJSON> searchUser(String searchKey) {
+    public List<User> searchUser(String searchKey) {
         return userService.searchUsersByKey(searchKey);
     }
 

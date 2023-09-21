@@ -155,7 +155,7 @@ public class ProposalFinancialStatementScreenImpl extends FinancialStatementScre
     @Override
     public void showElementEditor(final String elementId, final String elementTagName, final String elementFragment, LevelItemVO levelItemVO, final List<LeosPermission> permissions) {
         CreateEventParameter eventParameterObject = new CreateEventParameter(elementId, elementTagName, elementFragment, LeosCategory.STAT_FINANC_LEGIS.name(), securityContext.getUser(),
-                Stream.concat(Stream.of(authorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRoles())),
+                Stream.concat(Stream.of(authorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRolesToString())),
                         permissions.stream().map(p -> p.name())).distinct().toArray(String[]::new));
         eventParameterObject.setLevelItemVo(levelItemVO);
         eventParameterObject.setCloneProposal(cloneContext.isClonedProposal());

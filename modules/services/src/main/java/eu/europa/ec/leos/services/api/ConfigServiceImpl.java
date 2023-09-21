@@ -58,7 +58,7 @@ public class ConfigServiceImpl implements ConfigService {
         boolean coverPageSeparated = Boolean.valueOf(applicationProperties.getProperty("leos.coverpage.separated"));
         String supportDocumentCatalogKey = applicationProperties.getProperty("leos.supporting.documents.catalog.key");
         boolean supportDocumentEnabled = Boolean.valueOf(applicationProperties.getProperty("leos.supporting.documents.enable"));
-        String[] permissions = authorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRoles());
+        String[] permissions = authorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRolesToString());
         String headerTitle = messageHelper.getMessage("leos.ui.header.title");
         String annotateAuthority = applicationProperties.getProperty("annotate.authority");
         String annotateClientUrl = applicationProperties.getProperty("annotate.client.url");

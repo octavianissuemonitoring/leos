@@ -3,6 +3,8 @@ package eu.europa.ec.leos.services.processor.content;
 import eu.europa.ec.leos.domain.common.TocMode;
 import eu.europa.ec.leos.i18n.LanguageHelper;
 import eu.europa.ec.leos.model.user.Entity;
+import eu.europa.ec.leos.model.user.Role;
+import eu.europa.ec.leos.model.user.Subgroup;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.AuthenticatedUser;
 import eu.europa.ec.leos.services.processor.content.indent.IndentConversionHelper;
@@ -30,11 +32,7 @@ import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 
 import javax.inject.Provider;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 import static eu.europa.ec.leos.services.support.XmlHelper.BILL;
 import static eu.europa.ec.leos.services.support.XmlHelper.CN;
@@ -109,7 +107,19 @@ public class TableOfContentHelperTest extends LeosTest {
         when(structureContext.getNumberingConfigs()).thenReturn(numberingConfigs);
         when(structureContext.getTocRules()).thenReturn(tocRules);
 
-        User user = new User(new Long(3), "demo", "demo", Arrays.asList(new Entity("7", "DGT.R.3", "DGT")), "demo@mail.com", Arrays.asList("SUPPORT", "USER"));
+        Role role1 = new Role("SUPPORT", "");
+        Role role2 = new Role("USER", "");
+        Set<Role> roles = new HashSet<>();
+        roles.add(role1);
+        roles.add(role2);
+
+        Subgroup subgroup = new Subgroup("1", "'SEC", "SEC Desc");
+        List<Subgroup> subgroups = new ArrayList<>();
+        subgroups.add(subgroup);
+
+
+        User user = new User(new Long(3),  "demo", "demo", "demo", "demo@mail.com", Arrays.asList(new Entity("7", "DGT.R.3", "DGT")), roles, subgroups);
+
         AuthenticatedUser authenticatedUser = new AuthenticatedUser(user);
         when(userDetails.getUsername()).thenReturn("demo");
         when(authentication.getPrincipal()).thenReturn(authenticatedUser);

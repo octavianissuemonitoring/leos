@@ -38,6 +38,7 @@ import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.toc.StructureContext;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.ui.component.AccordionPane;
 import eu.europa.ec.leos.ui.component.ComparisonComponent;
 import eu.europa.ec.leos.ui.component.contributions.ContributionsTab;
@@ -64,7 +65,6 @@ import eu.europa.ec.leos.web.event.view.document.CheckElementCoEditionEvent.Acti
 import eu.europa.ec.leos.web.model.TocAndAncestorsVO;
 import eu.europa.ec.leos.web.model.VersionInfoVO;
 import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
-import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.web.support.xml.DownloadStreamResource;
 import eu.europa.ec.leos.web.ui.component.ContentPane;
 import eu.europa.ec.leos.web.ui.component.LegalTextPaneComponent;
@@ -286,7 +286,7 @@ abstract class DocumentScreenImpl extends VerticalLayout implements DocumentScre
     public void showElementEditor(final String elementId, final String elementTagName, final String elementFragment, final String alternatives, final List<LeosPermission> permissions) {
         CreateEventParameter eventParameterObjet = new CreateEventParameter(elementId, elementTagName, elementFragment,
                 LeosCategory.BILL.name(), securityContext.getUser(),
-                Stream.concat(Stream.of(authorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRoles())),
+                Stream.concat(Stream.of(authorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRolesToString())),
                         permissions.stream().map(p -> p.name())).distinct().toArray(String[]::new));
         eventParameterObjet.setAlternative(alternatives);
         eventBus.post(instanceTypeResolver.createEvent(eventParameterObjet));

@@ -346,7 +346,7 @@ abstract class CoverPageScreenImpl extends VerticalLayout implements CoverPageSc
     @Override
     public void showElementEditor(final String elementId, final String  elementTagName, final String elementFragment, final List<LeosPermission> permissions) {
         eventBus.post(instanceTypeResolver.createEvent(new CreateEventParameter(elementId, elementTagName, elementFragment, LeosCategory.PROPOSAL.name(),
-                securityContext.getUser(), Stream.concat(Stream.of(authorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRoles())),
+                securityContext.getUser(), Stream.concat(Stream.of(authorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRolesToString())),
                     permissions.stream().map(p -> p.name())).distinct().toArray(String[]::new))));
     }
 

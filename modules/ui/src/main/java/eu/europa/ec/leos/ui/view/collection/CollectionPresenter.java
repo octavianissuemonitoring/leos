@@ -1476,7 +1476,7 @@ class CollectionPresenter extends AbstractLeosPresenter {
 
     @Subscribe
     void searchUserInContext(SearchUserInContextEvent event) {
-        List<UserJSON> users = userHelper.searchUsersInContextByKeyAndReference(event.getSearchKey(), event.getSearchContext(), getProposalRef());
+        List<User> users = userHelper.searchUsersInContextByKeyAndReference(event.getSearchKey(), event.getSearchContext(), getProposalRef());
         collectionScreen.proposeUsers(users.stream().map(UserVO::new).collect(Collectors.toList()));
     }
 

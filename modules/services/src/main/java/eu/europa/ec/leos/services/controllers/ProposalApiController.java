@@ -16,6 +16,7 @@ package eu.europa.ec.leos.services.controllers;
 
 import eu.europa.ec.leos.domain.cmis.metadata.ProposalMetadata;
 import eu.europa.ec.leos.integration.rest.UserJSON;
+import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.services.api.ApiService;
 import eu.europa.ec.leos.services.collection.CreateCollectionException;
 import eu.europa.ec.leos.services.collection.CreateCollectionResult;
@@ -86,7 +87,7 @@ public class ProposalApiController {
     @ResponseBody
     public ResponseEntity<Object> searchUser(@RequestParam("searchKey") String searchKey) {
         try {
-            List<UserJSON> users = apiService.searchUser(searchKey);
+            List<User> users = apiService.searchUser(searchKey);
             return new ResponseEntity<>(users, HttpStatus.OK);
         } catch (Exception e) {
             LOG.error("Error occurred while searching for users in repository - " + e.getMessage());

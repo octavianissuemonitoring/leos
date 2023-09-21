@@ -257,7 +257,7 @@ public class MemorandumApiServiceImpl implements MemorandumApiService {
         String jsonAlternatives = "";
         StructureContext structureContext1 = structureContext.get();
         structureContext1.useDocumentTemplate(memorandum.getMetadata().getOrError(() -> "Memorandum metadata is required!").getDocTemplate());
-        String[] permissions = leosPermissionAuthorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRoles());
+        String[] permissions = leosPermissionAuthorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRolesToString());
         User user = securityContext.getUser();
         try {
             String element = this.elementProcessor.getElement(memorandum, elementTagName, elementId);

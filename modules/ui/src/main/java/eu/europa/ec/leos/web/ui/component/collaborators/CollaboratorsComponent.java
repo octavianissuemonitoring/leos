@@ -33,13 +33,16 @@ import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.v7.ui.Grid;
 import de.datenhahn.vaadin.componentrenderer.ComponentRenderer;
 import eu.europa.ec.leos.i18n.MessageHelper;
+import eu.europa.ec.leos.model.user.Subgroup;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.LeosPermissionAuthorityMapHelper;
+import eu.europa.ec.leos.security.SecurityContext;
+import eu.europa.ec.leos.services.user.UserHelper;
+import eu.europa.ec.leos.services.user.UserService;
 import eu.europa.ec.leos.ui.event.view.collection.EditCollaboratorRequest;
 import eu.europa.ec.leos.ui.event.view.collection.RemoveCollaboratorRequest;
 import eu.europa.ec.leos.web.model.CollaboratorVO;
 import eu.europa.ec.leos.web.support.UrlBuilder;
-import eu.europa.ec.leos.web.ui.component.SearchContextComponent;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 
@@ -66,11 +69,24 @@ public class CollaboratorsComponent extends CustomComponent {
     @Autowired
     LeosPermissionAuthorityMapHelper authorityMapHelper;
 
+    @Autowired
+    UserHelper userHelper;
+
+    @Autowired
+    private UserService userService;
+
+    @Autowired
+    private MessageHelper messageHelper;
+
+    @Autowired
+    private SecurityContext securityContext;
+
     @Value("#{integrationProperties['econsilium.search.context']}")
     private String defaultSearchContext;
 
     enum COLUMN {
         NAME("user"),
+        SUBGROUP("subgroup"),
         ENTITY("user.entity"),
         AUTHORITY("role"),
         ACTION("action");
@@ -93,11 +109,11 @@ public class CollaboratorsComponent extends CustomComponent {
 
     private GridWithEditorListener collaboratorGrid;
     private CollaboratorEditor editor;
-    private MessageHelper messageHelper;
     private EventBus eventBus;
     private UrlBuilder urlBuilder;
     private boolean hasPermission;
     private HorizontalLayout searchContextHolder;
+    private ComboBox subgroupComboBox;
 
     @Autowired
     public CollaboratorsComponent(MessageHelper messageHelper, EventBus eventBus, UrlBuilder urlBuilder) {
@@ -128,8 +144,9 @@ public class CollaboratorsComponent extends CustomComponent {
 
         collaboratorGrid.setColumns(COLUMN.getKeys());// Explicitly restricting the visible columns
 
-        collaboratorGrid.getColumn(COLUMN.NAME.getKey()).setExpandRatio(2).setConverter(new UserDisplayConverter());
         collaboratorGrid.getColumn(COLUMN.ENTITY.getKey()).setExpandRatio(1);
+        collaboratorGrid.getColumn(COLUMN.NAME.getKey()).setExpandRatio(2).setConverter(new UserDisplayConverter());
+        collaboratorGrid.getColumn(COLUMN.SUBGROUP.getKey()).setExpandRatio(1).setRenderer(new ComponentRenderer());
         collaboratorGrid.getColumn(COLUMN.AUTHORITY.getKey()).setExpandRatio(1).setRenderer(new ComponentRenderer());
         collaboratorGrid.getColumn(COLUMN.ACTION.getKey()).setExpandRatio(0).setRenderer(new ComponentRenderer());
 
@@ -174,6 +191,21 @@ public class CollaboratorsComponent extends CustomComponent {
             }
         });
 
+
+        // Override authority column with a generated property for editing requires a component
+        generatedPropertyContainer.addGeneratedProperty(COLUMN.SUBGROUP.getKey(), new PropertyValueGenerator<Component>() {
+            @Override
+            public Component getValue(Item item, Object itemId, Object propertyId) {
+                return createSubgroupEditor(item, (CollaboratorVO) itemId, propertyId);
+            }
+
+            @Override
+            public Class<Component> getType() {
+                return Component.class;
+            }
+        });
+
+        hasPermission = false;
         return generatedPropertyContainer;
     }
 
@@ -184,8 +216,8 @@ public class CollaboratorsComponent extends CustomComponent {
         deleteButton.addStyleName("delete-button");
         deleteButton.setDisableOnClick(true);
         deleteButton.addClickListener(event -> {
-                eventBus.post(new RemoveCollaboratorRequest(collaborator, urlBuilder.getDocumentUrl(this.getUI().getPage())));
-            });
+            eventBus.post(new RemoveCollaboratorRequest(collaborator, urlBuilder.getDocumentUrl(this.getUI().getPage())));
+        });
         return deleteButton;
     }
 
@@ -207,22 +239,41 @@ public class CollaboratorsComponent extends CustomComponent {
                 eventBus.post(new EditCollaboratorRequest(collaborator, urlBuilder.getDocumentUrl(this.getUI().getPage())));
             }
         });
-        comboBox.setEnabled(hasPermission);
+        comboBox.setEnabled(true);
         return comboBox;
     }
 
+    // Combo box used for the Editing Leos subgroup field
+    private ComboBox createSubgroupEditor(Item item, CollaboratorVO collaborator, Object propertyId) {
+        subgroupComboBox = new ComboBox();
+
+        userHelper.searchSubgroups().forEach(subgroup -> {
+            subgroupComboBox.addItem(subgroup);
+            subgroupComboBox.setItemCaption(subgroup, messageHelper.getMessage(subgroup.getName()));
+        });
+
+        subgroupComboBox.setTextInputAllowed(false);
+        subgroupComboBox.setPropertyDataSource(item.getItemProperty(propertyId));
+        subgroupComboBox.setNullSelectionAllowed(true);
+        subgroupComboBox.setNullSelectionItemId("-");
+        subgroupComboBox.setEnabled(hasPermission);
+        return subgroupComboBox;
+    }
+
+
     public void addCollaborator() {
         if (editor == null) {
-            editor = new CollaboratorEditor(collaboratorGrid, messageHelper, eventBus, urlBuilder.getDocumentUrl(this.getUI().getPage()), authorityMapHelper, defaultSearchContext);
+            editor = new CollaboratorEditor(collaboratorGrid, messageHelper, eventBus, urlBuilder.getDocumentUrl(this.getUI().getPage()), authorityMapHelper, defaultSearchContext, userHelper);
         }
+        hasPermission = true;
         editor.addCollaborator();
     }
 
-    @Override
-    public void setEnabled(boolean enabled){
-        collaboratorGrid.getColumn(CollaboratorsComponent.COLUMN.ACTION.getKey()).setHidden(!enabled);//hide if disabled
-        this.hasPermission = enabled;
-    }
+    //    @Override
+//    public void setEnabled(boolean enabled){
+//        collaboratorGrid.getColumn(CollaboratorsComponent.COLUMN.ACTION.getKey()).setHidden(!enabled);//hide if disabled
+//        this.hasPermission = enabled;
+//    }
     public class UserDisplayConverter implements Converter<String, User> {
 
         @Override
@@ -244,6 +295,18 @@ public class CollaboratorsComponent extends CustomComponent {
         public Class<String> getPresentationType() {
             return String.class;
         }
+    }
+
+    public List<Subgroup> searchSubgroupsByName(String name){
+        return userService.searchSubgroupsByName(name);
+    }
+
+    public List<String> getSubgroupNames(){
+        return userService.getSubgroupNames();
+    }
+
+    public List<Subgroup> searchSubgroups(){
+        return userService.searchSubgroups();
     }
 
 }

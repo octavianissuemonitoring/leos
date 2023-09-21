@@ -16,36 +16,30 @@ package eu.europa.ec.leos.integration.rest;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import eu.europa.ec.leos.model.user.Entity;
+import eu.europa.ec.leos.model.user.Role;
+import eu.europa.ec.leos.model.user.Subgroup;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.SecurityUser;
 
 import java.util.List;
+import java.util.Set;
 
 public class UserJSON extends User implements SecurityUser {
 
-    private String lastName;
-    private String firstName;
-    private List<String> roles;
-
     @JsonCreator
-    public UserJSON(@JsonProperty("login") String login, @JsonProperty("perId") Long perId, @JsonProperty("firstName") String firstName, @JsonProperty("lastName") String lastName,
-            @JsonProperty("entities") List<Entity> entities, @JsonProperty("email") String email, @JsonProperty("roles") List<String> roles) {
-        super(perId, login, lastName + " " + firstName, entities, email, roles);
-
-        this.lastName = lastName;
-        this.firstName = firstName;
-        this.roles = roles;
-    }
-    
-    public String getLastName() {
-        return lastName;
-    }
-
-    public String getFirstName() {
-        return firstName;
+    public UserJSON(
+            @JsonProperty("perId") Long perId,
+            @JsonProperty("login") String login,
+            @JsonProperty("firstName") String firstName,
+            @JsonProperty("lastName") String lastName,
+            @JsonProperty("email") String email,
+            @JsonProperty("entities") List<Entity> entities,
+            @JsonProperty("roles") Set<Role> roles,
+            @JsonProperty("subgroups") List<Subgroup> subgroups) {
+        super(perId, login, firstName, lastName, email, entities, roles, subgroups);
     }
 
-    public List<String> getRoles() {
-        return roles;
+    public Set<String> getRolesToString() {
+        return super.getRolesToString();
     }
 }

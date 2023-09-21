@@ -44,7 +44,7 @@ public class LeosPermissionAuthorityMapHelper {
         return null;
     }
 
-    public String[] getPermissionsForRoles(List<String> authorities) {
+    public String[] getPermissionsForRoles(Set<String> authorities) {
 
         Set<LeosPermission> leosPermission = leosPermissionAuthorityMap.getPermissions(authorities);
         Set<String> leosPermissionValues = new HashSet<>();

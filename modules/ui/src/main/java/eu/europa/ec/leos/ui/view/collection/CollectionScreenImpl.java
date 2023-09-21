@@ -49,12 +49,14 @@ import eu.europa.ec.leos.i18n.LanguageHelper;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.user.Collaborator;
 import eu.europa.ec.leos.model.user.Entity;
+import eu.europa.ec.leos.model.user.Subgroup;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.LeosPermissionAuthorityMapHelper;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.clone.CloneContext;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.ui.component.export.ExportPackageComponent;
 import eu.europa.ec.leos.ui.component.listener.CtrlEndListener;
 import eu.europa.ec.leos.ui.component.listener.CtrlHomeListener;
@@ -86,7 +88,6 @@ import eu.europa.ec.leos.web.model.CollaboratorVO;
 import eu.europa.ec.leos.web.model.UserVO;
 import eu.europa.ec.leos.web.support.UrlBuilder;
 import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
-import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.web.support.xml.DownloadStreamResource;
 import eu.europa.ec.leos.web.ui.component.AnnexBlockComponent;
 import eu.europa.ec.leos.web.ui.component.EditBoxComponent;
@@ -684,16 +685,16 @@ abstract class CollectionScreenImpl extends VerticalLayout implements Collection
 
     private List<CollaboratorVO> getCollaboratorVOs(Function<String, User> userConverter, List<Collaborator> collaborators) {
         return Collections.unmodifiableList(collaborators.stream()
-                .map(collaborator -> createCollaboratorVO(collaborator.getLogin(), collaborator.getRole(), userConverter, collaborator.getEntity()))
+                .map(collaborator -> createCollaboratorVO(collaborator.getLogin(), collaborator.getRole(), userConverter, collaborator.getEntity(), collaborator.getSubgroup()))
                 .filter(option -> option.isPresent())
                 .map(option -> option.get())
                 .collect(Collectors.toList()));
     }
 
-    private Optional<CollaboratorVO> createCollaboratorVO(String login, String authority, Function<String, User> converter, String entityName) {
+    private Optional<CollaboratorVO> createCollaboratorVO(String login, String authority, Function<String, User> converter, String entityName, String subGroupName) {
         try {
             User user = converter.apply(login);
-            return Optional.of(new CollaboratorVO(new UserVO(user, pickFromUserEntitiesByName(user,entityName)), authorityMapHelper.getRoleFromListOfRoles(authority)));
+            return Optional.of(new CollaboratorVO(new UserVO(user, pickFromUserEntitiesByName(user, entityName), pickFromUserSubgroupsByName(user, subGroupName)), authorityMapHelper.getRoleFromListOfRoles(authority), pickFromUserSubgroupsByName(user, subGroupName)));
         } catch (Exception e) {
             return Optional.empty();
         }
@@ -702,6 +703,13 @@ abstract class CollectionScreenImpl extends VerticalLayout implements Collection
     private Entity pickFromUserEntitiesByName(final User user, final String entityName) {
         return user != null ? user.getEntities().stream()
                 .filter(entity -> entity.getName().equals(entityName))
+                .findFirst()
+                .orElse(null) : null;
+    }
+
+    private Subgroup pickFromUserSubgroupsByName(final User user, final String subgroupName) {
+        return user != null ? user.getSubgroups().stream()
+                .filter(subgroup -> subgroup.getName().equals(subgroupName))
                 .findFirst()
                 .orElse(null) : null;
     }

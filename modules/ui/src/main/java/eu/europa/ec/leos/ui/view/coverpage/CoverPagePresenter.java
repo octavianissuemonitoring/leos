@@ -20,6 +20,8 @@ import com.vaadin.server.VaadinServletService;
 import eu.europa.ec.leos.cmis.domain.ContentImpl;
 import eu.europa.ec.leos.cmis.domain.SourceImpl;
 import eu.europa.ec.leos.cmis.mapping.CmisProperties;
+import eu.europa.ec.leos.domain.annotation.AnnotateMetadata;
+import eu.europa.ec.leos.domain.annotation.AnnotationStatus;
 import eu.europa.ec.leos.domain.cmis.Content;
 import eu.europa.ec.leos.domain.cmis.LeosCategory;
 import eu.europa.ec.leos.domain.cmis.LeosPackage;
@@ -45,6 +47,7 @@ import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.Annotate.AnnotateService;
 import eu.europa.ec.leos.services.clone.CloneContext;
+import eu.europa.ec.leos.services.clone.InternalRefMap;
 import eu.europa.ec.leos.services.document.ContributionService;
 import eu.europa.ec.leos.services.document.DocumentContentService;
 import eu.europa.ec.leos.services.document.ProposalService;
@@ -63,14 +66,9 @@ import eu.europa.ec.leos.services.store.WorkspaceService;
 import eu.europa.ec.leos.services.support.XmlHelper;
 import eu.europa.ec.leos.services.template.TemplateConfigurationService;
 import eu.europa.ec.leos.services.toc.StructureContext;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.ui.component.ComparisonComponent;
-import eu.europa.ec.leos.ui.event.CloseBrowserRequestEvent;
-import eu.europa.ec.leos.ui.event.CloseScreenRequestEvent;
-import eu.europa.ec.leos.ui.event.DownloadActualVersionRequestEvent;
-import eu.europa.ec.leos.ui.event.DownloadCleanVersion;
-import eu.europa.ec.leos.ui.event.DownloadXmlVersionRequestEvent;
-import eu.europa.ec.leos.ui.event.FetchMilestoneByVersionedReferenceEvent;
-import eu.europa.ec.leos.ui.event.InitLeosEditorEvent;
+import eu.europa.ec.leos.ui.event.*;
 import eu.europa.ec.leos.ui.event.contribution.ApplyContributionsRequestEvent;
 import eu.europa.ec.leos.ui.event.contribution.CompareAndShowRevisionEvent;
 import eu.europa.ec.leos.ui.event.contribution.MergeActionRequestEvent;
@@ -81,20 +79,10 @@ import eu.europa.ec.leos.ui.event.metadata.SearchMetadataResponse;
 import eu.europa.ec.leos.ui.event.revision.DeclineRevisionDocumentEvent;
 import eu.europa.ec.leos.ui.event.revision.OpenRevisionDocumentEvent;
 import eu.europa.ec.leos.ui.event.revision.RevisionDocumentProcessedEvent;
-import eu.europa.ec.leos.ui.event.search.ReplaceAllMatchRequestEvent;
-import eu.europa.ec.leos.ui.event.search.ReplaceAllMatchResponseEvent;
-import eu.europa.ec.leos.ui.event.search.ReplaceMatchRequestEvent;
-import eu.europa.ec.leos.ui.event.search.SaveAfterReplaceEvent;
-import eu.europa.ec.leos.ui.event.search.SaveAndCloseAfterReplaceEvent;
-import eu.europa.ec.leos.ui.event.search.SearchBarClosedEvent;
-import eu.europa.ec.leos.ui.event.search.SearchTextRequestEvent;
-import eu.europa.ec.leos.ui.event.search.ShowConfirmDialogEvent;
+import eu.europa.ec.leos.ui.event.search.*;
 import eu.europa.ec.leos.ui.event.toc.CloseTocAndDocumentEvent;
 import eu.europa.ec.leos.ui.event.view.DownloadXmlFilesRequestEvent;
 import eu.europa.ec.leos.ui.event.view.ToolBoxExportRequestEvent;
-import eu.europa.ec.leos.domain.annotation.AnnotateMetadata;
-import eu.europa.ec.leos.domain.annotation.AnnotationStatus;
-import eu.europa.ec.leos.services.clone.InternalRefMap;
 import eu.europa.ec.leos.ui.support.CoEditionHelper;
 import eu.europa.ec.leos.ui.support.ConfirmDialogHelper;
 import eu.europa.ec.leos.ui.view.AbstractLeosPresenter;
@@ -111,39 +99,9 @@ import eu.europa.ec.leos.vo.toc.TocItem;
 import eu.europa.ec.leos.web.event.NavigationRequestEvent;
 import eu.europa.ec.leos.web.event.NotificationEvent;
 import eu.europa.ec.leos.web.event.NotificationEvent.Type;
-import eu.europa.ec.leos.web.event.component.CleanComparedContentEvent;
-import eu.europa.ec.leos.web.event.component.CompareRequestEvent;
-import eu.europa.ec.leos.web.event.component.LayoutChangeRequestEvent;
-import eu.europa.ec.leos.web.event.component.ResetRevisionComponentEvent;
-import eu.europa.ec.leos.web.event.component.RestoreVersionRequestEvent;
-import eu.europa.ec.leos.web.event.component.ShowVersionRequestEvent;
-import eu.europa.ec.leos.web.event.component.VersionListRequestEvent;
-import eu.europa.ec.leos.web.event.component.VersionListResponseEvent;
-import eu.europa.ec.leos.web.event.component.WindowClosedEvent;
+import eu.europa.ec.leos.web.event.component.*;
 import eu.europa.ec.leos.web.event.view.AddChangeDetailsMenuEvent;
-import eu.europa.ec.leos.web.event.view.document.CheckElementCoEditionEvent;
-import eu.europa.ec.leos.web.event.view.document.CloseDocumentEvent;
-import eu.europa.ec.leos.web.event.view.document.CloseDocumentConfirmationEvent;
-import eu.europa.ec.leos.web.event.view.document.ComparisonEvent;
-import eu.europa.ec.leos.web.event.view.document.DocumentNavigationRequest;
-import eu.europa.ec.leos.web.event.view.document.DocumentUpdatedEvent;
-import eu.europa.ec.leos.web.event.view.document.EditElementRequestEvent;
-import eu.europa.ec.leos.web.event.view.document.FetchUserGuidanceRequest;
-import eu.europa.ec.leos.web.event.view.document.FetchUserPermissionsRequest;
-import eu.europa.ec.leos.web.event.view.document.InstanceTypeResolver;
-import eu.europa.ec.leos.web.event.view.document.MergeSuggestionRequest;
-import eu.europa.ec.leos.web.event.view.document.MergeSuggestionResponse;
-import eu.europa.ec.leos.web.event.view.document.MergeSuggestionsRequest;
-import eu.europa.ec.leos.web.event.view.document.RefreshContributionEvent;
-import eu.europa.ec.leos.web.event.view.document.RefreshDocumentEvent;
-import eu.europa.ec.leos.web.event.view.document.RequestFilteredAnnotations;
-import eu.europa.ec.leos.web.event.view.document.ResponseFilteredAnnotations;
-import eu.europa.ec.leos.web.event.view.document.SaveElementRequestEvent;
-import eu.europa.ec.leos.web.event.view.document.SaveIntermediateVersionEvent;
-import eu.europa.ec.leos.web.event.view.document.ShowCleanVersionRequestEvent;
-import eu.europa.ec.leos.web.event.view.document.ShowIntermediateVersionWindowEvent;
-import eu.europa.ec.leos.web.event.view.document.TocItemListRequestEvent;
-import eu.europa.ec.leos.web.event.view.document.TocItemListResponseEvent;
+import eu.europa.ec.leos.web.event.view.document.*;
 import eu.europa.ec.leos.web.event.window.CancelElementEditorEvent;
 import eu.europa.ec.leos.web.event.window.CloseElementEditorEvent;
 import eu.europa.ec.leos.web.model.MergeActionVO;
@@ -151,12 +109,10 @@ import eu.europa.ec.leos.web.model.VersionInfoVO;
 import eu.europa.ec.leos.web.support.SessionAttribute;
 import eu.europa.ec.leos.web.support.UrlBuilder;
 import eu.europa.ec.leos.web.support.UuidHelper;
-import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.web.support.xml.DownloadStreamResource;
 import eu.europa.ec.leos.web.ui.navigation.Target;
 import eu.europa.ec.leos.web.ui.screen.document.ColumnPosition;
 import io.atlassian.fugue.Option;
-import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -170,14 +126,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -227,24 +176,24 @@ class CoverPagePresenter extends AbstractLeosPresenter {
 
     @Autowired
     CoverPagePresenter(SecurityContext securityContext, HttpSession httpSession, EventBus eventBus,
-            CoverPageScreen coverPageScreen,
-            ProposalService proposalService,
-            ElementProcessor<Proposal> elementProcessor,
-            DocumentContentService documentContentService,
-            UrlBuilder urlBuilder,
-            TemplateConfigurationService templateConfigurationService,
-            ComparisonDelegate<Proposal> comparisonDelegate,
-            UserHelper userHelper, MessageHelper messageHelper,
-            Provider<CollectionContext> proposalContextProvider,
-            CoEditionHelper coEditionHelper, EventBus leosApplicationEventBus, UuidHelper uuidHelper,
-            Provider<StructureContext> structureContextProvider,
-            PackageService packageService,
-            ExportService exportService,
-            Provider<BillContext> billContextProvider,
-            WorkspaceService workspaceService, LegService legService,
-            SearchService searchService, CommonDelegate<Proposal> commonDelegate, AnnotateService annotateService,
-            CloneContext cloneContext, ContributionService contributionService, InstanceTypeResolver instanceTypeResolver,
-            AttachmentProcessor attachmentProcessor, MergeContributionHelper mergeContributionHelper, XmlContentProcessor xmlContentProcessor, TransformationService transformationService) {
+                       CoverPageScreen coverPageScreen,
+                       ProposalService proposalService,
+                       ElementProcessor<Proposal> elementProcessor,
+                       DocumentContentService documentContentService,
+                       UrlBuilder urlBuilder,
+                       TemplateConfigurationService templateConfigurationService,
+                       ComparisonDelegate<Proposal> comparisonDelegate,
+                       UserHelper userHelper, MessageHelper messageHelper,
+                       Provider<CollectionContext> proposalContextProvider,
+                       CoEditionHelper coEditionHelper, EventBus leosApplicationEventBus, UuidHelper uuidHelper,
+                       Provider<StructureContext> structureContextProvider,
+                       PackageService packageService,
+                       ExportService exportService,
+                       Provider<BillContext> billContextProvider,
+                       WorkspaceService workspaceService, LegService legService,
+                       SearchService searchService, CommonDelegate<Proposal> commonDelegate, AnnotateService annotateService,
+                       CloneContext cloneContext, ContributionService contributionService, InstanceTypeResolver instanceTypeResolver,
+                       AttachmentProcessor attachmentProcessor, MergeContributionHelper mergeContributionHelper, XmlContentProcessor xmlContentProcessor, TransformationService transformationService) {
         super(securityContext, httpSession, eventBus, leosApplicationEventBus, uuidHelper, packageService, workspaceService);
         this.instanceTypeResolver = instanceTypeResolver;
         this.attachmentProcessor = attachmentProcessor;

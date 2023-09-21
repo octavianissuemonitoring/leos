@@ -321,7 +321,7 @@ public class AnnexApiServiceImpl implements AnnexApiService {
                     || NUM.equalsIgnoreCase(elementTagName)) {
                 levelItemVO = annexProcessor.getLevelItemVO(annex, elementId, elementTagName);
             }
-            String[] permissions = leosPermissionAuthorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRoles());
+            String[] permissions = leosPermissionAuthorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRolesToString());
             User user = securityContext.getUser();
             return new EditElementResponse(user, permissions, elementId, elementTagName, element, levelItemVO);
         } catch (Exception ex) {

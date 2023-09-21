@@ -103,7 +103,7 @@ public class LeosPermissionAuthorityMap {
         return permissionMap.get(authority);
     }
 
-    public Set<LeosPermission> getPermissions(List<String> authorities) {
+    public Set<LeosPermission> getPermissions(Set<String> authorities) {
         Set<LeosPermission> permissionDetails = new HashSet<>();
         if (authorities != null) {
             for (String authority : authorities) {

@@ -14,6 +14,7 @@
 package eu.europa.ec.leos.web.model;
 
 import eu.europa.ec.leos.model.user.Entity;
+import eu.europa.ec.leos.model.user.Subgroup;
 import eu.europa.ec.leos.model.user.User;
 
 import java.util.Objects;
@@ -22,14 +23,16 @@ import java.util.Objects;
 public class UserVO extends User implements Comparable {
 
     private Entity selectedEntity;
+    private Subgroup selectedSubgroup;
 
     public UserVO(User user) {
-        super(user.getId(), user.getLogin(), user.getName(), user.getEntities(), user.getEmail(), user.getRoles());
+        super(user.getId(), user.getLogin(), user.getFirstName(), user.getLastName(), user.getEmail(), user.getEntities(), user.getRoles(), user.getSubgroups());
     }
 
-    public UserVO(User user, Entity selectedEntity) {
-        super(user.getId(), user.getLogin(), user.getName(), user.getEntities(), user.getEmail(), user.getRoles());
+    public UserVO(User user, Entity selectedEntity, Subgroup selectedSubgroup) {
+        super(user.getId(), user.getLogin(), user.getFirstName(), user.getLastName(), user.getEmail(), user.getEntities(), user.getRoles(), user.getSubgroups());
         this.selectedEntity = selectedEntity;
+        this.selectedSubgroup = selectedSubgroup;
     }
 
     public void setEntity(String entity){ //exposed for collaborator editing
@@ -37,11 +40,31 @@ public class UserVO extends User implements Comparable {
 
     public String getEntity() {
         if(selectedEntity != null) {
-            return selectedEntity.getOrganizationName();
+            return selectedEntity.getName();
         } else {
-            return getDefaultEntity() != null ? getDefaultEntity().getOrganizationName() : null;
+            return getDefaultEntity() != null ? getDefaultEntity().getName() : null;
         }
     }
+
+    public void setSubgroup(String subgroup){ //exposed for collaborator editing
+    }
+
+    public String getSubgroup() {
+        if(selectedSubgroup != null) {
+            return selectedSubgroup.getName();
+        } else {
+            return null;
+        }
+    }
+
+    public Subgroup getSelectedSubgroup() {
+        return selectedSubgroup;
+    }
+
+    public void setSelectedSubgroup(Subgroup subgroup) {
+        this.selectedSubgroup = subgroup;
+    }
+
 
     public Entity getSelectedEntity() {
         return selectedEntity;
@@ -56,9 +79,9 @@ public class UserVO extends User implements Comparable {
         if (getDefaultEntity() != null) {
             nameWithOrg.append(" (");
             if (this.selectedEntity != null) {
-                nameWithOrg.append(this.selectedEntity.getOrganizationName());
+                nameWithOrg.append(this.selectedEntity.getName());
             } else {
-                nameWithOrg.append(getDefaultEntity().getOrganizationName());
+                nameWithOrg.append(getDefaultEntity().getName());
             }
             nameWithOrg.append(")");
         }
@@ -94,6 +117,12 @@ public class UserVO extends User implements Comparable {
         UserVO userVO = (UserVO) o;
 
         return getLogin().equals(userVO.getLogin()) && getSelectedEntity().equals(userVO.getSelectedEntity());
+    }
+
+
+    @Override
+    public UserVO clone() throws CloneNotSupportedException {
+        return (UserVO) super.clone();
     }
 
     @Override

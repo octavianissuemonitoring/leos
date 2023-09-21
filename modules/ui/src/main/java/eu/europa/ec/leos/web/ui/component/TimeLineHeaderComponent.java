@@ -19,14 +19,7 @@ import com.vaadin.icons.VaadinIcons;
 import com.vaadin.shared.Registration;
 import com.vaadin.shared.ui.ContentMode;
 import com.vaadin.shared.ui.MarginInfo;
-import com.vaadin.ui.Alignment;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.CheckBox;
-import com.vaadin.ui.Component;
-import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.*;
 import eu.europa.ec.leos.domain.cmis.common.VersionType;
 import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
 import eu.europa.ec.leos.i18n.MessageHelper;
@@ -35,14 +28,14 @@ import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.document.util.CheckinCommentUtil;
 import eu.europa.ec.leos.services.support.VersionsUtil;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.ui.component.RangeSliderComponent;
 import eu.europa.ec.leos.ui.component.RangeSliderStepVO;
 import eu.europa.ec.leos.ui.view.ComparisonDisplayMode;
+import eu.europa.ec.leos.util.VersionComparator;
 import eu.europa.ec.leos.web.event.component.CompareTimeLineRequestEvent;
 import eu.europa.ec.leos.web.event.component.RestoreVersionRequestEvent;
 import eu.europa.ec.leos.web.support.StepValueComparator;
-import eu.europa.ec.leos.util.VersionComparator;
-import eu.europa.ec.leos.services.user.UserHelper;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
@@ -51,13 +44,7 @@ import org.vaadin.dialogs.ConfirmDialog;
 
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Observable;
-import java.util.Observer;
-import java.util.Set;
-import java.util.TreeSet;
+import java.util.*;
 
 public class TimeLineHeaderComponent<T extends XmlDocument> extends VerticalLayout {
 

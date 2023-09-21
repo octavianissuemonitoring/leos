@@ -14,8 +14,9 @@
 package eu.europa.ec.leos.services.user;
 
 import eu.europa.ec.leos.integration.UsersProvider;
-import eu.europa.ec.leos.integration.rest.UserJSON;
 import eu.europa.ec.leos.model.user.Entity;
+import eu.europa.ec.leos.model.user.Role;
+import eu.europa.ec.leos.model.user.Subgroup;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.test.support.LeosTest;
 import org.junit.Test;
@@ -23,13 +24,15 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.mockito.Mockito.when;
-
-import static org.junit.Assert.*;
 
 public class UserServiceImplTest extends LeosTest {
 
@@ -50,9 +53,12 @@ public class UserServiceImplTest extends LeosTest {
         entities.add(new Entity("1", "EXT.A1", "Ext"));
 
         String userId = "smithj";
-        List<String> roles= new ArrayList<String>();
-        roles.add("ADMIN");
-        User user1 = new User(1l, user1Login, user1LastName + " " + user1FirstName, entities, user1Mail,roles);
+        Set<Role> roles = new HashSet<>();
+        Subgroup subgroup = new Subgroup("1", "'SEC", "SEC Desc");
+        List<Subgroup> subgroups = new ArrayList<>();
+        subgroups.add(subgroup);
+
+        User user1 = new User(1l, user1Login,  user1FirstName, user1LastName, user1Mail, entities, roles, subgroups);
 
         when(usersClient.getUserByLogin(userId)).thenReturn(user1);
 
@@ -69,36 +75,50 @@ public class UserServiceImplTest extends LeosTest {
         String user1FirstName = "John";
         String user1LastName = "SMITH";
         String user1Login = "smithj";
-        List<String> user1Roles= new ArrayList<String>();
-        user1Roles.add("ADMIN");
+
+        Role user1Role = new Role("ADMIN", "");
+        Set<Role> user1Roles = new HashSet<>();
+        user1Roles.add(user1Role);
+
+        Subgroup user1Subgroup = new Subgroup("1", "'SEC", "SEC Desc");
+        List<Subgroup> user1Subgroups = new ArrayList<>();
+        user1Subgroups.add(user1Subgroup);
+
         String user1Mail = "smithj@test.com";
 
         String user2FirstName = "Peter";
         String user2LastName = "SURRY";
         String user2Login = "surryp";
         String user2Mail = "surryp@test.com";
-        List<String> user2Roles= new ArrayList<String>();
-        user1Roles.add("ADMIN");
+
+        Role user2Role = new Role("ADMIN", "");
+        Set<Role> user2Roles = new HashSet<>();
+        user1Roles.add(user2Role);
+
+        Subgroup user2Subgroup = new Subgroup("1", "'SEC", "SEC Desc");
+        List<Subgroup> user2Subgroups = new ArrayList<>();
+        user1Subgroups.add(user2Subgroup);
 
         List<Entity> entities = new ArrayList<Entity>();
         entities.add(new Entity("1", "EXT.A1", "Ext"));
 
         String searchKey = "smith";
 
-        String key = searchKey;
-        UserJSON user1 = new UserJSON(user1Login, 1l, user1FirstName, user1LastName, entities, user1Mail, user1Roles);
-        UserJSON user2 = new UserJSON(user2Login, 0l, user2FirstName, user2LastName, entities, user2Mail, user2Roles);
+        User user1 = new User(1l, user1Login,  user1FirstName, user1LastName, user1Mail, entities, user1Roles, user1Subgroups);
+        User user2 = new User(0l, user2Login,  user2FirstName, user2LastName, user2Mail, entities, user2Roles, user2Subgroups);
 
-        List<UserJSON> users = new ArrayList<UserJSON>();
+        String key = searchKey;
+        List<User> users = new ArrayList();
+
         users.add(user1);
         users.add(user2);
 
         when(usersClient.searchUsers(key)).thenReturn(users);
 
-        List<User> results = (List<User>) (List<? extends User>) userServiceImpl.searchUsersByKey(key);
+        List<User> results = userServiceImpl.searchUsersByKey(key);
         assertNotNull(results);
         assertThat(results.size(), is(2));
-        
+
         assertEquals(results.get(0).getLogin(),user1Login);
         assertEquals(results.get(0).getId(), Long.valueOf(1));
         assertEquals(results.get(0).getName(), user1LastName + " " + user1FirstName);

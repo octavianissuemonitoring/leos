@@ -308,7 +308,7 @@ public class MandateCouncilExplanatoryApiService implements CouncilExplanatoryAp
     public EditElementResponse editElement(String documentRef, String elementId, String elementTagName) {
         Explanatory bill = this.explanatoryService.findExplanatoryByRef(documentRef);
         String jsonAlternatives = "";
-        String[] permissions = leosPermissionAuthorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRoles());
+        String[] permissions = leosPermissionAuthorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRolesToString());
         User user = securityContext.getUser();
 
         try {

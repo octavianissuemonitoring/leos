@@ -1,0 +1,360 @@
+[INFO  - 2023-09-21T10:09:08.642Z] GhostDriver - Main - running on port 42183
+[INFO  - 2023-09-21T10:09:09.043Z] Session [e796eb00-5866-11ee-a788-2343bce15239] - page.settings - {"XSSAuditingEnabled":false,"javascriptCanCloseWindows":true,"javascriptCanOpenWindows":true,"javascriptEnabled":true,"loadImages":true,"localToRemoteUrlAccessEnabled":false,"userAgent":"Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1","webSecurityEnabled":true}
+[INFO  - 2023-09-21T10:09:09.043Z] Session [e796eb00-5866-11ee-a788-2343bce15239] - page.customHeaders:  - {}
+[INFO  - 2023-09-21T10:09:09.044Z] Session [e796eb00-5866-11ee-a788-2343bce15239] - Session.negotiatedCapabilities - {"browserName":"phantomjs","version":"2.1.1","driverName":"ghostdriver","driverVersion":"1.2.0","platform":"windows-10-32bit","javascriptEnabled":true,"takesScreenshot":true,"handlesAlerts":false,"databaseEnabled":false,"locationContextEnabled":false,"applicationCacheEnabled":false,"browserConnectionEnabled":false,"cssSelectorsEnabled":true,"webStorageEnabled":false,"rotatable":false,"acceptSslCerts":false,"nativeEvents":true,"proxy":{"proxyType":"direct"}}
+[INFO  - 2023-09-21T10:09:09.044Z] SessionManagerReqHand - _postNewSessionCommand - New Session Created: e796eb00-5866-11ee-a788-2343bce15239
+[ERROR - 2023-09-21T10:09:09.757Z] Session [e796eb00-5866-11ee-a788-2343bce15239] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:09:09.757Z] Session [e796eb00-5866-11ee-a788-2343bce15239] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:09:09.759Z] Session [e796eb00-5866-11ee-a788-2343bce15239] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:09:09.759Z] Session [e796eb00-5866-11ee-a788-2343bce15239] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:09:09.759Z] Session [e796eb00-5866-11ee-a788-2343bce15239] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:09:09.759Z] Session [e796eb00-5866-11ee-a788-2343bce15239] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:09:09.760Z] Session [e796eb00-5866-11ee-a788-2343bce15239] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:09:09.760Z] Session [e796eb00-5866-11ee-a788-2343bce15239] - page.onError - stack:
+  error (:0)
+[INFO  - 2023-09-21T10:09:10.607Z] ShutdownReqHand - _handle - About to shutdown
+[INFO  - 2023-09-21T10:11:24.177Z] GhostDriver - Main - running on port 18319
+[INFO  - 2023-09-21T10:11:24.579Z] Session [38601200-5867-11ee-8a07-e329781b1d6a] - page.settings - {"XSSAuditingEnabled":false,"javascriptCanCloseWindows":true,"javascriptCanOpenWindows":true,"javascriptEnabled":true,"loadImages":true,"localToRemoteUrlAccessEnabled":false,"userAgent":"Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1","webSecurityEnabled":true}
+[INFO  - 2023-09-21T10:11:24.579Z] Session [38601200-5867-11ee-8a07-e329781b1d6a] - page.customHeaders:  - {}
+[INFO  - 2023-09-21T10:11:24.579Z] Session [38601200-5867-11ee-8a07-e329781b1d6a] - Session.negotiatedCapabilities - {"browserName":"phantomjs","version":"2.1.1","driverName":"ghostdriver","driverVersion":"1.2.0","platform":"windows-10-32bit","javascriptEnabled":true,"takesScreenshot":true,"handlesAlerts":false,"databaseEnabled":false,"locationContextEnabled":false,"applicationCacheEnabled":false,"browserConnectionEnabled":false,"cssSelectorsEnabled":true,"webStorageEnabled":false,"rotatable":false,"acceptSslCerts":false,"nativeEvents":true,"proxy":{"proxyType":"direct"}}
+[INFO  - 2023-09-21T10:11:24.579Z] SessionManagerReqHand - _postNewSessionCommand - New Session Created: 38601200-5867-11ee-8a07-e329781b1d6a
+[ERROR - 2023-09-21T10:11:25.344Z] Session [38601200-5867-11ee-8a07-e329781b1d6a] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:11:25.344Z] Session [38601200-5867-11ee-8a07-e329781b1d6a] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:11:25.345Z] Session [38601200-5867-11ee-8a07-e329781b1d6a] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:11:25.345Z] Session [38601200-5867-11ee-8a07-e329781b1d6a] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:11:25.346Z] Session [38601200-5867-11ee-8a07-e329781b1d6a] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:11:25.346Z] Session [38601200-5867-11ee-8a07-e329781b1d6a] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:11:25.346Z] Session [38601200-5867-11ee-8a07-e329781b1d6a] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:11:25.346Z] Session [38601200-5867-11ee-8a07-e329781b1d6a] - page.onError - stack:
+  error (:0)
+[INFO  - 2023-09-21T10:11:26.186Z] ShutdownReqHand - _handle - About to shutdown
+[INFO  - 2023-09-21T10:19:24.399Z] GhostDriver - Main - running on port 31328
+[INFO  - 2023-09-21T10:19:24.812Z] Session [569dcf90-5868-11ee-a180-abe6d05663ad] - page.settings - {"XSSAuditingEnabled":false,"javascriptCanCloseWindows":true,"javascriptCanOpenWindows":true,"javascriptEnabled":true,"loadImages":true,"localToRemoteUrlAccessEnabled":false,"userAgent":"Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1","webSecurityEnabled":true}
+[INFO  - 2023-09-21T10:19:24.812Z] Session [569dcf90-5868-11ee-a180-abe6d05663ad] - page.customHeaders:  - {}
+[INFO  - 2023-09-21T10:19:24.812Z] Session [569dcf90-5868-11ee-a180-abe6d05663ad] - Session.negotiatedCapabilities - {"browserName":"phantomjs","version":"2.1.1","driverName":"ghostdriver","driverVersion":"1.2.0","platform":"windows-10-32bit","javascriptEnabled":true,"takesScreenshot":true,"handlesAlerts":false,"databaseEnabled":false,"locationContextEnabled":false,"applicationCacheEnabled":false,"browserConnectionEnabled":false,"cssSelectorsEnabled":true,"webStorageEnabled":false,"rotatable":false,"acceptSslCerts":false,"nativeEvents":true,"proxy":{"proxyType":"direct"}}
+[INFO  - 2023-09-21T10:19:24.812Z] SessionManagerReqHand - _postNewSessionCommand - New Session Created: 569dcf90-5868-11ee-a180-abe6d05663ad
+[ERROR - 2023-09-21T10:19:25.515Z] Session [569dcf90-5868-11ee-a180-abe6d05663ad] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:19:25.516Z] Session [569dcf90-5868-11ee-a180-abe6d05663ad] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:19:25.518Z] Session [569dcf90-5868-11ee-a180-abe6d05663ad] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:19:25.518Z] Session [569dcf90-5868-11ee-a180-abe6d05663ad] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:19:25.519Z] Session [569dcf90-5868-11ee-a180-abe6d05663ad] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:19:25.519Z] Session [569dcf90-5868-11ee-a180-abe6d05663ad] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:19:25.519Z] Session [569dcf90-5868-11ee-a180-abe6d05663ad] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:19:25.520Z] Session [569dcf90-5868-11ee-a180-abe6d05663ad] - page.onError - stack:
+  error (:0)
+[INFO  - 2023-09-21T10:19:26.312Z] ShutdownReqHand - _handle - About to shutdown
+[INFO  - 2023-09-21T10:27:29.306Z] GhostDriver - Main - running on port 31365
+[INFO  - 2023-09-21T10:27:29.762Z] Session [77ab27e0-5869-11ee-9f11-6d5278cde3b6] - page.settings - {"XSSAuditingEnabled":false,"javascriptCanCloseWindows":true,"javascriptCanOpenWindows":true,"javascriptEnabled":true,"loadImages":true,"localToRemoteUrlAccessEnabled":false,"userAgent":"Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1","webSecurityEnabled":true}
+[INFO  - 2023-09-21T10:27:29.763Z] Session [77ab27e0-5869-11ee-9f11-6d5278cde3b6] - page.customHeaders:  - {}
+[INFO  - 2023-09-21T10:27:29.763Z] Session [77ab27e0-5869-11ee-9f11-6d5278cde3b6] - Session.negotiatedCapabilities - {"browserName":"phantomjs","version":"2.1.1","driverName":"ghostdriver","driverVersion":"1.2.0","platform":"windows-10-32bit","javascriptEnabled":true,"takesScreenshot":true,"handlesAlerts":false,"databaseEnabled":false,"locationContextEnabled":false,"applicationCacheEnabled":false,"browserConnectionEnabled":false,"cssSelectorsEnabled":true,"webStorageEnabled":false,"rotatable":false,"acceptSslCerts":false,"nativeEvents":true,"proxy":{"proxyType":"direct"}}
+[INFO  - 2023-09-21T10:27:29.763Z] SessionManagerReqHand - _postNewSessionCommand - New Session Created: 77ab27e0-5869-11ee-9f11-6d5278cde3b6
+[ERROR - 2023-09-21T10:27:30.522Z] Session [77ab27e0-5869-11ee-9f11-6d5278cde3b6] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:27:30.522Z] Session [77ab27e0-5869-11ee-9f11-6d5278cde3b6] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:27:30.525Z] Session [77ab27e0-5869-11ee-9f11-6d5278cde3b6] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:27:30.525Z] Session [77ab27e0-5869-11ee-9f11-6d5278cde3b6] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:27:30.525Z] Session [77ab27e0-5869-11ee-9f11-6d5278cde3b6] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:27:30.525Z] Session [77ab27e0-5869-11ee-9f11-6d5278cde3b6] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:27:30.526Z] Session [77ab27e0-5869-11ee-9f11-6d5278cde3b6] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:27:30.526Z] Session [77ab27e0-5869-11ee-9f11-6d5278cde3b6] - page.onError - stack:
+  error (:0)
+[INFO  - 2023-09-21T10:27:31.377Z] ShutdownReqHand - _handle - About to shutdown
+[INFO  - 2023-09-21T10:37:29.442Z] GhostDriver - Main - running on port 7897
+[INFO  - 2023-09-21T10:37:29.903Z] Session [dd6167b0-586a-11ee-bf46-c55ed11351f4] - page.settings - {"XSSAuditingEnabled":false,"javascriptCanCloseWindows":true,"javascriptCanOpenWindows":true,"javascriptEnabled":true,"loadImages":true,"localToRemoteUrlAccessEnabled":false,"userAgent":"Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1","webSecurityEnabled":true}
+[INFO  - 2023-09-21T10:37:29.903Z] Session [dd6167b0-586a-11ee-bf46-c55ed11351f4] - page.customHeaders:  - {}
+[INFO  - 2023-09-21T10:37:29.903Z] Session [dd6167b0-586a-11ee-bf46-c55ed11351f4] - Session.negotiatedCapabilities - {"browserName":"phantomjs","version":"2.1.1","driverName":"ghostdriver","driverVersion":"1.2.0","platform":"windows-10-32bit","javascriptEnabled":true,"takesScreenshot":true,"handlesAlerts":false,"databaseEnabled":false,"locationContextEnabled":false,"applicationCacheEnabled":false,"browserConnectionEnabled":false,"cssSelectorsEnabled":true,"webStorageEnabled":false,"rotatable":false,"acceptSslCerts":false,"nativeEvents":true,"proxy":{"proxyType":"direct"}}
+[INFO  - 2023-09-21T10:37:29.903Z] SessionManagerReqHand - _postNewSessionCommand - New Session Created: dd6167b0-586a-11ee-bf46-c55ed11351f4
+[ERROR - 2023-09-21T10:37:30.622Z] Session [dd6167b0-586a-11ee-bf46-c55ed11351f4] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:37:30.622Z] Session [dd6167b0-586a-11ee-bf46-c55ed11351f4] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:37:30.624Z] Session [dd6167b0-586a-11ee-bf46-c55ed11351f4] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:37:30.624Z] Session [dd6167b0-586a-11ee-bf46-c55ed11351f4] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:37:30.625Z] Session [dd6167b0-586a-11ee-bf46-c55ed11351f4] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:37:30.625Z] Session [dd6167b0-586a-11ee-bf46-c55ed11351f4] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:37:30.625Z] Session [dd6167b0-586a-11ee-bf46-c55ed11351f4] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:37:30.625Z] Session [dd6167b0-586a-11ee-bf46-c55ed11351f4] - page.onError - stack:
+  error (:0)
+[INFO  - 2023-09-21T10:37:31.411Z] ShutdownReqHand - _handle - About to shutdown
+[INFO  - 2023-09-21T10:46:47.478Z] GhostDriver - Main - running on port 5270
+[INFO  - 2023-09-21T10:46:47.803Z] Session [29ea3070-586c-11ee-85d8-d3679b0dffc7] - page.settings - {"XSSAuditingEnabled":false,"javascriptCanCloseWindows":true,"javascriptCanOpenWindows":true,"javascriptEnabled":true,"loadImages":true,"localToRemoteUrlAccessEnabled":false,"userAgent":"Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1","webSecurityEnabled":true}
+[INFO  - 2023-09-21T10:46:47.804Z] Session [29ea3070-586c-11ee-85d8-d3679b0dffc7] - page.customHeaders:  - {}
+[INFO  - 2023-09-21T10:46:47.804Z] Session [29ea3070-586c-11ee-85d8-d3679b0dffc7] - Session.negotiatedCapabilities - {"browserName":"phantomjs","version":"2.1.1","driverName":"ghostdriver","driverVersion":"1.2.0","platform":"windows-10-32bit","javascriptEnabled":true,"takesScreenshot":true,"handlesAlerts":false,"databaseEnabled":false,"locationContextEnabled":false,"applicationCacheEnabled":false,"browserConnectionEnabled":false,"cssSelectorsEnabled":true,"webStorageEnabled":false,"rotatable":false,"acceptSslCerts":false,"nativeEvents":true,"proxy":{"proxyType":"direct"}}
+[INFO  - 2023-09-21T10:46:47.804Z] SessionManagerReqHand - _postNewSessionCommand - New Session Created: 29ea3070-586c-11ee-85d8-d3679b0dffc7
+[ERROR - 2023-09-21T10:46:48.545Z] Session [29ea3070-586c-11ee-85d8-d3679b0dffc7] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:46:48.545Z] Session [29ea3070-586c-11ee-85d8-d3679b0dffc7] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:46:48.548Z] Session [29ea3070-586c-11ee-85d8-d3679b0dffc7] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:46:48.548Z] Session [29ea3070-586c-11ee-85d8-d3679b0dffc7] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:46:48.548Z] Session [29ea3070-586c-11ee-85d8-d3679b0dffc7] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:46:48.548Z] Session [29ea3070-586c-11ee-85d8-d3679b0dffc7] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:46:48.549Z] Session [29ea3070-586c-11ee-85d8-d3679b0dffc7] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:46:48.549Z] Session [29ea3070-586c-11ee-85d8-d3679b0dffc7] - page.onError - stack:
+  error (:0)
+[INFO  - 2023-09-21T10:46:49.291Z] ShutdownReqHand - _handle - About to shutdown
+[INFO  - 2023-09-21T10:50:48.627Z] GhostDriver - Main - running on port 11319
+[INFO  - 2023-09-21T10:50:49.074Z] Session [b9b95ff0-586c-11ee-bd23-d3483aade09b] - page.settings - {"XSSAuditingEnabled":false,"javascriptCanCloseWindows":true,"javascriptCanOpenWindows":true,"javascriptEnabled":true,"loadImages":true,"localToRemoteUrlAccessEnabled":false,"userAgent":"Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1","webSecurityEnabled":true}
+[INFO  - 2023-09-21T10:50:49.074Z] Session [b9b95ff0-586c-11ee-bd23-d3483aade09b] - page.customHeaders:  - {}
+[INFO  - 2023-09-21T10:50:49.074Z] Session [b9b95ff0-586c-11ee-bd23-d3483aade09b] - Session.negotiatedCapabilities - {"browserName":"phantomjs","version":"2.1.1","driverName":"ghostdriver","driverVersion":"1.2.0","platform":"windows-10-32bit","javascriptEnabled":true,"takesScreenshot":true,"handlesAlerts":false,"databaseEnabled":false,"locationContextEnabled":false,"applicationCacheEnabled":false,"browserConnectionEnabled":false,"cssSelectorsEnabled":true,"webStorageEnabled":false,"rotatable":false,"acceptSslCerts":false,"nativeEvents":true,"proxy":{"proxyType":"direct"}}
+[INFO  - 2023-09-21T10:50:49.074Z] SessionManagerReqHand - _postNewSessionCommand - New Session Created: b9b95ff0-586c-11ee-bd23-d3483aade09b
+[ERROR - 2023-09-21T10:50:49.812Z] Session [b9b95ff0-586c-11ee-bd23-d3483aade09b] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:50:49.812Z] Session [b9b95ff0-586c-11ee-bd23-d3483aade09b] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:50:49.814Z] Session [b9b95ff0-586c-11ee-bd23-d3483aade09b] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:50:49.814Z] Session [b9b95ff0-586c-11ee-bd23-d3483aade09b] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:50:49.815Z] Session [b9b95ff0-586c-11ee-bd23-d3483aade09b] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:50:49.815Z] Session [b9b95ff0-586c-11ee-bd23-d3483aade09b] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:50:49.815Z] Session [b9b95ff0-586c-11ee-bd23-d3483aade09b] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:50:49.815Z] Session [b9b95ff0-586c-11ee-bd23-d3483aade09b] - page.onError - stack:
+  error (:0)
+[INFO  - 2023-09-21T10:50:50.579Z] ShutdownReqHand - _handle - About to shutdown
+[INFO  - 2023-09-21T10:55:03.176Z] GhostDriver - Main - running on port 37764
+[INFO  - 2023-09-21T10:55:03.583Z] Session [516c5dc0-586d-11ee-bc72-af2ac1c18217] - page.settings - {"XSSAuditingEnabled":false,"javascriptCanCloseWindows":true,"javascriptCanOpenWindows":true,"javascriptEnabled":true,"loadImages":true,"localToRemoteUrlAccessEnabled":false,"userAgent":"Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1","webSecurityEnabled":true}
+[INFO  - 2023-09-21T10:55:03.583Z] Session [516c5dc0-586d-11ee-bc72-af2ac1c18217] - page.customHeaders:  - {}
+[INFO  - 2023-09-21T10:55:03.583Z] Session [516c5dc0-586d-11ee-bc72-af2ac1c18217] - Session.negotiatedCapabilities - {"browserName":"phantomjs","version":"2.1.1","driverName":"ghostdriver","driverVersion":"1.2.0","platform":"windows-10-32bit","javascriptEnabled":true,"takesScreenshot":true,"handlesAlerts":false,"databaseEnabled":false,"locationContextEnabled":false,"applicationCacheEnabled":false,"browserConnectionEnabled":false,"cssSelectorsEnabled":true,"webStorageEnabled":false,"rotatable":false,"acceptSslCerts":false,"nativeEvents":true,"proxy":{"proxyType":"direct"}}
+[INFO  - 2023-09-21T10:55:03.583Z] SessionManagerReqHand - _postNewSessionCommand - New Session Created: 516c5dc0-586d-11ee-bc72-af2ac1c18217
+[ERROR - 2023-09-21T10:55:04.325Z] Session [516c5dc0-586d-11ee-bc72-af2ac1c18217] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:55:04.325Z] Session [516c5dc0-586d-11ee-bc72-af2ac1c18217] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:55:04.327Z] Session [516c5dc0-586d-11ee-bc72-af2ac1c18217] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:55:04.327Z] Session [516c5dc0-586d-11ee-bc72-af2ac1c18217] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:55:04.327Z] Session [516c5dc0-586d-11ee-bc72-af2ac1c18217] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:55:04.327Z] Session [516c5dc0-586d-11ee-bc72-af2ac1c18217] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:55:04.328Z] Session [516c5dc0-586d-11ee-bc72-af2ac1c18217] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:55:04.328Z] Session [516c5dc0-586d-11ee-bc72-af2ac1c18217] - page.onError - stack:
+  error (:0)
+[INFO  - 2023-09-21T10:55:05.119Z] ShutdownReqHand - _handle - About to shutdown
+[INFO  - 2023-09-21T10:57:41.548Z] GhostDriver - Main - running on port 19559
+[INFO  - 2023-09-21T10:57:41.839Z] Session [afc050c0-586d-11ee-aea3-ddd2170cef07] - page.settings - {"XSSAuditingEnabled":false,"javascriptCanCloseWindows":true,"javascriptCanOpenWindows":true,"javascriptEnabled":true,"loadImages":true,"localToRemoteUrlAccessEnabled":false,"userAgent":"Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1","webSecurityEnabled":true}
+[INFO  - 2023-09-21T10:57:41.839Z] Session [afc050c0-586d-11ee-aea3-ddd2170cef07] - page.customHeaders:  - {}
+[INFO  - 2023-09-21T10:57:41.840Z] Session [afc050c0-586d-11ee-aea3-ddd2170cef07] - Session.negotiatedCapabilities - {"browserName":"phantomjs","version":"2.1.1","driverName":"ghostdriver","driverVersion":"1.2.0","platform":"windows-10-32bit","javascriptEnabled":true,"takesScreenshot":true,"handlesAlerts":false,"databaseEnabled":false,"locationContextEnabled":false,"applicationCacheEnabled":false,"browserConnectionEnabled":false,"cssSelectorsEnabled":true,"webStorageEnabled":false,"rotatable":false,"acceptSslCerts":false,"nativeEvents":true,"proxy":{"proxyType":"direct"}}
+[INFO  - 2023-09-21T10:57:41.840Z] SessionManagerReqHand - _postNewSessionCommand - New Session Created: afc050c0-586d-11ee-aea3-ddd2170cef07
+[ERROR - 2023-09-21T10:57:42.599Z] Session [afc050c0-586d-11ee-aea3-ddd2170cef07] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:57:42.599Z] Session [afc050c0-586d-11ee-aea3-ddd2170cef07] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:57:42.601Z] Session [afc050c0-586d-11ee-aea3-ddd2170cef07] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:57:42.601Z] Session [afc050c0-586d-11ee-aea3-ddd2170cef07] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:57:42.601Z] Session [afc050c0-586d-11ee-aea3-ddd2170cef07] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:57:42.601Z] Session [afc050c0-586d-11ee-aea3-ddd2170cef07] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T10:57:42.602Z] Session [afc050c0-586d-11ee-aea3-ddd2170cef07] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T10:57:42.602Z] Session [afc050c0-586d-11ee-aea3-ddd2170cef07] - page.onError - stack:
+  error (:0)
+[INFO  - 2023-09-21T10:57:43.342Z] ShutdownReqHand - _handle - About to shutdown
+[INFO  - 2023-09-21T11:00:16.260Z] GhostDriver - Main - running on port 10272
+[INFO  - 2023-09-21T11:00:16.587Z] Session [0bfcfc80-586e-11ee-a5b6-3d5efca0d40a] - page.settings - {"XSSAuditingEnabled":false,"javascriptCanCloseWindows":true,"javascriptCanOpenWindows":true,"javascriptEnabled":true,"loadImages":true,"localToRemoteUrlAccessEnabled":false,"userAgent":"Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1","webSecurityEnabled":true}
+[INFO  - 2023-09-21T11:00:16.587Z] Session [0bfcfc80-586e-11ee-a5b6-3d5efca0d40a] - page.customHeaders:  - {}
+[INFO  - 2023-09-21T11:00:16.587Z] Session [0bfcfc80-586e-11ee-a5b6-3d5efca0d40a] - Session.negotiatedCapabilities - {"browserName":"phantomjs","version":"2.1.1","driverName":"ghostdriver","driverVersion":"1.2.0","platform":"windows-10-32bit","javascriptEnabled":true,"takesScreenshot":true,"handlesAlerts":false,"databaseEnabled":false,"locationContextEnabled":false,"applicationCacheEnabled":false,"browserConnectionEnabled":false,"cssSelectorsEnabled":true,"webStorageEnabled":false,"rotatable":false,"acceptSslCerts":false,"nativeEvents":true,"proxy":{"proxyType":"direct"}}
+[INFO  - 2023-09-21T11:00:16.587Z] SessionManagerReqHand - _postNewSessionCommand - New Session Created: 0bfcfc80-586e-11ee-a5b6-3d5efca0d40a
+[ERROR - 2023-09-21T11:00:17.334Z] Session [0bfcfc80-586e-11ee-a5b6-3d5efca0d40a] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:00:17.334Z] Session [0bfcfc80-586e-11ee-a5b6-3d5efca0d40a] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:00:17.337Z] Session [0bfcfc80-586e-11ee-a5b6-3d5efca0d40a] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:00:17.337Z] Session [0bfcfc80-586e-11ee-a5b6-3d5efca0d40a] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:00:17.337Z] Session [0bfcfc80-586e-11ee-a5b6-3d5efca0d40a] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:00:17.337Z] Session [0bfcfc80-586e-11ee-a5b6-3d5efca0d40a] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:00:17.338Z] Session [0bfcfc80-586e-11ee-a5b6-3d5efca0d40a] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:00:17.338Z] Session [0bfcfc80-586e-11ee-a5b6-3d5efca0d40a] - page.onError - stack:
+  error (:0)
+[INFO  - 2023-09-21T11:00:18.091Z] ShutdownReqHand - _handle - About to shutdown
+[INFO  - 2023-09-21T11:03:45.010Z] GhostDriver - Main - running on port 4079
+[INFO  - 2023-09-21T11:03:45.438Z] Session [88791eb0-586e-11ee-989d-0b27469a1a5a] - page.settings - {"XSSAuditingEnabled":false,"javascriptCanCloseWindows":true,"javascriptCanOpenWindows":true,"javascriptEnabled":true,"loadImages":true,"localToRemoteUrlAccessEnabled":false,"userAgent":"Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1","webSecurityEnabled":true}
+[INFO  - 2023-09-21T11:03:45.438Z] Session [88791eb0-586e-11ee-989d-0b27469a1a5a] - page.customHeaders:  - {}
+[INFO  - 2023-09-21T11:03:45.438Z] Session [88791eb0-586e-11ee-989d-0b27469a1a5a] - Session.negotiatedCapabilities - {"browserName":"phantomjs","version":"2.1.1","driverName":"ghostdriver","driverVersion":"1.2.0","platform":"windows-10-32bit","javascriptEnabled":true,"takesScreenshot":true,"handlesAlerts":false,"databaseEnabled":false,"locationContextEnabled":false,"applicationCacheEnabled":false,"browserConnectionEnabled":false,"cssSelectorsEnabled":true,"webStorageEnabled":false,"rotatable":false,"acceptSslCerts":false,"nativeEvents":true,"proxy":{"proxyType":"direct"}}
+[INFO  - 2023-09-21T11:03:45.439Z] SessionManagerReqHand - _postNewSessionCommand - New Session Created: 88791eb0-586e-11ee-989d-0b27469a1a5a
+[ERROR - 2023-09-21T11:03:46.208Z] Session [88791eb0-586e-11ee-989d-0b27469a1a5a] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:03:46.208Z] Session [88791eb0-586e-11ee-989d-0b27469a1a5a] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:03:46.210Z] Session [88791eb0-586e-11ee-989d-0b27469a1a5a] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:03:46.210Z] Session [88791eb0-586e-11ee-989d-0b27469a1a5a] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:03:46.210Z] Session [88791eb0-586e-11ee-989d-0b27469a1a5a] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:03:46.210Z] Session [88791eb0-586e-11ee-989d-0b27469a1a5a] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:03:46.211Z] Session [88791eb0-586e-11ee-989d-0b27469a1a5a] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:03:46.211Z] Session [88791eb0-586e-11ee-989d-0b27469a1a5a] - page.onError - stack:
+  error (:0)
+[INFO  - 2023-09-21T11:03:47.094Z] ShutdownReqHand - _handle - About to shutdown
+[INFO  - 2023-09-21T11:06:49.418Z] GhostDriver - Main - running on port 35356
+[INFO  - 2023-09-21T11:06:49.779Z] Session [f6595300-586e-11ee-87c2-a135b67c3578] - page.settings - {"XSSAuditingEnabled":false,"javascriptCanCloseWindows":true,"javascriptCanOpenWindows":true,"javascriptEnabled":true,"loadImages":true,"localToRemoteUrlAccessEnabled":false,"userAgent":"Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1","webSecurityEnabled":true}
+[INFO  - 2023-09-21T11:06:49.779Z] Session [f6595300-586e-11ee-87c2-a135b67c3578] - page.customHeaders:  - {}
+[INFO  - 2023-09-21T11:06:49.779Z] Session [f6595300-586e-11ee-87c2-a135b67c3578] - Session.negotiatedCapabilities - {"browserName":"phantomjs","version":"2.1.1","driverName":"ghostdriver","driverVersion":"1.2.0","platform":"windows-10-32bit","javascriptEnabled":true,"takesScreenshot":true,"handlesAlerts":false,"databaseEnabled":false,"locationContextEnabled":false,"applicationCacheEnabled":false,"browserConnectionEnabled":false,"cssSelectorsEnabled":true,"webStorageEnabled":false,"rotatable":false,"acceptSslCerts":false,"nativeEvents":true,"proxy":{"proxyType":"direct"}}
+[INFO  - 2023-09-21T11:06:49.779Z] SessionManagerReqHand - _postNewSessionCommand - New Session Created: f6595300-586e-11ee-87c2-a135b67c3578
+[ERROR - 2023-09-21T11:06:50.479Z] Session [f6595300-586e-11ee-87c2-a135b67c3578] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:06:50.479Z] Session [f6595300-586e-11ee-87c2-a135b67c3578] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:06:50.481Z] Session [f6595300-586e-11ee-87c2-a135b67c3578] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:06:50.481Z] Session [f6595300-586e-11ee-87c2-a135b67c3578] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:06:50.482Z] Session [f6595300-586e-11ee-87c2-a135b67c3578] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:06:50.482Z] Session [f6595300-586e-11ee-87c2-a135b67c3578] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:06:50.483Z] Session [f6595300-586e-11ee-87c2-a135b67c3578] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:06:50.483Z] Session [f6595300-586e-11ee-87c2-a135b67c3578] - page.onError - stack:
+  error (:0)
+[INFO  - 2023-09-21T11:06:51.267Z] ShutdownReqHand - _handle - About to shutdown
+[INFO  - 2023-09-21T11:08:46.460Z] GhostDriver - Main - running on port 43366
+[INFO  - 2023-09-21T11:08:46.786Z] Session [3c172cf0-586f-11ee-bfbd-cd4e8b890313] - page.settings - {"XSSAuditingEnabled":false,"javascriptCanCloseWindows":true,"javascriptCanOpenWindows":true,"javascriptEnabled":true,"loadImages":true,"localToRemoteUrlAccessEnabled":false,"userAgent":"Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1","webSecurityEnabled":true}
+[INFO  - 2023-09-21T11:08:46.786Z] Session [3c172cf0-586f-11ee-bfbd-cd4e8b890313] - page.customHeaders:  - {}
+[INFO  - 2023-09-21T11:08:46.786Z] Session [3c172cf0-586f-11ee-bfbd-cd4e8b890313] - Session.negotiatedCapabilities - {"browserName":"phantomjs","version":"2.1.1","driverName":"ghostdriver","driverVersion":"1.2.0","platform":"windows-10-32bit","javascriptEnabled":true,"takesScreenshot":true,"handlesAlerts":false,"databaseEnabled":false,"locationContextEnabled":false,"applicationCacheEnabled":false,"browserConnectionEnabled":false,"cssSelectorsEnabled":true,"webStorageEnabled":false,"rotatable":false,"acceptSslCerts":false,"nativeEvents":true,"proxy":{"proxyType":"direct"}}
+[INFO  - 2023-09-21T11:08:46.786Z] SessionManagerReqHand - _postNewSessionCommand - New Session Created: 3c172cf0-586f-11ee-bfbd-cd4e8b890313
+[ERROR - 2023-09-21T11:08:47.504Z] Session [3c172cf0-586f-11ee-bfbd-cd4e8b890313] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:08:47.505Z] Session [3c172cf0-586f-11ee-bfbd-cd4e8b890313] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:08:47.506Z] Session [3c172cf0-586f-11ee-bfbd-cd4e8b890313] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:08:47.506Z] Session [3c172cf0-586f-11ee-bfbd-cd4e8b890313] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:08:47.507Z] Session [3c172cf0-586f-11ee-bfbd-cd4e8b890313] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:08:47.507Z] Session [3c172cf0-586f-11ee-bfbd-cd4e8b890313] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:08:47.507Z] Session [3c172cf0-586f-11ee-bfbd-cd4e8b890313] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:08:47.507Z] Session [3c172cf0-586f-11ee-bfbd-cd4e8b890313] - page.onError - stack:
+  error (:0)
+[INFO  - 2023-09-21T11:08:48.295Z] ShutdownReqHand - _handle - About to shutdown
+[INFO  - 2023-09-21T11:11:53.807Z] GhostDriver - Main - running on port 3561
+[INFO  - 2023-09-21T11:11:54.214Z] Session [abce6b30-586f-11ee-8851-cb48d5158667] - page.settings - {"XSSAuditingEnabled":false,"javascriptCanCloseWindows":true,"javascriptCanOpenWindows":true,"javascriptEnabled":true,"loadImages":true,"localToRemoteUrlAccessEnabled":false,"userAgent":"Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1","webSecurityEnabled":true}
+[INFO  - 2023-09-21T11:11:54.214Z] Session [abce6b30-586f-11ee-8851-cb48d5158667] - page.customHeaders:  - {}
+[INFO  - 2023-09-21T11:11:54.214Z] Session [abce6b30-586f-11ee-8851-cb48d5158667] - Session.negotiatedCapabilities - {"browserName":"phantomjs","version":"2.1.1","driverName":"ghostdriver","driverVersion":"1.2.0","platform":"windows-10-32bit","javascriptEnabled":true,"takesScreenshot":true,"handlesAlerts":false,"databaseEnabled":false,"locationContextEnabled":false,"applicationCacheEnabled":false,"browserConnectionEnabled":false,"cssSelectorsEnabled":true,"webStorageEnabled":false,"rotatable":false,"acceptSslCerts":false,"nativeEvents":true,"proxy":{"proxyType":"direct"}}
+[INFO  - 2023-09-21T11:11:54.214Z] SessionManagerReqHand - _postNewSessionCommand - New Session Created: abce6b30-586f-11ee-8851-cb48d5158667
+[ERROR - 2023-09-21T11:11:54.967Z] Session [abce6b30-586f-11ee-8851-cb48d5158667] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:11:54.967Z] Session [abce6b30-586f-11ee-8851-cb48d5158667] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:11:54.969Z] Session [abce6b30-586f-11ee-8851-cb48d5158667] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:11:54.969Z] Session [abce6b30-586f-11ee-8851-cb48d5158667] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:11:54.970Z] Session [abce6b30-586f-11ee-8851-cb48d5158667] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:11:54.970Z] Session [abce6b30-586f-11ee-8851-cb48d5158667] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:11:54.970Z] Session [abce6b30-586f-11ee-8851-cb48d5158667] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:11:54.970Z] Session [abce6b30-586f-11ee-8851-cb48d5158667] - page.onError - stack:
+  error (:0)
+[INFO  - 2023-09-21T11:11:55.712Z] ShutdownReqHand - _handle - About to shutdown
+[INFO  - 2023-09-21T11:13:55.156Z] GhostDriver - Main - running on port 44718
+[INFO  - 2023-09-21T11:13:55.506Z] Session [f41a1bf0-586f-11ee-afb4-d936ef8f5d9e] - page.settings - {"XSSAuditingEnabled":false,"javascriptCanCloseWindows":true,"javascriptCanOpenWindows":true,"javascriptEnabled":true,"loadImages":true,"localToRemoteUrlAccessEnabled":false,"userAgent":"Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1","webSecurityEnabled":true}
+[INFO  - 2023-09-21T11:13:55.507Z] Session [f41a1bf0-586f-11ee-afb4-d936ef8f5d9e] - page.customHeaders:  - {}
+[INFO  - 2023-09-21T11:13:55.507Z] Session [f41a1bf0-586f-11ee-afb4-d936ef8f5d9e] - Session.negotiatedCapabilities - {"browserName":"phantomjs","version":"2.1.1","driverName":"ghostdriver","driverVersion":"1.2.0","platform":"windows-10-32bit","javascriptEnabled":true,"takesScreenshot":true,"handlesAlerts":false,"databaseEnabled":false,"locationContextEnabled":false,"applicationCacheEnabled":false,"browserConnectionEnabled":false,"cssSelectorsEnabled":true,"webStorageEnabled":false,"rotatable":false,"acceptSslCerts":false,"nativeEvents":true,"proxy":{"proxyType":"direct"}}
+[INFO  - 2023-09-21T11:13:55.507Z] SessionManagerReqHand - _postNewSessionCommand - New Session Created: f41a1bf0-586f-11ee-afb4-d936ef8f5d9e
+[ERROR - 2023-09-21T11:13:56.199Z] Session [f41a1bf0-586f-11ee-afb4-d936ef8f5d9e] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:13:56.199Z] Session [f41a1bf0-586f-11ee-afb4-d936ef8f5d9e] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:13:56.200Z] Session [f41a1bf0-586f-11ee-afb4-d936ef8f5d9e] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:13:56.200Z] Session [f41a1bf0-586f-11ee-afb4-d936ef8f5d9e] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:13:56.201Z] Session [f41a1bf0-586f-11ee-afb4-d936ef8f5d9e] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:13:56.201Z] Session [f41a1bf0-586f-11ee-afb4-d936ef8f5d9e] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:13:56.201Z] Session [f41a1bf0-586f-11ee-afb4-d936ef8f5d9e] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:13:56.201Z] Session [f41a1bf0-586f-11ee-afb4-d936ef8f5d9e] - page.onError - stack:
+  error (:0)
+[INFO  - 2023-09-21T11:13:57.035Z] ShutdownReqHand - _handle - About to shutdown
+[INFO  - 2023-09-21T11:20:57.576Z] GhostDriver - Main - running on port 38831
+[INFO  - 2023-09-21T11:20:57.917Z] Session [efe0e9a0-5870-11ee-b912-794dd5c376e3] - page.settings - {"XSSAuditingEnabled":false,"javascriptCanCloseWindows":true,"javascriptCanOpenWindows":true,"javascriptEnabled":true,"loadImages":true,"localToRemoteUrlAccessEnabled":false,"userAgent":"Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1","webSecurityEnabled":true}
+[INFO  - 2023-09-21T11:20:57.917Z] Session [efe0e9a0-5870-11ee-b912-794dd5c376e3] - page.customHeaders:  - {}
+[INFO  - 2023-09-21T11:20:57.917Z] Session [efe0e9a0-5870-11ee-b912-794dd5c376e3] - Session.negotiatedCapabilities - {"browserName":"phantomjs","version":"2.1.1","driverName":"ghostdriver","driverVersion":"1.2.0","platform":"windows-10-32bit","javascriptEnabled":true,"takesScreenshot":true,"handlesAlerts":false,"databaseEnabled":false,"locationContextEnabled":false,"applicationCacheEnabled":false,"browserConnectionEnabled":false,"cssSelectorsEnabled":true,"webStorageEnabled":false,"rotatable":false,"acceptSslCerts":false,"nativeEvents":true,"proxy":{"proxyType":"direct"}}
+[INFO  - 2023-09-21T11:20:57.917Z] SessionManagerReqHand - _postNewSessionCommand - New Session Created: efe0e9a0-5870-11ee-b912-794dd5c376e3
+[ERROR - 2023-09-21T11:20:58.598Z] Session [efe0e9a0-5870-11ee-b912-794dd5c376e3] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:20:58.598Z] Session [efe0e9a0-5870-11ee-b912-794dd5c376e3] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:20:58.600Z] Session [efe0e9a0-5870-11ee-b912-794dd5c376e3] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:20:58.600Z] Session [efe0e9a0-5870-11ee-b912-794dd5c376e3] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:20:58.600Z] Session [efe0e9a0-5870-11ee-b912-794dd5c376e3] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:20:58.600Z] Session [efe0e9a0-5870-11ee-b912-794dd5c376e3] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:20:58.600Z] Session [efe0e9a0-5870-11ee-b912-794dd5c376e3] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:20:58.601Z] Session [efe0e9a0-5870-11ee-b912-794dd5c376e3] - page.onError - stack:
+  error (:0)
+[INFO  - 2023-09-21T11:20:59.442Z] ShutdownReqHand - _handle - About to shutdown
+[INFO  - 2023-09-21T11:47:07.274Z] GhostDriver - Main - running on port 42751
+[INFO  - 2023-09-21T11:47:07.794Z] Session [979921f0-5874-11ee-a990-d7c5b6bfe163] - page.settings - {"XSSAuditingEnabled":false,"javascriptCanCloseWindows":true,"javascriptCanOpenWindows":true,"javascriptEnabled":true,"loadImages":true,"localToRemoteUrlAccessEnabled":false,"userAgent":"Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1","webSecurityEnabled":true}
+[INFO  - 2023-09-21T11:47:07.794Z] Session [979921f0-5874-11ee-a990-d7c5b6bfe163] - page.customHeaders:  - {}
+[INFO  - 2023-09-21T11:47:07.794Z] Session [979921f0-5874-11ee-a990-d7c5b6bfe163] - Session.negotiatedCapabilities - {"browserName":"phantomjs","version":"2.1.1","driverName":"ghostdriver","driverVersion":"1.2.0","platform":"windows-10-32bit","javascriptEnabled":true,"takesScreenshot":true,"handlesAlerts":false,"databaseEnabled":false,"locationContextEnabled":false,"applicationCacheEnabled":false,"browserConnectionEnabled":false,"cssSelectorsEnabled":true,"webStorageEnabled":false,"rotatable":false,"acceptSslCerts":false,"nativeEvents":true,"proxy":{"proxyType":"direct"}}
+[INFO  - 2023-09-21T11:47:07.794Z] SessionManagerReqHand - _postNewSessionCommand - New Session Created: 979921f0-5874-11ee-a990-d7c5b6bfe163
+[ERROR - 2023-09-21T11:47:08.511Z] Session [979921f0-5874-11ee-a990-d7c5b6bfe163] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:47:08.511Z] Session [979921f0-5874-11ee-a990-d7c5b6bfe163] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:47:08.513Z] Session [979921f0-5874-11ee-a990-d7c5b6bfe163] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:47:08.513Z] Session [979921f0-5874-11ee-a990-d7c5b6bfe163] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:47:08.514Z] Session [979921f0-5874-11ee-a990-d7c5b6bfe163] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:47:08.514Z] Session [979921f0-5874-11ee-a990-d7c5b6bfe163] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:47:08.514Z] Session [979921f0-5874-11ee-a990-d7c5b6bfe163] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:47:08.514Z] Session [979921f0-5874-11ee-a990-d7c5b6bfe163] - page.onError - stack:
+  error (:0)
+[INFO  - 2023-09-21T11:47:09.335Z] ShutdownReqHand - _handle - About to shutdown
+[INFO  - 2023-09-21T11:53:14.846Z] GhostDriver - Main - running on port 16527
+[INFO  - 2023-09-21T11:53:15.157Z] Session [72904720-5875-11ee-b8f4-5110b3bdc428] - page.settings - {"XSSAuditingEnabled":false,"javascriptCanCloseWindows":true,"javascriptCanOpenWindows":true,"javascriptEnabled":true,"loadImages":true,"localToRemoteUrlAccessEnabled":false,"userAgent":"Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1","webSecurityEnabled":true}
+[INFO  - 2023-09-21T11:53:15.158Z] Session [72904720-5875-11ee-b8f4-5110b3bdc428] - page.customHeaders:  - {}
+[INFO  - 2023-09-21T11:53:15.158Z] Session [72904720-5875-11ee-b8f4-5110b3bdc428] - Session.negotiatedCapabilities - {"browserName":"phantomjs","version":"2.1.1","driverName":"ghostdriver","driverVersion":"1.2.0","platform":"windows-10-32bit","javascriptEnabled":true,"takesScreenshot":true,"handlesAlerts":false,"databaseEnabled":false,"locationContextEnabled":false,"applicationCacheEnabled":false,"browserConnectionEnabled":false,"cssSelectorsEnabled":true,"webStorageEnabled":false,"rotatable":false,"acceptSslCerts":false,"nativeEvents":true,"proxy":{"proxyType":"direct"}}
+[INFO  - 2023-09-21T11:53:15.158Z] SessionManagerReqHand - _postNewSessionCommand - New Session Created: 72904720-5875-11ee-b8f4-5110b3bdc428
+[ERROR - 2023-09-21T11:53:15.977Z] Session [72904720-5875-11ee-b8f4-5110b3bdc428] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:53:15.977Z] Session [72904720-5875-11ee-b8f4-5110b3bdc428] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:53:15.979Z] Session [72904720-5875-11ee-b8f4-5110b3bdc428] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:53:15.979Z] Session [72904720-5875-11ee-b8f4-5110b3bdc428] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:53:15.980Z] Session [72904720-5875-11ee-b8f4-5110b3bdc428] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:53:15.980Z] Session [72904720-5875-11ee-b8f4-5110b3bdc428] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:53:15.980Z] Session [72904720-5875-11ee-b8f4-5110b3bdc428] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:53:15.980Z] Session [72904720-5875-11ee-b8f4-5110b3bdc428] - page.onError - stack:
+  error (:0)
+[INFO  - 2023-09-21T11:53:16.663Z] ShutdownReqHand - _handle - About to shutdown
+[INFO  - 2023-09-21T11:56:17.530Z] GhostDriver - Main - running on port 31416
+[INFO  - 2023-09-21T11:56:17.846Z] Session [df744120-5875-11ee-8ddd-9706691b651e] - page.settings - {"XSSAuditingEnabled":false,"javascriptCanCloseWindows":true,"javascriptCanOpenWindows":true,"javascriptEnabled":true,"loadImages":true,"localToRemoteUrlAccessEnabled":false,"userAgent":"Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1","webSecurityEnabled":true}
+[INFO  - 2023-09-21T11:56:17.846Z] Session [df744120-5875-11ee-8ddd-9706691b651e] - page.customHeaders:  - {}
+[INFO  - 2023-09-21T11:56:17.846Z] Session [df744120-5875-11ee-8ddd-9706691b651e] - Session.negotiatedCapabilities - {"browserName":"phantomjs","version":"2.1.1","driverName":"ghostdriver","driverVersion":"1.2.0","platform":"windows-10-32bit","javascriptEnabled":true,"takesScreenshot":true,"handlesAlerts":false,"databaseEnabled":false,"locationContextEnabled":false,"applicationCacheEnabled":false,"browserConnectionEnabled":false,"cssSelectorsEnabled":true,"webStorageEnabled":false,"rotatable":false,"acceptSslCerts":false,"nativeEvents":true,"proxy":{"proxyType":"direct"}}
+[INFO  - 2023-09-21T11:56:17.846Z] SessionManagerReqHand - _postNewSessionCommand - New Session Created: df744120-5875-11ee-8ddd-9706691b651e
+[ERROR - 2023-09-21T11:56:18.604Z] Session [df744120-5875-11ee-8ddd-9706691b651e] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:56:18.604Z] Session [df744120-5875-11ee-8ddd-9706691b651e] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:56:18.606Z] Session [df744120-5875-11ee-8ddd-9706691b651e] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:56:18.606Z] Session [df744120-5875-11ee-8ddd-9706691b651e] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:56:18.606Z] Session [df744120-5875-11ee-8ddd-9706691b651e] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:56:18.606Z] Session [df744120-5875-11ee-8ddd-9706691b651e] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T11:56:18.607Z] Session [df744120-5875-11ee-8ddd-9706691b651e] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T11:56:18.607Z] Session [df744120-5875-11ee-8ddd-9706691b651e] - page.onError - stack:
+  error (:0)
+[INFO  - 2023-09-21T11:56:19.411Z] ShutdownReqHand - _handle - About to shutdown
+[INFO  - 2023-09-21T12:03:10.775Z] GhostDriver - Main - running on port 34446
+[INFO  - 2023-09-21T12:03:11.172Z] Session [d5d0f310-5876-11ee-832c-adefa1ddac27] - page.settings - {"XSSAuditingEnabled":false,"javascriptCanCloseWindows":true,"javascriptCanOpenWindows":true,"javascriptEnabled":true,"loadImages":true,"localToRemoteUrlAccessEnabled":false,"userAgent":"Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1","webSecurityEnabled":true}
+[INFO  - 2023-09-21T12:03:11.172Z] Session [d5d0f310-5876-11ee-832c-adefa1ddac27] - page.customHeaders:  - {}
+[INFO  - 2023-09-21T12:03:11.173Z] Session [d5d0f310-5876-11ee-832c-adefa1ddac27] - Session.negotiatedCapabilities - {"browserName":"phantomjs","version":"2.1.1","driverName":"ghostdriver","driverVersion":"1.2.0","platform":"windows-10-32bit","javascriptEnabled":true,"takesScreenshot":true,"handlesAlerts":false,"databaseEnabled":false,"locationContextEnabled":false,"applicationCacheEnabled":false,"browserConnectionEnabled":false,"cssSelectorsEnabled":true,"webStorageEnabled":false,"rotatable":false,"acceptSslCerts":false,"nativeEvents":true,"proxy":{"proxyType":"direct"}}
+[INFO  - 2023-09-21T12:03:11.173Z] SessionManagerReqHand - _postNewSessionCommand - New Session Created: d5d0f310-5876-11ee-832c-adefa1ddac27
+[ERROR - 2023-09-21T12:03:11.902Z] Session [d5d0f310-5876-11ee-832c-adefa1ddac27] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T12:03:11.902Z] Session [d5d0f310-5876-11ee-832c-adefa1ddac27] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T12:03:11.904Z] Session [d5d0f310-5876-11ee-832c-adefa1ddac27] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T12:03:11.904Z] Session [d5d0f310-5876-11ee-832c-adefa1ddac27] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T12:03:11.905Z] Session [d5d0f310-5876-11ee-832c-adefa1ddac27] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T12:03:11.905Z] Session [d5d0f310-5876-11ee-832c-adefa1ddac27] - page.onError - stack:
+  error (:0)
+[ERROR - 2023-09-21T12:03:11.906Z] Session [d5d0f310-5876-11ee-832c-adefa1ddac27] - page.onError - msg: Not able to uniquely identify config for: ' [object Object] ' . The Conflicting configurations are -  [object Object],[object Object]
+[ERROR - 2023-09-21T12:03:11.906Z] Session [d5d0f310-5876-11ee-832c-adefa1ddac27] - page.onError - stack:
+  error (:0)
+[INFO  - 2023-09-21T12:03:12.676Z] ShutdownReqHand - _handle - About to shutdown

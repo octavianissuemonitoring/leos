@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 European Commission
+ * Copyright 2017 European Commission
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,8 +13,11 @@
  */
 package eu.europa.ec.leos.services.user;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import eu.europa.ec.leos.integration.UsersProvider;
-import eu.europa.ec.leos.integration.rest.UserJSON;
+import eu.europa.ec.leos.model.user.Entity;
+import eu.europa.ec.leos.model.user.Role;
+import eu.europa.ec.leos.model.user.Subgroup;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.AuthenticatedUser;
 import eu.europa.ec.leos.security.SecurityUser;
@@ -32,6 +35,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -52,13 +56,38 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<UserJSON> searchUsersByKey(String key) {
-        return usersClient.searchUsers(key);
+    public List<User> searchUsersByKey(String key) {
+        List<User> result = usersClient.searchUsers(key);
+        return result;
     }
 
     @Override
-    public List<UserJSON> searchUsersInContextByKeyAndReference(String key, String searchContext, String searchReference) {
-        List<UserJSON> result = usersClient.searchUsersInContext(key, searchContext, searchReference);
+    public List<String> getSubgroupNames() {
+        List<String> result = usersClient.getSubgroupNames();
+        return result;
+    }
+
+    @Override
+    public List<Subgroup> searchSubgroups() {
+        List<Subgroup> result = usersClient.searchSubgroups();
+        return result;
+    }
+
+    @Override
+    public List<Subgroup> searchSubgroupsByName(String name) {
+        List<Subgroup> result = usersClient.searchSubgroupsByName(name);
+        return result;
+    }
+
+    @Override
+    public List<User> searchUsersBySubgroupKey(String key) {
+        List<User> result = usersClient.searchUsersBySubgroup(key);
+        return result;
+    }
+
+    @Override
+    public List<User> searchUsersInContextByKeyAndReference(String key, String searchContext, String searchReference) {
+        List<User> result = usersClient.searchUsersInContext(key, searchContext, searchReference);
         return result;
     }
 
@@ -90,15 +119,45 @@ public class UserServiceImpl implements UserService {
         User user = usersClient.getUserByLogin(login);
         List<GrantedAuthority> allRoles = new ArrayList<GrantedAuthority>();
         if(user instanceof SecurityUser) {
-            List<String> leosRoles = ((SecurityUser) user).getRoles();
+            Set<String> leosRoles = ((SecurityUser) user).getRolesToString();
             leosRoles.forEach(auth -> {
                 allRoles.add(new SimpleGrantedAuthority(auth));
             });
         }
         PreAuthenticatedAuthenticationToken preAuthRequest = new PreAuthenticatedAuthenticationToken(new AuthenticatedUser(user), "", allRoles);
         preAuthRequest.setAuthenticated(true);
-        LOG.debug("Create user is successful. User is -" + login);
+        LOG.debug("Create user is successful. User is - " + login);
         return preAuthRequest;
     }
 
+    @Override
+    public User save(User user) throws JsonProcessingException {
+        usersClient.save(user);
+        LOG.debug("User successfully created. User is - " + user.getLogin());
+        return user;
+    }
+
+    @Override
+    public Set<Role> getRoles(){
+        Set<Role> result = usersClient.getRoles();
+        return result;
+    }
+
+    @Override
+    public Set<Subgroup> getSubgroups(){
+        Set<Subgroup> result = usersClient.getSubgroups();
+        return result;
+    }
+
+    @Override
+    public Set<Entity> getEntities(){
+        Set<Entity> result = usersClient.getEntities();
+        return result;
+    }
+
+    @Override
+    public void delete(User user) throws JsonProcessingException {
+        usersClient.delete(user);
+        LOG.debug("User successfully deleted. User is - " + user.getLogin());
+    }
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 European Commission
+ * Copyright 2017 European Commission
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,13 +13,17 @@
  */
 package eu.europa.ec.leos.services.user;
 
-import eu.europa.ec.leos.integration.rest.UserJSON;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import eu.europa.ec.leos.model.user.Entity;
+import eu.europa.ec.leos.model.user.Role;
+import eu.europa.ec.leos.model.user.Subgroup;
 import eu.europa.ec.leos.model.user.User;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 public interface UserService {
     /**
@@ -28,14 +32,29 @@ public interface UserService {
      * @param login the user login.
      * @return an user object or <code>null</code> if the user is not found.
      */
-    public User getUser(String login);
+    User getUser(String login);
+
     /**
      * Get list of users with a given key.
      *
      * @param key
      * @return a list of users and an empty list if no user is found.
      */
-    public List<UserJSON> searchUsersByKey(String key);
+    List<User> searchUsersByKey(String key);
+
+    List<String> getSubgroupNames();
+
+    List<Subgroup> searchSubgroups();
+
+    List<Subgroup> searchSubgroupsByName(String name);
+
+    /**
+     * Get list of users with a given key.
+     *
+     * @param key
+     * @return a list of users and an empty list if no user is found.
+     */
+    public List<User> searchUsersBySubgroupKey(String key);
 
     /**
      * Get list of users with a given key, context and reference.
@@ -43,7 +62,7 @@ public interface UserService {
      * @param key
      * @return a list of users and an empty list if no user is found.
      */
-    public List<UserJSON> searchUsersInContextByKeyAndReference(String key, String searchContext, String searchReference);
+    List<User> searchUsersInContextByKeyAndReference(String key, String searchContext, String searchReference);
 
     /**
      * Switch logged-in user with the given login.
@@ -51,7 +70,7 @@ public interface UserService {
      * but should be used with care.
      * @param login the user login
      */
-    public void switchUser(String login);
+    void switchUser(String login);
 
     /**
      * Switch logged-in user with the given login and authorities.
@@ -59,14 +78,22 @@ public interface UserService {
      * but should be used with care.
      * @param login the user login
      */
-    public void switchUserWithAuthorities(String login, Collection<? extends GrantedAuthority> authorities);
+    void switchUserWithAuthorities(String login, Collection<? extends GrantedAuthority> authorities);
 
     /**
      * Create user with the given login with authorities
      * to be used in SecurityContext to check permissions
      * @param login the user login
      */
-    public Authentication createUserWithAuthorities(String login);
+    Authentication createUserWithAuthorities(String login);
 
+    User save(User user) throws JsonProcessingException;
+
+    Set<Role> getRoles();
+
+    Set<Subgroup> getSubgroups();
+
+    Set<Entity> getEntities();
+
+    void delete(User user) throws JsonProcessingException;
 }
-

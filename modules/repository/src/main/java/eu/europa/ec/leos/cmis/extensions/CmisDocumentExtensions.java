@@ -336,9 +336,11 @@ public class CmisDocumentExtensions {
                 String[] values = value.split("::");
                 if (values.length == 2) {
                     //legacy proposal. No entity for user stored, pass null and assume default entity
-                    collaborators.add(new Collaborator(values[0], values[1], null));
+                    collaborators.add(new Collaborator(values[0], values[1], null, null));
                 } else if (values.length == 3) {
-                    collaborators.add(new Collaborator(values[0], values[1], values[2]));
+                    collaborators.add(new Collaborator(values[0], values[1], values[2], null));
+                } else if (values.length == 4) {
+                    collaborators.add(new Collaborator(values[0], values[1], values[2], values[3]));
                 } else {
                     throw new UnknownFormatConversionException("User record is in incorrect format, required format[login::entity::Authority ], present value=" + value);
                 }

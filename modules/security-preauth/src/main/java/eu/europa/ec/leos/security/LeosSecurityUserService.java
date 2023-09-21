@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class LeosSecurityUserService extends PreAuthenticatedGrantedAuthoritiesUserDetailsService {
@@ -52,7 +53,7 @@ public class LeosSecurityUserService extends PreAuthenticatedGrantedAuthoritiesU
              *as a collection of {GrantedAuthority}
             */
             if(user instanceof SecurityUser) {
-                List<String> leosRoles = ((SecurityUser) user).getRoles();
+                Set<String> leosRoles = ((SecurityUser) user).getRolesToString();
                 leosRoles.forEach(auth -> {
                 	allRoles.add(new SimpleGrantedAuthority(auth));
                 });

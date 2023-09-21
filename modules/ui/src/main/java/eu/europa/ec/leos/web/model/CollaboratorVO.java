@@ -13,15 +13,18 @@
  */
 package eu.europa.ec.leos.web.model;
 
+import eu.europa.ec.leos.model.user.Subgroup;
 import eu.europa.ec.leos.permissions.Role;
 
 public class CollaboratorVO {
     private UserVO user;
     private Role role;
+    private Subgroup subgroup;
 
-    public CollaboratorVO(UserVO user, Role role) {
+    public CollaboratorVO(UserVO user, Role role, Subgroup subgroup) {
         this.user = user;
         this.role = role;
+        this.subgroup = subgroup;
     }
 
     public Role getRole() {
@@ -38,5 +41,13 @@ public class CollaboratorVO {
 
     public void setUser(UserVO user) {
         this.user = user;
+    }
+
+    public Subgroup getSubgroup() {
+        return subgroup;
+    }
+
+    public void setSubgroup(Subgroup subgroup) {
+        this.subgroup = subgroup;
     }
 }

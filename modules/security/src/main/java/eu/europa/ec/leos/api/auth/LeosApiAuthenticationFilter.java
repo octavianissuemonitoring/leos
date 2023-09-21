@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 
 public class LeosApiAuthenticationFilter extends AbstractAuthenticationProcessingFilter {
@@ -88,7 +89,7 @@ public class LeosApiAuthenticationFilter extends AbstractAuthenticationProcessin
     private Collection<GrantedAuthority> getAuthorities(User user) {
         List<GrantedAuthority> allRoles = new ArrayList<>();
         if(user instanceof SecurityUser) {
-            List<String> leosRoles = ((SecurityUser) user).getRoles();
+            Set<String> leosRoles = ((SecurityUser) user).getRolesToString();
             leosRoles.forEach(auth -> {
                 allRoles.add(new SimpleGrantedAuthority(auth));
             });

@@ -15,21 +15,22 @@ package eu.europa.ec.leos.web.ui.component.collaborators;
 
 import com.google.common.eventbus.EventBus;
 import com.vaadin.shared.data.sort.SortDirection;
-import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.v7.data.fieldgroup.FieldGroup;
 import com.vaadin.v7.data.sort.SortOrder;
 import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.v7.ui.Grid;
 import com.vaadin.v7.ui.TextField;
 import de.datenhahn.vaadin.componentrenderer.grid.editor.ComponentCustomField;
+import eu.europa.ec.leos.i18n.MessageHelper;
+import eu.europa.ec.leos.model.user.Subgroup;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.permissions.Role;
 import eu.europa.ec.leos.security.LeosPermissionAuthorityMapHelper;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.ui.event.view.collection.AddCollaboratorRequest;
 import eu.europa.ec.leos.ui.event.view.collection.SearchContextEvent;
 import eu.europa.ec.leos.web.model.CollaboratorVO;
 import eu.europa.ec.leos.web.model.UserVO;
-import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.web.ui.component.UserSearchComponent;
 import eu.europa.ec.leos.web.ui.component.collaborators.CollaboratorsComponent.COLUMN;
 import org.apache.commons.lang3.StringUtils;
@@ -48,19 +49,22 @@ class CollaboratorEditor {
     private GridWithEditorListener collaboratorGrid;
     private UserSearchComponent userSearchComponent;
     private TextField entityEditor;
+    private ComponentCustomField subgroupEditor;
     private MessageHelper messageHelper;
     private EventBus eventBus;
     private String documentURL;
     private LeosPermissionAuthorityMapHelper authorityMapHelper;
     private String defaultSearchContext;
+    private UserHelper userHelper;
 
-    CollaboratorEditor(GridWithEditorListener collaboratorGrid, MessageHelper messageHelper, EventBus eventBus, String documentURL, LeosPermissionAuthorityMapHelper authorityMapHelper, String defaultSearchContext) {
+    CollaboratorEditor(GridWithEditorListener collaboratorGrid, MessageHelper messageHelper, EventBus eventBus, String documentURL, LeosPermissionAuthorityMapHelper authorityMapHelper, String defaultSearchContext, UserHelper userHelper) {
         this.messageHelper = messageHelper;
         this.eventBus = eventBus;
         this.collaboratorGrid = collaboratorGrid;
         this.documentURL = documentURL;
         this.authorityMapHelper = authorityMapHelper;
         this.defaultSearchContext = defaultSearchContext;
+        this.userHelper = userHelper;
         initGridEditor();
     }
 
@@ -68,7 +72,9 @@ class CollaboratorEditor {
         collaboratorGrid.getColumn(COLUMN.NAME.getKey()).setEditorField(getUserEditor()).setEditable(true);
         // CustomField is Combobox. which contains role value
         collaboratorGrid.getColumn(COLUMN.AUTHORITY.getKey()).setEditorField(new ComponentCustomField()).setEditable(true);
-        collaboratorGrid.getColumn(COLUMN.ENTITY.getKey()).setEditorField(getEntityEditor()).setEditable(true);
+        // CustomField is Combobox. which contains subgroup value
+        collaboratorGrid.getColumn(COLUMN.SUBGROUP.getKey()).setEditorField(getSubgroupEditor());
+        collaboratorGrid.getColumn(COLUMN.ENTITY.getKey()).setEditorField(getEntityEditor());
         collaboratorGrid.getColumn(COLUMN.ACTION.getKey()).setEditable(false);
 
         // setting min space text as Vaadin implementation doesnt allow setting html here. So will generate icons in css
@@ -82,9 +88,17 @@ class CollaboratorEditor {
     void addCollaborator() {
         //preEditOperations();
         // a random temp collaborator is generated which will be added and then edited in grid editor
-        CollaboratorVO tempObject = new CollaboratorVO(new UserVO(new User(0l, UUID.randomUUID().toString(), null, null, null,null)), authorityMapHelper.getCollaboratorRoles().get(0));
+        CollaboratorVO tempObject = new CollaboratorVO(new UserVO(new User(0l, UUID.randomUUID().toString(), null, null,null, null, null,null)), authorityMapHelper.getCollaboratorRoles().get(0), null);
         collaboratorGrid.getContainerDataSource().addItemAt(0, tempObject); // Add at first position
         collaboratorGrid.editItem(tempObject);
+    }
+
+
+    private ComponentCustomField getSubgroupEditor() {
+        subgroupEditor = new ComponentCustomField();
+        subgroupEditor.setEnabled(true);
+        subgroupEditor.setValidationVisible(false);
+        return subgroupEditor;
     }
 
     //This field is used only for displaying value. This should be not editable.
@@ -103,7 +117,13 @@ class CollaboratorEditor {
             userSearchComponent = new UserSearchComponent(messageHelper, eventBus);
         }
         userSearchComponent.addValueChangeListener(event -> updateEntityEditor((UserVO) event.getProperty().getValue()));
+        userSearchComponent.addValueChangeListener(event -> updateSubgroupEditor((UserVO) event.getProperty().getValue()));
+
         return userSearchComponent;
+    }
+
+    private void updateSubgroupEditor(UserVO selectedUser) {
+        subgroupEditor.setEnabled((selectedUser == null) ? true : false);
     }
 
     private void updateEntityEditor(UserVO selectedUser) {
@@ -128,16 +148,35 @@ class CollaboratorEditor {
         @Override
         public void postCommit(FieldGroup.CommitEvent commitEvent) throws FieldGroup.CommitException {
             try {
-                UserVO user = (UserVO) commitEvent.getFieldBinder().getField(COLUMN.NAME.getKey()).getValue();
-                ComboBox customEditorField = (ComboBox) commitEvent.getFieldBinder().getField(COLUMN.AUTHORITY.getKey()).getValue();
-                Role role = (Role) customEditorField.getValue();
-                CollaboratorVO collaborator = new CollaboratorVO(user, role);// temp object is not right object to use as it contains dummy values
-                eventBus.post(new AddCollaboratorRequest(collaborator, documentURL));
-                collaboratorGrid.getContainerDataSource().addItemAt(0, collaborator);// FIXME: this should be done when save is done
-                collaboratorGrid.setSortOrder(Arrays.asList(
-                        new SortOrder(COLUMN.NAME.getKey(), SortDirection.ASCENDING),
-                        new SortOrder(COLUMN.ENTITY.getKey(), SortDirection.ASCENDING))
-                );
+                ComboBox customEditorFieldSubg = (ComboBox)  commitEvent.getFieldBinder().getField(COLUMN.SUBGROUP.getKey()).getValue();
+                Subgroup subgroup = (Subgroup) customEditorFieldSubg.getValue();
+
+                if(subgroup != null) {
+
+                    ComboBox customEditorField = (ComboBox) commitEvent.getFieldBinder().getField(COLUMN.AUTHORITY.getKey()).getValue();
+                    Role role = (Role) customEditorField.getValue();
+
+                    List<User> users = userHelper.searchUsersBySubgroupKey(subgroup.getName());
+                    for (User user: users) {
+                        CollaboratorVO collaborator = new CollaboratorVO(new UserVO(user), role, subgroup);
+                        eventBus.post(new AddCollaboratorRequest(collaborator, documentURL));
+                        collaboratorGrid.getContainerDataSource().addItemAt(0, collaborator);// FIXME: this should be done when save is done
+                    }
+                } else {
+
+                    UserVO user = (UserVO) commitEvent.getFieldBinder().getField(COLUMN.NAME.getKey()).getValue();
+
+                    ComboBox customEditorField = (ComboBox) commitEvent.getFieldBinder().getField(COLUMN.AUTHORITY.getKey()).getValue();
+                    Role role = (Role) customEditorField.getValue();
+                    CollaboratorVO collaborator = new CollaboratorVO(user, role, subgroup);// temp object is not right object to use as it contains dummy values
+                    eventBus.post(new AddCollaboratorRequest(collaborator, documentURL));
+                    collaboratorGrid.getContainerDataSource().addItemAt(0, collaborator);// FIXME: this should be done when save is done
+                    collaboratorGrid.setSortOrder(Arrays.asList(
+                                    new SortOrder(COLUMN.ENTITY.getKey(), SortDirection.ASCENDING),
+                                    new SortOrder(COLUMN.NAME.getKey(), SortDirection.ASCENDING)
+                            )
+                    );
+                }
             } finally {
                 userSearchComponent.setValidationVisible(false);
             }
@@ -150,9 +189,7 @@ class CollaboratorEditor {
             LOG.trace("Collaborator editor opened");
             if(StringUtils.isNotEmpty(defaultSearchContext)){ eventBus.post(new SearchContextEvent(true)); }
             userSearchComponent.setExistingUsers(getExistingUsers());
-            entityEditor.setEnabled(false);
             userSearchComponent.setValidationVisible(false); // validation is done only at commit time. Else validate fire every time a value change is detected.
-            userSearchComponent.focus();
         }
 
         @Override

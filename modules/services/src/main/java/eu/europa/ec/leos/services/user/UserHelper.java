@@ -14,9 +14,9 @@
 package eu.europa.ec.leos.services.user;
 
 import eu.europa.ec.leos.i18n.MessageHelper;
-import eu.europa.ec.leos.integration.rest.UserJSON;
 import eu.europa.ec.leos.model.user.Collaborator;
 import eu.europa.ec.leos.model.user.Entity;
+import eu.europa.ec.leos.model.user.Subgroup;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.SecurityContext;
 import org.apache.commons.lang3.RandomUtils;
@@ -51,7 +51,7 @@ public class UserHelper {
         if(user == null)
         {
             //If we don't find the user we return an instance of the user tagged as unavailable.
-            user = new User(RandomUtils.nextLong(), login, messageHelper.getMessage("collection.caption.unavailable.user",login), null, "", null);
+            user = new User(RandomUtils.nextLong(), login, messageHelper.getMessage("collection.caption.unavailable.user",login), "", "", null , null, null);
         }
         return user;
     }
@@ -74,11 +74,11 @@ public class UserHelper {
     }
 
     public List<User> searchUsersByKey(String key) {
-        List<UserJSON> results = userService.searchUsersByKey(key);
+        List<User> results = userService.searchUsersByKey(key);
         return (List<User>) (List<? extends User>) results;
     }
 
-    public List<UserJSON> searchUsersInContextByKeyAndReference(String key, String searchContext, String searchReference) {
+    public List<User> searchUsersInContextByKeyAndReference(String key, String searchContext, String searchReference) {
         return userService.searchUsersInContextByKeyAndReference(key, searchContext, searchReference);
     }
 
@@ -98,4 +98,21 @@ public class UserHelper {
             return defaultEntity.getName();
         }
     }
+
+    public List<User> searchUsersBySubgroupKey(String key){
+        return userService.searchUsersBySubgroupKey(key);
+    }
+
+    public List<Subgroup> searchSubgroupsByName(String name){
+        return userService.searchSubgroupsByName(name);
+    }
+
+    public List<String> getSubgroupNames(){
+        return userService.getSubgroupNames();
+    }
+
+    public List<Subgroup> searchSubgroups(){
+        return userService.searchSubgroups();
+    }
+
 }

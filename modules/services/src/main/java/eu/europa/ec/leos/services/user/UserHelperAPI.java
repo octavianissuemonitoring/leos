@@ -51,7 +51,7 @@ public class UserHelperAPI {
         if(user == null)
         {
             //If we don't find the user we return an instance of the user tagged as unavailable.
-            user = new User(RandomUtils.nextLong(), login, messageHelper.getMessage("collection.caption.unavailable.user",login), null, "", null);
+            user = new User(RandomUtils.nextLong(), login, messageHelper.getMessage("collection.caption.unavailable.user",login), "", "", null , null, null);
         }
         return user;
     }
@@ -65,11 +65,11 @@ public class UserHelperAPI {
         return value;
     }
     public List<User> searchUsersByKey(String key) {
-        List<UserJSON> results = userService.searchUsersByKey(key);
+        List<User> results = userService.searchUsersByKey(key);
         return (List<User>) (List<? extends User>) results;
     }
 
-    public List<UserJSON> searchUsersInContextByKeyAndReference(String key, String searchContext, String searchReference) {
+    public List<User> searchUsersInContextByKeyAndReference(String key, String searchContext, String searchReference) {
         return userService.searchUsersInContextByKeyAndReference(key, searchContext, searchReference);
     }
 

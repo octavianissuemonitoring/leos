@@ -13,18 +13,41 @@
  */
 package eu.europa.ec.leos.integration;
 
-import eu.europa.ec.leos.integration.rest.UserJSON;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import eu.europa.ec.leos.model.user.Entity;
+import eu.europa.ec.leos.model.user.Role;
+import eu.europa.ec.leos.model.user.Subgroup;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.SecurityUserProvider;
+import org.springframework.http.ResponseEntity;
 
 import java.util.List;
+import java.util.Set;
 
 public interface UsersProvider extends SecurityUserProvider {
-    List<UserJSON> searchUsers(String searchKey);
+    List<User> searchUsers(String searchKey);
 
-    List<UserJSON> searchUsersInContext(String searchKey, String searchContext, String searchReference);
+    List<User> searchUsersBySubgroup(String searchKey);
+
+    List<Subgroup> searchSubgroupsByName(String name);
+
+    List<Subgroup> searchSubgroups();
+
+    List<String> getSubgroupNames();
+
+    List<User> searchUsersInContext(String searchKey, String searchContext, String searchReference);
 
     User getUserByLogin(String userId);
 
     List<String> searchUsersByEntityIdAndKey(String entity, String searchKey);
+
+    ResponseEntity<User> save(User user) throws JsonProcessingException;
+
+    Set<Role> getRoles();
+
+    Set<Subgroup> getSubgroups();
+
+    Set<Entity> getEntities();
+
+    void delete(User user) throws JsonProcessingException;
 }

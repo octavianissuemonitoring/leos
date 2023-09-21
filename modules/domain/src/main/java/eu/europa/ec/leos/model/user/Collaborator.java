@@ -1,19 +1,29 @@
 package eu.europa.ec.leos.model.user;
 
+import java.io.Serializable;
 import java.util.Objects;
 
-public class Collaborator {
+public class Collaborator implements Serializable {
 
     private String login;
 
     private String entity;
 
+    private String subgroup;
+
     private String role;
 
-    public Collaborator(String login, String role, String entity) {
+    public Collaborator(String login, String role, String entity, String subgroup) {
         this.login = login;
         this.role = role;
         this.entity = entity;
+        this.subgroup = subgroup;
+    }
+
+    public Collaborator(String login, String role, String subgroup) {
+        this.login = login;
+        this.role = role;
+        this.subgroup = subgroup;
     }
 
     public String getLogin() {
@@ -32,6 +42,14 @@ public class Collaborator {
         this.entity = entity;
     }
 
+    public String getSubgroup() {
+        return subgroup;
+    }
+
+    public void setSubgroup(String subgroup) {
+        this.subgroup = subgroup;
+    }
+
     public String getRole() {
         return role;
     }
@@ -47,11 +65,12 @@ public class Collaborator {
         Collaborator that = (Collaborator) o;
         return Objects.equals(login, that.login) &&
                 Objects.equals(entity, that.entity) &&
+                Objects.equals(subgroup, that.subgroup) &&
                 Objects.equals(role, that.role);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(login, entity, role);
+        return Objects.hash(login, entity, subgroup, role);
     }
 }

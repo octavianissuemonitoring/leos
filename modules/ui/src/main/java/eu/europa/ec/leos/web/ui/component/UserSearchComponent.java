@@ -87,7 +87,7 @@ public class UserSearchComponent extends InputListeningComboBox {
     private List<UserVO> handleSameUserForDistinctEntities(List<UserVO> users) {
         return users.stream()
                 .flatMap(user -> user.getEntities().stream()
-                        .map(entity -> new UserVO(user, entity)))
+                        .map(entity -> new UserVO(user, entity, user.getSelectedSubgroup())))
                 .collect(Collectors.toList());
     }
 

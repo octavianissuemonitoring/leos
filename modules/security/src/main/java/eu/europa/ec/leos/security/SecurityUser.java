@@ -1,8 +1,8 @@
 package eu.europa.ec.leos.security;
 
 
-import java.util.List;
+import java.util.Set;
 
 public interface SecurityUser {
-    List<String> getRoles();
+    Set<String> getRolesToString();
 }

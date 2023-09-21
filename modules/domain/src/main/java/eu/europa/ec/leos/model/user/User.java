@@ -13,8 +13,12 @@
  */
 package eu.europa.ec.leos.model.user;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.io.Serializable;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class User implements Serializable {
 
@@ -24,88 +28,124 @@ public class User implements Serializable {
 
     private String login;
 
-    private String name;
+    private String firstName;
 
-    private List<Entity> entities;
+    private String lastName;
 
     private String email;
 
-    private List<String> roles;
+    private List<Entity> entities;
+
+    private Set<Role> roles;
+
+    private List<Subgroup> subgroups;
 
     private Entity connectedEntity;
-    
-	public User(Long id, String login, String name, List<Entity> entities, String email, List<String> roles) {
+
+    private Subgroup connectedSubgroup;
+
+    public User() {
+    }
+
+    public User(Long id, String login, String firstName, String lastName, String email, List<Entity> entities, Set<Role> roles, List<Subgroup> subgroups) {
         this.id = id;
         this.login = login;
-        this.name = name;
-        this.entities = entities;
+        this.firstName = firstName;
+        this.lastName = lastName;
         this.email = email;
+        this.entities = entities;
         this.roles = roles;
+        this.subgroups = subgroups;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public Long getId() {
         return id;
     }
 
+    //Ideally it should not be possible to change the login once created.
+    public void setLogin(String login) {
+        this.login = login;
+    }
+
     public String getLogin() {
         return login;
     }
 
-    public String getName() {
-        return name;
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getFirstName() {
+        return this.firstName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public String getLastName() {
+        return this.lastName;
+    }
+
+    public void setEntities(List<Entity> entities) {
+        this.entities = entities;
     }
 
     public List<Entity> getEntities() {
         return entities;
     }
 
-    public Entity getDefaultEntity() {
-	    if(getConnectedEntity() != null) {
-	        return connectedEntity;
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public Subgroup getDefaultSubgroup() {
+        if(getConnectedSubgroup() != null) {
+            return connectedSubgroup;
         }
-        return entities != null && !entities.isEmpty() ? entities.get(0) : null;
+        return subgroups != null && !subgroups.isEmpty() ? subgroups.get(0) : null;
     }
 
     public String getEmail() {
         return email;
     }
 
-    protected void setId(Long id) {
-        this.id = id;
+    public void setRoles(Set<Role> roles) { this.roles = roles; }
+
+    public Set<Role> getRoles() {
+        return roles;
     }
 
-    //Ideally it should not be possible to change the login once created.
-    private void setLogin(String login) {
-        this.login = login;
+    public List<Subgroup> getSubgroups() {
+        return subgroups;
     }
 
-    protected void setName(String name) {
-        this.name = name;
+    public void setSubgroups(List<Subgroup> subgroups) {
+        this.subgroups = subgroups;
     }
 
-    protected void setEntities(List<Entity> entities) {
-        this.entities = entities;
-    }
-
-    public List<String> getRoles() {
-		return roles;
-	}
-
-	public void setRoles(List<String> roles) {
-		this.roles = roles;
-	}
-
+    @JsonIgnore
     public Entity getConnectedEntity() { return connectedEntity; }
 
+    @JsonIgnore
     public void setConnectedEntity(Entity connectedEntity) { this.connectedEntity = connectedEntity; }
 
-    public String toString2() {
-        final StringBuilder sb = new StringBuilder("User{");
-        sb.append("id=").append(id);
-        sb.append(", login='").append(login).append('\'');
-        sb.append(", name='").append(name).append('\'');
-        sb.append('}');
-        return sb.toString();
+    @JsonIgnore
+    public Subgroup getConnectedSubgroup() { return connectedSubgroup; }
+
+    @JsonIgnore
+    public void setConnectedSubgroup(Subgroup connectedSubgroup) { this.connectedSubgroup = connectedSubgroup; }
+
+    @JsonIgnore
+    public Entity getDefaultEntity() {
+        if (getConnectedEntity() != null) {
+            return connectedEntity;
+        }
+        return entities != null && !entities.isEmpty() ? entities.get(0) : null;
     }
 
     @Override
@@ -122,6 +162,26 @@ public class User implements Serializable {
         User user = (User) o;
 
         return getLogin().equals(user.getLogin());
+    }
+
+    @JsonIgnore
+    public String getName() {
+        return lastName + " " + firstName;
+    }
+
+    @JsonIgnore
+    public Set<String> getRolesToString() {
+        return roles.stream().map(role -> role.getRole()).collect(Collectors.toSet());
+    }
+
+    @JsonIgnore
+    public Set<String> getSubgroupsToString() {
+        return subgroups.stream().map(subgroup -> subgroup.getName()).collect(Collectors.toSet());
+    }
+
+    @JsonIgnore
+    public boolean isPersisted() {
+        return id != null;
     }
 
     @Override
