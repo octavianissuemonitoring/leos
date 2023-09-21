@@ -31,7 +31,6 @@ import java.util.Map;
 import static eu.europa.ec.leos.services.compare.ComparisonHelper.isElementTransformedFrom;
 import static eu.europa.ec.leos.services.compare.ComparisonHelper.isSoftAction;
 import static eu.europa.ec.leos.services.compare.ComparisonHelper.withPlaceholderPrefix;
-import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isElementIndented;
 import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.elementImpactedByIndentation;
 import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isElementIndentedInOtherContext;
 import static eu.europa.ec.leos.services.support.XmlHelper.EMPTY_STRING;

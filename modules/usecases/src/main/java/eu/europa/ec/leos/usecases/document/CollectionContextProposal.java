@@ -36,7 +36,6 @@ import javax.inject.Provider;
 import java.util.Map;
 
 import static eu.europa.ec.leos.domain.cmis.LeosCategory.*;
-import static eu.europa.ec.leos.domain.cmis.LeosCategory.COUNCIL_EXPLANATORY;
 
 @Component
 @Scope("prototype")

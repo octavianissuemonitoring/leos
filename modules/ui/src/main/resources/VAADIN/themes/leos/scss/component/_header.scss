@@ -174,4 +174,15 @@
             cursor: default;
         }
     }
+
+    .console-admin-button {
+        float: right;
+        top: 12px;
+        right: 4px;
+        font-size: 16px;
+        padding-left: 4px;
+        position: relative;
+        color: $WHITE;
+        cursor: pointer;
+    }
 }

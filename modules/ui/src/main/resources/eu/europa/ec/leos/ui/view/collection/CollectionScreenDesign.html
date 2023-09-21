@@ -32,6 +32,23 @@
 
     <v-horizontal-layout style-name="bottom-pane" :expand="1" size-full spacing margin="false">
         <v-vertical-layout :expand=".55" primary-style-name="first-column" spacing margin="false">
+            <v-vertical-layout _id="legalTextBlock" style-name="ui-block" width-full spacing margin="false">
+                <leos-heading-component _id="legalTextBlockHeading" width-full></leos-heading-component>
+                <v-horizontal-layout style-name="ui-block-content" width-full spacing>
+                    <v-label _id="legalTextUserCoEdition" style-name="leos-user-coedition" plain-text :middle :right :expand=""></v-label>
+                    <vaadin-button _id="legalTextOpenButton" icon="fonticon://FontAwesome/f061" style-name="open-button" plain-text :top :right></vaadin-button>
+                </v-horizontal-layout>
+                <v-horizontal-layout style-name="ui-block-content" width-full spacing margin="false">
+                    <v-label _id="legalTextLanguage" style-name="leos-caption-on-left" plain-text :top :left :expand=".1"></v-label>
+                    <v-label size-auto="true" :center="" :expand=".5">&nbsp;</v-label>
+                    <v-label _id="legalTextLastUpdated" style-name="last-updated" size-auto plain-text :top :right :expand=".4">Updated: Updated by Updated on</v-label>
+                </v-horizontal-layout>
+
+                <v-vertical-layout style-name="sub-block annexes-block" spacing margin="false">
+                    <leos-heading-component width-full _id="annexesBlockHeading"></leos-heading-component>
+                    <v-vertical-layout _id="annexesLayout" size-full spacing="false" margin="false"></v-vertical-layout>
+                </v-vertical-layout>
+            </v-vertical-layout>
             <v-vertical-layout style-name="ui-block details-block" spacing="false" margin="false">
                 <leos-heading-component _id="detailsBlockHeading" width-full></leos-heading-component>
                 <v-horizontal-layout style-name="ui-block-content" width-full spacing margin="false">
@@ -79,34 +96,6 @@
             <v-vertical-layout _id="explanatoryBlock" style-name="explanatory-block" spacing="false" margin="false">
                 <leos-heading-component _id="explanatoryBlockHeading" width-full></leos-heading-component>
                 <leos-explanatory-block-component _id="explanatoryComponent" style-name="sub-block" size-full spacing="false" margin="false"></leos-explanatory-block-component>
-            </v-vertical-layout>
-
-            <v-vertical-layout _id="legalTextBlock" style-name="ui-block" width-full spacing="false" margin="false">
-                <leos-heading-component _id="legalTextBlockHeading" width-full></leos-heading-component>
-                <v-horizontal-layout style-name="ui-block-content" width-full spacing>
-                    <v-label _id="legalTextUserCoEdition" style-name="leos-user-coedition" plain-text :middle :right :expand=""></v-label>
-                    <vaadin-button _id="legalTextOpenButton" icon="fonticon://FontAwesome/f061" style-name="open-button" plain-text :top :right></vaadin-button>
-                </v-horizontal-layout>
-                <v-horizontal-layout style-name="ui-block-content" width-full spacing="false" margin="false">
-                    <v-label _id="legalTextLanguage" style-name="leos-caption-on-left" plain-text :top :left :expand=".1"></v-label>
-                    <v-label size-auto="true" :center="" :expand=".5">&nbsp;</v-label>
-                    <v-label _id="legalTextLastUpdated" style-name="last-updated" size-auto plain-text :top :right :expand=".4">Updated: Updated by Updated on</v-label>
-                </v-horizontal-layout>
-
-                <v-vertical-layout style-name="ui-block financialstatement-block" spacing="false" margin="false">
-                    <leos-heading-component width-full _id="financialStatementBlockHeading"></leos-heading-component>
-                    <v-vertical-layout _id="financialStatementBlock" size-full spacing="false" margin="false"></v-vertical-layout>
-                </v-vertical-layout>
-
-                <v-vertical-layout style-name="ui-block annexes-block" spacing="false" margin="false">
-                    <leos-heading-component width-full _id="annexesBlockHeading"></leos-heading-component>
-                    <v-vertical-layout _id="annexesLayout" size-full spacing="false" margin="false"></v-vertical-layout>
-                </v-vertical-layout>
-            </v-vertical-layout>
-
-            <v-vertical-layout style-name="supportingdocuments-block" spacing="false" margin="false">
-                <leos-heading-component width-full _id="supportDocumentsBlockHeading"></leos-heading-component>
-                <v-vertical-layout _id="supportDocumentsLayout" size-full spacing="false" margin="false"></v-vertical-layout>
             </v-vertical-layout>
 
 

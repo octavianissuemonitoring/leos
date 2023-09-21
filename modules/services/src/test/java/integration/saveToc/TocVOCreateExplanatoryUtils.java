@@ -15,9 +15,6 @@ package integration.saveToc;
 
 import static eu.europa.ec.leos.services.support.XmlHelper.CN;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 
 public class TocVOCreateExplanatoryUtils {

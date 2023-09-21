@@ -101,7 +101,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import static eu.europa.ec.leos.services.support.XercesUtils.createXercesDocument;
 import static eu.europa.ec.leos.services.support.XmlHelper.ARTICLE;
 import static eu.europa.ec.leos.services.support.XmlHelper.CITATION;
 import static eu.europa.ec.leos.services.support.XmlHelper.CITATIONS;

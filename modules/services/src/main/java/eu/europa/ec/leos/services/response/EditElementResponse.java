@@ -16,9 +16,6 @@ package eu.europa.ec.leos.services.response;
 
 import eu.europa.ec.leos.model.annex.LevelItemVO;
 import eu.europa.ec.leos.model.user.User;
-import eu.europa.ec.leos.permissions.Permissions;
-
-import java.util.List;
 
 public class EditElementResponse {
     String elementId;

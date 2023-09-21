@@ -14,7 +14,6 @@
 package eu.europa.ec.leos.ui;
 
 import com.google.common.eventbus.EventBus;
-import com.vaadin.annotations.PreserveOnRefresh;
 import com.vaadin.annotations.Theme;
 import com.vaadin.server.VaadinRequest;
 import com.vaadin.spring.annotation.EnableVaadinNavigation;

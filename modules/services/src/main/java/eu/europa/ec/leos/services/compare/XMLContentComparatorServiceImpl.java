@@ -42,7 +42,6 @@ import static eu.europa.ec.leos.services.compare.ComparisonHelper.isElementConte
 import static eu.europa.ec.leos.services.compare.ComparisonHelper.isElementTransformedFrom;
 import static eu.europa.ec.leos.services.compare.ComparisonHelper.isListIntro;
 import static eu.europa.ec.leos.services.compare.ComparisonHelper.isListIntroAndFirstSubpoint;
-import static eu.europa.ec.leos.services.compare.ComparisonHelper.isListWrapper;
 import static eu.europa.ec.leos.services.compare.ComparisonHelper.isSoftAction;
 import static eu.europa.ec.leos.services.compare.ComparisonHelper.isSoftDeletedOrSoftMovedTo;
 import static eu.europa.ec.leos.services.compare.ComparisonHelper.withPlaceholderPrefix;

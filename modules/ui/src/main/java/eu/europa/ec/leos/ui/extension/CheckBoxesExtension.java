@@ -16,12 +16,9 @@ package eu.europa.ec.leos.ui.extension;
 import com.google.common.eventbus.EventBus;
 import com.vaadin.annotations.JavaScript;
 import com.vaadin.ui.AbstractField;
-import com.vaadin.ui.JavaScriptFunction;
-import elemental.json.JsonArray;
 import elemental.json.JsonObject;
 import eu.europa.ec.leos.web.event.view.document.SaveElementRequestEvent;
 import eu.europa.ec.leos.web.support.LeosCacheToken;
-import org.apache.commons.lang3.Validate;
 
 @JavaScript({"vaadin://../js/ui/extension/checkBoxesConnector.js"+ LeosCacheToken.TOKEN })
 public class CheckBoxesExtension<T extends AbstractField<V>, V> extends LeosJavaScriptExtension {

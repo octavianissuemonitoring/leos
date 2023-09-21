@@ -17,10 +17,11 @@ import com.google.common.eventbus.EventBus;
 import com.vaadin.ui.Component;
 import com.vaadin.ui.Image;
 import eu.europa.ec.leos.domain.common.InstanceType;
-import eu.europa.ec.leos.security.SecurityContext;
-import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.i18n.LanguageHelper;
 import eu.europa.ec.leos.i18n.MessageHelper;
+import eu.europa.ec.leos.instance.Instance;
+import eu.europa.ec.leos.security.LeosPermissionAuthorityMap;
+import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.web.ui.themes.LeosTheme;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
@@ -34,12 +35,13 @@ public class MandateHeader extends Header {
 
     @Autowired
     public MandateHeader(LanguageHelper langHelper, MessageHelper msgHelper,
-            EventBus eventBus, SecurityContext securityContext) {
-        super(langHelper, msgHelper, eventBus, securityContext);
+                         EventBus eventBus, SecurityContext securityContext, LeosPermissionAuthorityMap leosPermissionAuthorityMap) {
+        super(langHelper, msgHelper, eventBus, securityContext, leosPermissionAuthorityMap);
     }
 
     @Override
-    @Nonnull public Component buildLogo() {
+    @Nonnull
+    public Component buildLogo() {
         return new Image(null, LeosTheme.LEOS_HEADER_LOGO_RESOURCE_MANDATE);
     }
 }

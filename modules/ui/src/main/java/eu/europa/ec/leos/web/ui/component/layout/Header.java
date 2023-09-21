@@ -15,6 +15,7 @@ package eu.europa.ec.leos.web.ui.component.layout;
 
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
+import com.vaadin.data.Binder;
 import com.vaadin.event.MouseEvents;
 import com.vaadin.icons.VaadinIcons;
 import com.vaadin.shared.ui.ContentMode;
@@ -22,7 +23,12 @@ import com.vaadin.ui.*;
 import com.vaadin.ui.themes.ValoTheme;
 import eu.europa.ec.leos.i18n.LanguageHelper;
 import eu.europa.ec.leos.i18n.MessageHelper;
+import eu.europa.ec.leos.model.user.User;
+import eu.europa.ec.leos.security.LeosPermissionAuthorityMap;
 import eu.europa.ec.leos.security.SecurityContext;
+import eu.europa.ec.leos.services.user.UserServiceImpl;
+import eu.europa.ec.leos.ui.LeosUI;
+import eu.europa.ec.leos.ui.console.AdministrativeConsoleWindow;
 import eu.europa.ec.leos.ui.view.logout.LogoutView;
 import eu.europa.ec.leos.web.event.NavigationRequestEvent;
 import eu.europa.ec.leos.web.event.NavigationUpdateEvent;
@@ -32,6 +38,7 @@ import eu.europa.ec.leos.web.ui.navigation.Target;
 import eu.europa.ec.leos.web.ui.themes.LeosTheme;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.annotation.Nonnull;
 import java.util.Locale;
@@ -47,11 +54,31 @@ public abstract class Header extends CustomLayout implements HeaderComponent {
     private MessageHelper messageHelper;
     private EventBus eventBus;
     private SecurityContext securityContext;
-    public Header(final LanguageHelper langHelper, final MessageHelper msgHelper, final EventBus eventBus, final SecurityContext securityContext) {
+
+    private TextField name = new TextField("Name");
+    private TextField login = new TextField("Login");
+    private TextField entity = new TextField("Entity");
+    private DateField role = new DateField("Role");
+    private Button save = new Button("Save");
+    private Button delete = new Button("Delete");
+
+    @Autowired
+    private UserServiceImpl userService;
+    @Autowired
+    LeosPermissionAuthorityMap leosPermissionAuthorityMap;
+    private User user;
+    private Binder<User> binder = new Binder<>(User.class);
+    private Grid<User> grid = new Grid<>(User.class);
+    private TextField filterText = new TextField();
+
+    public Header(final LanguageHelper langHelper, final MessageHelper msgHelper, final EventBus eventBus,
+                  final SecurityContext securityContext, LeosPermissionAuthorityMap leosPermissionAuthorityMap) {
         this.langHelper = langHelper;
         this.messageHelper = msgHelper;
         this.eventBus = eventBus;
         this.securityContext = securityContext;
+        this.userService = userService;
+        this.leosPermissionAuthorityMap = leosPermissionAuthorityMap;
         LOG.trace("Initializing header...");
         initLayout();
     }
@@ -70,6 +97,7 @@ public abstract class Header extends CustomLayout implements HeaderComponent {
         addComponent(buildLogo(), "headerLogo");
         addComponent(buildHomeButton(), "homeIcon");
         addComponent(buildNavigationPath(), "breadcrumb");
+        addComponent(buildAdminConsole(), "consoleAdminButton");
         addComponent(buildResizeTool(), "resizeButton");
     }
 
@@ -137,6 +165,40 @@ public abstract class Header extends CustomLayout implements HeaderComponent {
             }
         });
         return logoutButton;
+    }
+
+    private @Nonnull
+    Component buildAdminConsole() {
+        // create button to console page
+        String consoleCaptionKey = securityContext.isUserAuthenticated()
+                ? "leos.ui.header.user.console.admin" : null;
+
+        boolean isAuthorized = false;
+
+        for (String roleDescription : securityContext.getUser().getRolesToString()) {
+            if (leosPermissionAuthorityMap.getRoleMap().get(roleDescription).isAdministrativeConsoleAccess())
+                isAuthorized = true;
+        }
+
+        final Button consoleButton = new Button();
+
+        if (isAuthorized) {
+            consoleButton.setPrimaryStyleName(ValoTheme.BUTTON_ICON_ONLY);
+            consoleButton.setIcon(VaadinIcons.COG_O);
+            consoleButton.setDescription(messageHelper.getMessage(consoleCaptionKey));
+
+            // create button click listener to open the console admin
+            consoleButton.addClickListener(new Button.ClickListener() {
+                private static final long serialVersionUID = -5591847213901701357L;
+
+                @Override
+                public void buttonClick(Button.ClickEvent event) {
+                    // Open it in the UI
+                    LeosUI.getCurrent().addWindow(new AdministrativeConsoleWindow(userService));
+                }
+            });
+            return consoleButton;
+        } else return new Image();
     }
 
     private @Nonnull
@@ -252,5 +314,15 @@ public abstract class Header extends CustomLayout implements HeaderComponent {
     public enum Action {
         MAXIMIZE,
         MINIMIZE
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+        binder.setBean(user);
+
+        // Show delete button for only users already in the database
+        delete.setVisible(user.isPersisted());
+        setVisible(true);
+        name.selectAll();
     }
 }

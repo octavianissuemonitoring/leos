@@ -3,7 +3,6 @@ package eu.europa.ec.leos.services.dto.response;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.domain.vo.ErrorVO;
 
-import javax.swing.text.Document;
 import java.util.List;
 
 public class LegFileValidation {

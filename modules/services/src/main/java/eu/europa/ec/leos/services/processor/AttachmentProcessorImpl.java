@@ -16,7 +16,6 @@ package eu.europa.ec.leos.services.processor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.support.XPathCatalog;
 import eu.europa.ec.leos.services.support.XercesUtils;
-import eu.europa.ec.leos.services.support.XercesUtils;
 import eu.europa.ec.leos.services.support.XmlHelper;
 import org.apache.commons.lang3.Validate;
 import org.apache.jena.sparql.util.RomanNumeral;
@@ -32,10 +31,6 @@ import java.util.Map;
 import java.util.TreeMap;
 
 
-import static eu.europa.ec.leos.services.support.XercesUtils.createXercesDocument;
-import static eu.europa.ec.leos.services.support.XmlHelper.HREF;
-import static eu.europa.ec.leos.services.support.XmlHelper.XML_DOC_EXT;
-import static eu.europa.ec.leos.services.support.XmlHelper.XML_SHOW_AS;
 import static eu.europa.ec.leos.services.support.XmlHelper.ANNEX;
 
 import static eu.europa.ec.leos.services.support.XercesUtils.createXercesDocument;

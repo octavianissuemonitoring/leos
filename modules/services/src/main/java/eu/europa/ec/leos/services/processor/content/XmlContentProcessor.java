@@ -20,7 +20,6 @@ import eu.europa.ec.leos.model.xml.Element;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import eu.europa.ec.leos.vo.toc.TocItem;
 import io.atlassian.fugue.Pair;
-import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 
 import java.util.List;

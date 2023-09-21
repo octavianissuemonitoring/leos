@@ -16,13 +16,10 @@ package eu.europa.ec.leos.web.support.vaadin;
 import com.google.common.eventbus.EventBus;
 import com.vaadin.server.DefaultErrorHandler;
 import com.vaadin.spring.annotation.UIScope;
-import eu.europa.ec.leos.web.event.NotificationEvent;
 import eu.europa.ec.leos.web.support.log.LogUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
-
-import java.util.concurrent.ThreadLocalRandom;
 
 @UIScope
 @Component

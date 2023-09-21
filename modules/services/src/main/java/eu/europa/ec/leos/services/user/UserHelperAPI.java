@@ -14,7 +14,6 @@
 package eu.europa.ec.leos.services.user;
 
 import eu.europa.ec.leos.i18n.MessageHelper;
-import eu.europa.ec.leos.integration.rest.UserJSON;
 import eu.europa.ec.leos.model.user.Collaborator;
 import eu.europa.ec.leos.model.user.Entity;
 import eu.europa.ec.leos.model.user.User;

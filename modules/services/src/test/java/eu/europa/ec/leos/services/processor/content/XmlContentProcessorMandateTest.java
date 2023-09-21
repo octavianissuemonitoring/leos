@@ -13,40 +13,9 @@
  */
 package eu.europa.ec.leos.services.processor.content;
 
-import eu.europa.ec.leos.model.xml.Element;
 import eu.europa.ec.leos.services.support.XPathCatalog;
-import eu.europa.ec.leos.services.support.XercesUtils;
-import eu.europa.ec.leos.services.util.TestUtils;
-import io.atlassian.fugue.Pair;
-import org.junit.Test;
-import org.junit.Ignore;
 import org.mockito.InjectMocks;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.w3c.dom.Document;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
 
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
-
-import static eu.europa.ec.leos.services.support.XercesUtils.getAttributeValue;
-import static eu.europa.ec.leos.services.support.XercesUtils.getChildren;
-import static eu.europa.ec.leos.services.support.XercesUtils.getId;
-import static eu.europa.ec.leos.services.support.XercesUtils.updateXMLIDAttribute;
-import static eu.europa.ec.leos.services.support.XmlHelper.PARAGRAPH;
-import static eu.europa.ec.leos.services.support.XmlHelper.POINT;
-import static eu.europa.ec.leos.services.support.XmlHelper.SOFT_MOVE_PLACEHOLDER_ID_PREFIX;
-import static eu.europa.ec.leos.services.support.XmlHelper.SUBPARAGRAPH;
-import static eu.europa.ec.leos.services.support.XmlHelper.XMLID;
-import static eu.europa.ec.leos.services.support.XmlHelper.skipNodeAndChildren;
-import static eu.europa.ec.leos.services.support.XmlHelper.skipNodeOnly;
-import static eu.europa.ec.leos.services.util.TestUtils.squeezeXmlAndDummyDate;
-import static eu.europa.ec.leos.services.util.TestUtils.trimAndRemoveNS;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
 import static org.mockito.Mockito.spy;
 public class XmlContentProcessorMandateTest extends XmlContentProcessorTest {
 

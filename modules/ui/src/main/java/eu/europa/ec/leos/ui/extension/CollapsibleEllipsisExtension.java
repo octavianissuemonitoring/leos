@@ -17,7 +17,6 @@ import com.google.common.eventbus.EventBus;
 import com.vaadin.annotations.JavaScript;
 import com.vaadin.ui.AbstractComponent;
 
-import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.web.support.LeosCacheToken;
 
 @JavaScript({"vaadin://../js/ui/extension/collapsibleEllipsisConnector.js" + LeosCacheToken.TOKEN })

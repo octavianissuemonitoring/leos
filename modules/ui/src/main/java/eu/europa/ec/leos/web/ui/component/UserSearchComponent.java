@@ -17,17 +17,14 @@ import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
 import com.vaadin.server.ErrorMessage;
 import com.vaadin.shared.ui.ErrorLevel;
-import com.vaadin.v7.data.Validator;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.shared.ui.combobox.FilteringMode;
-import com.vaadin.v7.ui.AbstractSelect;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.ui.event.view.collection.SearchContextSelectionEvent;
 import eu.europa.ec.leos.ui.event.view.collection.SearchUserInContextEvent;
 import eu.europa.ec.leos.ui.event.view.collection.SearchUserRequest;
 import eu.europa.ec.leos.ui.event.view.collection.SearchUserResponse;
 import eu.europa.ec.leos.web.model.UserVO;
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -79,9 +76,9 @@ public class UserSearchComponent extends InputListeningComboBox {
     }
 
     @Subscribe
-    void updateSearchContext(SearchContextSelectionEvent searchContextSelectionEvent){
+    void updateSearchContext(SearchContextSelectionEvent searchContextSelectionEvent) {
         searchContext = searchContextSelectionEvent.getContext();
-        LOG.debug("Search context set as "+searchContext);
+        LOG.debug("Search context set as " + searchContext);
     }
 
     private List<UserVO> handleSameUserForDistinctEntities(List<UserVO> users) {
@@ -96,7 +93,7 @@ public class UserSearchComponent extends InputListeningComboBox {
     }
 
     private void init() {
-        setItemCaptionMode(AbstractSelect.ItemCaptionMode.PROPERTY);
+        setItemCaptionMode(ItemCaptionMode.PROPERTY);
         setItemCaptionPropertyId("nameWithOrg"); // field of User bean
 
         setInputPrompt(messageHelper.getMessage("collaborator.editor.name.prompt"));
@@ -110,15 +107,6 @@ public class UserSearchComponent extends InputListeningComboBox {
         setContainerDataSource(nameContainer);
         setFilteringMode(FilteringMode.OFF);// Default filtering mode MIGHT interfere with constantly changing suggestions
         addInputChangeListener(e -> handleUserInputChange(e.getText()));
-
-        addValidator(value -> {
-            UserVO user = (UserVO) value;
-            if (user == null || StringUtils.isEmpty(user.getName())) {// Not using validators as validators are fired at binding time also
-                throw new Validator.EmptyValueException(messageHelper.getMessage("collaborator.editor.name.error.empty"));
-            } else if (existingUsers.contains(user)) {
-                throw new Validator.InvalidValueException(messageHelper.getMessage("collaborator.editor.name.already.present", user.getLogin(), user.getRoles(), user.getEntity()));
-            }
-        });
     }
 
     private void handleUserInputChange(String userInput) {
@@ -130,9 +118,9 @@ public class UserSearchComponent extends InputListeningComboBox {
         int MIN_INPUT_LENGTH = 3;
         if ((userInput != null) && (userInput.length() >= MIN_INPUT_LENGTH)) {
             LOG.debug("New Request for searching users with key:{}", userInput);
-            if(searchContext != null){
+            if (searchContext != null) {
                 eventBus.post(new SearchUserInContextEvent(userInput, searchContext));
-            }else{
+            } else {
                 eventBus.post(new SearchUserRequest(userInput));
             }
         } else {

@@ -1,6 +1,5 @@
 package eu.europa.ec.leos.ui.view.document;
 
-import com.google.common.collect.ObjectArrays;
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
 import com.vaadin.annotations.StyleSheet;

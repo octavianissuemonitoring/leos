@@ -62,8 +62,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static eu.europa.ec.leos.services.TestVOCreatorUtils.getJaneTestUser;
-import static eu.europa.ec.leos.services.util.TestUtils.squeezeXml;
-import static junit.framework.TestCase.assertEquals;
 import static org.mockito.Mockito.when;
 
 public class ElementProcessorClonedProposalTest_IT extends LeosTest {

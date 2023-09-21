@@ -14,18 +14,11 @@
 package eu.europa.ec.leos.services.content;
 
 import eu.europa.ec.leos.services.util.TestUtils;
-import eu.europa.ec.leos.vo.catalog.CatalogItem;
-import eu.europa.ec.leos.vo.catalog.CatalogItem.ItemType;
 import org.apache.commons.io.IOUtils;
 import org.junit.Ignore;
 import org.junit.Test;
 
-import java.io.IOException;
 import java.io.InputStream;
-import java.util.List;
-
-import static org.hamcrest.Matchers.is;
-import static org.junit.Assert.assertThat;
 
 public class TemplateServiceImplTest {
 

@@ -17,7 +17,6 @@ import java.nio.charset.Charset;
 import java.util.concurrent.TimeUnit;
 
 import org.junit.Before;
-import org.junit.Rule;
 import org.junit.rules.Timeout;
 import org.mockito.MockitoAnnotations;
 
