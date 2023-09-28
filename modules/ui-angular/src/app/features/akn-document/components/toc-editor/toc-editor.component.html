@@ -241,8 +241,32 @@
       </div>
       <!-- Cross heading -->
       <div
+        class="d-flex flex-wrap input-wrap mt-2 justify-content-start"
+        [hidden]="!isCrossHeading(this.selectedNode.tocItem)"
+      >
+        <label
+          euiLabel
+          class="toc-editor-label font-weight-bold"
+          for="content"
+          >{{ 'page.editor.toc.selected-element.content' | translate }}</label
+        >
+        <input
+          name="content"
+          id="content"
+          euiInputText
+          class="toc-editor-input"
+          type="text"
+          required
+          [(ngModel)]="content"
+          (ngModelChange)="handleContentChange($event)"
+        />
+        <span *ngIf="invalidCrossMsg" style="top: 0%" class="error-msg">{{
+          invalidCrossMsg
+        }}</span>
+      </div>
+      <div
         class="d-flex flex-wrap mt-2 justify-content-start"
-        *ngIf="isCrossFading(selectedNode.tocItem)"
+        *ngIf="isCrossHeading(selectedNode.tocItem)"
       >
         <h5 class="mr-3 toc-editor-label">
           {{ 'toc.edit.window.item.list.type' | translate }}
@@ -250,7 +274,7 @@
       </div>
       <div
         class="d-flex flex-wrap mt-2 justify-content-start"
-        *ngIf="isCrossFading(selectedNode.tocItem)"
+        *ngIf="isCrossHeading(selectedNode.tocItem)"
       >
         <div class="d-flex flex-row align-items-center">
           <input

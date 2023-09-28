@@ -376,6 +376,7 @@
   "page.editor.toc.tree-node.more-options": "More options",
   "page.editor.toc.selected-element.title": "Selected Element",
   "page.editor.toc.selected-element.type": "Type",
+  "page.editor.toc.selected-element.content": "Content",
   "page.editor.toc.selected-element.number": "Number",
   "page.editor.toc.selected-element.heading": "Heading",
   "page.editor.toc.toc-pane.actions.title": "Edit",
