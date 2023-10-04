@@ -66,7 +66,7 @@ public class WorkspaceOptions {
 
     private void initFilter(FilterProposalsRequest.Filter[] filters) {
         Arrays.stream(filters).forEach(filter -> {
-            boolean nullCheck = false;
+            boolean nullCheck = true;
             String id = filter.getType();
 
             List<String> values = new ArrayList<>(Arrays.asList(filter.getValue()));
