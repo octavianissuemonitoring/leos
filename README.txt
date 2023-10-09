@@ -147,3 +147,6 @@ B6. VIEW H2 CONSOLE
     ANNOTATIONS: http://localhost:9099/annotate/h2-console
 
 JDBC URL : jdbc:h2:mem:~/test;Mode=Oracle;DB_CLOSE_ON_EXIT=FALSE
+
+The EDPB development team implemented a new feature to manage the users of the Leos system, providing more efficient and organized control.
+This feature was developed and incorporated into an administrative console, providing a series of operations for managing users, subgroups, and countries.
