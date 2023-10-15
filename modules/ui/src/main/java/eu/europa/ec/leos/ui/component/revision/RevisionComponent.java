@@ -32,6 +32,7 @@ import eu.europa.ec.leos.domain.repository.LeosCategory;
 import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.action.ContributionVO;
+import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.ui.component.LeosDisplayField;
 import eu.europa.ec.leos.ui.component.navigation.NavigationHelper;
@@ -46,6 +47,7 @@ import eu.europa.ec.leos.ui.extension.SliderPinsExtension;
 import eu.europa.ec.leos.ui.extension.SoftActionsExtension;
 import eu.europa.ec.leos.web.event.component.NavigationRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.ComparisonEvent;
+import eu.europa.ec.leos.web.event.view.document.FetchUserPermissionsRequest;
 import eu.europa.ec.leos.web.ui.component.ContentPane;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -79,18 +81,23 @@ public class RevisionComponent<T extends XmlDocument> extends CustomComponent im
     private int contributionSelection = 0;
     private String acceptSelectedChanges;
     private String acceptAllOption;
+    private List<LeosPermission> permissionsForRevision;
+    private List<LeosPermission> permissionsForOriginal;
 
-    public RevisionComponent(EventBus eventBus, MessageHelper messageHelper, SecurityContext securityContext) {
+    public RevisionComponent(EventBus eventBus, MessageHelper messageHelper, SecurityContext securityContext,
+                             List<LeosPermission> permissionsForRevision, List<LeosPermission> permissionsForOriginal) {
         this.eventBus = eventBus;
         this.messageHelper = messageHelper;
         this.securityContext = securityContext;
+        this.permissionsForRevision = permissionsForRevision;
+        this.permissionsForOriginal = permissionsForOriginal;
 
         setSizeFull();
         VerticalLayout revisionLayout = new VerticalLayout();
         revisionLayout.setSizeFull();
         revisionLayout.setSpacing(false);
         revisionLayout.setMargin(false);
-        
+
         // create toolbar
         revisionLayout.addComponent(buildRevisionToolbar());
         // create content
@@ -130,7 +137,7 @@ public class RevisionComponent<T extends XmlDocument> extends CustomComponent im
         syncScrollSwitch.setDescription(messageHelper.getMessage("leos.button.tooltip.enable.sync"), ContentMode.HTML);
         toolsLayout.addComponent(syncScrollSwitch);
         toolsLayout.setComponentAlignment(syncScrollSwitch, Alignment.MIDDLE_LEFT);
-        
+
         revisionPrevButton = revisionPrevNavigationButton();
         revisionPrevButton.setDescription(messageHelper.getMessage("version.changes.navigation.prev"));
         toolsLayout.addComponent(revisionPrevButton);
@@ -142,11 +149,11 @@ public class RevisionComponent<T extends XmlDocument> extends CustomComponent im
         toolsLayout.setComponentAlignment(revisionNextButton, Alignment.MIDDLE_LEFT);
 
         separatorLabel = new Label();
-        separatorLabel.setWidth(87,Unit.PERCENTAGE);
+        separatorLabel.setWidth(87, Unit.PERCENTAGE);
         separatorLabel.setContentMode(ContentMode.HTML);
         toolsLayout.addComponent(separatorLabel);
         toolsLayout.setComponentAlignment(separatorLabel, Alignment.MIDDLE_CENTER);
-        toolsLayout.setExpandRatio(separatorLabel,0.5f);
+        toolsLayout.setExpandRatio(separatorLabel, 0.5f);
 
         List<String> mergeActions = new ArrayList<>();
         acceptSelectedChanges = messageHelper.getMessage("contribution.accept.selected.changes.label");
@@ -159,7 +166,7 @@ public class RevisionComponent<T extends XmlDocument> extends CustomComponent im
         actions.setItems(mergeActions);
         actions.setValue(mergeActions.get(0));
         actions.addStyleName("merge-action-list");
-        actions.setWidth(210,Unit.PIXELS);
+        actions.setWidth(210, Unit.PIXELS);
         toolsLayout.addComponent(actions);
         toolsLayout.setComponentAlignment(actions, Alignment.MIDDLE_CENTER);
         actions.addSelectionListener(event -> {
@@ -204,7 +211,7 @@ public class RevisionComponent<T extends XmlDocument> extends CustomComponent im
         revisionStatus = new OnOffSwitch();
         revisionStatus.setCaptionAsHtml(true);
         revisionStatus.addValueChangeListener(event -> {
-            if(event.getValue() == true && event.getOldValue() == false && revisionStatus.isEnabled()) {
+            if (event.getValue() == true && event.getOldValue() == false && revisionStatus.isEnabled()) {
                 ConfirmDialog confirmDialog = ConfirmDialog.getFactory().create(
                         messageHelper.getMessage("contribution.process.revision.dialog.caption"),
                         messageHelper.getMessage("contribution.process.revision.dialog.message"),
@@ -230,7 +237,8 @@ public class RevisionComponent<T extends XmlDocument> extends CustomComponent im
 
         searchButton.setVisible(false);
         searchButton.setIcon(VaadinIcons.SEARCH);
-        searchButton.addClickListener(event -> {});
+        searchButton.addClickListener(event -> {
+        });
         searchButton.addStyleName("leos-toolbar-button revision-search");
         toolsLayout.addComponent(searchButton);
         toolsLayout.setComponentAlignment(searchButton, Alignment.MIDDLE_RIGHT);
@@ -261,7 +269,7 @@ public class RevisionComponent<T extends XmlDocument> extends CustomComponent im
         revisionPrevButton.addClickListener(event -> eventBus.post(new NavigationRequestEvent(NavigationRequestEvent.NAV_DIRECTION.PREV)));
         return revisionPrevButton;
     }
-    
+
     private Button revisionNextNavigationButton() {
         VaadinIcons revisionNextIcon = VaadinIcons.CARET_DOWN;
         final Button revisionNextButton = new Button();
@@ -270,7 +278,7 @@ public class RevisionComponent<T extends XmlDocument> extends CustomComponent im
         revisionNextButton.addClickListener(event -> eventBus.post(new NavigationRequestEvent(NavigationRequestEvent.NAV_DIRECTION.NEXT)));
         return revisionNextButton;
     }
-    
+
     private Button syncScrollSwitch() {
         VaadinIcons syncIcon = VaadinIcons.EXCHANGE;
         final Button syncScrollSwitch = new Button();
@@ -288,14 +296,14 @@ public class RevisionComponent<T extends XmlDocument> extends CustomComponent im
             button.setDescription(syncState
                     ? messageHelper.getMessage("leos.button.tooltip.disable.sync")
                     : messageHelper.getMessage("leos.button.tooltip.enable.sync"));
-            
+
             button.setData(syncState);
         });
         return syncScrollSwitch;
     }
-    
+
     private void updateStyle(Button button, boolean syncState) {
-        if(syncState) {
+        if (syncState) {
             button.removeStyleName("disable-sync");
             button.addStyleName("enable-sync");
         } else {
@@ -321,7 +329,12 @@ public class RevisionComponent<T extends XmlDocument> extends CustomComponent im
         scrollPaneExtension.getState().containerSelector = ".leos-revision-content";
         SliderPinsExtension<LeosDisplayField> sliderPins = new SliderPinsExtension<>(revisionContent, getSelectorStyleMap());
         NavigationHelper navHelper = new NavigationHelper(sliderPins);
-        new MergeContributionExtension<>(revisionContent, eventBus);
+        MergeContributionExtension mergeContributionExtension = new MergeContributionExtension<>(revisionContent, eventBus);
+        mergeContributionExtension.getState().canAccept = permissionsForRevision.stream()
+                .anyMatch(leosPermission -> leosPermission.equals(LeosPermission.CAN_ACCEPT_CHANGES));
+//        mergeContributionExtension.getState().canReject = permissionsForRevision.stream()
+//                .anyMatch(leosPermission -> leosPermission.equals(LeosPermission.CAN_REJECT_CHANGES));
+        mergeContributionExtension.getState().canReject = false;
         this.eventBus.register(navHelper);//Registering helper object to eventBus. Presently this method is called only once if multiple invocation occurs in future will need to unregister the object on close of document.
         return revisionContent;
     }
@@ -335,7 +348,8 @@ public class RevisionComponent<T extends XmlDocument> extends CustomComponent im
         return selectorStyleMap;
     }
 
-    public void populateRevisionContent(String revisionContentText, LeosCategory leosCategory, ContributionVO contributionVO) {
+    public void populateRevisionContent(String revisionContentText, LeosCategory leosCategory, ContributionVO contributionVO,
+                                        List<LeosPermission> permissionsForRevision, List<LeosPermission> permissionsForOriginal) {
         this.contributionVO = contributionVO;
         applyButton.setEnabled(false);
         revisionContent.addStyleName(leosCategory.name().toLowerCase());
@@ -379,7 +393,7 @@ public class RevisionComponent<T extends XmlDocument> extends CustomComponent im
         LOG.trace("Navigating to (elementId={})...", elementId);
         com.vaadin.ui.JavaScript.getCurrent().execute("LEOS.scrollToElement('" + elementId + "' , '\" revision \"');");
     }
-    
+
     @Override
     public float getDefaultPaneWidth(int numberOfFeatures, boolean tocPresent) {
         final float featureWidth;
@@ -417,5 +431,13 @@ public class RevisionComponent<T extends XmlDocument> extends CustomComponent im
 
     public LeosDisplayField getRevisionContent() {
         return this.revisionContent;
+    }
+
+    @Subscribe
+    public void getUserPermissions(FetchUserPermissionsRequest event) {
+//        Bill bill = getDocument();
+//        List<LeosPermission> userPermissions = securityContext.getPermissions(bill);
+//        documentScreen.sendUserPermissions(userPermissions);
+//        annotateService.sendUserPermissions(userPermissions);
     }
 }

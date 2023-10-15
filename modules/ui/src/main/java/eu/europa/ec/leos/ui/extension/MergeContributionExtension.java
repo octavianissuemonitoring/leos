@@ -14,6 +14,7 @@ import eu.europa.ec.leos.model.action.ContributionVO;
 import eu.europa.ec.leos.ui.event.contribution.ApplyContributionsRequestEvent;
 import eu.europa.ec.leos.ui.event.contribution.ContributionSelectionEvent;
 import eu.europa.ec.leos.ui.event.contribution.FetchContributionsListEvent;
+import eu.europa.ec.leos.web.event.view.document.FetchUserPermissionsRequest;
 import eu.europa.ec.leos.web.event.view.document.TocItemListRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.TocItemListResponseEvent;
 import eu.europa.ec.leos.web.event.view.document.RefreshContributionEvent;
@@ -66,7 +67,7 @@ public class MergeContributionExtension<T extends AbstractField<V>, V> extends L
     }
 
     @Override
-    protected MergeContributionState getState() {
+    public MergeContributionState getState() {
         return (MergeContributionState) super.getState();
     }
 
