@@ -25,6 +25,7 @@ import eu.europa.ec.leos.domain.common.TocMode;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
 import eu.europa.ec.leos.domain.vo.SearchMatchVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
+import eu.europa.ec.leos.model.action.TrackChangeActionType;
 import eu.europa.ec.leos.model.action.VersionVO;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.LeosPermissionAuthorityMapHelper;
@@ -384,6 +385,16 @@ public class MemorandumApiServiceImpl implements MemorandumApiService {
         // KLUGE temporary hack for compatibility with new domain model
         Memorandum memorandum = this.memorandumService.findMemorandumByRef(documentRef);
         return templateConfigurationService.getTemplateConfiguration(memorandum.getMetadata().get().getDocTemplate(), "guidance");
+    }
+
+    @Override
+    public DocumentViewResponse acceptChange(String documentRef, String elementId, String elementTagName, TrackChangeActionType trackChangeAction) throws Exception {
+        throw new UnsupportedOperationException("Accept change isn't supported for memorandum");
+    }
+
+    @Override
+    public DocumentViewResponse rejectChange(String documentRef, String elementId, String elementTagName,TrackChangeActionType trackChangeAction) throws Exception {
+        throw new UnsupportedOperationException("Accept change isn't supported for memorandum");
     }
 
     private byte[] doDownloadVersion(String documentRef, boolean isWithFilteredAnnotations, String annotations) {
