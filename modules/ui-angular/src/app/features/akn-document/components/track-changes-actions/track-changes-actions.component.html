@@ -1,0 +1,24 @@
+<div [style]="locationCss" class="tc_panel tc_menu_panel">
+  <button class="tc_menuitem tc_menubutton"
+    euiButton
+    euiIconButton
+    euiBasicButton
+    [title]="'page.editor.track.changes.actions.reject' | translate"
+    [attr.aria-label]="'page.editor.track.changes.actions.reject' | translate"
+    (click)="onReject()"
+  >
+      <img src="assets/images/remove.png" alt="" />
+      <span class="tc_menubutton_label">{{'page.editor.track.changes.actions.reject' | translate}}</span>
+  </button>
+  <button class="tc_menuitem tc_menubutton"
+    euiButton
+    euiIconButton
+    euiBasicButton
+    [title]="'page.editor.track.changes.actions.accept' | translate"
+    [attr.aria-label]="'page.editor.track.changes.actions.accept' | translate"
+    (click)="onAccept()"
+  >
+      <img src="assets/images/ok.png" alt="" />
+      <span class="tc_menubutton_label">{{'page.editor.track.changes.actions.accept' | translate}}</span>
+  </button>
+</div>

@@ -2,15 +2,15 @@ import { DOCUMENT, formatDate, NgClass } from '@angular/common';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
-  Component,
+  Component, ContentChildren,
   ElementRef,
   Inject,
   Input,
   OnChanges,
   OnDestroy,
-  OnInit,
+  OnInit, QueryList,
   SimpleChanges,
-  ViewChild,
+  ViewChild, ViewChildren,
 } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Subject, takeUntil } from 'rxjs';
@@ -19,6 +19,7 @@ import { CKEditorService } from '@/features/akn-document/services/ckeditor.servi
 import { CoEditionVO } from '@/shared/models/coEditionVO.model';
 import { CoEditionServiceWS } from '@/shared/services/coEdition.websocket.service';
 import { DocumentService } from '@/shared/services/document.service';
+import {TrackChangesActionsService} from "@/features/akn-document/services/track-changes-actions.service";
 
 @Component({
   selector: 'app-annex-document',
@@ -48,6 +49,7 @@ export class AnnexDocumentComponent
     private documentService: DocumentService,
     private coEditionWSService: CoEditionServiceWS,
     private translate: TranslateService,
+    private trackChangesActionsService:TrackChangesActionsService,
   ) {}
 
   ngOnDestroy(): void {
@@ -65,12 +67,18 @@ export class AnnexDocumentComponent
       this.xml = changes.xml.currentValue;
       this.containerElRef.nativeElement.innerHTML = this.xml;
       this.documentService.setDidDocumentLoadAndRender(true);
+      this.trackChangesActionsService.show.next({trackChanges: this.document.querySelectorAll(
+          '[leos\\:uid][leos\\:softactionroot="true"]',
+        )});
     }
     if (
       'reloadTrigger' in changes &&
       changes.reloadTrigger.currentValue !== 0
     ) {
       this.containerElRef.nativeElement.innerHTML = this.xml;
+      this.trackChangesActionsService.show.next({trackChanges: this.document.querySelectorAll(
+          '[leos\\:uid][leos\\:softactionroot="true"]',
+        )});
     }
   }
 
@@ -86,6 +94,9 @@ export class AnnexDocumentComponent
         .subscribe((coEdits) => {
           this.showElementsBeingEdited(coEdits);
         });
+      this.trackChangesActionsService.show.next({trackChanges: this.document.querySelectorAll(
+          '[leos\\:uid][leos\\:softactionroot="true"]',
+        )});
     }
   }
 
