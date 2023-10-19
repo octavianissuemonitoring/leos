@@ -1155,13 +1155,8 @@ public class LegServiceImpl implements LegService {
     @Override
     public LegDocument findLegDocumentByAnyDocumentIdAndJobId(String documentId, String jobId) {
         LOG.trace("Finding Leg Document by proposal id and job id... [proposalId={}, jobId={}]", documentId, jobId);
-        //LeosPackage leosPackage = packageRepository.findPackageByPackageId(documentId);
         LegDocument legDocument = packageRepository.findLegDocumentById(documentId, true);
         return legDocument;
-       /* return legDocuments.stream()
-                .filter(legDocument -> jobId.equals(legDocument.getJobId()))
-                .findAny()
-                .orElse(null);*/
     }
 
     @Override
