@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2023 European Commission
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -48,7 +48,7 @@ public class CmisDocumentExtensions {
     private static final Logger logger = LoggerFactory.getLogger(CmisDocumentExtensions.class);
 
     private static RepositoryPropertiesMapper repositoryPropertiesMapper = new CmisProperties();
-    
+
     @SuppressWarnings("unchecked")
     public static <T extends LeosDocument> T toLeosDocument(Document document, Class<? extends T> type, boolean fetchContent, Map<String, String> oldVersions) {
 
@@ -286,7 +286,8 @@ public class CmisDocumentExtensions {
                 getJobId(d),
                 getJobDate(d),
                 getStatus(d),
-                getContainedDocuments(d));
+                getContainedDocuments(d),
+                null);
     }
 
     private static ExportDocument toLeosExportDocument(Document d, boolean fetchContent) {
@@ -299,7 +300,8 @@ public class CmisDocumentExtensions {
                 getInitialCreationInstant(d),
                 contentOption(d, fetchContent),
                 getExportStatus(d),
-                getComments(d));
+                getComments(d),
+                null);
     }
 
     private static LeosCategory getCategory(Document document) {
@@ -462,10 +464,10 @@ public class CmisDocumentExtensions {
     private static String getBaseRevisionId(Document document) {
         return document.getPropertyValue(repositoryPropertiesMapper.getId(RepositoryProperties.BASE_REVISION_ID));
     }
-    
+
     private static boolean isLiveDiffingRequired(Document document) {
-    	Boolean liveDiffingRequired = document.getPropertyValue(repositoryPropertiesMapper.getId(RepositoryProperties.LIVE_DIFFING_REQUIRED));
-    	return liveDiffingRequired != null ? liveDiffingRequired : false;
+        Boolean liveDiffingRequired = document.getPropertyValue(repositoryPropertiesMapper.getId(RepositoryProperties.LIVE_DIFFING_REQUIRED));
+        return liveDiffingRequired != null ? liveDiffingRequired : false;
     }
 
     private static boolean isTrackChangesEnabled(Document document) {
@@ -473,3 +475,4 @@ public class CmisDocumentExtensions {
         return trackChangesEnabled != null ? trackChangesEnabled : false;
     }
 }
+

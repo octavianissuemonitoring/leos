@@ -50,10 +50,4 @@ public class AnnexServiceProposalImpl extends AnnexServiceImpl {
         return docName.concat(DOC_FILE_NAME_SEPARATOR).concat(Cuid.createCuid())
                 .concat(DOC_FILE_NAME_SEPARATOR).concat(language.toLowerCase());
     }
-
-    @Override
-    public String generateAnnexReference(String templateId, byte[] content, String language) {
-        content = (content == null) ? getContent(annexRepository.findAnnexById(templateId, true)) : content;
-        return this.generateAnnexReference(content, language);
-    }
 }

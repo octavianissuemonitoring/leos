@@ -1,7 +1,21 @@
+/*
+ * Copyright 2023 European Commission
+ *
+ * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+ * You may not use this work except in compliance with the Licence.
+ * You may obtain a copy of the Licence at:
+ *
+ *     https://joinup.ec.europa.eu/software/page/eupl
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the Licence for the specific language governing permissions and limitations under the Licence.
+ */
 package eu.europa.ec.leos.repository.document;
 
 import eu.europa.ec.leos.domain.repository.common.VersionType;
 import eu.europa.ec.leos.domain.repository.document.Explanatory;
+import eu.europa.ec.leos.domain.repository.document.LeosDocument;
 import eu.europa.ec.leos.domain.repository.metadata.ExplanatoryMetadata;
 import org.springframework.security.access.prepost.PostAuthorize;
 
@@ -34,11 +48,13 @@ public interface ExplanatoryRepository {
     /**
      * Updates an [Explanatory] document with the given metadata.
      *
+     *
+     * @param ref
      * @param id       the ID of the Explanatory document to update.
      * @param metadata the metadata of the Explanatory.
      * @return the updated Explanatory document.
      */
-    Explanatory updateExplanatory(String id, ExplanatoryMetadata metadata);
+    Explanatory updateExplanatory(String ref, String id, ExplanatoryMetadata metadata);
 
     /**
      * Updates an [Explanatory] document with the given content.
@@ -50,16 +66,18 @@ public interface ExplanatoryRepository {
      * @return the updated Explanatory document.
      */
     Explanatory updateExplanatory(String id, byte[] content, VersionType versionType, String comment);
-    
+
     /**
      * Updates an [Explanatory] document with the given properties.
-     * 
+     *
+     *
+     * @param ref
      * @param id
      * @param properties
      * @param latest
      * @return
      */
-    Explanatory updateExplanatory(String id, Map<String, Object> properties, boolean latest);
+    Explanatory updateExplanatory(String ref, String id, Map<String, Object> properties, boolean latest);
 
     /**
      * Updates a [Explanatory] document with the given metadata and content.
@@ -75,16 +93,17 @@ public interface ExplanatoryRepository {
 
     Explanatory updateMilestoneComments(String id, List<String> milestoneComments, byte[] content, VersionType versionType, String comment);
 
-    Explanatory updateMilestoneComments(String id, List<String> milestoneComments);
+    Explanatory updateMilestoneComments(String ref, String id, List<String> milestoneComments);
 
     /**
      * Finds a [Explanatory] document with the specified characteristics.
      *
      * @param id     the ID of the Explanatory document to retrieve.
+     * @param type
      * @param latest retrieves the latest version of the proposal document, when *true*.
      * @return the found Explanatory document.
      */
-    Explanatory findExplanatoryById(String id, boolean latest);
+    Explanatory findExplanatoryById(String id, Class<? extends LeosDocument> type, boolean latest);
 
     /**
      * Deletes an [Explanatory] document with the specified characteristics.
