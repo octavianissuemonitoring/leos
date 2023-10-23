@@ -166,7 +166,7 @@ public class ExplanatoryContext {
                 .build();
 
         explanatory = explanatoryService.createExplanatory(explanatory.getId(), leosPackage.getPath(), metadata, actionMsgMap.get(ContextAction.ANNEX_METADATA_UPDATED), null);
-        explanatory = securityService.updateCollaborators(null, explanatory.getId(), collaborators, Explanatory.class);
+        explanatory = securityService.updateCollaborators(explanatory.getMetadata().get().getRef(), explanatory.getId(), collaborators, Explanatory.class);
 
         return explanatoryService.createVersion(explanatory.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextAction.DOCUMENT_CREATED));
     }
