@@ -217,7 +217,7 @@ public class MandateCouncilExplanatoryApiServiceImpl implements CouncilExplanato
         List<VersionVO> versions = this.explanatoryService.getAllVersions(explanatory.getId(), documentRef);
         for (VersionVO versionVO : versions) {
             if (versionVO.getVersionType().equals(VersionType.MAJOR)) {
-                LeosPackage leosPackage = packageService.findPackageByDocumentId(explanatory.getId());
+                LeosPackage leosPackage = packageService.findPackageByDocumentRef(explanatory.getMetadata().get().getRef(), Explanatory.class);
                 LegDocument legDocument = this.legService.findLastLegByVersionedReference(leosPackage.getPath(), versionVO.getVersionedReference());
                 versionVO.setLegFileName(legDocument.getName());
             }
@@ -343,7 +343,7 @@ public class MandateCouncilExplanatoryApiServiceImpl implements CouncilExplanato
         try {
             Explanatory explanatory = this.explanatoryService.findExplanatoryByRef(documentRef);
             Stopwatch stopwatch = Stopwatch.createStarted();
-            LeosPackage leosPackage = packageService.findPackageByDocumentId(explanatory.getId());
+            LeosPackage leosPackage = packageService.findPackageByDocumentRef(explanatory.getMetadata().get().getRef(), Explanatory.class);
             context.get().usePackage(leosPackage);
             Proposal proposal = this.documentViewService.getProposalFromPackage(explanatory);
             String proposalId = proposal.getId();
@@ -411,7 +411,7 @@ public class MandateCouncilExplanatoryApiServiceImpl implements CouncilExplanato
         structureContext1.useDocumentTemplate(explanatory.getMetadata().getOrError(() -> EXPLANATORY_METADATA_IS_REQUIRED).getDocTemplate());
         List<TocItem> tocItems = structureContext1.getTocItems();
         List<NumberingConfig> numberConfigs = structureContext1.getNumberingConfigs();
-        List<LeosMetadata> documentsMetadata = packageService.getDocumentsMetadata(explanatory.getId());
+        List<LeosMetadata> documentsMetadata = packageService.getDocumentsMetadata(explanatory.getMetadata().get().getRef());
         Proposal proposal = this.documentViewService.getProposalFromPackage(explanatory);
 
         return new DocumentConfigResponse(
@@ -455,7 +455,7 @@ public class MandateCouncilExplanatoryApiServiceImpl implements CouncilExplanato
         try {
             final Explanatory currentDocument = this.explanatoryService.findExplanatoryByRef(documentRef);
 
-            LeosPackage leosPackage = packageService.findPackageByDocumentId(currentDocument.getId());
+            LeosPackage leosPackage = packageService.findPackageByDocumentRef(currentDocument.getMetadata().get().getRef(), Explanatory.class);
             context.get().usePackage(leosPackage);
             Proposal proposal = this.documentViewService.getProposalFromPackage(currentDocument);
 
@@ -494,7 +494,8 @@ public class MandateCouncilExplanatoryApiServiceImpl implements CouncilExplanato
             }
         }
         // we are combining two operations (get toc + get selected element ancestors)
-        final Map<String, List<TableOfContentItemVO>> tocItemList = packageService.getTableOfContent(explanatory.getId(), TocMode.SIMPLIFIED_CLEAN);
+        final Map<String, List<TableOfContentItemVO>> tocItemList = packageService.getTableOfContent(explanatory.getMetadata().get().getRef(),
+                TocMode.SIMPLIFIED_CLEAN);
         return new TocAndAncestorsResponse(tocItemList, elementAncestorsIds, messageHelper, ctxt.getNumberingConfigs());
     }
 }
