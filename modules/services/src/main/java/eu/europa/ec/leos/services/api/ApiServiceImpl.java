@@ -425,7 +425,7 @@ public abstract class ApiServiceImpl implements ApiService {
             if (exportDocument != null) {
                 exportDocument = exportPackageService.findExportDocumentById(exportDocument.getId(), true);
                 if ((exportDocument != null) && (!exportDocument.getStatus().equals(LeosExportStatus.FILE_READY))) {
-                    exportDocument = exportPackageService.updateExportDocument(null, exportDocument.getId(), processedStatus);
+                    exportDocument = exportPackageService.updateExportDocument(exportDocument.getExportRef(), exportDocument.getId(), processedStatus);
                 }
             }
         }
