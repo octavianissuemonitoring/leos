@@ -215,7 +215,7 @@ public class DocumentServiceImpl implements DocumentService {
     @Transactional(rollbackFor = Exception.class)
     public LeosDocument updateDocument(final String versionId, Map<String, ?> metadata,
             VersionType versionType, String category, byte[] contentBytes, String comments, String userId) throws Exception {
-
+        LOG.debug("Updating document with versionId {} :", versionId);
         switch (category) {
             case "LEG":
             case "EXPORT":
@@ -223,15 +223,20 @@ public class DocumentServiceImpl implements DocumentService {
                 Document legDoc = documentRepository.findDocumentByRef(leosDoc.get().getRef()).orElseThrow(() ->
                         new RepositoryException(RepositoryException.RepositoryExceptionCode.DB_NOT_FOUND, Document.class.getName()));
                     return milestoneDocumentService.updateMilestone(legDoc, contentBytes, metadata, userId);
-
             default:
                 boolean isMajor = !versionType.equals(VersionType.MINOR);
+                LOG.debug("Finding document with versionId {} :", versionId);
                 Optional<DocumentV> docView = documentVRepository.findVersionByVersionId(new BigDecimal(versionId));
+                LOG.debug("Found document with versionId {} with ref {} and version label {}:", versionId, docView.get().getRef(),
+                        docView.get().getVersionLabel());
                 Document doc = documentRepository.findDocumentByRef(docView.get().getRef()).orElseThrow(() ->
                         new RepositoryException(RepositoryException.RepositoryExceptionCode.DB_NOT_FOUND, Document.class.getName()));
 
                 Optional<DocumentVersion> latestVersion = documentVersionRepository.findLastVersionByDocumentId(doc.getId());
+                LOG.debug("Current version label is {} :", latestVersion.get().getVersionLabel());
+                LOG.debug("Finding next version label with.... :");
                 String labelVersion = getNextVersionLabel(versionType, latestVersion.get().getVersionLabel());
+                LOG.debug("Next version label is {} :", labelVersion);
                 Optional<DocumentVersion> latestMajorVersion = Optional.empty();
                 if (isMajor) {
                     latestMajorVersion = documentVersionRepository.findLastMajorVersionByDocumentId(doc.getId());
@@ -618,6 +623,7 @@ public class DocumentServiceImpl implements DocumentService {
 
     public Optional<LeosDocument> findDocumentByRef(final String ref, String category) {
         Validate.notNull(category, "Method findDocumentByRef: document category should not be null");
+        LOG.debug("Finding document by ref {} and category {}:", ref, category);
         switch (category) {
             case "CONFIG":
             case "STRUCTURE":
@@ -632,6 +638,7 @@ public class DocumentServiceImpl implements DocumentService {
                 return milestoneDocumentService.findMilestoneByRef(ref);
             default:
                 Optional<DocumentV> doc = documentVRepository.findDocumentByRef(ref);
+                LOG.debug("Found document by with version label {} and versionId {} :", doc.get().getVersionLabel(), doc.get().getVersionId());
                 return Optional.of(ConversionUtils.buildXmlDocument(documentPropertyValuesRepository, ConversionUtils.fetchCollaborators(collaboratorsService,
                                 doc.get().getPackageId()),
                         documentContentRepository, doc.get(), true));
