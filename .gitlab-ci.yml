@@ -40,5 +40,5 @@ spotbugs-sast:
   timeout: 10h 0m
 
 rules:
-  - if $CI_COMMIT_MESSAGE =~ /skip ci/
-    when: always
+  - if: $CI_COMMIT_MESSAGE =~ /skip ci/
+    when: never
