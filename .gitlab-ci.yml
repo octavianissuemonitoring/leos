@@ -38,7 +38,3 @@ spotbugs-sast:
     MAVEN_REPO_PATH: $CI_PROJECT_DIR/.m2/repository
     COMPILE: "false"
   timeout: 10h 0m
-
-rules:
-  - if: $CI_COMMIT_MESSAGE =~ /skip ci/
-    when: never
