@@ -1,3 +1,11 @@
+workflow:
+    rules:
+      # Execute only on merge request
+      - if: $CI_MERGE_REQUEST_ID
+        when: always
+      # In any other case it is not executed.
+      - when: never
+
 include:
   - template: Security/SAST.gitlab-ci.yml
   - template: Security/Dependency-Scanning.gitlab-ci.yml
@@ -38,8 +46,3 @@ spotbugs-sast:
     MAVEN_REPO_PATH: $CI_PROJECT_DIR/.m2/repository
     COMPILE: "false"
   timeout: 10h 0m
-
-workflow:
-  rules:
-    # Execute only on merge request
-    - if: $CI_MERGE_REQUEST_IID
