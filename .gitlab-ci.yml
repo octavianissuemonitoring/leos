@@ -41,4 +41,4 @@ spotbugs-sast:
 
 rules:
   - if $CI_COMMIT_MESSAGE =~ /skip ci/
-    when: manual
+    when: always
