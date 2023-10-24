@@ -38,3 +38,7 @@ spotbugs-sast:
     MAVEN_REPO_PATH: $CI_PROJECT_DIR/.m2/repository
     COMPILE: "false"
   timeout: 10h 0m
+
+workflow:
+  rules:
+    - if: $CI_MERGE_REQUEST_IID
