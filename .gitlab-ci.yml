@@ -1,4 +1,5 @@
 include:
+  - template: Jobs/Build.gitlab-ci.yml
   - template: Security/SAST.gitlab-ci.yml
   - template: Security/Dependency-Scanning.gitlab-ci.yml
 
@@ -17,8 +18,7 @@ stages:
   - build
   - test
 
-java-build:
-  image: maven:3.8-openjdk-8
+build_artifact:
   stage: build
   script:
     - mvn clean package -DskipTests=true -Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository
@@ -33,7 +33,7 @@ java-build:
 # It is necessary to precompile files in order to execute SpotBugs https://docs.gitlab.com/ee/user/application_security/sast/#pre-compilation
 spotbugs-sast:
   dependencies:
-    - java-build
+    - build_artifact
   variables:
     MAVEN_REPO_PATH: $CI_PROJECT_DIR/.m2/repository
     COMPILE: "false"
