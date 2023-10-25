@@ -1,14 +1,7 @@
-workflow:
-    rules:
-      # Execute only on merge request
-      - if: $CI_MERGE_REQUEST_ID
-        when: always
-      # In any other case it is not executed.
-      - when: never
-
 include:
   - template: Security/SAST.gitlab-ci.yml
   - template: Security/Dependency-Scanning.gitlab-ci.yml
+  - template: Jobs/Build.gitlab-ci.yml
 
 variables:
   CI_DEBUG_TRACE: "true"
@@ -25,10 +18,11 @@ stages:
   - build
   - test
 
-java-build:
-  image: maven:3.8-openjdk-8
+build_artifact:
+  #image: maven:3.8-openjdk-8
   stage: build
   script:
+    - printf "Auto build"
     - mvn clean package -DskipTests=true -Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository
   artifacts:
     expire_in: 1 day
