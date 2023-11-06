@@ -605,10 +605,9 @@ public class DocumentServiceImpl implements DocumentService {
         List<LeosDocument> xmlDocs = new ArrayList<>();
         Set<String> categories = new HashSet<>();
         categories.add(category);
-        List<String> pkgIdsList = collaboratorsService.findDocumentsByUserId(userId, leosAuthority);
-        for (String pkgId : pkgIdsList) {
-            List<LeosDocument> foundDocs = packageService.findDocumentsByPackageId(pkgId,
-                    categories, false, false);
+        List<BigDecimal> pkgIdsList = collaboratorsService.findDocumentsByUserId(userId, leosAuthority);
+        for (BigDecimal pkgId : pkgIdsList) {
+            List<LeosDocument> foundDocs = packageService.findDocumentsByPackageId(pkgId, categories, false, false);
             xmlDocs.addAll(foundDocs);
         }
         return xmlDocs;
@@ -684,7 +683,7 @@ public class DocumentServiceImpl implements DocumentService {
             enrichOrderBy(queryFilter, objectClass, queryBuild);
         }
 
-        LOG.debug("* SQL QUERY: " + queryBuild.toString());
+//        LOG.debug("* SQL QUERY: " + queryBuild.toString());
         Query query = entityManager.createQuery(queryBuild.toString());
 
         if (!packageName.equals("%")) {
