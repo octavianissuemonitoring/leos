@@ -412,9 +412,9 @@ public class DocumentServiceTests {
         filter.addSortOrder(new QueryFilter.SortOrder(QueryFilter.FilterType.lastModificationDate.name(), QueryFilter.SORT_DESCENDING));
 
         List<LeosDocument> docs = documentService.findDocumentsUsingFilter("%", categories, filter, 0, 5, false);
-        assertEquals(docs.size(), 1);
-        assertEquals(docs.get(0).getMetadata().get("procedureType"), "ORDINARY_LEGISLATIVE_PROC");
-        assertEquals(docs.get(0).getCategory(), "PROPOSAL");
+        assertEquals(1, docs.size());
+        assertEquals("ORDINARY_LEGISLATIVE_PROC", docs.get(0).getMetadata().get("procedureType"));
+        assertEquals("PROPOSAL", docs.get(0).getCategory());
     }
 
     @Test
