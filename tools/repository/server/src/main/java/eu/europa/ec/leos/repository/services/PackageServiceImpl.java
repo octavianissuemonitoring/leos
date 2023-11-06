@@ -18,7 +18,12 @@ import eu.europa.ec.leos.repository.entities.MilestoneV;
 import eu.europa.ec.leos.repository.entities.Package;
 import eu.europa.ec.leos.repository.exceptions.RepositoryException;
 import eu.europa.ec.leos.repository.model.LeosDocument;
-import eu.europa.ec.leos.repository.repositories.*;
+import eu.europa.ec.leos.repository.repositories.DocumentContentRepository;
+import eu.europa.ec.leos.repository.repositories.DocumentMilestoneListRepository;
+import eu.europa.ec.leos.repository.repositories.DocumentMilestoneRepository;
+import eu.europa.ec.leos.repository.repositories.DocumentPropertyValuesRepository;
+import eu.europa.ec.leos.repository.repositories.DocumentVRepository;
+import eu.europa.ec.leos.repository.repositories.PackageRepository;
 import eu.europa.ec.leos.repository.utils.ConversionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,7 +37,11 @@ import javax.persistence.EntityManager;
 import javax.persistence.Query;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class PackageServiceImpl implements PackageService {
