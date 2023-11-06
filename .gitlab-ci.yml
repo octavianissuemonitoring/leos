@@ -20,6 +20,7 @@ stages:
 
 build_artifact:
   #image: maven:3.8-openjdk-8
+  image: heroku/builder:*
   stage: build
   script:
     - mvn clean package -DskipTests=true -Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository
