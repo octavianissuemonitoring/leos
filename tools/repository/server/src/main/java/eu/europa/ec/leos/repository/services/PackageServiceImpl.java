@@ -153,8 +153,6 @@ public class PackageServiceImpl implements PackageService {
             milestoneQuery.append(" AND d.categoryCode IN (:categories)");
         }
 
-//        LOG.debug("* SQL docQuery: {}", docQuery.toString());
-//        LOG.debug("* SQL milestoneQuery: {}", milestoneQuery.toString());
         Query queryDocs = entityManager.createQuery(docQuery.toString());
         Query queryMilestone = entityManager.createQuery(milestoneQuery.toString());
 
@@ -189,8 +187,6 @@ public class PackageServiceImpl implements PackageService {
             milestoneQuery.append(" AND d.categoryCode IN (:categories)");
         }
 
-//        LOG.debug("* SQL docQuery: {}", docQuery.toString());
-//        LOG.debug("* SQL milestoneQuery: {}", milestoneQuery.toString());
         Query queryDocs = entityManager.createQuery(docQuery.toString());
         Query queryMilestone = entityManager.createQuery(milestoneQuery.toString());
 
@@ -210,19 +206,6 @@ public class PackageServiceImpl implements PackageService {
                 , fetchContent);
         xmlDocs.addAll(ConversionUtils.buildLegDocuments(milestones, documentMilestoneRepository, documentMilestoneListRepository, fetchContent));
         return xmlDocs;
-    }
-
-    private StringBuilder buildQueryFromCategories(final Set<String> categories) {
-        StringBuilder query = new StringBuilder("d.categoryCode IN (");
-        Iterator<String> iterator = categories.iterator();
-        while (iterator.hasNext()) {
-            String categoryCode = iterator.next();
-            query.append("'").append(categoryCode).append("'");
-            if (iterator.hasNext()) {
-                query.append(",");
-            }
-        }
-        return query.append(")");
     }
 
     public long getDocumentCountByPackageName(final String packageName, final Set<String> categories) {

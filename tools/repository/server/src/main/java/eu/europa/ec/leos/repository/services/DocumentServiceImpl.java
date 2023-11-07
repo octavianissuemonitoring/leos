@@ -683,7 +683,6 @@ public class DocumentServiceImpl implements DocumentService {
             enrichOrderBy(queryFilter, objectClass, queryBuild);
         }
 
-//        LOG.debug("* SQL QUERY: " + queryBuild.toString());
         Query query = entityManager.createQuery(queryBuild.toString());
 
         if (!packageName.equals("%")) {
