@@ -46,7 +46,6 @@ import eu.europa.ec.leos.model.event.DocumentUpdatedByCoEditorEvent;
 import eu.europa.ec.leos.model.event.ExportPackageCreatedEvent;
 import eu.europa.ec.leos.model.event.UpdateUserInfoEvent;
 import eu.europa.ec.leos.model.explanatory.ExplanatoryStructureType;
-import eu.europa.ec.leos.model.messaging.UpdateInternalReferencesMessage;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.model.xml.Element;
 import eu.europa.ec.leos.repository.mapping.RepositoryProperties;
@@ -65,7 +64,6 @@ import eu.europa.ec.leos.services.export.ExportVersions;
 import eu.europa.ec.leos.services.export.FileHelper;
 import eu.europa.ec.leos.services.export.ZipPackageUtil;
 import eu.europa.ec.leos.services.label.ReferenceLabelService;
-import eu.europa.ec.leos.services.messaging.UpdateInternalReferencesProducer;
 import eu.europa.ec.leos.services.notification.NotificationService;
 import eu.europa.ec.leos.services.processor.ElementProcessor;
 import eu.europa.ec.leos.services.processor.ExplanatoryProcessor;
@@ -239,7 +237,6 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
     private final Provider<BillContext> billContextProvider;
     private final Provider<StructureContext> structureContextProvider;
     private final ReferenceLabelService referenceLabelService;
-    private final UpdateInternalReferencesProducer updateInternalReferencesProducer;
     private final TransformationService transformationService;
     private final LegService legService;
     private final ProposalService proposalService;
@@ -273,7 +270,7 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
                          MessageHelper messageHelper, ConfigurationHelper cfgHelper, Provider<CollectionContext> proposalContextProvider,
                          CoEditionHelper coEditionHelper, EventBus leosApplicationEventBus, UuidHelper uuidHelper,
                          Provider<StructureContext> structureContextProvider, ReferenceLabelService referenceLabelService, WorkspaceService workspaceService,
-                         UpdateInternalReferencesProducer updateInternalReferencesProducer, TransformationService transformationService, LegService legService,
+                         TransformationService transformationService, LegService legService,
                          ProposalService proposalService, SearchService searchService, ExportPackageService exportPackageService,
                          NotificationService notificationService, CommonDelegate<Explanatory> commonDelegate,
                          TemplateConfigurationService templateConfigurationService, RepositoryPropertiesMapper repositoryPropertiesMapper) {
@@ -294,7 +291,6 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
         this.billContextProvider = billContextProvider;
         this.structureContextProvider = structureContextProvider;
         this.referenceLabelService = referenceLabelService;
-        this.updateInternalReferencesProducer = updateInternalReferencesProducer;
         this.transformationService = transformationService;
         this.legService = legService;
         this.proposalService = proposalService;
@@ -826,7 +822,6 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
                 eventBus.post(new RefreshDocumentEvent());
                 eventBus.post(new DocumentUpdatedEvent());
                 leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
-                updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(explanatory.getId(), explanatory.getMetadata().get().getRef(), id));
                 LOG.info("Element '{}' in Explanatory {} id {}, deleted in {} milliseconds ({} sec)", event.getElementId(), explanatory.getName(), explanatory.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
             }
         } catch (Exception ex){
@@ -855,7 +850,6 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
             eventBus.post(new RefreshDocumentEvent());
             eventBus.post(new DocumentUpdatedEvent());
             leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
-            updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(explanatory.getId(), explanatory.getMetadata().get().getRef(), id));
             LOG.info("New Element of type '{}' inserted in Explanatory {} id {}, in {} milliseconds ({} sec)", tagName, explanatory.getName(), explanatory.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
         }
     }
@@ -1200,7 +1194,6 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
 
         eventBus.post(new DocumentUpdatedEvent());
         leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
-        updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(explanatory.getId(), explanatory.getMetadata().get().getRef(), id));
         LOG.info("Toc saved in Explanatory {} id {}, in {} milliseconds ({} sec)", explanatory.getName(), explanatory.getId(),
                 stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
     }

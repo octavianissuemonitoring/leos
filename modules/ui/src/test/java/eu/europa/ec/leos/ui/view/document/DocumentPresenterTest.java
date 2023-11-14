@@ -42,7 +42,6 @@ import eu.europa.ec.leos.services.document.BillService;
 import eu.europa.ec.leos.services.document.ContributionService;
 import eu.europa.ec.leos.services.document.ProposalService;
 import eu.europa.ec.leos.services.importoj.ImportService;
-import eu.europa.ec.leos.services.messaging.UpdateInternalReferencesProducer;
 import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.label.ref.Ref;
 import eu.europa.ec.leos.services.toc.StructureContext;
@@ -195,9 +194,6 @@ public class DocumentPresenterTest extends LeosPresenterTest {
 
     @Mock
     private PackageService packageService;
-
-    @Mock
-    private UpdateInternalReferencesProducer updateInternalReferencesProducer;
 
     @Mock
     private ProposalService proposalService;

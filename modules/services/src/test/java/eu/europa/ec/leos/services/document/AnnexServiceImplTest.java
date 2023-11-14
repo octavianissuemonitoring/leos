@@ -19,6 +19,7 @@ import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeProcessor;
+import eu.europa.ec.leos.services.store.XmlDocumentService;
 import eu.europa.ec.leos.services.support.XPathCatalog;
 import eu.europa.ec.leos.services.validation.ValidationService;
 import eu.europa.ec.leos.test.support.LeosTest;
@@ -57,6 +58,8 @@ public class AnnexServiceImplTest extends LeosTest {
     @Mock
     private XmlContentProcessor xmlContentProcessor;
     @Mock
+    private XmlDocumentService xmlDocumentService;
+    @Mock
     private NumberService numberService;
     @Mock
     private XmlNodeConfigProcessor xmlNodeConfigProcessor;
@@ -83,14 +86,16 @@ public class AnnexServiceImplTest extends LeosTest {
         annexRepository = new CmisAnnexRepositoryImpl(leosRepository);
 
         annexService = new AnnexServiceMandateImpl(annexRepository, xmlNodeProcessor,
-                xmlContentProcessor, numberService, xmlNodeConfigProcessor, validationService,
+                xmlContentProcessor, xmlDocumentService, numberService, xmlNodeConfigProcessor, validationService,
                 documentVOProvider, tableOfContentProcessor, messageHelper, xPathCatalog);
 
     }
 
     @Test
-    public void test_updateBaseVersionId() {
-        when(leosRepository.updateDocument(anyString(), anyString(), anyMap(), any(), anyBoolean())).thenReturn(getMockedAnnexWithBaseVersionId());
+    public void test_updateBaseVersionId() throws Exception {
+        Annex mockedAnnex = getMockedAnnexWithBaseVersionId();
+        when(leosRepository.updateDocument(anyString(), anyString(), anyMap(), any(), anyBoolean())).thenReturn(mockedAnnex);
+        when(xmlDocumentService.updateInternalReferences(mockedAnnex)).thenReturn(mockedAnnex);
         Map<String, Object> properties = new HashMap<>();
         properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.BASE_REVISION_ID), baseVersionId);
         Annex annex = annexService.updateAnnex(objectId, objectId, properties, true);
@@ -98,8 +103,10 @@ public class AnnexServiceImplTest extends LeosTest {
     }
 
     @Test
-    public void test_enableLiveDiffing() {
-        when(leosRepository.updateDocument(anyString(), anyString(), anyMap(), any(), anyBoolean())).thenReturn(getMockedAnnexWithLiveDiffing());
+    public void test_enableLiveDiffing() throws Exception {
+        Annex mockedAnnex = getMockedAnnexWithLiveDiffing();
+        when(leosRepository.updateDocument(anyString(), anyString(), anyMap(), any(), anyBoolean())).thenReturn(mockedAnnex);
+        when(xmlDocumentService.updateInternalReferences(mockedAnnex)).thenReturn(mockedAnnex);
         Map<String, Object> properties = new HashMap<>();
         properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.LIVE_DIFFING_REQUIRED), true);
         Annex annex = annexService.updateAnnex(objectId, objectId, properties, true);
@@ -108,8 +115,10 @@ public class AnnexServiceImplTest extends LeosTest {
     }
 
     @Test
-    public void test_disableLiveDiffing() {
-        when(leosRepository.updateDocument(anyString(), anyString(), anyMap(), any(), anyBoolean())).thenReturn(getMockedAnnexWithoutLiveDiffing());
+    public void test_disableLiveDiffing() throws Exception {
+        Annex mockedAnnex = getMockedAnnexWithoutLiveDiffing();
+        when(leosRepository.updateDocument(anyString(), anyString(), anyMap(), any(), anyBoolean())).thenReturn(mockedAnnex);
+        when(xmlDocumentService.updateInternalReferences(mockedAnnex)).thenReturn(mockedAnnex);
         Map<String, Object> properties = new HashMap<>();
         properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.LIVE_DIFFING_REQUIRED), false);
         Annex annex = annexService.updateAnnex(objectId, objectId, properties, true);

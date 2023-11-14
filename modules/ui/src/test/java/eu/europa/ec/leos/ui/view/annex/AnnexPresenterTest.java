@@ -39,7 +39,6 @@ import eu.europa.ec.leos.services.processor.ElementProcessor;
 import eu.europa.ec.leos.services.document.AnnexService;
 import eu.europa.ec.leos.services.document.ContributionService;
 import eu.europa.ec.leos.services.document.ProposalService;
-import eu.europa.ec.leos.services.messaging.UpdateInternalReferencesProducer;
 import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.toc.StructureContext;
 import eu.europa.ec.leos.services.toc.StructureServiceImpl;
@@ -155,9 +154,6 @@ public class AnnexPresenterTest extends LeosPresenterTest {
 
     @Mock
     private StructureContext structureContext;
-
-    @Mock
-    private UpdateInternalReferencesProducer updateInternalReferencesProducer;
 
     @Mock
     private PackageService packageService;
