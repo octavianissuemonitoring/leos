@@ -46,7 +46,6 @@ import eu.europa.ec.leos.model.event.ExportPackageUpdatedEvent;
 import eu.europa.ec.leos.model.event.MilestoneCreatedEvent;
 import eu.europa.ec.leos.model.event.MilestoneUpdatedEvent;
 import eu.europa.ec.leos.model.event.UpdateUserInfoEvent;
-import eu.europa.ec.leos.model.messaging.UpdateInternalReferencesMessage;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.permissions.Role;
 import eu.europa.ec.leos.repository.RepositoryContext;
@@ -74,7 +73,6 @@ import eu.europa.ec.leos.services.export.ExportLW;
 import eu.europa.ec.leos.services.export.ExportLeos;
 import eu.europa.ec.leos.services.export.ExportOptions;
 import eu.europa.ec.leos.services.export.ExportService;
-import eu.europa.ec.leos.services.messaging.UpdateInternalReferencesProducer;
 import eu.europa.ec.leos.services.milestone.MilestoneService;
 import eu.europa.ec.leos.services.notification.NotificationService;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
@@ -224,7 +222,6 @@ class CollectionPresenter extends AbstractLeosPresenter {
     private final CoEditionHelper coEditionHelper;
     private final LeosPermissionAuthorityMapHelper authorityMapHelper;
     private final ProposalService proposalService;
-    private final UpdateInternalReferencesProducer updateInternalReferencesProducer;
     private final CreateCollectionService createCollectionService;
     private final CollaboratorService collaboratorService;
     private UserService userService;
@@ -269,7 +266,7 @@ class CollectionPresenter extends AbstractLeosPresenter {
                         NotificationService notificationService, MessageHelper messageHelper,
                         TemplateService templateService, CoEditionHelper coEditionHelper,
                         LeosPermissionAuthorityMapHelper authorityMapHelper, UuidHelper uuidHelper, ProposalService proposalService, WorkspaceService workspaceService,
-                        UpdateInternalReferencesProducer updateInternalReferencesProducer, CreateCollectionService createCollectionService, CollaboratorService collaboratorService, UserService userService,
+                        CreateCollectionService createCollectionService, CollaboratorService collaboratorService, UserService userService,
                         ExportPackageService exportPackageService, ArchiveService archiveService, CloneContext cloneContext, UserAuthentication userAuthentication,
                         DocumentContentService documentContentService, ComparisonDelegate comparisonDelegate,
                         ProposalConverterService proposalConverterService, XmlContentProcessor xmlContentProcessor, ConfigurationHelper cfgHelper) {
@@ -294,7 +291,6 @@ class CollectionPresenter extends AbstractLeosPresenter {
         this.coEditionHelper = coEditionHelper;
         this.authorityMapHelper = authorityMapHelper;
         this.proposalService = proposalService;
-        this.updateInternalReferencesProducer = updateInternalReferencesProducer;
         this.createCollectionService = createCollectionService;
         this.collaboratorService = collaboratorService;
         this.userService = userService;
@@ -948,7 +944,6 @@ class CollectionPresenter extends AbstractLeosPresenter {
         billContext.useActionMessage(ContextAction.ANNEX_DELETED, messageHelper.getMessage("collection.block.annex.removed"));
         archiveService.archiveDocument(event.getAnnex(), Annex.class, leosPackage.getPath());
         billContext.executeRemoveBillAnnex();
-        updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(proposalId, event.getAnnex().getMetadata().getInternalRef(), id));
         eventBus.post(new DocumentUpdatedEvent());
         // 2. update ui
         populateData();
@@ -989,7 +984,6 @@ class CollectionPresenter extends AbstractLeosPresenter {
         financialStatementContext.useActionMessage(ContextActionService.STAT_FINANC_LEGIS_METADATA_UPDATED, messageHelper.getMessage("collection.block.financial.statement.metadata.updated"));
         financialStatementContext.useActionMessage(ContextActionService.STAT_FINANC_LEGIS_DELETED, messageHelper.getMessage("collection.block.financial.statement.deleted"));
         financialStatementContext.executeDeleteFinancialStatement();
-        updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(proposalId, event.getFinancialStatement().getMetadata().getInternalRef(), id));
         eventBus.post(new DocumentUpdatedEvent());
         // 2. update ui
         populateData();
@@ -1132,7 +1126,6 @@ class CollectionPresenter extends AbstractLeosPresenter {
         collectionContext.useActionMessage(ContextActionService.EXPLANATORY_METADATA_UPDATED, messageHelper.getMessage("collection.block.explanatory.metadata.updated"));
         collectionContext.useActionMessage(ContextActionService.EXPLANATORY_DELETED, messageHelper.getMessage("collection.block.explanatory.removed"));
         collectionContext.executeRemoveExplanatory();
-        updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(proposalId, event.getExplanatory().getMetadata().getInternalRef(), id));
         eventBus.post(new DocumentUpdatedEvent());
         // 2. update ui
         populateData();

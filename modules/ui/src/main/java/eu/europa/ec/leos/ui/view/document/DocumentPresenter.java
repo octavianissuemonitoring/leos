@@ -49,7 +49,6 @@ import eu.europa.ec.leos.model.action.VersionVO;
 import eu.europa.ec.leos.model.event.DocumentUpdatedByCoEditorEvent;
 import eu.europa.ec.leos.model.event.ExportPackageCreatedEvent;
 import eu.europa.ec.leos.model.event.UpdateUserInfoEvent;
-import eu.europa.ec.leos.model.messaging.UpdateInternalReferencesMessage;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.model.xml.Element;
 import eu.europa.ec.leos.repository.mapping.RepositoryProperties;
@@ -73,7 +72,6 @@ import eu.europa.ec.leos.services.export.ExportVersions;
 import eu.europa.ec.leos.services.export.FileHelper;
 import eu.europa.ec.leos.services.importoj.ImportService;
 import eu.europa.ec.leos.services.label.ReferenceLabelService;
-import eu.europa.ec.leos.services.messaging.UpdateInternalReferencesProducer;
 import eu.europa.ec.leos.services.notification.NotificationService;
 import eu.europa.ec.leos.services.numbering.NumberService;
 import eu.europa.ec.leos.services.processor.AttachmentProcessor;
@@ -269,7 +267,6 @@ class DocumentPresenter extends AbstractLeosPresenter {
     private final CoEditionHelper coEditionHelper;
     private final Provider<StructureContext> structureContextProvider;
     private final LegService legService;
-    private final UpdateInternalReferencesProducer updateInternalReferencesProducer;
     private final ProposalService proposalService;
     private final ContributionService contributionService;
     private final SearchService searchService;
@@ -311,7 +308,7 @@ class DocumentPresenter extends AbstractLeosPresenter {
                       ImportService importService, UserHelper userHelper, MessageHelper messageHelper,
                       Provider<CollectionContext> proposalContextProvider, Provider<BillContext> billContextProvider, CoEditionHelper coEditionHelper,
                       EventBus leosApplicationEventBus, UuidHelper uuidHelper, Provider<StructureContext> structureContextProvider,
-                      WorkspaceService workspaceService, LegService legService, UpdateInternalReferencesProducer updateInternalReferencesProducer,
+                      WorkspaceService workspaceService, LegService legService,
                       ProposalService proposalService, ContributionService contributionService, SearchService searchService, ExportPackageService exportPackageService,
                       NotificationService notificationService, CloneContext cloneContext, InstanceTypeResolver instanceTypeResolver, XmlContentProcessor xmlContentProcessor,
                       NumberService numberService, MergeContributionHelper mergeContributionHelper, AttachmentProcessor attachmentProcessor,
@@ -343,7 +340,6 @@ class DocumentPresenter extends AbstractLeosPresenter {
         this.coEditionHelper = coEditionHelper;
         this.structureContextProvider = structureContextProvider;
         this.legService = legService;
-        this.updateInternalReferencesProducer = updateInternalReferencesProducer;
         this.proposalService = proposalService;
         this.searchService = searchService;
         this.exportPackageService = exportPackageService;
@@ -701,7 +697,6 @@ class DocumentPresenter extends AbstractLeosPresenter {
             final String comment = messageHelper.getMessage("operation.element.deleted", updatedLabel);
 
             updateBillContent(bill, newXmlContent, comment);
-            updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(bill.getId(), bill.getMetadata().get().getRef(), id));
             LOG.info("Element '{}' in Bill {} id {}, deleted in {} milliseconds ({} sec)", event.getElementId(), bill.getName(), bill.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
         } catch (Exception ex) {
             LOG.error("Exception while deleting element operation for ", ex);
@@ -731,7 +726,6 @@ class DocumentPresenter extends AbstractLeosPresenter {
         final String checkinCommentJson = CheckinCommentUtil.getJsonObject(checkinComment);
 
         updateBillContent(bill, newXmlContent, checkinCommentJson);
-        updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(bill.getId(), bill.getMetadata().get().getRef(), id));
         LOG.info("New Element of type '{}' inserted in Bill {} id {}, in {} milliseconds ({} sec)", tagName, bill.getName(), bill.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
     }
 
@@ -754,7 +748,6 @@ class DocumentPresenter extends AbstractLeosPresenter {
         final String checkinCommentJson = CheckinCommentUtil.getJsonObject(checkinComment);
 
         updateBillContent(bill, newXmlContent, checkinCommentJson, "document.renumbered");
-        updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(bill.getId(), bill.getMetadata().get().getRef(), id));
         LOG.info("Renumbering document executed, in {} milliseconds ({} sec)", stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
 
     }
@@ -824,7 +817,6 @@ class DocumentPresenter extends AbstractLeosPresenter {
 
         eventBus.post(new DocumentUpdatedEvent());
         leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
-        updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(bill.getId(), bill.getMetadata().get().getRef(), id));
         LOG.info("Toc saved in Bill {} id {}, in {} milliseconds ({} sec)", bill.getName(), bill.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
     }
 
