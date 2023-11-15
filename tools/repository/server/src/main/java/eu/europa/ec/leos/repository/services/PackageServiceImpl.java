@@ -142,16 +142,19 @@ public class PackageServiceImpl implements PackageService {
 
     public List<LeosDocument> findDocumentsByPackageName(String packageName, final Set<String> categories,
                                                          final boolean descendants, boolean fetchContent) {
-        StringBuilder docQuery = new StringBuilder("SELECT d FROM DocumentV d WHERE (d.isArchived IS NULL OR d.isArchived = false) AND d.isLatestVersion = true");
-        StringBuilder milestoneQuery = new StringBuilder("SELECT d FROM MilestoneV d WHERE 1 = 1");
+        String queryWherePackageName;
         if (!descendants) {
-            docQuery.append(" AND d.packageName = :packageName");
-            milestoneQuery.append(" AND d.packageName = :packageName");
+            queryWherePackageName = " AND d.packageName = :packageName";
         }
+
+        String queryWhereCategoriesCode;
         if (categories != null) {
-            docQuery.append(" AND d.categoryCode IN (:categories)");
-            milestoneQuery.append(" AND d.categoryCode IN (:categories)");
+            queryWhereCategoriesCode = " AND d.categoryCode IN (:categories)";
         }
+
+        StringBuilder docQuery = new StringBuilder("SELECT d FROM DocumentV d WHERE (d.isArchived IS NULL OR d.isArchived = false) AND d.isLatestVersion = true" + queryWherePackageName + queryWhereCategoriesCode);
+
+        StringBuilder milestoneQuery = new StringBuilder("SELECT d FROM MilestoneV d WHERE 1 = 1" + queryWherePackageName + queryWhereCategoriesCode);
 
         Query queryDocs = entityManager.createQuery(docQuery.toString());
         Query queryMilestone = entityManager.createQuery(milestoneQuery.toString());
