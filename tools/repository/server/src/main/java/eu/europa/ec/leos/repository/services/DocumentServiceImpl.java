@@ -712,11 +712,7 @@ public class DocumentServiceImpl implements DocumentService {
                     queryBuild.append(" OR ");
                     queryBuild.append(columnName);
                     queryBuild.append(" IN ( ");
-                    StringJoiner joiner = new StringJoiner(", ");
-                    for (int j = 0; j < filter.value.length; j++) {
-                        joiner.add(":val_" + j);
-                    }
-                    queryBuild.append(joiner);
+                    queryBuild.append(":valueList_").append(i);
                     queryBuild.append(")");
                 } else {
                     queryBuild.append(" OR ");
@@ -743,14 +739,10 @@ public class DocumentServiceImpl implements DocumentService {
                     continue;
                 }
                 if ("IN".equalsIgnoreCase(filter.operator)) {
-                    for (int j = 0; j < filter.value.length; j++) {
-                        query.setParameter("val_" + j, filter.value[j]);
-                    }
+                    query.setParameter("valueList_" + i, Arrays.asList(filter.value));
                 } else {
                     query.setParameter("op_" + i, filter.operator);
-                    for (int j = 0; j < filter.value.length; j++) {
-                        query.setParameter("val_" + j, filter.value[j]);
-                    }
+                    query.setParameter("valueList_" + i, Arrays.asList(filter.value));
                 }
             } catch (NoSuchFieldException e) {
                 continue;
