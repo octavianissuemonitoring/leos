@@ -17,12 +17,25 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.europa.ec.leos.repository.common.VersionType;
 import eu.europa.ec.leos.repository.controllers.requests.QueryFilter;
-import eu.europa.ec.leos.repository.entities.*;
+import eu.europa.ec.leos.repository.entities.Document;
+import eu.europa.ec.leos.repository.entities.DocumentCategories;
+import eu.europa.ec.leos.repository.entities.DocumentContent;
+import eu.europa.ec.leos.repository.entities.DocumentProperties;
+import eu.europa.ec.leos.repository.entities.DocumentPropertyValues;
+import eu.europa.ec.leos.repository.entities.DocumentV;
+import eu.europa.ec.leos.repository.entities.DocumentVersion;
 import eu.europa.ec.leos.repository.entities.Package;
 import eu.europa.ec.leos.repository.exceptions.RepositoryException;
 import eu.europa.ec.leos.repository.model.Collaborator;
 import eu.europa.ec.leos.repository.model.LeosDocument;
-import eu.europa.ec.leos.repository.repositories.*;
+import eu.europa.ec.leos.repository.repositories.DocumentCategoriesRepository;
+import eu.europa.ec.leos.repository.repositories.DocumentContentRepository;
+import eu.europa.ec.leos.repository.repositories.DocumentPropertiesRepository;
+import eu.europa.ec.leos.repository.repositories.DocumentPropertyValuesRepository;
+import eu.europa.ec.leos.repository.repositories.DocumentRepository;
+import eu.europa.ec.leos.repository.repositories.DocumentVRepository;
+import eu.europa.ec.leos.repository.repositories.DocumentVersionRepository;
+import eu.europa.ec.leos.repository.repositories.PackageRepository;
 import eu.europa.ec.leos.repository.utils.ConversionUtils;
 import eu.europa.ec.leos.repository.utils.PropertiesMetadata;
 import javafx.util.Pair;
@@ -45,7 +58,16 @@ import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.StringJoiner;
 
 @Service
 public class DocumentServiceImpl implements DocumentService {
@@ -640,16 +662,6 @@ public class DocumentServiceImpl implements DocumentService {
     }
 
     private Query createQuery(StringBuilder queryBuild, String packageName, Set<String> categories, QueryFilter queryFilter, boolean orderBy) {
-        String cond1 = "";
-        if (!packageName.equals("%")) {
-            cond1 = " AND d.packageName = :packageName";
-        }
-        String cond2 = "";
-        if (!packageName.equals("%")) {
-            cond1 = "  AND d.categoryCode IN (:categoryList)";
-        }
-
-
         final List<QueryFilter.Filter> filters = queryFilter.getFilters();
         final Class objectClass = DocumentV.class;
         queryBuild.append(" WHERE 1 = 1");
