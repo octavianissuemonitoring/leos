@@ -17,25 +17,12 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.europa.ec.leos.repository.common.VersionType;
 import eu.europa.ec.leos.repository.controllers.requests.QueryFilter;
-import eu.europa.ec.leos.repository.entities.Document;
-import eu.europa.ec.leos.repository.entities.DocumentCategories;
-import eu.europa.ec.leos.repository.entities.DocumentContent;
-import eu.europa.ec.leos.repository.entities.DocumentProperties;
-import eu.europa.ec.leos.repository.entities.DocumentPropertyValues;
-import eu.europa.ec.leos.repository.entities.DocumentV;
-import eu.europa.ec.leos.repository.entities.DocumentVersion;
+import eu.europa.ec.leos.repository.entities.*;
 import eu.europa.ec.leos.repository.entities.Package;
 import eu.europa.ec.leos.repository.exceptions.RepositoryException;
 import eu.europa.ec.leos.repository.model.Collaborator;
 import eu.europa.ec.leos.repository.model.LeosDocument;
-import eu.europa.ec.leos.repository.repositories.DocumentCategoriesRepository;
-import eu.europa.ec.leos.repository.repositories.DocumentContentRepository;
-import eu.europa.ec.leos.repository.repositories.DocumentPropertiesRepository;
-import eu.europa.ec.leos.repository.repositories.DocumentPropertyValuesRepository;
-import eu.europa.ec.leos.repository.repositories.DocumentRepository;
-import eu.europa.ec.leos.repository.repositories.DocumentVRepository;
-import eu.europa.ec.leos.repository.repositories.DocumentVersionRepository;
-import eu.europa.ec.leos.repository.repositories.PackageRepository;
+import eu.europa.ec.leos.repository.repositories.*;
 import eu.europa.ec.leos.repository.utils.ConversionUtils;
 import eu.europa.ec.leos.repository.utils.PropertiesMetadata;
 import javafx.util.Pair;
@@ -58,16 +45,7 @@ import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.StringJoiner;
+import java.util.*;
 
 @Service
 public class DocumentServiceImpl implements DocumentService {
@@ -662,6 +640,16 @@ public class DocumentServiceImpl implements DocumentService {
     }
 
     private Query createQuery(StringBuilder queryBuild, String packageName, Set<String> categories, QueryFilter queryFilter, boolean orderBy) {
+        String cond1 = "";
+        if (!packageName.equals("%")) {
+            cond1 = " AND d.packageName = :packageName";
+        }
+        String cond2 = "";
+        if (!packageName.equals("%")) {
+            cond1 = "  AND d.categoryCode IN (:categoryList)";
+        }
+
+
         final List<QueryFilter.Filter> filters = queryFilter.getFilters();
         final Class objectClass = DocumentV.class;
         queryBuild.append(" WHERE 1 = 1");
@@ -703,18 +691,26 @@ public class DocumentServiceImpl implements DocumentService {
                 }
                 if (filter.nullCheck) {
                     queryBuild.append(" AND ( ");
-                    queryBuild.append(columnName + " IS NULL OR " + columnName + " = '-' ");
+                    queryBuild.append(columnName);
+                    queryBuild.append(" IS NULL OR ");
+                    queryBuild.append(columnName);
+                    queryBuild.append(" = '-' ");
                 }
                 if ("IN".equalsIgnoreCase(filter.operator)) {
                     queryBuild.append(" OR ");
-                    queryBuild.append(columnName + " IN ( ");
+                    queryBuild.append(columnName);
+                    queryBuild.append(" IN ( ");
                     StringJoiner joiner = new StringJoiner(", ");
                     for (int j = 0; j < filter.value.length; j++) {
                         joiner.add(":val_" + j);
                     }
-                    queryBuild.append(joiner + ")");
+                    queryBuild.append(joiner);
+                    queryBuild.append(")");
                 } else {
-                    queryBuild.append(" OR " + columnName + " :op_" + i + " :keyValue_" + i);
+                    queryBuild.append(" OR ");
+                    queryBuild.append(columnName);
+                    queryBuild.append(" :op_").append(i);
+                    queryBuild.append(" :keyValue_").append(i);
                 }
                 if (filter.nullCheck) {
                     queryBuild.append(")");
@@ -760,14 +756,14 @@ public class DocumentServiceImpl implements DocumentService {
                 String value = values[i];
                 String[] valueAttrs = value.split("::");
                 if (valueAttrs.length == 1) {
-                    queryBuild.append("(p.collaborator.collaboratorName = :collaboratorName_" + i + ")");
+                    queryBuild.append("(p.collaborator.collaboratorName = :collaboratorName_").append(i).append(")");
                 } else if (valueAttrs.length == 2) {
-                    queryBuild.append("(p.collaborator.collaboratorName = :collaboratorName_" + i);
-                    queryBuild.append(" AND p.collaborator.role = :collaboratorRole_" + i + ")");
+                    queryBuild.append("(p.collaborator.collaboratorName = :collaboratorName_").append(i);
+                    queryBuild.append(" AND p.collaborator.role = :collaboratorRole_").append(i).append(")");
                 } else if (valueAttrs.length == 3) {
-                    queryBuild.append("(p.collaborator.collaboratorName = :collaboratorName_" + i);
-                    queryBuild.append(" AND p.collaborator.role = :collaboratorRole_" + i);
-                    queryBuild.append(" AND p.collaborator.organization = :collaboratorOrganization_" + i + ")");
+                    queryBuild.append("(p.collaborator.collaboratorName = :collaboratorName_").append(i);
+                    queryBuild.append(" AND p.collaborator.role = :collaboratorRole_").append(i);
+                    queryBuild.append(" AND p.collaborator.organization = :collaboratorOrganization_").append(i).append(")");
                 }
                 if (i < values.length - 1) {
                     queryBuild.append(" OR ");
@@ -805,7 +801,9 @@ public class DocumentServiceImpl implements DocumentService {
                 QueryFilter.SortOrder sortOrder = queryFilter.getSortOrders().get(i);
                 try {
                     Field field = objectClass.getDeclaredField(QueryFilter.FilterType.getColumnName(sortOrder.key));
-                    queryBuild.append(QueryFilter.FilterType.getColumnName(sortOrder.key) + " " + sortOrder.direction);
+                    queryBuild.append(QueryFilter.FilterType.getColumnName(sortOrder.key));
+                    queryBuild.append(" ");
+                    queryBuild.append(sortOrder.direction);
                     if (i < queryFilter.getSortOrders().size() - 1) {
                         queryBuild.append(" ,");
                     }
@@ -878,7 +876,7 @@ public class DocumentServiceImpl implements DocumentService {
         return new Pair(content, version);
     }
 
-    private DocumentVersion updateDocumentVersionComments(DocumentVersion version, String updatedBy, Map<String, ?> metadata) throws Exception {
+    private DocumentVersion updateDocumentVersionComments(DocumentVersion version, String updatedBy, Map<String, ?> metadata) {
         version.setAuditLastMBy(updatedBy);
         version.setAuditLastMDate(LocalDateTime.now());
         try {
