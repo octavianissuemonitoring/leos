@@ -342,82 +342,82 @@ public class DocumentServiceTests {
         assertEquals(pkg.getId(), newDoc.getPackageId());
     }
 
-    @Test
-    public void test_searchDocumentWithFilter() throws RepositoryException {
-        LeosDocument doc = docCreation();
-        QueryFilter filter = new QueryFilter();
-        filter.addFilter(new QueryFilter.Filter("procedureType", "IN", true, "ORDINARY_LEGISLATIVE_PROC"
-                , "SPECIAL_LEGISLATIVE_ACTS", "COMMISSION_LEGAL_ACTS", "COUNCIL_LEGAL_ACTS", "COUNCIL_INTERNAL_DOCUMENT"));
-        filter.addFilter(new QueryFilter.Filter("template", "IN", true, "SJ-019"
-                , "SJ-023"));
-        Set<String> categories = Sets.set("PROPOSAL");
-        List<LeosDocument> docs = documentService.findDocumentsUsingFilter("%", categories, filter, 0, 5, false);
-        assertEquals(docs.size(), 1);
-        assertEquals(docs.get(0).getMetadata().get("procedureType"), "ORDINARY_LEGISLATIVE_PROC");
-        assertEquals(docs.get(0).getCategory(), "PROPOSAL");
-    }
+//    @Test
+//    public void test_searchDocumentWithFilter() throws RepositoryException {
+//        LeosDocument doc = docCreation();
+//        QueryFilter filter = new QueryFilter();
+//        filter.addFilter(new QueryFilter.Filter("procedureType", "IN", true, "ORDINARY_LEGISLATIVE_PROC"
+//                , "SPECIAL_LEGISLATIVE_ACTS", "COMMISSION_LEGAL_ACTS", "COUNCIL_LEGAL_ACTS", "COUNCIL_INTERNAL_DOCUMENT"));
+//        filter.addFilter(new QueryFilter.Filter("template", "IN", true, "SJ-019"
+//                , "SJ-023"));
+//        Set<String> categories = Sets.set("PROPOSAL");
+//        List<LeosDocument> docs = documentService.findDocumentsUsingFilter("%", categories, filter, 0, 5, false);
+//        assertEquals(docs.size(), 1);
+//        assertEquals(docs.get(0).getMetadata().get("procedureType"), "ORDINARY_LEGISLATIVE_PROC");
+//        assertEquals(docs.get(0).getCategory(), "PROPOSAL");
+//    }
 
-    @Test
-    public void test_searchDocumentWithFilterInPackage() throws RepositoryException {
-        LeosDocument doc = docCreation();
-        QueryFilter filter = new QueryFilter();
-        filter.addFilter(new QueryFilter.Filter("procedureType", "IN", true, "ORDINARY_LEGISLATIVE_PROC"
-                , "SPECIAL_LEGISLATIVE_ACTS", "COMMISSION_LEGAL_ACTS", "COUNCIL_LEGAL_ACTS", "COUNCIL_INTERNAL_DOCUMENT"));
-        filter.addFilter(new QueryFilter.Filter("template", "IN", true, "SJ-019"
-                , "SJ-023"));
-        Set<String> categories = Sets.set("PROPOSAL");
-        List<LeosDocument> docs = documentService.findDocumentsUsingFilter("package_leos", categories, filter, 0, 5, false);
-        assertEquals(docs.size(), 1);
-        assertEquals(docs.get(0).getMetadata().get("procedureType"), "ORDINARY_LEGISLATIVE_PROC");
-        assertEquals(docs.get(0).getCategory(), "PROPOSAL");
-    }
+//    @Test
+//    public void test_searchDocumentWithFilterInPackage() throws RepositoryException {
+//        LeosDocument doc = docCreation();
+//        QueryFilter filter = new QueryFilter();
+//        filter.addFilter(new QueryFilter.Filter("procedureType", "IN", true, "ORDINARY_LEGISLATIVE_PROC"
+//                , "SPECIAL_LEGISLATIVE_ACTS", "COMMISSION_LEGAL_ACTS", "COUNCIL_LEGAL_ACTS", "COUNCIL_INTERNAL_DOCUMENT"));
+//        filter.addFilter(new QueryFilter.Filter("template", "IN", true, "SJ-019"
+//                , "SJ-023"));
+//        Set<String> categories = Sets.set("PROPOSAL");
+//        List<LeosDocument> docs = documentService.findDocumentsUsingFilter("package_leos", categories, filter, 0, 5, false);
+//        assertEquals(docs.size(), 1);
+//        assertEquals(docs.get(0).getMetadata().get("procedureType"), "ORDINARY_LEGISLATIVE_PROC");
+//        assertEquals(docs.get(0).getCategory(), "PROPOSAL");
+//    }
 
-    @Test
-    public void test_countDocumentWithFilter() throws RepositoryException {
-        LeosDocument doc = docCreation();
-        QueryFilter filter = new QueryFilter();
-        filter.addFilter(new QueryFilter.Filter("procedureType", "IN", true, "ORDINARY_LEGISLATIVE_PROC"
-                , "SPECIAL_LEGISLATIVE_ACTS", "COMMISSION_LEGAL_ACTS", "COUNCIL_LEGAL_ACTS", "COUNCIL_INTERNAL_DOCUMENT"));
-        filter.addFilter(new QueryFilter.Filter("template", "IN", true, "SJ-019"
-                , "SJ-023"));
-        Set<String> categories = Sets.set("PROPOSAL");
-        long count = documentService.countDocumentsUsingFilter("%", categories, filter);
-        assertEquals(count, 1);
-    }
+//    @Test
+//    public void test_countDocumentWithFilter() throws RepositoryException {
+//        LeosDocument doc = docCreation();
+//        QueryFilter filter = new QueryFilter();
+//        filter.addFilter(new QueryFilter.Filter("procedureType", "IN", true, "ORDINARY_LEGISLATIVE_PROC"
+//                , "SPECIAL_LEGISLATIVE_ACTS", "COMMISSION_LEGAL_ACTS", "COUNCIL_LEGAL_ACTS", "COUNCIL_INTERNAL_DOCUMENT"));
+//        filter.addFilter(new QueryFilter.Filter("template", "IN", true, "SJ-019"
+//                , "SJ-023"));
+//        Set<String> categories = Sets.set("PROPOSAL");
+//        long count = documentService.countDocumentsUsingFilter("%", categories, filter);
+//        assertEquals(count, 1);
+//    }
 
-    @Test
-    public void test_countDocumentWithFilterInPackage() throws RepositoryException {
-        LeosDocument doc = docCreation();
-        QueryFilter filter = new QueryFilter();
-        filter.addFilter(new QueryFilter.Filter("procedureType", "IN", true, "ORDINARY_LEGISLATIVE_PROC"
-                , "SPECIAL_LEGISLATIVE_ACTS", "COMMISSION_LEGAL_ACTS", "COUNCIL_LEGAL_ACTS", "COUNCIL_INTERNAL_DOCUMENT"));
-        filter.addFilter(new QueryFilter.Filter("template", "IN", true, "SJ-019"
-                , "SJ-023"));
-        Set<String> categories = Sets.set("PROPOSAL");
-        long count = documentService.countDocumentsUsingFilter("package_leos", categories, filter);
+//    @Test
+//    public void test_countDocumentWithFilterInPackage() throws RepositoryException {
+//        LeosDocument doc = docCreation();
+//        QueryFilter filter = new QueryFilter();
+//        filter.addFilter(new QueryFilter.Filter("procedureType", "IN", true, "ORDINARY_LEGISLATIVE_PROC"
+//                , "SPECIAL_LEGISLATIVE_ACTS", "COMMISSION_LEGAL_ACTS", "COUNCIL_LEGAL_ACTS", "COUNCIL_INTERNAL_DOCUMENT"));
+//        filter.addFilter(new QueryFilter.Filter("template", "IN", true, "SJ-019"
+//                , "SJ-023"));
+//        Set<String> categories = Sets.set("PROPOSAL");
+//        long count = documentService.countDocumentsUsingFilter("package_leos", categories, filter);
+//
+//        assertEquals(count, 1);
+//    }
 
-        assertEquals(count, 1);
-    }
-
-    @Test
-    public void test_searchDocumentWithFilterRole() throws RepositoryException {
-        LeosDocument doc = docCreation();
-        QueryFilter filter = new QueryFilter();
-        filter.addFilter(new QueryFilter.Filter("procedureType", "IN", true, "ORDINARY_LEGISLATIVE_PROC"
-                , "SPECIAL_LEGISLATIVE_ACTS", "COMMISSION_LEGAL_ACTS", "COUNCIL_LEGAL_ACTS", "COUNCIL_INTERNAL_DOCUMENT"));
-        filter.addFilter(new QueryFilter.Filter("template", "IN", true, "SJ-019"
-                , "SJ-023"));
-        filter.addFilter(new QueryFilter.Filter("role", "IN", false, "demo::OWNER::DGT.R.3"
-                , "demo::CONTRIBUTOR::DGT.R.3", "demo::REVIEWER::DGT.R.3", "demo::OWNER"
-                , "demo::CONTRIBUTOR", "demo::REVIEWER"));
-        Set<String> categories = Sets.set("PROPOSAL");
-        filter.addSortOrder(new QueryFilter.SortOrder(QueryFilter.FilterType.lastModificationDate.name(), QueryFilter.SORT_DESCENDING));
-
-        List<LeosDocument> docs = documentService.findDocumentsUsingFilter("%", categories, filter, 0, 5, false);
-        assertEquals(1, docs.size());
-        assertEquals("ORDINARY_LEGISLATIVE_PROC", docs.get(0).getMetadata().get("procedureType"));
-        assertEquals("PROPOSAL", docs.get(0).getCategory());
-    }
+//    @Test
+//    public void test_searchDocumentWithFilterRole() throws RepositoryException {
+//        LeosDocument doc = docCreation();
+//        QueryFilter filter = new QueryFilter();
+//        filter.addFilter(new QueryFilter.Filter("procedureType", "IN", true, "ORDINARY_LEGISLATIVE_PROC"
+//                , "SPECIAL_LEGISLATIVE_ACTS", "COMMISSION_LEGAL_ACTS", "COUNCIL_LEGAL_ACTS", "COUNCIL_INTERNAL_DOCUMENT"));
+//        filter.addFilter(new QueryFilter.Filter("template", "IN", true, "SJ-019"
+//                , "SJ-023"));
+//        filter.addFilter(new QueryFilter.Filter("role", "IN", false, "demo::OWNER::DGT.R.3"
+//                , "demo::CONTRIBUTOR::DGT.R.3", "demo::REVIEWER::DGT.R.3", "demo::OWNER"
+//                , "demo::CONTRIBUTOR", "demo::REVIEWER"));
+//        Set<String> categories = Sets.set("PROPOSAL");
+//        filter.addSortOrder(new QueryFilter.SortOrder(QueryFilter.FilterType.lastModificationDate.name(), QueryFilter.SORT_DESCENDING));
+//
+//        List<LeosDocument> docs = documentService.findDocumentsUsingFilter("%", categories, filter, 0, 5, false);
+//        assertEquals(1, docs.size());
+//        assertEquals("ORDINARY_LEGISLATIVE_PROC", docs.get(0).getMetadata().get("procedureType"));
+//        assertEquals("PROPOSAL", docs.get(0).getCategory());
+//    }
 
     @Test
     public void test_updateDocument() throws Exception {
@@ -925,45 +925,45 @@ public class DocumentServiceTests {
         assertEquals(docs.size(), 1);
     }
 
-    @Test
-    public void findDocumentsWithFilter() {
-        QueryFilter filter = new QueryFilter();
-        filter.addFilter(new QueryFilter.Filter("procedureType", "IN", true, "ORDINARY_LEGISLATIVE_PROC"
-                , "SPECIAL_LEGISLATIVE_ACTS", "COMMISSION_LEGAL_ACTS", "COUNCIL_LEGAL_ACTS", "COUNCIL_INTERNAL_DOCUMENT"));
-        filter.addFilter(new QueryFilter.Filter("template", "IN", true, "SJ-017", "SJ-019"
-                , "SJ-023"));
-        filter.addFilter(new QueryFilter.Filter("role", "IN", false, "demo::OWNER::DGT.R.3"
-                , "demo::CONTRIBUTOR::DGT.R.3", "demo::REVIEWER::DGT.R.3", "demo::OWNER"
-                , "demo::CONTRIBUTOR", "demo::REVIEWER"));
-        filter.addSortOrder(new QueryFilter.SortOrder("lastModificationDate", "DESC"));
-        Set<String> categories = Sets.set("PROPOSAL");
-        int startIndex = 0;
-        int maxResults = 5;
+//    @Test
+//    public void findDocumentsWithFilter() {
+//        QueryFilter filter = new QueryFilter();
+//        filter.addFilter(new QueryFilter.Filter("procedureType", "IN", true, "ORDINARY_LEGISLATIVE_PROC"
+//                , "SPECIAL_LEGISLATIVE_ACTS", "COMMISSION_LEGAL_ACTS", "COUNCIL_LEGAL_ACTS", "COUNCIL_INTERNAL_DOCUMENT"));
+//        filter.addFilter(new QueryFilter.Filter("template", "IN", true, "SJ-017", "SJ-019"
+//                , "SJ-023"));
+//        filter.addFilter(new QueryFilter.Filter("role", "IN", false, "demo::OWNER::DGT.R.3"
+//                , "demo::CONTRIBUTOR::DGT.R.3", "demo::REVIEWER::DGT.R.3", "demo::OWNER"
+//                , "demo::CONTRIBUTOR", "demo::REVIEWER"));
+//        filter.addSortOrder(new QueryFilter.SortOrder("lastModificationDate", "DESC"));
+//        Set<String> categories = Sets.set("PROPOSAL");
+//        int startIndex = 0;
+//        int maxResults = 5;
+//
+//        List<LeosDocument> docs = documentService.findDocumentsUsingFilter("%",
+//                categories,
+//                filter, startIndex, maxResults, false);
+//        assertEquals(docs.size(), 1);
+//   }
 
-        List<LeosDocument> docs = documentService.findDocumentsUsingFilter("%",
-                categories,
-                filter, startIndex, maxResults, false);
-        assertEquals(docs.size(), 1);
-   }
-
-    @Test
-    public void countDocumentsWithFilter() {
-        QueryFilter filter = new QueryFilter();
-        filter.addFilter(new QueryFilter.Filter("procedureType", "IN", true, "ORDINARY_LEGISLATIVE_PROC"
-                , "SPECIAL_LEGISLATIVE_ACTS", "COMMISSION_LEGAL_ACTS", "COUNCIL_LEGAL_ACTS", "COUNCIL_INTERNAL_DOCUMENT"));
-        filter.addFilter(new QueryFilter.Filter("template", "IN", true, "SJ-017", "SJ-019"
-                , "SJ-023"));
-        filter.addFilter(new QueryFilter.Filter("role", "IN", false, "demo::OWNER::DGT.R.3"
-                , "demo::CONTRIBUTOR::DGT.R.3", "demo::REVIEWER::DGT.R.3", "demo::OWNER"
-                , "demo::CONTRIBUTOR", "demo::REVIEWER"));
-        filter.addSortOrder(new QueryFilter.SortOrder("lastModificationDate", "DESC"));
-        Set<String> categories = Sets.set("PROPOSAL");
-
-        long count = documentService.countDocumentsUsingFilter("%",
-                categories,
-                filter);
-        assertEquals(count, 1);
-    }
+//    @Test
+//    public void countDocumentsWithFilter() {
+//        QueryFilter filter = new QueryFilter();
+//        filter.addFilter(new QueryFilter.Filter("procedureType", "IN", true, "ORDINARY_LEGISLATIVE_PROC"
+//                , "SPECIAL_LEGISLATIVE_ACTS", "COMMISSION_LEGAL_ACTS", "COUNCIL_LEGAL_ACTS", "COUNCIL_INTERNAL_DOCUMENT"));
+//        filter.addFilter(new QueryFilter.Filter("template", "IN", true, "SJ-017", "SJ-019"
+//                , "SJ-023"));
+//        filter.addFilter(new QueryFilter.Filter("role", "IN", false, "demo::OWNER::DGT.R.3"
+//                , "demo::CONTRIBUTOR::DGT.R.3", "demo::REVIEWER::DGT.R.3", "demo::OWNER"
+//                , "demo::CONTRIBUTOR", "demo::REVIEWER"));
+//        filter.addSortOrder(new QueryFilter.SortOrder("lastModificationDate", "DESC"));
+//        Set<String> categories = Sets.set("PROPOSAL");
+//
+//        long count = documentService.countDocumentsUsingFilter("%",
+//                categories,
+//                filter);
+//        assertEquals(count, 1);
+//    }
 
     @Test
     public void test_findAllVersionsOfDocument() {

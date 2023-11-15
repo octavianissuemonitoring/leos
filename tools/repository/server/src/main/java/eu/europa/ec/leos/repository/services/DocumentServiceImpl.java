@@ -673,7 +673,7 @@ public class DocumentServiceImpl implements DocumentService {
         if (!categories.isEmpty()) {
             queryBuild.append(" AND d.categoryCode IN (:categoryList)");
         }
-        enrichQueryWithProcedureTypeAndTemplate(queryBuild, filters, objectClass);
+//        enrichQueryWithProcedureTypeAndTemplate(queryBuild, filters, objectClass);
         Optional<QueryFilter.Filter> roleFilter = enrichQueryWithCollaborators(queryBuild, filters);
         if (orderBy) {
             enrichOrderBy(queryFilter, objectClass, queryBuild);
@@ -687,7 +687,7 @@ public class DocumentServiceImpl implements DocumentService {
         if (!categories.isEmpty()) {
             query.setParameter("categoryList", categories);
         }
-        setParametersForProcedureTypeAndTemplate(query, filters, objectClass);
+//        setParametersForProcedureTypeAndTemplate(query, filters, objectClass);
         setParametersForRoles(query, roleFilter);
         return query;
     }

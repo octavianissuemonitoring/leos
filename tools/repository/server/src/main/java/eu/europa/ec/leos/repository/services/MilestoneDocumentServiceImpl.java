@@ -241,7 +241,7 @@ public class MilestoneDocumentServiceImpl implements MilestoneDocumentService {
         if (!categories.isEmpty()) {
             queryBuild.append(" AND m.categoryCode IN (:categoryList)");
         }
-        enrichQueryWithProcedureTypeAndTemplate(queryBuild, filters, objectClass);
+//        enrichQueryWithProcedureTypeAndTemplate(queryBuild, filters, objectClass);
         Optional<QueryFilter.Filter> docsFilter = enrichQueryWithDocumentMilestone(queryBuild, filters);
         if(orderBy) {
             enrichOrderBy(queryFilter, objectClass, queryBuild);
@@ -255,7 +255,7 @@ public class MilestoneDocumentServiceImpl implements MilestoneDocumentService {
         if (!categories.isEmpty()) {
             query.setParameter("categoryList", categories);
         }
-        setParametersForProcedureTypeAndTemplate(query, filters, objectClass);
+//        setParametersForProcedureTypeAndTemplate(query, filters, objectClass);
         setParametersForDocumentMilestone(query, docsFilter);
         return query;
     }
@@ -278,7 +278,7 @@ public class MilestoneDocumentServiceImpl implements MilestoneDocumentService {
         }
     }
 
-    private void enrichQueryWithProcedureTypeAndTemplate(StringBuilder queryBuild, List<QueryFilter.Filter> filters, Class objectClass) {
+    private void ndenrichQueryWithProcedureTypeAndTemplate(StringBuilder queryBuild, List<QueryFilter.Filter> filters, Class objectClass) {
         for (int i = 0; i < filters.size(); i++) {
             QueryFilter.Filter filter = filters.get(i);
             try {
