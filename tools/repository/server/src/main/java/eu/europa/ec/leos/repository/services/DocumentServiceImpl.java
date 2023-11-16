@@ -667,28 +667,28 @@ public class DocumentServiceImpl implements DocumentService {
         queryBuild.append(" WHERE 1 = 1");
         queryBuild.append(" AND (d.isArchived IS NULL OR d.isArchived = false)");
         queryBuild.append(" AND d.isLatestVersion = true");
-        if (!packageName.equals("%")) {
-            queryBuild.append(" AND d.packageName = :packageName");
-        }
-        if (!categories.isEmpty()) {
-            queryBuild.append(" AND d.categoryCode IN (:categoryList)");
-        }
+//        if (!packageName.equals("%")) {
+//            queryBuild.append(" AND d.packageName = :packageName");
+//        }
+//        if (!categories.isEmpty()) {
+//            queryBuild.append(" AND d.categoryCode IN (:categoryList)");
+//        }
 //        enrichQueryWithProcedureTypeAndTemplate(queryBuild, filters, objectClass);
-        Optional<QueryFilter.Filter> roleFilter = enrichQueryWithCollaborators(queryBuild, filters);
-        if (orderBy) {
-            enrichOrderBy(queryFilter, objectClass, queryBuild);
-        }
+//        Optional<QueryFilter.Filter> roleFilter = enrichQueryWithCollaborators(queryBuild, filters);
+//        if (orderBy) {
+//            enrichOrderBy(queryFilter, objectClass, queryBuild);
+//        }
 
         Query query = entityManager.createQuery(queryBuild.toString());
 
-        if (!packageName.equals("%")) {
-            query.setParameter("packageName", packageName);
-        }
-        if (!categories.isEmpty()) {
-            query.setParameter("categoryList", categories);
-        }
+//        if (!packageName.equals("%")) {
+//            query.setParameter("packageName", packageName);
+//        }
+//        if (!categories.isEmpty()) {
+//            query.setParameter("categoryList", categories);
+//        }
 //        setParametersForProcedureTypeAndTemplate(query, filters, objectClass);
-        setParametersForRoles(query, roleFilter);
+//        setParametersForRoles(query, roleFilter);
         return query;
     }
 
