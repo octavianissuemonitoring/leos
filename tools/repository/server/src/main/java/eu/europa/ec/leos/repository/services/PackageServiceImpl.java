@@ -142,8 +142,9 @@ public class PackageServiceImpl implements PackageService {
 
     public List<LeosDocument> findDocumentsByPackageName(String packageName, final Set<String> categories,
                                                          final boolean descendants, boolean fetchContent) {
-        StringBuilder docQuery = new StringBuilder("SELECT d FROM DocumentV d WHERE (d.isArchived IS NULL OR d.isArchived = false) AND d.isLatestVersion = true");
+        StringBuilder docQuery = new StringBuilder("SELECT d FROM DocumentV d WHERE (d.isArchived IS NULL OR d.isArchived = :isArchived) AND d.isLatestVersion = :isLatestVersion");
         StringBuilder milestoneQuery = new StringBuilder("SELECT d FROM MilestoneV d WHERE 1 = 1");
+
         if (!descendants) {
             docQuery.append(" AND d.packageName = :packageName");
             milestoneQuery.append(" AND d.packageName = :packageName");
@@ -164,6 +165,9 @@ public class PackageServiceImpl implements PackageService {
             queryDocs.setParameter("categories", categories);
             queryMilestone.setParameter("categories", categories);
         }
+
+        queryDocs.setParameter("isArchived", false);
+        queryDocs.setParameter("isLatestVersion", true);
 
         List<DocumentV> docs  = queryDocs.getResultList();
         List<MilestoneV> milestones = queryMilestone.getResultList();
