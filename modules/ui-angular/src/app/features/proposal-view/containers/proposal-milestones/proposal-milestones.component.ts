@@ -10,7 +10,7 @@ import {
   MilestoneStatus,
 } from '@/features/proposal-view/models/milestone.model';
 import { ProposalDetailsService } from '@/features/proposal-view/services/proposal-details.service';
-import { Document, Permission } from '@/shared';
+import { Document, LeosAppConfig, Permission } from '@/shared';
 import {
   MilestoneDescriptor,
   ProposalMilestoneViewComponent,
@@ -18,6 +18,7 @@ import {
 
 import { ProposalMilestoneSendCopyDialogComponent } from '../proposal-milestone-send-copy-dialog/proposal-milestone-send-copy-dialog.component';
 import { ProposalMilestonesService } from '@/shared/services/proposal-milestones.service';
+import { AppConfigService } from '@/core/services/app-config.service';
 
 const MILESTONE_RELOAD_INTERVAL = 10000;
 
@@ -35,6 +36,7 @@ export class ProposalMilestonesComponent implements OnInit, OnDestroy {
   openMilestoneViewDialogVisible = false;
   sendCopyDialogVisible = false;
   annotationWarningDialogVisible = false;
+  viewContribution= true;
   @ViewChild('milestoneViewDialog')
   milestoneViewDialog: ProposalMilestoneViewComponent;
   @ViewChild('sendMilestoneCopyForContributionDialog')
@@ -45,6 +47,7 @@ export class ProposalMilestonesComponent implements OnInit, OnDestroy {
   dataSource: Milestone[] = [];
   permissions: Permission[];
   milestoneStatus = MilestoneStatus;
+  readyToMergeMessage : string;
 
   private milestonesCheckTimer: ReturnType<typeof setTimeout>;
   private milestonesStatus = {
@@ -58,11 +61,21 @@ export class ProposalMilestonesComponent implements OnInit, OnDestroy {
     protected proposalDetailsService: ProposalDetailsService,
     private translateService: TranslateService,
     private uxAppService: UxAppShellService,
-    private proposalMilestonesService: ProposalMilestonesService
+    private proposalMilestonesService: ProposalMilestonesService,
+    private appConfigService: AppConfigService,
   ) {}
 
   ngOnInit(): void {
     let firstLoad = true;
+
+    this.readyToMergeMessage = this.translateService.instant(
+      'page.workspace.proposal-item.ready-status',
+    );
+
+    this.appConfigService.config.subscribe((config: LeosAppConfig) => {
+      this.viewContribution = config.showRevisionEnabled;
+    });
+   
     this.proposalDetailsService.milestones$
       .pipe(takeUntil(this.destroy$))
       .subscribe({
@@ -239,5 +252,10 @@ export class ProposalMilestonesComponent implements OnInit, OnDestroy {
     ).getTime();
 
     return clonedMilestone;
+  }
+
+  updateReadyToMergeStatus(milestone: Milestone): void {
+    this.proposalMilestonesService.updateReadyToMergeStatus(milestone.status);
+    this.openMilestoneViewDialog(milestone);
   }
 }
