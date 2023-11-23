@@ -56,10 +56,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import javax.inject.Provider;
 import java.io.ByteArrayInputStream;
 import java.io.File;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Stream;
 
 @ViewScope
@@ -77,8 +74,6 @@ class ProposalMemorandumScreenImpl extends MemorandumScreenImpl {
     protected RevisionComponent<Memorandum> revisionComponent;
     protected ContributionsTab<Memorandum> contributionsTab;
     private CloneContext cloneContext;
-    private List<LeosPermission> permissionsForRevision;
-    private List<LeosPermission> permissionsForOriginal;
 
     @Autowired
     ProposalMemorandumScreenImpl(SecurityContext securityContext, EventBus eventBus, MessageHelper messageHelper, ConfigurationHelper cfgHelper,
@@ -143,20 +138,18 @@ class ProposalMemorandumScreenImpl extends MemorandumScreenImpl {
     @Override
     public void showRevision(String versionContent, ContributionVO contributionVO, List<TocItem> tocItemList,
                              List<LeosPermission> permissionsForRevision, List<LeosPermission> permissionsForOriginal) {
-        this.permissionsForRevision = permissionsForRevision;
-        this.permissionsForOriginal = permissionsForOriginal;
-        initRevisionComponent();
+        initRevisionComponent(permissionsForRevision, permissionsForOriginal);
         revisionComponent.populateRevisionContent(versionContent, LeosCategory.MEMORANDUM, contributionVO);
         changePosition(new LayoutChangeRequestEvent(ColumnPosition.DEFAULT, ComparisonComponent.class, revisionComponent));
     }
 
     @Override
     public void disableMergePane() {
-        initRevisionComponent();
+        initRevisionComponent(Collections.emptyList(), Collections.emptyList());
         revisionComponent.disableMergePane();
     }
 
-    private void initRevisionComponent() {
+    private void initRevisionComponent(List<LeosPermission> permissionsForRevision, List<LeosPermission> permissionsForOriginal) {
         if (revisionComponent == null) {
             revisionComponent = new RevisionComponent<>(eventBus, messageHelper, securityContext, permissionsForRevision);
         }

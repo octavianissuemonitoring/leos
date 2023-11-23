@@ -851,7 +851,9 @@ public class DocumentServiceImpl implements DocumentService {
         }
     }
 
-    private Map<DocumentContent, DocumentVersion> updateDocumentContentMetadataAndVersionComments(DocumentVersion version,
+    private Map<DocumentContent, DocumentVersion>  updateDocumentContentMetadataAndVersionComments(DocumentVersion version,
+                                                                                                   Map<String, ?> metadata,
+                                                                                                   String userId) throws Exception {
         version = updateDocumentVersionComments(version, userId, metadata);
         DocumentContent content =
                 documentContentRepository.findDocumentContentByVersionId(version.getId()).orElseThrow(() -> new RepositoryException(RepositoryException.RepositoryExceptionCode.DB_NOT_FOUND, DocumentContent.class.getName()));
