@@ -21,7 +21,6 @@ import { ProposalMilestonesService } from '@/shared/services/proposal-milestones
 import { AppConfigService } from '@/core/services/app-config.service';
 
 const MILESTONE_RELOAD_INTERVAL = 10000;
-
 @Component({
   selector: 'app-proposal-milestones',
   templateUrl: './proposal-milestones.component.html',
@@ -47,7 +46,6 @@ export class ProposalMilestonesComponent implements OnInit, OnDestroy {
   dataSource: Milestone[] = [];
   permissions: Permission[];
   milestoneStatus = MilestoneStatus;
-  readyToMergeMessage : string;
 
   private milestonesCheckTimer: ReturnType<typeof setTimeout>;
   private milestonesStatus = {
@@ -67,10 +65,6 @@ export class ProposalMilestonesComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     let firstLoad = true;
-
-    this.readyToMergeMessage = this.translateService.instant(
-      'page.workspace.proposal-item.ready-status',
-    );
 
     this.appConfigService.config.subscribe((config: LeosAppConfig) => {
       this.viewContribution = config.showRevisionEnabled;
@@ -181,6 +175,10 @@ export class ProposalMilestonesComponent implements OnInit, OnDestroy {
         return this.translateService.instant(
           'page.workspace.milestones.status.in-preparation',
         );
+      case MilestoneStatus.ReadyToMerge:
+        return this.translateService.instant(
+          'page.workspace.proposal-item.ready-status'
+        );
       default:
         return status;
     }
@@ -257,5 +255,10 @@ export class ProposalMilestonesComponent implements OnInit, OnDestroy {
   updateReadyToMergeStatus(milestone: Milestone): void {
     this.proposalMilestonesService.updateReadyToMergeStatus(milestone.status);
     this.openMilestoneViewDialog(milestone);
+  }
+
+  isReadyToMerge(status: MilestoneStatus): boolean {
+    const readyToMergeTranslation = this.translateService.instant('page.workspace.proposal-item.ready-status');
+    return this.getStatus(status) === readyToMergeTranslation;
   }
 }

@@ -116,4 +116,18 @@
       </eui-tab>
     </eui-tabs>
   </div>
+  <eui-dialog-footer *ngIf="isReady">
+    <div class="eui-dialog__footer-content responsive-chip-list">
+      <span class="eui-legends">Legend:</span>
+      <eui-chip-list class="responsive-chip-list">
+        <eui-chip euiDanger><span euiLabel>Deleted</span></eui-chip>
+        <eui-chip euiSuccess><span euiLabel>Added</span></eui-chip>
+        <eui-chip euiWarning><span euiLabel>Modified</span></eui-chip>
+        <eui-chip euiSecondary><span euiLabel>Processed</span></eui-chip>
+      </eui-chip-list>
+    </div>
+   
+    <div class="eui-dialog__footer-content"><button class="eui-button" (click)="close()"><span class="eui-button__container">
+      Close </span></button></div>
+  </eui-dialog-footer>
 </eui-dialog>

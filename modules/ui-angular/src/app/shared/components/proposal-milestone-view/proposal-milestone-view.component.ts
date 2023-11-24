@@ -64,6 +64,7 @@ export class ProposalMilestoneViewComponent implements OnInit, OnDestroy {
   showPdfExport = false;
 
   readyToMergeMessage : string;
+  isReady: boolean;
 
   isTocPaneCollapsed = false;
   isAnnotationsPaneCollapsed = false;
@@ -91,8 +92,9 @@ export class ProposalMilestoneViewComponent implements OnInit, OnDestroy {
       'page.workspace.proposal-item.ready-status',
     );
 
+    this.isReady = this.status === this.readyToMergeMessage;
 
-    if(this.status == this.readyToMergeMessage) {
+    if(this.isReady) {
       this.loadContribution(this.hiddenCategories);
     }
     else {

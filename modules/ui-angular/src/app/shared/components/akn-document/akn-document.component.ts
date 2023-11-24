@@ -56,7 +56,8 @@ export class AknDocumentComponent implements OnDestroy, OnInit, AfterViewInit {
 
   private loadDocument(xml: string) {
     const rootEl = this.containerElRef.nativeElement;
-    const akomantosoEl = this.cleanupXML(xml);
+    const akomantosoEl = document.createElement('div');
+    akomantosoEl.innerHTML = xml;
     rootEl.innerHTML = '';
     rootEl.appendChild(akomantosoEl);
   }

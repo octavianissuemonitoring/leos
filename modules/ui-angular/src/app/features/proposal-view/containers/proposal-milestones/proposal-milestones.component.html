@@ -165,7 +165,7 @@
         </td>
         <td
       >
-        <eui-dropdown *ngIf="(getStatus(row.clonedMilestones[0].status) === readyToMergeMessage) && viewContribution">
+        <eui-dropdown *ngIf="isReadyToMerge(clonedMilestone.status) && viewContribution">
           <button euiButton euiBasicButton="true">
             <span euiIcon iconClass="eui-icon eui-icon-more-vertical"></span>
           </button>
@@ -174,7 +174,7 @@
               <li euiListItem>
                 <button 
                 euiListItem 
-                (click)="updateReadyToMergeStatus(row.clonedMilestones[0])">
+                (click)="updateReadyToMergeStatus(clonedMilestone)">
                   {{
                     'page.collection.milestones.actions.view-contribution'
                       | translate
