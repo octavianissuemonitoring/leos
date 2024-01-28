@@ -169,9 +169,40 @@ export abstract class TocInlineEditMenuService {
     const tocItems = this.tocService.getCurrentTocItems();
     const oldHeading = this.heading;
     const oldValue = selectedNode.tocItemType;
+    // Get the maxDepth for list
+    const parser = new DOMParser();
+    const xmlDoc = parser.parseFromString(selectedNode.node.toString(), 'application/xml');
+    const currentMaxDepth = this.getMaxDepth(xmlDoc);
+    const pointConfig = this.documentConfig.numberingConfig.find((obj) => {
+      return (newType.toUpperCase() === 'REGULAR' ? 'POINT_NUM' : newType.toUpperCase() === 'DEFINITION' ? 'POINT_NUM_DEF' : '') === obj.type;
+    });
+    const allowedDepth = pointConfig.levels.levels.length;
+
+    if (currentMaxDepth > allowedDepth) {
+      return this.dialogService.openDialog({
+        title: this.translateService.instant('page.editor.article.convert.depth.warning.title', {
+          newType,
+          currentMaxDepth,
+          allowedDepth
+        }),
+        content: this.translateService.instant('page.editor.article.convert.depth.warning.content', {
+          newType,
+          currentMaxDepth,
+          allowedDepth
+        }),
+        acceptLabel: this.translateService.instant('global.actions.continue'),
+        accept: () => {
+        },
+        dismiss: () => {
+        },
+      });
+      return;
+    }
+
     //save snapshot of old tree
     this.tocEditService.handleNodeChanges(toc, true);
     selectedNode.tocItemType = newType;
+
     convertArticle(
       tocItems,
       selectedNode,
@@ -189,8 +220,8 @@ export abstract class TocInlineEditMenuService {
       } else {
         this.heading = this.translateService.instant(
           'toc.item.type.' +
-            selectedNode.tocItemType.toLowerCase() +
-            '.article.heading',
+          selectedNode.tocItemType.toLowerCase() +
+          '.article.heading',
         );
         selectedNode.heading = this.heading;
       }
@@ -198,8 +229,8 @@ export abstract class TocInlineEditMenuService {
       selectedNode.isAffected = false;
       this.heading = this.translateService.instant(
         'toc.item.type.' +
-          selectedNode.tocItemType.toLowerCase() +
-          '.article.heading',
+        selectedNode.tocItemType.toLowerCase() +
+        '.article.heading',
       );
       selectedNode.heading = this.heading;
     }
@@ -451,5 +482,36 @@ export abstract class TocInlineEditMenuService {
 
   private onCancelMove() {
     this.setIsGoingToMove(false, null);
+  }
+
+  private getMaxDepth(element, currentDepth = 0) {
+    let maxDepth = currentDepth;
+
+    // Check if the element has child nodes
+    if (element.childNodes && element.childNodes.length > 0) {
+      for (let i = 0; i < element.childNodes.length; i++) {
+        const childNode = element.childNodes[i];
+
+        // Check if the child node is an element node
+        if (childNode.nodeType === 1) {
+          // Check if the element is a <list> element
+          if (childNode.nodeName === 'list') {
+            // Recursively calculate the depth for each child <list> element
+            const childDepth = this.getMaxDepth(childNode, currentDepth + 1);
+
+            // Update maxDepth if the childDepth is greater
+            maxDepth = Math.max(maxDepth, childDepth);
+          } else {
+            // Recursively continue traversal for other elements
+            const childDepth = this.getMaxDepth(childNode, currentDepth);
+
+            // Update maxDepth if the childDepth is greater
+            maxDepth = Math.max(maxDepth, childDepth);
+          }
+        }
+      }
+    }
+
+    return maxDepth;
   }
 }
