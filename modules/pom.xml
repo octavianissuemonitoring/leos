@@ -27,20 +27,20 @@
     <packaging>pom</packaging>
     <name>Modules</name>
     <modules>
-        <module>usecases</module>
-        <module>repository</module>
+        <!--<module>usecases</module>-->
+        <!--<module>repository</module>-->
         <module>domain</module>
-        <module>security</module>
-        <module>security-preauth</module>
-        <module>security-saml</module>
-        <module>integration</module>
-        <module>i18n</module>
-        <module>services</module>
-        <module>ui</module>
-        <!--<module>ui-angular</module>-->
-        <module>testSupport</module>
-        <module>js</module>
-        <module>config</module>
-        <module>web</module>
+        <!--<module>security</module>-->
+        <!--<module>security-preauth</module>-->
+        <!--<module>security-saml</module>-->
+        <!--<module>integration</module>-->
+        <!--<module>i18n</module>-->
+        <!--<module>services</module>-->
+        <!--<module>ui</module>-->
+        <!--&lt;!&ndash;<module>ui-angular</module>&ndash;&gt;-->
+        <!--<module>testSupport</module>-->
+        <!--<module>js</module>-->
+        <!--<module>config</module>-->
+        <!--<module>web</module>-->
     </modules>
 </project>

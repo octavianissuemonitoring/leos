@@ -42,10 +42,10 @@
     </organization>
 
     <repositories>
-        <repository>
-            <id>vaadin-addons</id>
-            <url>https://maven.vaadin.com/vaadin-addons</url>
-        </repository>
+        <!--<repository>-->
+            <!--<id>vaadin-addons</id>-->
+            <!--<url>https://maven.vaadin.com/vaadin-addons</url>-->
+        <!--</repository>-->
         <repository>
             <id>shibboleth</id>
             <url>https://build.shibboleth.net/nexus/content/repositories/releases</url>
@@ -59,7 +59,7 @@
     <properties>
         <!-- Project -->
         <project.maven.version>3.3.9</project.maven.version>
-        <project.java.version>1.8</project.java.version>
+        <project.java.version>11</project.java.version>
         <project.java.debug>false</project.java.debug>
         <project.java.optimize>true</project.java.optimize>
         <project.java.showWarnings>true</project.java.showWarnings>
@@ -124,12 +124,11 @@
         <hamcrest.version>1.3</hamcrest.version>
         <mockito.version>2.7.22</mockito.version>
         <mathjax.version>2.7.0</mathjax.version>
-        <spring.version>5.3.19</spring.version>
+        <spring.version>6.1.3</spring.version>
         <javax.websocket.version>1.1</javax.websocket.version>
-        <spring-webmvc.version>5.3.19</spring-webmvc.version>
-        <spring-security.version>4.2.20.RELEASE</spring-security.version>
-        <spring-data.version>Codd-SR3</spring-data.version>
-        <spring-boot.version>2.6.7</spring-boot.version>
+        <spring-webmvc.version>6.1.3</spring-webmvc.version>
+        <spring-security.version>4.2.20.RELEASE</spring-security.version> <!--6.2.1-->
+        <spring-data.version>Codd-SR3</spring-data.version>   <!--Neumann-SR9-->
         <hibernate-orm.version>4.2.10.Final</hibernate-orm.version><!--UPGRADE PENDING-->
         <auth0.version>3.2.0</auth0.version>
         <jboss-logging.version>3.3.0.Final</jboss-logging.version>
@@ -152,9 +151,9 @@
         <sass-maven-plugin.version>2.22</sass-maven-plugin.version>
         <jackson-databind.version>2.15.2</jackson-databind.version>
         <cxf-maven-plugin.version>3.1.10</cxf-maven-plugin.version>
-        <jaxb2-maven-plugin.version>2.3.1</jaxb2-maven-plugin.version>
+        <jaxb.version>2.3.1</jaxb.version>
         <jaxb2-basics.version>0.11.1</jaxb2-basics.version>
-        <jvnet-jaxb2-plugin.version>0.14.0</jvnet-jaxb2-plugin.version>
+        <jvnet-jaxb2-plugin.version>0.15.3</jvnet-jaxb2-plugin.version>
         <fugue.version>4.4.0</fugue.version>
         <okhttp.version>3.7.0</okhttp.version>
         <saxon.version>9.8.0-3</saxon.version>
@@ -637,6 +636,11 @@
                 <groupId>org.apache.logging.log4j</groupId>
                 <artifactId>log4j-core</artifactId>
                 <version>${log4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>javax.xml.bind</groupId>
+                <artifactId>jaxb-api</artifactId>
+                <version>${jaxb.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
