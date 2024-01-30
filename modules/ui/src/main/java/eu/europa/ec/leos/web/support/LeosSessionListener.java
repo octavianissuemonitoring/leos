@@ -13,7 +13,7 @@
  */
 package eu.europa.ec.leos.web.support;
 
-import eu.europa.ec.leos.ui.support.CoEditionHelper;
+//import eu.europa.ec.leos.ui.support.CoEditionHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -46,9 +46,9 @@ public class LeosSessionListener implements HttpSessionListener {
     @Override
     public void sessionDestroyed(HttpSessionEvent event) {
         sessionInstances.remove(event.getSession());
-        CoEditionHelper coEditionHelper = WebApplicationContextUtils.getRequiredWebApplicationContext(
-                event.getSession().getServletContext()).getBean(CoEditionHelper.class);
-        coEditionHelper.removeUserEditInfo(event.getSession().getId());
+//        CoEditionHelper coEditionHelper = WebApplicationContextUtils.getRequiredWebApplicationContext(
+//                event.getSession().getServletContext()).getBean(CoEditionHelper.class);
+//        coEditionHelper.removeUserEditInfo(event.getSession().getId());
     }
 
     @Scheduled(cron = "${maintenance.session.invalid.cron}")

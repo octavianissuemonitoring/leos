@@ -68,15 +68,15 @@
     </filter-mapping>
     
     <!-- Milestone resource filters -->
-    <filter>
-      <filter-name>milestoneCssFilter</filter-name>
-      <filter-class>eu.europa.ec.leos.ui.window.milestone.filter.MilestoneCssFilter</filter-class>
-    </filter>
+    <!--<filter>-->
+      <!--<filter-name>milestoneCssFilter</filter-name>-->
+      <!--<filter-class>eu.europa.ec.leos.ui.window.milestone.filter.MilestoneCssFilter</filter-class>-->
+    <!--</filter>-->
 
-    <filter-mapping>
-        <filter-name>milestoneCssFilter</filter-name>
-        <url-pattern>/css/*</url-pattern>
-    </filter-mapping>
+    <!--<filter-mapping>-->
+        <!--<filter-name>milestoneCssFilter</filter-name>-->
+        <!--<url-pattern>/css/*</url-pattern>-->
+    <!--</filter-mapping>-->
 
     <!-- LEOS API Dispatcher Servlet -->
     <servlet>
@@ -111,28 +111,28 @@
     </servlet-mapping>
 
     <!-- LEOS Web Application Servlet -->
-    <servlet>
-        <servlet-name>LEOS Web Application Servlet</servlet-name>
-        <servlet-class>eu.europa.ec.leos.web.support.vaadin.LeosSpringVaadinServlet</servlet-class>
-        <init-param>
-            <param-name>sessionInitListenerBeans</param-name>
-            <param-value>leosBootstrapSessionListener</param-value>
-        </init-param>
-        <init-param>
-            <param-name>beanName</param-name>
-            <param-value>leosUI</param-value>
-        </init-param>
-        <init-param>
-            <description>LEOS main UI</description>
-            <param-name>UI</param-name>
-            <param-value>eu.europa.ec.leos.ui.LeosUI</param-value>
-        </init-param>
-        <init-param>
-            <description>LEOS WidgetSet</description>
-            <param-name>widgetset</param-name>
-            <param-value>eu.europa.ec.leos.ui.LeosWidgetSet</param-value>
-        </init-param>
-    </servlet>
+    <!--<servlet>-->
+        <!--<servlet-name>LEOS Web Application Servlet</servlet-name>-->
+        <!--<servlet-class>eu.europa.ec.leos.web.support.vaadin.LeosSpringVaadinServlet</servlet-class>-->
+        <!--<init-param>-->
+            <!--<param-name>sessionInitListenerBeans</param-name>-->
+            <!--<param-value>leosBootstrapSessionListener</param-value>-->
+        <!--</init-param>-->
+        <!--<init-param>-->
+            <!--<param-name>beanName</param-name>-->
+            <!--<param-value>leosUI</param-value>-->
+        <!--</init-param>-->
+        <!--<init-param>-->
+            <!--<description>LEOS main UI</description>-->
+            <!--<param-name>UI</param-name>-->
+            <!--<param-value>eu.europa.ec.leos.ui.LeosUI</param-value>-->
+        <!--</init-param>-->
+        <!--<init-param>-->
+            <!--<description>LEOS WidgetSet</description>-->
+            <!--<param-name>widgetset</param-name>-->
+            <!--<param-value>eu.europa.ec.leos.ui.LeosWidgetSet</param-value>-->
+        <!--</init-param>-->
+    <!--</servlet>-->
 
     <!-- Logback Status Servlet -->
     <servlet>
@@ -141,11 +141,11 @@
     </servlet>
 
     <!-- LEOS Web Application Servlet mappings -->
-    <servlet-mapping>
-        <servlet-name>LEOS Web Application Servlet</servlet-name>
-        <url-pattern>/ui-v/*</url-pattern>
-        <url-pattern>/VAADIN/*</url-pattern>
-    </servlet-mapping>
+    <!--<servlet-mapping>-->
+        <!--<servlet-name>LEOS Web Application Servlet</servlet-name>-->
+        <!--<url-pattern>/ui-v/*</url-pattern>-->
+        <!--<url-pattern>/VAADIN/*</url-pattern>-->
+    <!--</servlet-mapping>-->
 
     <!-- Logback Status Servlet mappings -->
     <servlet-mapping>
@@ -192,15 +192,15 @@
     </filter-mapping>
 
     <!-- LeosVaadinAccessFilter filter -->
-    <filter>
-        <filter-name>LeosVaadinAccessFilter</filter-name>
-        <filter-class>eu.europa.ec.leos.web.support.LeosVaadinAccessFilter</filter-class>
-    </filter>
+    <!--<filter>-->
+        <!--<filter-name>LeosVaadinAccessFilter</filter-name>-->
+        <!--<filter-class>eu.europa.ec.leos.web.support.LeosVaadinAccessFilter</filter-class>-->
+    <!--</filter>-->
 
-    <filter-mapping>
-        <filter-name>LeosVaadinAccessFilter</filter-name>
-        <url-pattern>/ui-v</url-pattern>
-    </filter-mapping>
+    <!--<filter-mapping>-->
+        <!--<filter-name>LeosVaadinAccessFilter</filter-name>-->
+        <!--<url-pattern>/ui-v</url-pattern>-->
+    <!--</filter-mapping>-->
 
     <!-- Hook for Spring Security -->
     <filter>
