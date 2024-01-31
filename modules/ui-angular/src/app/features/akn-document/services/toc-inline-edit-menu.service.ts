@@ -198,6 +198,7 @@ export abstract class TocInlineEditMenuService {
           allowedDepth
         }),
         accept: () => { return; },
+        acceptLabel: this.translateService.instant('global.actions.cancel')
       });
     }
 
@@ -499,7 +500,7 @@ export abstract class TocInlineEditMenuService {
     );
   }
 
-  private getMaxDepth(element, currentDepth = 0) {
+ private getMaxDepth(element, currentDepth = 0) {
     let maxDepth = currentDepth;
 
     // Check if the element has child nodes
