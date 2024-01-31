@@ -198,7 +198,7 @@ export abstract class TocInlineEditMenuService {
           allowedDepth
         }),
         accept: () => { return; },
-        acceptLabel: this.translateService.instant('global.actions.cancel')
+        acceptLabel: this.translateService.instant('global.actions.close')
       });
     }
 
