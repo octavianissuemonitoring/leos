@@ -500,7 +500,7 @@ export abstract class TocInlineEditMenuService {
     );
   }
 
-  private getMaxDepth(element, currentDepth = 0) {
+ private getMaxDepth(element, currentDepth = 0) {
     let maxDepth = currentDepth;
 
     // Check if the element has child nodes
