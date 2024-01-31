@@ -190,18 +190,15 @@ export abstract class TocInlineEditMenuService {
           currentMaxDepth,
           allowedDepth
         }),
+        typeClass: 'warning',
+        hasDismissButton: false,
         content: this.translateService.instant('page.editor.article.convert.depth.warning.content', {
           newType,
           currentMaxDepth,
           allowedDepth
         }),
-        acceptLabel: this.translateService.instant('global.actions.continue'),
-        accept: () => {
-        },
-        dismiss: () => {
-        },
+        accept: () => { return; },
       });
-      return;
     }
 
     //save snapshot of old tree
