@@ -122,7 +122,7 @@
             ></app-document-toc>
           </eui-fieldset>
           <!-- versions -->
-          <hr />
+          <hr/>
           <eui-fieldset
             class="eui-u-mt-s"
             label="{{ 'page.editor.versions-pane.label' | translate }}"
@@ -138,13 +138,13 @@
                 euiOutline
                 euiSizeS
                 [title]="
-                  ((documentService.compareModeEnabled$ | async)
+                  ((versionCompareService.compareModeEnabled$ | async)
                     ? 'page.editor.versions.compare-button.tooltip-disable'
                     : 'page.editor.versions.compare-button.tooltip-enable'
                   ) | translate
                 "
                 [attr.aria-label]="
-                  ((documentService.compareModeEnabled$ | async)
+                  ((versionCompareService.compareModeEnabled$ | async)
                     ? 'page.editor.versions.compare-button.tooltip-disable'
                     : 'page.editor.versions.compare-button.tooltip-enable'
                   ) | translate
@@ -188,7 +188,7 @@
                     <div class="row g-0">
                       <div class="col-md-3 version-search-form-type-label">
                         {{
-                          'page.editor.versions.search.form.type' | translate
+                        'page.editor.versions.search.form.type' | translate
                         }}:
                       </div>
                       <div class="col-md-7 no-g">
@@ -242,14 +242,14 @@
                     <div class="row g-0">
                       <div class="col-md-4 version-search-form-author-label">
                         <label for="author"
-                          >{{
-                            'page.editor.versions.search.form.author'
-                              | translate
+                        >{{
+                          'page.editor.versions.search.form.author'
+                            | translate
                           }}:</label
                         >
                       </div>
                       <div class="col-md-8">
-                        <input id="author" formControlName="author" />
+                        <input id="author" formControlName="author"/>
                         <button
                           type="button"
                           class="eui-button eui-button--basic eui-button--icon-only eui-button--rounded eui-button--size-s ng-star-inserted"
@@ -288,7 +288,7 @@
             ></app-versions-pane>
           </eui-fieldset>
           <!-- contributions -->
-          <hr *ngIf="showContributionsPane" />
+          <hr *ngIf="showContributionsPane"/>
           <eui-fieldset
             class="eui-u-mt-s"
             label="{{ 'page.editor.contribution-pane.label' | translate }}"
@@ -314,7 +314,6 @@
         [rightEl]="documentPaneElement?.nativeElement"
         *ngIf="(documentService.navigationSidebarCollapsed$ | async) === false"
       ></app-resize-handle>
-
       <eui-page-column
         #documentPane
         class="eui-u-p-none eui-page-column--no-scrollbars document-pane"
@@ -459,153 +458,153 @@
         [interactiveScrollbars]="false"
         *ngIf="pageMode === PageMode.CompareVersions"
       >
-        <eui-page-column-header-body>
-          <div
-            class="eui-u-flex eui-u-flex-row justify-content-between w-100 app-u-gap-xs"
-            style="min-height: 35.99px"
-          >
-            <div
-              class="eui-u-flex eui-u-flex-row app-u-gap-xs"
-              style="max-width: fit-content"
-            >
-              <button
-                euiButton
-                euiIconButton
-                euiSizeS
-                [euiPrimary]="isSyncScrollEnabled$ | async"
-                [euiSecondary]="(isSyncScrollEnabled$ | async) === false"
-                *ngIf="versionsComparisonForView"
-                (click)="toggleSyncScroll()"
-                [euiTooltip]="
-                  ((isSyncScrollEnabled$ | async)
-                    ? 'page.editor.versions.compare.actions.synchronous-scrolling.disable'
-                    : 'page.editor.versions.compare.actions.synchronous-scrolling.enable'
-                  ) | translate
-                "
-                [showDelay]="tooltipsDelay"
-              >
-                <eui-icon euiSizeS iconClass="eui-icon-sync"></eui-icon>
-              </button>
-              <button
-                id="prev-change"
-                euiButton
-                euiIconButton
-                euiBasicButton
-                euiPrimary
-                euiSizeS
-                *ngIf="versionsComparisonForView"
-                (click)="handlePrevChange()"
-                [disabled]="navigationAnchorIndex === -1"
-                [euiTooltip]="
-                  'page.editor.versions.compare.actions.prev-change' | translate
-                "
-                [showDelay]="tooltipsDelay"
-              >
-                <span class="eui-icon eui-icon-sort-asc"></span>
-              </button>
+        <!--        <eui-page-column-header-body>-->
+        <!--          <div-->
+        <!--            class="eui-u-flex eui-u-flex-row justify-content-between w-100 app-u-gap-xs"-->
+        <!--            style="min-height: 35.99px"-->
+        <!--          >-->
+        <!--            <div-->
+        <!--              class="eui-u-flex eui-u-flex-row app-u-gap-xs"-->
+        <!--              style="max-width: fit-content"-->
+        <!--            >-->
+        <!--              <button-->
+        <!--                euiButton-->
+        <!--                euiIconButton-->
+        <!--                euiSizeS-->
+        <!--                [euiPrimary]="isSyncScrollEnabled$ | async"-->
+        <!--                [euiSecondary]="(isSyncScrollEnabled$ | async) === false"-->
+        <!--                *ngIf="versionsComparisonForView"-->
+        <!--                (click)="toggleSyncScroll()"-->
+        <!--                [euiTooltip]="-->
+        <!--                  ((isSyncScrollEnabled$ | async)-->
+        <!--                    ? 'page.editor.versions.compare.actions.synchronous-scrolling.disable'-->
+        <!--                    : 'page.editor.versions.compare.actions.synchronous-scrolling.enable'-->
+        <!--                  ) | translate-->
+        <!--                "-->
+        <!--                [showDelay]="tooltipsDelay"-->
+        <!--              >-->
+        <!--                <eui-icon euiSizeS iconClass="eui-icon-sync"></eui-icon>-->
+        <!--              </button>-->
+        <!--              <button-->
+        <!--                id="prev-change"-->
+        <!--                euiButton-->
+        <!--                euiIconButton-->
+        <!--                euiBasicButton-->
+        <!--                euiPrimary-->
+        <!--                euiSizeS-->
+        <!--                *ngIf="versionsComparisonForView"-->
+        <!--                (click)="handlePrevChange()"-->
+        <!--                [disabled]="navigationAnchorIndex === -1"-->
+        <!--                [euiTooltip]="-->
+        <!--                  'page.editor.versions.compare.actions.prev-change' | translate-->
+        <!--                "-->
+        <!--                [showDelay]="tooltipsDelay"-->
+        <!--              >-->
+        <!--                <span class="eui-icon eui-icon-sort-asc"></span>-->
+        <!--              </button>-->
 
-              <button
-                id="next-change"
-                euiButton
-                euiIconButton
-                euiBasicButton
-                euiPrimary
-                euiSizeS
-                *ngIf="versionsComparisonForView"
-                [disabled]="
-                  navigationAnchorsList.length - 1 === navigationAnchorIndex
-                "
-                (click)="handleNextChange()"
-                [euiTooltip]="
-                  'page.editor.versions.compare.actions.next-change' | translate
-                "
-                [showDelay]="tooltipsDelay"
-              >
-                <span class="eui-icon eui-icon-sort-desc"></span>
-              </button>
-            </div>
-            <h4 class="eui-u-font-size-s">
-              {{ versionsComparisonForViewHeaderTitle$ | async }}
-            </h4>
-            <div
-              class="eui-u-flex eui-u-flex-row app-u-gap-xs"
-              style="max-width: fit-content"
-            >
-              <button
-                euiButton
-                euiBasicButton
-                euiSecondary
-                euiSizeS
-                *ngIf="versionsComparisonForView"
-                (click)="downloadXmlFile(versionsComparisonForView)"
-                [euiTooltip]="
-                  'page.editor.versions.compare.actions.download-xml-files'
-                    | translate
-                "
-                [showDelay]="tooltipsDelay"
-              >
-                <eui-icon-svg
-                  icon="cloud-download"
-                  set="sharp"
-                  size="m"
-                  fillColor="grey-100"
-                ></eui-icon-svg>
-              </button>
-              <button
-                euiButton
-                euiBasicButton
-                euiSecondary
-                euiSizeS
-                *ngIf="versionsComparisonForView && isCNInstance"
-                (click)="downloadVersionOfFileEConsil()"
-                [euiTooltip]="
-                  'page.editor.versions.compare.actions.download-eConsilium'
-                    | translate
-                "
-                [showDelay]="tooltipsDelay"
-              >
-                <span
-                  class="eui-icon eui-icon-filetype-unknown"
-                  euiIconColored
-                ></span>
-              </button>
-              <button
-                euiButton
-                euiBasicButton
-                euiSecondary
-                euiSizeS
-                *ngIf="versionsComparisonForView"
-                (click)="
-                  isCNInstance
-                    ? downloadVersionOfFile()
-                    : downloadVersionOfPDF()
-                "
-                euiTooltip="{{
-                  (isCNInstance
-                    ? 'page.editor.versions.compare.actions.download-docuwrite'
-                    : 'page.editor.versions.compare.actions.download-pdf'
-                  ) | translate
-                }}"
-                [showDelay]="tooltipsDelay"
-              >
-                <span
-                  class="eui-icon eui-icon-ecl-download"
-                  euiIconColored
-                ></span>
-              </button>
-              <button
-                euiButton
-                euiIconButton
-                euiSecondary
-                euiSizeS
-                euiOutline
-                (click)="closeVersionComparisonView()"
-              >
-                <eui-icon euiSizeS iconClass="eui-icon-close-m"></eui-icon>
-              </button>
-            </div>
-          </div>
-        </eui-page-column-header-body>
+        <!--              <button-->
+        <!--                id="next-change"-->
+        <!--                euiButton-->
+        <!--                euiIconButton-->
+        <!--                euiBasicButton-->
+        <!--                euiPrimary-->
+        <!--                euiSizeS-->
+        <!--                *ngIf="versionsComparisonForView"-->
+        <!--                [disabled]="-->
+        <!--                  navigationAnchorsList.length - 1 === navigationAnchorIndex-->
+        <!--                "-->
+        <!--                (click)="handleNextChange()"-->
+        <!--                [euiTooltip]="-->
+        <!--                  'page.editor.versions.compare.actions.next-change' | translate-->
+        <!--                "-->
+        <!--                [showDelay]="tooltipsDelay"-->
+        <!--              >-->
+        <!--                <span class="eui-icon eui-icon-sort-desc"></span>-->
+        <!--              </button>-->
+        <!--            </div>-->
+        <!--            <h4 class="eui-u-font-size-s">-->
+        <!--              {{ versionsComparisonForViewHeaderTitle$ | async }}-->
+        <!--            </h4>-->
+        <!--            <div-->
+        <!--              class="eui-u-flex eui-u-flex-row app-u-gap-xs"-->
+        <!--              style="max-width: fit-content"-->
+        <!--            >-->
+        <!--              <button-->
+        <!--                euiButton-->
+        <!--                euiBasicButton-->
+        <!--                euiSecondary-->
+        <!--                euiSizeS-->
+        <!--                *ngIf="versionsComparisonForView"-->
+        <!--                (click)="downloadXmlFile(versionsComparisonForView)"-->
+        <!--                [euiTooltip]="-->
+        <!--                  'page.editor.versions.compare.actions.download-xml-files'-->
+        <!--                    | translate-->
+        <!--                "-->
+        <!--                [showDelay]="tooltipsDelay"-->
+        <!--              >-->
+        <!--                <eui-icon-svg-->
+        <!--                  icon="cloud-download"-->
+        <!--                  set="sharp"-->
+        <!--                  size="m"-->
+        <!--                  fillColor="grey-100"-->
+        <!--                ></eui-icon-svg>-->
+        <!--              </button>-->
+        <!--              <button-->
+        <!--                euiButton-->
+        <!--                euiBasicButton-->
+        <!--                euiSecondary-->
+        <!--                euiSizeS-->
+        <!--                *ngIf="versionsComparisonForView && isCNInstance"-->
+        <!--                (click)="downloadVersionOfFileEConsil()"-->
+        <!--                [euiTooltip]="-->
+        <!--                  'page.editor.versions.compare.actions.download-eConsilium'-->
+        <!--                    | translate-->
+        <!--                "-->
+        <!--                [showDelay]="tooltipsDelay"-->
+        <!--              >-->
+        <!--                <span-->
+        <!--                  class="eui-icon eui-icon-filetype-unknown"-->
+        <!--                  euiIconColored-->
+        <!--                ></span>-->
+        <!--              </button>-->
+        <!--              <button-->
+        <!--                euiButton-->
+        <!--                euiBasicButton-->
+        <!--                euiSecondary-->
+        <!--                euiSizeS-->
+        <!--                *ngIf="versionsComparisonForView"-->
+        <!--                (click)="-->
+        <!--                  isCNInstance-->
+        <!--                    ? downloadVersionOfFile()-->
+        <!--                    : downloadVersionOfPDF()-->
+        <!--                "-->
+        <!--                euiTooltip="{{-->
+        <!--                  (isCNInstance-->
+        <!--                    ? 'page.editor.versions.compare.actions.download-docuwrite'-->
+        <!--                    : 'page.editor.versions.compare.actions.download-pdf'-->
+        <!--                  ) | translate-->
+        <!--                }}"-->
+        <!--                [showDelay]="tooltipsDelay"-->
+        <!--              >-->
+        <!--                <span-->
+        <!--                  class="eui-icon eui-icon-ecl-download"-->
+        <!--                  euiIconColored-->
+        <!--                ></span>-->
+        <!--              </button>-->
+        <!--              <button-->
+        <!--                euiButton-->
+        <!--                euiIconButton-->
+        <!--                euiSecondary-->
+        <!--                euiSizeS-->
+        <!--                euiOutline-->
+        <!--                (click)="closeVersionComparisonView()"-->
+        <!--              >-->
+        <!--                <eui-icon euiSizeS iconClass="eui-icon-close-m"></eui-icon>-->
+        <!--              </button>-->
+        <!--            </div>-->
+        <!--          </div>-->
+        <!--        </eui-page-column-header-body>-->
         <eui-page-column-body
           class="eui-u-flex eui-u-flex-column align-items-center"
           style="position: relative; overflow: auto"
@@ -619,7 +618,7 @@
               'sync-scroll': true,
               'leos-simple-comparison-content':
                 isCNInstance &&
-                (documentService.versionCompareIds$ | async)?.length === 2
+                (versionCompareService.versionCompareIds$ | async)?.length === 2
             }"
           ></app-document>
         </eui-page-column-body>
@@ -764,8 +763,8 @@
               *ngIf="(documentService.contributionSelections$ | async) === 0"
             >
               {{
-                'page.editor.contribution.view.text.select-revisions'
-                  | translate
+              'page.editor.contribution.view.text.select-revisions'
+                | translate
               }}
             </h4>
             <h4
@@ -773,13 +772,13 @@
               *ngIf="(documentService.contributionSelections$ | async) > 0"
             >
               {{
-                'page.editor.contribution.view.text.revisions-selected'
-                  | translate
-                    : {
-                        selected:
-                          documentService.contributionSelections$ | async,
-                        all: (contributionChanges$ | async).length
-                      }
+              'page.editor.contribution.view.text.revisions-selected'
+                | translate
+                : {
+                  selected:
+                    documentService.contributionSelections$ | async,
+                  all: (contributionChanges$ | async).length
+                }
               }}
             </h4>
             <div
@@ -932,8 +931,8 @@
 >
   <p class="eui-u-mb-s">
     {{
-      'page.editor.contribution.view.merge-contributions.accept-all.modal-text'
-        | translate
+    'page.editor.contribution.view.merge-contributions.accept-all.modal-text'
+      | translate
     }}
   </p>
 </eui-dialog>

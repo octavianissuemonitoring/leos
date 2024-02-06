@@ -6,6 +6,14 @@
   padding-right: var(--eui-base-spacing-xs);
   position: relative; /* Ensure relative positioning for the pseudo-element */
   width: 100%;
+  border-radius: var(--eui-base-border-radius);
+
+
+  .section-close-icon {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
 
   &::after {
     background-color: var(--eui-base-color-primary-140);

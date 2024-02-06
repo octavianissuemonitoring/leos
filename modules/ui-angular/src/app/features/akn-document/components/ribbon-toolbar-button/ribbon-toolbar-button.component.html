@@ -2,7 +2,9 @@
   [id]="buttonItem.id"
   euiButton
   euiResponsive
+  [euiIconButton]="!buttonItem.label || buttonItem.label.length === 0"
   [euiDisabled]="buttonItem.disabled"
+  [euiBasicButton]="buttonItem.basicButton"
   [euiVariant]="buttonItem.euiStyle"
   [euiSizeVariant]="buttonItem.euiSize"
   (click)="buttonItem.actionFn()"
@@ -20,7 +22,7 @@
     [icon]="buttonItem.svgIconClas"
     class="eui-u-mr-xs"
   ></eui-icon-svg>
-  <div euiLabel euiSizeS *ngIf="!isOverflow">
+  <div euiLabel euiSizeS *ngIf="!isOverflow && buttonItem.label">
     {{ buttonItem?.label | translate }}
   </div>
 </button>

@@ -11,18 +11,20 @@ import { Router } from '@angular/router';
 import { EuiDialogConfig, EuiDialogService } from '@eui/components/eui-dialog';
 import { EuiDropdownButtonMenuItem } from '@eui/components/eui-dropdown-button-menu';
 import { TranslateService } from '@ngx-translate/core';
-import {
-  BehaviorSubject,
-  combineLatest,
-  Observable,
-  take,
-  takeUntil,
-} from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, take } from 'rxjs';
 
 import { CKEditorService } from '@/features/akn-document/services/ckeditor.service';
 import { ImportService } from '@/features/akn-document/services/import.service';
+import { VersionCompareService } from '@/features/akn-document/services/version-compare.service';
 import { DocumentConfig, DocumentType, Permission } from '@/shared';
 import {
+  COMPARE_EXPORT_DROPDOWN_EXPORT_PDF,
+  COMPARE_EXPORT_DROPDOWN_EXPORT_XML,
+  COMPARE_EXPORT_DROPDOWN_ID,
+  COMPARE_NEXT_CHANGE_ACTION_ID,
+  COMPARE_PREV_CHANGE_ACTION_ID,
+  COMPARE_SECTION_ID,
+  COMPARE_SYNC_PANELS_ACTION,
   DISPLAY_ENABLE_TRACK_CHANGES_ACTION_ID,
   DISPLAY_SECTION_ID,
   DISPLAY_TOGGLE_TRACK_CHANGES_ACTION_ID,
@@ -61,9 +63,8 @@ export abstract class DocumentActionsService {
   public actionsItems$: Observable<IRibbonToolbarSection[]>;
   isTrackChangesEnabled = true;
   seeTrackChanges = true;
-  dialogAcceptBS = new BehaviorSubject<void>(null);
-  isUserGuidanceEnabled = false;
 
+  protected isCompareVersionActive = false;
   protected documentConfig: DocumentConfig;
   protected isEditorOpen = false;
 
@@ -80,6 +81,7 @@ export abstract class DocumentActionsService {
     protected environmentService: EnvironmentService,
     protected formBuilder: FormBuilder,
     protected importService: ImportService,
+    protected versionCompareService: VersionCompareService,
   ) {
     this.actionsItems$ = this.actionItemsBS.asObservable();
 
@@ -87,20 +89,19 @@ export abstract class DocumentActionsService {
       this.isEditorOpen = isOpen;
     });
 
-    this.documentService.userGuidanceVisible$.subscribe(
-      (value) => (this.isUserGuidanceEnabled = value),
-    );
-
     combineLatest([
       this.documentService.documentConfig$,
       this.documentService.permissions$,
       this.documentService.isEditorOpen$,
-    ]).subscribe(([config, permissions]) => {
+      this.versionCompareService.compareModeEnabled$,
+      this.versionCompareService.versionsComparisonForViewHeaderTitle$,
+    ]).subscribe(([config, permissions, _, comparedVersion, versionLabel]) => {
       this.documentConfig = config;
+      this.isCompareVersionActive = comparedVersion;
       this.isTrackChangesEnabled = this.documentConfig.trackChangesEnabled;
       this.seeTrackChanges = this.documentConfig.trackChangesShowed;
       this.permissions = permissions;
-      const newActions = this.buildActions();
+      const newActions = this.buildActions(versionLabel);
       this.actionItemsBS.next(newActions);
     });
   }
@@ -182,8 +183,8 @@ export abstract class DocumentActionsService {
     this.actionItemsBS.next(this.documentActionItems);
   }
 
-  private buildActions(): IRibbonToolbarSection[] {
-    const commonItems = this.buildCommonItems();
+  private buildActions(versionLabel: string): IRibbonToolbarSection[] {
+    const commonItems = this.buildCommonItems(versionLabel);
     const instanceSpecificItems = this.getInstanceSpecificItem(commonItems);
     const items = [...commonItems, ...instanceSpecificItems].filter(
       (section) => section && section.children?.length > 0,
@@ -192,7 +193,7 @@ export abstract class DocumentActionsService {
     return items.sort((a, b) => a.order - b.order);
   }
 
-  private buildCommonItems(): IRibbonToolbarSection[] {
+  private buildCommonItems(versionLabel: string): IRibbonToolbarSection[] {
     const saveSection = !this.isMandateMemorandum() && this.buildSaveSection();
     const searchSection = this.buildSearchSection();
     const importOJSection =
@@ -202,6 +203,8 @@ export abstract class DocumentActionsService {
     const displaySection = this.buildDisplaySection();
     const editSection = this.editSection();
     const reloadSection = this.buildReloadSection();
+    const compareSection =
+      this.isCompareVersionActive && this.buildCompareSection(versionLabel);
 
     return [
       saveSection,
@@ -209,6 +212,7 @@ export abstract class DocumentActionsService {
       searchSection,
       exportSection,
       displaySection,
+      compareSection,
       editSection,
       reloadSection,
     ];
@@ -350,7 +354,6 @@ export abstract class DocumentActionsService {
       ),
       order: 5,
       resizeOrder: 2,
-      cssClasses: ['ribbon-section-checkbox'],
       svgIconClas: 'eye',
       svgType: 'default',
       children: [
@@ -451,6 +454,98 @@ export abstract class DocumentActionsService {
       disabled: this.isEditorOpen,
       actionFn: () => this.handleReload(),
     };
+  }
+
+  private buildCompareSection(
+    compareVersionInfo: string,
+  ): IRibbonToolbarSection {
+    return {
+      type: IRibbonToolbarType.SECTION,
+      id: COMPARE_SECTION_ID,
+      cssClasses: 'eui-u-flex eui-u-flex-row',
+      children: this.buildCompareSectionItems(),
+      label: compareVersionInfo || '',
+      svgType: 'sharp',
+      svgIconClas: 'documents',
+      closable: true,
+      closeFn: () => this.versionCompareService.closeVersionComparisonView(),
+      order: 7,
+    };
+  }
+
+  private buildCompareSectionItems(): IRibbonToolbarItem[] {
+    return [
+      {
+        type: IRibbonToolbarType.GROUP,
+        id: 'id',
+        cssClasses: 'eui-u-flex eui-u-flex-row app-u-gap-xs',
+        children: [
+          {
+            type: IRibbonToolbarType.BUTTON,
+            id: COMPARE_PREV_CHANGE_ACTION_ID,
+            iconClass: 'eui-icon-sort-desc',
+            euiSize: 's',
+            euiStyle: 'primary',
+            basicButton: true,
+            description: this.translateService.instant(
+              'page.editor.versions.compare.actions.prev-change',
+            ),
+          },
+          {
+            type: IRibbonToolbarType.BUTTON,
+            id: COMPARE_NEXT_CHANGE_ACTION_ID,
+            iconClass: 'eui-icon-sort-asc',
+            euiSize: 's',
+            euiStyle: 'primary',
+            basicButton: true,
+            description: this.translateService.instant(
+              'page.editor.versions.compare.actions.next-change',
+            ),
+          },
+        ],
+      },
+      {
+        type: IRibbonToolbarType.CHECKBOX,
+        id: COMPARE_SYNC_PANELS_ACTION,
+        label: 'Sync panels',
+        isSlider: true,
+        value: false,
+        actionFn: () => this.versionCompareService.toggleSyncScroll(),
+        cssClasses:
+          'eui-u-flex eui-u-flex-column eui-u-flex-justify-content-center',
+      },
+      {
+        type: IRibbonToolbarType.DROPDOWN,
+        id: COMPARE_EXPORT_DROPDOWN_ID,
+        euiSize: 's',
+        euiStyle: 'primary',
+        label: 'Export',
+        iconClass: 'eui-icon-more-vertical',
+        items: this.buildCompareSectionExportOptions(),
+      },
+    ];
+  }
+
+  private buildCompareSectionExportOptions(): EuiDropdownButtonMenuItem[] {
+    return [
+      {
+        id: COMPARE_EXPORT_DROPDOWN_EXPORT_PDF,
+        label: this.translateService.instant(
+          'page.editor.versions.compare.actions.download-pdf',
+        ),
+        command: () => this.versionCompareService.downloadPdfFile(),
+      },
+      // todo: add items for CN
+      //  "page.editor.versions.compare.actions.download-docuwrite": "Download docuwrite version",
+      //  "page.editor.versions.compare.actions.download-eConsilium": "Export to eConsilium",
+      {
+        id: COMPARE_EXPORT_DROPDOWN_EXPORT_XML,
+        label: this.translateService.instant(
+          'page.editor.versions.compare.actions.download-xml-files',
+        ),
+        command: () => this.versionCompareService.downloadXmlFile(),
+      },
+    ];
   }
 
   private toggleUserGuidance() {

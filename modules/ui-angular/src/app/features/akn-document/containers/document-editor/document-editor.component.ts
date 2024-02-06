@@ -44,6 +44,7 @@ import { DocumentTocComponent } from '@/features/akn-document/containers/documen
 import { Version } from '@/features/akn-document/models';
 import { DocumentActionsService } from '@/features/akn-document/services/document-actions.service';
 import { TocInlineEditMenuService } from '@/features/akn-document/services/toc-inline-edit-menu.service';
+import { VersionCompareService } from '@/features/akn-document/services/version-compare.service';
 import { ContributionStatus, DOCUMENT_STYLES, DocumentConfig } from '@/shared';
 import { CoEditionDetectedDialogComponent } from '@/shared/components/co-edition-detected-dialog/co-edition-detected-dialog.component';
 import { ConfirmDeleteDialogComponent } from '@/shared/components/confirm-delete-dialog/confirm-delete-dialog.component';
@@ -79,15 +80,6 @@ enum PageMode {
   Contribution,
 }
 
-const compareClasses = [
-  'leos-content-removed',
-  'leos-content-removed-cn',
-  'leos-content-new',
-  'leos-content-new-cn',
-  'leos-double-compare-removed',
-  'leos-double-compare-added',
-];
-
 @Component({
   selector: 'app-document-editor',
   templateUrl: './document-editor.component.html',
@@ -111,7 +103,6 @@ export class DocumentEditorComponent
   versionForView: string;
   versionForViewHeaderTitle: string;
   versionsComparisonForView: string;
-  versionsComparisonForViewHeaderTitle$: Observable<string>;
   documentConfig: DocumentConfig;
   contributionForView: string;
 
@@ -128,10 +119,6 @@ export class DocumentEditorComponent
 
   isEditMode = false;
   isReady = false;
-  compareChanges: NodeListOf<HTMLElement>;
-  navigationAnchorsList: HTMLElement[];
-  navigationAnchorIndex = -1;
-  arrowClicked = false;
   tooltipsDelay = 1000;
 
   versionSearchForm = new FormGroup({
@@ -213,16 +200,15 @@ export class DocumentEditorComponent
     public breadcrumbService: EuiBreadcrumbService,
     public environmentService: EnvironmentService,
     private loadingService: LoadingService,
-    private tableOfContentService: TableOfContentService,
     private domSanitizer: DomSanitizer,
     public tocService: TableOfContentService,
     private tocEditService: TableOfContentEditService,
-    private tocInlineMenu: TocInlineEditMenuService,
     private hostElRef: ElementRef,
     private syncScrollingService: SyncDocumentScrollService,
     @Inject(DOCUMENT) private document: Document,
     @Inject(DOCUMENT_ACTIONS_SERVICE)
     private documentActions: DocumentActionsService,
+    public versionCompareService: VersionCompareService,
   ) {
     combineLatest([this.route.params, this.route.data])
       .pipe(take(1))
@@ -322,7 +308,7 @@ export class DocumentEditorComponent
         }
       });
 
-    this.documentService.compareModeEnabled$
+    this.versionCompareService.compareModeEnabled$
       .pipe(takeUntil(this.destroy$))
       .subscribe((enabled) => {
         this.setPageMode(enabled ? PageMode.CompareVersions : PageMode.Normal);
@@ -341,14 +327,6 @@ export class DocumentEditorComponent
         this.contribution = contribution;
       });
 
-    this.versionsComparisonForViewHeaderTitle$ =
-      this.documentService.versionCompareIds$.pipe(
-        takeUntil(this.destroy$),
-        distinctUntilChanged(),
-        combineLatestWith(merge(of(null), this.translate.onLangChange)),
-        map(([versions]) => this.getVersionComparisonViewHeaderTitle(versions)),
-      );
-
     this.documentService.documentConfig$
       .pipe(takeUntil(this.destroy$))
       .subscribe((config) => {
@@ -357,7 +335,7 @@ export class DocumentEditorComponent
         this.manageBreadCrumbsDocumentScreen();
       });
 
-    this.documentService.versionCompareView$
+    this.versionCompareService.versionCompareView$
       .pipe(takeUntil(this.destroy$))
       .subscribe((versionCompareXML) => {
         if (versionCompareXML) {
@@ -367,11 +345,11 @@ export class DocumentEditorComponent
           );
           setTimeout(() => {
             this.syncScrollingService.setSyncScroll(true);
-            this.handleCompareChanges();
+            this.versionCompareService.handleCompareChanges();
           });
         } else {
           this.syncScrollingService.setSyncScroll(false);
-          this.clearVersionComparisonView();
+          this.versionCompareService.clearVersionComparisonView();
         }
       });
 
@@ -506,65 +484,41 @@ export class DocumentEditorComponent
     );
   }
 
-  downloadXmlFile(v: any) {
-    this.documentService.versionCompareIds$
-      .pipe(take(1))
-      .subscribe((versions) => {
-        this.documentService.compareDocumentsDownloadXML(
-          versions[1],
-          versions[0],
-          this.getIntermediateVersion(versions),
-        );
-      });
-  }
+  // downloadVersionOfFile() {
+  //   this.documentService.versionCompareIds$
+  //     .pipe(take(1))
+  //     .subscribe((versions) => {
+  //       this.documentService.compareDocumentsDownloadDocuwrite(
+  //         versions[1],
+  //         versions[0],
+  //         this.getIntermediateVersion(versions),
+  //       );
+  //     });
+  // }
+  //
+  // downloadVersionOfPDF() {
+  //   this.documentService.versionCompareIds$
+  //     .pipe(take(1))
+  //     .subscribe((versions) => {
+  //       this.documentService.compareDocumentsDownloadPDF(
+  //         versions[1],
+  //         versions[0],
+  //         this.getIntermediateVersion(versions),
+  //       );
+  //     });
+  // }
 
-  downloadPdfFile() {
-    this.documentService.versionCompareIds$
-      .pipe(take(1))
-      .subscribe((versions) => {
-        this.documentService.compareDocumentsExportAsPdf(
-          versions[1],
-          versions[0],
-          this.getIntermediateVersion(versions),
-        );
-      });
-  }
-
-  downloadVersionOfFile() {
-    this.documentService.versionCompareIds$
-      .pipe(take(1))
-      .subscribe((versions) => {
-        this.documentService.compareDocumentsDownloadDocuwrite(
-          versions[1],
-          versions[0],
-          this.getIntermediateVersion(versions),
-        );
-      });
-  }
-
-  downloadVersionOfPDF() {
-    this.documentService.versionCompareIds$
-      .pipe(take(1))
-      .subscribe((versions) => {
-        this.documentService.compareDocumentsDownloadPDF(
-          versions[1],
-          versions[0],
-          this.getIntermediateVersion(versions),
-        );
-      });
-  }
-
-  downloadVersionOfFileEConsil() {
-    this.documentService.versionCompareIds$
-      .pipe(take(1))
-      .subscribe((versions) => {
-        this.eConsiliumModal.open({
-          currentVersion: versions[1],
-          originalVersion: versions[0],
-          intermediateVersion: this.getIntermediateVersion(versions),
-        });
-      });
-  }
+  // downloadVersionOfFileEConsil() {
+  //   this.documentService.versionCompareIds$
+  //     .pipe(take(1))
+  //     .subscribe((versions) => {
+  //       this.eConsiliumModal.open({
+  //         currentVersion: versions[1],
+  //         originalVersion: versions[0],
+  //         intermediateVersion: this.getIntermediateVersion(versions),
+  //       });
+  //     });
+  // }
 
   ngOnDestroy() {
     //remove every session related actions from the user and clean the document relaod if it is present
@@ -573,7 +527,7 @@ export class DocumentEditorComponent
     this.coEditionWSService.removeDocumentCoEditInfo(this.documentRef);
     this.coEditionWSService.removeSession();
     this.closeVersionView();
-    this.closeVersionComparisonView();
+    this.versionCompareService.closeVersionComparisonView();
     this.closeContributionsView();
     this.destroy$.next(null);
     this.destroy$.complete();
@@ -694,51 +648,6 @@ export class DocumentEditorComponent
     });
   }
 
-  handlePrevChange() {
-    if (this.navigationAnchorIndex > -1) {
-      // this.isScrollFromButton = true;
-      // const filteredParents = this.getFilteredParents();
-      const prevIndex =
-        this.navigationAnchorIndex - 1 < 0 ? 0 : this.navigationAnchorIndex - 1;
-      const targetElement = this.navigationAnchorsList[prevIndex];
-      requestAnimationFrame(() => {
-        // Scroll the target element into view
-        targetElement.scrollIntoView({
-          block: 'start',
-        });
-      });
-
-      setTimeout(() => {
-        this.syncScrollingService.syncScrollByNavigationChange(targetElement);
-      });
-      this.navigationAnchorIndex--;
-      this.arrowClicked = true;
-    }
-  }
-
-  handleNextChange() {
-    if (
-      this.navigationAnchorIndex !== this.navigationAnchorsList.length - 1 &&
-      this.navigationAnchorsList.length > 0
-    ) {
-      const targetElement =
-        this.navigationAnchorsList[this.navigationAnchorIndex + 1];
-      requestAnimationFrame(() => {
-        // Scroll the target element into view
-        targetElement.scrollIntoView({
-          block: 'start',
-        });
-      });
-
-      setTimeout(() => {
-        this.syncScrollingService.syncScrollByNavigationChange(targetElement);
-      });
-
-      this.navigationAnchorIndex++;
-      this.arrowClicked = true;
-    }
-  }
-
   handleSave() {
     const toc = cloneDeep(this.tocStructure);
     this.prepareTocForSave(toc);
@@ -828,22 +737,14 @@ export class DocumentEditorComponent
   }
 
   toggleVersionComparisonView() {
-    this.documentService.toggleCompareMode();
+    this.versionCompareService.toggleCompareMode();
   }
 
-  closeVersionComparisonView(setMode = true) {
-    if (setMode) this.setPageMode(PageMode.Normal);
-    this.clearVersionComparisonView();
-    this.documentService.toggleCompareMode(false);
-  }
-
-  clearVersionComparisonView() {
-    this.compareChanges = null;
-    this.navigationAnchorsList = [];
-    this.navigationAnchorIndex = -1;
-    this.removeAllPins();
-    this.versionsComparisonForView = null;
-  }
+  // closeVersionComparisonView(setMode = true) {
+  //   if (setMode) this.setPageMode(PageMode.Normal);
+  //   this.clearVersionComparisonView();
+  //   this.documentService.toggleCompareMode(false);
+  // }
 
   handleClose() {
     const proposalRef = this.documentConfig.proposalMetadata.ref;
@@ -975,6 +876,13 @@ export class DocumentEditorComponent
     }
   }
 
+  /*
+  onChangeProcessedToggle(_e: boolean) {
+    this.processed = !this.processed;
+    this.documentService.toggleIsContributionDeclinedOrProcessed();
+    this.markContributionAsProcessedDialog.openDialog();
+  }
+*/
   onAcceptMergeAllContributions() {
     this.processed = !this.processed;
     this.documentService.toggleIsContributionDeclinedOrProcessed();
@@ -984,6 +892,62 @@ export class DocumentEditorComponent
 
   onCancelMergeAllContributions() {
     this.mergeAllContributionsChangesDialog.closeDialog();
+  }
+
+  /*
+  onAcceptMarkContributionAsProcessed() {
+    this.documentService
+      .markContributionAsProcessed(this.contribution)
+      .subscribe({
+        next: (res) => {
+          this.appShellService.growl({
+            severity: 'success',
+            summary: this.translate.instant(
+              'global.notifications.title.success',
+            ),
+            detail: this.translate.instant(
+              'page.editor.contribution.mark-as-processed-message-success',
+            ),
+            life: 3000,
+            isGrowlSticky: false,
+            position: 'bottom-right',
+          });
+          this.documentService.getContributions();
+          this.documentService.setIsContributionDeclinedOrProcessed(true);
+        },
+        error: (res) => {
+          this.appShellService.growl({
+            severity: 'danger',
+            summary: this.translate.instant(
+              'page.editor.contribution.mark-as-processed-message-error',
+            ),
+            detail: res,
+            life: 3000,
+            isGrowlSticky: false,
+            position: 'bottom-right',
+          });
+        },
+      });
+    this.markContributionAsProcessedDialog.closeDialog();
+  }
+
+  onCancelMarkContributionAsProcessed() {
+    this.processed = !this.processed;
+    this.documentService.toggleIsContributionDeclinedOrProcessed();
+    this.markContributionAsProcessedDialog.closeDialog();
+  }
+*/
+
+  setPageTitle() {
+    this.pageTitle = [
+      this.documentConfig.proposalMetadata.stage,
+      this.documentConfig.proposalMetadata.type,
+      this.documentConfig.proposalMetadata.purpose,
+    ]
+      .filter(Boolean)
+      .join(' ');
+    this.pageTitle =
+      this.domSanitizer.sanitize(SecurityContext.HTML, this.pageTitle) || '';
   }
 
   protected exploreMilestone(version: Version) {
@@ -1066,160 +1030,12 @@ export class DocumentEditorComponent
     this.contributionChangesBS.next(elemList);
   }
 
-  private handleCompareChanges() {
-    this.navigationAnchorIndex = -1;
-    const nodeListCN = document.querySelectorAll(
-      '.leos-content-new-cn:not(num), .leos-content-removed-cn:not(num)',
-    );
-    const nodeList = document.querySelectorAll(
-      '.leos-content-new:not(num), .leos-content-removed:not(num)',
-    );
-    const nodeListCNDoubleCompare = document.querySelectorAll(
-      '.leos-double-compare-removed:not(num), .leos-double-compare-added:not(num)',
-    );
-    this.compareChanges = (
-      nodeList && nodeList.length > 0
-        ? nodeList
-        : nodeListCN && nodeListCN.length > 0
-        ? nodeListCN
-        : nodeListCNDoubleCompare
-    ) as NodeListOf<HTMLElement>;
-    const container = this.document.getElementById(
-      'versionComparisonContainer',
-    );
-    if (!container) return;
-    this.handlePins(container);
-    this.getNavigationAnchors();
-  }
-
-  private handlePins(container: HTMLElement) {
-    const pinContainer = this.document.createElement('div');
-    pinContainer.classList.add('pin-container');
-    pinContainer.classList.add('pin-right');
-    container.appendChild(pinContainer);
-    const selectorStyleMap = {
-      '.leos-marker-content-removed': 'pin-leos-marker-content-removed',
-      '.leos-marker-content-added': 'pin-leos-marker-content-added',
-      '.leos-content-removed': 'pin-leos-content-removed',
-      '.leos-content-removed-cn': 'pin-leos-content-removed',
-      '.leos-content-new': 'pin-leos-content-new',
-      '.leos-content-new-cn': 'pin-leos-content-new',
-      '.leos-double-compare-removed': 'pin-leos-marker-content-removed',
-      '.leos-double-compare-added': 'pin-leos-marker-content-added',
-    };
-    this.addPins(container, pinContainer, selectorStyleMap);
-  }
-
   private reloadComponent() {
     // TODO: reload document and services without page reload
     const currentUrl = this.router.url;
     this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
       this.router.navigate([currentUrl]);
     });
-  }
-
-  private addPins(
-    target: HTMLElement,
-    pinContainer: HTMLElement,
-    selectorStyleMap: { [key: string]: string },
-  ): HTMLElement[] {
-    this.removeAllPins();
-    const pins: HTMLElement[] = [];
-    Object.keys(selectorStyleMap).forEach((selector) => {
-      const elements = target.querySelectorAll(selector);
-      elements.forEach((el, elIndex) => {
-        const pinElement = this.createPin(
-          pins.length + 1,
-          el as HTMLElement,
-          selectorStyleMap[selector],
-          target,
-        );
-        if (this.uniquePin(pins, pinElement)) {
-          this.attachTo(pinContainer, pinElement);
-          pins.push(pinElement);
-        }
-      });
-    });
-    return pins;
-  }
-
-  private uniquePin(pins: HTMLElement[], el: HTMLElement): boolean {
-    const top = el.style.top;
-    const className = el.className;
-    return pins.every(
-      (pin) => top !== pin.style.top || className !== pin.className,
-    );
-  }
-
-  private createPin(
-    index: number,
-    refToElement: HTMLElement,
-    pinStyle: string,
-    target: HTMLElement,
-  ): HTMLElement {
-    const pinDiv = document.createElement('div');
-    this.addClass(pinDiv, 'pin');
-    this.addClass(pinDiv, pinStyle);
-    pinDiv.setAttribute('data-index', index.toString());
-    pinDiv.setAttribute('ref-to', refToElement.id); // add custom attribute
-    pinDiv.style.top = this.getPercentageDistanceFromTop(refToElement, target);
-    pinDiv.addEventListener('click', () =>
-      this.scrollToChange(refToElement, target),
-    );
-    return pinDiv;
-  }
-
-  private getPercentageDistanceFromTop(
-    element: HTMLElement,
-    target: HTMLElement,
-  ): string {
-    const totalHeight = target.scrollHeight;
-    const elementPosFromTargetTop = this.getElementDistanceFromTop(
-      element,
-      target,
-    );
-    return `${((100 * elementPosFromTargetTop) / totalHeight).toFixed(2)}%`;
-  }
-
-  private _roundOffTo(floatNumber, digitsAfterDecimal) {
-    return floatNumber.toFixed(digitsAfterDecimal);
-  }
-
-  private addClass(el: HTMLElement, className: string) {
-    if (el.classList) {
-      el.classList.add(className);
-    } else {
-      el.className += ` ${className}`;
-    }
-  }
-
-  private attachTo(container: HTMLElement, el: HTMLElement) {
-    container.appendChild(el);
-  }
-
-  private getElementDistanceFromTop(
-    el: HTMLElement,
-    target: HTMLElement,
-  ): number {
-    let distance = 0;
-    while (el && el !== target) {
-      if (el.hidden) el = el.parentElement;
-      else {
-        distance += el.offsetTop;
-        el = el.offsetParent as HTMLElement;
-      }
-    }
-    return distance;
-  }
-
-  private scrollToChange(el: HTMLElement, target: HTMLElement) {
-    const topOffset = this.getElementDistanceFromTop(el, target) - 106;
-    target.scrollTop = topOffset;
-  }
-
-  private removeAllPins() {
-    const pins = document.querySelectorAll('.pin-container .pin');
-    pins.forEach((pin) => pin.remove());
   }
 
   private disableDocument() {
@@ -1375,22 +1191,11 @@ export class DocumentEditorComponent
     }
   }
 
-  public setPageTitle() {
-    this.pageTitle = [
-      this.documentConfig.proposalMetadata.stage,
-      this.documentConfig.proposalMetadata.type,
-      this.documentConfig.proposalMetadata.purpose,
-    ]
-      .filter(Boolean)
-      .join(' ');
-    this.pageTitle = this.sanitizePageTitle(this.pageTitle);
-  }
-
   private sanitizePageTitle(title: string): string {
-    if(!title){
+    if (!title) {
       return title;
     }
-    let resultTitle =  title.replace(/<del[^>]*?>[\s\S]*?<\/del>/gi, '');
+    let resultTitle = title.replace(/<del[^>]*?>[\s\S]*?<\/del>/gi, '');
     resultTitle = resultTitle.replace(/<\/?ins[^>]*?>/gi, '');
     return this.domSanitizer.sanitize(SecurityContext.HTML, resultTitle) || '';
   }
@@ -1406,33 +1211,6 @@ export class DocumentEditorComponent
       .subscribe((header: string) => {
         this.versionForViewHeaderTitle = header;
       });
-  }
-
-  private getVersionComparisonViewHeaderTitle(versions: Version[]) {
-    if (process.env.NG_APP_LEOS_INSTANCE === 'cn') {
-      if (versions.length === 2) {
-        return this.translate.instant('version.compare.header', {
-          oldVersion: this.formatVersionNumber(versions[0]),
-          newVersion: this.formatVersionNumber(versions[1]),
-        });
-      }
-      if (versions.length === 3) {
-        return this.translate.instant('version.double.compare.header', {
-          oldestVersion: this.formatVersionNumber(versions[0]),
-          newVersion: this.formatVersionNumber(versions[1]),
-          newestVersion: this.formatVersionNumber(versions[2]),
-        });
-      } else {
-        return this.translate.instant('version.compare.header.default.cn');
-      }
-    } else {
-      return versions.length === 2
-        ? this.translate.instant('version.compare.header', {
-            oldVersion: this.formatVersionNumber(versions[0]),
-            newVersion: this.formatVersionNumber(versions[1]),
-          })
-        : this.translate.instant('version.compare.header.default');
-    }
   }
 
   private getFormValues(): VersionSearchParams {
@@ -1485,19 +1263,12 @@ export class DocumentEditorComponent
     ]);
   }
 
-  private getIntermediateVersion(versions): Version {
-    if (process.env.NG_APP_LEOS_INSTANCE === 'cn' && versions.length === 3) {
-      return versions[2];
-    }
-    return null;
-  }
-
   private setPageMode(mode: PageMode) {
     if (this.pageMode === PageMode.ViewVersion) {
       this.closeVersionView(false);
     }
     if (this.pageMode === PageMode.CompareVersions) {
-      this.closeVersionComparisonView(false);
+      this.versionCompareService.closeVersionComparisonView(false);
     }
     if (this.pageMode === PageMode.Contribution) {
       this.closeContributionsView(false);
@@ -1509,91 +1280,5 @@ export class DocumentEditorComponent
         this.hostElRef?.nativeElement.querySelectorAll('.document-pane') ?? [];
       [...documentPanes].forEach((el) => (el.style.flexBasis = ''));
     });
-  }
-
-  private getFilteredParents(): HTMLElement[] {
-    const filteredParents: HTMLElement[] = [];
-    this.compareChanges.forEach((change) => {
-      const parent = change.parentElement;
-      if (
-        parent &&
-        !parent.classList.contains('leos-content-new-cn') &&
-        !parent.classList.contains('leos-content-removed-cn') &&
-        !parent.classList.contains('leos-content-new') &&
-        !parent.classList.contains('leos-content-removed') &&
-        !parent.classList.contains('leos-double-compare-removed') &&
-        !parent.classList.contains('leos-double-compare-added')
-      ) {
-        filteredParents.push(parent);
-      }
-    });
-    return filteredParents;
-  }
-
-  private getNavigationAnchors() {
-    const navigationAnchors: HTMLElement[] = [];
-    this.compareChanges.forEach((elem) => {
-      if (elem.tagName.toLowerCase() === 'span') {
-        if (!parentHasClass(elem, compareClasses)) {
-          if (
-            !navigationAnchors.find(
-              (element) => element.id === elem.parentElement.id,
-            )
-          ) {
-            navigationAnchors.push(elem.parentElement);
-          }
-        }
-        if (
-          parentHasClass(elem, compareClasses) &&
-          !parentHasClass(elem.parentElement, compareClasses)
-        ) {
-          if (
-            !navigationAnchors.find(
-              (element) => element.id === elem.parentElement.id,
-            )
-          ) {
-            navigationAnchors.push(elem.parentElement);
-          }
-        }
-
-        if (
-          parentHasClass(elem, compareClasses) &&
-          parentHasClass(elem.parentElement, compareClasses) &&
-          !parentHasClass(elem.parentElement.parentElement, compareClasses)
-        ) {
-          if (
-            !navigationAnchors.find(
-              (element) => element.id === elem.parentElement.parentElement.id,
-            )
-          ) {
-            navigationAnchors.push(elem.parentElement.parentElement);
-          }
-        }
-        if (
-          parentHasClass(elem, compareClasses) &&
-          parentHasClass(elem.parentElement, compareClasses) &&
-          parentHasClass(elem.parentElement.parentElement, compareClasses) &&
-          !parentHasClass(
-            elem.parentElement.parentElement.parentElement,
-            compareClasses,
-          )
-        ) {
-          if (
-            !navigationAnchors.find(
-              (element) =>
-                element.id ===
-                elem.parentElement.parentElement.parentElement.id,
-            )
-          ) {
-            navigationAnchors.push(
-              elem.parentElement.parentElement.parentElement,
-            );
-          }
-        }
-      } else {
-        navigationAnchors.push(elem);
-      }
-    });
-    this.navigationAnchorsList = navigationAnchors;
   }
 }

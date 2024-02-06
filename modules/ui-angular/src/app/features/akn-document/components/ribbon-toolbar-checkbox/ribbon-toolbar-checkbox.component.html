@@ -2,6 +2,7 @@
   euiInputGroup
   *ngIf="!checkboxItem.isSlider"
   [id]="checkboxItem.id"
+  [ngClass]="checkboxItem.cssClasses"
   class="eui-u-flex eui-u-flex-row p-0 flex-nowrap justify-content-between"
 >
   <label euiLabel euiSize2XS>{{ checkboxItem.label }}</label>
@@ -18,6 +19,7 @@
 <div
   *ngIf="checkboxItem.isSlider"
   class="eui-u-flex eui-u-flex-row p-0 flex-nowrap justify-content-between"
+  [ngClass]="checkboxItem.cssClasses"
 >
   <eui-slide-toggle
     euiResponsive

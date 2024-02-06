@@ -3,12 +3,27 @@
   <div
     [id]="sectionItem.id"
     class="section-content"
+    [ngClass]="sectionItem.cssClasses"
     *ngIf="
       (!resizeMap.get(sectionItem.id) && sectionItem.children?.length > 0) ||
       sectionItem.children.length === 1
     "
   >
-    <ng-template *ngTemplateOutlet="sectionItems"></ng-template>
+    <button *ngIf="sectionItem.closable"
+            euiIconButton
+            euiSizeS
+            euiBasicButton
+            euiRounded
+            euiButton
+            euiPrimary
+            (click)="sectionItem.closeFn()" class="section-close-icon">
+          <span
+            class="eui-icon eui-icon-times-circle"
+            euiIcon
+          ></span>
+    </button>
+
+    <ng-template *ngTemplateOutlet="sectionItems; context: { items: sectionItem.children }"></ng-template>
   </div>
   <!-- Case where the item gets resized (sections with more than 1 children) -->
   <div
@@ -32,7 +47,7 @@
       </button>
       <eui-dropdown-content>
         <div class="m-2">
-          <ng-template *ngTemplateOutlet="sectionItems"></ng-template>
+          <ng-template *ngTemplateOutlet="sectionItems; context: { items: sectionItem.children }"></ng-template>
         </div>
       </eui-dropdown-content>
     </eui-dropdown>
@@ -48,11 +63,15 @@
   </div>
 </div>
 
-<ng-template #sectionItems>
+<ng-template #sectionItems let-items="items">
   <ng-container
-    *ngFor="let actionItem of sectionItem.children"
+    *ngFor="let actionItem of items"
     class="section-items"
   >
+    <div *ngIf="actionItem.type === IRibbonToolbarType.GROUP"
+         [ngClass]="actionItem.cssClasses">
+      <ng-template *ngTemplateOutlet="sectionItems; context: { items: actionItem.children }"></ng-template>
+    </div>
     <app-ribbon-toolbar-button
       *ngIf="actionItem.type === IRibbonToolbarType.BUTTON"
       [buttonItem]="actionItem"
@@ -63,10 +82,20 @@
       [checkboxItem]="actionItem"
       [isOverflow]="resizeMap.get(sectionItem.id)"
     ></app-ribbon-toolbar-checkbox>
+    <!-- && !resizeMap.get(sectionItem.id) -->
     <app-ribbon-toolbar-dropdown
       *ngIf="actionItem.type === IRibbonToolbarType.DROPDOWN"
       [dropdownItem]="actionItem"
       [isOverflow]="resizeMap.get(sectionItem.id)"
-    ></app-ribbon-toolbar-dropdown>
+    >
+    </app-ribbon-toolbar-dropdown>
+    <!-- case for dropdown when over-sized and put inside a dropdown
+     button, the click events get messed and the dropdown doesn't behave as expected -->
+    <!--    <div class="eui-u-flex eui-u-flex-column"-->
+    <!--         *ngIf="shouldRenderDropdownItemsAsRibbonItems(actionItem)"-->
+    <!--    >-->
+    <!--      <ng-template-->
+    <!--        *ngTemplateOutlet="sectionItems; context: { items: mapEuiDropdownMenuItemToRibbonToolbarItems(actionItem?.items) }"></ng-template>-->
+    <!--    </div>-->
   </ng-container>
 </ng-template>

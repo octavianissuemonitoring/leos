@@ -27,6 +27,7 @@ import { AppConfigService } from '@/core/services/app-config.service';
 import { DocumentSearchParams } from '@/features/akn-document/models';
 import { Version } from '@/features/akn-document/models/versions';
 import { TableOfContentService } from '@/features/akn-document/services/table-of-content.service';
+import { VersionCompareService } from '@/features/akn-document/services/version-compare.service';
 import {
   AnnotateOperationMode,
   Collaborator,
@@ -83,13 +84,11 @@ export type DocumentRefAndCategory = {
   providedIn: 'root',
 })
 export class DocumentService implements OnDestroy {
-  compareModeEnabled$: Observable<boolean>;
   contributionModeEnabled$: Observable<boolean>;
   documentView$: Observable<DocumentViewResponse | null>;
   didDocumentLoadAndRender$: Observable<boolean>;
   versionView$: Observable<DocumentViewResponse | null>;
   cleanVersionView$: Observable<DocumentViewResponse | null>;
-  versionCompareView$: Observable<string>;
   searchPaneOpen$: Observable<boolean>;
   searchParams$: Observable<DocumentSearchParams>;
   versions$: Observable<Version[]>;
@@ -98,7 +97,6 @@ export class DocumentService implements OnDestroy {
   recentChanges$: Observable<Version[]>;
   documentConfig$: Observable<DocumentConfig>;
   versionId$: Observable<string | null>;
-  versionCompareIds$: Observable<Version[]>;
   searchResultIndexArray: any[];
   focusedSearchResult: any | null;
   currentSearchResults: Array<SearchMatchVO>;
@@ -165,7 +163,6 @@ export class DocumentService implements OnDestroy {
   private contributionViewAndMergeBS = new BehaviorSubject<
     [DocumentViewResponse, ContributionVO]
   >(null);
-  private compareModeEnabledBS = new BehaviorSubject(false);
   private resetZoomBS = new BehaviorSubject<void>(null);
   private contributionModeEnabledBS = new BehaviorSubject(false);
   private contributionsBS = new BehaviorSubject<ContributionVO[]>([]);
@@ -181,7 +178,6 @@ export class DocumentService implements OnDestroy {
   private versionLatestBS = new BehaviorSubject<Version>(null);
   private versionSearchOpenBS = new BehaviorSubject(false);
   private versionIdBS = new BehaviorSubject<string | null>(null);
-  private versionCompareIdsBS = new BehaviorSubject<Version[]>([]);
   private versionSearchParamsBS = new BehaviorSubject({
     type: 'all',
     author: '',
@@ -290,7 +286,6 @@ export class DocumentService implements OnDestroy {
     );
     this.contributions$ = this.contributionsBS.asObservable();
 
-    this.compareModeEnabled$ = this.compareModeEnabledBS.asObservable();
     this.contributionModeEnabled$ =
       this.contributionModeEnabledBS.asObservable();
     this.searchPaneOpen$ = this.searchPaneOpenBS.asObservable();
@@ -303,7 +298,6 @@ export class DocumentService implements OnDestroy {
       .asObservable()
       .pipe(filter(Boolean));
     this.versionId$ = this.versionIdBS.asObservable();
-    this.versionCompareIds$ = this.versionCompareIdsBS.asObservable();
     this.versionFilter$ = this.versionFilterBS.asObservable();
     this.searchParams$ = this.searchParamsBS.pipe(
       distinctUntilChanged(DocumentService.searchStateComparator),
@@ -344,30 +338,6 @@ export class DocumentService implements OnDestroy {
       combineLatestWith(this.documentRefAndCategory$),
       mergeMap(([versionId, option]) =>
         this.getDocumentVersion(option.category, versionId),
-      ),
-    );
-
-    this.versionCompareView$ = this.versionCompareIds$.pipe(
-      takeUntil(this.destroy$),
-      distinctUntilChanged(),
-      combineLatestWith(this.documentRefAndCategory$),
-      mergeMap(([versionToCompare, option]) =>
-        versionToCompare.length > 2
-          ? this.getDocumentVersionsDoubleComparison(
-              option.ref,
-              option.category,
-              versionToCompare[2],
-              versionToCompare[1] !== undefined ? versionToCompare[1] : null,
-              versionToCompare[0],
-            )
-          : versionToCompare.length > 1
-          ? this.getDocumentVersionsSimpleComparison(
-              option.ref,
-              option.category,
-              versionToCompare[1],
-              versionToCompare[0],
-            )
-          : of(''),
       ),
     );
 
@@ -984,22 +954,11 @@ export class DocumentService implements OnDestroy {
   }
 
   setVersionCompareIds(versions: Version[]) {
-    this.versionCompareIdsBS.next(versions);
-  }
-
-  getVersionCompareIds() {
-    return this.versionCompareIdsBS.value;
+    // this.compares.next(versions);
   }
 
   setVersionFilter(filterValue: string) {
     this.versionFilterBS.next(filterValue);
-  }
-
-  toggleCompareMode(enabled?: boolean) {
-    this.toggleSubject(this.compareModeEnabledBS, enabled);
-    this.compareModeEnabledBS.pipe(take(1)).subscribe((e) => {
-      if (!e) this.setVersionCompareIds([]);
-    });
   }
 
   toggleSearchPane(open?: boolean) {
@@ -1103,33 +1062,6 @@ export class DocumentService implements OnDestroy {
       .subscribe(() => {
         this.setDocumentRefAndCategory(this.documentRef, this.documentType);
       });
-  }
-
-  validateNodeDrop(
-    draggedNodeId: string[],
-    draggedNodeTagName: string,
-    targetNodeId: string,
-    targetNodeTagName: string,
-    parentNodeId: string,
-    parentNodeTagName: string,
-    position: string,
-    documentType: string,
-    documentRef: string,
-  ) {
-    return this.http.post<NodeValidationResponse>(
-      `${apiBaseUrl}/secured/toc/${documentRef}/validate-node-drop`,
-      {
-        draggedNodeId,
-        draggedNodeTagName,
-        targetNodeId,
-        targetNodeTagName,
-        parentNodeId,
-        parentNodeTagName,
-        position: position.toUpperCase(),
-        documentRef,
-        documentType: documentType.toUpperCase(),
-      },
-    );
   }
 
   get documentRef() {
@@ -1274,46 +1206,6 @@ export class DocumentService implements OnDestroy {
     documentType = documentType === 'coverpage' ? 'coverPage' : documentType;
     return this.http.get<DocumentViewResponse>(
       `${apiBaseUrl}/secured/${documentType}/${versionId}/show-version`,
-    );
-  }
-
-  getDocumentVersionsDoubleComparison(
-    documentRef: string,
-    documentType: string,
-    newVersion: Version,
-    intermediateVersion: Version,
-    oldVersion: Version,
-  ) {
-    documentType = documentType === 'coverpage' ? 'coverPage' : documentType;
-    //TODO : We should split logic for CN instnaces on services to DocumentServiceMandate (Council) && DocumentServiceProposal (Commision) see the proposed MR for more
-    if (
-      process.env.NG_APP_LEOS_INSTANCE === 'cn' &&
-      intermediateVersion !== null
-    ) {
-      return this.http.post<string>(
-        `${apiBaseUrl}/secured/document/double-compare/${documentType}/${documentRef}`,
-        {
-          originalProposalId: this.getVersionReferenceString(oldVersion),
-          intermediateMajorId:
-            this.getVersionReferenceString(intermediateVersion) ?? null,
-          currentId: this.getVersionReferenceString(newVersion),
-        },
-        { responseType: 'text' as 'json' },
-      );
-    }
-  }
-
-  getDocumentVersionsSimpleComparison(
-    documentRef: string,
-    documentType: string,
-    newVersion: Version,
-    oldVersion: Version,
-  ) {
-    documentType = documentType === 'coverpage' ? 'coverPage' : documentType;
-    //TODO : We should split logic for CN instnaces on services to DocumentServiceMandate (Council) && DocumentServiceProposal (Commision) see the proposed MR for more
-    return this.http.get<string>(
-      `${apiBaseUrl}/secured/${documentType}/${newVersion.documentId}/compare/${oldVersion.documentId}`,
-      { responseType: 'text' as 'json' },
     );
   }
 

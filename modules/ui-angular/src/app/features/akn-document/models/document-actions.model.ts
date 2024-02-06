@@ -5,6 +5,7 @@ export enum IRibbonToolbarType {
   'DROPDOWN',
   'CHECKBOX',
   'SECTION',
+  'GROUP',
 }
 
 export type TypeClass =
@@ -37,7 +38,7 @@ export interface IBaseRibbonToolbarItem {
   svgType?: SvgType;
   disabled?: boolean;
   actionFn?: (...args) => void; // callable action
-  cssClasses?: string[]; // used for adding different styles to the item
+  cssClasses?: string; // used for adding different styles to the item
   label?: string; //no need for every section to have a name
   description?: string; //used for a tooltip ?
   euiStyle?: TypeClass;
@@ -49,10 +50,18 @@ export interface IRibbonToolbarSection extends IBaseRibbonToolbarItem {
   type: IRibbonToolbarType.SECTION;
   order: number;
   children: IRibbonToolbarItem[];
+  closable?: boolean;
+  closeFn?: (...args) => void;
+}
+
+export interface IRibbonToolbarGroup extends IBaseRibbonToolbarItem {
+  type: IRibbonToolbarType.GROUP;
+  children: IRibbonToolbarItem[];
 }
 
 export interface IRibbonToolbarButton extends IBaseRibbonToolbarItem {
   type: IRibbonToolbarType.BUTTON;
+  basicButton?: boolean;
 }
 
 export interface IRibbonToolbarDropdown extends IBaseRibbonToolbarItem {
@@ -70,4 +79,5 @@ export type IRibbonToolbarItem =
   | IRibbonToolbarButton
   | IRibbonToolbarDropdown
   | IRibbonToolbarCheckbox
-  | IRibbonToolbarSection;
+  | IRibbonToolbarSection
+  | IRibbonToolbarGroup;

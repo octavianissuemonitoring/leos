@@ -16,6 +16,7 @@ import {
 import { CKEditorService } from '@/features/akn-document/services/ckeditor.service';
 import { DocumentActionsService } from '@/features/akn-document/services/document-actions.service';
 import { ImportService } from '@/features/akn-document/services/import.service';
+import { VersionCompareService } from '@/features/akn-document/services/version-compare.service';
 import {
   EXPORT_DROPDOWN_EXPORT_CLEAN_VERSION_ID,
   EXPORT_DROPDOWN_EXPORT_TO_ECONSILIUM,
@@ -42,6 +43,7 @@ export class DocumentActionsMandateService extends DocumentActionsService {
     protected dialogService: EuiDialogService,
     protected environmentService: EnvironmentService,
     protected importService: ImportService,
+    protected versionCompareService: VersionCompareService,
   ) {
     super(
       router,
@@ -53,6 +55,7 @@ export class DocumentActionsMandateService extends DocumentActionsService {
       environmentService,
       formBuilder,
       importService,
+      versionCompareService,
     );
   }
 
