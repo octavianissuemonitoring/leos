@@ -133,6 +133,16 @@ export class VersionCompareService {
     });
   }
 
+  downloadVersionOfFile() {
+    this.versionCompareIds$.pipe(take(1)).subscribe((versions) => {
+      this.documentService.compareDocumentsDownloadDocuwrite(
+        versions[1],
+        versions[0],
+        this.getIntermediateVersion(versions),
+      );
+    });
+  }
+
   handlePrevChange() {
     if (this.navigationAnchorIndex > -1) {
       // this.isScrollFromButton = true;
