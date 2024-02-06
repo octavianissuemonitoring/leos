@@ -214,9 +214,7 @@ export abstract class DocumentActionsService {
   private buildActions(versionLabel: string): IRibbonToolbarSection[] {
     const commonItems = this.buildCommonItems(versionLabel);
     const instanceSpecificItems = this.getInstanceSpecificItem(commonItems);
-    const items = [...commonItems, ...instanceSpecificItems].filter(
-      (section) => section && section.children?.length > 0,
-    );
+    const items = [...commonItems, ...instanceSpecificItems].filter(Boolean);
     this.onEditorDisableButtons(LIST_OF_DISABLE_BUTTONS);
     return items.sort((a, b) => a.order - b.order);
   }
