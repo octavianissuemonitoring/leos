@@ -80,10 +80,13 @@ export type DocumentRefAndCategory = {
   category: string;
 };
 
+const BASE_EC_VERSION = '0.1.0';
+
 @Injectable({
   providedIn: 'root',
 })
 export class DocumentService implements OnDestroy {
+  pageTitle$: Observable<string>;
   contributionModeEnabled$: Observable<boolean>;
   documentView$: Observable<DocumentViewResponse | null>;
   didDocumentLoadAndRender$: Observable<boolean>;
@@ -150,7 +153,6 @@ export class DocumentService implements OnDestroy {
   }>;
   pageSize = 10;
   isReloadRequired = false;
-  titlePageBS = new BehaviorSubject<string | null>(null);
   public trackChangesStatus$: Observable<{
     isTrackChangesEnabled: boolean;
     isTrackChangesShowed: boolean;
@@ -160,6 +162,7 @@ export class DocumentService implements OnDestroy {
     false,
     undefined,
   ]);
+  private documentPageTitleBS = new BehaviorSubject<string>('');
   private contributionViewAndMergeBS = new BehaviorSubject<
     [DocumentViewResponse, ContributionVO]
   >(null);
@@ -266,6 +269,7 @@ export class DocumentService implements OnDestroy {
     this.isContributionDeclinedOrProcessed$ =
       this.isContributionDeclinedOrProcessedBS.asObservable();
     this.didDocumentLoadAndRender$ = this.isDocumentLoadedBS.asObservable();
+    this.pageTitle$ = this.documentPageTitleBS.asObservable();
     this.documentRefAndCategory$ = this.documentRefAndCategoryBS
       .asObservable()
       .pipe(filter(Boolean), distinctUntilChanged());
@@ -340,6 +344,27 @@ export class DocumentService implements OnDestroy {
         this.getDocumentVersion(option.category, versionId),
       ),
     );
+
+    this.versionLatest$.subscribe((version) => {
+      if (version)
+        this.setPageSubTitle(
+          this.formatVersionNumber(version),
+          version.createdBy,
+          version.updatedDate,
+          null,
+          null,
+        );
+    });
+
+    this.documentView$.subscribe((documentView) => {
+      this.setPageSubTitle(
+        documentView.versionInfoVO.documentVersion,
+        `${documentView.versionInfoVO.lastModifiedBy} (${documentView.versionInfoVO.entity})`,
+        documentView.versionInfoVO.lastModificationInstant,
+        documentView.versionInfoVO.baseVersionTitle,
+        documentView.versionInfoVO.revisedBaseVersion,
+      );
+    });
 
     this.resetZoom$ = this.resetZoomBS.asObservable();
 
@@ -516,9 +541,7 @@ export class DocumentService implements OnDestroy {
   }
 
   getDocumentForUser(ref: string, user: string) {
-    return this.http.get(
-      `${apiBaseUrl}/secured/search/${user}/${ref}`,
-    );
+    return this.http.get(`${apiBaseUrl}/secured/search/${user}/${ref}`);
   }
 
   getIntermediateVersions(version: Version, pageIndex, pageSize) {
@@ -1333,7 +1356,7 @@ export class DocumentService implements OnDestroy {
   }
 
   updateTitle(newTitle: string): void {
-    this.titlePageBS.next(newTitle);
+    this.documentPageTitleBS.next(newTitle);
   }
 
   viewAndMergeContribution(contribution: ContributionVO) {
@@ -1753,5 +1776,44 @@ export class DocumentService implements OnDestroy {
     return v
       ? `${v.versionNumber.major}.${v.versionNumber.intermediate}.${v.versionNumber.minor}`
       : null;
+  }
+
+  private setPageSubTitle(
+    documentVersion,
+    updatedBy,
+    updatedDate,
+    baseVersionTitle,
+    revisedBaseVersion,
+  ) {
+    if (this.isCNInstance() && BASE_EC_VERSION !== revisedBaseVersion) {
+      this.translate
+        .get('page.editor.base.revision.toolbar.info', {
+          version: documentVersion,
+          updatedByFull: updatedBy,
+          updatedOn: updatedDate,
+          baseVersionTitle,
+          revisedBaseVersion,
+        })
+        .pipe(takeUntil(this.destroy$), take(1))
+        .subscribe((subTitle: string) => {
+          this.documentPageTitleBS.next(subTitle);
+        });
+    } else {
+      this.translate
+        .get('page.editor.subtitle', {
+          version: documentVersion,
+          updatedByFull: updatedBy,
+          updatedOn: updatedDate,
+        })
+        .pipe(takeUntil(this.destroy$), take(1))
+        .subscribe((subTitle: string) => {
+          this.documentPageTitleBS.next(subTitle);
+        });
+    }
+  }
+
+  private formatVersionNumber(version: Version): string {
+    const { major, intermediate, minor } = version.versionNumber;
+    return `${major}.${intermediate}.${minor}`;
   }
 }

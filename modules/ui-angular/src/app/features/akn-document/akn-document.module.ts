@@ -60,6 +60,7 @@ import { ValidateTocProposalService } from './services/validate-node-drop.propos
 import { ValidateTocService } from './services/validate-node-drop.service';
 import {MergeActionsService} from "@/features/akn-document/services/merge-actions.service";
 import {MergeActionsComponent} from "@/shared/components/merge-actions/merge-actions.component";
+import { RibbonToolbarLabelComponent } from './components/ribbon-toolbar-label/ribbon-toolbar-label.component';
 
 export const DOCUMENT_ACTIONS_SERVICE =
   new InjectionToken<DocumentActionsService>('DocumentActionsService');
@@ -98,6 +99,7 @@ export const DOCUMENT_ACTIONS_SERVICE =
     DocumentActionsDropdownComponent,
     ImportFromJournalComponent,
     DownloadEconsiliumComponent,
+    RibbonToolbarLabelComponent,
   ],
   imports: [
     CommonModule,

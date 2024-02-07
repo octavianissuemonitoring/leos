@@ -6,6 +6,7 @@ export enum IRibbonToolbarType {
   'CHECKBOX',
   'SECTION',
   'GROUP',
+  'LABEL',
 }
 
 export type TypeClass =
@@ -43,15 +44,21 @@ export interface IBaseRibbonToolbarItem {
   description?: string; //used for a tooltip ?
   euiStyle?: TypeClass;
   euiSize?: SizeClass;
-  resizeOrder?: number;
+}
+
+export interface IRibbonToolbarLabel extends IBaseRibbonToolbarItem {
+  type: IRibbonToolbarType.LABEL;
+  truncatedLabel?: string;
 }
 
 export interface IRibbonToolbarSection extends IBaseRibbonToolbarItem {
   type: IRibbonToolbarType.SECTION;
   order: number;
+  resizeOrder: number;
   children: IRibbonToolbarItem[];
   closable?: boolean;
   closeFn?: (...args) => void;
+  sectionContainerCssClasses?: string;
 }
 
 export interface IRibbonToolbarGroup extends IBaseRibbonToolbarItem {
@@ -80,4 +87,5 @@ export type IRibbonToolbarItem =
   | IRibbonToolbarDropdown
   | IRibbonToolbarCheckbox
   | IRibbonToolbarSection
-  | IRibbonToolbarGroup;
+  | IRibbonToolbarGroup
+  | IRibbonToolbarLabel;

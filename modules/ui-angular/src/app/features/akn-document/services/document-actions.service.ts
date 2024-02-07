@@ -160,7 +160,7 @@ export abstract class DocumentActionsService {
 
   protected isMandateExplanatory(): boolean {
     return (
-      this.isCN(),
+      this.isCN() &&
       this.isDocumentTypeTheSame(
         this.documentService.documentType,
         'COUNCIL_EXPLANATORY',
@@ -216,6 +216,27 @@ export abstract class DocumentActionsService {
       editSection,
       reloadSection,
     ];
+  }
+
+  private buildDocumentInformationSection(
+    documentTitle: string,
+  ): IRibbonToolbarSection {
+    return {
+      type: IRibbonToolbarType.SECTION,
+      id: 'label-section-id',
+      label: 'Document Information',
+      cssClasses: '',
+      order: 1,
+      resizeOrder: 1,
+      children: [
+        {
+          id: 'label-id',
+          type: IRibbonToolbarType.LABEL,
+          label: documentTitle,
+          truncatedLabel: documentTitle.split('-')[0].trim(),
+        },
+      ],
+    };
   }
 
   private buildSaveSection(): IRibbonToolbarSection {
@@ -462,7 +483,8 @@ export abstract class DocumentActionsService {
     return {
       type: IRibbonToolbarType.SECTION,
       id: COMPARE_SECTION_ID,
-      cssClasses: 'eui-u-flex eui-u-flex-row',
+      cssClasses: 'eui-u-flex eui-u-flex-row app-u-gap-xs',
+      sectionContainerCssClasses: 'overlay-versions-compare',
       children: this.buildCompareSectionItems(),
       label: compareVersionInfo || '',
       svgType: 'sharp',
@@ -470,6 +492,7 @@ export abstract class DocumentActionsService {
       closable: true,
       closeFn: () => this.versionCompareService.closeVersionComparisonView(),
       order: 7,
+      resizeOrder: 6,
     };
   }
 
@@ -518,7 +541,7 @@ export abstract class DocumentActionsService {
         type: IRibbonToolbarType.DROPDOWN,
         id: COMPARE_EXPORT_DROPDOWN_ID,
         euiSize: 's',
-        euiStyle: 'primary',
+        euiStyle: 'secondary',
         label: 'Export',
         iconClass: 'eui-icon-more-vertical',
         items: this.buildCompareSectionExportOptions(),

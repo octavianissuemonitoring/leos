@@ -10,6 +10,7 @@ import {
   AfterViewInit,
   Component,
   Inject,
+  Input,
   OnDestroy,
   OnInit,
 } from '@angular/core';
@@ -19,6 +20,7 @@ import { Observable } from 'rxjs';
 import { DOCUMENT_ACTIONS_SERVICE } from '@/features/akn-document/akn-document.module';
 import { IRibbonToolbarSection } from '@/features/akn-document/models/document-actions.model';
 import { DocumentActionsService } from '@/features/akn-document/services/document-actions.service';
+import { DocumentService } from '@/shared/services/document.service';
 
 import { RibbonToolbarBaseComponent } from '../../components/ribbon-toolbar-base/ribbon-toolbar-base.component';
 
@@ -67,6 +69,7 @@ export class RibbonToolbarContainerComponent
   constructor(
     @Inject(DOCUMENT_ACTIONS_SERVICE)
     private documentActionsService: DocumentActionsService,
+    private documentService: DocumentService,
     @Inject(DOCUMENT) private document: Document,
   ) {
     super();

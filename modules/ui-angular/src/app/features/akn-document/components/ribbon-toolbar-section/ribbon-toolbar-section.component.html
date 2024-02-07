@@ -1,4 +1,4 @@
-<div class="section-container">
+<div class="section-container" [ngClass]="sectionItem.sectionContainerCssClasses">
   <!-- Normal rendering for items not resized or sections with one children in this case children = section -->
   <div
     [id]="sectionItem.id"
@@ -72,6 +72,10 @@
          [ngClass]="actionItem.cssClasses">
       <ng-template *ngTemplateOutlet="sectionItems; context: { items: actionItem.children }"></ng-template>
     </div>
+    <app-ribbon-toolbar-label *ngIf="actionItem.type === IRibbonToolbarType.LABEL"
+                              [labelItem]="actionItem"
+                              [isOverflow]="resizeMap.get(sectionItem.id)"
+    ></app-ribbon-toolbar-label>
     <app-ribbon-toolbar-button
       *ngIf="actionItem.type === IRibbonToolbarType.BUTTON"
       [buttonItem]="actionItem"

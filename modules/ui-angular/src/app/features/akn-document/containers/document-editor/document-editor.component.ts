@@ -89,12 +89,13 @@ enum PageMode {
 export class DocumentEditorComponent
   implements OnDestroy, OnInit, AfterViewInit
 {
+  pageTitle$: Observable<string>;
+
   presenterId: string;
   connectedEntity: string;
   containerId = 'docContainer';
   documentRef: string;
   documentType: string;
-  pageTitle: string;
   pageSubTitle: string;
   proposalRef: string;
   showStatusFilter: boolean;
@@ -129,7 +130,6 @@ export class DocumentEditorComponent
   isCNInstance = process.env.NG_APP_LEOS_INSTANCE === 'cn';
 
   id: string;
-  baseECVersion = '0.1.0';
 
   showContributionsPane = false;
   isVersionsPaneExpanded = false;
@@ -157,9 +157,6 @@ export class DocumentEditorComponent
   protected milestoneViewData: MilestoneDescriptor = null;
   protected PageMode = PageMode;
   protected pageMode = PageMode.Normal;
-
-  @ViewChild('eConsiliumModal')
-  eConsiliumModal: DownloadEconsiliumModalComponent;
 
   @ViewChild('tocPane', { read: ElementRef }) tocPaneElement: ElementRef;
   @ViewChild('documentPane', { read: ElementRef })
@@ -258,13 +255,6 @@ export class DocumentEditorComponent
         this.loadingService.setTaskOver('refresh', this.documentRef);
         this.documentService.setDidDocumentLoadAndRender(true);
         this.loadDocument = true;
-        this.setPageSubTitle(
-          documentView.versionInfoVO.documentVersion,
-          `${documentView.versionInfoVO.lastModifiedBy} (${documentView.versionInfoVO.entity})`,
-          documentView.versionInfoVO.lastModificationInstant,
-          documentView.versionInfoVO.baseVersionTitle,
-          documentView.versionInfoVO.revisedBaseVersion,
-        );
         this.proposalRef = documentView.proposalRef;
       });
 
@@ -294,6 +284,10 @@ export class DocumentEditorComponent
           this.setVersionForViewHeader(versionView.versionInfoVO);
         }
       });
+
+    this.pageTitle$ = this.documentService.pageTitle$.pipe(
+      takeUntil(this.destroy$),
+    );
 
     this.documentService.cleanVersionView$
       .pipe(takeUntil(this.destroy$))
@@ -331,7 +325,6 @@ export class DocumentEditorComponent
       .pipe(takeUntil(this.destroy$))
       .subscribe((config) => {
         this.documentConfig = config;
-        this.setPageTitle();
         this.manageBreadCrumbsDocumentScreen();
       });
 
@@ -374,17 +367,6 @@ export class DocumentEditorComponent
           this.contribution = contribution;
         }
       });
-
-    this.documentService.versionLatest$.subscribe((version) => {
-      if (version)
-        this.setPageSubTitle(
-          this.formatVersionNumber(version),
-          version.createdBy,
-          version.updatedDate,
-          null,
-          null,
-        );
-    });
   }
 
   ngAfterViewInit(): void {
@@ -465,60 +447,12 @@ export class DocumentEditorComponent
           });
         }
       });
-
-    this.documentService.titlePageBS
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((title) => {
-        this.pageTitle = this.sanitizePageTitle(title);
-      });
   }
 
   onSearch() {
     const values = this.versionSearchForm.value;
     this.documentService.setVersionSearchParams(values);
   }
-
-  toggleSyncScroll() {
-    this.syncScrollingService.setSyncScroll(
-      !this.syncScrollingService.isSyncScrollEnabled,
-    );
-  }
-
-  // downloadVersionOfFile() {
-  //   this.documentService.versionCompareIds$
-  //     .pipe(take(1))
-  //     .subscribe((versions) => {
-  //       this.documentService.compareDocumentsDownloadDocuwrite(
-  //         versions[1],
-  //         versions[0],
-  //         this.getIntermediateVersion(versions),
-  //       );
-  //     });
-  // }
-  //
-  // downloadVersionOfPDF() {
-  //   this.documentService.versionCompareIds$
-  //     .pipe(take(1))
-  //     .subscribe((versions) => {
-  //       this.documentService.compareDocumentsDownloadPDF(
-  //         versions[1],
-  //         versions[0],
-  //         this.getIntermediateVersion(versions),
-  //       );
-  //     });
-  // }
-
-  // downloadVersionOfFileEConsil() {
-  //   this.documentService.versionCompareIds$
-  //     .pipe(take(1))
-  //     .subscribe((versions) => {
-  //       this.eConsiliumModal.open({
-  //         currentVersion: versions[1],
-  //         originalVersion: versions[0],
-  //         intermediateVersion: this.getIntermediateVersion(versions),
-  //       });
-  //     });
-  // }
 
   ngOnDestroy() {
     //remove every session related actions from the user and clean the document relaod if it is present
@@ -623,31 +557,6 @@ export class DocumentEditorComponent
     }
   }
 
-  confirmAnnexStructureChange() {
-    const nextAnnexStructure =
-      this.documentConfig.documentsMetadata.find(
-        (d) => d.ref === this.documentRef,
-      ).template === 'SG-018'
-        ? 'level'
-        : 'article';
-
-    const content = this.tranlsateService.instant(
-      `editor-switch-annex-structure-to-${nextAnnexStructure}-content`,
-    );
-    const conteSanitized = this.domSanitizer.bypassSecurityTrustHtml(content);
-
-    this.dialogService.openDialog({
-      title: this.tranlsateService.instant(
-        'editor.annex-structure-change-title',
-      ),
-      content: conteSanitized as TemplatePortal,
-      acceptLabel: 'Confirm',
-      accept: () => {
-        this.handleAnnexChangeStructure();
-      },
-    });
-  }
-
   handleSave() {
     const toc = cloneDeep(this.tocStructure);
     this.prepareTocForSave(toc);
@@ -740,12 +649,6 @@ export class DocumentEditorComponent
     this.versionCompareService.toggleCompareMode();
   }
 
-  // closeVersionComparisonView(setMode = true) {
-  //   if (setMode) this.setPageMode(PageMode.Normal);
-  //   this.clearVersionComparisonView();
-  //   this.documentService.toggleCompareMode(false);
-  // }
-
   handleClose() {
     const proposalRef = this.documentConfig.proposalMetadata.ref;
     if (this.document.querySelectorAll('.cke').length > 0) {
@@ -754,15 +657,6 @@ export class DocumentEditorComponent
       this.cdkEditor.closeElementEditor();
       this.router.navigate([`/collection/${proposalRef}`]);
     }
-  }
-
-  handleAnnexChangeStructure() {
-    this.documentService
-      .switchDocumentStructure()
-      .pipe(take(1))
-      .subscribe(() => {
-        this.reloadComponent();
-      });
   }
 
   onCancelClose() {
@@ -937,18 +831,6 @@ export class DocumentEditorComponent
     this.markContributionAsProcessedDialog.closeDialog();
   }
 */
-
-  setPageTitle() {
-    this.pageTitle = [
-      this.documentConfig.proposalMetadata.stage,
-      this.documentConfig.proposalMetadata.type,
-      this.documentConfig.proposalMetadata.purpose,
-    ]
-      .filter(Boolean)
-      .join(' ');
-    this.pageTitle =
-      this.domSanitizer.sanitize(SecurityContext.HTML, this.pageTitle) || '';
-  }
 
   protected exploreMilestone(version: Version) {
     this.milestoneViewData = {
@@ -1157,40 +1039,6 @@ export class DocumentEditorComponent
     return akomantosoEl.outerHTML;
   }
 
-  private setPageSubTitle(
-    documentVersion,
-    updatedBy,
-    updatedDate,
-    baseVersionTitle,
-    revisedBaseVersion,
-  ) {
-    if (this.isCNInstance && this.baseECVersion !== revisedBaseVersion) {
-      this.translate
-        .get('page.editor.base.revision.toolbar.info', {
-          version: documentVersion,
-          updatedByFull: updatedBy,
-          updatedOn: updatedDate,
-          baseVersionTitle,
-          revisedBaseVersion,
-        })
-        .pipe(takeUntil(this.destroy$), take(1))
-        .subscribe((subTitle: string) => {
-          this.pageSubTitle = subTitle;
-        });
-    } else {
-      this.translate
-        .get('page.editor.subtitle', {
-          version: documentVersion,
-          updatedByFull: updatedBy,
-          updatedOn: updatedDate,
-        })
-        .pipe(takeUntil(this.destroy$), take(1))
-        .subscribe((subTitle: string) => {
-          this.pageSubTitle = subTitle;
-        });
-    }
-  }
-
   private sanitizePageTitle(title: string): string {
     if (!title) {
       return title;
@@ -1219,11 +1067,6 @@ export class DocumentEditorComponent
       type: type ?? 'all',
       author: author ?? '',
     };
-  }
-
-  private formatVersionNumber(version: Version): string {
-    const { major, intermediate, minor } = version.versionNumber;
-    return `${major}.${intermediate}.${minor}`;
   }
 
   private getBreadCrumbsDocumentName(name: string): string {
