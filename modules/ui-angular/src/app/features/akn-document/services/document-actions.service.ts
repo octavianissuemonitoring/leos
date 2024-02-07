@@ -11,7 +11,13 @@ import { Router } from '@angular/router';
 import { EuiDialogConfig, EuiDialogService } from '@eui/components/eui-dialog';
 import { EuiDropdownButtonMenuItem } from '@eui/components/eui-dropdown-button-menu';
 import { TranslateService } from '@ngx-translate/core';
-import { BehaviorSubject, combineLatest, Observable, take } from 'rxjs';
+import {
+  BehaviorSubject,
+  combineLatest,
+  Observable,
+  take,
+  takeUntil,
+} from 'rxjs';
 
 import { CKEditorService } from '@/features/akn-document/services/ckeditor.service';
 import { ImportService } from '@/features/akn-document/services/import.service';
@@ -66,6 +72,7 @@ export abstract class DocumentActionsService {
   public actionsItems$: Observable<IRibbonToolbarSection[]>;
   isTrackChangesEnabled = true;
   seeTrackChanges = true;
+  isUserGuidanceEnabled = false;
 
   protected isCompareVersionActive = false;
   protected isviewVersionVersionActive = false;
@@ -94,6 +101,10 @@ export abstract class DocumentActionsService {
     this.documentService.isEditorOpen$.subscribe((isOpen) => {
       this.isEditorOpen = isOpen;
     });
+
+    this.documentService.userGuidanceVisible$.subscribe(
+      (value) => (this.isUserGuidanceEnabled = value),
+    );
 
     combineLatest([
       this.documentService.documentConfig$,
