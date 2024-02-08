@@ -72,6 +72,7 @@ import { CKEditorService } from '../../services/ckeditor.service';
 import { SyncDocumentScrollService } from '../../services/sync-document-scroll.service';
 import { TableOfContentService } from '../../services/table-of-content.service';
 import { TableOfContentEditService } from '../../services/table-of-content-edit.service';
+import { ViewVersionService } from '../../services/view-version.service';
 
 enum PageMode {
   Normal,
@@ -112,6 +113,7 @@ export class DocumentEditorComponent
   isContributionAnnotationsPaneCollapsed = true;
   isVersionsPaneCollapsed = true;
   isViewContributionPaneCollapsed = true;
+  isViewVersion = false;
   applyActionDisabled$: Observable<boolean>;
   tocItems: Array<TocItem> = [];
   dragItems: Array<Partial<TableOfContentItemVO>> = [];
@@ -206,6 +208,7 @@ export class DocumentEditorComponent
     @Inject(DOCUMENT_ACTIONS_SERVICE)
     private documentActions: DocumentActionsService,
     public versionCompareService: VersionCompareService,
+    private viewVersionService: ViewVersionService,
   ) {
     combineLatest([this.route.params, this.route.data])
       .pipe(take(1))
@@ -272,15 +275,25 @@ export class DocumentEditorComponent
           this.dragItems = this.buildTocItemToTOC(tocItems);
       });
 
-    this.documentService.versionView$
+    combineLatest([
+      this.viewVersionService.versionView$,
+      this.viewVersionService.viewModeEnabled$,
+    ])
       .pipe(takeUntil(this.destroy$))
-      .subscribe((versionView) => {
-        if (versionView !== null) {
+      .subscribe(([versionView, isEnabled]) => {
+        if (!isEnabled) {
+          this.syncScrollingService.setSyncScroll(true);
+          this.versionForView = '';
+          this.setPageMode(PageMode.Normal);
+        } else {
           this.setPageMode(PageMode.ViewVersion);
           this.versionForView = this.cleanupAndSerializeXML(
             versionView.editableXml,
             `doubleCompare-${this.documentRef}`,
           );
+          setTimeout(() => {
+            this.syncScrollingService.setSyncScroll(false);
+          });
           this.setVersionForViewHeader(versionView.versionInfoVO);
         }
       });
@@ -289,7 +302,7 @@ export class DocumentEditorComponent
       takeUntil(this.destroy$),
     );
 
-    this.documentService.cleanVersionView$
+    this.viewVersionService.cleanVersionView$
       .pipe(takeUntil(this.destroy$))
       .subscribe((cleanVersionView) => {
         this.setPageMode(PageMode.ViewVersion);
@@ -298,7 +311,12 @@ export class DocumentEditorComponent
             cleanVersionView.editableXml,
             `doubleCompare-${this.documentRef}`,
           );
+          setTimeout(() => {
+            this.syncScrollingService.setSyncScroll(false);
+          });
           this.setVersionForViewHeader(cleanVersionView.versionInfoVO);
+        } else {
+          this.syncScrollingService.setSyncScroll(true);
         }
       });
 
@@ -460,7 +478,7 @@ export class DocumentEditorComponent
     this.coEditionWSService.setShouldReloadAfterUpdate();
     this.coEditionWSService.removeDocumentCoEditInfo(this.documentRef);
     this.coEditionWSService.removeSession();
-    this.closeVersionView();
+    this.viewVersionService.closeVersionView();
     this.versionCompareService.closeVersionComparisonView();
     this.closeContributionsView();
     this.destroy$.next(null);
@@ -1107,10 +1125,17 @@ export class DocumentEditorComponent
   }
 
   private setPageMode(mode: PageMode) {
-    if (this.pageMode === PageMode.ViewVersion) {
-      this.closeVersionView(false);
+    console.log(mode.toString());
+    if (
+      this.pageMode === PageMode.ViewVersion &&
+      !!!this.viewVersionService.isVersionViewActive$
+    ) {
+      this.viewVersionService.closeVersionView(false);
     }
-    if (this.pageMode === PageMode.CompareVersions) {
+    if (
+      this.pageMode === PageMode.CompareVersions &&
+      !!!this.versionCompareService.compareModeEnabled$
+    ) {
       this.versionCompareService.closeVersionComparisonView(false);
     }
     if (this.pageMode === PageMode.Contribution) {

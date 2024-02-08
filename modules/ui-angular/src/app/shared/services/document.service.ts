@@ -90,7 +90,7 @@ export class DocumentService implements OnDestroy {
   contributionModeEnabled$: Observable<boolean>;
   documentView$: Observable<DocumentViewResponse | null>;
   didDocumentLoadAndRender$: Observable<boolean>;
-  versionView$: Observable<DocumentViewResponse | null>;
+  // versionView$: Observable<DocumentViewResponse | null>;
   cleanVersionView$: Observable<DocumentViewResponse | null>;
   searchPaneOpen$: Observable<boolean>;
   searchParams$: Observable<DocumentSearchParams>;
@@ -99,7 +99,7 @@ export class DocumentService implements OnDestroy {
   resetZoom$: Observable<void>;
   recentChanges$: Observable<Version[]>;
   documentConfig$: Observable<DocumentConfig>;
-  versionId$: Observable<string | null>;
+  // versionId$: Observable<string | null>;
   searchResultIndexArray: any[];
   focusedSearchResult: any | null;
   currentSearchResults: Array<SearchMatchVO>;
@@ -180,7 +180,7 @@ export class DocumentService implements OnDestroy {
   private totalNumVersionBS = new BehaviorSubject<number>(0);
   private versionLatestBS = new BehaviorSubject<Version>(null);
   private versionSearchOpenBS = new BehaviorSubject(false);
-  private versionIdBS = new BehaviorSubject<string | null>(null);
+  // private versionIdBS = new BehaviorSubject<string | null>(null);
   private versionSearchParamsBS = new BehaviorSubject({
     type: 'all',
     author: '',
@@ -301,7 +301,7 @@ export class DocumentService implements OnDestroy {
     this.versionLatest$ = this.versionLatestBS
       .asObservable()
       .pipe(filter(Boolean));
-    this.versionId$ = this.versionIdBS.asObservable();
+    // this.versionId$ = this.versionIdBS.asObservable();
     this.versionFilter$ = this.versionFilterBS.asObservable();
     this.searchParams$ = this.searchParamsBS.pipe(
       distinctUntilChanged(DocumentService.searchStateComparator),
@@ -336,14 +336,14 @@ export class DocumentService implements OnDestroy {
       )
       .subscribe(() => this.setVersionSearchParams({ author: '' }));
 
-    this.versionView$ = this.versionId$.pipe(
-      takeUntil(this.destroy$),
-      skip(1),
-      combineLatestWith(this.documentRefAndCategory$),
-      mergeMap(([versionId, option]) =>
-        this.getDocumentVersion(option.category, versionId),
-      ),
-    );
+    // this.versionView$ = this.versionId$.pipe(
+    //   takeUntil(this.destroy$),
+    //   skip(1),
+    //   combineLatestWith(this.documentRefAndCategory$),
+    //   mergeMap(([versionId, option]) =>
+    //     this.getDocumentVersion(option.category, versionId),
+    //   ),
+    // );
 
     this.versionLatest$.subscribe((version) => {
       if (version)
@@ -1036,9 +1036,9 @@ export class DocumentService implements OnDestroy {
       });
   }
 
-  versionView(versionNumber: string) {
-    this.versionIdBS.next(versionNumber);
-  }
+  // versionView(versionNumber: string) {
+  //   this.versionIdBS.next(versionNumber);
+  // }
 
   resetZoomValues() {
     this.resetZoomBS.next();

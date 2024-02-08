@@ -15,6 +15,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { Version } from '@/features/akn-document/models/versions';
 import { TableOfContentService } from '@/features/akn-document/services/table-of-content.service';
 import { DocumentService } from '@/shared/services/document.service';
+import { ViewVersionService } from '../../services/view-version.service';
 
 @Component({
   selector: 'app-version-actions-dropdown',
@@ -38,6 +39,7 @@ export class VersionActionsDropdownComponent implements OnInit, OnDestroy {
     private elementRef: ElementRef<HTMLElement>,
     private translate: TranslateService,
     private tableOfContentService: TableOfContentService,
+    public viewVersionService: ViewVersionService,
   ) {}
 
   ngOnInit(): void {

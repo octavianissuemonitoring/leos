@@ -15,6 +15,7 @@ import { ImportService } from '@/features/akn-document/services/import.service';
 import { VersionCompareService } from '@/features/akn-document/services/version-compare.service';
 import { DocumentService } from '@/shared/services/document.service';
 import { EnvironmentService } from '@/shared/services/enviroment.service';
+import { ViewVersionService } from './view-version.service';
 
 @Injectable()
 export class DocumentActionsProposalService extends DocumentActionsService {
@@ -29,6 +30,7 @@ export class DocumentActionsProposalService extends DocumentActionsService {
     protected environmentService: EnvironmentService,
     protected importService: ImportService,
     protected versionCompareService: VersionCompareService,
+    protected viewVersionService: ViewVersionService,
   ) {
     super(
       router,
@@ -41,6 +43,7 @@ export class DocumentActionsProposalService extends DocumentActionsService {
       formBuilder,
       importService,
       versionCompareService,
+      viewVersionService,
     );
   }
 

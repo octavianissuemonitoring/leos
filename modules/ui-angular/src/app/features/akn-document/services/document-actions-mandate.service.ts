@@ -34,6 +34,7 @@ import {
 } from '@/shared/services/document.service';
 import { EnvironmentService } from '@/shared/services/enviroment.service';
 import { take } from 'rxjs';
+import { ViewVersionService } from './view-version.service';
 
 @Injectable()
 export class DocumentActionsMandateService extends DocumentActionsService {
@@ -48,6 +49,7 @@ export class DocumentActionsMandateService extends DocumentActionsService {
     protected environmentService: EnvironmentService,
     protected importService: ImportService,
     protected versionCompareService: VersionCompareService,
+    protected viewVersionService: ViewVersionService,
   ) {
     super(
       router,
@@ -60,6 +62,7 @@ export class DocumentActionsMandateService extends DocumentActionsService {
       formBuilder,
       importService,
       versionCompareService,
+      viewVersionService,
     );
   }
 

@@ -43,6 +43,8 @@ import {
   SEARCH_SECTION_ID,
   STRUCTURE_CHANGE_ANNEX_STRUCTURE_ID,
   STRUCTURE_SECTION_ID,
+  VIEW_SYNC_PANELS_ACTION,
+  VIEW_VERSION_SECTION_ID,
 } from '@/shared/constants/document-actions.constants';
 import { DocumentService } from '@/shared/services/document.service';
 import { EnvironmentService } from '@/shared/services/enviroment.service';
@@ -55,6 +57,7 @@ import {
   IRibbonToolbarSection,
   IRibbonToolbarType,
 } from '../models/document-actions.model';
+import { ViewVersionService } from './view-version.service';
 
 const LIST_OF_DISABLE_BUTTONS = [SEARCH_ACTION_ID, RELOAD_SECTION_ID];
 
@@ -65,6 +68,8 @@ export abstract class DocumentActionsService {
   seeTrackChanges = true;
 
   protected isCompareVersionActive = false;
+  protected isviewVersionVersionActive = false;
+
   protected documentConfig: DocumentConfig;
   protected isEditorOpen = false;
 
@@ -82,6 +87,7 @@ export abstract class DocumentActionsService {
     protected formBuilder: FormBuilder,
     protected importService: ImportService,
     protected versionCompareService: VersionCompareService,
+    protected viewVersionService: ViewVersionService,
   ) {
     this.actionsItems$ = this.actionItemsBS.asObservable();
 
@@ -95,15 +101,26 @@ export abstract class DocumentActionsService {
       this.documentService.isEditorOpen$,
       this.versionCompareService.compareModeEnabled$,
       this.versionCompareService.versionsComparisonForViewHeaderTitle$,
-    ]).subscribe(([config, permissions, _, comparedVersion, versionLabel]) => {
-      this.documentConfig = config;
-      this.isCompareVersionActive = comparedVersion;
-      this.isTrackChangesEnabled = this.documentConfig.trackChangesEnabled;
-      this.seeTrackChanges = this.documentConfig.trackChangesShowed;
-      this.permissions = permissions;
-      const newActions = this.buildActions(versionLabel);
-      this.actionItemsBS.next(newActions);
-    });
+      this.viewVersionService.viewModeEnabled$,
+    ]).subscribe(
+      ([
+        config,
+        permissions,
+        _,
+        comparedVersion,
+        versionLabel,
+        viewdVersion,
+      ]) => {
+        this.documentConfig = config;
+        this.isCompareVersionActive = comparedVersion;
+        this.isviewVersionVersionActive = viewdVersion;
+        this.isTrackChangesEnabled = this.documentConfig.trackChangesEnabled;
+        this.seeTrackChanges = this.documentConfig.trackChangesShowed;
+        this.permissions = permissions;
+        const newActions = this.buildActions(versionLabel);
+        this.actionItemsBS.next(newActions);
+      },
+    );
   }
 
   get documentActionItems() {
@@ -205,6 +222,8 @@ export abstract class DocumentActionsService {
     const reloadSection = this.buildReloadSection();
     const compareSection =
       this.isCompareVersionActive && this.buildCompareSection(versionLabel);
+    const viewVersionSection =
+      this.isviewVersionVersionActive && this.buildviewVersionSection();
 
     return [
       saveSection,
@@ -212,8 +231,9 @@ export abstract class DocumentActionsService {
       searchSection,
       exportSection,
       displaySection,
-      compareSection,
       editSection,
+      compareSection,
+      viewVersionSection,
       reloadSection,
     ];
   }
@@ -510,6 +530,7 @@ export abstract class DocumentActionsService {
             euiSize: 's',
             euiStyle: 'primary',
             basicButton: true,
+            actionFn: () => this.versionCompareService.handlePrevChange(),
             description: this.translateService.instant(
               'page.editor.versions.compare.actions.prev-change',
             ),
@@ -521,6 +542,8 @@ export abstract class DocumentActionsService {
             euiSize: 's',
             euiStyle: 'primary',
             basicButton: true,
+            actionFn: () => this.versionCompareService.handleNextChange(),
+
             description: this.translateService.instant(
               'page.editor.versions.compare.actions.next-change',
             ),
@@ -567,6 +590,39 @@ export abstract class DocumentActionsService {
           'page.editor.versions.compare.actions.download-xml-files',
         ),
         command: () => this.versionCompareService.downloadXmlFile(),
+      },
+    ];
+  }
+
+  private buildviewVersionSection(): IRibbonToolbarSection {
+    return {
+      type: IRibbonToolbarType.SECTION,
+      id: VIEW_VERSION_SECTION_ID,
+      cssClasses: 'eui-u-flex eui-u-flex-row',
+      children: this.buildViewVersionSectionItems(),
+      svgType: 'sharp',
+      svgIconClas: 'documents',
+      closable: true,
+      resizeOrder: 2,
+      closeFn: () =>
+        this.viewVersionService.closeVersionView(
+          this.isviewVersionVersionActive,
+        ),
+      order: 8,
+    };
+  }
+
+  private buildViewVersionSectionItems(): IRibbonToolbarItem[] {
+    return [
+      {
+        type: IRibbonToolbarType.CHECKBOX,
+        id: VIEW_SYNC_PANELS_ACTION,
+        label: 'Sync panels',
+        isSlider: true,
+        value: false,
+        actionFn: () => this.viewVersionService.toggleSyncScroll(),
+        cssClasses:
+          'eui-u-flex eui-u-flex-column eui-u-flex-justify-content-center',
       },
     ];
   }

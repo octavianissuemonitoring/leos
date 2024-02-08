@@ -7,7 +7,7 @@ export class SyncDocumentScrollService {
   public isSyncScrollEnabled$: Observable<boolean>;
   private scrollables = new Map<HTMLElement, () => void>();
 
-  private isSyncScrollEnabledBS = new BehaviorSubject<boolean>(true);
+  private isSyncScrollEnabledBS = new BehaviorSubject<boolean>(false);
 
   constructor(@Inject(DOCUMENT) private document: Document) {
     this.isSyncScrollEnabled$ = this.isSyncScrollEnabledBS.asObservable();

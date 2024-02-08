@@ -18,7 +18,10 @@
       <button
         euiListItem
         translate="page.editor.versions.actions.view"
-        (click)="doc.versionView(version.documentId); doc.resetZoomValues()"
+        (click)="
+          viewVersionService.setVersionView(version.documentId);
+          doc.resetZoomValues()
+        "
       ></button>
       <button
         euiListItem
