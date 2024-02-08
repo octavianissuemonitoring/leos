@@ -452,6 +452,7 @@ export abstract class DocumentActionsService {
       id: STRUCTURE_SECTION_ID,
       label: this.translateService.instant('global.actions.edit'),
       order: 6,
+      resizeOrder: 3,
       svgIconClas: 'pencil',
       svgType: 'sharp',
       resizeOrder: 3,
