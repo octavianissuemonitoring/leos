@@ -15,6 +15,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { Version } from '@/features/akn-document/models/versions';
 import { TableOfContentService } from '@/features/akn-document/services/table-of-content.service';
 import { DocumentService } from '@/shared/services/document.service';
+
 import { ViewVersionService } from '../../services/view-version.service';
 
 @Component({
@@ -86,6 +87,13 @@ export class VersionActionsDropdownComponent implements OnInit, OnDestroy {
 
   handleReload() {
     this.doc.reloadDocument();
+  }
+
+  handleCheckboxClick(version: Version) {
+    setTimeout(() => {
+      this.viewVersionService.setVersionIdToView(version.documentId);
+    });
+    this.doc.resetZoomValues();
   }
 
   /**

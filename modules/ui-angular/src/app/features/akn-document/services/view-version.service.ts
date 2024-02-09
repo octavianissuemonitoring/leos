@@ -1,16 +1,24 @@
-import { DocumentViewResponse } from '@/shared/models/document-view-response.model';
-import { DocumentService } from '@/shared/services/document.service';
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import {
   BehaviorSubject,
+  combineLatest,
+  distinctUntilChanged,
+  filter,
   Observable,
   Subject,
-  combineLatestWith,
-  mergeMap,
-  skip,
-  take,
-  takeUntil,
+  switchMap,
+  tap,
 } from 'rxjs';
+
+import {
+  PageMode,
+  PageModeService,
+} from '@/features/akn-document/services/page-mode.service';
+import { DocumentViewResponse } from '@/shared/models/document-view-response.model';
+import { DocumentService } from '@/shared/services/document.service';
+
+import { apiBaseUrl } from '../../../../config';
 import { SyncDocumentScrollService } from './sync-document-scroll.service';
 
 @Injectable({
@@ -18,54 +26,49 @@ import { SyncDocumentScrollService } from './sync-document-scroll.service';
 })
 export class ViewVersionService {
   versionView$: Observable<DocumentViewResponse | null>;
-  cleanVersionView$: Observable<DocumentViewResponse | null>;
-  viewModeEnabled$: Observable<boolean>;
-
   versionId$: Observable<string | null>;
-  isVersionViewActive$: Observable<boolean>;
 
-  private viewModeEnabledBS = new BehaviorSubject<boolean>(null);
-  private isVersionViewActiveBS = new BehaviorSubject<boolean>(false);
-  private versionIdBS = new BehaviorSubject<string | null>(null);
+  private versionIdBS = new Subject<string | null>();
+  private versionViewBS = new BehaviorSubject<DocumentViewResponse>(null);
   private cleanVersionViewBS = new BehaviorSubject<DocumentViewResponse | null>(
     null,
   );
-  private destroy$ = new Subject<void>();
 
   constructor(
-    protected documentService: DocumentService,
-    protected syncScrollService: SyncDocumentScrollService,
+    private documentService: DocumentService,
+    private syncScrollService: SyncDocumentScrollService,
+    private pageModeService: PageModeService,
+    private http: HttpClient,
   ) {
     this.versionId$ = this.versionIdBS.asObservable();
-    this.isVersionViewActive$ = this.isVersionViewActiveBS.asObservable();
-    this.cleanVersionView$ = this.cleanVersionViewBS.asObservable();
-    this.viewModeEnabled$ = this.viewModeEnabledBS.asObservable();
+    this.versionView$ = this.versionViewBS.asObservable();
 
-    this.versionView$ = this.versionId$.pipe(
-      takeUntil(this.destroy$),
-      skip(1),
-      combineLatestWith(this.documentService.documentRefAndCategory$),
-      mergeMap(([versionId, option]) =>
-        this.documentService.getDocumentVersion(option.category, versionId),
-      ),
-    );
-
-    this.viewModeEnabled$.subscribe((versionViewd) =>
-      this.isVersionViewActiveBS.next(versionViewd),
-    );
+    combineLatest([
+      this.versionId$,
+      this.documentService.documentRefAndCategory$,
+    ])
+      .pipe(
+        filter(
+          ([versionId, _]) =>
+            versionId !== null || typeof versionId !== 'object',
+        ),
+        distinctUntilChanged(),
+        tap(() => this.pageModeService.setPageMode(PageMode.ViewVersion)),
+        switchMap(([versionId, documentInfo]) =>
+          this.getDocumentVersion(documentInfo.category, versionId),
+        ),
+      )
+      .subscribe((versionView) => {
+        this.initViewVersion(versionView);
+      });
   }
 
-  closeVersionView(setPage = true) {
-    console.log('pressed to close');
+  closeVersionView() {
     this.documentService.resetZoomValues();
-    this.pressedViewMode(false);
-    //if (setMode) this.documentService.setPageMode(PageMode.Normal);
-  }
-
-  showCleanVersion() {
-    this.cleanVersionView$.pipe(take(1)).subscribe(() => {
-      this.documentService.showCleanVersion();
-    });
+    this.versionViewBS.next(null);
+    this.versionIdBS.next(null);
+    this.syncScrollService.setSyncScroll(false);
+    this.pageModeService.setPageMode(PageMode.Normal);
   }
 
   toggleSyncScroll() {
@@ -73,23 +76,20 @@ export class ViewVersionService {
     this.syncScrollService.setSyncScroll(!current);
   }
 
-  setVersionView(versionNumber: string) {
+  setVersionIdToView(versionNumber: string) {
     this.versionIdBS.next(versionNumber);
-
-    this.viewModeEnabled$.pipe(take(1)).subscribe((versionCompared) => {
-      if (!versionCompared) this.pressedViewMode();
-    });
   }
 
-  pressedViewMode(enabled?: boolean) {
-    if (this.viewModeEnabledBS.value !== enabled)
-      this.toggleSubject(this.viewModeEnabledBS, enabled);
+  private initViewVersion(versionView: DocumentViewResponse) {
+    this.versionViewBS.next(versionView);
+    this.syncScrollService.setSyncScroll(true);
+    this.pageModeService.setPageMode(PageMode.ViewVersion);
   }
 
-  public toggleSubject(subj: Subject<boolean>, value?: boolean) {
-    subj.pipe(take(1)).subscribe((oldVal) => {
-      const nextVal = value ?? !oldVal;
-      subj.next(nextVal);
-    });
+  private getDocumentVersion(documentType: string, versionId: string) {
+    documentType = documentType === 'coverpage' ? 'coverPage' : documentType;
+    return this.http.get<DocumentViewResponse>(
+      `${apiBaseUrl}/secured/${documentType}/${versionId}/show-version`,
+    );
   }
 }

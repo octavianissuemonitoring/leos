@@ -11,13 +11,11 @@ export class SyncDocumentScrollService {
 
   constructor(@Inject(DOCUMENT) private document: Document) {
     this.isSyncScrollEnabled$ = this.isSyncScrollEnabledBS.asObservable();
-    this.isSyncScrollEnabled$.subscribe((value) => {
-      this.toggleSyncScroll(value);
-    });
   }
 
   public setSyncScroll(value: boolean) {
     this.isSyncScrollEnabledBS.next(value);
+    this.toggleSyncScroll(value);
   }
 
   public syncScrollByNavigationChange(sender: HTMLElement) {

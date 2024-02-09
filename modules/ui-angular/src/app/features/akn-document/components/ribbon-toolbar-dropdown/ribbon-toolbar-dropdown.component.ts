@@ -4,6 +4,7 @@ import { EuiDropdownButtonMenuComponent } from '@eui/components/eui-dropdown-but
 import { RibbonToolbarBaseComponent } from '@/features/akn-document/components/ribbon-toolbar-base/ribbon-toolbar-base.component';
 import {
   IBaseRibbonToolbarItem,
+  IRibbonToolbarCheckbox,
   IRibbonToolbarDropdown,
 } from '@/features/akn-document/models/document-actions.model';
 
@@ -13,15 +14,16 @@ import {
   styleUrls: ['./ribbon-toolbar-dropdown.component.scss'],
 })
 export class RibbonToolbarDropdownComponent
-  extends RibbonToolbarBaseComponent
+  extends RibbonToolbarBaseComponent<IRibbonToolbarDropdown>
   implements OnInit
 {
-  @Input() dropdownItem: IRibbonToolbarDropdown;
   @Input() isOverflow = false;
 
   constructor() {
     super();
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    super.ngOnInit();
+  }
 }

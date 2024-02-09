@@ -1,5 +1,5 @@
 <span euiLabel euiSizeS
-      [id]="labelItem.id"
-      [euiTooltip]="isOverflow ? labelItem.label : null"
+      [id]="item.id"
+      [euiTooltip]="isOverflow ? item.label : null"
       class="text-center"
-      [ngClass]="labelItem.cssClasses">{{ isOverflow ? labelItem.truncatedLabel : labelItem.label }}</span>
+      [ngClass]="item.cssClasses">{{ isOverflow ? item.truncatedLabel : item.label }}</span>

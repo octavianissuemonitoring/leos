@@ -60,6 +60,7 @@
 
 .overlay-view-version {
   @include overlay-style(rgba(173, 230, 172, 0.2), rgb(100, 194, 89)); // Light green color with adjusted opacity
+  max-width: 250px;
 }
 
 .overlay-merge-contribution {

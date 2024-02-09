@@ -12,9 +12,11 @@ import {
 import { CKEditorService } from '@/features/akn-document/services/ckeditor.service';
 import { DocumentActionsService } from '@/features/akn-document/services/document-actions.service';
 import { ImportService } from '@/features/akn-document/services/import.service';
+import { SyncDocumentScrollService } from '@/features/akn-document/services/sync-document-scroll.service';
 import { VersionCompareService } from '@/features/akn-document/services/version-compare.service';
 import { DocumentService } from '@/shared/services/document.service';
 import { EnvironmentService } from '@/shared/services/enviroment.service';
+
 import { ViewVersionService } from './view-version.service';
 
 @Injectable()
@@ -31,6 +33,7 @@ export class DocumentActionsProposalService extends DocumentActionsService {
     protected importService: ImportService,
     protected versionCompareService: VersionCompareService,
     protected viewVersionService: ViewVersionService,
+    protected syncScrollService: SyncDocumentScrollService,
   ) {
     super(
       router,
@@ -44,6 +47,7 @@ export class DocumentActionsProposalService extends DocumentActionsService {
       importService,
       versionCompareService,
       viewVersionService,
+      syncScrollService,
     );
   }
 

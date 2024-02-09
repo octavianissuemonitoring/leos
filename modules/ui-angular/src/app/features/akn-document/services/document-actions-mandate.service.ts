@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { EuiDialogService } from '@eui/components/eui-dialog';
 import { EuiDropdownButtonMenuItem } from '@eui/components/eui-dropdown-button-menu';
 import { TranslateService } from '@ngx-translate/core';
+import { take } from 'rxjs';
 
 import { DownloadEconsiliumComponent } from '@/features/akn-document/components/download-econsilium/download-econsilium.component';
 import {
@@ -16,6 +17,7 @@ import {
 import { CKEditorService } from '@/features/akn-document/services/ckeditor.service';
 import { DocumentActionsService } from '@/features/akn-document/services/document-actions.service';
 import { ImportService } from '@/features/akn-document/services/import.service';
+import { SyncDocumentScrollService } from '@/features/akn-document/services/sync-document-scroll.service';
 import { VersionCompareService } from '@/features/akn-document/services/version-compare.service';
 import {
   COMPARE_EXPORT_DROPDOWN_EXPORT_DOCUWRITE,
@@ -33,7 +35,7 @@ import {
   DownloadEConsiliumOptions,
 } from '@/shared/services/document.service';
 import { EnvironmentService } from '@/shared/services/enviroment.service';
-import { take } from 'rxjs';
+
 import { ViewVersionService } from './view-version.service';
 
 @Injectable()
@@ -50,6 +52,7 @@ export class DocumentActionsMandateService extends DocumentActionsService {
     protected importService: ImportService,
     protected versionCompareService: VersionCompareService,
     protected viewVersionService: ViewVersionService,
+    protected syncScrollService: SyncDocumentScrollService,
   ) {
     super(
       router,
@@ -63,6 +66,7 @@ export class DocumentActionsMandateService extends DocumentActionsService {
       importService,
       versionCompareService,
       viewVersionService,
+      syncScrollService,
     );
   }
 

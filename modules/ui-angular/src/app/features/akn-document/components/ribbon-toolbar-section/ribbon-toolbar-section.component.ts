@@ -15,10 +15,9 @@ import {
   styleUrls: ['./ribbon-toolbar-section.component.scss'],
 })
 export class RibbonToolbarSectionComponent
-  extends RibbonToolbarBaseComponent
+  extends RibbonToolbarBaseComponent<IRibbonToolbarSection>
   implements OnInit, AfterViewInit
 {
-  @Input() sectionItem: IRibbonToolbarSection;
   @Input() resizeMap: Map<string, boolean>;
   isSectionOverflow = false;
 

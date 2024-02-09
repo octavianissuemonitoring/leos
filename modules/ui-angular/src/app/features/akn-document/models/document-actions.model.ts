@@ -1,4 +1,5 @@
 import { EuiDropdownButtonMenuItem } from '@eui/components/eui-dropdown-button-menu';
+import { Observable } from 'rxjs';
 
 export enum IRibbonToolbarType {
   'BUTTON',
@@ -37,7 +38,7 @@ export interface IBaseRibbonToolbarItem {
   iconClass?: string; // used for eui icons
   svgIconClas?: string;
   svgType?: SvgType;
-  disabled?: boolean;
+  disabled?: boolean | Observable<boolean>;
   actionFn?: (...args) => void; // callable action
   cssClasses?: string; // used for adding different styles to the item
   label?: string; //no need for every section to have a name
@@ -58,6 +59,7 @@ export interface IRibbonToolbarSection extends IBaseRibbonToolbarItem {
   children: IRibbonToolbarItem[];
   closable?: boolean;
   closeFn?: (...args) => void;
+  closableBtnStyle?: TypeClass;
   sectionContainerCssClasses?: string;
 }
 
@@ -78,7 +80,7 @@ export interface IRibbonToolbarDropdown extends IBaseRibbonToolbarItem {
 
 export interface IRibbonToolbarCheckbox extends IBaseRibbonToolbarItem {
   type: IRibbonToolbarType.CHECKBOX;
-  value?: boolean;
+  value?: boolean | Observable<boolean>;
   isSlider?: boolean;
 }
 

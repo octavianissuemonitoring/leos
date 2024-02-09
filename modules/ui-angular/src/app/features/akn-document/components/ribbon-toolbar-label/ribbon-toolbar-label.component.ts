@@ -9,10 +9,9 @@ import { IRibbonToolbarLabel } from '@/features/akn-document/models/document-act
   styleUrls: ['./ribbon-toolbar-label.component.scss'],
 })
 export class RibbonToolbarLabelComponent
-  extends RibbonToolbarBaseComponent
+  extends RibbonToolbarBaseComponent<IRibbonToolbarLabel>
   implements OnInit
 {
-  @Input() labelItem: IRibbonToolbarLabel;
   @Input() isOverflow = false;
 
   constructor() {

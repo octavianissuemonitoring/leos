@@ -5,20 +5,25 @@ import { TranslateService } from '@ngx-translate/core';
 import {
   BehaviorSubject,
   combineLatest,
-  combineLatestWith,
   distinctUntilChanged,
   map,
-  merge,
-  mergeMap,
   Observable,
   of,
-  Subject,
+  switchMap,
   take,
+  tap,
 } from 'rxjs';
 
 import { Version } from '@/features/akn-document/models';
+import {
+  PageMode,
+  PageModeService,
+} from '@/features/akn-document/services/page-mode.service';
 import { SyncDocumentScrollService } from '@/features/akn-document/services/sync-document-scroll.service';
-import { DocumentService } from '@/shared/services/document.service';
+import {
+  DocumentRefAndCategory,
+  DocumentService,
+} from '@/shared/services/document.service';
 import { EnvironmentService } from '@/shared/services/enviroment.service';
 import { parentHasClass } from '@/shared/utils';
 
@@ -37,20 +42,23 @@ const compareClasses = [
   providedIn: 'root',
 })
 export class VersionCompareService {
-  versionsComparisonForViewHeaderTitle$: Observable<string>;
-  isVersionCompareActive$: Observable<boolean>;
-  versionCompareIds$: Observable<Version[]>;
   versionCompareView$: Observable<string>;
+  versionsComparisonForViewHeaderTitle$: Observable<string>;
+  versionCompareIds$: Observable<Version[]>;
   compareModeEnabled$: Observable<boolean>;
+  hasPrevChangesDisabled$: Observable<boolean>;
+  hasNextChangeDisabled$: Observable<boolean>;
 
-  compareChanges: NodeListOf<HTMLElement>;
-  navigationAnchorsList: HTMLElement[];
-  navigationAnchorIndex = -1;
-  arrowClicked = false;
+  private navigationAnchorIndex2 = 0;
+  private compareChanges: NodeListOf<HTMLElement>;
+  private navigationAnchorsList: HTMLElement[];
+  private arrowClicked = false;
 
-  private isVersionCompareActiveBS = new BehaviorSubject<boolean>(false);
+  private versionComparisonViewBS = new BehaviorSubject<string>(null);
   private versionCompareIdsBS = new BehaviorSubject<Version[]>([]);
-  private compareModeEnabledBS = new BehaviorSubject(false);
+  private compareModeEnabledBS = new BehaviorSubject<boolean>(false);
+  private hasNextChangeDisabledBS = new BehaviorSubject<boolean>(true);
+  private hasPrevChangesDisabledBS = new BehaviorSubject<boolean>(true);
 
   constructor(
     protected documentService: DocumentService,
@@ -59,31 +67,25 @@ export class VersionCompareService {
     protected environmentService: EnvironmentService,
     protected translateService: TranslateService,
     @Inject(DOCUMENT) protected document: Document,
+    private pageModeService: PageModeService,
   ) {
-    this.isVersionCompareActive$ = this.isVersionCompareActiveBS.asObservable();
     this.versionCompareIds$ = this.versionCompareIdsBS.asObservable();
+    this.versionCompareView$ = this.versionComparisonViewBS.asObservable();
+    this.compareModeEnabled$ = this.compareModeEnabledBS.asObservable();
+    this.hasPrevChangesDisabled$ = this.hasPrevChangesDisabledBS.asObservable();
+    this.hasNextChangeDisabled$ = this.hasNextChangeDisabledBS.asObservable();
 
-    // @ts-ignore
-    this.versionCompareView$ = this.versionCompareIds$.pipe(
-      combineLatestWith(this.documentService.documentRefAndCategory$),
-      mergeMap(([versionToCompare, option]) =>
-        versionToCompare.length > 2
-          ? this.getDocumentVersionsDoubleComparison(
-              option.ref,
-              option.category,
-              versionToCompare[2],
-              versionToCompare[1] !== undefined ? versionToCompare[1] : null,
-              versionToCompare[0],
-            )
-          : versionToCompare.length > 1
-          ? this.getDocumentVersionsSimpleComparison(
-              option.ref,
-              option.category,
-              versionToCompare[1],
-              versionToCompare[0],
-            )
-          : of(''),
+    this.versionCompareView$ = combineLatest([
+      this.versionCompareIds$,
+      this.documentService.documentRefAndCategory$,
+    ]).pipe(
+      switchMap(([versionsToCompare, documentOptions]) =>
+        this.handleComparisonSelectedVersion(
+          versionsToCompare,
+          documentOptions,
+        ),
       ),
+      tap((compared) => compared && this.initCompareView()),
     );
 
     this.versionsComparisonForViewHeaderTitle$ = combineLatest([
@@ -92,12 +94,6 @@ export class VersionCompareService {
       distinctUntilChanged(),
       map(([versions]) => this.getVersionComparisonViewHeaderTitle(versions)),
     );
-
-    this.versionCompareView$.subscribe((versionCompared) =>
-      this.isVersionCompareActiveBS.next(!!versionCompared),
-    );
-
-    this.compareModeEnabled$ = this.compareModeEnabledBS.asObservable();
   }
 
   toggleSyncScroll() {
@@ -144,11 +140,13 @@ export class VersionCompareService {
   }
 
   handlePrevChange() {
-    if (this.navigationAnchorIndex > -1) {
+    if (this.navigationAnchorIndex2 >= 0) {
       // this.isScrollFromButton = true;
       // const filteredParents = this.getFilteredParents();
       const prevIndex =
-        this.navigationAnchorIndex - 1 < 0 ? 0 : this.navigationAnchorIndex - 1;
+        this.navigationAnchorIndex2 - 1 < 0
+          ? 0
+          : this.navigationAnchorIndex2 - 1;
       const targetElement = this.navigationAnchorsList[prevIndex];
       requestAnimationFrame(() => {
         // Scroll the target element into view
@@ -160,18 +158,19 @@ export class VersionCompareService {
       setTimeout(() => {
         this.syncScrollService.syncScrollByNavigationChange(targetElement);
       });
-      this.navigationAnchorIndex--;
+      this.navigationAnchorIndex2--;
       this.arrowClicked = true;
     }
+    this.checkHandleNavCompareBtnDisabled();
   }
 
   handleNextChange() {
     if (
-      this.navigationAnchorIndex !== this.navigationAnchorsList.length - 1 &&
+      this.navigationAnchorIndex2 !== this.navigationAnchorsList.length - 1 &&
       this.navigationAnchorsList.length > 0
     ) {
       const targetElement =
-        this.navigationAnchorsList[this.navigationAnchorIndex + 1];
+        this.navigationAnchorsList[this.navigationAnchorIndex2 + 1];
       requestAnimationFrame(() => {
         // Scroll the target element into view
         targetElement.scrollIntoView({
@@ -183,26 +182,48 @@ export class VersionCompareService {
         this.syncScrollService.syncScrollByNavigationChange(targetElement);
       });
 
-      this.navigationAnchorIndex++;
+      this.navigationAnchorIndex2++;
       this.arrowClicked = true;
     }
+    this.checkHandleNavCompareBtnDisabled();
   }
 
   clearVersionComparisonView() {
     this.compareChanges = null;
     this.navigationAnchorsList = [];
-    this.navigationAnchorIndex = -1;
+    this.navigationAnchorIndex2 = 0;
     this.removeAllPins();
   }
 
-  closeVersionComparisonView(setMode = true) {
-    // if (setMode) this.setPageMode(PageMode.Normal);
+  closeVersionComparisonView() {
     this.clearVersionComparisonView();
-    this.toggleCompareMode(false);
+    this.versionCompareIdsBS.next([]);
+    this.versionComparisonViewBS.next(null);
+    this.compareModeEnabledBS.next(false);
+    this.syncScrollService.setSyncScroll(false);
+    this.pageModeService.setPageMode(PageMode.Normal);
   }
 
-  handleCompareChanges() {
-    this.navigationAnchorIndex = -1;
+  toggleCompareMode() {
+    const nextValue = !this.compareModeEnabledBS.value;
+    this.compareModeEnabledBS.next(nextValue);
+    if (nextValue) this.pageModeService.setPageMode(PageMode.CompareVersions);
+    if (!nextValue) {
+      this.closeVersionComparisonView();
+    }
+  }
+
+  private initCompareView() {
+    this.syncScrollService.setSyncScroll(true);
+
+    setTimeout(() => {
+      this.handleCompareChanges();
+      this.checkHandleNavCompareBtnDisabled();
+    });
+  }
+
+  private handleCompareChanges() {
+    this.navigationAnchorIndex2 = 0;
     const nodeListCN = document.querySelectorAll(
       '.leos-content-new-cn:not(num), .leos-content-removed-cn:not(num)',
     );
@@ -227,18 +248,40 @@ export class VersionCompareService {
     this.getNavigationAnchors();
   }
 
-  toggleCompareMode(enabled?: boolean) {
-    this.toggleSubject(this.compareModeEnabledBS, enabled);
-    this.compareModeEnabledBS.pipe(take(1)).subscribe((e) => {
-      if (!e) this.setVersionCompareIds([]);
-    });
+  private handleComparisonSelectedVersion(
+    versionsToCompare: Version[],
+    docentOptions: DocumentRefAndCategory,
+  ) {
+    if (versionsToCompare.length > 2) {
+      return this.getDocumentVersionsDoubleComparison(
+        docentOptions.ref,
+        docentOptions.category,
+        versionsToCompare[2],
+        versionsToCompare[1] !== undefined ? versionsToCompare[1] : null,
+        versionsToCompare[0],
+      );
+    }
+
+    if (versionsToCompare.length === 2) {
+      return this.getDocumentVersionsSimpleComparison(
+        docentOptions.ref,
+        docentOptions.category,
+        versionsToCompare[1],
+        versionsToCompare[0],
+      );
+    }
+
+    if (versionsToCompare && versionsToCompare.length === 0) {
+      this.clearVersionComparisonView();
+    }
+    return of(null);
   }
 
-  private toggleSubject(subj: Subject<boolean>, value?: boolean) {
-    subj.pipe(take(1)).subscribe((oldVal) => {
-      const nextVal = value ?? !oldVal;
-      subj.next(nextVal);
-    });
+  private checkHandleNavCompareBtnDisabled() {
+    this.hasNextChangeDisabledBS.next(
+      this.navigationAnchorIndex2 === this.navigationAnchorsList.length - 1,
+    );
+    this.hasPrevChangesDisabledBS.next(this.navigationAnchorIndex2 === 0);
   }
 
   private handlePins(container: HTMLElement) {

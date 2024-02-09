@@ -1,4 +1,3 @@
-import { TemplatePortal } from '@angular/cdk/portal';
 import { DOCUMENT } from '@angular/common';
 import {
   AfterViewInit,
@@ -24,13 +23,8 @@ import { cloneDeep } from 'lodash-es';
 import {
   BehaviorSubject,
   combineLatest,
-  combineLatestWith,
   debounceTime,
-  distinctUntilChanged,
-  map,
-  merge,
   Observable,
-  of,
   Subject,
   take,
   takeUntil,
@@ -39,11 +33,9 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { AppConfigService } from '@/core/services/app-config.service';
 import { DOCUMENT_ACTIONS_SERVICE } from '@/features/akn-document/akn-document.module';
-import { DownloadEconsiliumModalComponent } from '@/features/akn-document/components/download-econsilium-modal/download-econsilium-modal.component';
 import { DocumentTocComponent } from '@/features/akn-document/containers/document-toc/document-toc.component';
 import { Version } from '@/features/akn-document/models';
 import { DocumentActionsService } from '@/features/akn-document/services/document-actions.service';
-import { TocInlineEditMenuService } from '@/features/akn-document/services/toc-inline-edit-menu.service';
 import { VersionCompareService } from '@/features/akn-document/services/version-compare.service';
 import { ContributionStatus, DOCUMENT_STYLES, DocumentConfig } from '@/shared';
 import { CoEditionDetectedDialogComponent } from '@/shared/components/co-edition-detected-dialog/co-edition-detected-dialog.component';
@@ -63,23 +55,16 @@ import { DocumentService } from '@/shared/services/document.service';
 import { DomService } from '@/shared/services/dom.service';
 import { EnvironmentService } from '@/shared/services/enviroment.service';
 import { LoadingService } from '@/shared/services/loading.service';
-import { parentHasClass } from '@/shared/utils';
 import { capitalizeFirstLetter } from '@/shared/utils/string.utils';
 import { findNodeById } from '@/shared/utils/toc.utils';
 
 import { BlockDocumentEditorService } from '../../services/block-document-editor.service';
 import { CKEditorService } from '../../services/ckeditor.service';
+import { PageMode, PageModeService } from '../../services/page-mode.service';
 import { SyncDocumentScrollService } from '../../services/sync-document-scroll.service';
 import { TableOfContentService } from '../../services/table-of-content.service';
 import { TableOfContentEditService } from '../../services/table-of-content-edit.service';
 import { ViewVersionService } from '../../services/view-version.service';
-
-enum PageMode {
-  Normal,
-  ViewVersion,
-  CompareVersions,
-  Contribution,
-}
 
 @Component({
   selector: 'app-document-editor',
@@ -91,13 +76,11 @@ export class DocumentEditorComponent
   implements OnDestroy, OnInit, AfterViewInit
 {
   pageTitle$: Observable<string>;
-
   presenterId: string;
   connectedEntity: string;
   containerId = 'docContainer';
   documentRef: string;
   documentType: string;
-  pageSubTitle: string;
   proposalRef: string;
   showStatusFilter: boolean;
   loadDocument: boolean;
@@ -113,7 +96,6 @@ export class DocumentEditorComponent
   isContributionAnnotationsPaneCollapsed = true;
   isVersionsPaneCollapsed = true;
   isViewContributionPaneCollapsed = true;
-  isViewVersion = false;
   applyActionDisabled$: Observable<boolean>;
   tocItems: Array<TocItem> = [];
   dragItems: Array<Partial<TableOfContentItemVO>> = [];
@@ -158,15 +140,13 @@ export class DocumentEditorComponent
   protected milestoneViewDialog: ProposalMilestoneViewComponent;
   protected milestoneViewData: MilestoneDescriptor = null;
   protected PageMode = PageMode;
-  protected pageMode = PageMode.Normal;
+  protected pageMode: PageMode;
 
   @ViewChild('tocPane', { read: ElementRef }) tocPaneElement: ElementRef;
   @ViewChild('documentPane', { read: ElementRef })
   documentPaneElement: ElementRef;
   @ViewChild('annotationsPane', { read: ElementRef })
   annotationsPaneElement: ElementRef;
-  @ViewChild('versionsPane', { read: ElementRef })
-  versionsPaneElement: ElementRef;
   @ViewChild('versionForViewPane', { read: ElementRef })
   versionForViewPaneElement: ElementRef;
   @ViewChild('compareModePane', { read: ElementRef })
@@ -209,6 +189,7 @@ export class DocumentEditorComponent
     private documentActions: DocumentActionsService,
     public versionCompareService: VersionCompareService,
     private viewVersionService: ViewVersionService,
+    private pageModeService: PageModeService,
   ) {
     combineLatest([this.route.params, this.route.data])
       .pipe(take(1))
@@ -228,6 +209,18 @@ export class DocumentEditorComponent
       .subscribe((data) => {
         this.documentService.updateElementContent(data);
         this.cdkEditor.refreshStateAllAvailableConnectors();
+      });
+
+    this.pageModeService.pageMode$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((pageMode) => {
+        this.pageMode = pageMode;
+        window.requestAnimationFrame(() => {
+          const documentPanes =
+            this.hostElRef?.nativeElement.querySelectorAll('.document-pane') ??
+            [];
+          [...documentPanes].forEach((el) => (el.style.flexBasis = ''));
+        });
       });
 
     this.applyActionDisabled$ = this.applyActionDisabledBS.asObservable();
@@ -275,26 +268,27 @@ export class DocumentEditorComponent
           this.dragItems = this.buildTocItemToTOC(tocItems);
       });
 
-    combineLatest([
-      this.viewVersionService.versionView$,
-      this.viewVersionService.viewModeEnabled$,
-    ])
+    this.viewVersionService.versionView$
       .pipe(takeUntil(this.destroy$))
-      .subscribe(([versionView, isEnabled]) => {
-        if (!isEnabled) {
-          this.syncScrollingService.setSyncScroll(true);
-          this.versionForView = '';
-          this.setPageMode(PageMode.Normal);
-        } else {
-          this.setPageMode(PageMode.ViewVersion);
+      .subscribe((versionView) => {
+        if (versionView) {
           this.versionForView = this.cleanupAndSerializeXML(
             versionView.editableXml,
             `doubleCompare-${this.documentRef}`,
           );
-          setTimeout(() => {
-            this.syncScrollingService.setSyncScroll(false);
-          });
-          this.setVersionForViewHeader(versionView.versionInfoVO);
+        }
+      });
+
+    this.versionCompareService.versionCompareView$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((versionCompareXML) => {
+        if (versionCompareXML) {
+          this.versionsComparisonForView = this.cleanupAndSerializeXML(
+            versionCompareXML,
+            `marked-${this.documentRef}`,
+          );
+        } else {
+          this.versionCompareService.clearVersionComparisonView();
         }
       });
 
@@ -302,35 +296,29 @@ export class DocumentEditorComponent
       takeUntil(this.destroy$),
     );
 
-    this.viewVersionService.cleanVersionView$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((cleanVersionView) => {
-        this.setPageMode(PageMode.ViewVersion);
-        if (!!cleanVersionView && !!cleanVersionView.editableXml) {
-          this.versionForView = this.cleanupAndSerializeXML(
-            cleanVersionView.editableXml,
-            `doubleCompare-${this.documentRef}`,
-          );
-          setTimeout(() => {
-            this.syncScrollingService.setSyncScroll(false);
-          });
-          this.setVersionForViewHeader(cleanVersionView.versionInfoVO);
-        } else {
-          this.syncScrollingService.setSyncScroll(true);
-        }
-      });
+    // this.viewVersionService.cleanVersionView$
+    //   .pipe(takeUntil(this.destroy$))
+    //   .subscribe((cleanVersionView) => {
+    //     this.setPageMode(PageMode.ViewVersion);
+    //     if (!!cleanVersionView && !!cleanVersionView.editableXml) {
+    //       this.versionForView = this.cleanupAndSerializeXML(
+    //         cleanVersionView.editableXml,
+    //         `doubleCompare-${this.documentRef}`,
+    //       );
+    //       setTimeout(() => {
+    //         this.syncScrollingService.setSyncScroll(false);
+    //       });
+    //       this.setVersionForViewHeader(cleanVersionView.versionInfoVO);
+    //     } else {
+    //       this.syncScrollingService.setSyncScroll(true);
+    //     }
+    //   });
 
-    this.versionCompareService.compareModeEnabled$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((enabled) => {
-        this.setPageMode(enabled ? PageMode.CompareVersions : PageMode.Normal);
-      });
-
-    this.documentService.contributionModeEnabled$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((enabled) => {
-        this.setPageMode(enabled ? PageMode.Contribution : PageMode.Normal);
-      });
+    // this.documentService.contributionModeEnabled$
+    //   .pipe(takeUntil(this.destroy$))
+    //   .subscribe((enabled) => {
+    //     this.setPageMode(enabled ? PageMode.Contribution : PageMode.Normal);
+    //   });
 
     this.documentService.contributionViewAndMerge$
       .pipe(takeUntil(this.destroy$))
@@ -344,24 +332,6 @@ export class DocumentEditorComponent
       .subscribe((config) => {
         this.documentConfig = config;
         this.manageBreadCrumbsDocumentScreen();
-      });
-
-    this.versionCompareService.versionCompareView$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((versionCompareXML) => {
-        if (versionCompareXML) {
-          this.versionsComparisonForView = this.cleanupAndSerializeXML(
-            versionCompareXML,
-            `marked-${this.documentRef}`,
-          );
-          setTimeout(() => {
-            this.syncScrollingService.setSyncScroll(true);
-            this.versionCompareService.handleCompareChanges();
-          });
-        } else {
-          this.syncScrollingService.setSyncScroll(false);
-          this.versionCompareService.clearVersionComparisonView();
-        }
       });
 
     this.documentService.contributions$
@@ -658,11 +628,6 @@ export class DocumentEditorComponent
     this.documentTocComponent.expandAll();
   }
 
-  closeVersionView(setMode = true) {
-    this.documentService.resetZoomValues();
-    if (setMode) this.setPageMode(PageMode.Normal);
-  }
-
   toggleVersionComparisonView() {
     this.versionCompareService.toggleCompareMode();
   }
@@ -731,7 +696,7 @@ export class DocumentEditorComponent
   }
 
   closeContributionsView(setMode = true) {
-    if (setMode) this.setPageMode(PageMode.Normal);
+    if (setMode) this.pageModeService.setPageMode(PageMode.Normal);
     if (
       this.contribution &&
       this.contribution.contributionStatus ===
@@ -789,12 +754,12 @@ export class DocumentEditorComponent
   }
 
   /*
-  onChangeProcessedToggle(_e: boolean) {
-    this.processed = !this.processed;
-    this.documentService.toggleIsContributionDeclinedOrProcessed();
-    this.markContributionAsProcessedDialog.openDialog();
-  }
-*/
+                                            onChangeProcessedToggle(_e: boolean) {
+                                              this.processed = !this.processed;
+                                              this.documentService.toggleIsContributionDeclinedOrProcessed();
+                                              this.markContributionAsProcessedDialog.openDialog();
+                                            }
+                                          */
   onAcceptMergeAllContributions() {
     this.processed = !this.processed;
     this.documentService.toggleIsContributionDeclinedOrProcessed();
@@ -807,48 +772,48 @@ export class DocumentEditorComponent
   }
 
   /*
-  onAcceptMarkContributionAsProcessed() {
-    this.documentService
-      .markContributionAsProcessed(this.contribution)
-      .subscribe({
-        next: (res) => {
-          this.appShellService.growl({
-            severity: 'success',
-            summary: this.translate.instant(
-              'global.notifications.title.success',
-            ),
-            detail: this.translate.instant(
-              'page.editor.contribution.mark-as-processed-message-success',
-            ),
-            life: 3000,
-            isGrowlSticky: false,
-            position: 'bottom-right',
-          });
-          this.documentService.getContributions();
-          this.documentService.setIsContributionDeclinedOrProcessed(true);
-        },
-        error: (res) => {
-          this.appShellService.growl({
-            severity: 'danger',
-            summary: this.translate.instant(
-              'page.editor.contribution.mark-as-processed-message-error',
-            ),
-            detail: res,
-            life: 3000,
-            isGrowlSticky: false,
-            position: 'bottom-right',
-          });
-        },
-      });
-    this.markContributionAsProcessedDialog.closeDialog();
-  }
+                                            onAcceptMarkContributionAsProcessed() {
+                                              this.documentService
+                                                .markContributionAsProcessed(this.contribution)
+                                                .subscribe({
+                                                  next: (res) => {
+                                                    this.appShellService.growl({
+                                                      severity: 'success',
+                                                      summary: this.translate.instant(
+                                                        'global.notifications.title.success',
+                                                      ),
+                                                      detail: this.translate.instant(
+                                                        'page.editor.contribution.mark-as-processed-message-success',
+                                                      ),
+                                                      life: 3000,
+                                                      isGrowlSticky: false,
+                                                      position: 'bottom-right',
+                                                    });
+                                                    this.documentService.getContributions();
+                                                    this.documentService.setIsContributionDeclinedOrProcessed(true);
+                                                  },
+                                                  error: (res) => {
+                                                    this.appShellService.growl({
+                                                      severity: 'danger',
+                                                      summary: this.translate.instant(
+                                                        'page.editor.contribution.mark-as-processed-message-error',
+                                                      ),
+                                                      detail: res,
+                                                      life: 3000,
+                                                      isGrowlSticky: false,
+                                                      position: 'bottom-right',
+                                                    });
+                                                  },
+                                                });
+                                              this.markContributionAsProcessedDialog.closeDialog();
+                                            }
 
-  onCancelMarkContributionAsProcessed() {
-    this.processed = !this.processed;
-    this.documentService.toggleIsContributionDeclinedOrProcessed();
-    this.markContributionAsProcessedDialog.closeDialog();
-  }
-*/
+                                            onCancelMarkContributionAsProcessed() {
+                                              this.processed = !this.processed;
+                                              this.documentService.toggleIsContributionDeclinedOrProcessed();
+                                              this.markContributionAsProcessedDialog.closeDialog();
+                                            }
+                                          */
 
   protected exploreMilestone(version: Version) {
     this.milestoneViewData = {
@@ -1066,27 +1031,6 @@ export class DocumentEditorComponent
     return this.domSanitizer.sanitize(SecurityContext.HTML, resultTitle) || '';
   }
 
-  private setVersionForViewHeader(versionInfo: VersionInfoVO) {
-    this.translate
-      .get('version.view.header', {
-        version: versionInfo.documentVersion,
-        updatedByFull: `${versionInfo.lastModifiedBy} (${versionInfo.entity})`,
-        updatedOn: versionInfo.lastModificationInstant,
-      })
-      .pipe(takeUntil(this.destroy$), take(1))
-      .subscribe((header: string) => {
-        this.versionForViewHeaderTitle = header;
-      });
-  }
-
-  private getFormValues(): VersionSearchParams {
-    const { type, author } = this.versionSearchForm.getRawValue();
-    return {
-      type: type ?? 'all',
-      author: author ?? '',
-    };
-  }
-
   private getBreadCrumbsDocumentName(name: string): string {
     switch (this.documentType) {
       case 'bill':
@@ -1122,31 +1066,5 @@ export class DocumentEditorComponent
         link: null,
       },
     ]);
-  }
-
-  private setPageMode(mode: PageMode) {
-    console.log(mode.toString());
-    if (
-      this.pageMode === PageMode.ViewVersion &&
-      !!!this.viewVersionService.isVersionViewActive$
-    ) {
-      this.viewVersionService.closeVersionView(false);
-    }
-    if (
-      this.pageMode === PageMode.CompareVersions &&
-      !!!this.versionCompareService.compareModeEnabled$
-    ) {
-      this.versionCompareService.closeVersionComparisonView(false);
-    }
-    if (this.pageMode === PageMode.Contribution) {
-      this.closeContributionsView(false);
-    }
-    this.pageMode = mode;
-
-    window.requestAnimationFrame(() => {
-      const documentPanes =
-        this.hostElRef?.nativeElement.querySelectorAll('.document-pane') ?? [];
-      [...documentPanes].forEach((el) => (el.style.flexBasis = ''));
-    });
   }
 }

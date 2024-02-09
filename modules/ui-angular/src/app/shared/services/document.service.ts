@@ -1225,13 +1225,6 @@ export class DocumentService implements OnDestroy {
     );
   }
 
-  getDocumentVersion(documentType: string, versionId: string) {
-    documentType = documentType === 'coverpage' ? 'coverPage' : documentType;
-    return this.http.get<DocumentViewResponse>(
-      `${apiBaseUrl}/secured/${documentType}/${versionId}/show-version`,
-    );
-  }
-
   renumberDocument() {
     const documentType =
       this.documentType === 'coverpage' ? 'coverPage' : this.documentType;
