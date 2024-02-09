@@ -13,13 +13,13 @@ import {
 import { CKEditorService } from '@/features/akn-document/services/ckeditor.service';
 import { DocumentActionsService } from '@/features/akn-document/services/document-actions.service';
 import { ImportService } from '@/features/akn-document/services/import.service';
+import { MergeContributionsService } from '@/features/akn-document/services/merge-contributions.service';
 import { PageModeService } from '@/features/akn-document/services/page-mode.service';
 import { SyncDocumentScrollService } from '@/features/akn-document/services/sync-document-scroll.service';
 import { VersionCompareService } from '@/features/akn-document/services/version-compare.service';
+import { ViewVersionService } from '@/features/akn-document/services/view-version.service';
 import { DocumentService } from '@/shared/services/document.service';
 import { EnvironmentService } from '@/shared/services/enviroment.service';
-
-import { ViewVersionService } from './view-version.service';
 
 @Injectable()
 export class DocumentActionsProposalService extends DocumentActionsService {
@@ -36,6 +36,7 @@ export class DocumentActionsProposalService extends DocumentActionsService {
     protected versionCompareService: VersionCompareService,
     protected viewVersionService: ViewVersionService,
     protected syncScrollService: SyncDocumentScrollService,
+    protected mergeContributionService: MergeContributionsService,
     protected pageModeService: PageModeService,
     protected appConfigService: AppConfigService,
   ) {
@@ -52,6 +53,7 @@ export class DocumentActionsProposalService extends DocumentActionsService {
       versionCompareService,
       viewVersionService,
       syncScrollService,
+      mergeContributionService,
       pageModeService,
       appConfigService,
     );

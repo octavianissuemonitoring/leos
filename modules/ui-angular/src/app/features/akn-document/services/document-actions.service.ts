@@ -11,18 +11,25 @@ import { Router } from '@angular/router';
 import { EuiDialogConfig, EuiDialogService } from '@eui/components/eui-dialog';
 import { EuiDropdownButtonMenuItem } from '@eui/components/eui-dropdown-button-menu';
 import { TranslateService } from '@ngx-translate/core';
-import { BehaviorSubject, combineLatest, map, Observable, take } from 'rxjs';
+import {
+  BehaviorSubject,
+  combineLatest,
+  map,
+  Observable,
+  take,
+} from 'rxjs';
 
 import { AppConfigService } from '@/core/services/app-config.service';
 import { CKEditorService } from '@/features/akn-document/services/ckeditor.service';
 import { ImportService } from '@/features/akn-document/services/import.service';
+import { MergeContributionsService } from '@/features/akn-document/services/merge-contributions.service';
 import {
   PageMode,
   PageModeService,
 } from '@/features/akn-document/services/page-mode.service';
 import { SyncDocumentScrollService } from '@/features/akn-document/services/sync-document-scroll.service';
 import { VersionCompareService } from '@/features/akn-document/services/version-compare.service';
-import { DocumentConfig, DocumentType, Permission, Profile } from '@/shared';
+import { DocumentConfig, DocumentType, LeosConfig, Permission, Profile } from '@/shared';
 import {
   COMPARE_EXPORT_DROPDOWN_EXPORT_PDF,
   COMPARE_EXPORT_DROPDOWN_EXPORT_XML,
@@ -70,6 +77,7 @@ const LIST_OF_DISABLE_BUTTONS = [SEARCH_ACTION_ID, RELOAD_SECTION_ID];
 export abstract class DocumentActionsService {
   public actionsItems$: Observable<IRibbonToolbarSection[]>;
   protected pageMode: PageMode;
+  protected leosConfig: LeosConfig;
   protected documentConfig: DocumentConfig;
   protected isEditorOpen = false;
 
@@ -93,6 +101,7 @@ export abstract class DocumentActionsService {
     protected versionCompareService: VersionCompareService,
     protected viewVersionService: ViewVersionService,
     protected syncScrollService: SyncDocumentScrollService,
+    protected mergeContributionService: MergeContributionsService,
     protected pageModeService: PageModeService,
     protected appConfigService: AppConfigService,
   ) {
@@ -109,13 +118,13 @@ export abstract class DocumentActionsService {
       this.documentService.isEditorOpen$,
       this.pageModeService.pageMode$,
     ]).subscribe(([appConfig, config, permissions, _, pageMode]) => {
-      this.documentConfig = config;
-      this.pageMode = pageMode;
+        this.documentConfig = config;
+        this.pageMode = pageMode;
         this.isTrackChangesEnabled = (!this.profile || this.profile.trackChangesEnabled) && this.documentConfig.trackChangesEnabled;
         this.seeTrackChanges = (!this.profile || this.profile.trackChangesEnabled) && this.documentConfig.trackChangesShowed;
-      this.permissions = permissions;
-      const newActions = this.buildActions();
-      this.actionItemsBS.next(newActions);
+        this.permissions = permissions;
+        const newActions = this.buildActions();
+        this.actionItemsBS.next(newActions);
     });
   }
 
@@ -221,6 +230,9 @@ export abstract class DocumentActionsService {
       this.pageMode === PageMode.CompareVersions && this.buildCompareSection();
     const viewVersionSection =
       this.pageMode === PageMode.ViewVersion && this.buildViewVersionSection();
+    const mergeContributionsSection =
+      this.pageMode === PageMode.Contribution &&
+      this.buildMergeContributionsSection();
 
     return [
       saveSection,
@@ -232,6 +244,7 @@ export abstract class DocumentActionsService {
       editSection,
       compareSection,
       viewVersionSection,
+      mergeContributionsSection,
     ];
   }
 
@@ -595,6 +608,107 @@ export abstract class DocumentActionsService {
     ];
   }
 
+  private buildMergeContributionsSection(): IRibbonToolbarSection {
+    return {
+      type: IRibbonToolbarType.SECTION,
+      id: 'merge-id',
+      label: 'View and merge',
+      sectionContainerCssClasses: 'overlay-merge-contribution',
+      cssClasses: 'eui-u-flex eui-u-flex-row app-u-gap-xs',
+      children: [...this.buildMergeContributionsSectionItems()],
+      svgIconClas: 'git-merge',
+      svgType: 'sharp',
+      closable: true,
+      closableBtnStyle: 'secondary',
+      closeFn: () => null,
+      order: 7,
+      resizeOrder: 6,
+    };
+  }
+
+  private buildMergeContributionsSectionItems(): IRibbonToolbarItem[] {
+    return [
+      {
+        type: IRibbonToolbarType.GROUP,
+        id: 'merge-contribution-id',
+        cssClasses: 'eui-u-flex eui-u-flex-row app-u-gap-xs',
+        children: [
+          {
+            type: IRibbonToolbarType.BUTTON,
+            id: COMPARE_PREV_CHANGE_ACTION_ID,
+            iconClass: 'eui-icon-sort-asc',
+            euiSize: 's',
+            euiStyle: 'secondary',
+            basicButton: true,
+            actionFn: () => this.versionCompareService.handlePrevChange(),
+            description: this.translateService.instant(
+              'page.editor.versions.compare.actions.prev-change',
+            ),
+          },
+          {
+            type: IRibbonToolbarType.BUTTON,
+            id: COMPARE_NEXT_CHANGE_ACTION_ID,
+            iconClass: 'eui-icon-sort-desc',
+            euiSize: 's',
+            euiStyle: 'secondary',
+            basicButton: true,
+            actionFn: () => this.versionCompareService.handleNextChange(),
+            description: this.translateService.instant(
+              'page.editor.versions.compare.actions.next-change',
+            ),
+          },
+        ],
+      },
+      {
+        type: IRibbonToolbarType.CHECKBOX,
+        id: COMPARE_SYNC_PANELS_ACTION,
+        label: 'Sync panels',
+        isSlider: true,
+        value: this.syncScrollService.isSyncScrollEnabled$,
+        actionFn: () => this.versionCompareService.toggleSyncScroll(),
+        cssClasses:
+          'eui-u-flex eui-u-flex-column eui-u-flex-justify-content-center',
+      },
+      {
+        type: IRibbonToolbarType.DROPDOWN,
+        id: COMPARE_EXPORT_DROPDOWN_ID,
+        euiSize: 's',
+        euiStyle: 'secondary',
+        label: 'Apply',
+        iconClass: 'eui-icon-more-vertical',
+        items: this.buildMergeContributionApplyDropdownOptions(),
+      },
+      {
+        type: IRibbonToolbarType.BUTTON,
+        id: 'send-feedback-id',
+        euiSize: 's',
+        euiStyle: 'secondary',
+        label: 'Send feedback',
+        actionFn: () => null,
+      },
+    ];
+  }
+
+  private buildMergeContributionApplyDropdownOptions(): EuiDropdownButtonMenuItem[] {
+    return [
+      {
+        id: 'apply-changes-id',
+        command: () => null,
+        label: 'Apply changes',
+      },
+      {
+        id: 'apply-changes-tc-id',
+        command: () => null,
+        label: 'Apply changes with TC',
+      },
+      {
+        id: 'mark-as-processed',
+        command: () => null,
+        label: 'Mark as processed',
+      },
+    ];
+  }
+
   private toggleUserGuidance() {
     this.ckEditorService.toggleUserGuidance();
   }
@@ -715,5 +829,18 @@ export abstract class DocumentActionsService {
 
   private isCN() {
     return this.environmentService.isCouncil();
+  }
+
+  private canAcceptTrackChanges() {
+    return (
+      this.permissions.includes('CAN_ACCEPT_CHANGES') &&
+      (!this.documentConfig?.clonedProposal ||
+        (this.documentConfig?.clonedProposal &&
+          this.leosConfig?.user.roles.includes('SUPPORT')))
+    );
+  }
+
+  private canRejectTrackChanges() {
+    return this.permissions.includes('CAN_REJECT_CHANGES');
   }
 }

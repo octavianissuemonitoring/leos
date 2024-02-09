@@ -36,7 +36,9 @@ import { DOCUMENT_ACTIONS_SERVICE } from '@/features/akn-document/akn-document.m
 import { DocumentTocComponent } from '@/features/akn-document/containers/document-toc/document-toc.component';
 import { Version } from '@/features/akn-document/models';
 import { DocumentActionsService } from '@/features/akn-document/services/document-actions.service';
+import { MergeContributionsService } from '@/features/akn-document/services/merge-contributions.service';
 import { VersionCompareService } from '@/features/akn-document/services/version-compare.service';
+import { ViewVersionService } from '@/features/akn-document/services/view-version.service';
 import { ContributionStatus, DOCUMENT_STYLES, DocumentConfig, Profile } from '@/shared';
 import { CoEditionDetectedDialogComponent } from '@/shared/components/co-edition-detected-dialog/co-edition-detected-dialog.component';
 import { ConfirmDeleteDialogComponent } from '@/shared/components/confirm-delete-dialog/confirm-delete-dialog.component';
@@ -64,7 +66,6 @@ import { PageMode, PageModeService } from '../../services/page-mode.service';
 import { SyncDocumentScrollService } from '../../services/sync-document-scroll.service';
 import { TableOfContentService } from '../../services/table-of-content.service';
 import { TableOfContentEditService } from '../../services/table-of-content-edit.service';
-import { ViewVersionService } from '../../services/view-version.service';
 
 @Component({
   selector: 'app-document-editor',
@@ -193,6 +194,7 @@ export class DocumentEditorComponent
     public versionCompareService: VersionCompareService,
     private viewVersionService: ViewVersionService,
     private pageModeService: PageModeService,
+    private mergeContributionService: MergeContributionsService,
   ) {
     combineLatest([this.route.params, this.route.data])
       .pipe(take(1))
@@ -326,7 +328,7 @@ export class DocumentEditorComponent
     //     this.setPageMode(enabled ? PageMode.Contribution : PageMode.Normal);
     //   });
 
-    this.documentService.contributionViewAndMerge$
+    this.mergeContributionService.contributionViewAndMerge$
       .pipe(takeUntil(this.destroy$))
       .subscribe(([contributionView, contribution]) => {
         this.handleContributionView(contributionView, contribution);
@@ -340,7 +342,7 @@ export class DocumentEditorComponent
         this.manageBreadCrumbsDocumentScreen();
       });
 
-    this.documentService.contributions$
+    this.mergeContributionService.contributions$
       .pipe(takeUntil(this.destroy$))
       .subscribe((contributions) => {
         this.contributions = contributions;
@@ -348,13 +350,13 @@ export class DocumentEditorComponent
         this.greyContributions();
       });
 
-    this.documentService.processed$
+    this.mergeContributionService.processed$
       .pipe(takeUntil(this.destroy$))
       .subscribe(([processed, contribution]) => {
         this.processed = processed;
         if (contribution) {
           this.handleGreyedContribution(contribution, processed);
-          this.documentService.setIsContributionDeclinedOrProcessed(
+          this.mergeContributionService.setIsContributionDeclinedOrProcessed(
             contribution.contributionStatus ===
               ContributionStatus.ContributionDone,
           );
@@ -710,8 +712,8 @@ export class DocumentEditorComponent
     ) {
       this.syncScrollingService.setSyncScroll(true);
     }
-    this.documentService.handleContributionSelectCount(false, true);
-    this.documentService.setContributionViewAndMergeCollapsed(true);
+    this.mergeContributionService.handleContributionSelectCount(false, true);
+    this.mergeContributionService.setContributionViewAndMergeCollapsed(true);
   }
 
   handleNextChangeContribution() {
@@ -743,16 +745,19 @@ export class DocumentEditorComponent
 
   onSelectAction(e: any) {
     this.contributionActionSelected = e.target.value;
-    this.documentService.contributionSelections$.subscribe((selections) => {
-      if (selections > 0) {
-        this.applyActionDisabledBS.next(false);
-      }
-    });
+    this.mergeContributionService.contributionSelections$.subscribe(
+      (selections) => {
+        if (selections > 0) {
+          this.applyActionDisabledBS.next(false);
+        }
+      },
+    );
   }
 
   handleMerge() {
     if (this.contributionActionSelected === 'accept_selected') {
       this.processed = !this.processed;
+      this.mergeContributionService.handleContributionSelectCount(false, true);
       this.cdkEditor.handleMergeContributionsActions(false, this.contribution);
     } else {
       this.mergeAllContributionsChangesDialog.openDialog();
@@ -760,15 +765,15 @@ export class DocumentEditorComponent
   }
 
   /*
-                                            onChangeProcessedToggle(_e: boolean) {
-                                              this.processed = !this.processed;
-                                              this.documentService.toggleIsContributionDeclinedOrProcessed();
-                                              this.markContributionAsProcessedDialog.openDialog();
-                                            }
-                                          */
+                                                                  onChangeProcessedToggle(_e: boolean) {
+                                                                    this.processed = !this.processed;
+                                                                    this.documentService.toggleIsContributionDeclinedOrProcessed();
+                                                                    this.markContributionAsProcessedDialog.openDialog();
+                                                                  }
+                                                                */
   onAcceptMergeAllContributions() {
     this.processed = !this.processed;
-    this.documentService.toggleIsContributionDeclinedOrProcessed();
+    this.mergeContributionService.toggleIsContributionDeclinedOrProcessed();
     this.cdkEditor.handleMergeContributionsActions(true, this.contribution);
     this.mergeAllContributionsChangesDialog.closeDialog();
   }
@@ -778,48 +783,48 @@ export class DocumentEditorComponent
   }
 
   /*
-                                            onAcceptMarkContributionAsProcessed() {
-                                              this.documentService
-                                                .markContributionAsProcessed(this.contribution)
-                                                .subscribe({
-                                                  next: (res) => {
-                                                    this.appShellService.growl({
-                                                      severity: 'success',
-                                                      summary: this.translate.instant(
-                                                        'global.notifications.title.success',
-                                                      ),
-                                                      detail: this.translate.instant(
-                                                        'page.editor.contribution.mark-as-processed-message-success',
-                                                      ),
-                                                      life: 3000,
-                                                      isGrowlSticky: false,
-                                                      position: 'bottom-right',
-                                                    });
-                                                    this.documentService.getContributions();
-                                                    this.documentService.setIsContributionDeclinedOrProcessed(true);
-                                                  },
-                                                  error: (res) => {
-                                                    this.appShellService.growl({
-                                                      severity: 'danger',
-                                                      summary: this.translate.instant(
-                                                        'page.editor.contribution.mark-as-processed-message-error',
-                                                      ),
-                                                      detail: res,
-                                                      life: 3000,
-                                                      isGrowlSticky: false,
-                                                      position: 'bottom-right',
-                                                    });
-                                                  },
-                                                });
-                                              this.markContributionAsProcessedDialog.closeDialog();
-                                            }
+                                                                  onAcceptMarkContributionAsProcessed() {
+                                                                    this.documentService
+                                                                      .markContributionAsProcessed(this.contribution)
+                                                                      .subscribe({
+                                                                        next: (res) => {
+                                                                          this.appShellService.growl({
+                                                                            severity: 'success',
+                                                                            summary: this.translate.instant(
+                                                                              'global.notifications.title.success',
+                                                                            ),
+                                                                            detail: this.translate.instant(
+                                                                              'page.editor.contribution.mark-as-processed-message-success',
+                                                                            ),
+                                                                            life: 3000,
+                                                                            isGrowlSticky: false,
+                                                                            position: 'bottom-right',
+                                                                          });
+                                                                          this.documentService.getContributions();
+                                                                          this.documentService.setIsContributionDeclinedOrProcessed(true);
+                                                                        },
+                                                                        error: (res) => {
+                                                                          this.appShellService.growl({
+                                                                            severity: 'danger',
+                                                                            summary: this.translate.instant(
+                                                                              'page.editor.contribution.mark-as-processed-message-error',
+                                                                            ),
+                                                                            detail: res,
+                                                                            life: 3000,
+                                                                            isGrowlSticky: false,
+                                                                            position: 'bottom-right',
+                                                                          });
+                                                                        },
+                                                                      });
+                                                                    this.markContributionAsProcessedDialog.closeDialog();
+                                                                  }
 
-                                            onCancelMarkContributionAsProcessed() {
-                                              this.processed = !this.processed;
-                                              this.documentService.toggleIsContributionDeclinedOrProcessed();
-                                              this.markContributionAsProcessedDialog.closeDialog();
-                                            }
-                                          */
+                                                                  onCancelMarkContributionAsProcessed() {
+                                                                    this.processed = !this.processed;
+                                                                    this.documentService.toggleIsContributionDeclinedOrProcessed();
+                                                                    this.markContributionAsProcessedDialog.closeDialog();
+                                                                  }
+                                                                */
 
   protected exploreMilestone(version: Version) {
     this.milestoneViewData = {
@@ -848,8 +853,8 @@ export class DocumentEditorComponent
         (match) => `${match}revision-`,
       );
       this.isViewContributionPaneCollapsed = false;
-      this.documentService.setContributionViewAndMergeCollapsed(false);
-      this.documentService.setIsContributionDeclinedOrProcessed(
+      this.mergeContributionService.setContributionViewAndMergeCollapsed(false);
+      this.mergeContributionService.setIsContributionDeclinedOrProcessed(
         contribution.contributionStatus === ContributionStatus.ContributionDone,
       );
       if (
@@ -1073,14 +1078,6 @@ export class DocumentEditorComponent
       },
     ]);
   }
-
-  private getIntermediateVersion(versions): Version {
-    if (process.env.NG_APP_LEOS_INSTANCE === 'cn' && versions.length === 3) {
-      return versions[2];
-    }
-    return null;
-  }
-
 
   get showBreadcrumb() {
     return !this.profile || this.profile.breadcrumb;
