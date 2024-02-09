@@ -12,7 +12,7 @@ export class RibbonToolbarBaseComponent<T extends IRibbonToolbarItem>
   implements OnInit, OnDestroy
 {
   @Input() item: T;
-
+  itemLabelValue: string;
   isItemDisabled = false;
 
   constructor() {}
@@ -21,6 +21,7 @@ export class RibbonToolbarBaseComponent<T extends IRibbonToolbarItem>
 
   ngOnInit(): void {
     this.initDisabled();
+    this.initLabel();
   }
 
   ngOnDestroy(): void {
@@ -34,11 +35,21 @@ export class RibbonToolbarBaseComponent<T extends IRibbonToolbarItem>
       this.item.disabled
         .pipe(takeUntil(this.destroy$))
         .subscribe((disabled) => {
-          console.log(`item with id ${this.item.id} is disabled: ${disabled}`);
           this.isItemDisabled = disabled;
         });
     } else {
       this.isItemDisabled = this.item.disabled;
+    }
+  }
+
+  private initLabel() {
+    if (this.item.label === null) return;
+    if (this.item.label instanceof Observable) {
+      this.item.label.pipe(takeUntil(this.destroy$)).subscribe((label) => {
+        this.itemLabelValue = label;
+      });
+    } else {
+      this.itemLabelValue = this.item.label;
     }
   }
 }

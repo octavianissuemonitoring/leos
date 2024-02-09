@@ -1,10 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 import {
   BehaviorSubject,
   combineLatest,
   distinctUntilChanged,
   filter,
+  map,
   Observable,
   Subject,
   switchMap,
@@ -16,6 +18,7 @@ import {
   PageModeService,
 } from '@/features/akn-document/services/page-mode.service';
 import { DocumentViewResponse } from '@/shared/models/document-view-response.model';
+import { VersionInfoVO } from '@/shared/models/version-info.model';
 import { DocumentService } from '@/shared/services/document.service';
 
 import { apiBaseUrl } from '../../../../config';
@@ -25,6 +28,7 @@ import { SyncDocumentScrollService } from './sync-document-scroll.service';
   providedIn: 'root',
 })
 export class ViewVersionService {
+  versionViewLabel$: Observable<string>;
   versionView$: Observable<DocumentViewResponse | null>;
   versionId$: Observable<string | null>;
 
@@ -38,6 +42,7 @@ export class ViewVersionService {
     private documentService: DocumentService,
     private syncScrollService: SyncDocumentScrollService,
     private pageModeService: PageModeService,
+    private translateService: TranslateService,
     private http: HttpClient,
   ) {
     this.versionId$ = this.versionIdBS.asObservable();
@@ -61,6 +66,11 @@ export class ViewVersionService {
       .subscribe((versionView) => {
         this.initViewVersion(versionView);
       });
+
+    this.versionViewLabel$ = this.versionView$.pipe(
+      filter((versionView) => !!versionView),
+      map((versionView) => this.getVersionViewTitle(versionView.versionInfoVO)),
+    );
   }
 
   closeVersionView() {
@@ -91,5 +101,13 @@ export class ViewVersionService {
     return this.http.get<DocumentViewResponse>(
       `${apiBaseUrl}/secured/${documentType}/${versionId}/show-version`,
     );
+  }
+
+  private getVersionViewTitle(versionInfo: VersionInfoVO) {
+    return this.translateService.instant('version.view.header', {
+      version: versionInfo.documentVersion,
+      updatedByFull: `${versionInfo.lastModifiedBy} (${versionInfo.entity})`,
+      updatedOn: versionInfo.lastModificationInstant,
+    });
   }
 }

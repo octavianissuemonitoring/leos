@@ -18,5 +18,7 @@ export class RibbonToolbarLabelComponent
     super();
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    super.ngOnInit();
+  }
 }

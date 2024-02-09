@@ -11,17 +11,14 @@ import { Router } from '@angular/router';
 import { EuiDialogConfig, EuiDialogService } from '@eui/components/eui-dialog';
 import { EuiDropdownButtonMenuItem } from '@eui/components/eui-dropdown-button-menu';
 import { TranslateService } from '@ngx-translate/core';
-import {
-  BehaviorSubject,
-  combineLatest,
-  map,
-  Observable,
-  of,
-  take,
-} from 'rxjs';
+import { BehaviorSubject, combineLatest, map, Observable, take } from 'rxjs';
 
 import { CKEditorService } from '@/features/akn-document/services/ckeditor.service';
 import { ImportService } from '@/features/akn-document/services/import.service';
+import {
+  PageMode,
+  PageModeService,
+} from '@/features/akn-document/services/page-mode.service';
 import { SyncDocumentScrollService } from '@/features/akn-document/services/sync-document-scroll.service';
 import { VersionCompareService } from '@/features/akn-document/services/version-compare.service';
 import { DocumentConfig, DocumentType, Permission } from '@/shared';
@@ -44,7 +41,6 @@ import {
   IMPORT_OJ_ACTION_ID,
   IMPORT_OJ_SECTION_ID,
   RELOAD_SECTION_ID,
-  RELOAD_SECTION_RELOAD_ACTION_ID,
   SAVE_DOCUMENT_ACTION_ID,
   SAVE_DOCUMENT_SECTION_ID,
   SEARCH_ACTION_ID,
@@ -54,7 +50,6 @@ import {
   VIEW_SYNC_PANELS_ACTION,
   VIEW_VERSION_SECTION_ID,
 } from '@/shared/constants/document-actions.constants';
-import { VersionInfoVO } from '@/shared/models/version-info.model';
 import { DocumentService } from '@/shared/services/document.service';
 import { EnvironmentService } from '@/shared/services/enviroment.service';
 import { noWhitespaceValidator } from '@/shared/utils/validators';
@@ -73,11 +68,7 @@ const LIST_OF_DISABLE_BUTTONS = [SEARCH_ACTION_ID, RELOAD_SECTION_ID];
 @Injectable()
 export abstract class DocumentActionsService {
   public actionsItems$: Observable<IRibbonToolbarSection[]>;
-
-  protected isCompareVersionActive = false;
-  protected isViewVersionVersionActive = false;
-  protected viewVersionLabel: string;
-
+  protected pageMode: PageMode;
   protected documentConfig: DocumentConfig;
   protected isEditorOpen = false;
 
@@ -100,6 +91,7 @@ export abstract class DocumentActionsService {
     protected versionCompareService: VersionCompareService,
     protected viewVersionService: ViewVersionService,
     protected syncScrollService: SyncDocumentScrollService,
+    protected pageModeService: PageModeService,
   ) {
     this.actionsItems$ = this.actionItemsBS.asObservable();
 
@@ -111,31 +103,16 @@ export abstract class DocumentActionsService {
       this.documentService.documentConfig$,
       this.documentService.permissions$,
       this.documentService.isEditorOpen$,
-      this.versionCompareService.compareModeEnabled$,
-      this.versionCompareService.versionsComparisonForViewHeaderTitle$,
-      this.viewVersionService.versionView$,
-    ]).subscribe(
-      ([
-        config,
-        permissions,
-        _,
-        versionsComparisonEnabled,
-        versionLabel,
-        versionView,
-      ]) => {
-        this.documentConfig = config;
-        this.isCompareVersionActive = versionsComparisonEnabled;
-        this.isViewVersionVersionActive = versionView !== null;
-        this.viewVersionLabel =
-          this.isViewVersionVersionActive &&
-          this.getVersionViewTitle(versionView.versionInfoVO);
-        this.isTrackChangesEnabled = this.documentConfig.trackChangesEnabled;
-        this.seeTrackChanges = this.documentConfig.trackChangesShowed;
-        this.permissions = permissions;
-        const newActions = this.buildActions(versionLabel);
-        this.actionItemsBS.next(newActions);
-      },
-    );
+      this.pageModeService.pageMode$,
+    ]).subscribe(([config, permissions, _, pageMode]) => {
+      this.documentConfig = config;
+      this.pageMode = pageMode;
+      this.isTrackChangesEnabled = this.documentConfig.trackChangesEnabled;
+      this.seeTrackChanges = this.documentConfig.trackChangesShowed;
+      this.permissions = permissions;
+      const newActions = this.buildActions();
+      this.actionItemsBS.next(newActions);
+    });
   }
 
   get documentActionItems() {
@@ -215,8 +192,8 @@ export abstract class DocumentActionsService {
     this.actionItemsBS.next(this.documentActionItems);
   }
 
-  private buildActions(versionLabel: string): IRibbonToolbarSection[] {
-    const commonItems = this.buildCommonItems(versionLabel);
+  private buildActions(): IRibbonToolbarSection[] {
+    const commonItems = this.buildCommonItems();
     const instanceSpecificItems = this.getInstanceSpecificItem(commonItems);
     const items = [...commonItems, ...instanceSpecificItems].filter(
       (section) => section && section.children?.length > 0,
@@ -225,7 +202,7 @@ export abstract class DocumentActionsService {
     return items.sort((a, b) => a.order - b.order);
   }
 
-  private buildCommonItems(versionLabel: string): IRibbonToolbarSection[] {
+  private buildCommonItems(): IRibbonToolbarSection[] {
     const saveSection = !this.isMandateMemorandum() && this.buildSaveSection();
     const searchSection = this.buildSearchSection();
     const importOJSection =
@@ -233,12 +210,12 @@ export abstract class DocumentActionsService {
       this.buildImportOJSection();
     const exportSection = this.buildExportSection();
     const displaySection = this.buildDisplaySection();
+    const trackChangesSection = this.buildTrackChangesSection();
     const editSection = this.editSection();
-    const reloadSection = this.buildReloadSection();
     const compareSection =
-      this.isCompareVersionActive && this.buildCompareSection(versionLabel);
+      this.pageMode === PageMode.CompareVersions && this.buildCompareSection();
     const viewVersionSection =
-      this.isViewVersionVersionActive && this.buildViewVersionSection();
+      this.pageMode === PageMode.ViewVersion && this.buildViewVersionSection();
 
     return [
       saveSection,
@@ -246,10 +223,10 @@ export abstract class DocumentActionsService {
       searchSection,
       exportSection,
       displaySection,
+      trackChangesSection,
       editSection,
       compareSection,
       viewVersionSection,
-      reloadSection,
     ];
   }
 
@@ -402,6 +379,20 @@ export abstract class DocumentActionsService {
           value: this.documentService.userGuidanceVisible$,
           actionFn: () => this.toggleUserGuidance(),
         },
+      ],
+    };
+
+    return displaySection;
+  }
+
+  private buildTrackChangesSection(): IRibbonToolbarSection {
+    return {
+      type: IRibbonToolbarType.SECTION,
+      id: 'SEE-TRACK_CHANGES-ID',
+      label: this.translateService.instant(
+        'page.editor.toolbar-actions.section.track-changes.label',
+      ),
+      children: [
         {
           type: IRibbonToolbarType.CHECKBOX,
           id: DISPLAY_TOGGLE_TRACK_CHANGES_ACTION_ID,
@@ -424,9 +415,9 @@ export abstract class DocumentActionsService {
           actionFn: () => this.toggleSeeTrackChanges(),
         },
       ],
+      order: 5,
+      resizeOrder: 3,
     };
-
-    return displaySection;
   }
 
   private editSection(): IRibbonToolbarSection {
@@ -468,39 +459,14 @@ export abstract class DocumentActionsService {
     };
   }
 
-  private buildReloadSection(): IRibbonToolbarSection {
-    return {
-      type: IRibbonToolbarType.SECTION,
-      id: RELOAD_SECTION_ID,
-      order: 8,
-      resizeOrder: 5,
-      children: [this.buildReloadButtonItem()],
-    };
-  }
-
-  private buildReloadButtonItem(): IRibbonToolbarButton {
-    return {
-      type: IRibbonToolbarType.BUTTON,
-      id: RELOAD_SECTION_RELOAD_ACTION_ID,
-      svgType: 'outline',
-      svgIconClas: 'reload',
-      euiStyle: 'secondary',
-      euiSize: 's',
-      disabled: this.isEditorOpen,
-      actionFn: () => this.handleReload(),
-    };
-  }
-
-  private buildCompareSection(
-    compareVersionInfo: string,
-  ): IRibbonToolbarSection {
+  private buildCompareSection(): IRibbonToolbarSection {
     return {
       type: IRibbonToolbarType.SECTION,
       id: COMPARE_SECTION_ID,
       cssClasses: 'eui-u-flex eui-u-flex-row app-u-gap-xs',
       sectionContainerCssClasses: 'overlay-versions-compare',
       children: this.buildCompareSectionItems(),
-      label: compareVersionInfo || '',
+      label: this.versionCompareService.versionsComparisonForViewHeaderTitle$,
       svgType: 'sharp',
       svgIconClas: 'documents',
       closable: true,
@@ -517,7 +483,7 @@ export abstract class DocumentActionsService {
       id: VIEW_VERSION_SECTION_ID,
       cssClasses: 'eui-u-flex eui-u-flex-row app-u-gap-xs',
       sectionContainerCssClasses: 'overlay-view-version',
-      label: this.viewVersionLabel,
+      label: this.viewVersionService.versionViewLabel$,
       children: [...this.buildViewVersionSectionItems()],
       svgType: 'sharp',
       svgIconClas: 'documents',
@@ -730,14 +696,6 @@ export abstract class DocumentActionsService {
     ).template === 'SG-018'
       ? 'level'
       : 'article';
-  }
-
-  private getVersionViewTitle(versionInfo: VersionInfoVO) {
-    return this.translateService.instant('version.view.header', {
-      version: versionInfo.documentVersion,
-      updatedByFull: `${versionInfo.lastModifiedBy} (${versionInfo.entity})`,
-      updatedOn: versionInfo.lastModificationInstant,
-    });
   }
 
   private reloadComponent() {

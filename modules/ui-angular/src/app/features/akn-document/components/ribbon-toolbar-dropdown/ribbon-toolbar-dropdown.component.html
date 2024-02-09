@@ -12,7 +12,7 @@
                 class="eui-u-mr-s eui-u-mb-s"
                 [euiDisabled]="isItemDisabled"
         >
-            <span euiLabel *ngIf="!isOverflow">{{ item.label }}</span>
+            <span euiLabel *ngIf="!isOverflow">{{ itemLabelValue }}</span>
             <span
                     euiIcon
                     *ngIf="item.iconClass"

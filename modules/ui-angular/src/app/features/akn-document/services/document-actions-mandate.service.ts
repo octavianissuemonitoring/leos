@@ -17,6 +17,7 @@ import {
 import { CKEditorService } from '@/features/akn-document/services/ckeditor.service';
 import { DocumentActionsService } from '@/features/akn-document/services/document-actions.service';
 import { ImportService } from '@/features/akn-document/services/import.service';
+import { PageModeService } from '@/features/akn-document/services/page-mode.service';
 import { SyncDocumentScrollService } from '@/features/akn-document/services/sync-document-scroll.service';
 import { VersionCompareService } from '@/features/akn-document/services/version-compare.service';
 import {
@@ -53,6 +54,7 @@ export class DocumentActionsMandateService extends DocumentActionsService {
     protected versionCompareService: VersionCompareService,
     protected viewVersionService: ViewVersionService,
     protected syncScrollService: SyncDocumentScrollService,
+    protected pageModeService: PageModeService,
   ) {
     super(
       router,
@@ -67,6 +69,7 @@ export class DocumentActionsMandateService extends DocumentActionsService {
       versionCompareService,
       viewVersionService,
       syncScrollService,
+      pageModeService,
     );
   }
 

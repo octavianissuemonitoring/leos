@@ -29,7 +29,9 @@ export class RibbonToolbarSectionComponent
 
   ngAfterViewInit(): void {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    super.ngOnInit();
+  }
 
   mapEuiDropdownMenuItemToRibbonToolbarItems(
     items: EuiDropdownButtonMenuItem[],

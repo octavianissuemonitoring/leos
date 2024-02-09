@@ -40,7 +40,7 @@
         ></span>
                 <eui-icon-svg
                         *ngIf="item.svgIconClas"
-                        [euiTooltip]="item.label"
+                        [euiTooltip]="itemLabelValue"
                         [set]="item.svgType"
                         [icon]="item.svgIconClas"
                 ></eui-icon-svg>
@@ -59,7 +59,7 @@
             euiSizeS
             class="align-self-center text-center"
     >
-        {{ item.label }}
+        {{ itemLabelValue }}
     </div>
 </div>
 

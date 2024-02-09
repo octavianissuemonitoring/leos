@@ -41,7 +41,7 @@ export interface IBaseRibbonToolbarItem {
   disabled?: boolean | Observable<boolean>;
   actionFn?: (...args) => void; // callable action
   cssClasses?: string; // used for adding different styles to the item
-  label?: string; //no need for every section to have a name
+  label?: Observable<string> | string; //no need for every section to have a name
   description?: string; //used for a tooltip ?
   euiStyle?: TypeClass;
   euiSize?: SizeClass;

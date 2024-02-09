@@ -2,7 +2,7 @@
         [id]="item.id"
         euiButton
         euiResponsive
-        [euiIconButton]="!item.label || item.label.length === 0"
+        [euiIconButton]="!itemLabelValue || itemLabelValue.length === 0"
         [euiDisabled]="isItemDisabled"
         [euiBasicButton]="item.basicButton"
         [euiVariant]="item.euiStyle"
@@ -23,6 +23,6 @@
             class="eui-u-mr-xs"
     ></eui-icon-svg>
     <div euiLabel euiSizeS *ngIf="!isOverflow && item.label">
-        {{ item?.label | translate }}
+        {{ itemLabelValue | translate }}
     </div>
 </button>
