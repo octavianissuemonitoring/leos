@@ -12,6 +12,9 @@ export enum TrackChangeAction {
 
 @Injectable()
 export class MergeActionsService {
+  public showMenu$: Observable<{event: MouseEvent, element: HTMLElement, actions: HTMLElement}>;
+  public updateMergeActionList$: Observable<MergeActionVO>;
+
   private LEOS_UID_ATTR = 'leos\\:uid';
   private LEOS_TRACK_ACTION = 'leos\\:action';
   private LEOS_SOFT_ACTION = 'leos\\:softaction';
@@ -24,9 +27,7 @@ export class MergeActionsService {
 
   private mergeActionList: MergeActionVO[] = new Array();
 
-  public showMenu$: Observable<{event: MouseEvent, element: HTMLElement, actions: HTMLElement}>;
   private showMenuBS = new BehaviorSubject<{event: MouseEvent, element: HTMLElement, actions: HTMLElement}>(null);
-  public updateMergeActionList$: Observable<MergeActionVO>;
   private updateMergeActionListBS = new BehaviorSubject<MergeActionVO>(null);
 
   constructor(
@@ -45,12 +46,10 @@ export class MergeActionsService {
   }
 
   public removeMergeActionList(element: HTMLElement) {
-    this.mergeActionList = this.mergeActionList.filter((action) => {
-      action.elementId !== element.getAttribute('id').replace('revision-', '');
-    });
-    let action = this.mergeActionList.find((action) => {
-      action.elementId === element.getAttribute('id').replace('revision-', '');
-    });
+    this.mergeActionList = this.mergeActionList.filter((mergeAction) =>
+      mergeAction.elementId !== element.getAttribute('id').replace('revision-', ''));
+    const action = this.mergeActionList.find((mergeAction) =>
+      mergeAction.elementId === element.getAttribute('id').replace('revision-', ''));
     this.updateMergeActionListBS.next(action);
   }
 
@@ -72,6 +71,6 @@ export class MergeActionsService {
   }
 
   public showMenu(event: MouseEvent, element: HTMLElement, actions: HTMLElement) {
-    this.showMenuBS.next({event: event, element: element, actions: actions});
+    this.showMenuBS.next({event, element, actions});
   }
 }

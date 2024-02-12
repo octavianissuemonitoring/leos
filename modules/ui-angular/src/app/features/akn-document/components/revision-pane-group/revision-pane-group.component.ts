@@ -1,5 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 
+import { PageMode, PageModeService } from "@/features/akn-document/services/page-mode.service";
 import { ContributionStatus } from '@/shared';
 import { ContributionVO } from '@/shared/models/contribution-vo.model';
 import {DocumentService} from "@/shared/services/document.service";
@@ -20,12 +21,24 @@ export class RevisionPaneGroupComponent implements OnInit {
 
   constructor(
     public documentService: DocumentService,
+    private pageModeService: PageModeService,
   ) {}
 
   ngOnInit(): void {
     this.revisionTitle = this.formatTitle(this.contribution);
     this.revisionVersion = this.formatVersionNumber(this.contribution);
     this.originatingApplication = this.contribution.contributionCreator;
+  }
+
+  onClickView(contribution: ContributionVO) {
+    this.pageModeService.setPageMode(PageMode.Contribution);
+    if (contribution.contributionStatus === ContributionStatus.ContributionDone) {
+      this.documentService.viewAndMergeContribution(contribution);
+      this.documentService.updateProcessedStatus(true, contribution);
+    } else if (contribution.contributionStatus === ContributionStatus.Received) {
+      this.documentService.viewAndMergeContribution(contribution);
+      this.documentService.updateProcessedStatus(false, contribution);
+    }
   }
 
   protected formatVersionNumber(contribution: ContributionVO): string {
@@ -41,16 +54,6 @@ export class RevisionPaneGroupComponent implements OnInit {
       );
     } else {
       return contribution.checkinCommentVO.title;
-    }
-  }
-
-  onClickView(contribution: ContributionVO) {
-    if (contribution.contributionStatus === ContributionStatus.ContributionDone) {
-      this.documentService.viewAndMergeContribution(contribution);
-      this.documentService.updateProcessedStatus(true, contribution);
-    } else if (contribution.contributionStatus === ContributionStatus.Received) {
-      this.documentService.viewAndMergeContribution(contribution);
-      this.documentService.updateProcessedStatus(false, contribution);
     }
   }
 }

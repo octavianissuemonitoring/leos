@@ -117,6 +117,7 @@ export abstract class DocumentActionsService {
       this.seeTrackChanges =
         (!this.profile || this.profile.trackChangesEnabled) &&
         this.documentConfig.trackChangesShowed;
+      this.updateTrackChangesStatus();
       this.permissions = permissions;
       const newActions = this.buildActions();
       this.actionItemsBS.next(newActions);
@@ -624,7 +625,6 @@ export abstract class DocumentActionsService {
   }
 
   private updateTrackChangesStatus() {
-    this.seeTrackChanges = this.documentConfig.trackChangesShowed;
     this.documentService.updateTrackChangesStatus({
       isTrackChangesEnabled: this.isTrackChangesEnabled,
       isTrackChangesShowed: this.seeTrackChanges,

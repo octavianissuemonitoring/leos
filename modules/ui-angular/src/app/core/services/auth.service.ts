@@ -268,6 +268,7 @@ export class AuthService implements OnDestroy {
 
   /**
    * Returns 'true' if current time + AuthService.RENEW_WINDOW is more than token's expiration time
+   *
    * @param expiresIn
    * @private
    */

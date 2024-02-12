@@ -1,3 +1,4 @@
+/* eslint-disable simple-import-sort/imports */
 import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectorRef,
@@ -18,7 +19,7 @@ import {
   CONTRIBUTION_SELECTED,
   ContributionActionAttrValue,
   MERGE_ACTION_ATTR,
-  MERGE_CONTRIBUTION, MergeActionVO
+  MergeActionVO
 } from "@/shared/models/merge-action-vo.model";
 import {ContributionVO} from "@/shared/models/contribution-vo.model";
 
@@ -42,21 +43,7 @@ export class MergeActionsComponent implements OnInit, OnDestroy {
   movedFromId: string;
   private screenHeight: number;
   private screenWidth: number;
-
-  @HostListener('document:click', ['$event'])
-  clickout(event) {
-    if(this.actions && !this.actions.contains(event.target)) {
-      this.clickedOutside();
-    }
-  }
-  @HostListener('window:resize', ['$event'])
-  onResize(event?) {
-    this.screenHeight = window.innerHeight;
-    this.screenWidth = window.innerWidth;
-  }
-
   private destroy$ = new Subject();
-
   private mouseLocation: { left: number; top: number } = { left: 0, top: 0 };
 
   constructor(
@@ -72,6 +59,18 @@ export class MergeActionsComponent implements OnInit, OnDestroy {
         this.showMenu(data);
       }
     });
+  }
+
+  @HostListener('document:click', ['$event'])
+  clickout(event) {
+    if(this.actions && !this.actions.contains(event.target)) {
+      this.clickedOutside();
+    }
+  }
+  @HostListener('window:resize', ['$event'])
+  onResize(event?) {
+    this.screenHeight = window.innerHeight;
+    this.screenWidth = window.innerWidth;
   }
 
   ngOnInit() {
@@ -105,7 +104,7 @@ export class MergeActionsComponent implements OnInit, OnDestroy {
 
   get locationCss() {
     const menuWidth = 270;
-    let left = (this.mouseLocation.left + menuWidth > this.screenWidth) ? this.screenWidth - menuWidth
+    const left = (this.mouseLocation.left + menuWidth > this.screenWidth) ? this.screenWidth - menuWidth
       : this.mouseLocation.left;
     return {
       position: 'fixed',
@@ -145,7 +144,7 @@ export class MergeActionsComponent implements OnInit, OnDestroy {
   onAccept() {
     this.currentElement.classList.add(CONTRIBUTION_SELECTED);
     this.currentElement.setAttribute(MERGE_ACTION_ATTR, ContributionActionAttrValue.ACCEPT);
-    let action: MergeActionVO = {action: "", contributionVO: undefined, elementId: "", elementState: "", elementTagName: "", withTrackChanges: false};
+    const action: MergeActionVO = {action: "", contributionVO: undefined, elementId: "", elementState: "", elementTagName: "", withTrackChanges: false};
     action.elementId = this.currentElement.getAttribute('id').replace('revision-', '');
     action.elementState = this.mergeActionsService.getAction(this.currentElement);
     action.action = ContributionActionAttrValue.ACCEPT;
@@ -159,7 +158,7 @@ export class MergeActionsComponent implements OnInit, OnDestroy {
   onAcceptWithTC() {
     this.currentElement.classList.add(CONTRIBUTION_SELECTED);
     this.currentElement.setAttribute(MERGE_ACTION_ATTR, ContributionActionAttrValue.ACCEPT_TC);
-    let action: MergeActionVO = {action: "", contributionVO: undefined, elementId: "", elementState: "", elementTagName: "", withTrackChanges: false};
+    const action: MergeActionVO = {action: "", contributionVO: undefined, elementId: "", elementState: "", elementTagName: "", withTrackChanges: false};
     action.elementId = this.currentElement.getAttribute('id').replace('revision-', '');
     action.elementState = this.mergeActionsService.getAction(this.currentElement);
     action.action = ContributionActionAttrValue.ACCEPT_TC;
@@ -173,7 +172,7 @@ export class MergeActionsComponent implements OnInit, OnDestroy {
   onMarkProcessed() {
     this.currentElement.classList.add(CONTRIBUTION_SELECTED);
     this.currentElement.setAttribute(MERGE_ACTION_ATTR, ContributionActionAttrValue.PROCESSED);
-    let action: MergeActionVO = {action: "", contributionVO: undefined, elementId: "", elementState: "", elementTagName: "", withTrackChanges: false};
+    const action: MergeActionVO = {action: "", contributionVO: undefined, elementId: "", elementState: "", elementTagName: "", withTrackChanges: false};
     action.elementId = this.currentElement.getAttribute('id').replace('revision-', '');
     action.elementState = this.mergeActionsService.getAction(this.currentElement);
     action.action = ContributionActionAttrValue.PROCESSED;

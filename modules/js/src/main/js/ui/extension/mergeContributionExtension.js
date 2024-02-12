@@ -58,7 +58,7 @@ define(function mergeContributionExtensionModule(require) {
         var changed_element = $.merge(removed_elements, new_elements, move_elements);
         changed_element.each(function (index) {
             var $element = $(changed_element[index]);
-            if ($element.attr('id').includes('revision-')) {
+            if ($element.length > 0 && $element.attr('id') && $element.attr('id').includes('revision-')) {
                 var $main_element = $element.closest(MAIN_ELEMENT_SELECTOR);
                 if ($main_element.length > 0 && UTILS.getElementTagName($main_element).toLowerCase() !== "num") {
                     if ($main_element.attr('id') != $element.attr('id')) {

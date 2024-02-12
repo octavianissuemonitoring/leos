@@ -1,3 +1,4 @@
+/* eslint-disable simple-import-sort/exports */
 import { ContributionVO } from './contribution-vo.model';
 
 export interface MergeActionItem {
@@ -18,7 +19,7 @@ export enum ContributionActionAttrValue {
   PROCESSED = "PROCESSED",
 }
 
-let CONTRIBUTION_SELECTED = "selected-contribution-wrapper";
-let MERGE_CONTRIBUTION = "merge-contribution-wrapper";
-let MERGE_ACTION_ATTR = "leos:mergeAction"
+const CONTRIBUTION_SELECTED = "selected-contribution-wrapper";
+const MERGE_CONTRIBUTION = "merge-contribution-wrapper";
+const MERGE_ACTION_ATTR = "leos:mergeAction"
 export {CONTRIBUTION_SELECTED, MERGE_CONTRIBUTION,  MERGE_ACTION_ATTR};

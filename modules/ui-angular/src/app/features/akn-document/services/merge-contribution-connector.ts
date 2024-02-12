@@ -1,9 +1,10 @@
+/* eslint-disable simple-import-sort/imports */
 import { AbstractJavaScriptComponent } from '@/features/leos-legacy/abstract-java-script-component';
 import { LeosJavaScriptExtensionState } from '@/features/leos-legacy/models';
 import { Permission } from '@/shared';
 import { ContributionVO } from '@/shared/models/contribution-vo.model';
 import {
-  CONTRIBUTION_SELECTED, ContributionActionAttrValue, MERGE_ACTION_ATTR,
+  CONTRIBUTION_SELECTED, MERGE_ACTION_ATTR,
   MergeActionItem,
   MergeActionVO,
 } from '@/shared/models/merge-action-vo.model';
@@ -48,7 +49,9 @@ export class MergeContributionConnector extends AbstractJavaScriptComponent<Merg
       options.rootElement,
     );
     this.mergeActionsService.updateMergeActionList$.subscribe((action) => {
-      this.updateMergeActionList(action);
+      if (action && this.updateMergeActionList) {
+        this.updateMergeActionList(action);
+      }
     });
   }
   requestTocItemList() {
