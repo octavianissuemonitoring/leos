@@ -68,7 +68,8 @@ export class AknDocumentComponent implements OnDestroy, OnInit, AfterViewInit {
     this.config.config.subscribe((config) => {
       // 'http://localhost:8080/leos-pilot/assets/css/annex.css?cacheToken_1667202194805'
       // FIXME: import stylesheets to ngui?
-      const styleName = DOCUMENT_STYLES[category] ?? category;
+      let styleName = DOCUMENT_STYLES[category] ?? category;
+      if(styleName === 'bill'){ styleName = 'annex'};
       const cssUrl = `${config.mappingUrl}/assets/css/${styleName}.css`;
       this.unloadStyleSheet = this.domService.setDynamicStyle(cssUrl);
     });

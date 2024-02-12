@@ -940,7 +940,8 @@ export class DocumentEditorComponent
     this.config.config.subscribe((config) => {
       // 'http://localhost:8080/leos-pilot/assets/css/annex.css?cacheToken_1667202194805'
       // FIXME: import stylesheets to ngui?
-      const stylesName = DOCUMENT_STYLES[category] ?? category;
+      let stylesName = DOCUMENT_STYLES[category] ?? category;
+      if(stylesName === 'bill'){ stylesName = 'annex'};
       const cssUrl = `${config.mappingUrl}/assets/css/${stylesName}.css`;
       const unloadStyleSheet = this.domService.setDynamicStyle(cssUrl);
       this.unloadStyleSheet = () => {
