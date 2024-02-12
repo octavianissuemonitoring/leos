@@ -75,8 +75,8 @@ export abstract class DocumentActionsService {
 
   private profile: Profile;
   private permissions: Permission[];
-  private isTrackChangesEnabled = true;
-  private seeTrackChanges = true;
+  private isTrackChangesEnabled = false;
+  private seeTrackChanges = false;
 
   private actionItemsBS = new BehaviorSubject<IRibbonToolbarSection[]>([]);
 

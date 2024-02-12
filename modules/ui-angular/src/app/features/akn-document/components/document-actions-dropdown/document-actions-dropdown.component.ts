@@ -44,8 +44,8 @@ export class DocumentActionsDropdownComponent implements OnInit, OnDestroy {
   changeDocumentStructureVisible = false;
   renumberDocumentVisible = false;
   canActivateTrackChanges = true;
-  isTrackChangesEnabled = true;
-  seeTrackChanges = true;
+  isTrackChangesEnabled = false;
+  seeTrackChanges = false;
   isClonedProposal = false;
 
   @ViewChild('createVersionDialog') createVersionDialog: EuiDialogComponent;
