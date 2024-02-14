@@ -21,7 +21,17 @@ import {
 import { DocumentService } from '@/shared/services/document.service';
 
 import { apiBaseUrl } from '../../../../config';
+import { SyncDocumentScrollService } from './sync-document-scroll.service';
+import { parentHasClass } from '@/shared/utils/dom';
 
+const compareClasses = [
+  'leos-content-removed',
+  'leos-content-removed-cn',
+  'leos-content-new',
+  'leos-content-new-cn',
+  'leos-double-compare-removed',
+  'leos-double-compare-added',
+];
 @Injectable({
   providedIn: 'root',
 })
@@ -33,6 +43,11 @@ export class MergeContributionsService {
   contributionViewAndMergeCollapsed$: Observable<boolean>;
   processed$: Observable<[boolean, ContributionVO]>;
   isContributionDeclinedOrProcessed$: Observable<boolean>;
+  hasNextChangeDisabled$: Observable<boolean>;
+  hasPrevChangesDisabled$: Observable<boolean>;
+  contributionChanges$: Observable<HTMLElement[]>;
+
+  contributionIndex = 0;
 
   private currentElement: HTMLElement;
   private actions: HTMLElement;
@@ -51,12 +66,15 @@ export class MergeContributionsService {
     false,
     undefined,
   ]);
-  private contributionViewAndMergeBS = new BehaviorSubject<
+  public contributionViewAndMergeBS = new BehaviorSubject<
     [DocumentViewResponse, ContributionVO]
   >(null);
   private isContributionDeclinedOrProcessedBS = new BehaviorSubject<boolean>(
     false,
   );
+  private hasNextChangeDisabledBS = new BehaviorSubject<boolean>(true);
+  private hasPrevChangesDisabledBS = new BehaviorSubject<boolean>(true);
+  private contributionChangesBS = new BehaviorSubject<HTMLElement[]>([]);
 
   constructor(
     private mergeActionsService: MergeActionsService,
@@ -65,8 +83,11 @@ export class MergeContributionsService {
     private translate: TranslateService,
     private appShell: UxAppShellService,
     private documentService: DocumentService,
+    private syncScrollService: SyncDocumentScrollService,
     @Inject(DOCUMENT) private document: Document,
   ) {
+    this.hasNextChangeDisabled$ = this.hasNextChangeDisabledBS.asObservable();
+    this.hasPrevChangesDisabled$ = this.hasPrevChangesDisabledBS.asObservable();
     this.contributions$ = this.contributionsBS.asObservable();
     this.contributionModeEnabled$ =
       this.contributionModeEnabledBS.asObservable();
@@ -77,6 +98,7 @@ export class MergeContributionsService {
     this.contributionViewAndMerge$ = this.contributionViewAndMergeBS.pipe(
       filter(Boolean),
     );
+    this.contributionChanges$ = this.contributionChangesBS.asObservable();
 
     this.contributions$ = this.documentService.documentRefAndCategory$.pipe(
       filter((documentOptions) => documentOptions.category !== 'coverpage'),
@@ -100,6 +122,19 @@ export class MergeContributionsService {
         this.setMergeState(data);
       }
     });
+  }
+
+  toggleSyncScroll() {
+    const current = this.syncScrollService.isSyncScrollEnabled;
+    this.syncScrollService.setSyncScroll(!current);
+  }
+
+  closeContributionMergeView() {
+    this.documentService.resetZoomValues();
+    this.contributionsBS.next(null);
+    this.contributionViewAndMergeBS.next(null);
+    this.syncScrollService.setSyncScroll(false);
+    this.pageModeService.setPageMode(PageMode.Normal);
   }
 
   toggleContributionMode() {
@@ -435,5 +470,47 @@ export class MergeContributionsService {
     this.currentElement = data.element;
     this.actions = data.actions;
     this.mergeActionsService.getAction(this.currentElement);
+  }
+
+  handlePrevChangeContribution() {
+    if (this.contributionIndex > 0) {
+      {
+        const prevChange = this.contributionIndex - 1;
+        this.contributionChangesBS.value[prevChange]?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest',
+        });
+        this.contributionIndex--;
+        console.log(this.contributionIndex);
+      }
+    }
+    this.checkHandleNavCompareBtnDisabled();
+  }
+
+  handleNextChangeContribution() {
+    if (
+      this.contributionIndex !==
+      this.contributionChangesBS.value.length - 1
+    ) {
+      const nextChange = this.contributionIndex + 1;
+      this.contributionChangesBS.value[nextChange]?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+      });
+      this.contributionIndex++;
+      console.log(this.contributionIndex);
+    }
+    this.checkHandleNavCompareBtnDisabled();
+  }
+
+  public checkHandleNavCompareBtnDisabled() {
+    this.hasNextChangeDisabledBS.next(
+      this.contributionIndex === this.contributionChangesBS.value.length - 1,
+    );
+    this.hasPrevChangesDisabledBS.next(this.contributionIndex === 0);
+  }
+
+  updateContributionChanges(newValues: HTMLElement[]) {
+    this.contributionChangesBS.next(newValues);
   }
 }

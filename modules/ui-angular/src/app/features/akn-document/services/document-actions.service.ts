@@ -11,13 +11,7 @@ import { Router } from '@angular/router';
 import { EuiDialogConfig, EuiDialogService } from '@eui/components/eui-dialog';
 import { EuiDropdownButtonMenuItem } from '@eui/components/eui-dropdown-button-menu';
 import { TranslateService } from '@ngx-translate/core';
-import {
-  BehaviorSubject,
-  combineLatest,
-  map,
-  Observable,
-  take,
-} from 'rxjs';
+import { BehaviorSubject, combineLatest, map, Observable, take } from 'rxjs';
 
 import { AppConfigService } from '@/core/services/app-config.service';
 import { CKEditorService } from '@/features/akn-document/services/ckeditor.service';
@@ -29,7 +23,13 @@ import {
 } from '@/features/akn-document/services/page-mode.service';
 import { SyncDocumentScrollService } from '@/features/akn-document/services/sync-document-scroll.service';
 import { VersionCompareService } from '@/features/akn-document/services/version-compare.service';
-import { DocumentConfig, DocumentType, LeosConfig, Permission, Profile } from '@/shared';
+import {
+  DocumentConfig,
+  DocumentType,
+  LeosConfig,
+  Permission,
+  Profile,
+} from '@/shared';
 import {
   COMPARE_EXPORT_DROPDOWN_EXPORT_PDF,
   COMPARE_EXPORT_DROPDOWN_EXPORT_XML,
@@ -48,6 +48,11 @@ import {
   EXPORT_SECTION_ID,
   IMPORT_OJ_ACTION_ID,
   IMPORT_OJ_SECTION_ID,
+  MERGE_APPLY_CHANGES_ID,
+  MERGE_APPLY_CHANGES_TC_ID,
+  MERGE_CONTRIBUTION_ID,
+  MERGE_ID,
+  MERGE_MARK_AS_PROCESSED_ID,
   RELOAD_SECTION_ID,
   SAVE_DOCUMENT_ACTION_ID,
   SAVE_DOCUMENT_SECTION_ID,
@@ -118,13 +123,17 @@ export abstract class DocumentActionsService {
       this.documentService.isEditorOpen$,
       this.pageModeService.pageMode$,
     ]).subscribe(([appConfig, config, permissions, _, pageMode]) => {
-        this.documentConfig = config;
-        this.pageMode = pageMode;
-        this.isTrackChangesEnabled = (!this.profile || this.profile.trackChangesEnabled) && this.documentConfig.trackChangesEnabled;
-        this.seeTrackChanges = (!this.profile || this.profile.trackChangesEnabled) && this.documentConfig.trackChangesShowed;
-        this.permissions = permissions;
-        const newActions = this.buildActions();
-        this.actionItemsBS.next(newActions);
+      this.documentConfig = config;
+      this.pageMode = pageMode;
+      this.isTrackChangesEnabled =
+        (!this.profile || this.profile.trackChangesEnabled) &&
+        this.documentConfig.trackChangesEnabled;
+      this.seeTrackChanges =
+        (!this.profile || this.profile.trackChangesEnabled) &&
+        this.documentConfig.trackChangesShowed;
+      this.permissions = permissions;
+      const newActions = this.buildActions();
+      this.actionItemsBS.next(newActions);
     });
   }
 
@@ -404,7 +413,7 @@ export abstract class DocumentActionsService {
   }
 
   private buildTrackChangesSection(): IRibbonToolbarSection {
-      //     if(!this.profile || this.profile.trackChangesEnabled) {
+    //     if(!this.profile || this.profile.trackChangesEnabled) {
     return {
       type: IRibbonToolbarType.SECTION,
       id: 'SEE-TRACK_CHANGES-ID',
@@ -611,8 +620,10 @@ export abstract class DocumentActionsService {
   private buildMergeContributionsSection(): IRibbonToolbarSection {
     return {
       type: IRibbonToolbarType.SECTION,
-      id: 'merge-id',
-      label: 'View and merge',
+      id: MERGE_ID,
+      label: this.translateService.instant(
+        'page.editor.contribution.actions.view.and.merge',
+      ),
       sectionContainerCssClasses: 'overlay-merge-contribution',
       cssClasses: 'eui-u-flex eui-u-flex-row app-u-gap-xs',
       children: [...this.buildMergeContributionsSectionItems()],
@@ -620,7 +631,7 @@ export abstract class DocumentActionsService {
       svgType: 'sharp',
       closable: true,
       closableBtnStyle: 'secondary',
-      closeFn: () => null,
+      closeFn: () => this.mergeContributionService.closeContributionMergeView(),
       order: 7,
       resizeOrder: 6,
     };
@@ -630,7 +641,7 @@ export abstract class DocumentActionsService {
     return [
       {
         type: IRibbonToolbarType.GROUP,
-        id: 'merge-contribution-id',
+        id: MERGE_CONTRIBUTION_ID,
         cssClasses: 'eui-u-flex eui-u-flex-row app-u-gap-xs',
         children: [
           {
@@ -638,9 +649,11 @@ export abstract class DocumentActionsService {
             id: COMPARE_PREV_CHANGE_ACTION_ID,
             iconClass: 'eui-icon-sort-asc',
             euiSize: 's',
-            euiStyle: 'secondary',
+            euiStyle: 'primary',
             basicButton: true,
-            actionFn: () => this.versionCompareService.handlePrevChange(),
+            actionFn: () =>
+              this.mergeContributionService.handlePrevChangeContribution(),
+            disabled: this.mergeContributionService.hasPrevChangesDisabled$,
             description: this.translateService.instant(
               'page.editor.versions.compare.actions.prev-change',
             ),
@@ -650,9 +663,11 @@ export abstract class DocumentActionsService {
             id: COMPARE_NEXT_CHANGE_ACTION_ID,
             iconClass: 'eui-icon-sort-desc',
             euiSize: 's',
-            euiStyle: 'secondary',
+            euiStyle: 'primary',
             basicButton: true,
-            actionFn: () => this.versionCompareService.handleNextChange(),
+            actionFn: () =>
+              this.mergeContributionService.handleNextChangeContribution(),
+            disabled: this.mergeContributionService.hasNextChangeDisabled$,
             description: this.translateService.instant(
               'page.editor.versions.compare.actions.next-change',
             ),
@@ -662,10 +677,12 @@ export abstract class DocumentActionsService {
       {
         type: IRibbonToolbarType.CHECKBOX,
         id: COMPARE_SYNC_PANELS_ACTION,
-        label: 'Sync panels',
+        label: this.translateService.instant(
+          'page.editor.contribution.view.actions.synchronous-scrolling',
+        ),
         isSlider: true,
         value: this.syncScrollService.isSyncScrollEnabled$,
-        actionFn: () => this.versionCompareService.toggleSyncScroll(),
+        actionFn: () => this.mergeContributionService.toggleSyncScroll(),
         cssClasses:
           'eui-u-flex eui-u-flex-column eui-u-flex-justify-content-center',
       },
@@ -692,19 +709,25 @@ export abstract class DocumentActionsService {
   private buildMergeContributionApplyDropdownOptions(): EuiDropdownButtonMenuItem[] {
     return [
       {
-        id: 'apply-changes-id',
+        id: MERGE_APPLY_CHANGES_ID,
         command: () => null,
-        label: 'Apply changes',
+        label: this.translateService.instant(
+          'page.editor.contribution.actions.view.and.merge.actions.apply.changes',
+        ),
       },
       {
-        id: 'apply-changes-tc-id',
+        id: MERGE_APPLY_CHANGES_TC_ID,
         command: () => null,
-        label: 'Apply changes with TC',
+        label: this.translateService.instant(
+          'page.editor.contribution.actions.view.and.merge.actions.apply.changes.tc',
+        ),
       },
       {
-        id: 'mark-as-processed',
+        id: MERGE_MARK_AS_PROCESSED_ID,
         command: () => null,
-        label: 'Mark as processed',
+        label: this.translateService.instant(
+          'page.editor.contribution.actions.view.and.merge.actions.mark',
+        ),
       },
     ];
   }

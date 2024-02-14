@@ -39,7 +39,12 @@ import { DocumentActionsService } from '@/features/akn-document/services/documen
 import { MergeContributionsService } from '@/features/akn-document/services/merge-contributions.service';
 import { VersionCompareService } from '@/features/akn-document/services/version-compare.service';
 import { ViewVersionService } from '@/features/akn-document/services/view-version.service';
-import { ContributionStatus, DOCUMENT_STYLES, DocumentConfig, Profile } from '@/shared';
+import {
+  ContributionStatus,
+  DOCUMENT_STYLES,
+  DocumentConfig,
+  Profile,
+} from '@/shared';
 import { CoEditionDetectedDialogComponent } from '@/shared/components/co-edition-detected-dialog/co-edition-detected-dialog.component';
 import { ConfirmDeleteDialogComponent } from '@/shared/components/confirm-delete-dialog/confirm-delete-dialog.component';
 import {
@@ -196,6 +201,8 @@ export class DocumentEditorComponent
     private pageModeService: PageModeService,
     private mergeContributionService: MergeContributionsService,
   ) {
+    this.contributionChanges$ = this.contributionChangesBS.asObservable();
+
     combineLatest([this.route.params, this.route.data])
       .pipe(take(1))
       .subscribe(([params, data]) => {
@@ -228,8 +235,13 @@ export class DocumentEditorComponent
         });
       });
 
+    this.contributionChanges$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((changes) => {
+        this.mergeContributionService.updateContributionChanges(changes);
+      });
+
     this.applyActionDisabled$ = this.applyActionDisabledBS.asObservable();
-    this.contributionChanges$ = this.contributionChangesBS.asObservable();
   }
 
   ngOnInit(): void {
@@ -237,19 +249,17 @@ export class DocumentEditorComponent
     this.coEditionWSService.setPresenterId(this.presenterId);
     this.isSyncScrollEnabled$ = this.syncScrollingService.isSyncScrollEnabled$;
 
-    this.config.config
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((config) => {
-        this.profile = config.profile;
-        this.connectedEntity = (
-          config.user.connectedEntity ?? config.user.defaultEntity
-        ).name;
-        this.showStatusFilter = config.annotateAuthority === 'LEOS';
-        this.documentService.setDocumentRefAndCategory(
-          this.documentRef,
-          this.documentType,
-        );
-      });
+    this.config.config.pipe(takeUntil(this.destroy$)).subscribe((config) => {
+      this.profile = config.profile;
+      this.connectedEntity = (
+        config.user.connectedEntity ?? config.user.defaultEntity
+      ).name;
+      this.showStatusFilter = config.annotateAuthority === 'LEOS';
+      this.documentService.setDocumentRefAndCategory(
+        this.documentRef,
+        this.documentType,
+      );
+    });
 
     this.loadStyleSheet();
 
@@ -333,6 +343,7 @@ export class DocumentEditorComponent
       .subscribe(([contributionView, contribution]) => {
         this.handleContributionView(contributionView, contribution);
         this.contribution = contribution;
+        this.mergeContributionService.checkHandleNavCompareBtnDisabled();
       });
 
     this.documentService.documentConfig$
@@ -458,6 +469,7 @@ export class DocumentEditorComponent
     this.coEditionWSService.removeSession();
     this.viewVersionService.closeVersionView();
     this.versionCompareService.closeVersionComparisonView();
+    this.mergeContributionService.closeContributionMergeView();
     this.closeContributionsView();
     this.destroy$.next(null);
     this.destroy$.complete();
@@ -716,33 +728,6 @@ export class DocumentEditorComponent
     this.mergeContributionService.setContributionViewAndMergeCollapsed(true);
   }
 
-  handleNextChangeContribution() {
-    if (
-      this.contributionIndex !==
-      this.contributionChangesBS.value.length - 1
-    ) {
-      const nextChange = this.contributionIndex + 1;
-      this.contributionChangesBS.value[nextChange]?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
-      });
-      this.contributionIndex++;
-    }
-  }
-
-  handlePrevChangeContribution() {
-    if (this.contributionIndex > 0) {
-      {
-        const prevChange = this.contributionIndex - 1;
-        this.contributionChangesBS.value[prevChange]?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'nearest',
-        });
-        this.contributionIndex--;
-      }
-    }
-  }
-
   onSelectAction(e: any) {
     this.contributionActionSelected = e.target.value;
     this.mergeContributionService.contributionSelections$.subscribe(
@@ -868,7 +853,7 @@ export class DocumentEditorComponent
         this.cdkEditor.triggerMergeContributionConnectorStateChange();
         setTimeout(() => {
           this.handleContributionsChanges();
-          this.syncScrollingService.setSyncScroll(false);
+          this.syncScrollingService.setSyncScroll(true);
           this.cdkEditor.refreshStateSpecificConnectors();
         }, 100);
       }
@@ -1088,7 +1073,11 @@ export class DocumentEditorComponent
   }
 
   get showMarkAsDoneButton() {
-    return this.profile && this.profile.callbackPresent && this.profile.markAsDoneAvailable;
+    return (
+      this.profile &&
+      this.profile.callbackPresent &&
+      this.profile.markAsDoneAvailable
+    );
   }
 
   get showTocEditButton() {
