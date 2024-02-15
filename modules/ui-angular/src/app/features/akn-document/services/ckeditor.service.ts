@@ -12,7 +12,7 @@ import { ActionManagerConnector } from '@/features/akn-document/services/action-
 import { ChangeDetailsConnector } from '@/features/akn-document/services/change-details-connector';
 import { LeosEditorConnector } from '@/features/akn-document/services/leos-editor-connector';
 import { MathJaxConnector } from '@/features/akn-document/services/math-jax-connector';
-import { MergeActionsService } from "@/features/akn-document/services/merge-actions.service";
+import { MergeActionsService } from '@/features/akn-document/services/merge-actions.service';
 import { RefToLinkConnector } from '@/features/akn-document/services/ref-to-link-connector';
 import { SoftActionsConnector } from '@/features/akn-document/services/soft-actions-connector';
 import { TrackChangesConnector } from '@/features/akn-document/services/track-changes-connector';
@@ -180,6 +180,16 @@ export class CKEditorService implements OnDestroy {
       acceptAllContributions,
     );
     this.documentService.handleContributionSelectCount(false, true);
+  }
+
+  /*
+  This function destroys the instance of the active ckeditor instance on each document page.
+   */
+  destroyEditorInstance() {
+    this.leosEditorConnector.onUnregister(
+      this.leosEditorConnector,
+      'onUnregister',
+    );
   }
 
   private initActionManager(
@@ -533,9 +543,12 @@ export class CKEditorService implements OnDestroy {
     );
     delete config['spellCheckerEnabled'];
 
-    const profileTCEnabled = !oldConfig.profile || oldConfig.profile.trackChangesEnabled;
-    config['isTrackChangesShowed'] = profileTCEnabled && oldConfig.trackChangesShowed;
-    config['isTrackChangesEnabled'] = profileTCEnabled && oldConfig.trackChangesEnabled;
+    const profileTCEnabled =
+      !oldConfig.profile || oldConfig.profile.trackChangesEnabled;
+    config['isTrackChangesShowed'] =
+      profileTCEnabled && oldConfig.trackChangesShowed;
+    config['isTrackChangesEnabled'] =
+      profileTCEnabled && oldConfig.trackChangesEnabled;
     config['permissions'] = oldConfig.userAppPermissions;
 
     if (!oldConfig.spellCheckerServiceUrl) {
