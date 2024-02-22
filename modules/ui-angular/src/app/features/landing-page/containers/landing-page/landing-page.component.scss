@@ -1,0 +1,172 @@
+.eui-page-content {
+  padding: 0;
+}
+
+.hero-image {
+  display: flex;
+  height: 270px;
+  background-size: cover;
+  width: auto;
+  background-image: url('/assets/images/home_image.png'); //add image path
+}
+
+.content-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 67%;
+  padding-left: 100px;
+  padding-top: 58px;
+  box-sizing: border-box;
+}
+
+.hero-text {
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: rgb(255, 255, 255);
+  text-align: start;
+}
+
+.button-container {
+  display: flex;
+  width: 100%;
+  padding: 9px;
+  align-items: flex-start;
+}
+
+.button-container button {
+  outline: none;
+  margin-right: 10px;
+}
+
+.label-container,
+.button-container {
+  display: flex;
+  width: 83%;
+}
+
+.cards-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 0 20px;
+}
+
+.search-container {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 10px;
+  flex-direction: column;
+  align-content: center;
+}
+
+.search-bar {
+  width: calc(100% - 40px);
+}
+
+.input-button-layout {
+  flex-grow: 1;
+  display: flex;
+  gap: 10px;
+  max-width: 76%;
+}
+
+.search-icon {
+  position: absolute;
+  right: 0;
+  top: 0;
+  cursor: pointer;
+  padding: 5px;
+}
+
+input[euiInputText] {
+  width: 100%;
+  padding-right: 30px;
+}
+
+.eui-input-group-addon {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.card-container {
+  width: 38%;
+}
+
+.content {
+  gap: 10px;
+}
+
+.input-label-container {
+  margin-bottom: 0%;
+  max-width: 75%;
+}
+
+@media (max-width: 1265px) {
+  .landing-card {
+    max-width: calc((100% - 50px) / 2);
+  }
+}
+
+@media (max-width: 766px) {
+  .search-container {
+    width: 98%;
+  }
+  .landing-card {
+    max-width: 100%;
+  }
+  .hero-image {
+    height: auto;
+    display: flex;
+    justify-content: center;
+  }
+
+  .content-container {
+    max-width: 100%;
+    padding-left: 20px;
+    padding-top: 20px;
+  }
+
+  .hero-text {
+    font-size: 1.5rem;
+    text-align: center;
+  }
+
+  .button-container {
+    justify-content: center;
+    padding: 20px 0;
+  }
+
+  .button-container button {
+    margin: 10px 5px;
+  }
+
+  .label-container,
+  .button-container {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+  }
+  .cards-container {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .card-container {
+    width: 100%;
+  }
+
+  .input-label-container {
+    max-width: 100%;
+  }
+
+  .input-button-layout {
+    max-width: 100%;
+  }
+}
