@@ -1,13 +1,14 @@
 .eui-page-content {
   padding: 0;
+  gap: 57px;
 }
 
 .hero-image {
   display: flex;
-  height: 270px;
+  height: 409px;
   background-size: cover;
   width: auto;
-  background-image: url("^assets/images/home_image.png");
+  background-image: url('C:/Users/kosta/Desktop/Workspace/core/modules/ui-angular/src/assets/images/home_image.png'); //add image path
 }
 
 .content-container {
@@ -15,8 +16,7 @@
   flex-direction: column;
   justify-content: center;
   max-width: 67%;
-  padding-left: 100px;
-  padding-top: 58px;
+  padding-left: 92px;
   box-sizing: border-box;
 }
 
@@ -30,13 +30,13 @@
 .button-container {
   display: flex;
   width: 100%;
-  padding: 9px;
+  padding-top: 15px;
   align-items: flex-start;
 }
 
 .button-container button {
   outline: none;
-  margin-right: 10px;
+  margin-right: 23px;
 }
 
 .label-container,
