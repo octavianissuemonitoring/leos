@@ -1,9 +1,4 @@
-import { AppConfigService } from '@/core/services/app-config.service';
-import { ProposalService } from '@/features/proposals/services/proposal.service';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
-import { EuiBreadcrumbService } from '@eui/components/layout';
-import { TranslateService } from '@ngx-translate/core';
+import { Component, OnInit } from '@angular/core';
 
 @Component({
   selector: 'app-landing-page',
