@@ -5,18 +5,15 @@
 
 .hero-image {
   display: flex;
-  height: 44.89vh;
+  padding: 100px;
   background-size: cover;
-  width: auto;
-  background-image: url('~src/assets/images/home_image.png'); //add image path
+  background-image: url('~src/assets/images/home_image.png');
 }
 
 .content-container {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  max-width: 67%;
-  padding-left: 92px;
   box-sizing: border-box;
 }
 
@@ -63,10 +60,6 @@
   align-content: center;
 }
 
-.search-bar {
-  width: calc(100% - 4.39vh);
-}
-
 .input-button-layout {
   flex-grow: 1;
   display: flex;
@@ -80,11 +73,6 @@
   top: 0;
   cursor: pointer;
   padding: 5px;
-}
-
-input[euiInputText] {
-  width: 100%;
-  padding-right: 30px;
 }
 
 .eui-input-group-addon {
@@ -101,28 +89,25 @@ input[euiInputText] {
   gap: 10px;
 }
 
+.input-container {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
 .input-label-container {
   margin-bottom: 0%;
   max-width: 75%;
 }
 
-@media (max-width: 138.85vh) {
-  .landing-card {
-    max-width: calc((100% - 5.48vh) / 2);
-  }
-}
-
-@media (max-width: 84.08vh) {
+@media (max-width: 766px) {
   .search-container {
     width: 98%;
   }
-  .landing-card {
-    max-width: 100%;
-  }
+
   .hero-image {
-    height: auto;
-    display: flex;
     justify-content: center;
+    padding: 0px;
   }
 
   .content-container {
@@ -132,7 +117,6 @@ input[euiInputText] {
   }
 
   .hero-text {
-    font-size: 1.5rem;
     text-align: center;
   }
 
