@@ -5,11 +5,11 @@
     <div class="hero-image">
       <div class="content-container">
         <div class="label-container">
-          <eui-label class="hero-text">{{
+          <eui-label class="hero-text eui-u-font-3xl">{{
             'page.home.hero.label' | translate
           }}</eui-label>
         </div>
-        <div class="button-container">
+        <div class="button-container eui-u-mt-s">
           <button euiButton euiPrimary (click)="handleCreate()">
             {{ 'page.workspace.upload.button.text' | translate }}
             <span euiIcon iconClass="eui-icon eui-icon-angle-right"></span>
@@ -22,7 +22,7 @@
       </div>
     </div>
     <!-- Searchbar-->
-    <div class="search-container">
+    <div class="search-container eui-b-pl-xl">
       <div euiInputGroup class="input-label-container">
         <eui-label
           class="eui-u-mt-s eui-u-mb-xs eui-u-font-xl eui-u-font-bold"
@@ -39,7 +39,7 @@
             placeholder="Search for a proposal"
             formControlName="searchTerm"
           />
-          <span style="position: absolute; right: 0; top: 0; padding: 10px">
+          <span style="position: absolute; right: 0; top: 0; padding: 1.09vh">
             <span euiIcon iconClass="eui-icon eui-icon-search"></span>
           </span>
         </div>
@@ -49,18 +49,18 @@
       </div>
     </div>
     <!-- Cards-->
-    <div class="cards-container">
-      <app-landing-page-card
+    <div class="cards-containers">
+      <app-landing-page-card-container
         class="card-container"
-        [iconClass]="'eui-icon eui-icon-pulse'"
-        [labelKey]="'page.home.my-latest-activity'"
-      ></app-landing-page-card>
+        iconClass="eui-icon eui-icon-pulse"
+        labelKey="page.home.my-latest-activity"
+      ></app-landing-page-card-container>
 
-      <app-landing-page-card
+      <app-landing-page-card-container
         class="card-container"
-        [iconClass]="'eui-icon eui-icon-bookmark'"
-        [labelKey]="'page.home.my-favourites'"
-      ></app-landing-page-card>
+        iconClass="eui-icon eui-icon-bookmark"
+        labelKey="page.home.my-favourites"
+      ></app-landing-page-card-container>
     </div>
   </eui-page-content>
 </eui-page>

@@ -4,8 +4,9 @@ import { ReactiveFormsModule } from '@angular/forms';
 
 import { SharedModule } from '@/shared/shared.module';
 
-import { LandingPageCardComponent } from './components/activity-card/landing-page-card.component';
+import { LandingPageCardContainerComponent } from './components/card-container/landing-page-card-container.component';
 import { LandingPageComponent } from './containers/landing-page/landing-page.component';
+import { LandingPageCardComponent } from './components/landing-page-card/landing-page-card.component';
 import { LandingPageRoutingModule } from './landing-page-routing.module';
 
 @NgModule({
@@ -15,6 +16,10 @@ import { LandingPageRoutingModule } from './landing-page-routing.module';
     LandingPageRoutingModule,
     CommonModule,
   ],
-  declarations: [LandingPageCardComponent, LandingPageComponent],
+  declarations: [
+    LandingPageCardContainerComponent,
+    LandingPageComponent,
+    LandingPageCardComponent,
+  ],
 })
 export class LandingPageModule {}

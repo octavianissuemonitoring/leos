@@ -5,10 +5,10 @@
 
 .hero-image {
   display: flex;
-  height: 409px;
+  height: 44.89vh;
   background-size: cover;
   width: auto;
-  background-image: url('C:/Users/kosta/Desktop/Workspace/core/modules/ui-angular/src/assets/images/home_image.png'); //add image path
+  background-image: url('~src/assets/images/home_image.png'); //add image path
 }
 
 .content-container {
@@ -21,7 +21,6 @@
 }
 
 .hero-text {
-  font-size: 1.7rem;
   font-weight: 700;
   color: rgb(255, 255, 255);
   text-align: start;
@@ -30,7 +29,6 @@
 .button-container {
   display: flex;
   width: 100%;
-  padding-top: 15px;
   align-items: flex-start;
 }
 
@@ -45,7 +43,7 @@
   width: 83%;
 }
 
-.cards-container {
+.cards-containers {
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -66,7 +64,7 @@
 }
 
 .search-bar {
-  width: calc(100% - 40px);
+  width: calc(100% - 4.39vh);
 }
 
 .input-button-layout {
@@ -108,13 +106,13 @@ input[euiInputText] {
   max-width: 75%;
 }
 
-@media (max-width: 1265px) {
+@media (max-width: 138.85vh) {
   .landing-card {
-    max-width: calc((100% - 50px) / 2);
+    max-width: calc((100% - 5.48vh) / 2);
   }
 }
 
-@media (max-width: 766px) {
+@media (max-width: 84.08vh) {
   .search-container {
     width: 98%;
   }

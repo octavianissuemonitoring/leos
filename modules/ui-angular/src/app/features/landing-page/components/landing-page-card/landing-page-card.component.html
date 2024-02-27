@@ -1,0 +1,24 @@
+<eui-card class="eui-u-mt-m">
+  <eui-card-header
+    class="eui-u-flex-align-items-start"
+    [isHeaderMultilines]="true"
+  >
+    <eui-card-header-title class="align-self-start eui-u-color-primary-100">
+      <a>{{ proposal.title }}</a>
+    </eui-card-header-title>
+    <eui-card-header-subtitle>
+      {{
+        'page.workspace.proposal-item.updated-by'
+          | translate
+            : {
+                updatedOn: proposal.updatedOn | date : 'dd/MM/yyyy h:mm',
+                updatedBy: proposal.updatedBy
+              }
+      }}
+    </eui-card-header-subtitle>
+    <eui-card-header-right-content
+      class="eui-u-flex-column col-2 eui-u-flex-align-items-start"
+    >
+    </eui-card-header-right-content>
+  </eui-card-header>
+</eui-card>

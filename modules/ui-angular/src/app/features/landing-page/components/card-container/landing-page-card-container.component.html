@@ -1,0 +1,23 @@
+<eui-card
+  euiCollapsible="true"
+  euiCollapsed="false"
+  class="card-container eui-u-shadow-2"
+>
+  <eui-card-header>
+    <eui-card-header-title class="label-icon-container">
+      <span [class]="iconClass"></span>
+      <span>{{ labelKey | translate }}</span>
+    </eui-card-header-title>
+    <eui-card-header-right-content> </eui-card-header-right-content>
+    <eui-card-header-body> </eui-card-header-body>
+  </eui-card-header>
+
+  <eui-card-content>
+    <div class="proposals-list-container">
+      <app-landing-page-card
+        *ngFor="let proposal of proposals; let i = index"
+        [proposal]="proposal"
+      ></app-landing-page-card>
+    </div>
+  </eui-card-content>
+</eui-card>
