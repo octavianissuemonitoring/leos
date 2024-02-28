@@ -16,17 +16,31 @@
             [src]="headerLogoImgUrl"
         /></a>
         <div class="eui-toolbar-app" [innerHTML]="headerTitleHtml"></div>
-        <button euiButton euiPrimary>
+        <a euiButton euiPrimary [href]="headerLogoUrl">
           {{ 'global.breadcrumb.proposals' | translate }}
-        </button>
-        <eui-dropdown-button-menu>
-          <button euiButton euiPrimary euiTooltip="Menu">
+        </a>
+        <eui-dropdown>
+          <button euiButton euiPrimary>
             <span euiLabel>{{
               'page.workspace.filter.filters.roles.support' | translate
             }}</span>
             <span class="eui-icon eui-icon-angle-down"></span>
           </button>
-        </eui-dropdown-button-menu>
+          <eui-dropdown-content class="eui-b-p-l">
+            <ul euiList>
+              <li
+                euiListItem
+                *ngFor="let item of listSupportButtons"
+                (click)="onListItemClicked(item)"
+              >
+                <a *ngIf="item?.id <= 2">{{ item.label | translate }}</a>
+                <a style="font-weight: bolder" *ngIf="item?.id > 2">{{
+                  item.label | translate
+                }}</a>
+              </li>
+            </ul>
+          </eui-dropdown-content>
+        </eui-dropdown>
       </eui-toolbar-items>
       <eui-toolbar-items euiPositionRight>
         <eui-toolbar-item-user-profile

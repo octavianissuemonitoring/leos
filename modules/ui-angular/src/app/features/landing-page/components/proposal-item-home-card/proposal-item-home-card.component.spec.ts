@@ -1,22 +1,23 @@
 /* tslint:disable:no-unused-variable */
-import { DebugElement } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { DebugElement } from '@angular/core';
 
-import { LandingPageCard } from './landing-page-card-container.component';
+import { ProposalItemHomeCardComponent } from './proposal-item-home-card.component';
 
 describe('LandingPageCardComponent', () => {
-  let component: LandingPageCard;
-  let fixture: ComponentFixture<LandingPageCard>;
+  let component: ProposalItemHomeCardComponent;
+  let fixture: ComponentFixture<ProposalItemHomeCardComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [LandingPageCard],
-    }).compileComponents();
+      declarations: [ ProposalItemHomeCardComponent ]
+    })
+    .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(LandingPageCard);
+    fixture = TestBed.createComponent(ProposalItemHomeCardComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

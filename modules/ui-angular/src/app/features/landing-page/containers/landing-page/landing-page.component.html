@@ -22,45 +22,31 @@
       </div>
     </div>
     <!-- Searchbar-->
-    <div class="search-container eui-b-pl-xl">
-      <div euiInputGroup class="input-label-container">
-        <eui-label
-          class="eui-u-mt-s eui-u-mb-xs eui-u-font-xl eui-u-font-bold"
-          [euiTooltip]="'page.workspace.filter.search-tooltip' | translate"
-        >
-          {{ 'page.home.search-act' | translate }}
-        </eui-label>
-      </div>
-      <div class="input-button-layout">
-        <div class="eui-input-group-addon">
-          <input
-            euiInputText
-            id="with_action-button_disabled"
-            placeholder="Search for a proposal"
-            formControlName="searchTerm"
-          />
-          <span class="input-container p-2">
-            <span euiIcon iconClass="eui-icon eui-icon-search"></span>
-          </span>
-        </div>
-        <button euiButton euiPrimary>
-          {{ 'page.home.search.button' | translate }}
-        </button>
-      </div>
+    <div class="eui-b-pl-xl middle-body-content">
+      <app-proposal-filter-home
+        class="filter-container"
+        #filter
+        (onSearchInitiated)="toggleProposalCardVisibility($event)"
+      ></app-proposal-filter-home>
+      <app-proposal-home-card
+        *ngIf="showProposalCard"
+        class="search-card-container"
+        [proposals]="proposals$ | async"
+      ></app-proposal-home-card>
     </div>
     <!-- Cards-->
     <div class="cards-containers">
-      <app-landing-page-card-container
+      <app-proposal-home-card
         class="card-container"
         iconClass="eui-icon eui-icon-pulse"
         labelKey="page.home.my-latest-activity"
-      ></app-landing-page-card-container>
+      ></app-proposal-home-card>
 
-      <app-landing-page-card-container
+      <app-proposal-home-card
         class="card-container"
         iconClass="eui-icon eui-icon-bookmark"
         labelKey="page.home.my-favourites"
-      ></app-landing-page-card-container>
+      ></app-proposal-home-card>
     </div>
   </eui-page-content>
 </eui-page>
