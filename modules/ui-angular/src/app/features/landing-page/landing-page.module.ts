@@ -8,7 +8,7 @@ import { ProposalHomeCardComponent } from '@/features/landing-page/components/pr
 import { LandingPageComponent } from './containers/landing-page/landing-page.component';
 import { ProposalItemHomeCardComponent } from '@/features/landing-page/components/proposal-item-home-card/proposal-item-home-card.component';
 import { LandingPageRoutingModule } from './landing-page-routing.module';
-import { ProposalFilterHomeComponent } from './components/ProposalFilterHome/proposal-filter-home/proposal-filter-home.component';
+import { ProposalFilterHomeComponent } from '@/features/landing-page/components/proposal-filter-home/proposal-filter-home.component';
 
 @NgModule({
   imports: [

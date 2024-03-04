@@ -1,4 +1,4 @@
-<form [formGroup]="form" *ngIf="form" class="search-container">
+<div *ngIf="searchTerm !== undefined" class="search-container">
   <div euiInputGroup class="input-label-container">
     <eui-label class="eui-u-mt-s eui-u-mb-xs eui-u-font-xl eui-u-font-bold">
       {{ 'page.home.search-act' | translate }}
@@ -8,9 +8,10 @@
     <div class="eui-input-group-addon">
       <input
         euiInputText
-        id="with_action-button_disabled"
+        id="searchInput"
         placeholder="Search for a proposal"
-        formControlName="searchTerm"
+        (keydown.enter)="buttonWatchForChanges()"
+        [(ngModel)]="searchTerm"
       />
       <button
         euiButton
@@ -24,4 +25,4 @@
       {{ 'page.home.search.button' | translate }}
     </button>
   </div>
-</form>
+</div>

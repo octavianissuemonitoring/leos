@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
 
 import { AppConfigService } from '@/core/services/app-config.service';
 import {
+  DEFAULT_HOME_LIMIT,
   DEFAULT_LIMIT,
   DEFAULT_PAGE,
   DEFAULT_SEARCH,
@@ -24,7 +25,7 @@ import {
   map,
   take,
 } from 'rxjs';
-import { ProposalFilterHomeComponent } from '../../components/ProposalFilterHome/proposal-filter-home/proposal-filter-home.component';
+import { ProposalFilterHomeComponent } from '@/features/landing-page/components/proposal-filter-home/proposal-filter-home.component';
 type ProposalsState = {
   filters: ProposalFilter;
   sortOrder: boolean;
@@ -60,8 +61,8 @@ export class LandingPageComponent implements OnInit {
     this.limit$ = this.proposalService.limit$;
     this.proposals$ = this.proposalService.proposals$;
     this.totalResults$ = this.proposalService.totalResults$;
+    this.searchTerm = '';
   }
-  form: FormGroup;
   ngOnInit() {
     this.proposalService.sortOrder$.subscribe((so) => (this.sortOrder = so));
 
@@ -85,11 +86,8 @@ export class LandingPageComponent implements OnInit {
   }
 
   ngAfterViewInit(): void {
-    // Sync service.page$ -> paginator
     this.proposalService.proposals$.pipe(take(1)).subscribe(() => {
-      // waiting for `proposals$` required for initial value from queryParams
       this.proposalService.page$.subscribe((page) => {
-        // `getPage` (?!) + timeout + `detectChanges()` required so that paginatorComponent gets updated
         this.paginatorComponent.getPage(page);
         setTimeout(() => this.cdr.detectChanges());
       });
@@ -137,7 +135,7 @@ export class LandingPageComponent implements OnInit {
       searchTerm: paramsMap.get('searchTerm') ?? DEFAULT_SEARCH,
     };
     const sortOrder = paramsMap.get('sortOrder') === 'true';
-    const limit = getIntParam('limit', DEFAULT_LIMIT);
+    const limit = getIntParam('limit', DEFAULT_HOME_LIMIT);
     const page = getIntParam('page', DEFAULT_PAGE);
 
     return { filters, sortOrder, limit, page };
@@ -181,17 +179,15 @@ export class LandingPageComponent implements OnInit {
   }
 
   toggleProposalCardVisibility(searchTerm: string | null): void {
+    this.searchTerm = searchTerm || '';
     if (searchTerm) {
-      // Logic to refresh the search with the new search term
-      // This might involve calling a method on the proposalService or similar
       this.proposalService.setFilters({ searchTerm: searchTerm });
-      this.showProposalCard = true; // Ensure the card is shown
+      this.showProposalCard = true;
     } else {
-      // Hide the panel if there's no search term
       this.showProposalCard = false;
     }
   }
-  
+
   resetFilter() {
     this.filtersComponent.resetFilters();
   }
