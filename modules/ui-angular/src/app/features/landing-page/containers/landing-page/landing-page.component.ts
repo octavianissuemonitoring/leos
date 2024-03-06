@@ -10,7 +10,7 @@ import {
   ProposalFilter,
 } from '@/features/proposals/models';
 import { ProposalService } from '@/features/proposals/services/proposal.service';
-import { Document, ProcedureType } from '@/shared';
+import { Document, ProcedureType, User } from '@/shared';
 import { CreateProposalService } from '@/shared/services/create-proposal.service';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
@@ -20,12 +20,17 @@ import {
 } from '@eui/components/eui-paginator';
 import {
   Observable,
+  Subject,
   combineLatest,
   distinctUntilChanged,
   map,
   take,
+  takeUntil,
 } from 'rxjs';
+import { Store } from '@ngrx/store';
 import { ProposalFilterHomeComponent } from '@/features/landing-page/components/proposal-filter-home/proposal-filter-home.component';
+import { EnvironmentService } from '@/shared/services/enviroment.service';
+import { UserState } from '@eui/base';
 type ProposalsState = {
   filters: ProposalFilter;
   sortOrder: boolean;
@@ -40,28 +45,34 @@ type ProposalsState = {
 })
 export class LandingPageComponent implements OnInit {
   protected readonly homeUrl = document.baseURI;
+  private destroy$: Subject<any> = new Subject();
   proposals$: Observable<Document[]>;
   limit$: Observable<number>;
   totalResults$: Observable<number>;
   sortOrder = DEFAULT_SORT_ORDER;
-  public searchTerm: string;
+  searchTerm: string;
   @ViewChild('paginatorComponent')
   paginatorComponent: EuiPaginatorComponent;
   @ViewChild('filters') filtersComponent: ProposalFilterHomeComponent;
   showProposalCard: boolean = false;
+  isCNInstance;
+  isSupport;
+
   constructor(
-    private fb: FormBuilder,
+    private store: Store<any>,
     protected createProposalService: CreateProposalService,
     private proposalService: ProposalService,
     private cdr: ChangeDetectorRef,
     private appConfig: AppConfigService,
     private router: Router,
     private route: ActivatedRoute,
+    private environmentService: EnvironmentService,
   ) {
     this.limit$ = this.proposalService.limit$;
     this.proposals$ = this.proposalService.proposals$;
     this.totalResults$ = this.proposalService.totalResults$;
     this.searchTerm = '';
+    this.isCNInstance = this.environmentService.isCouncil();
   }
   ngOnInit() {
     this.proposalService.sortOrder$.subscribe((so) => (this.sortOrder = so));
@@ -69,6 +80,13 @@ export class LandingPageComponent implements OnInit {
     this.route.queryParamMap.subscribe((paramsMap) =>
       this.applyQueryParams(paramsMap),
     );
+
+    this.store
+      .select('user')
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((userState: User) => {
+        this.isSupport = userState.roles.includes('SUPPORT');
+      });
 
     combineLatest({
       filters: this.proposalService.filters$,
@@ -100,6 +118,14 @@ export class LandingPageComponent implements OnInit {
 
   handleUpload() {
     this.createProposalService.openProposalUploadDialog();
+  }
+
+  handleCreateMandate() {
+    this.createProposalService.openProposalUploadDialog();
+  }
+
+  handleCreateDraft() {
+    this.createProposalService.openProposalCreateDialog();
   }
 
   private setQueryParams(queryParams: Params) {

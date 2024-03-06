@@ -9,6 +9,7 @@ import { TranslateService } from '@ngx-translate/core';
 })
 export class ProposalItemHomeCardComponent implements OnInit {
   @Input() proposal: any;
+  @Input() package: any;
   @Input() status: string | null;
   @Input() originRef: string | null;
 

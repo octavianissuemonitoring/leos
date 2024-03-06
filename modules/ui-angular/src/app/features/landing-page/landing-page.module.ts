@@ -9,6 +9,7 @@ import { LandingPageComponent } from './containers/landing-page/landing-page.com
 import { ProposalItemHomeCardComponent } from '@/features/landing-page/components/proposal-item-home-card/proposal-item-home-card.component';
 import { LandingPageRoutingModule } from './landing-page-routing.module';
 import { ProposalFilterHomeComponent } from '@/features/landing-page/components/proposal-filter-home/proposal-filter-home.component';
+import { LandingPageService } from './services/landing-page.service';
 
 @NgModule({
   imports: [
@@ -17,6 +18,7 @@ import { ProposalFilterHomeComponent } from '@/features/landing-page/components/
     LandingPageRoutingModule,
     CommonModule,
   ],
+  providers: [LandingPageService],
   declarations: [
     ProposalHomeCardComponent,
     LandingPageComponent,

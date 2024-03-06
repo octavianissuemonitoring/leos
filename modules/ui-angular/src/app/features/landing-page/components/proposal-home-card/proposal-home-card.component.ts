@@ -1,39 +1,47 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  Input,
-  OnInit,
-  SimpleChanges,
-  ViewChild,
-} from '@angular/core';
+import { AppConfigService } from '@/core/services/app-config.service';
+import { ProposalsFiltersComponent } from '@/features/proposals/components';
 import {
   DEFAULT_LIMIT,
   DEFAULT_PAGE,
   DEFAULT_SORT_ORDER,
   ProposalFilter,
 } from '@/features/proposals/models';
-import { Observable, combineLatest, distinctUntilChanged, map } from 'rxjs';
 import { ProposalService } from '@/features/proposals/services/proposal.service';
 import { Document } from '@/shared';
-import { ProposalsComponent } from '@/features/proposals/containers';
+import { PackagesRecentlyChanged } from '@/shared/models/package-recently-changed.model';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Params, Router } from '@angular/router';
-import { ProposalsFiltersComponent } from '@/features/proposals/components';
+import { UserState } from '@eui/base';
 import {
   EuiPaginationEvent,
   EuiPaginatorComponent,
 } from '@eui/components/eui-paginator';
+import { Store } from '@ngrx/store';
+import {
+  BehaviorSubject,
+  Observable,
+  Subject,
+  combineLatest,
+  distinctUntilChanged,
+  map,
+  takeUntil,
+} from 'rxjs';
+import { LandingPageService } from '../../services/landing-page.service';
 type ProposalsState = {
   filters: ProposalFilter;
   sortOrder: boolean;
   limit: number;
   page: number;
 };
+const NUMBER_OF_PACKAGES = 5;
 @Component({
   selector: 'app-proposal-home-card',
   templateUrl: './proposal-home-card.component.html',
   styleUrls: ['./proposal-home-card.component.scss'],
 })
 export class ProposalHomeCardComponent implements OnInit {
+  recentPackages: PackagesRecentlyChanged[] = [];
+  private userState = new BehaviorSubject<UserState>({} as UserState);
   @Input() iconClass: string;
   @Input() labelKey: string;
   @Input() proposals: Document[];
@@ -47,11 +55,16 @@ export class ProposalHomeCardComponent implements OnInit {
   limit$: Observable<number>;
   page$: Observable<number>;
   totalResults$: Observable<number>;
+  userName: string;
+  private destroy$: Subject<any> = new Subject();
 
   constructor(
     private proposalService: ProposalService,
+    private config: AppConfigService,
     private router: Router,
     private route: ActivatedRoute,
+    private landingPageService: LandingPageService,
+    private store: Store<any>,
   ) {
     this.totalResults$ = this.proposalService.totalResults$;
     this.filters$ = this.proposalService.filters$;
@@ -60,7 +73,16 @@ export class ProposalHomeCardComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.proposalService.sortOrder$.subscribe((so) => (this.sortOrder = so));
+    this.proposalService.sortOrder$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((so) => (this.sortOrder = so));
+
+    this.store
+      .select('user')
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((userState: UserState) => {
+        this.userName = userState.firstName;
+      });
 
     combineLatest({
       filters: this.proposalService.filters$,
@@ -69,12 +91,18 @@ export class ProposalHomeCardComponent implements OnInit {
       page: this.proposalService.page$,
     })
       .pipe(
+        takeUntil(this.destroy$),
         map(ProposalHomeCardComponent.stateToQueryParams),
         distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
       )
       .subscribe((params) => {
         this.setQueryParams(params);
       });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next(null);
+    this.destroy$.complete();
   }
 
   private static stateToQueryParams(state: ProposalsState): Params {
@@ -150,5 +178,22 @@ export class ProposalHomeCardComponent implements OnInit {
     this.proposalService.setPage($event.page);
   }
 
+  getPackagesForUser(userName: string, numberOfRecentPackages: number) {
+    this.landingPageService
+      .findRecentPackagesForUser(userName, numberOfRecentPackages)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (packages) => {
+          this.recentPackages = packages;
+        },
+        error: (error) => {
+          console.error('Error fetching recent packages', error);
+        },
+      });
+  }
+
+  removeSpaces(name: string): string {
+    return name.replace(/\s+/g, '');
+  }
   protected readonly DEFAULT_SORT_ORDER = DEFAULT_SORT_ORDER;
 }

@@ -16,8 +16,8 @@
     <eui-card-content>
       <div class="proposals-list-container">
         <app-proposal-item-home-card
-          *ngFor="let proposal of proposals; let i = index"
-          [proposal]="proposal"
+          *ngFor="let package of recentPackages; let i = index"
+          [package]="package"
         ></app-proposal-item-home-card>
       </div>
     </eui-card-content>
