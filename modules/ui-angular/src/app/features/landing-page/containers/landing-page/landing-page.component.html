@@ -68,13 +68,14 @@
         class="card-container"
         iconClass="eui-icon eui-icon-pulse"
         labelKey="page.home.my-latest-activity"
-        [packages]="packages$ | async"
+        [packages]="latestPackages$ | async"
       ></app-proposal-home-card>
 
       <app-proposal-home-card
         class="card-container"
         iconClass="eui-icon eui-icon-bookmark"
         labelKey="page.home.my-favourites"
+        [packages]="favouritesPackages$ | async"
       ></app-proposal-home-card>
     </div>
   </eui-page-content>
