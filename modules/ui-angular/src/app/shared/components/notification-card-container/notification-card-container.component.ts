@@ -1,12 +1,10 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { NotificationsService } from '../services/notifications.service';
-import { Observable, Subject } from 'rxjs';
 import { AppConfigService } from '@/core/services/app-config.service';
-import { CreateProposalService } from '../services/create-proposal.service';
-import { EuiDialogConfig, EuiDialogService } from '@eui/components/eui-dialog';
-import { NotificationUploadWizardComponent } from '../components/notification-upload-wizard/notification-upload-wizard.component';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { EuiDialogService } from '@eui/components/eui-dialog';
 import { TranslateService } from '@ngx-translate/core';
-import { Notification } from '../models/notification.model';
+import { Subject } from 'rxjs';
+import { Notification } from '../../models/notification.model';
+import { NotificationsService } from '../../services/notifications.service';
 
 @Component({
   selector: 'app-notification-card-container',
@@ -17,25 +15,46 @@ export class NotificationCardContainerComponent implements OnInit, OnDestroy {
   isNotificationsShown: boolean = false;
   notifications: Notification[] = [
     {
-      start: '2024-03-20T09:00:00Z',
-      end: '2024-03-20T11:00:00Z',
-      newsTimestamp: 1647889200,
+      start: '2024-03-21T09:00:00Z',
+      end: '2024-03-21T11:00:00Z',
+      newsTimestamp: 1711018559,
       title: 'Notification 1',
       body: 'This is the body of notification 1.',
     },
     {
-      start: '2024-03-21T09:00:00Z',
-      end: '2024-03-21T11:00:00Z',
-      newsTimestamp: 1647975600,
+      start: '2024-03-22T09:00:00Z',
+      end: '2024-03-22T11:00:00Z',
+      newsTimestamp: 1711104959,
       title: 'Notification 2',
       body: 'This is the body of notification 2.',
     },
     {
-      start: '2024-03-22T09:00:00Z',
-      end: '2024-03-22T11:00:00Z',
-      newsTimestamp: 1648062000,
+      start: '2024-03-23T09:00:00Z',
+      end: '2024-03-23T11:00:00Z',
+      newsTimestamp: 1711191359,
       title: 'Notification 3',
       body: 'This is the body of notification 3.',
+    },
+    {
+      start: '2024-03-22T11:08:55Z',
+      end: '2024-03-22T13:08:55Z',
+      newsTimestamp: 1711135735,
+      title: 'Notification Short',
+      body: 'Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ',
+    },
+    {
+      start: '2024-03-23T11:08:55Z',
+      end: '2024-03-23T13:08:55Z',
+      newsTimestamp: 1711092135,
+      title: 'Notification Medium',
+      body: 'Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ip',
+    },
+    {
+      start: '2024-03-24T11:08:55Z',
+      end: '2024-03-24T13:08:55Z',
+      newsTimestamp: 1711223535,
+      title: 'Notification Long',
+      body: 'Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ip',
     },
   ];
 
@@ -67,22 +86,6 @@ export class NotificationCardContainerComponent implements OnInit, OnDestroy {
 
   toggleNotificationVisibility() {
     this.notifcationService.toggleNotifications();
-  }
-
-  openNotificationUploadDialog() {
-    const dialog = this.euiDialogService.openDialog(
-      new EuiDialogConfig({
-        dialogId: 'upload-id',
-        title: this.translateService.instant('page.workspace.upload.title'),
-        bodyComponent: {
-          component: NotificationUploadWizardComponent,
-          config: {
-            closeDialog: () => this.euiDialogService.closeDialog(dialog.id),
-          },
-        },
-        hasFooter: false,
-      }),
-    );
   }
 
   private setPermissions() {

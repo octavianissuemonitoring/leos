@@ -239,8 +239,4 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   resetFilter() {
     this.filtersComponent.resetFilters();
   }
-
-  onHideNotification() {
-    this.landingPageService.toggleNotifications();
-  }
 }

@@ -11,19 +11,15 @@
         }}</span>
       </div>
       <div class="right-side-header">
-        <button
-          *ngIf="true"
-          euiButton
-          euiPrimary
-          euiSizeS
-          (click)="openNotificationUploadDialog()"
-        >
+        <button *ngIf="canUpload" euiButton euiPrimary euiSizeS>
           <span style="font-weight: bolder">{{
             'page.workspace.upload.button.text' | translate
           }}</span>
         </button>
         <a style="font-weight: bolder" (click)="toggleNotificationVisibility()"
-          >Hide</a
+          ><span style="font-weight: bolder">{{
+            'global.actions.hide' | translate
+          }}</span></a
         >
         <span class="eui-icon eui-icon-angle-right"></span>
       </div>
