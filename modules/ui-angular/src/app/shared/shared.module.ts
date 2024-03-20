@@ -30,6 +30,9 @@ import { UserHasPermissionDirective } from './directives/userHasPermission.direc
 import { EscapeHtmlPipe } from './pipes/escape-html.pipe';
 import { HtmlToPlaintextPipe } from './pipes/html-to-plaintext.pipe';
 import { UnescapeHtmlPipe } from './pipes/unescape-html.pipe';
+import { NotificationCardContainerComponent } from './notification-card-container/notification-card-container.component';
+import { NotificationCardComponent } from './components/notification-card/notification-card.component';
+import { NotificationUploadWizardComponent } from './components/notification-upload-wizard/notification-upload-wizard.component';
 
 @NgModule({
   imports: [
@@ -63,6 +66,9 @@ import { UnescapeHtmlPipe } from './pipes/unescape-html.pipe';
     EscapeHtmlPipe,
     UnescapeHtmlPipe,
     ConfirmReloadDialogComponent,
+    NotificationCardContainerComponent,
+    NotificationCardComponent,
+    NotificationUploadWizardComponent,
   ],
   exports: [
     UxAllModule,
@@ -88,6 +94,9 @@ import { UnescapeHtmlPipe } from './pipes/unescape-html.pipe';
     UnescapeHtmlPipe,
     ConfirmReloadDialogComponent,
     ZoomScrollbarComponent,
+    NotificationCardContainerComponent,
+    NotificationCardComponent,
+    NotificationUploadWizardComponent,
   ],
   providers: [ProposalService],
 })
