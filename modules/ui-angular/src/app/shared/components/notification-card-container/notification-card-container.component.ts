@@ -89,6 +89,7 @@ export class NotificationCardContainerComponent implements OnInit, OnDestroy {
   }
 
   private setPermissions() {
+    //TODO change the permission once a new permission is added in the back-end for the SUPPORT role.
     this.appConfig.config.subscribe((config) => {
       const CAN_UPLOAD = config.userAppPermissions.includes('CAN_UPLOAD');
       this.canUpload = CAN_UPLOAD;
