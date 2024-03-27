@@ -3,15 +3,26 @@ package eu.europa.ec.leos.model.notification.trackChanges;
 import eu.europa.ec.leos.model.notification.collaborators.CollaboratorEmailNotification;
 import eu.europa.ec.leos.model.user.User;
 
-public class SendFeedbackSJ extends CollaboratorEmailNotification {
+import java.util.ArrayList;
+import java.util.List;
 
-    public SendFeedbackSJ(User recipient, String selectedEntity, String leosAuthority, String documentId, String link) {
+public class SendFeedbackNotification extends CollaboratorEmailNotification {
+
+    public SendFeedbackNotification(User recipient, String selectedEntity, String leosAuthority, String documentId, String link) {
         super(recipient, selectedEntity, leosAuthority, documentId, link);
+    }
+
+    private List<String> recipients = new ArrayList<>();
+    public List<String> getRecipients() {
+        return recipients;
+    }
+    public List<String> setRecipients(List<String> strings) {
+        return recipients;
     }
 
     @Override
     public String getEmailSubjectKey() {
-        return "notification.collaborator.added.subject";
+        return "notification.collaborator.send.feedback";
     }
 
     @Override

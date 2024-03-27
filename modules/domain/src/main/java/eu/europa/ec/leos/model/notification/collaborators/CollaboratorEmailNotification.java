@@ -10,6 +10,7 @@ public abstract class CollaboratorEmailNotification implements EmailNotification
     private String leosAuthority;
     private String leosAuthorityName;
     private String link;
+    private String namePart;
     private String documentId;
     private User recipient;
     private String title;
@@ -40,6 +41,8 @@ public abstract class CollaboratorEmailNotification implements EmailNotification
     public List<String> getRecipients() {
         return recipients;
     }
+
+
 
     public String getNotificationName() {
         return this.getClass().getSimpleName();
@@ -76,6 +79,14 @@ public abstract class CollaboratorEmailNotification implements EmailNotification
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    public void setNamePart(String namePart) {
+        this.namePart = namePart;
+    }
+
+    public void setLink(String link) {
+        this.link = link;
     }
     
     public void setEmailBody(String emailBody) {
