@@ -81,7 +81,7 @@ public class ContributionController {
                                                               @PathVariable("documentRef") String documentRef,
                                                               @PathVariable("documentType") String documentType,
                                                               @RequestParam String contributionVersionRef,
-                                                              @RequestParam String legFileName) throws IOException {
+                                                              @RequestParam String legFileName) {
         documentRef = encodeParam(documentRef);
         contributionVersionRef = encodeParam(contributionVersionRef);
         legFileName = encodeParam(legFileName);
@@ -140,8 +140,8 @@ public class ContributionController {
             collaboratorService.sendFeedback(sendFeedbackRequest.getProposalRef(), sendFeedbackRequest.getDocumentRef(), sendFeedbackRequest.getLegFileName());
             return ResponseEntity.ok().build();
         } catch (Exception e) {
-            LOG.error(e.getMessage(), e);
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            LOG.error("CNS notification exception. Service is not available at the moment.", e);
+            return ResponseEntity.badRequest().build();
         }
    }
 }

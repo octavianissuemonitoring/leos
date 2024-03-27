@@ -264,10 +264,10 @@ public class CollaboratorServiceImpl implements CollaboratorService {
         try {
             LOG.trace("Sending email feedback to all collaborators for proposalRef {}", proposalRef);
             String milestoneUrl = applicationProperties.getProperty("leos.mapping.url") + "/collection/"+proposalRef + "?legFileName=" + legFileName;
-            notificationService.sendNotification(new SendFeedbackNotification(proposalRef, documentRef, milestoneUrl));
+            notificationService.sendNotification(new SendFeedbackNotification(null, null, null, proposalRef, milestoneUrl));
         } catch (Exception e) {
-            LOG.warn(e.getMessage(), e);
-            throw new SendNotificationException(e.getMessage(), e);
+            LOG.warn("Unexpected error occurred while sending email feedback to all collaborators for proposalRef {}", proposalRef, e);
+            throw new SendNotificationException("Unexpected error occurred while sending email feedback to all collaborators for proposalRef {}" + proposalRef, e);
         }
     }
 
