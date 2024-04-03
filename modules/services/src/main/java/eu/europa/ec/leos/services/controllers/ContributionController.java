@@ -88,10 +88,10 @@ public class ContributionController {
         DocumentViewResponse mergedContent = this.contributionApiService.compareAndShowRevision(
                 request.getContextPath(),
                 documentRef,
-                contributionVersionRef, legFileName);
+                contributionVersionRef,legFileName);
         return ResponseEntity.ok(mergedContent);
     }
-
+    
     @PostMapping(value = "/decline-contributions/{documentVersionedRef}/{documentType}", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<DeclineContributionResponse> declineContribution(@PathVariable("documentVersionedRef") String documentVersionedRef,
@@ -121,7 +121,7 @@ public class ContributionController {
 
     @RequestMapping(value = "/milestones/{proposalRef}/viewContribution/{legFileName}", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Object> getClonedMilestoneContribution(@PathVariable("proposalRef") String proposalRef,
-                                                                 @PathVariable("legFileName") String legFileName) {
+                                                                 @PathVariable("legFileName") String legFileName){
         try {
             proposalRef = encodeParam(proposalRef);
             legFileName = encodeParam(legFileName);
@@ -130,7 +130,7 @@ public class ContributionController {
         } catch (Exception e) {
             LOG.error("Error occurred while getting milestone contribution views - " + e.getMessage());
             return new ResponseEntity<>("Unexpected error occurred while milestone contribution view", HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+        }                                                              
     }
 
     @PostMapping(value = "/milestones/sendFeedback", produces = MediaType.APPLICATION_JSON_VALUE)
