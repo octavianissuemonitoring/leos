@@ -64,6 +64,7 @@ public class MemorandumContextService {
     private boolean eeaRelevance;
     private boolean cloneProposal = false;
     private String originRef;
+    private String language;
 
     private DocumentVO memoDocument;
 
@@ -139,6 +140,12 @@ public class MemorandumContextService {
         this.cloneProposal = cloneProposal;
     }
 
+    public void useLanguage(String language) {
+        Validate.notNull(language, "language is required!");
+        LOG.trace("Using language... [language={}]", language);
+        this.language = language;
+    }
+
     public Memorandum executeCreateMemorandum() {
         LOG.trace("Executing 'Create Memorandum' use case...");
         Validate.notNull(leosPackage, MEMORANDUM_PACKAGE_IS_REQUIRED);
@@ -151,6 +158,7 @@ public class MemorandumContextService {
         MemorandumMetadata metadata = metadataOption.get()
                 .builder()
                 .withPurpose(purpose)
+                .withLanguage(language)
                 .withType(type)
                 .withTemplate(template)
                 .build();
@@ -173,6 +181,7 @@ public class MemorandumContextService {
             MemorandumMetadata metadata = metadataOption.get()
                     .builder()
                     .withPurpose(purpose)
+                    .withLanguage(language)
                     .withEeaRelevance(eeaRelevance)
                     .build();
 
@@ -192,6 +201,7 @@ public class MemorandumContextService {
         MemorandumMetadata metadata = metadataOption.get()
                 .builder()
                 .withPurpose(purpose)
+                .withLanguage(language)
                 .withType(type)
                 .withTemplate(template)
                 .withRef(ref)

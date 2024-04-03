@@ -46,8 +46,8 @@ public class ConfigServiceImpl implements ConfigService {
 
     @Autowired
     public ConfigServiceImpl(Properties applicationProperties, Properties integrationProperties, SecurityContext securityContext, LeosPermissionAuthorityMapHelper authorityMapHelper,
-            MessageHelper messageHelper, ProfileService profileService,
-            TokenService tokenService, LanguageGroupService languageGroupService) {
+            Provider<StructureContext> structureContextProvider, MessageHelper messageHelper, ProfileService profileService, TokenService tokenService,
+            LanguageGroupService languageGroupService) {
         this.applicationProperties = applicationProperties;
         this.integrationProperties = integrationProperties;
         this.securityContext = securityContext;

@@ -22,7 +22,7 @@ import eu.europa.ec.leos.services.support.XercesUtils;
 
 public class NumberProcessorAbstract {
 
-    private static final Logger LOG = LoggerFactory.getLogger(NumberProcessorDefault.class);
+    private static final Logger LOG = LoggerFactory.getLogger(NumberProcessorAbstract.class);
 
     final protected MessageHelper messageHelper;
     final protected NumberProcessorHandler numberProcessorHandler;

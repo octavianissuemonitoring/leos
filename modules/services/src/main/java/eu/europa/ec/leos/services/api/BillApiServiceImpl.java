@@ -87,9 +87,11 @@ import eu.europa.ec.leos.services.user.UserService;
 import eu.europa.ec.leos.services.utils.LanguageMapUtils;
 import eu.europa.ec.leos.services.utils.StructureConfigUtils;
 import eu.europa.ec.leos.vo.structure.AlternateConfig;
+import eu.europa.ec.leos.vo.structure.Level;
 import eu.europa.ec.leos.vo.structure.NumberingConfig;
 import eu.europa.ec.leos.vo.structure.RefConfig;
 import eu.europa.ec.leos.vo.structure.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItemTypeName;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import io.atlassian.fugue.Pair;
 import org.apache.commons.collections.CollectionUtils;
@@ -400,10 +402,10 @@ public class BillApiServiceImpl implements BillApiService {
         boolean isClonedProposal = proposal != null ? proposal.isClonedProposal() : false;
         languageGroupService.getLanguageMap();
         String langGroup = LanguageMapUtils.getLanguageGroup(LanguageMapHolder.getLanguageMap(), bill.getMetadata().get().getLanguage());
-
+        Map<TocItemTypeName, List<Level>> numberingConfig = StructureConfigUtils.getNumberingConfigsFromTocItem(numberConfigs, tocItems, XmlHelper.POINT, bill.getMetadata().get().getLanguage());
         return new DocumentConfigResponse(
                 documentsMetadata, numberConfigs, tocItems, alternateConfigs, refConfigs,
-                StructureConfigUtils.getNumberingConfigsFromTocItem(numberConfigs, tocItems, XmlHelper.POINT, bill.getMetadata().get().getLanguage()),
+                numberingConfig,
                 getArticleTypesAttributes(tocItems), bill.getMetadata().get().getRef(),
                 proposalMetadata, structure.getTocRules(),
                 bill.isTrackChangesEnabled(), true, isClonedProposal, langGroup);

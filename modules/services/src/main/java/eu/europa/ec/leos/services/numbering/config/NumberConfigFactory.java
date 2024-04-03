@@ -69,6 +69,12 @@ public class NumberConfigFactory {
             case ARABIC_POSTFIXDOT:
             case ARABIC_PARENTHESIS:
                 return new NumberConfigArabic(prefix, suffix);
+            case GREEK:
+            case GREEK_POSTFIXDOT:
+            case GREEK_PARENTHESIS:
+                return new NumberConfigGreek(true, prefix, suffix);
+            case GREEK_LOWER_PARENTHESIS:
+                return new NumberConfigGreek(false, prefix, suffix);
             case ROMAN_LOWER_PARENTHESIS:
                 return new NumberConfigRoman(false, prefix, suffix);
             case ROMAN_UPPER:

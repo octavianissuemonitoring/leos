@@ -109,6 +109,7 @@ public class CreateCollectionServiceImpl implements CreateCollectionService {
                 context.useTemplate(name);
             }
             context.usePurpose(documentVO.getMetadata().getDocPurpose());
+            context.useLanguage(documentVO.getMetadata().getLanguage());
             context.useEeaRelevance(documentVO.getMetadata().getEeaRelevance());
             context.useActionMessage(ContextActionService.METADATA_UPDATED, messageHelper.getMessage("operation.metadata.updated"));
             context.useActionMessage(ContextActionService.DOCUMENT_CREATED, messageHelper.getMessage("operation.document.created"));

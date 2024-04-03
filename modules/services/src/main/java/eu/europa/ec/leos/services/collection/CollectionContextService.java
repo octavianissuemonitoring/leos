@@ -62,6 +62,7 @@ public abstract class CollectionContextService {
 
     private static final Logger LOG = LoggerFactory.getLogger(CollectionContextService.class);
     private static final String PROPOSAL_PURPOSE_IS_REQUIRED = "Proposal purpose is required!";
+    private static final String PROPOSAL_LANGUAGE_IS_REQUIRED = "Proposal language is required!";
     private static final String PROPOSAL_PROCEDURE_TYPE_IS_REQUIRED = "Proposal procedure type is required!";
     private static final String PROPOSAL_ACT_TYPE_IS_REQUIRED = "Proposal act type is required!";
     private static final String PROPOSAL_METADATA_IS_REQUIRED = "Proposal metadata is required!";
@@ -83,6 +84,7 @@ public abstract class CollectionContextService {
     protected String purpose;
     protected String procedureType;
     protected String actType;
+    protected String language;
     private String versionComment;
     private String milestoneComment;
     protected boolean eeaRelevance;
@@ -166,6 +168,12 @@ public abstract class CollectionContextService {
         Validate.notNull(actType, PROPOSAL_ACT_TYPE_IS_REQUIRED);
         LOG.trace("Using Proposal actType... [actType={}]", actType);
         this.actType = actType;
+    }
+
+    public void useLanguage(String language) {
+        Validate.notNull(language, PROPOSAL_LANGUAGE_IS_REQUIRED);
+        LOG.trace("Using Proposal language... [language={}]", language);
+        this.language = language;
     }
 
     public void useEeaRelevance(boolean eeaRelevance) {
@@ -399,6 +407,7 @@ public abstract class CollectionContextService {
         ProposalMetadata metadata = metadataOption.get()
                 .builder()
                 .withPurpose(purpose)
+                .withLanguage(language)
                 .withEeaRelevance(eeaRelevance)
                 .build();
 
@@ -409,6 +418,7 @@ public abstract class CollectionContextService {
             memorandumContext.usePackage(leosPckg);
             memorandumContext.useTemplate(cast(categoryTemplateMap.get(MEMORANDUM)));
             memorandumContext.usePurpose(purpose);
+            memorandumContext.useLanguage(language);
             memorandumContext.useActionMessageMap(actionMsgMap);
             memorandumContext.useType(metadata.getType());
             memorandumContext.usePackageTemplate(metadata.getTemplate());
@@ -420,6 +430,7 @@ public abstract class CollectionContextService {
         billContext.usePackage(leosPckg);
         billContext.useTemplate(cast(categoryTemplateMap.get(BILL)));
         billContext.usePurpose(purpose);
+        billContext.useLanguage(language);
         billContext.useActionMessageMap(actionMsgMap);
         Bill bill = billContext.executeCreateBill();
         proposalService.addComponentRef(prpsl, bill.getName(), LeosCategory.BILL);
@@ -439,12 +450,14 @@ public abstract class CollectionContextService {
         ProposalMetadata metadata = metadataOption.get()
                 .builder()
                 .withPurpose(purpose)
+                .withLanguage(language)
                 .withEeaRelevance(eeaRelevance)
                 .build();
 
         proposal = proposalService.updateProposal(proposal, metadata, VersionType.MINOR, proposalComment);
 
         useProposal(proposal);
+        useLanguage(language);
         usePurpose(proposal.getMetadata().get().getPurpose());
         useEeaRelevance(proposal.getMetadata().get().getEeaRelevance());
         String comment = messageHelper.getMessage("operation.docpurpose.updated");
@@ -479,6 +492,7 @@ public abstract class CollectionContextService {
                 case MEMORANDUM: {
                     MemorandumContextService memorandumContext = memorandumContextProvider.get();
                     memorandumContext.usePackage(leosPackage);
+                    memorandumContext.useLanguage(language);
                     memorandumContext.usePurpose(purpose);
                     memorandumContext.useEeaRelevance(eeaRelevance);
                     memorandumContext.useActionMessageMap(actionMsgMap);
@@ -489,6 +503,7 @@ public abstract class CollectionContextService {
                     BillContextService billContext = billContextProvider.get();
                     billContext.usePackage(leosPackage);
                     billContext.usePurpose(purpose);
+                    billContext.useLanguage(language);
                     billContext.useEeaRelevance(eeaRelevance);
                     billContext.useActionMessageMap(actionMsgMap);
                     billContext.executeUpdateBill();
@@ -568,6 +583,7 @@ public abstract class CollectionContextService {
         String template = categoryTemplateMap.get(COUNCIL_EXPLANATORY).getName();
         explanatoryContext.useTemplate(template);
         explanatoryContext.usePurpose(purpose);
+        explanatoryContext.useLanguage(language);
         explanatoryContext.useTitle(messageHelper.getMessage("document.default.explanatory.title.default." + template));
         Option<ProposalMetadata> metadataOption = proposal.getMetadata();
         Validate.isTrue(metadataOption.isDefined(), PROPOSAL_METADATA_IS_REQUIRED);

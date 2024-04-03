@@ -92,6 +92,7 @@ public class BillContextService {
     private boolean cloneProposal;
     private boolean eeaRelevance;
     private String originRef;
+    private String language;
 
     private DocumentVO billDocument;
     private DocumentVO annexDocument;
@@ -215,6 +216,11 @@ public class BillContextService {
         this.eeaRelevance = eeaRelevance;
     }
 
+    public void useLanguage(String language) {
+        Validate.notNull(language, "language is required!");
+        this.language = language;
+    }
+
     public Bill executeCreateBill() {
         LOG.trace("Executing 'Create Bill' use case...");
         Validate.notNull(leosPackage, BILL_PACKAGE_IS_REQUIRED);
@@ -227,6 +233,7 @@ public class BillContextService {
         BillMetadata metadata = metadataOption.get()
                 .builder()
                 .withPurpose(purpose)
+                .withLanguage(language)
                 .build();
 
         Bill billCreated = billService.createBill(bill.getId(), leosPackage.getPath(), metadata, actionMsgMap.get(ContextActionService.METADATA_UPDATED),
@@ -367,6 +374,8 @@ public class BillContextService {
             BillMetadata metadata = metadataOption.get()
                     .builder()
                     .withPurpose(purpose)
+                    .withLanguage(language)
+                    .withLanguage(language)
                     .withEeaRelevance(eeaRelevance)
                     .build();
             billService.updateBill(billByPackagePath, metadata, VersionType.MINOR, actionMsgMap.get(ContextActionService.METADATA_UPDATED));
@@ -375,6 +384,7 @@ public class BillContextService {
             annexes.forEach(annex -> {
                 AnnexContextService annexContext = annexContextProvider.get();
                 annexContext.usePurpose(purpose);
+                annexContext.useLanguage(language);
                 annexContext.useAnnexId(annex.getId());
                 annexContext.useActionMessageMap(actionMsgMap);
                 annexContext.useEeaRelevance(eeaRelevance);
@@ -443,6 +453,7 @@ public class BillContextService {
         annexContext.useAnnexNumber(annexNumber);
         annexContext.useCloneProposal(cloneProposal);
         annexContext.useOriginRef(originRef);
+        annexContext.useLanguage(language);
         Annex annex = annexContext.executeCreateAnnex();
 
         String href = annex.getName();
@@ -455,6 +466,7 @@ public class BillContextService {
         if (firstAnnex != null && annexTitlePrefix.equalsIgnoreCase(firstAnnex.getMetadata().get().getNumber())) {
             int firstIndex = firstAnnex.getMetadata().get().getIndex();
             annexContext.useAnnexId(firstAnnex.getId());
+            annexContext.useLanguage(language);
             annexContext.useIndex(firstIndex);
             annexContext.useCollaborators(bill.getCollaborators());
             annexContext.useActionMessageMap(actionMsgMap);
@@ -479,6 +491,7 @@ public class BillContextService {
         Validate.isTrue(metadataOption.isDefined(), BILL_METADATA_IS_REQUIRED);
         BillMetadata metadata = metadataOption.get();
         annexContext.usePurpose(metadata.getPurpose());
+        annexContext.useLanguage(metadata.getLanguage());
         annexContext.useType(metadata.getType());
         annexContext.useEeaRelevance(eeaRelevance);
 

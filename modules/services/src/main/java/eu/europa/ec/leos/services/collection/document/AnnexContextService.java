@@ -73,6 +73,7 @@ public class AnnexContextService {
     private boolean eeaRelevance;
     private boolean cloneProposal = false;
     private String originRef;
+    private String language;
 
     public AnnexContextService(
             TemplateService templateService,
@@ -191,6 +192,7 @@ public class AnnexContextService {
         AnnexMetadata metadata = metadataOption.get()
                 .builder()
                 .withPurpose(purpose)
+                .withLanguage(language)
                 .withIndex(index)
                 .withNumber(annexNumber)
                 .withType(type)
@@ -249,6 +251,7 @@ public class AnnexContextService {
         AnnexMetadata annexMetadata = metadataOption.get()
                 .builder()
                 .withPurpose(purpose)
+                .withLanguage(language)
                 .withEeaRelevance(eeaRelevance)
                 .build();
         annexService.updateAnnex(annex, annexMetadata, VersionType.MINOR, actionMsgMap.get(ContextActionService.METADATA_UPDATED));
@@ -268,6 +271,7 @@ public class AnnexContextService {
                 .builder()
                 .withIndex(index)
                 .withNumber(annexNumber)
+                .withLanguage(language)
                 .build();
         annex = annexService.updateAnnex(annex, annexMetadata, VersionType.MINOR, actionMsgMap.get(ContextActionService.ANNEX_METADATA_UPDATED));
     }
@@ -282,6 +286,7 @@ public class AnnexContextService {
         AnnexMetadata annexMetadata = metadata
                 .builder()
                 .withPurpose(metadata.getPurpose())
+                .withLanguage(metadata.getLanguage())
                 .withType(metadata.getType())
                 .withTitle(metadata.getTitle())
                 .withTemplate(template)
@@ -321,5 +326,9 @@ public class AnnexContextService {
 
     public void useOriginRef(String originRef) {
         this.originRef = originRef;
+    }
+
+    public void useLanguage(String language) {
+        this.language = language;
     }
 }

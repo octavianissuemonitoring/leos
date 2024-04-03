@@ -47,7 +47,8 @@
                         </descriptions>
                         <languages>
                             <language lang="EN">English</language>
-                            <!--<language lang="FR">Français</language>-->
+                            <language lang="FR">Français</language>
+                            <language lang="EL">Greek</language>
                         </languages>
                         <item type="TEMPLATE" id="SG-017" enabled="true" key="SG-017">
                             <names>

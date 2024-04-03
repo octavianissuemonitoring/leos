@@ -32,12 +32,79 @@ define(function listItemNumberModule(require) {
             suffix: ")",
             name: 'Alphabets',
             generator: function generateSequenceForAlpha(list, item, idx) {
-                return this.prefix+this.format.replace('x', generateAlpha(idx))+this.suffix;
+                var startOfAlphaNumerical = 97;
+                var endOfAlphaNumerical = 123;
+                return this.prefix+this.format.replace('x', generateNonNumericSequences(idx,
+                    startOfAlphaNumerical, endOfAlphaNumerical))+this.suffix;
             },
             getIndex: function getIndexForAlpha(number) {
                 return generateAlphaIndex(number.replace('(', '').replace(')', ''));
             }
-        }, {
+        },{
+            type: "GREEK_LOWER_PARENTHESIS",
+            inDefault: true,
+            format: "x",
+            prefix: "(",
+            suffix: ")",
+            name: 'Greek_lower',
+            generator: function generateSequenceForGreek(list, item, idx) {
+                var startOfGreekNumerical = 945;
+                var endOfGreekNumerical = 969;
+                return this.prefix+this.format.replace('x', generateNonNumericSequences(idx,
+                    startOfGreekNumerical, endOfGreekNumerical))+this.suffix;
+            },
+            getIndex: function getIndexForGreek(number) {
+                return generateGreekIndex(number.replace('(', '').replace(')', ''));
+            }
+        },{
+            type: "GREEK_PARENTHESIS",
+            inDefault: true,
+            format: "x",
+            prefix: "(",
+            suffix: ")",
+            name: 'Greek_upper',
+            generator: function generateSequenceForGreek(list, item, idx) {
+                var startOfGreekNumerical = 913;
+                var endOfGreekNumerical = 937;
+                return this.prefix+this.format.replace('x', generateNonNumericSequences(idx,
+                    startOfGreekNumerical, endOfGreekNumerical))+this.suffix;
+            },
+            getIndex: function getIndexForGreek(number) {
+                return generateGreekIndex(number.replace('(', '').replace(')', ''));
+            }
+        },{
+            type: "GREEK_POSTFIXDOT",
+            inDefault: true,
+            format: "x",
+            prefix: "",
+            suffix: ".",
+            name: 'Greek_postfix',
+            generator: function generateSequenceForGreek(list, item, idx) {
+                var startOfGreekNumerical = 913;
+                var endOfGreekNumerical = 937;
+                return this.prefix+this.format.replace('x', generateNonNumericSequences(idx,
+                    startOfGreekNumerical, endOfGreekNumerical))+this.suffix;
+            },
+            getIndex: function getIndexForGreek(number) {
+                return generateGreekIndex(number.replace('(', '').replace(')', ''));
+            }
+        },{
+            type: "GREEK",
+            inDefault: true,
+            format: "x",
+            prefix: "",
+            suffix: "",
+            name: 'Greek',
+            generator: function generateSequenceForGreek(list, item, idx) {
+                var startOfGreekNumerical = 913;
+                var endOfGreekNumerical = 937;
+                return this.prefix+this.format.replace('x', generateNonNumericSequences(idx,
+                    startOfGreekNumerical, endOfGreekNumerical))+this.suffix;
+            },
+            getIndex: function getIndexForGreek(number) {
+                return generateGreekIndex(number.replace('(', '').replace(')', ''));
+            }
+        },{
             type: "ARABIC_PARENTHESIS",
             inDefault: true,
             format: "x",
@@ -169,9 +236,8 @@ define(function listItemNumberModule(require) {
     /*
      * Returns the array containing literals for alpha points
      */
-    function generateAlpha(sequenceNumber) {
-        var startOfAlfaNumerical = 97;
-        var endOfAlfaNumerical = 123;
+    function generateNonNumericSequences(sequenceNumber, startOfAlfaNumerical, endOfAlfaNumerical) {
+
         var sequenceBase = endOfAlfaNumerical - startOfAlfaNumerical;
         var currentSequenceBase = 0;
         var sequence = [];
@@ -210,6 +276,21 @@ define(function listItemNumberModule(require) {
         }
         return cumulator;
     }
+
+    function generateGreekIndex(number) {
+        var mult = 1;
+        var cumulator = 0;
+        for (var idxLetter = number.length - 1; idxLetter >= 0; idxLetter--) {
+            var letterValue = number.charAt(idxLetter).toLowerCase().charCodeAt(0) - 945;
+            if (letterValue < 0 || letterValue > 24) {
+                return -1;
+            }
+            cumulator += letterValue * mult;
+            mult *= 25; // Multiplier for 24 Greek letters
+        }
+        return cumulator;
+    }
+
 
     /*
      * To identify the sequence first point in the list is used

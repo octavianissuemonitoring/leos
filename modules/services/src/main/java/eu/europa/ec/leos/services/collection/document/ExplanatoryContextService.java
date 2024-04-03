@@ -61,6 +61,7 @@ public class ExplanatoryContextService {
     private String versionComment;
     private String milestoneComment;
     private boolean eeaRelevance;
+    private String language;
 
     @Autowired
     public ExplanatoryContextService(
@@ -166,6 +167,11 @@ public class ExplanatoryContextService {
     public void useEeaRelevance(boolean eeaRelevance) {
         LOG.trace("Using Proposal eeaRelevance... [eeaRelevance={}]", eeaRelevance);
         this.eeaRelevance = eeaRelevance;
+    }
+
+    public void useLanguage(String language) {
+        Validate.notNull(language, "language is required!");
+        this.language = language;
     }
 
     public Explanatory executeCreateExplanatory() {

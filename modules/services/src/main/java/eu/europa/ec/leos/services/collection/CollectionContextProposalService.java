@@ -89,6 +89,7 @@ public class CollectionContextProposalService extends CollectionContextService {
         ProposalMetadata metadata = metadataOption.get()
                 .builder()
                 .withPurpose(purpose)
+                .withLanguage(language)
                 .withType(metadataOption.get().getType())
                 .withActType(templatePropertiesMap.get(ACT_TYPE))
                 .withProcedureType(templatePropertiesMap.get(PROCEDURE_TYPE))
@@ -102,6 +103,7 @@ public class CollectionContextProposalService extends CollectionContextService {
             memorandumContext.usePackage(leosPackage);
             memorandumContext.useTemplate(cast(categoryTemplateMap.get(MEMORANDUM)));
             memorandumContext.usePurpose(purpose);
+            memorandumContext.useLanguage(language);
             memorandumContext.useActionMessageMap(actionMsgMap);
             memorandumContext.useType(metadata.getType());
             memorandumContext.usePackageTemplate(metadata.getTemplate());
@@ -113,6 +115,7 @@ public class CollectionContextProposalService extends CollectionContextService {
         billContext.usePackage(leosPackage);
         billContext.useTemplate(cast(categoryTemplateMap.get(BILL)));
         billContext.usePurpose(purpose);
+        billContext.useLanguage(language);
         billContext.useActionMessageMap(actionMsgMap);
         Bill bill = billContext.executeCreateBill();
         proposalService.addComponentRef(proposal, bill.getName(), LeosCategory.BILL);

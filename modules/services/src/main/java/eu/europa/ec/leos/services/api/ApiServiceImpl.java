@@ -743,6 +743,7 @@ public abstract class ApiServiceImpl implements ApiService {
         Proposal proposal = this.proposalService.findProposalByRef(proposalRef);
         if (proposal != null) {
             boolean isClonedProposal = proposal.isClonedProposal();
+            String language = proposal.getMetadata().get().getLanguage();
             try {
                 populateTrackChangesContext(proposal);
                 LeosPackage leosPackage = packageService.findPackageByDocumentRef(proposalRef, Proposal.class);
@@ -751,6 +752,7 @@ public abstract class ApiServiceImpl implements ApiService {
                 BillContextService billContext = billContextProvider.get();
                 billContext.usePackage(leosPackage);
                 billContext.useTemplate(bill);
+                billContext.useLanguage(language);
                 billContext.usePurpose(metadata.getPurpose());
                 billContext.useActionMessage(ContextActionService.ANNEX_METADATA_UPDATED, messageHelper.getMessage(COLLECTION_BLOCK_ANNEX_METADATA_UPDATED));
                 billContext.useActionMessage(ContextActionService.ANNEX_ADDED, messageHelper.getMessage("collection.block.annex.added"));

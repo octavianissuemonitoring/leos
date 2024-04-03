@@ -195,7 +195,7 @@
                     <numberingType>NONE</numberingType>
                 </langNumConfig>
                 <langNumConfig langGroup="greek" auto="false">
-                    <numberingType>NONE</numberingType>
+                    <numberingType>GREEK_PARENTHESIS</numberingType>
                 </langNumConfig>
             </autoNumbering>
             <itemHeading>none</itemHeading>
@@ -232,7 +232,7 @@
                     <numberingType>NONE</numberingType>
                 </langNumConfig>
                 <langNumConfig langGroup="greek" auto="false">
-                    <numberingType>NONE</numberingType>
+                    <numberingType>GREEK_PARENTHESIS</numberingType>
                 </langNumConfig>
             </autoNumbering>
             <itemHeading>mandatory</itemHeading>
@@ -263,7 +263,7 @@
                     <numberingType>NONE</numberingType>
                 </langNumConfig>
                 <langNumConfig langGroup="greek" auto="false">
-                    <numberingType>NONE</numberingType>
+                    <numberingType>GREEK_PARENTHESIS</numberingType>
                 </langNumConfig>
             </autoNumbering>
             <itemHeading>mandatory</itemHeading>
@@ -295,7 +295,7 @@
                     <numberingType>NONE</numberingType>
                 </langNumConfig>
                 <langNumConfig langGroup="greek" auto="false">
-                    <numberingType>NONE</numberingType>
+                    <numberingType>GREEK_PARENTHESIS</numberingType>
                 </langNumConfig>
             </autoNumbering>
             <itemHeading>mandatory</itemHeading>
@@ -327,7 +327,7 @@
                     <numberingType>NONE</numberingType>
                 </langNumConfig>
                 <langNumConfig langGroup="greek" auto="false">
-                    <numberingType>NONE</numberingType>
+                    <numberingType>GREEK_PARENTHESIS</numberingType>
                 </langNumConfig>
             </autoNumbering>
             <itemHeading>mandatory</itemHeading>
@@ -358,8 +358,8 @@
                 <langNumConfig langGroup="cyrillic" auto="false">
                     <numberingType>NONE</numberingType>
                 </langNumConfig>
-                <langNumConfig langGroup="greek" auto="false">
-                    <numberingType>NONE</numberingType>
+                <langNumConfig langGroup="greek" auto="true">
+                    <numberingType>GREEK</numberingType>
                 </langNumConfig>
             </autoNumbering>
             <itemHeading>optional</itemHeading>
@@ -382,8 +382,8 @@
                             <langNumConfig langGroup="cyrillic" auto="false">
                                 <numberingType>NONE</numberingType>
                             </langNumConfig>
-                            <langNumConfig langGroup="greek" auto="false">
-                                <numberingType>NONE</numberingType>
+                            <langNumConfig langGroup="greek" auto="true">
+                                <numberingType>POINT_NUM_GR</numberingType>
                             </langNumConfig>
                         </subElementNumberingConfig>
                         <subElementNumberingConfig>
@@ -394,8 +394,8 @@
                             <langNumConfig langGroup="cyrillic" auto="false">
                                 <numberingType>NONE</numberingType>
                             </langNumConfig>
-                            <langNumConfig langGroup="greek" auto="false">
-                                <numberingType>NONE</numberingType>
+                            <langNumConfig langGroup="greek" auto="true">
+                                <numberingType>POINT_NUM_GR</numberingType>
                             </langNumConfig>
                         </subElementNumberingConfig>
                     </subElementNumberingConfigs>
@@ -412,6 +412,12 @@
                             <langNumConfig langGroup="latin" auto="true">
                                 <numberingType>POINT_NUM_DEF</numberingType>
                             </langNumConfig>
+                            <langNumConfig langGroup="cyrillic" auto="false">
+                                <numberingType>NONE</numberingType>
+                            </langNumConfig>
+                            <langNumConfig langGroup="greek" auto="true">
+                                <numberingType>POINT_NUM_DEF_GR</numberingType>
+                            </langNumConfig>
                         </subElementNumberingConfig>
                         <subElementNumberingConfig>
                             <subElement>indent</subElement>
@@ -422,8 +428,8 @@
                             <langNumConfig langGroup="cyrillic" auto="false">
                                 <numberingType>NONE</numberingType>
                             </langNumConfig>
-                            <langNumConfig langGroup="greek" auto="false">
-                                <numberingType>NONE</numberingType>
+                            <langNumConfig langGroup="greek" auto="true">
+                                <numberingType>POINT_NUM_DEF_GR</numberingType>
                             </langNumConfig>
                         </subElementNumberingConfig>
                     </subElementNumberingConfigs>
@@ -454,8 +460,8 @@
                 <langNumConfig langGroup="cyrillic" auto="false">
                     <numberingType>NONE</numberingType>
                 </langNumConfig>
-                <langNumConfig langGroup="greek" auto="false">
-                    <numberingType>NONE</numberingType>
+                <langNumConfig langGroup="greek" auto="true">
+                    <numberingType>GREEK_PARENTHESIS</numberingType>
                 </langNumConfig>
             </autoNumbering>
             <itemHeading>none</itemHeading>
@@ -520,8 +526,8 @@
                 <langNumConfig langGroup="cyrillic" auto="false">
                     <numberingType>NONE</numberingType>
                 </langNumConfig>
-                <langNumConfig langGroup="greek" auto="false">
-                    <numberingType>NONE</numberingType>
+                <langNumConfig langGroup="greek" auto="true">
+                    <numberingType>POINT_NUM_GR</numberingType>
                 </langNumConfig>
             </autoNumbering>
             <itemHeading>none</itemHeading>
@@ -551,8 +557,8 @@
                 <langNumConfig langGroup="cyrillic" auto="false">
                     <numberingType>NONE</numberingType>
                 </langNumConfig>
-                <langNumConfig langGroup="greek" auto="false">
-                    <numberingType>NONE</numberingType>
+                <langNumConfig langGroup="greek" auto="true">
+                    <numberingType>POINT_NUM_DEF_GR</numberingType>
                 </langNumConfig>
             </autoNumbering>
             <itemHeading>none</itemHeading>
@@ -582,8 +588,8 @@
                 <langNumConfig langGroup="cyrillic" auto="false">
                     <numberingType>NONE</numberingType>
                 </langNumConfig>
-                <langNumConfig langGroup="greek" auto="false">
-                    <numberingType>NONE</numberingType>
+                <langNumConfig langGroup="greek" auto="true">
+                    <numberingType>POINT_NUM_GR</numberingType>
                 </langNumConfig>
             </autoNumbering>
             <itemHeading>none</itemHeading>
@@ -613,8 +619,8 @@
                 <langNumConfig langGroup="cyrillic" auto="false">
                     <numberingType>NONE</numberingType>
                 </langNumConfig>
-                <langNumConfig langGroup="greek" auto="false">
-                    <numberingType>NONE</numberingType>
+                <langNumConfig langGroup="greek" auto="true">
+                    <numberingType>POINT_NUM_DEF_GR</numberingType>
                 </langNumConfig>
             </autoNumbering>
             <itemHeading>none</itemHeading>
@@ -764,7 +770,7 @@
             <numbered>true</numbered>
             <prefix></prefix>
             <suffix></suffix>
-            <sequence>1</sequence>
+            <sequence>Α</sequence>
             <description>1, 2, etc</description>
             <regex>\[ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζηθικλμνξοπρστυφχψω]+$|#</regex>
             <regexJS>^\[ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζηθικλμνξοπρστυφχψω]+$</regexJS>
@@ -775,7 +781,7 @@
             <numbered>true</numbered>
             <prefix></prefix>
             <suffix>.</suffix>
-            <sequence>1</sequence>
+            <sequence>Α</sequence>
             <description>1., 2., etc</description>
             <regex>\[ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζηθικλμνξοπρστυφχψω]+$|#</regex>
             <regexJS>^\[ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζηθικλμνξοπρστυφχψω]+$</regexJS>
@@ -786,10 +792,21 @@
             <numbered>true</numbered>
             <prefix>(</prefix>
             <suffix>)</suffix>
-            <sequence>1</sequence>
+            <sequence>Α</sequence>
             <description>(1), (2), etc</description>
             <regex>\[ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζηθικλμνξοπρστυφχψω]+$|#</regex>
             <regexJS>^\[ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζηθικλμνξοπρστυφχψω]+$</regexJS>
+            <msgValidationError>arabic.num.config.validation.error.message</msgValidationError>
+        </numberingConfig>
+        <numberingConfig>
+            <type>GREEK_LOWER_PARENTHESIS</type>
+            <numbered>true</numbered>
+            <prefix>(</prefix>
+            <suffix>)</suffix>
+            <sequence>α</sequence>
+            <description>(1), (2), etc</description>
+            <regex>\[α-ω]+$|#</regex>
+            <regexJS>^\[α-ω]+$</regexJS>
             <msgValidationError>arabic.num.config.validation.error.message</msgValidationError>
         </numberingConfig>
         <numberingConfig>
@@ -851,6 +868,52 @@
                 <level>
                     <depth>3</depth>
                     <numberingType>ARABIC_PARENTHESIS</numberingType>
+                </level>
+                <level>
+                    <depth>4</depth>
+                    <numberingType>INDENT</numberingType>
+                </level>
+            </levels>
+        </numberingConfig>
+
+        <numberingConfig>
+            <type>POINT_NUM_GR</type>
+            <numbered>true</numbered>
+            <levels>
+                <level>
+                    <depth>1</depth>
+                    <numberingType>GREEK_LOWER_PARENTHESIS</numberingType>
+                </level>
+                <level>
+                    <depth>2</depth>
+                    <numberingType>ROMAN_LOWER_PARENTHESIS</numberingType>
+                </level>
+                <level>
+                    <depth>3</depth>
+                    <numberingType>GREEK_PARENTHESIS</numberingType>
+                </level>
+                <level>
+                    <depth>4</depth>
+                    <numberingType>INDENT</numberingType>
+                </level>
+            </levels>
+        </numberingConfig>
+
+        <numberingConfig>
+            <type>POINT_NUM_DEF_GR</type>
+            <numbered>true</numbered>
+            <levels>
+                <level>
+                    <depth>1</depth>
+                    <numberingType>GREEK_LOWER_PARENTHESIS</numberingType>
+                </level>
+                <level>
+                    <depth>2</depth>
+                    <numberingType>ROMAN_LOWER_PARENTHESIS</numberingType>
+                </level>
+                <level>
+                    <depth>3</depth>
+                    <numberingType>GREEK_PARENTHESIS</numberingType>
                 </level>
                 <level>
                     <depth>4</depth>

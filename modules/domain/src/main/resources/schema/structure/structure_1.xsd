@@ -198,6 +198,7 @@
             <xs:enumeration value="GREEK"/>
             <xs:enumeration value="GREEK_POSTFIXDOT"/>
             <xs:enumeration value="GREEK_PARENTHESIS"/>
+            <xs:enumeration value="GREEK_LOWER_PARENTHESIS"/>
             <xs:enumeration value="ALPHA_LOWER_PARENTHESIS"/>
             <xs:enumeration value="ROMAN_LOWER_PARENTHESIS"/>
             <xs:enumeration value="ROMAN_UPPER"/>
@@ -209,7 +210,9 @@
             <xs:enumeration value="INDENT"/>
             <xs:enumeration value="HIGHER_ELEMENT_NUM"/>
             <xs:enumeration value="POINT_NUM"/>
+            <xs:enumeration value="POINT_NUM_GR"/>
             <xs:enumeration value="POINT_NUM_DEF"/>
+            <xs:enumeration value="POINT_NUM_DEF_GR"/>
             <xs:enumeration value="LEVEL_NUM"/>
             <xs:enumeration value="DIVISION_NUM"/>
             <xs:enumeration value="ROMAN_UPPER_POSTFIXDOT"/>

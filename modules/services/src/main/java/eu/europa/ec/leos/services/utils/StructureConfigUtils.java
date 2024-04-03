@@ -124,7 +124,7 @@ public class StructureConfigUtils {
                         for (SubElementNumberingConfig subElementNumberingConfig : subElementNumberingConfigs.getSubElementNumberingConfigs()) {
                             if (subElementNumberingConfig.getSubElement().value().equals(tagName)) {
                                 NumberingConfig numberingConfig = getNumberingConfig(numberingConfigs,
-                                        subElementNumberingConfig.getLangNumConfigs().get(0).getNumberingTypes().get(0));
+                                        getNumberingTypeByLangConfigAndLanguage(subElementNumberingConfig.getLangNumConfigs(), language));
                                 foundNumberingConfigs.put(tocItemType, numberingConfig != null ? numberingConfig.getLevels().getLevels() : null);
                             }
                         }
