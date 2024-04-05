@@ -112,6 +112,7 @@ import static eu.europa.ec.leos.services.support.XercesUtils.nodeToByteArray;
 import static eu.europa.ec.leos.services.support.XercesUtils.nodeToString;
 import static eu.europa.ec.leos.services.support.XercesUtils.updateXMLIDAttributeFullStructureNode;
 import static eu.europa.ec.leos.services.support.XmlHelper.getSoftUserAttribute;
+import static eu.europa.ec.leos.util.LeosDomainUtil.unWrapXmlFragment;
 import static eu.europa.ec.leos.util.LeosDomainUtil.wrapXmlFragment;
 
 @Service
@@ -576,7 +577,7 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
             xmlContent = nodeToByteArray(document);
 
         }
-        return new Pair<>(xmlContent, nodeToString(fragmentToCheckRestore.getFirstChild().getFirstChild()));
+        return new Pair<>(xmlContent, unWrapXmlFragment(nodeToString(fragmentToCheckRestore.getFirstChild())));
     }
 
     private Pair<byte[], String> removeSoftMovedElementMarkedWithAttribute(byte[] xmlContent, String elementContent) {
@@ -620,7 +621,7 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
             numberProcessorHandler.renumberDocument(document, ARTICLE, true);
             xmlContent = nodeToByteArray(document);
         }
-        return new Pair<>(xmlContent, nodeToString(fragmentToCheckDeleted.getFirstChild().getFirstChild()));
+        return new Pair<>(xmlContent, unWrapXmlFragment(nodeToString(fragmentToCheckDeleted.getFirstChild())));
     }
 
     private void insertSoftMovedAttributesAndRenumber(String idAttrVal, Node sourceNode, Node document) {
