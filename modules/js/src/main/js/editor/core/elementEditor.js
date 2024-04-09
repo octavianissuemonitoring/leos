@@ -419,12 +419,12 @@ define(function elementEditorModule(require) {
         connector.releaseElement(data);
         // destroy editor instance, without updating DOM
         if (connector.getState().isAngularUI) {
-            if (placeholder != null) {
+            if (placeholder) {
                 placeholder.outerHTML = newContent;
             }
             editor.destroy(false);
         } else {
-            if (placeholder != null) {
+            if (placeholder) {
                 placeholder.innerHTML = null;
             }
             editor.destroy(true);
