@@ -91,7 +91,7 @@ cypress-test:
 cypress-reporting:
   stage: reporting
   needs:
-    - test
+    - cypress-test
   dependencies:
     - cypress-test
   script:
