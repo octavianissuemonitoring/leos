@@ -87,19 +87,6 @@ cypress-test:
     paths:
       - $CI_PROJECT_DIR/modules/test-cypress/cypress/screenshots/**/*.png
       - $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.*
-
-cypress-reporting:
-  stage: reporting
-  dependencies:
-    - cypress-test
-  script:
-    - cp -r $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.* public/
-  when: always
-  artifacts:
-    expire_in: 5 days
-    paths:
-      - public/
-      - $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.*
 #include:
 #  - project: 'digit.s.1/sa/security-scan-template'
 #    file: '.gitlab-ci-security-scan-mvn.yml'
