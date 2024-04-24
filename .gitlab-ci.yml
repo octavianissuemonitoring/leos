@@ -92,12 +92,12 @@ cypress-reporting:
   dependencies:
     - cypress-test
   script:
-    - cp -r $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.* public/
+    - cp -r $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.* $CI_PROJECT_DIR/public
   when: always
   artifacts:
     expire_in: 5 days
     paths:
-      - public/
+      - $CI_PROJECT_DIR/public
       - $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.*
 #include:
 #  - project: 'digit.s.1/sa/security-scan-template'
