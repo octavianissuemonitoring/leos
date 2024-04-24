@@ -91,9 +91,9 @@ cypress-test:
 cypress-reporting:
   stage: reporting
   needs:
-    - cypress-test
+    - test
   dependencies:
-    - cypress-test
+    - test
   script:
     - cp -r $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.* public/
   when: always
