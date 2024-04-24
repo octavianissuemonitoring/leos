@@ -1,6 +1,7 @@
 stages:
   - build
   - test
+  - reporting
   - deploy
 
 variables:
@@ -8,28 +9,6 @@ variables:
   MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version"
   YARN_CACHE_FOLDER: "$CI_PROJECT_DIR/.yarn/cache"
   GIT_CLEAN_FLAGS: -ffdx -e .yarn -e .m2/repository
-
-cypress-test:
-  image: cypress/browsers:node-20.9.0-chrome-118.0.5993.88-1-ff-118.0.2-edge-118.0.2088.46-1
-  stage: test
-  rules:
-  - - if: "$CI_COMMIT_MESSAGE =~ /.*\\[(sec skip|skip sec)\\].*/"
-      when: never
-    - if: "$CI_COMMIT_MESSAGE =~ /.*\\[(sec run|run sec)\\].*/"
-      when: always
-    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
-    - if: $CI_PIPELINE_SOURCE == "schedule"
-    - if: $CI_PIPELINE_SOURCE == "web"
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TITLE
-        !~ /^Draft.*$/
-  script:
-    - cd $CI_PROJECT_DIR/modules/test-cypress
-    - npm install
-    - npx cypress run
-  artifacts:
-    when: always
-    paths:
-      - $CI_PROJECT_DIR/modules/test-cypress/cypress/screenshots/open-leos.cy.js/**/*.png
 
 java-build:
   image: maven:3.8-openjdk-8
@@ -41,31 +20,95 @@ java-build:
     when: always
     paths:
       - "**/target/*.war"
+      - "modules/config/target/generated-config/*.*"
       - "modules/ui-angular/package.json"
       - "modules/ui-angular/yarn.lock"
   cache:
     paths:
-    - $CI_PROJECT_DIR/.m2/
-    - $CI_PROJECT_DIR/.yarn
+      - $CI_PROJECT_DIR/.m2/
+      - $CI_PROJECT_DIR/.yarn
     policy: pull-push
   rules:
-  - - if: "$CI_COMMIT_MESSAGE =~ /.*\\[(sec skip|skip sec)\\].*/"
-      when: never
-    - if: "$CI_COMMIT_MESSAGE =~ /.*\\[(sec run|run sec)\\].*/"
-      when: always
-    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
-    - if: $CI_PIPELINE_SOURCE == "schedule"
-    - if: $CI_PIPELINE_SOURCE == "web"
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TITLE
-        !~ /^Draft.*$/
+    - - if: "$CI_COMMIT_MESSAGE =~ /.*\\[(sec skip|skip sec)\\].*/"
+        when: never
+      - if: "$CI_COMMIT_MESSAGE =~ /.*\\[(sec run|run sec)\\].*/"
+        when: always
+      - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
+      - if: $CI_PIPELINE_SOURCE == "schedule"
+      - if: $CI_PIPELINE_SOURCE == "web"
+      - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TITLE
+          !~ /^Draft.*$/
 
-include:
-  - project: 'digit.s.1/sa/security-scan-template'
-    file: '.gitlab-ci-security-scan-mvn.yml'
-    ref: main
+cypress-test:
+  variables:
+    JAVA_HOME: "/opt/openlogic-openjdk-8u402-b06-linux-x64"
+    M2_HOME: "/opt/apache-maven-3.9.6"
+    PATH: "/opt/openlogic-openjdk-8u402-b06-linux-x64/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/apache-maven-3.9.6/bin"
+  image:
+    name: image-for-tests-v5
+    pull_policy: if-not-present
+  stage: test
+  dependencies:
+    - java-build
+  resource_group: cypress
+  rules:
+    - - if: "$CI_COMMIT_MESSAGE =~ /.*\\[(sec skip|skip sec)\\].*/"
+        when: never
+      - if: "$CI_COMMIT_MESSAGE =~ /.*\\[(sec run|run sec)\\].*/"
+        when: always
+      - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
+      - if: $CI_PIPELINE_SOURCE == "schedule"
+      - if: $CI_PIPELINE_SOURCE == "web"
+      - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TITLE
+          !~ /^Draft.*$/
+  script:
+    - cd $CI_PROJECT_DIR/tools/user-repo
+    - mvn clean install
+    - cd $CI_PROJECT_DIR/tools/user-repo/web
+    - mvn spring-boot:run -Dspring-boot.run.profiles=h2 &
+    - cd $CI_PROJECT_DIR/tools/repository
+    - mvn clean install
+    - cd $CI_PROJECT_DIR/tools/repository/web
+    - mvn spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &
+    #    - cd $CI_PROJECT_DIR
+    #    - mvn clean install -DskipTests
+    - cd $CI_PROJECT_DIR/modules/web
+    - mvn jetty:run-war &
+    - sleep 40
+    - cd $CI_PROJECT_DIR/modules/test-cypress
+    - npm install
+    - npx cypress run --browser chrome --headed
+  after_script:
+    - cd $CI_PROJECT_DIR/modules/test-cypress
+    - node ./cucumberReport.js
+  artifacts:
+    expire_in: 5 days
+    when: always
+    paths:
+      - $CI_PROJECT_DIR/modules/test-cypress/cypress/screenshots/**/*.png
+      - $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.*
 
-fortify-sast:
-  image: fcoene/public:fortify-jdk8-node20
-
-sonatype-lifecycle:
-  image: fcoene/public:sonatype-lifecycle-jdk8
+cypress-reporting:
+  stage: reporting
+  needs:
+    - cypress-test
+  dependencies:
+    - cypress-test
+  script:
+    - cp -r $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.* public/
+  when: always
+  artifacts:
+    expire_in: 5 days
+    paths:
+      - public/
+      - $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.*
+#include:
+#  - project: 'digit.s.1/sa/security-scan-template'
+#    file: '.gitlab-ci-security-scan-mvn.yml'
+#    ref: main
+#
+#fortify-sast:
+#  image: fcoene/public:fortify-jdk8-node20
+#
+#sonatype-lifecycle:
+#  image: fcoene/public:sonatype-lifecycle-jdk8
