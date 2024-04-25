@@ -1,7 +1,6 @@
 stages:
   - build
   - test
-  - reporting
   - deploy
 
 variables:
@@ -40,13 +39,8 @@ java-build:
           !~ /^Draft.*$/
 
 cypress-test:
-  variables:
-    JAVA_HOME: "/opt/openlogic-openjdk-8u402-b06-linux-x64"
-    M2_HOME: "/opt/apache-maven-3.9.6"
-    PATH: "/opt/openlogic-openjdk-8u402-b06-linux-x64/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/apache-maven-3.9.6/bin"
   image:
-    name: image-for-tests-v5
-    pull_policy: if-not-present
+    name: code.europa.eu:4567/leos/core/image-for-tests:1.0.0
   stage: test
   dependencies:
     - java-build
@@ -70,8 +64,6 @@ cypress-test:
     - mvn clean install
     - cd $CI_PROJECT_DIR/tools/repository/web
     - mvn spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &
-    #    - cd $CI_PROJECT_DIR
-    #    - mvn clean install -DskipTests
     - cd $CI_PROJECT_DIR/modules/web
     - mvn jetty:run-war &
     - sleep 40
@@ -87,18 +79,7 @@ cypress-test:
     paths:
       - $CI_PROJECT_DIR/modules/test-cypress/cypress/screenshots/**/*.png
       - $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.*
-cypress-reporting:
-  stage: reporting
-  dependencies:
-    - cypress-test
-  script:
-    - cp -r $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.* $CI_PROJECT_DIR/public
-  when: always
-  artifacts:
-    expire_in: 5 days
-    paths:
-      - $CI_PROJECT_DIR/public
-      - $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.*
+
 #include:
 #  - project: 'digit.s.1/sa/security-scan-template'
 #    file: '.gitlab-ci-security-scan-mvn.yml'
