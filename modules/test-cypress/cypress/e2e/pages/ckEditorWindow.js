@@ -22,6 +22,7 @@ class ckEditorWindow {
     }
 
     getCkEditableInlineElement() {
+        cy.wait(2000);
         return this.elements.ckEditableInline();
     }
 
