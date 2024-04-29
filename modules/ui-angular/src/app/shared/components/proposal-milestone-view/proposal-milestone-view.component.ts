@@ -101,7 +101,9 @@ export class ProposalMilestoneViewComponent implements OnInit, OnDestroy {
       'page.workspace.proposal-item.ready-status',
     );
 
-    this.milestonesService.requestStoredDocumentAnnotations$.subscribe((request) => this.requestStoredDocumentAnnotations(request))
+    this.milestonesService.requestStoredDocumentAnnotations$.subscribe(
+      (request) => this.requestStoredDocumentAnnotations(request),
+    );
 
     if (this.status === this.readyToMergeMessage) {
       this.loadContribution(this.hiddenCategories);
@@ -157,7 +159,12 @@ export class ProposalMilestoneViewComponent implements OnInit, OnDestroy {
   requestStoredDocumentAnnotations(request: string) {
     if (request && this.isOpened) {
       const doc = this.documents[this.activeTabIndex];
-      this.milestonesService.sendRequestStoredDocumentAnnotations(this.milestone.proposalRef, this.milestone.legDocumentName, doc.ref, true);
+      this.milestonesService.sendRequestStoredDocumentAnnotations(
+        this.milestone.proposalRef,
+        this.milestone.legDocumentName,
+        doc.ref,
+        true,
+      );
     } else {
       this.milestonesService.sendEmptyStoredDocumentAnnotations();
     }
@@ -212,7 +219,6 @@ export class ProposalMilestoneViewComponent implements OnInit, OnDestroy {
   }
 
   private viewToDoc(item: MilestoneViewItem): MilestoneDocument {
-
     return {
       ref: item.contentFileName,
       type: item.leosCategory,

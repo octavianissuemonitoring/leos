@@ -19,16 +19,16 @@
   >
     <li class="">
       <div class="mat-tree-node mr-2" (click)="hanldeNodeSelect(node)">
-        <eui-icon
-          euiSizeM
+        <eui-icon-svg
+          size="m"
           matTreeNodeToggle
           *ngIf="!treeControl.isExpanded(node)"
-          iconClass="eui-icon-angle-right"
-        ></eui-icon>
+          icon="eui-chevron-forward"
+        ></eui-icon-svg>
         <eui-icon
           matTreeNodeToggle
           *ngIf="treeControl.isExpanded(node)"
-          iconClass="eui-icon eui-icon-angle-down"
+          icon="eui-chevron-down"
         ></eui-icon>
         <span class="label-extended" (click)="hanldeNodeSelect(node)">{{
           node.name

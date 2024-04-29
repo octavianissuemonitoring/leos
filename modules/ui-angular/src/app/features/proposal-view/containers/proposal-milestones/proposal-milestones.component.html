@@ -40,7 +40,7 @@
           euiBasicButton
           euiPrimary
         >
-          <span euiIcon iconClass="eui-icon-angle-right"></span>
+          <eui-icon-svg icon="eui-chevron-forward"></eui-icon-svg>
         </button>
         <button
           *ngIf="row.opened"
@@ -51,7 +51,7 @@
           euiBasicButton
           euiPrimary
         >
-          <span euiIcon iconClass="eui-icon-angle-down"></span>
+          <eui-icon-svg icon="eui-chevron-down"></eui-icon-svg>
         </button>
       </td>
       <td
@@ -85,7 +85,7 @@
       >
         <eui-dropdown>
           <button euiButton euiBasicButton="true">
-            <span euiIcon iconClass="eui-icon eui-icon-more-vertical"></span>
+            <eui-icon-svg icon="eui-ellipsis-vertical"></eui-icon-svg>
           </button>
           <eui-dropdown-content>
             <ul euiList>
@@ -167,7 +167,7 @@
             *ngIf="isReadyToMerge(clonedMilestone.status) && viewContribution"
           >
             <button euiButton euiBasicButton="true">
-              <span euiIcon iconClass="eui-icon eui-icon-more-vertical"></span>
+              <eui-icon-svg icon="eui-ellipsis-vertical"></eui-icon-svg>
             </button>
             <eui-dropdown-content>
               <ul euiList>

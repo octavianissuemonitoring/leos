@@ -22,7 +22,10 @@
         [version]="majorVersion"
         [isMilestone]="isMilestone"
         (exploreMilestone)="exploreMilestone.emit($event)"
-        *ngIf="!isRecent && (versionCompareService.compareModeEnabled$ | async) === false"
+        *ngIf="
+          !isRecent &&
+          (versionCompareService.compareModeEnabled$ | async) === false
+        "
       ></app-version-actions-dropdown>
       <input
         id="select-{{ majorVersion.documentId }}"
@@ -83,15 +86,7 @@
       (click)="toggleShowMore()"
     >
       <eui-icon-svg
-        *ngIf="showMore"
-        icon="chevron-up"
-        set="sharp"
-        size="s"
-        fillColor="primary-100"
-      ></eui-icon-svg>
-      <eui-icon-svg
-        *ngIf="!showMore"
-        icon="chevron-down"
+        [icon]="showMore ? 'chevron-up' : 'chevron-down'"
         set="sharp"
         size="s"
         fillColor="primary-100"

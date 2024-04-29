@@ -8,14 +8,9 @@ import {
   OnInit,
   ViewChild,
 } from '@angular/core';
-import {
-  EuiDropdownButtonMenuComponent,
-  EuiDropdownButtonMenuItem,
-} from '@eui/components/eui-dropdown-button-menu';
 import { Observable, Subject, takeUntil } from 'rxjs';
 
 import { TableOfContentService } from '@/features/akn-document/services/table-of-content.service';
-import { ConfirmDeleteDialogComponent } from '@/shared/components/confirm-delete-dialog/confirm-delete-dialog.component';
 import { TableOfContentItemVO } from '@/shared/models/toc.model';
 
 import { TocInlineEditMenuService } from '../../services/toc-inline-edit-menu.service';
@@ -28,7 +23,7 @@ import { TocInlineEditMenuService } from '../../services/toc-inline-edit-menu.se
 export class TocActionMenuComponent implements OnInit, OnDestroy {
   @Input() node: TableOfContentItemVO;
 
-  menuItems: EuiDropdownButtonMenuItem[] = [];
+  menuItems = [];
   isEditMode: boolean;
   private destroy$ = new Subject<void>();
 
@@ -39,11 +34,11 @@ export class TocActionMenuComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.tocInlineEditMenuService.items$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((items) => {
-        this.menuItems = items;
-      });
+    // this.tocInlineEditMenuService.items$
+    //   .pipe(takeUntil(this.destroy$))
+    //   .subscribe((items) => {
+    //     this.menuItems = items;
+    //   });
 
     this.tocService.isEditMode$
       .pipe(takeUntil(this.destroy$))

@@ -1,21 +1,22 @@
-<eui-app [userInfos]="userInfos?.fullName" isSidebarOpen="true">
+<eui-app>
   <eui-app-toolbar>
     <eui-toolbar>
-      <eui-toolbar-items style="margin-left: 0">
-        <eui-toolbar-logo
-          *ngIf="!headerLogoImgUrl"
-          [homeUrl]="headerLogoUrl"
-        ></eui-toolbar-logo>
-        <a [href]="headerLogoUrl" *ngIf="headerLogoImgUrl"
-          ><img
-            class="eui-toolbar-logo eui-toolbar-logo--custom"
-            [alt]="
-              'app.header.logo-alt'
-                | translate : { title: headerTitleHtml | htmlToPlaintext }
-            "
-            [src]="headerLogoImgUrl"
-        /></a>
-        <div class="eui-toolbar-app" [innerHTML]="headerTitleHtml"></div>
+      <eui-toolbar-logo
+        *ngIf="!headerLogoImgUrl"
+        [homeUrl]="headerLogoUrl"
+      ></eui-toolbar-logo>
+      <eui-toolbar-app [innerHTML]="headerTitleHtml"></eui-toolbar-app>
+      <a [href]="headerLogoUrl" *ngIf="headerLogoImgUrl"
+        ><img
+          class="eui-toolbar-logo eui-toolbar-logo--custom"
+          [alt]="
+            'app.header.logo-alt'
+              | translate : { title: headerTitleHtml | htmlToPlaintext }
+          "
+          [src]="headerLogoImgUrl"
+      /></a>
+      <div class="eui-toolbar-app" [innerHTML]="headerTitleHtml"></div>
+      <eui-toolbar-center>
         <a euiButton euiPrimary [href]="headerLogoUrl">
           {{ 'app.breadcrumb.home' | translate }}
         </a>
@@ -24,7 +25,7 @@
             <span euiLabel>{{
               'page.workspace.filter.filters.roles.support' | translate
             }}</span>
-            <span class="eui-icon eui-icon-angle-down"></span>
+            <eui-icon-svg icon="eui-chevron-down"></eui-icon-svg>
           </button>
           <eui-dropdown-content class="eui-b-p-l">
             <ul euiList>
@@ -41,22 +42,23 @@
             </ul>
           </eui-dropdown-content>
         </eui-dropdown>
-      </eui-toolbar-items>
-      <eui-toolbar-items euiPositionRight>
-        <eui-toolbar-item-user-profile
-          *ngIf="showLoggedUser"
-        ></eui-toolbar-item-user-profile>
+      </eui-toolbar-center>
+
+      <eui-toolbar-items euiPositionLeft>
+        <eui-toolbar-item>
+          <eui-user-profile *ngIf="showLoggedUser"></eui-user-profile>
+        </eui-toolbar-item>
         <button
-          (click)="toggleNotifications($event)" 
+          (click)="toggleNotifications($event)"
           class="eui-icon-button"
           aria-label="Notifications"
         >
-          <eui-icon iconClass="eui-icon-bell">
+          <eui-icon-svg icon="eui-notifications" fillColor="white" size="l">
             <eui-badge
               *ngIf="contentAvailable$ | async"
               style="background-color: red"
             ></eui-badge>
-          </eui-icon>
+          </eui-icon-svg>
         </button>
       </eui-toolbar-items>
     </eui-toolbar>

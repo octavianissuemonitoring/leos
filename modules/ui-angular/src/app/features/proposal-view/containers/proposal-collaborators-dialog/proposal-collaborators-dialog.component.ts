@@ -1,20 +1,11 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import {
-  AbstractControl,
-  FormArray,
-  FormBuilder,
-  FormGroup,
-  ValidationErrors,
-  Validators,
-} from '@angular/forms';
-import { EuiAutoCompleteItem } from '@eui/components/eui-autocomplete';
-import { EuiDialogComponent } from '@eui/components/eui-dialog/eui-dialog.component';
-import { debounceTime, skip, Subject, take, takeUntil } from 'rxjs';
-
-import { Collaborator, CollaboratorRequest, User } from '@/shared';
-
-import { ProposalDetailsService } from '../../services/proposal-details.service';
+import { Collaborator, User, CollaboratorRequest } from "@/shared";
+import { HttpErrorResponse } from "@angular/common/http";
+import { Component, OnInit, OnDestroy, ViewChild } from "@angular/core";
+import { FormGroup, FormBuilder, Validators, FormArray, AbstractControl, ValidationErrors } from "@angular/forms";
+import { EuiAutoCompleteItem } from "@eui/components/eui-autocomplete";
+import { EuiDialogComponent } from "@eui/components/eui-dialog";
+import { Subject, takeUntil, debounceTime, skip, take } from "rxjs";
+import { ProposalDetailsService } from "../../services/proposal-details.service";
 
 const INITIAL_QUANTITY = 1;
 

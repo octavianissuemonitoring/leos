@@ -16,7 +16,6 @@ import {
 import { Router } from '@angular/router';
 import { DIALOG_COMPONENT_CONFIG } from '@eui/components/eui-dialog';
 import { EuiFileUploadComponent } from '@eui/components/eui-file-upload';
-import { UxWizardStep } from '@eui/components/legacy/ux-wizard-step';
 import { TranslateService } from '@ngx-translate/core';
 import { Subject, takeUntil } from 'rxjs';
 
@@ -123,7 +122,7 @@ export class ProposalUploadWizardComponent implements OnInit, OnDestroy {
     this.currentStepIndex = event.index;
   }
 
-  onSelectStep(event: UxWizardStep) {
+  onSelectStep(event: EuiWizardStep) {
     this.stepSelected = event;
   }
 

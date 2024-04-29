@@ -1,6 +1,5 @@
-<eui-dropdown-button-menu
+<eui-dropdown
   #dropdownComponentRef
-  [menuItems]="menuItems"
   *ngIf="isEditMode && node.tocItem.draggable && !node.tocItem.root"
 >
   <button
@@ -12,9 +11,9 @@
     euiSizeS
     (click)="onMenuIconClick()"
   >
-    <span euiSizeS euiIcon iconClass="eui-icon eui-icon-more-vertical"></span>
+    <eui-icon-svg size="s" icon="eui-ellipsis-vertical"></eui-icon-svg>
   </button>
-</eui-dropdown-button-menu>
+</eui-dropdown>
 
 <app-confirm-delete-dialog
   #deleteTocConfirmation

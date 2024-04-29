@@ -6,6 +6,7 @@ import {
   I18nState,
   UpdateUserPreferencesAction,
   UserPreferences,
+  UserService,
   UserState,
 } from '@eui/core';
 import { Store } from '@ngrx/store';
@@ -62,6 +63,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private webSocket: CoEditionServiceWS,
     private storage: AppLocalStorageService,
     private notificationsService: NotificationsService,
+    private userService: UserService,
   ) {
     this.isNotificationsShown$ = this.notificationsService.isShown$;
     this.i18nState = this.store.select(getI18nState);

@@ -39,10 +39,10 @@
     <!-- Number -->
     <div euiInputGroup class="eui-u-width-auto">
       <label euiLabel euiRequired for="number">
-        <eui-icon
+        <eui-icon-svg
           euiDanger
-          euiSizeS
-          class="eui-icon eui-icon-exclamation-circle"
+          size="s"
+          class="eui-exclamation-circle"
           [euiTooltip]="
             'dialog.import-from-journal.search.number-errorTooltip' | translate
           "
@@ -51,7 +51,7 @@
             searchForm.controls.number.touched &&
             searchForm.controls.number.invalid
           "
-        ></eui-icon>
+        ></eui-icon-svg>
         {{ 'dialog.import-from-journal.search.number' | translate }}
       </label>
       <input
@@ -65,7 +65,7 @@
     <!-- Search Button -->
     <div
       euiInputGroup
-      class="eui-u-width-auto eui-u-flex-row align-items-center"
+      class="eui-u-width-auto eui-u-flex-row eui-u-flex-align-items-center"
     >
       <button euiButton euiPrimary type="submit" [isLoading]="searching">
         {{ 'dialog.import-from-journal.search.search-button' | translate }}
@@ -87,7 +87,7 @@
 <!-- Footer -->
 <div class="eui-u-flex eui-u-flex-wrap app-u-gap-s">
   <div
-    class="eui-u-flex eui-u-flex-start eui-u-flex-wrap eui-u-width-auto app-u-gap-s"
+    class="eui-u-flex eui-u-flex-justify-content-start eui-u-flex-wrap eui-u-width-auto app-u-gap-s"
   >
     <button
       euiButton
@@ -96,15 +96,14 @@
       [disabled]="!docLoaded"
       (click)="toggleSelectAllRecitals()"
     >
-      <span
-        euiIcon
-        [iconClass]="
+      <eui-icon-svg
+        [icon]="
           allRecitalsSelected
-            ? 'eui-icon-checkbox'
-            : 'eui-icon-checkbox-outline'
+            ? 'eui-checkbox'
+            : 'eui-checkbox-outline'
         "
         [euiPrimary]="allRecitalsSelected"
-      ></span>
+      ></eui-icon-svg>
       <span
         euiLabel
         translate="dialog.import-from-journal.footer.selectAllRecitals-button"
@@ -117,15 +116,14 @@
       [disabled]="!docLoaded"
       (click)="toggleSelectAllArticles()"
     >
-      <span
-        euiIcon
-        [iconClass]="
+      <eui-icon-svg
+        [icon]="
           allArticlesSelected
-            ? 'eui-icon-checkbox'
-            : 'eui-icon-checkbox-outline'
+            ? 'eui-checkbox'
+            : 'eui-checkbox-outline'
         "
         [euiPrimary]="allArticlesSelected"
-      ></span>
+      ></eui-icon-svg>
       <span
         euiLabel
         translate="dialog.import-from-journal.footer.selectAllArticles-button"

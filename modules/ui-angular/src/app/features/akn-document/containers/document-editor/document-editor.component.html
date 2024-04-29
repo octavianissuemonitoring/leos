@@ -7,7 +7,7 @@
   >
     <eui-page-column-header-collapsed-content>
       <div class="eui-u-flex eui-u-flex-column eui-u-width-100">
-        <div class="eui-u-flex eui-u-flex-row justify-content-between">
+        <div class="eui-u-flex eui-u-flex-row eui-u-flex-justify-content-between">
           <eui-breadcrumb *ngIf="showBreadcrumb">
             <eui-breadcrumb-item
               *ngFor="let item of breadcrumbService.breadcrumbs$ | async"
@@ -18,7 +18,7 @@
             </eui-breadcrumb-item>
           </eui-breadcrumb>
           <h4
-            class="subtitle eui-u-font-size-s flex-grow-1 eui-u-mh-xs eui-u-text-center"
+            class="subtitle eui-u-font-size-s eui-u-flex-grow eui-u-mh-xs eui-u-text-center"
           >
             {{ pageTitle$ | async }}
           </h4>
@@ -54,7 +54,7 @@
             [isExpanded]="isTocPaneExpanded"
             (expanded)="onTocPaneExpanded($event)"
           >
-            <div class="d-flex flex-row align-items-center">
+            <div class="eui-u-display-flex eui-u-flex-row eui-u-flex-align-items-center">
               <!-- Expand all -->
               <button
                 euiButton
@@ -71,7 +71,7 @@
                 [position]="'right'"
                 (click)="expandAll()"
               >
-                <span class="eui-icon eui-icon-sitemap"></span>
+                <eui-icon-svg size="s" icon="eui-sitemap"></eui-icon-svg>
               </button>
               <!-- Co edition Indicator -->
               <div class="">
@@ -96,7 +96,7 @@
                   )
                 "
                             >
-                                <span class="eui-icon eui-icon-edit"></span>
+                                <eui-icon-svg size="s" icon="eui-file-edit-o"></eui-icon-svg>
                             </button>
                             <!-- Actions menu-->
                             <app-toc-actions-buttons
@@ -156,7 +156,7 @@
                 "
                                     (click)="toggleVersionComparisonView()"
                             >
-                                <eui-icon-svg icon="documents"></eui-icon-svg>
+                                <eui-icon-svg icon="documents:outline"></eui-icon-svg>
                             </button>
 
                             <button
@@ -179,7 +179,7 @@
                 "
                 (click)="documentService.toggleVersionsSearchPane()"
               >
-                <eui-icon-svg icon="search"></eui-icon-svg>
+                <eui-icon-svg icon="eui-search"></eui-icon-svg>
               </button>
             </div>
 
@@ -322,7 +322,7 @@
       <eui-page-column
         #documentPane
         class="eui-u-p-none eui-page-column--no-scrollbars document-pane"
-        [interactiveScrollbars]="false"
+        
       >
         <!-- leos-editing-pane is used in leosFloatingSpacePlugin.js -->
      <eui-page-column-body
@@ -406,11 +406,11 @@
       <eui-page-column
         #versionForViewPane
         class="eui-u-p-none eui-page-column--no-scrollbars document-pane"
-        [interactiveScrollbars]="false"
+        
         *ngIf="pageMode === PageMode.ViewVersion"
       >
         <eui-page-column-body
-          class="eui-u-flex eui-u-flex-column align-items-center flex-grow-1"
+          class="eui-u-flex eui-u-flex-column eui-u-flex-align-items-center eui-u-flex-grow"
         >
           <app-document
             containerId="versionContainer"
@@ -436,11 +436,11 @@
       <eui-page-column
         #compareModePane
         class="eui-u-p-none eui-page-column--no-scrollbars document-pane"
-        [interactiveScrollbars]="false"
+        
         *ngIf="pageMode === PageMode.CompareVersions"
       >
         <eui-page-column-body
-          class="eui-u-flex eui-u-flex-column align-items-center"
+          class="eui-u-flex eui-u-flex-column eui-u-flex-align-items-center"
         >
           <app-document
             containerId="versionComparisonContainer"
@@ -493,7 +493,7 @@
                 (collapsed)="onToggleAnnotationsPaneCollapsed()"
                 style="flex-basis: 580px"
             *ngIf="showAnnotations">
-                <eui-page-column-body class="flex-grow-1">
+                <eui-page-column-body class="eui-u-flex-grow">
                     <app-document-annotations
                             [containerId]="mainContainerId"
                             [connectedEntity]="connectedEntity"
@@ -518,12 +518,12 @@
       <eui-page-column
         #contributionViewPane
         class="eui-u-p-none eui-page-column--no-scrollbars document-pane contribution-view-merge-pane"
-        [interactiveScrollbars]="false"
+        
         *ngIf="pageMode === PageMode.Contribution"
       >
         <eui-page-column-header-body>
           <div
-                  class="eui-u-overflow-auto justify-content-between w-100 app-u-gap-xs"
+                  class="eui-u-overflow-auto eui-u-flex-justify-content-between eui-u-width-100 app-u-gap-xs"
                   style="min-height: 35.99px; text-align: center;"
           >
             <h4
@@ -593,7 +593,7 @@
         style="flex-basis: 580px"
         *ngIf="pageMode === PageMode.Contribution"
       >
-        <eui-page-column-body class="flex-grow-1">
+        <eui-page-column-body class="eui-u-flex-grow">
           <app-document-annotations
             [containerId]="contributionViewMainContainerId"
             [connectedEntity]="connectedEntity"
@@ -651,7 +651,7 @@
         {{ 'page.editor.toc.unsaved-changes-dialog.body' | translate }}
     </p>
     <eui-dialog-footer>
-        <div class="d-flex flex-row justify-content-end" style="gap: 0.5rem">
+        <div class="eui-u-display-flex eui-u-flex-row eui-u-flex-justify-content-end" style="gap: 0.5rem">
             <button
                     euiButton
                     class="mr-2"

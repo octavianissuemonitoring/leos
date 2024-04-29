@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable, OnDestroy } from '@angular/core';
-import { UxAppShellService } from '@eui/core';
+import { EuiGrowlService } from '@eui/core';
 import { TranslateService } from '@ngx-translate/core';
 import { parse as parseContentDisposition } from 'content-disposition-attachment';
 import {
@@ -232,7 +232,7 @@ export class DocumentService {
     private http: HttpClient,
     @Inject(DOCUMENT) private document: Document,
     private appConfig: AppConfigService,
-    private appShell: UxAppShellService,
+    private growlService: EuiGrowlService,
     private translate: TranslateService,
     private coEditionService: CoEditionServiceWS,
     private loadingService: LoadingService,
@@ -459,7 +459,7 @@ export class DocumentService {
       )
       .subscribe({
         next: () => {
-          this.appShell.growl({
+          this.growlService.growl({
             severity: 'success',
             detail: this.translate.instant(
               'page.editor.export-econsilium-success',
@@ -467,7 +467,7 @@ export class DocumentService {
           });
         },
         error: () => {
-          this.appShell.growl({
+          this.growlService.growl({
             severity: 'danger',
             detail: this.translate.instant(
               'page.editor.export-econsilium-error',
@@ -1260,7 +1260,7 @@ export class DocumentService {
         `${apiBaseUrl}/secured/${documentType}/${documentRef}/document-config`,
       )
       .subscribe((config) => {
-        this.documentConfigBS.next(config)
+        this.documentConfigBS.next(config);
       });
   }
 
@@ -1438,14 +1438,13 @@ export class DocumentService {
     );
   }
 
-  private resolveRoles(
-    collaborators: Collaborator[],
-    config: LeosAppConfig,
-  ) {
+  private resolveRoles(collaborators: Collaborator[], config: LeosAppConfig) {
     const docRoles = collaborators
       .filter((c) => c.login === config.user.login)
       .map((c) => c.role);
-    return [...config.user.roles, ...docRoles, config.contextRole].filter(Boolean);
+    return [...config.user.roles, ...docRoles, config.contextRole].filter(
+      Boolean,
+    );
   }
 
   private resolvePermissions(
@@ -1480,7 +1479,7 @@ export class DocumentService {
       this.translate
         .get('page.editor.export-version-email-sent', { fileType, userEmail })
         .subscribe((message) => {
-          this.appShell.growl({
+          this.growlService.growl({
             severity: 'info',
             detail: message,
           });

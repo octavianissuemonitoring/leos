@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { EuiDialogService } from '@eui/components/eui-dialog';
-import { EuiDropdownButtonMenuItem } from '@eui/components/eui-dropdown-button-menu';
 import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -39,18 +38,15 @@ export class TocInlineEditMenuProposalService extends TocInlineEditMenuService {
     );
   }
 
-  buildTypeSpecificItems(
-    node: TableOfContentItemVO,
-  ): EuiDropdownButtonMenuItem[] {
-    const items: EuiDropdownButtonMenuItem[] = [];
-    switch (node.tocItem.aknTag) {
-      case ARTICLE:
-        items.push(this.buildArticleItem(node));
-        break;
-      case CHAPTER:
-        items.push(this.buildChapterItem(node));
-        break;
-    }
-    return items;
-  }
+  // buildTypeSpecificItems(
+  //   node: TableOfContentItemVO,
+  // ): EuiDropdownButtonMenuItem[] {
+  //   const items: EuiDropdownButtonMenuItem[] = [];
+  //   switch (node.tocItem.aknTag) {
+  //     case ARTICLE:
+  //       items.push(this.buildArticleItem(node));
+  //       break;
+  //   }
+  //   return items;
+  // }
 }

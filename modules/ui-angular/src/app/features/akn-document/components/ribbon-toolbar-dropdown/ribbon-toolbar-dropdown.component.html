@@ -1,5 +1,8 @@
-<eui-dropdown-button-menu
+<!-- 
   [menuItems]="item.items"
+
+ -->
+<eui-dropdown
   [euiTooltip]="item.description"
   [id]="item.id"
   [euiDisabled]="isItemDisabled"
@@ -14,10 +17,10 @@
     [euiDisabled]="isItemDisabled"
   >
     <span euiLabel *ngIf="!isOverflow">{{ itemLabelValue }}</span>
-    <span
+    <eui-icon-svg
       euiIcon
-      *ngIf="item.iconClass"
-      [iconClass]="'eui-icon ' + item.iconClass"
-    ></span>
+      *ngIf="item.icon"
+      [icon]="'eui-' + item.icon"
+    ></eui-icon-svg>
   </button>
-</eui-dropdown-button-menu>
+</eui-dropdown>

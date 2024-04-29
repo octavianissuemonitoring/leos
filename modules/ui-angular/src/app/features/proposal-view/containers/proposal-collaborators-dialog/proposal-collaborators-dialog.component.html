@@ -16,7 +16,7 @@
   (close)="closeDialog()"
 >
   <!-- Body -->
-  <div euiInputGroup class="row justify-content-center">
+  <div euiInputGroup class="row eui-u-flex-justify-content-center">
     <div class="col-md-3">
       <label euiLabel for="quantity">
         {{ 'page.collection.collaborators.dialog.quantity' | translate }}</label
@@ -47,7 +47,7 @@
         class="eui-u-p-xs"
         [ngClass]="{ 'eui-u-bg-color-danger-5': item.errors }"
       >
-        <div [formGroupName]="i" class="row align-items-center">
+        <div [formGroupName]="i" class="row eui-u-flex-align-items-center">
           <div class="col-md-5">
             <label euiLabel for="item">{{
               'page.collection.collaborators.dialog.form.name' | translate
@@ -98,12 +98,11 @@
             </select>
           </div>
           <div class="col-md-1 eui-u-mt-l">
-            <span
-              euiIcon
+            <eui-icon-svg
               euiDanger
               (click)="removeCollaborator(i)"
-              class="eui-icon eui-icon-close-m"
-            ></span>
+              class="eui-close"
+            ></eui-icon-svg>
           </div>
         </div>
         <div class="row" *ngIf="item.errors">
@@ -126,7 +125,7 @@
 
   <!-- Footer -->
   <eui-dialog-footer>
-    <div class="d-flex flex-row justify-content-end">
+    <div class="eui-u-display-flex eui-u-flex-row eui-u-flex-justify-content-end">
       <button
         type="button"
         class="eui-u-mr-xs"

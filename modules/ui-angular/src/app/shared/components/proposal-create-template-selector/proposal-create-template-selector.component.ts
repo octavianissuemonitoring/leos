@@ -9,18 +9,18 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import { UxLink } from '@eui/base';
-import { UxTreeComponent } from '@eui/components/legacy/ux-tree';
 import { Subject, takeUntil } from 'rxjs';
 import { appConfig } from 'src/config';
 
 import { CatalogItem } from '@/shared';
 import { ProposalService } from '@/shared/services/proposal.service';
+import { EuiTreeComponent } from '@eui/components/eui-tree';
+import { EuiMenuItem } from '@eui/components/eui-menu';
 
 const defaultLanguage =
   appConfig.global.i18n.i18nService.defaultLanguage.toUpperCase();
-const iconClassCategory = 'eui-icon eui-icon-folder';
-const iconClassTemplate = 'eui-icon eui-icon-file';
+const iconClassCategory = 'folder:sharp';
+const iconClassTemplate = 'document:sharp';
 
 @Component({
   selector: 'app-proposal-create-template-selector',
@@ -35,15 +35,15 @@ export class ProposalCreateTemplateSelectorComponent
   @Output() navigationClick = new EventEmitter<void>();
   @Output() selectTemplate = new EventEmitter<CatalogItem | null>();
   @Output() selectLanguage = new EventEmitter<string>();
-  @ViewChild('treeComponent') treeComponent: UxTreeComponent;
+  @ViewChild('treeComponent') treeComponent: EuiTreeComponent;
   event: Event;
   filterText: string;
   isExpanded: boolean;
-  treeNodes: UxLink[] = [];
+  treeNodes: EuiMenuItem [] = [];
   selectedLanguage: string;
   languages: Array<{ code: string; label: string }>;
   doubleClickTimer: any;
-  filteredNodes: UxLink[] = [];
+  filteredNodes: EuiMenuItem [] = [];
 
   private destroy$ = new Subject<void>();
   private templates: Map<string, CatalogItem> = new Map();
@@ -73,8 +73,8 @@ export class ProposalCreateTemplateSelectorComponent
     this.isExpanded = true;
     this.selectedLanguage = '';
     this.languages = [];
-    this.treeComponent.onExpandAll(this.event);
-    this.treeComponent.resetSelection();
+    this.treeComponent.expandAll();
+    //this.treeComponent.resetSelection();
     this.cd.detectChanges();
   }
 
@@ -93,13 +93,13 @@ export class ProposalCreateTemplateSelectorComponent
   toggleExpanded(expand = !this.isExpanded) {
     this.isExpanded = expand;
     if (this.isExpanded) {
-      this.treeComponent.onExpandAll(this.event);
+      this.treeComponent.expandAll();
     } else {
-      this.treeComponent.onCollapseAll(this.event);
+      this.treeComponent.collapseAll();
     }
   }
 
-  simulateDoubleClick(node: UxLink): void {
+  simulateDoubleClick(node: EuiMenuItem ): void {
     const delay = 300; // Adjust the delay (in milliseconds) as needed
 
     if (this.doubleClickTimer) {
@@ -114,7 +114,7 @@ export class ProposalCreateTemplateSelectorComponent
     }
   }
 
-  onNodeClick(node: UxLink, isDoubleClicked = false) {
+  onNodeClick(node: EuiMenuItem , isDoubleClicked = false) {
     if (this.templates.has(node.id)) {
       this.setTemplate(this.templates.get(node.id));
       if (isDoubleClicked) {
@@ -144,10 +144,10 @@ export class ProposalCreateTemplateSelectorComponent
 
   private catalogToTreeNodes(catalogItems: CatalogItem[]) {
     catalogItems = catalogItems.filter((c) => !c.hidden);
-    return catalogItems.map((item) => this.catalogItemToUxLink(item));
+    return catalogItems.map((item) => this.catalogItemToEuiMenuItem (item));
   }
 
-  private catalogItemToUxLink(item: CatalogItem): UxLink {
+  private catalogItemToEuiMenuItem (item: CatalogItem): EuiMenuItem  {
     const { id, names, type, enabled, items, hidden } = item;
     const label = this.proposalService.getTranslation(names);
     const iconClass =
@@ -157,11 +157,11 @@ export class ProposalCreateTemplateSelectorComponent
       type === 'CATEGORY' && !hidden && enabled
         ? items
             .filter((child) => !child.hidden)
-            .map((child) => this.catalogItemToUxLink(child))
+            .map((child) => this.catalogItemToEuiMenuItem (child))
         : [];
     const isEmptyCategory = type === 'CATEGORY' && !children.length;
     const isTemplate = type !== 'CATEGORY';
-    return new UxLink({
+    return new EuiMenuItem ({
       id,
       label,
       iconClass,
@@ -172,7 +172,7 @@ export class ProposalCreateTemplateSelectorComponent
         ? {
             // add a dummy child to force the toggle button to be displayed
             // then hide it using css, while keeping the indentation
-            children: [new UxLink({ disabled: true, visible: false })],
+            children: [new EuiMenuItem ({ disabled: true, visible: false })],
             tooltipLabel: 'empty-category',
           }
         : {}),
@@ -180,7 +180,7 @@ export class ProposalCreateTemplateSelectorComponent
         ? {
             // add a dummy child to force the toggle button to be displayed
             // then hide it using css, while keeping the indentation
-            children: [new UxLink({ disabled: true, visible: false })],
+            children: [new EuiMenuItem ({ disabled: true, visible: false })],
             tooltipLabel: 'template',
           }
         : {}),
@@ -227,16 +227,16 @@ export class ProposalCreateTemplateSelectorComponent
   }
 
   private filterNodesByDocumentType(
-    nodes: UxLink[] | undefined,
+    nodes: EuiMenuItem [] | undefined,
     documentType: string,
-  ): UxLink[] {
+  ): EuiMenuItem [] {
     if (!nodes) {
       return [];
     }
 
     const documentTypeLower = documentType.toLowerCase();
 
-    return nodes.reduce((acc: UxLink[], node: UxLink) => {
+    return nodes.reduce((acc: EuiMenuItem [], node: EuiMenuItem ) => {
       const label = node.label?.toLowerCase();
 
       if (label && label.includes(documentTypeLower)) {
@@ -248,10 +248,10 @@ export class ProposalCreateTemplateSelectorComponent
         documentType,
       );
       if (filteredChildren.length > 0) {
-        const newNode: UxLink = {
+        const newNode: EuiMenuItem  = {
           ...node,
           children: filteredChildren,
-          hasChildren: true,
+          //hasChildren: true,
         };
         return [...acc, newNode];
       }

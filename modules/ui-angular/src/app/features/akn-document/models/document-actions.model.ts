@@ -1,4 +1,5 @@
-import { EuiDropdownButtonMenuItem } from '@eui/components/eui-dropdown-button-menu';
+
+import { EuiDropdownItem } from '@/shared/IDropdownItem';
 import { Observable } from 'rxjs';
 
 export enum IRibbonToolbarType {
@@ -35,7 +36,7 @@ export type SvgType = 'outline' | 'sharp' | 'default';
 
 export interface IBaseRibbonToolbarItem {
   id: string;
-  iconClass?: string; // used for eui icons
+  icon?: string; // used for eui icons
   svgIconClas?: string;
   svgType?: SvgType;
   disabled?: boolean | Observable<boolean>;
@@ -75,7 +76,7 @@ export interface IRibbonToolbarButton extends IBaseRibbonToolbarItem {
 
 export interface IRibbonToolbarDropdown extends IBaseRibbonToolbarItem {
   type: IRibbonToolbarType.DROPDOWN;
-  items: EuiDropdownButtonMenuItem[];
+  items: EuiDropdownItem[];
 }
 
 export interface IRibbonToolbarCheckbox extends IBaseRibbonToolbarItem {

@@ -9,7 +9,6 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import { EuiTabsComponent } from '@eui/components/eui-tabs';
 import { EuiBreadcrumbService } from '@eui/components/layout';
-import { UxAppShellService } from '@eui/core';
 import { Document } from '@leos/shared';
 import { TranslateService } from '@ngx-translate/core';
 import { Subject, takeUntil } from 'rxjs';
@@ -17,6 +16,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { DocumentService } from '@/shared/services/document.service';
 
 import { ProposalDetailsService } from '../../services/proposal-details.service';
+import { EuiAppShellService } from '@eui/core';
 
 @Component({
   selector: 'app-proposal-view',
@@ -44,7 +44,7 @@ export class ProposalViewComponent
   private destroy$ = new Subject<void>();
 
   constructor(
-    public asService: UxAppShellService,
+    public asService: EuiAppShellService,
     private route: ActivatedRoute,
     private proposalDetailsService: ProposalDetailsService,
     private translateService: TranslateService,

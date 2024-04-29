@@ -61,7 +61,7 @@
                   [label]="'page.editor.toc-pane.label' | translate"
                   isCollapsible
                   (collapsed)="onToggleTocPaneCollapsed()"
-                  interactiveScrollbars
+                  
                   style="flex-basis: 400px"
                 >
                   <eui-page-column-body>
@@ -79,10 +79,9 @@
                 <eui-page-column
                   #documentPane
                   class="eui-u-p-none eui-page-column--no-scrollbars document-pane"
-                  [interactiveScrollbars]="false"
                 >
                   <eui-page-column-body
-                    class="eui-u-flex eui-u-flex-column align-items-center flex-grow-1"
+                    class="eui-u-flex eui-u-flex-column eui-u-flex-align-items-center eui-u-flex-grow"
                   >
                     <app-akn-document
                       [containerId]="containerId + '_' + doc.ref"
@@ -106,10 +105,10 @@
                   [label]="'page.editor.annotations-pane.label' | translate"
                   isCollapsible
                   (collapsed)="onToggleAnnotationsPaneCollapsed()"
-                  interactiveScrollbars
+                  
                   style="flex-basis: 580px"
                 >
-                  <eui-page-column-body class="flex-grow-1">
+                  <eui-page-column-body class="eui-u-flex-grow">
                     <app-document-annotations
                       [documentId]="doc.ref"
                       [containerId]="containerId + '_' + doc.ref"

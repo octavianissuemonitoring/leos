@@ -9,13 +9,13 @@ import {
 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { EuiAutoCompleteItem } from '@eui/components/eui-autocomplete';
-import { EuiDialogComponent } from '@eui/components/eui-dialog/eui-dialog.component';
 import { Subject, takeUntil } from 'rxjs';
 
 import { Collaborator, User } from '@/shared';
 import { MilestoneDescriptor } from '@/shared/components/proposal-milestone-view/proposal-milestone-view.component';
 
 import { ProposalDetailsService } from '../../services/proposal-details.service';
+import { EuiDialogComponent } from '@eui/components/eui-dialog';
 
 @Component({
   selector: 'app-proposal-milestone-send-copy-dialog',

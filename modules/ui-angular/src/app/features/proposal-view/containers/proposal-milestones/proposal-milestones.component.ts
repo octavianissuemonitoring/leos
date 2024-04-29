@@ -1,6 +1,5 @@
 import {Component, Input, OnDestroy, OnInit, ViewChild} from '@angular/core';
-import {EuiDialogService} from "@eui/components/eui-dialog";
-import {UxAppShellService} from '@eui/core';
+import {EuiGrowlService} from '@eui/core';
 import {TranslateService} from '@ngx-translate/core';
 import {Subject, takeUntil} from 'rxjs';
 
@@ -17,6 +16,7 @@ import {
 import {ProposalMilestonesService} from '@/shared/services/proposal-milestones.service';
 
 import {ProposalMilestoneSendCopyDialogComponent} from '../proposal-milestone-send-copy-dialog/proposal-milestone-send-copy-dialog.component';
+import { EuiDialogService } from '@eui/components/eui-dialog';
 
 const MILESTONE_RELOAD_INTERVAL = 10000;
 
@@ -60,7 +60,7 @@ export class ProposalMilestonesComponent implements OnInit, OnDestroy {
   constructor(
     protected proposalDetailsService: ProposalDetailsService,
     private translateService: TranslateService,
-    private uxAppService: UxAppShellService,
+    private euiGrowlService: EuiGrowlService,
     private proposalMilestonesService: ProposalMilestonesService,
     private appConfigService: AppConfigService,
     protected dialogService: EuiDialogService,
@@ -106,7 +106,7 @@ export class ProposalMilestonesComponent implements OnInit, OnDestroy {
           });
         },
         error: (error) => {
-          this.uxAppService.growl({
+          this.euiGrowlService.growl({
             severity: 'danger',
             summary: this.translateService.instant(
               'page.collection.milestones.load-milestones.error',
@@ -259,7 +259,7 @@ export class ProposalMilestonesComponent implements OnInit, OnDestroy {
 
     const assumeMilestoneTurnedReady = lessInPreparation && notMoreErrors;
     if (assumeMilestoneTurnedReady && showGrowl) {
-      this.uxAppService.growl({
+      this.euiGrowlService.growl({
         severity: 'success',
         summary: this.translateService.instant(
           'global.notifications.title.success',

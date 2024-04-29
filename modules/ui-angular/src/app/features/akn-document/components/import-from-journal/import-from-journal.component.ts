@@ -17,7 +17,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { DIALOG_COMPONENT_CONFIG } from '@eui/components/eui-dialog';
-import { UxAppShellService } from '@eui/core';
+import { EuiAppShellService, EuiGrowlService } from '@eui/core';
 import { TranslateService } from '@ngx-translate/core';
 import { filter, Subject } from 'rxjs';
 
@@ -71,7 +71,8 @@ export class ImportFromJournalComponent
     private formBuilder: FormBuilder,
     private documentService: DocumentService,
     private importService: ImportService,
-    private uxAppShellService: UxAppShellService,
+    private euiAppShellService: EuiAppShellService,
+    private euiGrowlService: EuiGrowlService,
     private translateService: TranslateService,
   ) {}
 
@@ -179,8 +180,8 @@ export class ImportFromJournalComponent
     const message = this.translateService.instant(
       'dialog.import-from-journal.notifications.no-results',
     );
-    this.uxAppShellService.isBlockDocumentActive = false;
-    this.uxAppShellService.growl({
+    this.euiAppShellService.isBlockDocumentActive = false;
+    this.euiGrowlService.growl({
       severity: 'warning',
       detail: message,
       life: 4000,
@@ -199,8 +200,8 @@ export class ImportFromJournalComponent
         ? 'dialog.import-from-journal.notifications.inserted-articles'
         : 'dialog.import-from-journal.notifications.inserted';
     const message = this.translateService.instant(key);
-    this.uxAppShellService.isBlockDocumentActive = false;
-    this.uxAppShellService.growl({
+    this.euiAppShellService.isBlockDocumentActive = false;
+    this.euiGrowlService.growl({
       severity: 'success',
       // summary: title,
       detail: message,

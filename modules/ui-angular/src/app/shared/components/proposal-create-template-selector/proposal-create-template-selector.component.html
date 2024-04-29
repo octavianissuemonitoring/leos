@@ -6,10 +6,10 @@
   </p>
 
   <div class="eui-u-flex eui-u-mt-m">
-    <div class="flex-grow-1 eui-u-mr-l">
+    <div class="eui-u-flex-grow eui-u-mr-l">
       <div class="eui-input-group-addon">
         <div class="eui-input-group-addon-item">
-          <span euiIcon iconClass="eui-icon-search"></span>
+          <eui-icon-svg icon="eui-search"></eui-icon-svg>
         </div>
         <input
           euiInputText
@@ -44,24 +44,24 @@
       (click)="toggleExpanded()"
       [attr.aria-label]="isExpanded ? 'Collapse All' : 'Expand All'"
     >
-      <eui-icon-svg *ngIf="isExpanded" icon="contract"></eui-icon-svg>
-      <eui-icon-svg *ngIf="!isExpanded" icon="expand"></eui-icon-svg>
+      <eui-icon-svg
+        [icon]="isExpanded ? 'eui-arrow-down' : 'eui-arrow-up'"
+      ></eui-icon-svg>
     </button>
   </div>
 
+  <!-- [nodes]="filteredNodes" was in eui tree -->
   <div class="tree-wrapper eui-u-mt-l">
-    <ux-tree
+    <eui-tree
       #treeComponent
-      [nodes]="filteredNodes"
       isHideLines="true"
       isClickTogglingNode="true"
       isClickSelectingNode="true"
       isShowActiveNode="true"
-      expandedIconClass="eui-icon eui-icon-angle-down eui-u-color-grey-100"
-      collapsedIconClass="eui-icon eui-icon-angle-right eui-u-color-grey-100"
-      [isExpanded]="isExpanded"
+      expandedIconClass="eui-chevron-down eui-u-color-grey-100"
+      collapsedIconClass="eui-chevron-forward eui-u-color-grey-100"
       (nodeClick)="simulateDoubleClick($event)"
     >
-    </ux-tree>
+    </eui-tree>
   </div>
 </div>

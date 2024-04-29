@@ -7,7 +7,6 @@ import {
 } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DIALOG_COMPONENT_CONFIG } from '@eui/components/eui-dialog';
-import { UxWizardStep } from '@eui/components/legacy/ux-wizard-step';
 import { TranslateService } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 
@@ -19,6 +18,7 @@ import {
 import { ProposalService } from '@/shared/services/proposal.service';
 import { createPromise } from '@/shared/utils';
 import { noWhitespaceValidator } from '@/shared/utils/validators';
+import { EuiWizardStep } from '@eui/components/eui-wizard';
 
 @Component({
   selector: 'app-proposal-create-wizard',
@@ -112,7 +112,7 @@ export class ProposalCreateWizardComponent implements OnInit, OnDestroy {
     this.currentStepIndex = event.index;
   }
 
-  onSelectStep(event: UxWizardStep) {
+  onSelectStep(event: EuiWizardStep) {
     this.stepSelected = event;
   }
 

@@ -20,12 +20,12 @@
   </ng-template>
   <ng-template let-row euiTemplate="body">
     <tr>
-      <td class="d-flex flex-column">
+      <td class="eui-u-display-flex eui-u-flex-column">
         <span euiLabel>{{ row.comments[0] }}</span>
-        <span euiSublabel class="mt-2 ml-2" euiLabel>{{
+        <span euiSublabel class="eui-u-mt-xs eui-u-ml-xs" euiLabel>{{
           row.comments[1]
         }}</span>
-        <span euiSublabel class="mt-2 ml-4" euiLabel>{{
+        <span euiSublabel class="eui-u-mt-xs eui-u-ml-l" euiLabel>{{
           row.comments[2]
         }}</span>
       </td>
@@ -42,14 +42,14 @@
             euiTooltip="Menu"
             [attr.aria-label]="'Menu'"
           >
-            <span euiIcon iconClass="eui-icon eui-icon-more-vertical"></span>
+            <eui-icon-svg icon="eui-ellipsis-vertical"></eui-icon-svg>
           </button>
           <eui-dropdown-content>
             <div euiList>
               <ng-container>
                 <button
                   euiListItem
-                  class="p-2"
+                  class="eui-u-p-xs"
                   (click)="openEditExportDialog(row)"
                 >
                   {{ 'page.collection.exports.table.actions.edit' | translate }}
@@ -57,7 +57,7 @@
               </ng-container>
               <button
                 euiListItem
-                class="p-2"
+                class="eui-u-p-xs"
                 (click)="handleNotifyExport(row.id)"
               >
                 {{
@@ -66,7 +66,7 @@
               </button>
               <button
                 euiListItem
-                class="p-2"
+                class="eui-u-p-xs"
                 (click)="handlePreviewExport(row.id)"
               >
                 {{
@@ -76,7 +76,7 @@
               <button
                 euiListItem
                 euiDanger
-                class="p-2"
+                class="eui-u-p-xs"
                 (click)="handleDeleteExport(row)"
               >
                 {{ 'global.actions.delete' | translate }}
@@ -108,7 +108,7 @@
   #editTitleExport
   [title]="'page.collection.exports.table.dialog.edit-title.title' | translate"
 >
-  <div euiInputGroup class="flex-row align-items-center">
+  <div euiInputGroup class="eui-u-flex-row eui-u-flex-align-items-center">
     <label class="label">
       {{ 'page.collection.drafts.annex.title-dialog.label' | translate }}</label
     >

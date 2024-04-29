@@ -23,10 +23,10 @@
                 euiButton
                 [euiVariant]="item.closableBtnStyle"
                 (click)="item.closeFn()" class="section-close-icon">
-          <span
-                  class="eui-icon eui-icon-times-circle"
+          <eui-icon-svg
+                  class="eui-ecl-close-filled"
                   euiIcon
-          ></span>
+          ></eui-icon-svg>
         </button>
 
         <ng-template *ngTemplateOutlet="sectionItems; context: { items: item.children }"></ng-template>
@@ -39,20 +39,20 @@
     >
         <eui-dropdown class="eui-u-mb-s">
             <button euiButton euiSecondary euiIconButton euiSizeS>
-        <span
+        <eui-icon-svg
                 euiIcon
-                *ngIf="item.iconClass"
-                iconClass="eui-icon eui-icon-more-vertical"
-        ></span>
+                *ngIf="item.icon"
+                iconClass="eui-ellipsis-vertical"
+        ></eui-icon-svg>
                 <eui-icon-svg
-                        *ngIf="item.svgIconClas"
+                        *ngIf="item.icon"
                         [euiTooltip]="itemLabelValue"
                         [set]="item.svgType"
-                        [icon]="item.svgIconClas"
+                        [icon]="item.icon"
                 ></eui-icon-svg>
             </button>
             <eui-dropdown-content>
-                <div class="m-2">
+                <div class="eui-u-m-xs">
                     <ng-template *ngTemplateOutlet="sectionItems; context: { items: item.children }"></ng-template>
                 </div>
             </eui-dropdown-content>
@@ -65,6 +65,7 @@
             euiSizeS
             class="align-self-center text-center"
             style="max-width: 250px"
+            class="align-self-center eui-u-text-center"
     >
         {{ itemLabelValue }}
     </div>
