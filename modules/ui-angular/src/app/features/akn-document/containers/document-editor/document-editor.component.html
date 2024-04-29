@@ -7,7 +7,7 @@
   >
     <eui-page-column-header-collapsed-content>
       <div class="eui-u-flex eui-u-flex-column eui-u-width-100">
-        <div class="eui-u-flex eui-u-flex-row eui-u-flex-justify-content-between" style="height: 35px;">
+        <div class="eui-u-flex eui-u-flex-row eui-u-flex-justify-content-between">
           <eui-breadcrumb *ngIf="showBreadcrumb">
             <eui-breadcrumb-item
               *ngFor="let item of breadcrumbService.breadcrumbs$ | async"
@@ -17,11 +17,11 @@
             >
             </eui-breadcrumb-item>
           </eui-breadcrumb>
-          <h5
-            class="eui-u-font-size-s eui-u-flex-grow eui-u-text-center"
+          <h4
+            class="subtitle eui-u-font-size-s eui-u-flex-grow eui-u-mh-xs eui-u-text-center"
           >
             {{ pageTitle$ | async }}
-          </h5>
+          </h4>
             <button
                     *ngIf="showCloseButton && !showMarkAsDoneButton && documentConfig?.proposalMetadata"
                     class="eui-u-ml-xs eui-u-mr-xs"

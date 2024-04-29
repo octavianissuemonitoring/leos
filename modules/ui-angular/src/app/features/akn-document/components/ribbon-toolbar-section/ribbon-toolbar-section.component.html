@@ -23,8 +23,8 @@
                 [euiVariant]="item.closableBtnStyle"
                 (click)="item.closeFn()" class="section-close-icon">
           <eui-icon-svg
-                  icon="eui-ecl-close-filled"
-                  set="eui"
+                  class="eui-ecl-close-filled"
+                  euiIcon
           ></eui-icon-svg>
         </button>
 
@@ -39,9 +39,9 @@
         <eui-dropdown class="eui-u-mb-s">
             <button euiButton euiSecondary euiIconButton euiSizeS>
         <eui-icon-svg
+                euiIcon
                 *ngIf="item.icon"
-                icon="eui-ellipsis-vertical"
-                set="eui"
+                iconClass="eui-ellipsis-vertical"
         ></eui-icon-svg>
                 <eui-icon-svg
                         *ngIf="item.icon"

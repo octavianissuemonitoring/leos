@@ -91,7 +91,7 @@ export abstract class TocInlineEditMenuService {
         this.updateDropdownItems(targetNode);
       });
 
-    this.items$ = this.itemsBS.asObservable();
+   // this.items$ = this.itemsBS.asObservable();
   }
 
   public setDocumentConfig(documentConfig: DocumentConfig) {
@@ -128,15 +128,15 @@ export abstract class TocInlineEditMenuService {
     type: TableOfContentItemVO,
   ): DropdownModel[];
 
-  protected setIsGoingToMove(
-    isReady: boolean,
-    selectedNode: TableOfContentItemVO,
-  ) {
-    if (this.isReadyToMove !== isReady) {
-      this.isReadyToMove = isReady;
-      this.selectedNodeToMove = selectedNode;
-    }
-  }
+   protected setIsGoingToMove(
+     isReady: boolean,
+     selectedNode: TableOfContentItemVO,
+   ) {
+  //   if (this.isReadyToMove !== isReady) {
+  //     this.isReadyToMove = isReady;
+  //     this.selectedNodeToMove = selectedNode;
+  //   }
+   }
 
   protected buildArticleItem(node: TableOfContentItemVO): DropdownModel {
     return {
@@ -300,15 +300,15 @@ export abstract class TocInlineEditMenuService {
   // }
 
   protected updateDropdownItems(selectedNode: TableOfContentItemVO) {
-    if (!this.isReadyToMove) {
-      this.itemsBS.next([
-        ...this.buildCommonItems(selectedNode),
-        ...this.buildTypeSpecificItems(selectedNode),
-      ]);
-      this.isDeletedOrMoved(selectedNode);
-    } else {
-      this.itemsBS.next([...this.buildMoveItems(selectedNode)]);
-    }
+    // if (!this.isReadyToMove) {
+    //   this.itemsBS.next([
+    //     ...this.buildCommonItems(selectedNode),
+    //     ...this.buildTypeSpecificItems(selectedNode),
+    //   ]);
+    //   this.isDeletedOrMoved(selectedNode);
+    // } else {
+    //   this.itemsBS.next([...this.buildMoveItems(selectedNode)]);
+    // }
   }
 
   protected handleArticleTypeChange(newType: string) {
@@ -601,14 +601,14 @@ export abstract class TocInlineEditMenuService {
     };
   }
 
-  private buildMoveItems(selectedNode: TableOfContentItemVO) {
-    return [
-      this.isReadyToMove && this.buildMovePlaceBeforeItem(selectedNode),
-      this.isReadyToMove && this.buildMoveAsChildrenItem(selectedNode),
-      this.isReadyToMove && this.buildMovePlaceAfterItem(selectedNode),
-      this.isReadyToMove && this.buildCancelItem(selectedNode),
-    ];
-  }
+  // private buildMoveItems(selectedNode: TableOfContentItemVO) {
+  //   return [
+  //     this.isReadyToMove && this.buildMovePlaceBeforeItem(selectedNode),
+  //     this.isReadyToMove && this.buildMoveAsChildrenItem(selectedNode),
+  //     this.isReadyToMove && this.buildMovePlaceAfterItem(selectedNode),
+  //     this.isReadyToMove && this.buildCancelItem(selectedNode),
+  //   ];
+  // }
 
   private buildMovePlaceBeforeItem(node: TableOfContentItemVO): DropdownModel {
     return {
@@ -649,16 +649,16 @@ export abstract class TocInlineEditMenuService {
   }
 
   private onCancelMove() {
-    this.setIsGoingToMove(false, null);
+   // this.setIsGoingToMove(false, null);
   }
 
   private isDeletedOrMoved(selectedNode: TableOfContentItemVO) {
-    if (this.isMovedNode(selectedNode) || isDeletedItem(selectedNode)) {
-      const value = this.itemsBS.value.filter(
-        (item) => item.id !== MOVE_ACTION_ID,
-      );
-      this.itemsBS.next(value);
-    }
+    // if (this.isMovedNode(selectedNode) || isDeletedItem(selectedNode)) {
+    //   const value = this.itemsBS.value.filter(
+    //     (item) => item.id !== MOVE_ACTION_ID,
+    //   );
+    //   this.itemsBS.next(value);
+    // }
   }
 
   private isMovedNode(node: TableOfContentItemVO) {
