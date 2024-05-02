@@ -38,7 +38,7 @@ export interface IBaseRibbonToolbarItem {
   icon?: string; // used for eui icons
   svgIconClas?: string;
   svgType?: SvgType;
-  disabled?: boolean | Observable<boolean>;
+  disabled?: boolean | Observable<boolean> ;
   actionFn?: (...args) => void; // callable action
   cssClasses?: string; // used for adding different styles to the item
   label?: Observable<string> | string; //no need for every section to have a name

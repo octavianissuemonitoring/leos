@@ -49,7 +49,6 @@ export class NotificationsService {
   }
 
   toggleNotifications(): void {
-    console.log(!this.isShownBS.value);
     this.isShownBS.next(!this.isShownBS.value);
   }
 

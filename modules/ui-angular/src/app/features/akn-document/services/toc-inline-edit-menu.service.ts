@@ -91,7 +91,7 @@ export abstract class TocInlineEditMenuService {
         this.updateDropdownItems(targetNode);
       });
 
-   // this.items$ = this.itemsBS.asObservable();
+    this.items$ = this.itemsBS.asObservable();
   }
 
   public setDocumentConfig(documentConfig: DocumentConfig) {
@@ -254,61 +254,61 @@ export abstract class TocInlineEditMenuService {
     };
   }
 
-  // protected buildChapterItem(
-  //   node: TableOfContentItemVO,
-  // ): EuiDropdownButtonMenuItem {
-  //   const toc = this.tocService.getCurrentToc();
-  //   const chapterTocVos =  this.flatten(toc.filter(obj => obj.tocItem.aknTag === "BODY" || obj.tocItem.aknTag === MAIN_BODY)[0].childItems)
-  //     .filter(obj => obj.tocItem.aknTag === node.tocItem.aknTag);
+  //  protected buildChapterItem(
+  //    node: TableOfContentItemVO,
+  //  ): IDropdownItem {
+  //    const toc = this.tocService.getCurrentToc();
+  //    const chapterTocVos =  this.flatten(toc.filter(obj => obj.tocItem.aknTag === "BODY" || obj.tocItem.aknTag === MAIN_BODY)[0].childItems)
+  //      .filter(obj => obj.tocItem.aknTag === node.tocItem.aknTag);
 
-  //   if(chapterTocVos.length > 0 ) {
-  //     switch (chapterTocVos[0].number) {
-  //       case 'I':
-  //         node.tocItem.numberingType = 'ROMAN_UPPER';
-  //         break;
-  //       case '1':
-  //         node.tocItem.numberingType = 'HIGHER_ELEMENT_NUM';
-  //         break;
-  //       default:
-  //         break;
-  //     }
-  //   }
-  //   return {
-  //     id: CHAPTER_NUMBER_CHANGE_ID,
-  //     label: this.translateService.instant(
-  //       'toc.edit.window.item.list.type.change.numbering',
-  //     ),
-  //     children: [
-  //       {
-  //         id: CHAPTER_NUMBER_ROMAN,
-  //         label: this.translateService.instant(
-  //           'toc.edit.window.item.regular.chapter.num.roman',
-  //         ),
-  //         disabled: node.tocItem.aknTag === 'CHAPTER' && node.tocItem.numberingType === 'ROMAN_UPPER',
-  //         command: () => this.handleHighSubdivChangeNumbering('ROMAN_UPPER', toc, chapterTocVos),
-  //       },
-  //       {
-  //         id: CHAPTER_NUMBER_ARABIC,
-  //         label: this.translateService.instant(
-  //           'toc.edit.window.item.regular.chapter.num.arabic',
-  //         ),
-  //         disabled: node.tocItem.aknTag === 'CHAPTER' && node.tocItem.numberingType === 'HIGHER_ELEMENT_NUM',
-  //         command: () => this.handleHighSubdivChangeNumbering('HIGHER_ELEMENT_NUM', toc, chapterTocVos),
-  //       },
-  //     ],
-  //   };
-  // }
+  //    if(chapterTocVos.length > 0 ) {
+  //      switch (chapterTocVos[0].number) {
+  //        case 'I':
+  //          node.tocItem.numberingType = 'ROMAN_UPPER';
+  //          break;
+  //        case '1':
+  //          node.tocItem.numberingType = 'HIGHER_ELEMENT_NUM';
+  //          break;
+  //        default:
+  //          break;
+  //      }
+  //    }
+  //    return {
+  //      id: CHAPTER_NUMBER_CHANGE_ID,
+  //      label: this.translateService.instant(
+  //        'toc.edit.window.item.list.type.change.numbering',
+  //      ),
+  //      children: [
+  //        {
+  //          id: CHAPTER_NUMBER_ROMAN,
+  //          label: this.translateService.instant(
+  //            'toc.edit.window.item.regular.chapter.num.roman',
+  //          ),
+  //          disabled: node.tocItem.aknTag === 'CHAPTER' && node.tocItem.numberingType === 'ROMAN_UPPER',
+  //          command: () => this.handleHighSubdivChangeNumbering('ROMAN_UPPER', toc, chapterTocVos),
+  //        },
+  //        {
+  //          id: CHAPTER_NUMBER_ARABIC,
+  //          label: this.translateService.instant(
+  //            'toc.edit.window.item.regular.chapter.num.arabic',
+  //          ),
+  //          disabled: node.tocItem.aknTag === 'CHAPTER' && node.tocItem.numberingType === 'HIGHER_ELEMENT_NUM',
+  //          command: () => this.handleHighSubdivChangeNumbering('HIGHER_ELEMENT_NUM', toc, chapterTocVos),
+  //        },
+  //      ],
+  //    };
+  //  }
 
   protected updateDropdownItems(selectedNode: TableOfContentItemVO) {
-    // if (!this.isReadyToMove) {
-    //   this.itemsBS.next([
-    //     ...this.buildCommonItems(selectedNode),
-    //     ...this.buildTypeSpecificItems(selectedNode),
-    //   ]);
-    //   this.isDeletedOrMoved(selectedNode);
-    // } else {
-    //   this.itemsBS.next([...this.buildMoveItems(selectedNode)]);
-    // }
+     if (!this.isReadyToMove) {
+       this.itemsBS.next([
+         ...this.buildCommonItems(selectedNode),
+         ...this.buildTypeSpecificItems(selectedNode),
+       ]);
+       this.isDeletedOrMoved(selectedNode);
+     } else {
+       this.itemsBS.next([...this.buildMoveItems(selectedNode)]);
+     }
   }
 
   protected handleArticleTypeChange(newType: string) {
@@ -478,7 +478,7 @@ export abstract class TocInlineEditMenuService {
         this.tocEditService.undeleteItem(newTree, item);
       } else {
         if (this.coEditionService.checkForCoEdition('EDIT_TOC')) {
-          // co edition dialog
+           //co edition dialog
           this.dialogService.openDialog({
             title: this.translateService.instant(
               'page.editor.co-edition-detected.title',
@@ -563,7 +563,7 @@ export abstract class TocInlineEditMenuService {
       nodeTargetParent,
       position,
     );
-    //this.setIsGoingToMove(false, null);
+    this.setIsGoingToMove(false, null);
   }
 
   private validateAndMove(
@@ -601,14 +601,14 @@ export abstract class TocInlineEditMenuService {
     };
   }
 
-  // private buildMoveItems(selectedNode: TableOfContentItemVO) {
-  //   return [
-  //     this.isReadyToMove && this.buildMovePlaceBeforeItem(selectedNode),
-  //     this.isReadyToMove && this.buildMoveAsChildrenItem(selectedNode),
-  //     this.isReadyToMove && this.buildMovePlaceAfterItem(selectedNode),
-  //     this.isReadyToMove && this.buildCancelItem(selectedNode),
-  //   ];
-  // }
+   private buildMoveItems(selectedNode: TableOfContentItemVO) {
+     return [
+       this.isReadyToMove && this.buildMovePlaceBeforeItem(selectedNode),
+       this.isReadyToMove && this.buildMoveAsChildrenItem(selectedNode),
+       this.isReadyToMove && this.buildMovePlaceAfterItem(selectedNode),
+       this.isReadyToMove && this.buildCancelItem(selectedNode),
+     ];
+   }
 
   private buildMovePlaceBeforeItem(node: TableOfContentItemVO): DropdownModel {
     return {
@@ -649,16 +649,16 @@ export abstract class TocInlineEditMenuService {
   }
 
   private onCancelMove() {
-   // this.setIsGoingToMove(false, null);
+    this.setIsGoingToMove(false, null);
   }
 
   private isDeletedOrMoved(selectedNode: TableOfContentItemVO) {
-    // if (this.isMovedNode(selectedNode) || isDeletedItem(selectedNode)) {
-    //   const value = this.itemsBS.value.filter(
-    //     (item) => item.id !== MOVE_ACTION_ID,
-    //   );
-    //   this.itemsBS.next(value);
-    // }
+     if (this.isMovedNode(selectedNode) || isDeletedItem(selectedNode)) {
+       const value = this.itemsBS.value.filter(
+         (item) => item.id !== MOVE_ACTION_ID,
+       );
+       this.itemsBS.next(value);
+     }
   }
 
   private isMovedNode(node: TableOfContentItemVO) {
