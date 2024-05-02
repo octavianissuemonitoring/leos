@@ -38,6 +38,7 @@ public class HomePageController {
     @Autowired
     private GenericDocumentApiService genericDocumentApiService;
 
+
     @GetMapping(path = "/my-recent-packages", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Object> findMyRecentPackages() {
