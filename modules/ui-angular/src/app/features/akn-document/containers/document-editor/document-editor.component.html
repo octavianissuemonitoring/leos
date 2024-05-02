@@ -7,7 +7,7 @@
   >
     <eui-page-column-header-collapsed-content>
       <div class="eui-u-flex eui-u-flex-column eui-u-width-100">
-        <div class="eui-u-flex eui-u-flex-row eui-u-flex-justify-content-between">
+        <div class="eui-u-flex eui-u-flex-row eui-u-flex-justify-content-between" style="height: 35px;">
           <eui-breadcrumb *ngIf="showBreadcrumb">
             <eui-breadcrumb-item
               *ngFor="let item of breadcrumbService.breadcrumbs$ | async"
@@ -17,11 +17,11 @@
             >
             </eui-breadcrumb-item>
           </eui-breadcrumb>
-          <h4
-            class="subtitle eui-u-font-size-s eui-u-flex-grow eui-u-mh-xs eui-u-text-center"
+          <h5
+            class="eui-u-font-size-s eui-u-flex-grow eui-u-text-center"
           >
             {{ pageTitle$ | async }}
-          </h4>
+          </h5>
             <button
                     *ngIf="showCloseButton && !showMarkAsDoneButton && documentConfig?.proposalMetadata"
                     class="eui-u-ml-xs eui-u-mr-xs"
@@ -304,7 +304,7 @@
           >
             <div class="eui-u-display-flex app-u-gap-m eui-u-mb-m">
               <button euiButton euiIconButton euiSecondary euiOutline euiSizeS>
-                <eui-icon-svg icon="search"></eui-icon-svg>
+                <eui-icon-svg icon="eui-search"></eui-icon-svg>
               </button>
             </div>
             <app-revision-pane

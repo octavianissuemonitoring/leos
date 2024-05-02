@@ -1,8 +1,8 @@
-export interface EuiDropdownItem {
+export interface IDropdownItem {
   id?: string;
   label?: string;
   icon?: string;
-  children?: EuiDropdownItem[];
+  children?: IDropdownItem[];
   disabled?: boolean;
   url?: string;
   urlExternal?: string;

@@ -52,6 +52,7 @@ import {
 
 import { TocInlineEditMenuService } from './toc-inline-edit-menu.service';
 import { EuiDropdownComponent } from '@eui/components/eui-dropdown';
+import { IDropdownItem } from '@/shared/IDropdownItem';
 
 @Injectable()
 export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
@@ -83,182 +84,185 @@ export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
     );
   }
 
-  // protected buildTypeSpecificItems(
-  //   node: TableOfContentItemVO,
-  // ): EuiDropdownComponent[] {
-  //   const items: EuiDropdownComponent[] = [];
-  //   switch (node.tocItem.aknTag) {
-  //     case CROSSHEADING:
-  //       items.push(this.buildCrossHeadingItem(node));
-  //       break;
-  //     case BLOCK:
-  //       break;
-  //     case DIVISION:
-  //       items.push(this.buildDivisionItem(node));
-  //       break;
-  //     case POINT:
-  //       items.push(this.buildPointItem(node));
-  //       break;
-  //     case INDENT:
-  //       items.push(this.buildIndentItem(node));
-  //       break;
-  //     case ARTICLE:
-  //       items.push(this.buildArticleItem(node));
-  //       break;
-  //   }
-  //   return items;
-  // }
+  protected buildTypeSpecificItems(
+    node: TableOfContentItemVO,
+  ): IDropdownItem[] {
+    const items: IDropdownItem[] = [];
+    switch (node.tocItem.aknTag) {
+      case CROSSHEADING:
+        items.push(this.buildCrossHeadingItem(node));
+        break;
+      case BLOCK:
+        break;
+      case DIVISION:
+        items.push(this.buildDivisionItem(node));
+        break;
+      case POINT:
+        items.push(this.buildPointItem(node));
+        break;
+      case INDENT:
+        items.push(this.buildIndentItem(node));
+        break;
+      case ARTICLE:
+        items.push(this.buildArticleItem(node));
+        break;
+    }
+    return items;
+  }
 
-  // private buildCrossHeadingItem(
-  //   node: TableOfContentItemVO,
-  // ): EuiDropdownButtonMenuItem {
-  //   return {
-  //     id: CROSSHEADING_CHANGE_TYPE_ACTION_ID,
-  //     label: this.translateService.instant(
-  //       'toc.edit.window.item.list.type.change',
-  //     ),
-  //     children: [
-  //       {
-  //         id: CROSSHEADING_CHANGE_TYPE_NO_GRAPHIC_ID,
-  //         label: this.translateService.instant(
-  //           'toc.edit.window.item.list.type.none',
-  //         ),
-  //         command: () => this.handleListRadioButton('NONE'),
-  //       },
-  //       {
-  //         id: CROSSHEADING_CHANGE_TYPE_BULLET_NUM_ID,
-  //         label: this.translateService.instant(
-  //           'toc.edit.window.item.list.type.bullet_num',
-  //         ),
-  //         command: () => this.handleListRadioButton('BULLET_BLACK_CIRCLE'),
-  //       },
-  //       {
-  //         id: CROSSHEADING_CHANGE_TYPE_INDENT_ID,
-  //         label: this.translateService.instant(
-  //           'toc.edit.window.item.list.type.indent',
-  //         ),
-  //         command: () => this.handleListRadioButton('INDENT'),
-  //       },
-  //     ],
-  //   };
-  // }
+  private buildCrossHeadingItem(
+    node: TableOfContentItemVO,
+  ): IDropdownItem {
+    return {
+      id: CROSSHEADING_CHANGE_TYPE_ACTION_ID,
+      label: this.translateService.instant(
+        'toc.edit.window.item.list.type.change',
+      ),
+      children: [
+        {
+          id: CROSSHEADING_CHANGE_TYPE_NO_GRAPHIC_ID,
+          label: this.translateService.instant(
+            'toc.edit.window.item.list.type.none',
+          ),
+          command: () => this.handleListRadioButton('NONE'),
+        },
+        {
+          id: CROSSHEADING_CHANGE_TYPE_BULLET_NUM_ID,
+          label: this.translateService.instant(
+            'toc.edit.window.item.list.type.bullet_num',
+          ),
+          command: () => this.handleListRadioButton('BULLET_BLACK_CIRCLE'),
+        },
+        {
+          id: CROSSHEADING_CHANGE_TYPE_INDENT_ID,
+          label: this.translateService.instant(
+            'toc.edit.window.item.list.type.indent',
+          ),
+          command: () => this.handleListRadioButton('INDENT'),
+        },
+      ],
+    };
+  }
 
-  // private buildDivisionItem(
-  //   node: TableOfContentItemVO,
-  // ): EuiDropdownButtonMenuItem {
-  //   this.active_division_style = node.autoNumOverwritten ? null : node.style;
-  //   this.possibleDivisionType = this.getDivisionTypesToEnable(
-  //     this.getPreviousDivisionType(node),
-  //   );
-  //   return {
-  //     id: DIVISION_CHANGE_TYPE_ACTION_ID,
-  //     label: this.translateService.instant('toc.edit.window.item.list.type'),
-  //     children: [
-  //       {
-  //         id: DIVISION_CHANGE_TYPE_1_ID,
-  //         label: this.translateService.instant(
-  //           'toc.division.number.caption.type_1',
-  //         ),
-  //         command: () => this.handleDivisionChange('type_1'),
-  //         disabled: !this.isDivisionStyleEnabled('type_1'),
-  //       },
-  //       {
-  //         id: DIVISION_CHANGE_TYPE_2_ID,
-  //         label: this.translateService.instant(
-  //           'toc.division.number.caption.type_2',
-  //         ),
-  //         command: () => this.handleDivisionChange('type_2'),
-  //         disabled: !this.isDivisionStyleEnabled('type_2'),
-  //       },
-  //       {
-  //         id: DIVISION_CHANGE_TYPE_3_ID,
-  //         label: this.translateService.instant(
-  //           'toc.division.number.caption.type_3',
-  //         ),
-  //         command: () => this.handleDivisionChange('type_3'),
-  //         disabled: !this.isDivisionStyleEnabled('type_3'),
-  //       },
-  //       {
-  //         id: DIVISION_CHANGE_TYPE_4_ID,
-  //         label: this.translateService.instant(
-  //           'toc.division.number.caption.type_4',
-  //         ),
-  //         command: () => this.handleDivisionChange('type_4'),
-  //         disabled: !this.isDivisionStyleEnabled('type_4'),
-  //       },
-  //     ],
-  //   };
-  // }
+  private buildDivisionItem(
+    node: TableOfContentItemVO,
+  ): IDropdownItem {
+    this.active_division_style = node.autoNumOverwritten ? null : node.style;
+    this.possibleDivisionType = this.getDivisionTypesToEnable(
+      this.getPreviousDivisionType(node),
+    );
+    return {
+      id: DIVISION_CHANGE_TYPE_ACTION_ID,
+      label: this.translateService.instant('toc.edit.window.item.list.type'),
+      children: [
+        {
+          id: DIVISION_CHANGE_TYPE_1_ID,
+          label: this.translateService.instant(
+            'toc.division.number.caption.type_1',
+          ),
+          command: () => this.handleDivisionChange('type_1'),
+          disabled: !this.isDivisionStyleEnabled('type_1'),
+        },
+        {
+          id: DIVISION_CHANGE_TYPE_2_ID,
+          label: this.translateService.instant(
+            'toc.division.number.caption.type_2',
+          ),
+          command: () => this.handleDivisionChange('type_2'),
+          disabled: !this.isDivisionStyleEnabled('type_2'),
+        },
+        {
+          id: DIVISION_CHANGE_TYPE_3_ID,
+          label: this.translateService.instant(
+            'toc.division.number.caption.type_3',
+          ),
+          command: () => this.handleDivisionChange('type_3'),
+          disabled: !this.isDivisionStyleEnabled('type_3'),
+        },
+        {
+          id: DIVISION_CHANGE_TYPE_4_ID,
+          label: this.translateService.instant(
+            'toc.division.number.caption.type_4',
+          ),
+          command: () => this.handleDivisionChange('type_4'),
+          disabled: !this.isDivisionStyleEnabled('type_4'),
+        },
+      ],
+    };
+  }
 
-  // private buildPointItem(
-  //   node: TableOfContentItemVO,
-  // ): EuiDropdownButtonMenuItem {
-  //   return {
-  //     id: POINT_CHANGE_TYPE_ACTION_ID,
-  //     label: this.translateService.instant(
-  //       'toc.edit.window.item.list.type.change',
-  //     ),
-  //     children: [
-  //       {
-  //         id: POINT_CHANGE_TYPE_NO_GRAPHIC_ID,
-  //         label: this.translateService.instant('toc.item.type.bullet'),
-  //         command: () =>
-  //           this.handleIndentListRadioButtonGroupChange('BULLET_NUM'),
-  //       },
-  //       {
-  //         id: POINT_CHANGE_TYPE_LONG_INDENT_ID,
-  //         label: this.translateService.instant('toc.item.type.indent'),
-  //         command: () => this.handleIndentListRadioButtonGroupChange('INDENT'),
-  //       },
-  //       {
-  //         id: POINT_CHANGE_TYPE_NUMBERED_ID,
-  //         label: this.translateService.instant(
-  //           'toc.edit.window.item.list.type.numbered',
-  //         ),
-  //         command: () =>
-  //           this.handleIndentListRadioButtonGroupChange('POINT_NUM'),
-  //       },
-  //     ],
-  //   };
-  // }
+  private buildPointItem(
+    node: TableOfContentItemVO,
+  ): IDropdownItem {
+    return {
+      id: POINT_CHANGE_TYPE_ACTION_ID,
+      label: this.translateService.instant(
+        'toc.edit.window.item.list.type.change',
+      ),
+      children: [
+        {
+          id: POINT_CHANGE_TYPE_NO_GRAPHIC_ID,
+          label: this.translateService.instant('toc.item.type.bullet'),
+          command: () =>
+            this.handleIndentListRadioButtonGroupChange('BULLET_NUM'),
+        },
+        {
+          id: POINT_CHANGE_TYPE_LONG_INDENT_ID,
+          label: this.translateService.instant('toc.item.type.indent'),
+          command: () => this.handleIndentListRadioButtonGroupChange('INDENT'),
+        },
+        {
+          id: POINT_CHANGE_TYPE_NUMBERED_ID,
+          label: this.translateService.instant(
+            'toc.edit.window.item.list.type.numbered',
+          ),
+          command: () =>
+            this.handleIndentListRadioButtonGroupChange('POINT_NUM'),
+        },
+      ],
+    };
+  }
 
-  // private buildIndentItem(
-  //   node: TableOfContentItemVO,
-  // ): EuiDropdownButtonMenuItem {
-  //   return {
-  //     id: INDENT_CHANGE_TYPE_ACTION_ID,
-  //     label: this.translateService.instant(
-  //       'toc.edit.window.item.list.type.change',
-  //     ),
-  //     children: [
-  //       {
-  //         id: INDENT_CHANGE_TYPE_NO_GRAPHIC_ID,
-  //         label: this.translateService.instant('toc.item.type.bullet'),
-  //         command: () =>
-  //           this.handleIndentListRadioButtonGroupChange('BULLET_NUM'),
-  //       },
-  //       {
-  //         id: INDENT_CHANGE_TYPE_LONG_INDENT_ID,
-  //         label: this.translateService.instant('toc.item.type.indent'),
-  //         command: () => this.handleIndentListRadioButtonGroupChange('INDENT'),
-  //       },
-  //       {
-  //         id: INDENT_CHANGE_TYPE_NUMBERED_ID,
-  //         label: this.translateService.instant(
-  //           'toc.edit.window.item.list.type.numbered',
-  //         ),
-  //         command: () =>
-  //           this.handleIndentListRadioButtonGroupChange('POINT_NUM'),
-  //       },
-  //     ],
-  //   };
-  // }
+  private buildIndentItem(
+    node: TableOfContentItemVO,
+  ): IDropdownItem {
+    return {
+      id: INDENT_CHANGE_TYPE_ACTION_ID,
+      label: this.translateService.instant(
+        'toc.edit.window.item.list.type.change',
+      ),
+      children: [
+        {
+          id: INDENT_CHANGE_TYPE_NO_GRAPHIC_ID,
+          label: this.translateService.instant('toc.item.type.bullet'),
+          command: () =>
+            this.handleIndentListRadioButtonGroupChange('BULLET_NUM'),
+        },
+        {
+          id: INDENT_CHANGE_TYPE_LONG_INDENT_ID,
+          label: this.translateService.instant('toc.item.type.indent'),
+          command: () => this.handleIndentListRadioButtonGroupChange('INDENT'),
+        },
+        {
+          id: INDENT_CHANGE_TYPE_NUMBERED_ID,
+          label: this.translateService.instant(
+            'toc.edit.window.item.list.type.numbered',
+          ),
+          command: () =>
+            this.handleIndentListRadioButtonGroupChange('POINT_NUM'),
+        },
+      ],
+    };
+  }
 
   private handleListRadioButton(value: NumberingType) {
     const selectedNode = this.getTargetNode();
     const toc = this.tocService.getCurrentToc();
     const tocItems = this.tocService.getCurrentTocItems();
-    const oldValue = getNumberingTypeByLanguage(selectedNode.tocItem, this.documentConfig.langGroup);
+    const oldValue = getNumberingTypeByLanguage(
+      selectedNode.tocItem,
+      this.documentConfig.langGroup,
+    );
     this.active_block_style = value;
     //save snapshot of old tree
     this.tocEditService.handleNodeChanges(toc, true);
@@ -270,7 +274,7 @@ export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
       tocItems,
       value,
       selectedNode.tocItem.aknTag,
-      this.documentConfig.langGroup
+      this.documentConfig.langGroup,
     );
     selectedNode.tocItem = newTocItem;
     selectedNode.number = numberConfig.sequence;
@@ -294,12 +298,20 @@ export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
     const selectedNode = this.getTargetNode();
     const tocItems = this.tocService.getCurrentTocItems();
     const toc = this.tocService.getCurrentToc();
-    const oldValue = getNumberingTypeByLanguage(selectedNode.tocItem, this.documentConfig.langGroup);
+    const oldValue = getNumberingTypeByLanguage(
+      selectedNode.tocItem,
+      this.documentConfig.langGroup,
+    );
     this.active_point_style = value;
 
     //save snapshot of old tree
     this.tocEditService.handleNodeChanges(toc, true);
-    const newTocItem = getTocItemByNumberingType(tocItems, value, INDENT, this.documentConfig.langGroup);
+    const newTocItem = getTocItemByNumberingType(
+      tocItems,
+      value,
+      INDENT,
+      this.documentConfig.langGroup,
+    );
     const parentNode = findNodeById(toc, selectedNode.parentItem);
     this.propagateListType(
       toc,
@@ -336,7 +348,10 @@ export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
   ) {
     const toc = this.tocService.getCurrentToc();
     let sequence = '#';
-    const numType = getNumberingTypeByLanguage(tocItem, this.documentConfig.langGroup);
+    const numType = getNumberingTypeByLanguage(
+      tocItem,
+      this.documentConfig.langGroup,
+    );
     const config = getNumberingConfig(numberingConfigs, numType);
     if (list && list.length > 0 && config && !config.numbered) {
       const firstChild = list.at(0);

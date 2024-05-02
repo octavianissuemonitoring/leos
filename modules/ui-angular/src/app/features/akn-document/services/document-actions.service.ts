@@ -82,7 +82,7 @@ import {
   IRibbonToolbarType,
 } from '../models/document-actions.model';
 import { ViewVersionService } from './view-version.service';
-import { EuiDropdownItem } from '@/shared/IDropdownItem';
+import { IDropdownItem } from '@/shared/IDropdownItem';
 
 const LIST_OF_DISABLE_BUTTONS = [SEARCH_ACTION_ID, RELOAD_SECTION_ID];
 
@@ -347,14 +347,14 @@ export abstract class DocumentActionsService {
           ),
           euiSize: 's',
           euiStyle: 'secondary',
-          icon: 'eui-more-vertical',
+          icon: 'eui-ellipsis-vertical',
           items: [...exportOptions],
         },
       ],
     };
   }
 
-  private buildExportDropdownOptions(): EuiDropdownItem[] {
+  private buildExportDropdownOptions(): IDropdownItem[] {
     const versionExport =
       !this.isMandateMemorandum() &&
       !this.isMandateExplanatory() &&
@@ -374,7 +374,7 @@ export abstract class DocumentActionsService {
     ].filter(Boolean);
   }
 
-  private buildExportVersionItem(): EuiDropdownItem {
+  private buildExportVersionItem(): IDropdownItem {
     return {
       id: EXPORT_DROPDOWN_EXPORT_VERSION_ID,
       label: this.translateService.instant(
@@ -385,7 +385,7 @@ export abstract class DocumentActionsService {
     };
   }
 
-  private buildExportCleanVersionButtonItem(): EuiDropdownItem {
+  private buildExportCleanVersionButtonItem(): IDropdownItem {
     return {
       id: EXPORT_DROPDOWN_EXPORT_CLEAN_VERSION_ID,
       label: this.translateService.instant(
@@ -397,7 +397,7 @@ export abstract class DocumentActionsService {
     };
   }
 
-  private buildExportVersionWithAnnotationsItem(): EuiDropdownItem {
+  private buildExportVersionWithAnnotationsItem(): IDropdownItem {
     return {
       id: EXPORT_DROPDOWN_EXPORT_VERSION_WITH_ANNOTATIONS_ID,
       label: this.translateService.instant(
@@ -654,7 +654,7 @@ export abstract class DocumentActionsService {
         euiSize: 's',
         euiStyle: 'secondary',
         label: 'Export',
-        icon: 'ellipsis-vertical',
+        icon: 'eui-ellipsis-vertical',
         disabled: this.versionCompareService.versionCompareIds$.pipe(
           map((versions) => versions.length <= 1),
         ),
@@ -663,7 +663,7 @@ export abstract class DocumentActionsService {
     ];
   }
 
-  private buildCompareSectionExportOptions(): EuiDropdownItem[] {
+  private buildCompareSectionExportOptions(): IDropdownItem[] {
     return [
       {
         id: COMPARE_EXPORT_DROPDOWN_EXPORT_PDF,
@@ -692,7 +692,7 @@ export abstract class DocumentActionsService {
         value: this.syncScrollService.isSyncScrollEnabled$,
         actionFn: () => this.viewVersionService.toggleSyncScroll(),
         cssClasses:
-          'eui-u-flex eui-u-flex-column eui-u-flex-justify-content-center',
+          'eui-u-flex eui-u-flex-align-items-start eui-u-flex-column eui-u-flex-justify-content-center',
       },
     ];
   }
@@ -764,7 +764,7 @@ export abstract class DocumentActionsService {
         value: this.syncScrollService.isSyncScrollEnabled$,
         actionFn: () => this.mergeContributionService.toggleSyncScroll(),
         cssClasses:
-          'eui-u-flex eui-u-flex-column eui-u-flex-justify-content-center',
+          'eui-u-flex eui-u-flex-align-items-start eui-u-flex-column eui-u-flex-justify-content-center',
       },
       {
         type: IRibbonToolbarType.DROPDOWN,
@@ -803,7 +803,7 @@ export abstract class DocumentActionsService {
     ];
   }
 
-  private buildMergeContributionApplyDropdownOptions(): EuiDropdownItem[] {
+  private buildMergeContributionApplyDropdownOptions(): IDropdownItem[] {
     return [
       {
         id: MERGE_CONTRIBUTION_APPLY_CHANGES_ID,

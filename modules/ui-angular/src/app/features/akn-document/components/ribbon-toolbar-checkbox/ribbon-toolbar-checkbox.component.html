@@ -27,7 +27,7 @@
     euiSizeS
     [disabled]="isItemDisabled"
     [isChecked]="checkboxValue"
-    (changed)="onChange()"
+    (slideToggleChange)="onChange()"
     [ngClass]="{
       'align-self-start': !environmentService.isCouncil()
     }"

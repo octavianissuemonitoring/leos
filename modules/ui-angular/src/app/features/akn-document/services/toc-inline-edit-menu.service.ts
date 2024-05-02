@@ -52,10 +52,11 @@ import {
   isUndeletableItem,
 } from '@/shared/utils/toc.utils';
 import { EuiDropdownItemComponent } from '@eui/components/eui-dropdown';
+import { IDropdownItem } from '@/shared/IDropdownItem';
 
 @Injectable()
 export abstract class TocInlineEditMenuService {
-  public items$: Observable<EuiDropdownButtonMenuItem[]>;
+  public items$: Observable<IDropdownItem[]>;
   public documentConfig: DocumentConfig;
   public selectedNodeToMove: TableOfContentItemVO;
 
@@ -64,7 +65,7 @@ export abstract class TocInlineEditMenuService {
   private previousType: string;
   private isReadyToMove = false;
 
-  private itemsBS = new BehaviorSubject<EuiDropdownButtonMenuItem[]>([]);
+  private itemsBS = new BehaviorSubject<IDropdownItem[]>([]);
   private targetNodeBS = new BehaviorSubject<TableOfContentItemVO>(null);
   private documentConfigBS = new BehaviorSubject<DocumentConfig>(null);
 
@@ -211,6 +212,12 @@ export abstract class TocInlineEditMenuService {
   //   const toc = this.tocService.getCurrentToc();
   //   const chapterTocVos =  this.flatten(toc.filter(obj => obj.tocItem.aknTag === "BODY" || obj.tocItem.aknTag === MAIN_BODY)[0].childItems)
   //     .filter(obj => obj.tocItem.aknTag === node.tocItem.aknTag);
+  //  protected buildChapterItem(
+  //    node: TableOfContentItemVO,
+  //  ): IDropdownItem {
+  //    const toc = this.tocService.getCurrentToc();
+  //    const chapterTocVos =  this.flatten(toc.filter(obj => obj.tocItem.aknTag === "BODY" || obj.tocItem.aknTag === MAIN_BODY)[0].childItems)
+  //      .filter(obj => obj.tocItem.aknTag === node.tocItem.aknTag);
 
   //   if(chapterTocVos.length > 0 ) {
   //     switch (chapterTocVos[0].number) {

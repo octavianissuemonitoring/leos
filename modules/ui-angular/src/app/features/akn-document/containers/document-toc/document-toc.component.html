@@ -36,7 +36,7 @@
           >
             <eui-icon-svg
               size="s"
-              icon="eui-angle-right"
+              icon="eui-chevron-forward"
               class="eui-u-visibility-hidden"
             ></eui-icon-svg>
             <div
@@ -79,13 +79,13 @@
             <eui-icon-svg
               size="s"
               *ngIf="!treeControl.isExpanded(node)"
-              icon="eui-angle-right"
+              icon="eui-chevron-forward"
               (click)="nodeExpanded(node)"
             ></eui-icon-svg>
             <eui-icon-svg
               size="s"
               *ngIf="treeControl.isExpanded(node)"
-              icon="eui-angle-down"
+              icon="eui-chevron-down"
               (click)="nodeCollapsed(node)"
             ></eui-icon-svg>
             <div

@@ -280,7 +280,6 @@ export class MergeContributionsService {
         block: 'nearest',
       });
       this.contributionIndex++;
-      console.log(this.contributionIndex);
     }
     this.checkHandleNavCompareBtnDisabled();
   }
@@ -294,7 +293,6 @@ export class MergeContributionsService {
           block: 'nearest',
         });
         this.contributionIndex--;
-        console.log(this.contributionIndex);
       }
     }
     this.checkHandleNavCompareBtnDisabled();

@@ -16,7 +16,6 @@
     "
     >
         <button *ngIf="item.closable"
-                euiIconButton
                 euiSizeS
                 euiBasicButton
                 euiRounded
@@ -24,8 +23,8 @@
                 [euiVariant]="item.closableBtnStyle"
                 (click)="item.closeFn()" class="section-close-icon">
           <eui-icon-svg
-                  class="eui-ecl-close-filled"
-                  euiIcon
+                  icon="eui-ecl-close-filled"
+                  set="eui"
           ></eui-icon-svg>
         </button>
 
@@ -40,9 +39,9 @@
         <eui-dropdown class="eui-u-mb-s">
             <button euiButton euiSecondary euiIconButton euiSizeS>
         <eui-icon-svg
-                euiIcon
                 *ngIf="item.icon"
-                iconClass="eui-ellipsis-vertical"
+                icon="eui-ellipsis-vertical"
+                set="eui"
         ></eui-icon-svg>
                 <eui-icon-svg
                         *ngIf="item.icon"

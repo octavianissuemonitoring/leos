@@ -1,7 +1,7 @@
 <div id="toolbar-container-id" class="ribbon-toolbar-container">
   <div
     id="toolbar-content-id"
-    class="ribbon-toolbar-content eui-u-shadow-3 m-2"
+    class="ribbon-toolbar-content eui-u-shadow-3 eui-u-m-m"
     *ngIf="(actionItems$ | async)?.length > 0"
     [@toggleToolbarAnimation]="isToolbarOpen ? 'open' : 'closed'"
   >

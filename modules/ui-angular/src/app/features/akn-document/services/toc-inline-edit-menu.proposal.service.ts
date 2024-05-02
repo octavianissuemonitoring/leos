@@ -13,6 +13,7 @@ import { DocumentService } from '@/shared/services/document.service';
 
 import { TocInlineEditMenuService } from './toc-inline-edit-menu.service';
 import {DocumentConfig} from "@/shared";
+import { IDropdownItem } from '@/shared/IDropdownItem';
 
 @Injectable()
 export class TocInlineEditMenuProposalService extends TocInlineEditMenuService {
@@ -38,15 +39,15 @@ export class TocInlineEditMenuProposalService extends TocInlineEditMenuService {
     );
   }
 
-  // buildTypeSpecificItems(
-  //   node: TableOfContentItemVO,
-  // ): EuiDropdownButtonMenuItem[] {
-  //   const items: EuiDropdownButtonMenuItem[] = [];
-  //   switch (node.tocItem.aknTag) {
-  //     case ARTICLE:
-  //       items.push(this.buildArticleItem(node));
-  //       break;
-  //   }
-  //   return items;
-  // }
+   buildTypeSpecificItems(
+     node: TableOfContentItemVO,
+   ): IDropdownItem[] {
+     const items: IDropdownItem[] = [];
+     switch (node.tocItem.aknTag) {
+       case ARTICLE:
+         items.push(this.buildArticleItem(node));
+         break;
+     }
+     return items;
+   }
 }

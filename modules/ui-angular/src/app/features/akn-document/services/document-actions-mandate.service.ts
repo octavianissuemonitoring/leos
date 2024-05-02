@@ -41,7 +41,7 @@ import { EnvironmentService } from '@/shared/services/enviroment.service';
 import { LeosLightService } from '@/shared/services/leos-light.service';
 
 import { ViewVersionService } from './view-version.service';
-import { EuiDropdownItem } from '@/shared/IDropdownItem';
+import { IDropdownItem } from '@/shared/IDropdownItem';
 
 @Injectable()
 export class DocumentActionsMandateService extends DocumentActionsService {
@@ -209,7 +209,7 @@ export class DocumentActionsMandateService extends DocumentActionsService {
     };
   }
 
-  private buildCleanExportButtonItem(): EuiDropdownItem {
+  private buildCleanExportButtonItem(): IDropdownItem {
     return {
       id: EXPORT_DROPDOWN_EXPORT_CLEAN_VERSION_ID,
       label: this.translateService.instant(
@@ -221,7 +221,7 @@ export class DocumentActionsMandateService extends DocumentActionsService {
     };
   }
 
-  private buildExportToDocuwriteButtonItem(): EuiDropdownItem {
+  private buildExportToDocuwriteButtonItem(): IDropdownItem {
     return {
       id: COMPARE_EXPORT_DROPDOWN_EXPORT_DOCUWRITE,
       label: this.translateService.instant(
@@ -231,7 +231,7 @@ export class DocumentActionsMandateService extends DocumentActionsService {
     };
   }
 
-  private buildExportToEConsiliumButtonItem(): EuiDropdownItem {
+  private buildExportToEConsiliumButtonItem(): IDropdownItem {
     let exportOptions: DownloadEConsiliumOptions = null;
     return {
       id: EXPORT_DROPDOWN_EXPORT_TO_ECONSILIUM_ID,

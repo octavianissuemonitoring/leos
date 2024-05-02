@@ -34,11 +34,11 @@ export class TocActionMenuComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    // this.tocInlineEditMenuService.items$
-    //   .pipe(takeUntil(this.destroy$))
-    //   .subscribe((items) => {
-    //     this.menuItems = items;
-    //   });
+     this.tocInlineEditMenuService.items$
+       .pipe(takeUntil(this.destroy$))
+       .subscribe((items) => {
+         this.menuItems = items;
+       });
 
     this.tocService.isEditMode$
       .pipe(takeUntil(this.destroy$))

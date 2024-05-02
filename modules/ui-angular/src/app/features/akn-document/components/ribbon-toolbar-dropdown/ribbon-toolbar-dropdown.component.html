@@ -1,5 +1,5 @@
 <!-- 
-  [menuItems]="item.items"
+  [menuItems]="item.items" was inside of <eui-dropdown>
 
  -->
 <eui-dropdown
@@ -20,7 +20,7 @@
     <eui-icon-svg
       euiIcon
       *ngIf="item.icon"
-      [icon]="'eui-' + item.icon"
+      [icon]="item.icon"
     ></eui-icon-svg>
   </button>
 </eui-dropdown>

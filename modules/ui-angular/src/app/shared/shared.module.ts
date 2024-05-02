@@ -34,10 +34,12 @@ import { HtmlToPlaintextPipe } from './pipes/html-to-plaintext.pipe';
 import { UnescapeHtmlPipe } from './pipes/unescape-html.pipe';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { EuiDropdownModule } from '@eui/components/eui-dropdown';
 
 @NgModule({
   imports: [
     EuiAllModule,
+    EuiDropdownModule,
     NgForTrackByPropertyModule,
     TranslateModule,
     ReactiveFormsModule,

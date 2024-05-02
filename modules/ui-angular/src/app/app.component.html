@@ -16,8 +16,9 @@
           [src]="headerLogoImgUrl"
       /></a>
       <div class="eui-toolbar-app" [innerHTML]="headerTitleHtml"></div>
-      <eui-toolbar-center>
-        <a euiButton euiPrimary [href]="headerLogoUrl">
+
+      <eui-toolbar-items euiPositionLeft>
+           <a euiButton euiPrimary [href]="headerLogoUrl">
           {{ 'app.breadcrumb.home' | translate }}
         </a>
         <eui-dropdown>
@@ -42,9 +43,6 @@
             </ul>
           </eui-dropdown-content>
         </eui-dropdown>
-      </eui-toolbar-center>
-
-      <eui-toolbar-items euiPositionLeft>
         <eui-toolbar-item>
           <eui-user-profile *ngIf="showLoggedUser"></eui-user-profile>
         </eui-toolbar-item>

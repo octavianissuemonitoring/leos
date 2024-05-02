@@ -19,6 +19,10 @@
     min-width: 200px;
   }
 
+  .eui-fieldset__header {
+    margin: 0px;
+  }
+
   .toc-pane,
   .annotations-pane {
     flex-grow: 0;
@@ -27,6 +31,7 @@
 
   .eui-page-column__header {
     padding: 0;
+    min-height: 0px;
   }
 
   .eui-page-column__body {
@@ -52,7 +57,6 @@
   .eui-page-column__header-left-content-body {
     margin: 0;
   }
-
 
   .eui-page-column__header-right-content {
     align-items: center;
@@ -212,7 +216,7 @@ app-document {
   li,
   .toc-item,
   .drag-preview {
-    border: solid var(--eui-base-color-primary);
+    border: solid var(--eui-base-color-primary-100);
     border-radius: 1rem;
     border-width: 2px;
     font-size: 12px;
