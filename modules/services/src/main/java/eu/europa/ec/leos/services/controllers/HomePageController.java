@@ -44,6 +44,7 @@ public class HomePageController {
         return ResponseEntity.ok().body(genericDocumentApiService.findRecentPackagesForUser());
     }
 
+
     @GetMapping(path = "/my-favourite-packages", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Object> findMyFavouritePackages() {
