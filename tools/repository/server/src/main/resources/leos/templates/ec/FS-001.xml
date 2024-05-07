@@ -21,7 +21,7 @@
                 <FRBRManifestation>
                     <FRBRthis value=""/>
                     <FRBRuri value=""/>
-                    <FRBRdate date="2999-01-01" name=""/>
+                    <FRBRdate class="template" date="2999-01-01" name=""/>
                     <FRBRauthor href=""/>
                     <preservation xmlns:akn4eu="http://imfc.europa.eu/akn4eu">
                         <akn4eu:akn4euVersion value="4.x.y.0"/>
