@@ -14,36 +14,14 @@ export class RibbonToolbarDropdownComponent
   implements OnInit
 {
   @Input() isOverflow = false;
-  items = [];
+  items: IDropdownItem[] = [];
+
   constructor() {
     super();
   }
 
   ngOnInit(): void {
     super.ngOnInit();
-    this.items = this.item.items.map((dItem) => this.mapDropdownItem(dItem));
-  }
-
-  private mapDropdownItem(item: IDropdownItem): IDropdownItem {
-    const newItem: IDropdownItem = {
-      ...item,
-      id: item.id, 
-      label: item.label,
-      icon: item.icon,
-      disabled: item.disabled,
-      url: item.url,
-      urlExternal: item.urlExternal,
-      urlExternalTarget: item.urlExternalTarget,
-      command: item.command,
-      iconLabel: item.iconLabel ,
-    };
-
-    if (newItem.children && newItem.children.length > 0) {
-      newItem.children = newItem.children.map((child) =>
-        this.mapDropdownItem(child),
-      );
-    }
-
-    return newItem;
+    this.items = this.item.items;
   }
 }

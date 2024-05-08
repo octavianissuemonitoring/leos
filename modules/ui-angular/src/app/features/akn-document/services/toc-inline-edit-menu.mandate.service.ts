@@ -28,7 +28,7 @@ import {
 import { TableOfContentService } from '@/features/akn-document/services/table-of-content.service';
 import { TableOfContentEditService } from '@/features/akn-document/services/table-of-content-edit.service';
 import { ValidateTocService } from '@/features/akn-document/services/validate-node-drop.service';
-import {DocumentConfig, NumberingConfig, NumberingType} from '@/shared';
+import { DocumentConfig, NumberingConfig, NumberingType } from '@/shared';
 import {
   ARTICLE,
   BLOCK,
@@ -45,7 +45,8 @@ import { DocumentService } from '@/shared/services/document.service';
 import {
   findNodeById,
   getItemIndentLevel,
-  getNumberingConfig, getNumberingTypeByLanguage,
+  getNumberingConfig,
+  getNumberingTypeByLanguage,
   getTocItemByNumberingType,
   updateDepthOfTocItems,
 } from '@/shared/utils/toc.utils';
@@ -104,15 +105,13 @@ export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
         items.push(this.buildIndentItem(node));
         break;
       case ARTICLE:
-        items.push(this.buildArticleItem(node));
+        // items.push(this.buildArticleItem(node));
         break;
     }
     return items;
   }
 
-  private buildCrossHeadingItem(
-    node: TableOfContentItemVO,
-  ): IDropdownItem {
+  private buildCrossHeadingItem(node: TableOfContentItemVO): IDropdownItem {
     return {
       id: CROSSHEADING_CHANGE_TYPE_ACTION_ID,
       label: this.translateService.instant(
@@ -144,9 +143,7 @@ export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
     };
   }
 
-  private buildDivisionItem(
-    node: TableOfContentItemVO,
-  ): IDropdownItem {
+  private buildDivisionItem(node: TableOfContentItemVO): IDropdownItem {
     this.active_division_style = node.autoNumOverwritten ? null : node.style;
     this.possibleDivisionType = this.getDivisionTypesToEnable(
       this.getPreviousDivisionType(node),
@@ -191,9 +188,7 @@ export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
     };
   }
 
-  private buildPointItem(
-    node: TableOfContentItemVO,
-  ): IDropdownItem {
+  private buildPointItem(node: TableOfContentItemVO): IDropdownItem {
     return {
       id: POINT_CHANGE_TYPE_ACTION_ID,
       label: this.translateService.instant(
@@ -223,9 +218,7 @@ export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
     };
   }
 
-  private buildIndentItem(
-    node: TableOfContentItemVO,
-  ): IDropdownItem {
+  private buildIndentItem(node: TableOfContentItemVO): IDropdownItem {
     return {
       id: INDENT_CHANGE_TYPE_ACTION_ID,
       label: this.translateService.instant(

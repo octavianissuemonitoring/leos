@@ -6,13 +6,13 @@ import { TranslateService } from '@ngx-translate/core';
 import { TableOfContentService } from '@/features/akn-document/services/table-of-content.service';
 import { TableOfContentEditService } from '@/features/akn-document/services/table-of-content-edit.service';
 import { ValidateTocService } from '@/features/akn-document/services/validate-node-drop.service';
-import {ARTICLE, CHAPTER, PART} from '@/shared/constants';
+import { ARTICLE, CHAPTER, PART } from '@/shared/constants';
 import { TableOfContentItemVO } from '@/shared/models/toc.model';
 import { CoEditionServiceWS } from '@/shared/services/coEdition.websocket.service';
 import { DocumentService } from '@/shared/services/document.service';
 
 import { TocInlineEditMenuService } from './toc-inline-edit-menu.service';
-import {DocumentConfig} from "@/shared";
+import { DocumentConfig } from '@/shared';
 import { IDropdownItem } from '@/shared/IDropdownItem';
 
 @Injectable()
@@ -39,15 +39,16 @@ export class TocInlineEditMenuProposalService extends TocInlineEditMenuService {
     );
   }
 
-   buildTypeSpecificItems(
-     node: TableOfContentItemVO,
-   ): IDropdownItem[] {
-     const items: IDropdownItem[] = [];
-     switch (node.tocItem.aknTag) {
-       case ARTICLE:
-         items.push(this.buildArticleItem(node));
-         break;
-     }
-     return items;
-   }
+  buildTypeSpecificItems(node: TableOfContentItemVO): IDropdownItem[] {
+    const items: IDropdownItem[] = [];
+    switch (node.tocItem.aknTag) {
+      case ARTICLE:
+        items.push(this.buildArticleItem(node));
+        break;
+      case CHAPTER:
+        items.push(this.buildChapterItem(node));
+        break;
+    }
+    return items;
+  }
 }
