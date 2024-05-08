@@ -1,12 +1,12 @@
-export interface IDropdownItem {
+export interface DropdownModel {
   id?: string;
   label?: string;
   icon?: string;
-  children?: IDropdownItem[];
+  children?: DropdownModel[];
   disabled?: boolean;
   url?: string;
   urlExternal?: string;
   urlExternalTarget?: string;
-  command?: () => void;
+  command?: CallableFunction;
   iconLabel?: string;
 }

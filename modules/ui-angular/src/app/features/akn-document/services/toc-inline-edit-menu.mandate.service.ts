@@ -53,7 +53,7 @@ import {
 
 import { TocInlineEditMenuService } from './toc-inline-edit-menu.service';
 import { EuiDropdownComponent } from '@eui/components/eui-dropdown';
-import { IDropdownItem } from '@/shared/IDropdownItem';
+import { DropdownModel } from '@/shared/dropdown.model';
 
 @Injectable()
 export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
@@ -87,8 +87,8 @@ export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
 
   protected buildTypeSpecificItems(
     node: TableOfContentItemVO,
-  ): IDropdownItem[] {
-    const items: IDropdownItem[] = [];
+  ): DropdownModel[] {
+    const items: DropdownModel[] = [];
     switch (node.tocItem.aknTag) {
       case CROSSHEADING:
         items.push(this.buildCrossHeadingItem(node));
@@ -111,7 +111,7 @@ export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
     return items;
   }
 
-  private buildCrossHeadingItem(node: TableOfContentItemVO): IDropdownItem {
+  private buildCrossHeadingItem(node: TableOfContentItemVO): DropdownModel {
     return {
       id: CROSSHEADING_CHANGE_TYPE_ACTION_ID,
       label: this.translateService.instant(
@@ -143,7 +143,7 @@ export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
     };
   }
 
-  private buildDivisionItem(node: TableOfContentItemVO): IDropdownItem {
+  private buildDivisionItem(node: TableOfContentItemVO): DropdownModel {
     this.active_division_style = node.autoNumOverwritten ? null : node.style;
     this.possibleDivisionType = this.getDivisionTypesToEnable(
       this.getPreviousDivisionType(node),
@@ -188,7 +188,7 @@ export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
     };
   }
 
-  private buildPointItem(node: TableOfContentItemVO): IDropdownItem {
+  private buildPointItem(node: TableOfContentItemVO): DropdownModel {
     return {
       id: POINT_CHANGE_TYPE_ACTION_ID,
       label: this.translateService.instant(
@@ -218,7 +218,7 @@ export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
     };
   }
 
-  private buildIndentItem(node: TableOfContentItemVO): IDropdownItem {
+  private buildIndentItem(node: TableOfContentItemVO): DropdownModel {
     return {
       id: INDENT_CHANGE_TYPE_ACTION_ID,
       label: this.translateService.instant(

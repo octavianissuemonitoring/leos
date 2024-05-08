@@ -1,7 +1,4 @@
-<eui-dropdown
-    #dropdownComponentRef
-    *ngIf="isEditMode && node.tocItem.draggable && !node.tocItem.root"
->
+<app-dynamic-dropdown-hover [items]="menuItems" *ngIf="isEditMode && node.tocItem.draggable && !node.tocItem.root">
     <button
             euiButton
             euiRounded
@@ -13,12 +10,18 @@
     >
         <eui-icon-svg size="s" icon="eui-ellipsis-vertical"></eui-icon-svg>
     </button>
-    <eui-dropdown-content>
-        <button euiDropdownItem *ngFor="let item of menuItems">
-            <span euiLabel>{{item.label}}</span>
-        </button>
-    </eui-dropdown-content>
-</eui-dropdown>
+</app-dynamic-dropdown-hover>
+<!--<eui-dropdown-->
+<!--    #dropdownComponentRef-->
+<!--    *ngIf="isEditMode && node.tocItem.draggable && !node.tocItem.root"-->
+<!--&gt;-->
+<!--    <eui-dropdown-content>-->
+<!--        <button euiDropdownItem *ngFor="let item of menuItems" (click)="item.command()" [disabled]="item.disabled">-->
+<!--            <span euiLabel>{{item.label}}</span>-->
+<!--            <eui-icon-svg [icon]="item.icon" *ngIf="item.icon" size="s"></eui-icon-svg>-->
+<!--        </button>-->
+<!--    </eui-dropdown-content>-->
+<!--</eui-dropdown>-->
 
 <app-confirm-delete-dialog
     #deleteTocConfirmation

@@ -53,11 +53,11 @@ import {
   isUndeletableItem,
 } from '@/shared/utils/toc.utils';
 import { EuiDropdownItemComponent } from '@eui/components/eui-dropdown';
-import { IDropdownItem } from '@/shared/IDropdownItem';
+import { DropdownModel } from '@/shared/dropdown.model';
 
 @Injectable()
 export abstract class TocInlineEditMenuService {
-  public items$: Observable<IDropdownItem[]>;
+  public items$: Observable<DropdownModel[]>;
   public documentConfig: DocumentConfig;
   public selectedNodeToMove: TableOfContentItemVO;
 
@@ -66,7 +66,7 @@ export abstract class TocInlineEditMenuService {
   private previousType: string;
   private isReadyToMove = false;
 
-  private itemsBS = new BehaviorSubject<IDropdownItem[]>([]);
+  private itemsBS = new BehaviorSubject<DropdownModel[]>([]);
   private targetNodeBS = new BehaviorSubject<TableOfContentItemVO>(null);
   private documentConfigBS = new BehaviorSubject<DocumentConfig>(null);
 
@@ -126,7 +126,7 @@ export abstract class TocInlineEditMenuService {
 
   protected abstract buildTypeSpecificItems(
     type: TableOfContentItemVO,
-  ): IDropdownItem[];
+  ): DropdownModel[];
 
   protected setIsGoingToMove(
     isReady: boolean,
@@ -138,7 +138,7 @@ export abstract class TocInlineEditMenuService {
     }
   }
 
-  protected buildArticleItem(node: TableOfContentItemVO): IDropdownItem {
+  protected buildArticleItem(node: TableOfContentItemVO): DropdownModel {
     return {
       id: ARTICLE_TYPE_CHANGE_ACTION_ID,
       label: this.translateService.instant(
@@ -176,7 +176,7 @@ export abstract class TocInlineEditMenuService {
     ]);
   }
 
-  protected buildChapterItem(node: TableOfContentItemVO): IDropdownItem {
+  protected buildChapterItem(node: TableOfContentItemVO): DropdownModel {
     const initialToc = this.tocService.returnInitialToc();
     const initialTocChapterVos =
       initialToc != null
@@ -423,7 +423,7 @@ export abstract class TocInlineEditMenuService {
     this.tocEditService.handleNodeChanges(toc);
   }
 
-  private buildCommonItems(node: TableOfContentItemVO): IDropdownItem[] {
+  private buildCommonItems(node: TableOfContentItemVO): DropdownModel[] {
     return [
       this.buildItemNameItem(node),
       this.buildMoveItem(node),
@@ -431,7 +431,7 @@ export abstract class TocInlineEditMenuService {
     ];
   }
 
-  private buildItemNameItem(node: TableOfContentItemVO): IDropdownItem {
+  private buildItemNameItem(node: TableOfContentItemVO): DropdownModel {
     return {
       id: ITEM_NAME_ACTION_ID,
       label: this.getDisplayableTocItem(node.tocItem),
@@ -439,7 +439,7 @@ export abstract class TocInlineEditMenuService {
     };
   }
 
-  private buildDeleteItem(node: TableOfContentItemVO): IDropdownItem {
+  private buildDeleteItem(node: TableOfContentItemVO): DropdownModel {
     return {
       id: DELETE_ACTION_ID,
       label: this.getDeleteButtonLabel(node),
@@ -593,7 +593,7 @@ export abstract class TocInlineEditMenuService {
     );
   }
 
-  private buildMoveItem(selectedNode: TableOfContentItemVO): IDropdownItem {
+  private buildMoveItem(selectedNode: TableOfContentItemVO): DropdownModel {
     return {
       id: MOVE_ACTION_ID,
       label: this.translateService.instant('page.editor.toc.move-actions.move'),
@@ -610,7 +610,7 @@ export abstract class TocInlineEditMenuService {
     ];
   }
 
-  private buildMovePlaceBeforeItem(node: TableOfContentItemVO): IDropdownItem {
+  private buildMovePlaceBeforeItem(node: TableOfContentItemVO): DropdownModel {
     return {
       id: PLACE_BEFORE_ACTION_ID,
       label: this.translateService.instant(
@@ -620,7 +620,7 @@ export abstract class TocInlineEditMenuService {
     };
   }
 
-  private buildMovePlaceAfterItem(node: TableOfContentItemVO): IDropdownItem {
+  private buildMovePlaceAfterItem(node: TableOfContentItemVO): DropdownModel {
     return {
       id: PLACE_AFTER_ACTION_ID,
       label: this.translateService.instant(
@@ -630,7 +630,7 @@ export abstract class TocInlineEditMenuService {
     };
   }
 
-  private buildMoveAsChildrenItem(node: TableOfContentItemVO): IDropdownItem {
+  private buildMoveAsChildrenItem(node: TableOfContentItemVO): DropdownModel {
     return {
       id: PLACE_AS_CHILDREN_ACTION_ID,
       label: this.translateService.instant(
@@ -640,7 +640,7 @@ export abstract class TocInlineEditMenuService {
     };
   }
 
-  private buildCancelItem(node: TableOfContentItemVO): IDropdownItem {
+  private buildCancelItem(node: TableOfContentItemVO): DropdownModel {
     return {
       id: CANCEL_MOVE_ID,
       label: this.translateService.instant('Cancel'),

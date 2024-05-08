@@ -78,7 +78,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    const lang = this.storage.get('lang');
+    const lang = this.storage.get('lang') ?? 'en';
     this.checkIfContentAvailable();
     this.store.dispatch(new UpdateUserPreferencesAction({ lang }));
     this.subs.push(
@@ -99,8 +99,9 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.subs.push(
       this.i18nState.subscribe((state) => {
-        this.translateService.use(state.activeLang);
-        this.storage.set('lang', state.activeLang);
+        const activeLang = state.activeLang ?? 'en';
+        this.translateService.use(activeLang);
+        this.storage.set('lang', activeLang);
       }),
     );
   }

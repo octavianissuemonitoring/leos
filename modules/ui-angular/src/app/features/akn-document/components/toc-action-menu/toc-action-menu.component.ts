@@ -1,12 +1,10 @@
 import {
-  AfterViewInit,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
   Input,
   OnDestroy,
   OnInit,
-  ViewChild,
 } from '@angular/core';
 import { Observable, Subject, takeUntil } from 'rxjs';
 
@@ -14,16 +12,16 @@ import { TableOfContentService } from '@/features/akn-document/services/table-of
 import { TableOfContentItemVO } from '@/shared/models/toc.model';
 
 import { TocInlineEditMenuService } from '../../services/toc-inline-edit-menu.service';
+import { DropdownModel } from '@/shared/dropdown.model';
 
 @Component({
   selector: 'app-toc-action-menu',
   templateUrl: './toc-action-menu.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TocActionMenuComponent implements OnInit, OnDestroy {
   @Input() node: TableOfContentItemVO;
 
-  menuItems = [];
+  menuItems: DropdownModel[] = [];
   isEditMode: boolean;
   private destroy$ = new Subject<void>();
 
@@ -34,11 +32,11 @@ export class TocActionMenuComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-     this.tocInlineEditMenuService.items$
-       .pipe(takeUntil(this.destroy$))
-       .subscribe((items) => {
-         this.menuItems = items;
-       });
+    this.tocInlineEditMenuService.items$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((items) => {
+        this.menuItems = items;
+      });
 
     this.tocService.isEditMode$
       .pipe(takeUntil(this.destroy$))

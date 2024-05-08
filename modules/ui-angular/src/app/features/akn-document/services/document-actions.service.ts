@@ -82,7 +82,7 @@ import {
   IRibbonToolbarType,
 } from '../models/document-actions.model';
 import { ViewVersionService } from './view-version.service';
-import { IDropdownItem } from '@/shared/IDropdownItem';
+import { DropdownModel } from '@/shared/dropdown.model';
 
 const LIST_OF_DISABLE_BUTTONS = [SEARCH_ACTION_ID, RELOAD_SECTION_ID];
 
@@ -354,7 +354,7 @@ export abstract class DocumentActionsService {
     };
   }
 
-  private buildExportDropdownOptions(): IDropdownItem[] {
+  private buildExportDropdownOptions(): DropdownModel[] {
     const versionExport =
       !this.isMandateMemorandum() &&
       !this.isMandateExplanatory() &&
@@ -374,7 +374,7 @@ export abstract class DocumentActionsService {
     ].filter(Boolean);
   }
 
-  private buildExportVersionItem(): IDropdownItem {
+  private buildExportVersionItem(): DropdownModel {
     return {
       id: EXPORT_DROPDOWN_EXPORT_VERSION_ID,
       label: this.translateService.instant(
@@ -385,7 +385,7 @@ export abstract class DocumentActionsService {
     };
   }
 
-  private buildExportCleanVersionButtonItem(): IDropdownItem {
+  private buildExportCleanVersionButtonItem(): DropdownModel {
     return {
       id: EXPORT_DROPDOWN_EXPORT_CLEAN_VERSION_ID,
       label: this.translateService.instant(
@@ -397,7 +397,7 @@ export abstract class DocumentActionsService {
     };
   }
 
-  private buildExportVersionWithAnnotationsItem(): IDropdownItem {
+  private buildExportVersionWithAnnotationsItem(): DropdownModel {
     return {
       id: EXPORT_DROPDOWN_EXPORT_VERSION_WITH_ANNOTATIONS_ID,
       label: this.translateService.instant(
@@ -663,7 +663,7 @@ export abstract class DocumentActionsService {
     ];
   }
 
-  private buildCompareSectionExportOptions(): IDropdownItem[] {
+  private buildCompareSectionExportOptions(): DropdownModel[] {
     return [
       {
         id: COMPARE_EXPORT_DROPDOWN_EXPORT_PDF,
@@ -803,7 +803,7 @@ export abstract class DocumentActionsService {
     ];
   }
 
-  private buildMergeContributionApplyDropdownOptions(): IDropdownItem[] {
+  private buildMergeContributionApplyDropdownOptions(): DropdownModel[] {
     return [
       {
         id: MERGE_CONTRIBUTION_APPLY_CHANGES_ID,

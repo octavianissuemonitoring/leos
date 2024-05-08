@@ -13,7 +13,7 @@ import { DocumentService } from '@/shared/services/document.service';
 
 import { TocInlineEditMenuService } from './toc-inline-edit-menu.service';
 import { DocumentConfig } from '@/shared';
-import { IDropdownItem } from '@/shared/IDropdownItem';
+import { DropdownModel } from '@/shared/dropdown.model';
 
 @Injectable()
 export class TocInlineEditMenuProposalService extends TocInlineEditMenuService {
@@ -39,8 +39,8 @@ export class TocInlineEditMenuProposalService extends TocInlineEditMenuService {
     );
   }
 
-  buildTypeSpecificItems(node: TableOfContentItemVO): IDropdownItem[] {
-    const items: IDropdownItem[] = [];
+  buildTypeSpecificItems(node: TableOfContentItemVO): DropdownModel[] {
+    const items: DropdownModel[] = [];
     switch (node.tocItem.aknTag) {
       case ARTICLE:
         items.push(this.buildArticleItem(node));

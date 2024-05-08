@@ -14,8 +14,13 @@ import { appConfig } from 'src/config';
 
 import { CatalogItem } from '@/shared';
 import { ProposalService } from '@/shared/services/proposal.service';
-import { EuiTreeComponent } from '@eui/components/eui-tree';
-import { EuiMenuItem } from '@eui/components/eui-menu';
+import {
+  EuiTreeComponent,
+  TreeDataModel,
+  TreeItemModel,
+  TreeNode,
+} from '@eui/components/eui-tree';
+import { EuiTreeSelectionChanges } from '@eui/components/eui-tree/eui-tree.model';
 
 const defaultLanguage =
   appConfig.global.i18n.i18nService.defaultLanguage.toUpperCase();
@@ -39,11 +44,11 @@ export class ProposalCreateTemplateSelectorComponent
   event: Event;
   filterText: string;
   isExpanded: boolean;
-  treeNodes: EuiMenuItem [] = [];
+  treeNodes: TreeDataModel = null;
   selectedLanguage: string;
   languages: Array<{ code: string; label: string }>;
   doubleClickTimer: any;
-  filteredNodes: EuiMenuItem [] = [];
+  filteredNodes: TreeDataModel = null;
 
   private destroy$ = new Subject<void>();
   private templates: Map<string, CatalogItem> = new Map();
@@ -79,8 +84,8 @@ export class ProposalCreateTemplateSelectorComponent
   }
 
   onDocumentTypeFilter(documentType: string) {
-    this.filteredNodes = this.filterNodesByDocumentType(
-      this.treeNodes,
+    this.treeNodes = this.filterNodesByDocumentType(
+      this.filteredNodes,
       documentType,
     );
   }
@@ -99,27 +104,33 @@ export class ProposalCreateTemplateSelectorComponent
     }
   }
 
-  simulateDoubleClick(node: EuiMenuItem ): void {
-    const delay = 300; // Adjust the delay (in milliseconds) as needed
+  // simulateDoubleClick(node: TreeNode): void {
+  //   const delay = 300; // Adjust the delay (in milliseconds) as needed
+  //
+  //   if (this.doubleClickTimer) {
+  //     clearTimeout(this.doubleClickTimer);
+  //     this.doubleClickTimer = null;
+  //     // this.onNodeClick(node, true); // Handle the double click
+  //   } else {
+  //     this.doubleClickTimer = setTimeout(() => {
+  //       this.doubleClickTimer = null;
+  //       // this.onNodeClick(node); // Handle the single click
+  //     }, delay);
+  //   }
+  // }
 
-    if (this.doubleClickTimer) {
-      clearTimeout(this.doubleClickTimer);
-      this.doubleClickTimer = null;
-      this.onNodeClick(node, true); // Handle the double click
-    } else {
-      this.doubleClickTimer = setTimeout(() => {
-        this.doubleClickTimer = null;
-        this.onNodeClick(node); // Handle the single click
-      }, delay);
-    }
-  }
-
-  onNodeClick(node: EuiMenuItem , isDoubleClicked = false) {
-    if (this.templates.has(node.id)) {
-      this.setTemplate(this.templates.get(node.id));
-      if (isDoubleClicked) {
-        this.navigationClick.emit();
-      }
+  onNodeClick(event: EuiTreeSelectionChanges) {
+    const selectedNode = event.selection[0];
+    if (
+      selectedNode &&
+      this.templates.has(selectedNode.node.treeContentBlock.id)
+    ) {
+      this.setTemplate(
+        this.templates.get(selectedNode.node.treeContentBlock.id),
+      );
+      // if (isDoubleClicked) {
+      //   this.navigationClick.emit();
+      // }
     } else {
       this.unsetTemplate();
     }
@@ -144,10 +155,10 @@ export class ProposalCreateTemplateSelectorComponent
 
   private catalogToTreeNodes(catalogItems: CatalogItem[]) {
     catalogItems = catalogItems.filter((c) => !c.hidden);
-    return catalogItems.map((item) => this.catalogItemToEuiMenuItem (item));
+    return catalogItems.map((item) => this.catalogItemToTreeItem(item));
   }
 
-  private catalogItemToEuiMenuItem (item: CatalogItem): EuiMenuItem  {
+  private catalogItemToTreeItem(item: CatalogItem): TreeItemModel {
     const { id, names, type, enabled, items, hidden } = item;
     const label = this.proposalService.getTranslation(names);
     const iconClass =
@@ -157,34 +168,32 @@ export class ProposalCreateTemplateSelectorComponent
       type === 'CATEGORY' && !hidden && enabled
         ? items
             .filter((child) => !child.hidden)
-            .map((child) => this.catalogItemToEuiMenuItem (child))
+            .map((child) => this.catalogItemToTreeItem(child))
         : [];
     const isEmptyCategory = type === 'CATEGORY' && !children.length;
     const isTemplate = type !== 'CATEGORY';
-    return new EuiMenuItem ({
-      id,
-      label,
-      iconClass,
-      disabled,
-      expanded: this.isExpanded,
-      children,
-      ...(isEmptyCategory
-        ? {
-            // add a dummy child to force the toggle button to be displayed
-            // then hide it using css, while keeping the indentation
-            children: [new EuiMenuItem ({ disabled: true, visible: false })],
-            tooltipLabel: 'empty-category',
-          }
-        : {}),
-      ...(isTemplate
-        ? {
-            // add a dummy child to force the toggle button to be displayed
-            // then hide it using css, while keeping the indentation
-            children: [new EuiMenuItem ({ disabled: true, visible: false })],
-            tooltipLabel: 'template',
-          }
-        : {}),
-    });
+
+    const node: TreeNode = {
+      isExpanded: this.isExpanded,
+      selectable: isTemplate,
+      treeContentBlock: {
+        id,
+        label,
+        disabled,
+        iconSvgName: iconClass,
+        tooltipLabel: isEmptyCategory
+          ? 'empty-category'
+          : isTemplate
+          ? 'template'
+          : '', // Adjust tooltipLabel based on conditions
+        // Add other properties as needed
+      },
+    };
+
+    return {
+      node,
+      children: isEmptyCategory ? undefined : children,
+    };
   }
 
   private setInitialState() {
@@ -227,33 +236,32 @@ export class ProposalCreateTemplateSelectorComponent
   }
 
   private filterNodesByDocumentType(
-    nodes: EuiMenuItem [] | undefined,
+    nodes: TreeDataModel | undefined,
     documentType: string,
-  ): EuiMenuItem [] {
+  ): TreeDataModel {
     if (!nodes) {
       return [];
     }
 
-    const documentTypeLower = documentType.toLowerCase();
+    const documentTypeLower = documentType?.toLowerCase() ?? '';
 
-    return nodes.reduce((acc: EuiMenuItem [], node: EuiMenuItem ) => {
-      const label = node.label?.toLowerCase();
+    return nodes.reduce((acc: TreeDataModel, treeItem: TreeItemModel) => {
+      const label = treeItem.node.treeContentBlock.label.toLowerCase();
 
       if (label && label.includes(documentTypeLower)) {
-        return [...acc, node];
+        return [...acc, treeItem];
       }
 
       const filteredChildren = this.filterNodesByDocumentType(
-        node.children,
+        treeItem.children,
         documentType,
       );
       if (filteredChildren.length > 0) {
-        const newNode: EuiMenuItem  = {
-          ...node,
+        const newTreeItem: TreeItemModel = {
+          node: treeItem.node,
           children: filteredChildren,
-          //hasChildren: true,
         };
-        return [...acc, newNode];
+        return [...acc, newTreeItem];
       }
       return acc;
     }, []);

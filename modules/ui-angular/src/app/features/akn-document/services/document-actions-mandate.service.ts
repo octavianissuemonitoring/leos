@@ -31,7 +31,7 @@ import {
   EXPORT_SECTION_DROPDOWN_ID,
   EXPORT_SECTION_ID,
   STRUCTURE_RENUMBER_DOCUMENT_ID,
-  STRUCTURE_SECTION_ID
+  STRUCTURE_SECTION_ID,
 } from '@/shared/constants/document-actions.constants';
 import {
   DocumentService,
@@ -41,7 +41,7 @@ import { EnvironmentService } from '@/shared/services/enviroment.service';
 import { LeosLightService } from '@/shared/services/leos-light.service';
 
 import { ViewVersionService } from './view-version.service';
-import { IDropdownItem } from '@/shared/IDropdownItem';
+import { DropdownModel } from '@/shared/dropdown.model';
 
 @Injectable()
 export class DocumentActionsMandateService extends DocumentActionsService {
@@ -209,7 +209,7 @@ export class DocumentActionsMandateService extends DocumentActionsService {
     };
   }
 
-  private buildCleanExportButtonItem(): IDropdownItem {
+  private buildCleanExportButtonItem(): DropdownModel {
     return {
       id: EXPORT_DROPDOWN_EXPORT_CLEAN_VERSION_ID,
       label: this.translateService.instant(
@@ -221,7 +221,7 @@ export class DocumentActionsMandateService extends DocumentActionsService {
     };
   }
 
-  private buildExportToDocuwriteButtonItem(): IDropdownItem {
+  private buildExportToDocuwriteButtonItem(): DropdownModel {
     return {
       id: COMPARE_EXPORT_DROPDOWN_EXPORT_DOCUWRITE,
       label: this.translateService.instant(
@@ -231,7 +231,7 @@ export class DocumentActionsMandateService extends DocumentActionsService {
     };
   }
 
-  private buildExportToEConsiliumButtonItem(): IDropdownItem {
+  private buildExportToEConsiliumButtonItem(): DropdownModel {
     let exportOptions: DownloadEConsiliumOptions = null;
     return {
       id: EXPORT_DROPDOWN_EXPORT_TO_ECONSILIUM_ID,

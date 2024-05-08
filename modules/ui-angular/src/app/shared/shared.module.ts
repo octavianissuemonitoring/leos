@@ -35,6 +35,8 @@ import { UnescapeHtmlPipe } from './pipes/unescape-html.pipe';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { EuiDropdownModule } from '@eui/components/eui-dropdown';
+import { DynamicDropdownHoverComponent } from '@/shared/components/dynamic-dropdown-hover/dynamic-dropdown-hover.component';
+import { DynamicDropdownClickComponent } from '@/shared/components/dynamic-dropdown-click/dynamic-dropdown-click.component';
 
 @NgModule({
   imports: [
@@ -49,6 +51,8 @@ import { EuiDropdownModule } from '@eui/components/eui-dropdown';
     CommonModule,
   ],
   declarations: [
+    DynamicDropdownClickComponent,
+    DynamicDropdownHoverComponent,
     ProposalCreateWizardComponent,
     ProposalUploadWizardComponent,
     AknDocumentComponent,
@@ -102,6 +106,7 @@ import { EuiDropdownModule } from '@eui/components/eui-dropdown';
     NotificationCardContainerComponent,
     NotificationCardComponent,
     NotificationUploadComponent,
+    DynamicDropdownHoverComponent,
   ],
   providers: [ProposalService, CommonModule],
 })

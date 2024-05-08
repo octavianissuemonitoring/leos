@@ -1,8 +1,8 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 
 import { RibbonToolbarBaseComponent } from '@/features/akn-document/components/ribbon-toolbar-base/ribbon-toolbar-base.component';
 import { IRibbonToolbarDropdown } from '@/features/akn-document/models/document-actions.model';
-import { IDropdownItem } from '@/shared/IDropdownItem';
+import { DropdownModel } from '@/shared/dropdown.model';
 
 @Component({
   selector: 'app-ribbon-toolbar-dropdown',
@@ -14,7 +14,7 @@ export class RibbonToolbarDropdownComponent
   implements OnInit
 {
   @Input() isOverflow = false;
-  items: IDropdownItem[] = [];
+  dropdownItems: DropdownModel[] = [];
 
   constructor() {
     super();
@@ -22,6 +22,6 @@ export class RibbonToolbarDropdownComponent
 
   ngOnInit(): void {
     super.ngOnInit();
-    this.items = this.item.items;
+    this.dropdownItems = this.item.items;
   }
 }
