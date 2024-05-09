@@ -5,8 +5,6 @@
 <eui-dialog
   #addCollaboratorsModal
   [title]="'page.collection.collaborators.dialog.header' | translate"
-  isDraggable
-  isClosedOnClickOutside
   [isHandleCloseOnDismiss]="true"
   [isHandleCloseOnEscape]="true"
   [isHandleCloseOnClose]="true"
@@ -51,9 +49,8 @@
           <div class="col-md-5">
             <label euiLabel for="item">{{
               'page.collection.collaborators.dialog.form.name' | translate
-            }}</label>
+              }}</label>
             <eui-autocomplete
-              [panelWidth]="'auto'"
               [autocompleteData]="userAutocompleteData"
               name="item"
               id="item"
@@ -64,7 +61,7 @@
           <div class="col-md-3">
             <label euiLabel for="entity">{{
               'page.collection.collaborators.dialog.form.entity' | translate
-            }}</label>
+              }}</label>
             <input
               euiInputText
               name="entity"
@@ -76,7 +73,7 @@
           <div class="col-md-3">
             <label euiLabel for="role">{{
               'page.collection.collaborators.dialog.form.role' | translate
-            }}</label>
+              }}</label>
             <select
               euiSelect
               id="role"
@@ -89,7 +86,7 @@
               </option>
               <option value="CONTRIBUTOR">
                 {{
-                  'page.collection.collaborators.role.contributor' | translate
+                'page.collection.collaborators.role.contributor' | translate
                 }}
               </option>
               <option value="REVIEWER">
@@ -119,7 +116,7 @@
 
   <eui-alert class="eui-u-mt-l eui-u-mh-xs" euiDanger *ngIf="addUsersError">
     {{
-      'page.collection.collaborators.dialog.form.errors.api-failure' | translate
+    'page.collection.collaborators.dialog.form.errors.api-failure' | translate
     }}
   </eui-alert>
 
@@ -143,7 +140,7 @@
         (click)="handleAddUsers()"
       >
         {{
-          'page.collection.collaborators.dialog.footer.add-users' | translate
+        'page.collection.collaborators.dialog.footer.add-users' | translate
         }}
       </button>
     </div>

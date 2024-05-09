@@ -4,8 +4,6 @@
     'page.collection.milestones.send-copy-for-contribution-dialog.title'
       | translate
   "
-  isDraggable
-  isClosedOnClickOutside
   [isHandleCloseOnDismiss]="true"
   [isHandleCloseOnEscape]="true"
   [isHandleCloseOnClose]="true"
@@ -20,14 +18,13 @@
       <div class="col-md-3">
         <label euiLabel for="targetUser">
           {{
-            'page.collection.milestones.send-copy-for-contribution-dialog.target-user'
-              | translate
+          'page.collection.milestones.send-copy-for-contribution-dialog.target-user'
+            | translate
           }}</label
         >
       </div>
       <div class="col-md-9">
         <eui-autocomplete
-          [panelWidth]="'auto'"
           [autocompleteData]="userAutocompleteData"
           name="targetUser"
           id="targetUser"
@@ -71,8 +68,8 @@
         (click)="handleSendMilestoneCopyForContribution()"
       >
         {{
-          'page.collection.milestones.send-copy-for-contribution-dialog.footer.send-for-contribution'
-            | translate
+        'page.collection.milestones.send-copy-for-contribution-dialog.footer.send-for-contribution'
+          | translate
         }}
       </button>
     </div>
