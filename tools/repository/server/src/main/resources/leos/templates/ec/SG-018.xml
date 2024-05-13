@@ -11,6 +11,7 @@
                     <FRBRauthor href=""/>
                     <FRBRcountry value="EU"/>
                     <FRBRprescriptive value="true"/>
+					<FRBnumber class="template" value="AAA(YYYY) NNN" refersTo="~azs3y"/>
                 </FRBRWork>
                 <FRBRExpression>
                     <FRBRthis value=""/>
@@ -34,6 +35,7 @@
                 <TLCRole xml:id="_PRESID" href="http://publications.europa.eu/resource/authority/role/PRESID" showAs="President"/>
                 <TLCReference xml:id="_ANNEX" name="docType" href="http://publications.europa.eu/resource/authority/resource-type/ANNEX"  showAs="Annex"/>
                 <TLCReference xml:id="_language" name="language" href="http://publications.europa.eu/resource/authority/language/ENG" showAs="en"/>
+				<TLCReference class="template" xml:id="_azs3y" name="identifier" href="http://publications.europa.eu/resource/authority/document-identifier-format/COM_NUMBER" showAs="AAA(YYYY) NNN" shortForm="AAA/YYYY/NNN"/>
             </references>
             <proprietary source="~_leos">
                 <leos:templateVersion>3.1.0</leos:templateVersion>
