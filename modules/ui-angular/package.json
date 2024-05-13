@@ -47,6 +47,7 @@
   },
   "private": true,
   "dependencies": {
+    "@babel/runtime": "^7.24.5",
     "@eui/cli": "^17.3.2",
     "@eui/deps-base": "17.3.2",
     "@ngx-env/core": "^15.0.1",

@@ -132,10 +132,10 @@ export abstract class TocInlineEditMenuService {
      isReady: boolean,
      selectedNode: TableOfContentItemVO,
    ) {
-  //   if (this.isReadyToMove !== isReady) {
-  //     this.isReadyToMove = isReady;
-  //     this.selectedNodeToMove = selectedNode;
-  //   }
+     if (this.isReadyToMove !== isReady) {
+       this.isReadyToMove = isReady;
+       this.selectedNodeToMove = selectedNode;
+     }
    }
 
   protected buildArticleItem(node: TableOfContentItemVO): DropdownModel {
