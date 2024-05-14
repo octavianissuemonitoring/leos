@@ -13,6 +13,7 @@
  */
 package eu.europa.ec.leos.repository.controllers;
 
+import eu.europa.ec.leos.repository.model.Notification;
 import eu.europa.ec.leos.repository.services.ConfigService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -28,6 +29,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.util.HtmlUtils;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 public class ConfigController {
@@ -41,9 +47,9 @@ public class ConfigController {
             consumes = {MediaType.APPLICATION_JSON_VALUE},
             produces = {MediaType.APPLICATION_JSON_VALUE})
     @Operation(summary = "Upload News Notifications to DB")
-    public ResponseEntity<Object> configNotificationsUpload(@RequestBody String json) {
+    public ResponseEntity<Object> configNotificationsUpload(@RequestBody Notification[] notifications) {
         try {
-            configService.saveNotifications(json);
+            configService.saveNotifications(notifications);
             return ResponseEntity.ok().build();
         } catch (Exception e) {
             LOG.error(e.getMessage(), e);
@@ -59,8 +65,13 @@ public class ConfigController {
             @ApiResponse(responseCode = "500", description = "Error while handling request", content = @Content)})
     public ResponseEntity<Object> configNotificationsFetch() {
         try {
-            String content = configService.fetchNotifications();
-            return ResponseEntity.ok(content);
+            Notification[] notifications = configService.fetchNotifications();
+            List<Notification> notificationsSanitized = Arrays.stream(notifications).map(notification -> {
+                notification.setTitle(HtmlUtils.htmlEscape(notification.getTitle()));
+                notification.setBody(HtmlUtils.htmlEscape(notification.getBody()));
+                return notification;
+            }).collect(Collectors.toList());
+            return ResponseEntity.ok().body(notificationsSanitized);
         } catch (Exception e) {
             LOG.error(e.getMessage(), e);
             return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);

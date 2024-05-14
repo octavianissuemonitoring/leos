@@ -4,13 +4,13 @@
     "end": "1710958484",
     "newsTimestamp": "1710526484",
     "title": "FRONTEND FRONTEND",
-    "body": "Lorem Ipsum lorem.... <a href=\"link\">"
+    "body": "Lorem Ipsum lorem.... <a href=\"link\">Frontend</a>"
   },
   {
     "start": "1710353684",
     "end": "1710958484",
     "newsTimestamp": "1710526484",
     "title": "ANGULAR ANGULAR",
-    "body": "Lorem Ipsum lorem.... <a href=\"link\">"
+    "body": "Lorem Ipsum lorem.... <a href=\"link\">Angular</a>"
   }
 ]

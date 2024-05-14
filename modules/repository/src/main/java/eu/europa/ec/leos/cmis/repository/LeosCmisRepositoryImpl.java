@@ -18,6 +18,7 @@ import eu.europa.ec.leos.cmis.extensions.CmisFolderExtensions;
 import eu.europa.ec.leos.cmis.extensions.LeosMetadataExtensions;
 import eu.europa.ec.leos.domain.common.RepositoryProfileType;
 import eu.europa.ec.leos.domain.vo.CloneDocumentMetadataVO;
+import eu.europa.ec.leos.model.home.Notification;
 import eu.europa.ec.leos.repository.RepositoryProfile;
 import eu.europa.ec.leos.repository.mapping.LeosMapper;
 import eu.europa.ec.leos.domain.repository.LeosCategory;
@@ -878,7 +879,7 @@ public class LeosCmisRepositoryImpl implements LeosRepository {
         return null;
     }
 
-    public Object configNotificationsUpload(String content) { return ResponseEntity.ok().build();}
-    public String configNotificationsFetch() {return null; }
+    public Object configNotificationsUpload(Notification[] notifications) { return ResponseEntity.ok().build();}
+    public Notification[] configNotificationsFetch() {return null; }
 
 }

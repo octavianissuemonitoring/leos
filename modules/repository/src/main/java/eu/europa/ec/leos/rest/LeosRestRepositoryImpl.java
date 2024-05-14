@@ -27,6 +27,7 @@ import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.vo.CloneDocumentMetadataVO;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
 import eu.europa.ec.leos.model.filter.QueryFilter;
+import eu.europa.ec.leos.model.home.Notification;
 import eu.europa.ec.leos.model.user.Collaborator;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.repository.LeosRepository;
@@ -1031,14 +1032,14 @@ public class LeosRestRepositoryImpl implements LeosRepository {
 
     @Override
     @PerformanceLogger
-    public Object configNotificationsUpload(String content) throws JsonProcessingException {
+    public Object configNotificationsUpload(Notification[] notifications) throws JsonProcessingException {
         logger.trace("Upload config notifications");
-        return repository.configNotificationsUpload(content);
+        return repository.configNotificationsUpload(notifications);
     }
 
     @Override
     @PerformanceLogger
-    public String configNotificationsFetch() {
+    public Notification[] configNotificationsFetch() {
         logger.trace("Fetch config notifications");
         return repository.configNotificationsFetch();
     }

@@ -18,6 +18,7 @@ import eu.europa.ec.leos.domain.vo.SearchMatchVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.integration.rest.UserJSON;
 import eu.europa.ec.leos.model.action.VersionVO;
+import eu.europa.ec.leos.model.home.Notification;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.repository.LeosRepository;
 import eu.europa.ec.leos.security.LeosPermission;
@@ -658,11 +659,11 @@ public class GenericDocumentApiService {
         return this.leosRepository.toggleFavouritePackage(ref, userId);
     }
 
-    public Object configNotificationsUpload(String content) throws JsonProcessingException {
-        return this.leosRepository.configNotificationsUpload(content);
+    public Object configNotificationsUpload(Notification[] notifications) throws JsonProcessingException {
+        return this.leosRepository.configNotificationsUpload(notifications);
     }
 
-    public String configNotificationsFetch() {
+    public Notification[] configNotificationsFetch() {
         return this.leosRepository.configNotificationsFetch();
     }
 

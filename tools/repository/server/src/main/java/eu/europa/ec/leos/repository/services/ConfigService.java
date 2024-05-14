@@ -2,7 +2,9 @@ package eu.europa.ec.leos.repository.services;
 
 import eu.europa.ec.leos.repository.exceptions.RepositoryException;
 import eu.europa.ec.leos.repository.model.LeosDocument;
+import eu.europa.ec.leos.repository.model.Notification;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -13,7 +15,7 @@ public interface ConfigService {
 
     LeosDocument findConfigByVersionId(final BigDecimal id) throws RepositoryException;
 
-    public void saveNotifications(String content);
+    public void saveNotifications(Notification[] notifications) throws IOException;
 
-    public String fetchNotifications();
+    public Notification[] fetchNotifications() throws IOException;
 }

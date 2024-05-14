@@ -5,15 +5,18 @@ import eu.europa.ec.leos.repository.entities.ConfigContent;
 import eu.europa.ec.leos.repository.entities.ConfigVersion;
 import eu.europa.ec.leos.repository.exceptions.RepositoryException;
 import eu.europa.ec.leos.repository.model.LeosDocument;
+import eu.europa.ec.leos.repository.model.Notification;
 import eu.europa.ec.leos.repository.repositories.ConfigContentRepository;
 import eu.europa.ec.leos.repository.repositories.ConfigRepository;
 import eu.europa.ec.leos.repository.repositories.ConfigVersionRepository;
 import eu.europa.ec.leos.repository.utils.ConversionUtils;
+import org.apache.commons.lang3.ArrayUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
@@ -88,14 +91,14 @@ public class ConfigServiceImpl implements ConfigService {
     }
 
 
-    public void saveNotifications(String content) {
+    public void saveNotifications(Notification[] notifications) throws IOException {
         ConfigContent configContent = configContentRepository.findConfigContentByName("NOTIFICATIONS-HOMEPAGE.json");
-        configContent.setContentString(content);
+        configContent.setContentString(ConversionUtils.convertToJsonString(notifications));
         configContentRepository.save(configContent);
     }
 
-    public String fetchNotifications() {
+    public Notification[] fetchNotifications() throws IOException {
         ConfigContent configContent = configContentRepository.findConfigContentByName("NOTIFICATIONS-HOMEPAGE.json");
-        return configContent.getContentString();
+        return ConversionUtils.buildNotifications(configContent);
     }
 }

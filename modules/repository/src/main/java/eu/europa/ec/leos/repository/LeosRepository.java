@@ -25,6 +25,7 @@ import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.vo.CloneDocumentMetadataVO;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
 import eu.europa.ec.leos.model.filter.QueryFilter;
+import eu.europa.ec.leos.model.home.Notification;
 import eu.europa.ec.leos.model.user.Collaborator;
 import eu.europa.ec.leos.vo.response.FavouritePackageResponse;
 import eu.europa.ec.leos.vo.response.RecentPackageResponse;
@@ -393,8 +394,8 @@ public interface LeosRepository {
 
     FavouritePackageResponse toggleFavouritePackage(String ref, String userId);
 
-    Object configNotificationsUpload(String content) throws JsonProcessingException;
+    Object configNotificationsUpload(Notification[] notifications) throws JsonProcessingException;
 
-    String configNotificationsFetch();
+    Notification[] configNotificationsFetch();
 
 }

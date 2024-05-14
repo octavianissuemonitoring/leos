@@ -14,7 +14,9 @@
 
 package eu.europa.ec.leos.services.controllers;
 
+import eu.europa.ec.leos.model.home.Notification;
 import eu.europa.ec.leos.services.api.GenericDocumentApiService;
+import eu.europa.ec.leos.services.utils.XssUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +31,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/secured/home/")
@@ -58,9 +64,9 @@ public class HomePageController {
 
     @PostMapping(path = "/uploadNotifications",consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<Object> configNotificationsUpload(@RequestBody String content) {
+    public ResponseEntity<Object> configNotificationsUpload(@RequestBody Notification[] notifications) {
         try {
-            return ResponseEntity.ok().body(genericDocumentApiService.configNotificationsUpload(content));
+            return ResponseEntity.ok().body(genericDocumentApiService.configNotificationsUpload(notifications));
         } catch (Exception e) {
             LOG.error(e.getMessage(), e);
             return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
@@ -70,6 +76,12 @@ public class HomePageController {
     @GetMapping(path = "/fetchNotifications",produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Object> configNotificationsFetch() {
-        return ResponseEntity.ok().body(genericDocumentApiService.configNotificationsFetch());
+        Notification[] notifications = genericDocumentApiService.configNotificationsFetch();
+        List<Notification> notificationsSanitized = Arrays.stream(notifications).map(notification -> {
+            notification.setTitle(XssUtils.sanitize(notification.getTitle()));
+            notification.setBody(XssUtils.sanitize(notification.getBody()));
+            return notification;
+        }).collect(Collectors.toList());
+        return ResponseEntity.ok().body(notificationsSanitized);
     }
 }

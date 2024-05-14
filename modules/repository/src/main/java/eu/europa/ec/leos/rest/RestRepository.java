@@ -20,6 +20,7 @@ import eu.europa.ec.leos.domain.repository.LeosCategory;
 import eu.europa.ec.leos.domain.repository.LeosLegStatus;
 import eu.europa.ec.leos.domain.repository.common.VersionType;
 import eu.europa.ec.leos.model.filter.QueryFilter;
+import eu.europa.ec.leos.model.home.Notification;
 import eu.europa.ec.leos.repository.mapping.RepositoryProperties;
 import eu.europa.ec.leos.repository.mapping.RepositoryPropertiesMapper;
 import eu.europa.ec.leos.rest.support.model.LeosDocument;
@@ -474,18 +475,16 @@ public class RestRepository extends AbstractRestClient {
         return putEntity(url, null, FavouritePackageResponse.class, ref, userId);
     }
 
-    Object configNotificationsUpload(String content) throws JsonProcessingException {
+    Object configNotificationsUpload(Notification[] notifications) {
         LOGGER.trace("Upload config notifications... ");
         String url = getUrl(leosRestRepositoryConfigNotificationsUpload);
-        ObjectMapper objectMapper = new ObjectMapper();
-        JsonNode jsonNode = objectMapper.readTree(content);
-        return postEntity(url, jsonNode, Object.class);
+        return postEntity(url, notifications, Object.class);
     }
 
-    String configNotificationsFetch() {
+    Notification[] configNotificationsFetch() {
         LOGGER.trace("Fetch config notifications... ");
         String url = getUrl(leosRestRepositoryConfigNotificationsFetch);
-        return getEntity(url, String.class);
+        return getEntity(url, Notification[].class);
     }
 
 }
