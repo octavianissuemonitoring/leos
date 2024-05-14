@@ -1039,7 +1039,7 @@ public class LeosRestRepositoryImpl implements LeosRepository {
 
     @Override
     @PerformanceLogger
-    public Notification[] configNotificationsFetch() {
+    public List<Notification> configNotificationsFetch() {
         logger.trace("Fetch config notifications");
         return repository.configNotificationsFetch();
     }

@@ -1,4 +1,4 @@
-package eu.europa.ec.leos.services.utils;
+package eu.europa.ec.leos.security.utils;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.util.HtmlUtils;

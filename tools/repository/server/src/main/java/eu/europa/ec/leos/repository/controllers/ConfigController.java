@@ -29,11 +29,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.util.HtmlUtils;
 
-import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 public class ConfigController {
@@ -57,25 +54,18 @@ public class ConfigController {
         }
     }
 
-    @GetMapping(path = "/config/notifications/fetch",
-            produces = {MediaType.APPLICATION_JSON_VALUE})
+    @GetMapping(path = "/config/notifications/fetch", produces = {MediaType.APPLICATION_JSON_VALUE})
     @Operation(summary = "Fetch News Notifications from DB ")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Document Found", content = {@Content(mediaType = MediaType.APPLICATION_JSON_VALUE)}),
             @ApiResponse(responseCode = "500", description = "Error while handling request", content = @Content)})
     public ResponseEntity<Object> configNotificationsFetch() {
         try {
-            Notification[] notifications = configService.fetchNotifications();
-            List<Notification> notificationsSanitized = Arrays.stream(notifications).map(notification -> {
-                notification.setTitle(HtmlUtils.htmlEscape(notification.getTitle()));
-                notification.setBody(HtmlUtils.htmlEscape(notification.getBody()));
-                return notification;
-            }).collect(Collectors.toList());
-            return ResponseEntity.ok().body(notificationsSanitized);
+            List<Notification> notifications = configService.fetchNotifications();
+            return ResponseEntity.ok().body(notifications);
         } catch (Exception e) {
             LOG.error(e.getMessage(), e);
             return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
-
     }
 }

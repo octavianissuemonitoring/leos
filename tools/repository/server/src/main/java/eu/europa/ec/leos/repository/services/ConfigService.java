@@ -17,5 +17,5 @@ public interface ConfigService {
 
     public void saveNotifications(Notification[] notifications) throws IOException;
 
-    public Notification[] fetchNotifications() throws IOException;
+    public List<Notification> fetchNotifications() throws IOException;
 }

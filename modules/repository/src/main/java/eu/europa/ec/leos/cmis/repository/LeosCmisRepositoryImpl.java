@@ -880,6 +880,6 @@ public class LeosCmisRepositoryImpl implements LeosRepository {
     }
 
     public Object configNotificationsUpload(Notification[] notifications) { return ResponseEntity.ok().build();}
-    public Notification[] configNotificationsFetch() {return null; }
+    public List<Notification> configNotificationsFetch() {return null; }
 
 }

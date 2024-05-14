@@ -37,6 +37,7 @@ import eu.europa.ec.leos.repository.repositories.DocumentVRepository;
 import eu.europa.ec.leos.repository.services.CollaboratorsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.web.util.HtmlUtils;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -51,6 +52,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class ConversionUtils {
     private static final Logger LOG = LoggerFactory.getLogger(ConversionUtils.class);
@@ -249,12 +251,20 @@ public class ConversionUtils {
         }
     }
 
-    public static Notification[] buildNotifications(ConfigContent configContent) throws IOException {
-        if(configContent == null) {
+    public static List<Notification> buildNotifications(ConfigContent configContent) throws IOException {
+        if (configContent == null) {
             return null;
         }
         ObjectMapper objectMapper = new ObjectMapper();
-        return objectMapper.readValue(configContent.getContentString(), Notification[].class);
+        Notification[] notifications = objectMapper.readValue(configContent.getContentString(), Notification[].class);
+
+        List<Notification> notificationsSanitized = Arrays.stream(notifications).map(notification -> {
+            notification.setTitle(HtmlUtils.htmlEscape(notification.getTitle()));
+            notification.setBody(HtmlUtils.htmlEscape(notification.getBody()));
+            return notification;
+        }).collect(Collectors.toList());
+
+        return notificationsSanitized;
     }
 
     public static LocalDateTime convertToLocalDateTimeViaInstant(Date dateToConvert) {

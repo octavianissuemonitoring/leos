@@ -97,7 +97,7 @@ public class ConfigServiceImpl implements ConfigService {
         configContentRepository.save(configContent);
     }
 
-    public Notification[] fetchNotifications() throws IOException {
+    public List<Notification> fetchNotifications() throws IOException {
         ConfigContent configContent = configContentRepository.findConfigContentByName("NOTIFICATIONS-HOMEPAGE.json");
         return ConversionUtils.buildNotifications(configContent);
     }

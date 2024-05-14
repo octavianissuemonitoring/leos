@@ -13,9 +13,6 @@
  */
 package eu.europa.ec.leos.rest;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.europa.ec.leos.domain.repository.LeosCategory;
 import eu.europa.ec.leos.domain.repository.LeosLegStatus;
 import eu.europa.ec.leos.domain.repository.common.VersionType;
@@ -30,6 +27,7 @@ import eu.europa.ec.leos.rest.support.requests.CreateDocumentRequest;
 import eu.europa.ec.leos.rest.support.requests.CreatePackageRequest;
 import eu.europa.ec.leos.rest.support.requests.FindDocumentsRequest;
 import eu.europa.ec.leos.rest.support.requests.UpdateDocumentRequest;
+import eu.europa.ec.leos.security.utils.XssUtils;
 import eu.europa.ec.leos.vo.response.FavouritePackageResponse;
 import eu.europa.ec.leos.vo.response.RecentPackageResponse;
 import org.slf4j.Logger;
@@ -481,10 +479,18 @@ public class RestRepository extends AbstractRestClient {
         return postEntity(url, notifications, Object.class);
     }
 
-    Notification[] configNotificationsFetch() {
+    List<Notification> configNotificationsFetch() {
         LOGGER.trace("Fetch config notifications... ");
         String url = getUrl(leosRestRepositoryConfigNotificationsFetch);
-        return getEntity(url, Notification[].class);
+        Notification[] notifications = getEntity(url, Notification[].class);
+
+        List<Notification> notificationsSanitized = Arrays.stream(notifications).map(notification -> {
+            notification.setTitle(XssUtils.sanitize(notification.getTitle()));
+            notification.setBody(XssUtils.sanitize(notification.getBody()));
+            return notification;
+        }).collect(Collectors.toList());
+
+        return notificationsSanitized;
     }
 
 }

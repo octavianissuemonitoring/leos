@@ -663,7 +663,7 @@ public class GenericDocumentApiService {
         return this.leosRepository.configNotificationsUpload(notifications);
     }
 
-    public Notification[] configNotificationsFetch() {
+    public List<Notification> configNotificationsFetch() {
         return this.leosRepository.configNotificationsFetch();
     }
 

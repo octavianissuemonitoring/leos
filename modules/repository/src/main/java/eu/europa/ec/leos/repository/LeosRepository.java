@@ -396,6 +396,6 @@ public interface LeosRepository {
 
     Object configNotificationsUpload(Notification[] notifications) throws JsonProcessingException;
 
-    Notification[] configNotificationsFetch();
+    List<Notification> configNotificationsFetch();
 
 }
