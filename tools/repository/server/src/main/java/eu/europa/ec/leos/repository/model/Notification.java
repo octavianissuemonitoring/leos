@@ -1,13 +1,10 @@
 package eu.europa.ec.leos.repository.model;
 
-import eu.europa.ec.leos.repository.security.EncodeValue;
-
 public class Notification {
     private Long start;
     private Long end;
     private Long newsTimestamp;
     private String title;
-    @EncodeValue
     private String body;
 
     public Long getStart() {
