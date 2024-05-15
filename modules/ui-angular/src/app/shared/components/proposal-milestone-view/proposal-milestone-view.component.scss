@@ -3,7 +3,7 @@
   flex-direction: column;
   height: 100%;
   padding: var(--eui-base-spacing-m) var(--eui-base-spacing-m) 0
-    var(--eui-base-spacing-m);
+  var(--eui-base-spacing-m);
 }
 
 .export-accept-reject-div {
@@ -49,6 +49,10 @@
     flex-direction: column;
     flex-grow: 1;
     position: relative;
+  }
+
+  .eui-tab-item {
+    margin-right: .2rem !important;
   }
 
   .eui-page-column__header-right-content {
