@@ -48,8 +48,8 @@
   "private": true,
   "dependencies": {
     "@babel/runtime": "^7.24.5",
-    "@eui/cli": "^17.3.2",
-    "@eui/deps-base": "17.3.2",
+    "@eui/cli": "^17.3.3",
+    "@eui/deps-base": "17.3.3",
     "@ngx-env/core": "^15.0.1",
     "content-disposition-attachment": "0.3.1",
     "net": "^1.0.2",
@@ -101,6 +101,7 @@
     "ngrx-store-freeze": "^0.2.4",
     "postcss-scss": "4.0.5",
     "prettier": "^2.7.1",
+    "autoprefixer": "^10.4.2",
     "stylelint-config-prettier": "9.0.3"
   }
 }
