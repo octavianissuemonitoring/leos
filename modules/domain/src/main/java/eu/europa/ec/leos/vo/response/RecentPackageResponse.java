@@ -35,4 +35,27 @@ public class RecentPackageResponse {
         return title;
     }
 
+    public void setRank(String rank) {
+        this.rank = rank;
+    }
+
+    public void setPackageId(BigDecimal packageId) {
+        this.packageId = packageId;
+    }
+
+    public void setGreatestLastDate(String greatestLastDate) {
+        this.greatestLastDate = greatestLastDate;
+    }
+
+    public void setDocumentId(BigDecimal documentId) {
+        this.documentId = documentId;
+    }
+
+    public void setRef(String ref) {
+        this.ref = ref;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
 }

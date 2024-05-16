@@ -15,7 +15,9 @@
 package eu.europa.ec.leos.services.controllers;
 
 import eu.europa.ec.leos.model.home.Notification;
+import eu.europa.ec.leos.security.utils.XssUtils;
 import eu.europa.ec.leos.services.api.GenericDocumentApiService;
+import eu.europa.ec.leos.vo.response.RecentPackageResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +33,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/secured/home/")
 public class HomePageController {
@@ -42,7 +46,14 @@ public class HomePageController {
     @GetMapping(path = "/my-recent-packages", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Object> findMyRecentPackages() {
-        return ResponseEntity.ok().body(genericDocumentApiService.findRecentPackagesForUser());
+        List<RecentPackageResponse> recentPackageResponseList = genericDocumentApiService.findRecentPackagesForUser();
+        recentPackageResponseList.forEach(response -> {
+            response.setRank(XssUtils.sanitize(response.getRank()));
+            response.setRef(XssUtils.sanitize(response.getRef()));
+            response.setTitle(XssUtils.sanitize(response.getTitle()));
+            response.setGreatestLastDate(XssUtils.sanitize(response.getGreatestLastDate()));
+        });
+        return ResponseEntity.ok().body(recentPackageResponseList);
     }
 
     @GetMapping(path = "/my-favourite-packages", produces = MediaType.APPLICATION_JSON_VALUE)
