@@ -243,7 +243,7 @@ export class ProposalDetailsService implements OnDestroy {
       this.translateService
         .get('page.editor.validate-email-sent', { userEmail })
         .subscribe((message) => {
-          this.uxAppService.growl({
+          this.growlService.growl({
             severity: 'info',
             summary: message,
             life: 5000,
@@ -259,7 +259,7 @@ export class ProposalDetailsService implements OnDestroy {
       )
       .subscribe({
         error: (err) => {
-          this.uxAppService.growlError(err.error);
+          this.growlService.growlError(err.error);
         }
       });
   }
