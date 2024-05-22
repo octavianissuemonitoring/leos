@@ -31,6 +31,7 @@ import { cleanDelInsert } from '@/shared/utils/string.utils';
 import { noWhitespaceValidator } from '@/shared/utils/validators';
 
 import { GLOBAL } from '../../../../config/global';
+import { EuiWizardStep } from '@eui/components/eui-wizard';
 
 @Component({
   selector: 'app-proposal-upload-wizard',
