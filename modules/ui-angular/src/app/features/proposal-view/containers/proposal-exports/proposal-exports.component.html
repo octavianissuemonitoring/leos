@@ -23,11 +23,11 @@
       <td class="eui-u-display-flex eui-u-flex-column">
         <span euiLabel>{{ row.comments[0] }}</span>
         <span euiSublabel class="eui-u-mt-xs eui-u-ml-xs" euiLabel>{{
-          row.comments[1]
-        }}</span>
+            row.comments[1]
+          }}</span>
         <span euiSublabel class="eui-u-mt-xs eui-u-ml-l" euiLabel>{{
-          row.comments[2]
-        }}</span>
+            row.comments[2]
+          }}</span>
       </td>
       <td>{{ row.date | date : 'dd/MM/yyyy HH:mm' }}</td>
       <td>{{ row.status }}</td>
@@ -45,43 +45,41 @@
             <eui-icon-svg icon="eui-ellipsis-vertical"></eui-icon-svg>
           </button>
           <eui-dropdown-content>
-            <div euiList>
-              <ng-container>
-                <button
-                  euiListItem
-                  class="eui-u-p-xs"
-                  (click)="openEditExportDialog(row)"
-                >
-                  {{ 'page.collection.exports.table.actions.edit' | translate }}
-                </button>
-              </ng-container>
+            <ng-container>
               <button
-                euiListItem
+                euiDropdownItem
                 class="eui-u-p-xs"
-                (click)="handleNotifyExport(row.id)"
+                (click)="openEditExportDialog(row)"
               >
-                {{
-                  'page.collection.exports.table.actions.re-export' | translate
-                }}
+                {{ 'page.collection.exports.table.actions.edit' | translate }}
               </button>
-              <button
-                euiListItem
-                class="eui-u-p-xs"
-                (click)="handlePreviewExport(row.id)"
-              >
-                {{
-                  'page.collection.exports.table.actions.preview' | translate
-                }}
-              </button>
-              <button
-                euiListItem
-                euiDanger
-                class="eui-u-p-xs"
-                (click)="handleDeleteExport(row)"
-              >
-                {{ 'global.actions.delete' | translate }}
-              </button>
-            </div>
+            </ng-container>
+            <button
+              euiDropdownItem
+              class="eui-u-p-xs"
+              (click)="handleNotifyExport(row.id)"
+            >
+              {{
+                'page.collection.exports.table.actions.re-export' | translate
+              }}
+            </button>
+            <button
+              euiDropdownItem
+              class="eui-u-p-xs"
+              (click)="handlePreviewExport(row.id)"
+            >
+              {{
+                'page.collection.exports.table.actions.preview' | translate
+              }}
+            </button>
+            <button
+              euiDropdownItem
+              euiDanger
+              class="eui-u-p-xs"
+              (click)="handleDeleteExport(row)"
+            >
+              {{ 'global.actions.delete' | translate }}
+            </button>
           </eui-dropdown-content>
         </eui-dropdown>
       </td>
@@ -112,7 +110,7 @@
     <label class="label">
       {{ 'page.collection.drafts.annex.title-dialog.label' | translate }}</label
     >
-    <input euiInputText [(ngModel)]="titleToEdit" />
+    <input euiInputText [(ngModel)]="titleToEdit"/>
   </div>
   <eui-dialog-footer>
     <div class="app-dialog-footer-content">
@@ -126,8 +124,8 @@
         (click)="handleTitleChange()"
       >
         <span>{{
-          'page.collection.drafts.annex.title-dialog.save' | translate
-        }}</span>
+            'page.collection.drafts.annex.title-dialog.save' | translate
+          }}</span>
       </button>
     </div>
   </eui-dialog-footer>

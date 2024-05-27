@@ -7,6 +7,10 @@
     padding: 0.2rem;
   }
 
+  .eui-breadcrumb-item > * > span {
+    font-weight: bold;
+  }
+
   //akomaNtoso doc[name="STAT_FINANC_LEGIS" i] {
   //  margin-left: 330px;
   //}
@@ -83,6 +87,10 @@
   .eui-fieldset__header {
     border-bottom: none;
     text-transform: capitalize;
+  }
+
+  .cdk-drag.eui-list-item.eui-list-item--primary.ng-star-inserted > * {
+    display: flex;
   }
 
   .eui-fieldset__header-right-content {

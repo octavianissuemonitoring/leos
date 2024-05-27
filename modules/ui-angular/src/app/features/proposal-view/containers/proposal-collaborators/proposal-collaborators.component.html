@@ -89,10 +89,10 @@
           </ng-container>
           <ng-template #tdRole>
             <span>{{
-              'page.collection.collaborators.role.' +
+                'page.collection.collaborators.role.' +
                 (row.role === 'OWNER' ? 'author' : row.role.toLowerCase())
-                | translate
-            }}</span>
+                  | translate
+              }}</span>
           </ng-template>
         </td>
         <td>
@@ -121,27 +121,25 @@
               <eui-icon-svg icon="eui-ellipsis-vertical"></eui-icon-svg>
             </button>
             <eui-dropdown-content>
-              <div euiList>
-                <button
-                  euiListItem
-                  class="eui-u-p-s"
-                  (click)="editCollaborator(row.login, row.entity, row.role)"
-                >
-                  {{
-                    'page.collection.collaborators.table.actions.edit-role'
-                      | translate
-                  }}
-                </button>
-                <button
-                  euiListItem
-                  class="eui-u-p-s"
-                  euiDanger
-                  (click)="handleConfirmDeletion(row)"
-                  *ngIf="dataSource.length > 1"
-                >
-                  {{ 'global.actions.delete' | translate }}
-                </button>
-              </div>
+              <button
+                euiDropdownItem
+                class="eui-u-p-s"
+                (click)="editCollaborator(row.login, row.entity, row.role)"
+              >
+                {{
+                  'page.collection.collaborators.table.actions.edit-role'
+                    | translate
+                }}
+              </button>
+              <button
+                euiDropdownItem
+                class="eui-u-p-s"
+                euiDanger
+                (click)="handleConfirmDeletion(row)"
+                *ngIf="dataSource.length > 1"
+              >
+                {{ 'global.actions.delete' | translate }}
+              </button>
             </eui-dropdown-content>
           </eui-dropdown>
         </td>

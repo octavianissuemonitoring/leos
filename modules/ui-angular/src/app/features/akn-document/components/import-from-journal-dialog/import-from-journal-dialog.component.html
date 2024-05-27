@@ -47,10 +47,8 @@
       <!-- Number -->
       <div euiInputGroup class="eui-u-width-auto">
         <label euiLabel euiRequired for="number">
-          <eui-icon
-            euiDanger
-            euiSizeS
-            class="eui-icon eui-icon-exclamation-circle"
+          <eui-icon-svg
+            icon="eui-alert-circle"
             [euiTooltip]="
               'dialog.import-from-journal.search.number-errorTooltip'
                 | translate
@@ -60,7 +58,7 @@
               searchForm.controls.number.touched &&
               searchForm.controls.number.invalid
             "
-          ></eui-icon>
+          ></eui-icon-svg>
           {{ 'dialog.import-from-journal.search.number' | translate }}
         </label>
         <input
@@ -79,14 +77,13 @@
         <button euiButton euiPrimary type="submit" [isLoading]="searching">
           {{ 'dialog.import-from-journal.search.search-button' | translate }}
         </button>
-        <span
-          euiIcon
+        <eui-icon-svg
           euiInfo
-          class="eui-icon eui-icon-info-circle eui-u-ml-m"
+          icon="eui-icon-info-circle-thin"
           [euiTooltip]="
             'dialog.import-from-journal.search.info-tooltip' | translate
           "
-        ></span>
+        ></eui-icon-svg>
       </div>
     </form>
     <div translate="dialog.import-from-journal.prompt"></div>

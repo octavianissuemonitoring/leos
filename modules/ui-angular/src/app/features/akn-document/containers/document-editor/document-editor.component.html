@@ -1,6 +1,6 @@
 <eui-page *ngIf="loadDocument" euiNoContentPadding>
-    <eui-page-content
-            [ngClass]="{
+  <eui-page-content
+    [ngClass]="{
       'eui-page-content--blocked':
         blockDocumentEditorService.isDocumentEditorBlocked$ | async
     }"
@@ -18,21 +18,22 @@
             </eui-breadcrumb-item>
           </eui-breadcrumb>
           <h5
-            class="eui-u-font-size-s eui-u-flex-grow eui-u-text-center"
+            class="subtitle eui-u-font-s flex-grow-1 eui-u-mh-xs eui-u-text-center"
           >
             {{ pageTitle$ | async }}
           </h5>
-            <button
-                    *ngIf="showCloseButton && !showMarkAsDoneButton && documentConfig?.proposalMetadata"
-                    class="eui-u-ml-xs eui-u-mr-xs"
-                    euiButton
-                    euiSizeS
-                    euiPrimary
-                    translate="global.actions.close"
-                    (click)="handleClose()"
-            ></button>
+          <button
+            *ngIf="showCloseButton && !showMarkAsDoneButton && documentConfig?.proposalMetadata"
+            class="eui-u-ml-xs eui-u-mr-xs"
+            euiButton
+            euiSizeS
+            euiPrimary
+            translate="global.actions.close"
+            (click)="handleClose()"
+          ></button>
         </div>
-        <app-ribbon-toolbar-container [mainContainerId]="mainContainerId" class="eui-u-width-100"></app-ribbon-toolbar-container>
+        <app-ribbon-toolbar-container [mainContainerId]="mainContainerId"
+                                      class="eui-u-width-100"></app-ribbon-toolbar-container>
       </div>
     </eui-page-column-header-collapsed-content>
 
@@ -52,7 +53,7 @@
             label="{{ 'page.editor.navigation-pane.label' | translate }}"
             isExpandable
             [isExpanded]="isTocPaneExpanded"
-            (expanded)="onTocPaneExpanded($event)"
+            (expand)="onTocPaneExpanded($event)"
           >
             <div class="eui-u-display-flex eui-u-flex-row eui-u-flex-align-items-center">
               <!-- Expand all -->
@@ -75,7 +76,7 @@
               </button>
               <!-- Co edition Indicator -->
               <div class="">
-                <app-co-edition-info [isToc]="true"  [isNotTocNodeLevel]="true"></app-co-edition-info>
+                <app-co-edition-info [isToc]="true" [isNotTocNodeLevel]="true"></app-co-edition-info>
               </div>
               <!-- Edit mode -->
               <button
@@ -95,54 +96,54 @@
                     documentType
                   )
                 "
-                            >
-                                <eui-icon-svg size="s" icon="eui-file-edit-o"></eui-icon-svg>
-                            </button>
-                            <!-- Actions menu-->
-                            <app-toc-actions-buttons
-                                    [isEditMode]="isEditMode"
-                                    [isUndoDisabled]="disableUndoButton()"
-                                    [isSaveDisabled]="disableSaveButton()"
-                                    [isCollapseToc]="isCollapseToc"
-                                    [isAnnotationsPaneCollapsed]="isAnnotationsPaneCollapsed"
-                                    [isVersionsPaneCollapsed]="isVersionsPaneCollapsed"
-                                    (handleExpandAll)="expandAll()"
-                                    (handleUndo)="handleUndo()"
-                                    (handleSave)="handleSave()"
-                                    (handleCancel)="handleCancel()"
-                                    (handleSaveAndClose)="handleSaveAndClose()"
-                            >
-                            </app-toc-actions-buttons>
-                        </div>
-                        <app-document-toc
-                                [isEditMode]="isEditMode"
-                                [tocItems]="tocItems"
-                                [documentType]="documentType"
-                                [documentRef]="documentRef"
-                                (reBuildTocItems)="onRebuildTocItems($event)"
-                                [readonly]="
+              >
+                <eui-icon-svg size="s" set="" icon="eui-ecl-edit"></eui-icon-svg>
+              </button>
+              <!-- Actions menu-->
+              <app-toc-actions-buttons
+                [isEditMode]="isEditMode"
+                [isUndoDisabled]="disableUndoButton()"
+                [isSaveDisabled]="disableSaveButton()"
+                [isCollapseToc]="isCollapseToc"
+                [isAnnotationsPaneCollapsed]="isAnnotationsPaneCollapsed"
+                [isVersionsPaneCollapsed]="isVersionsPaneCollapsed"
+                (handleExpandAll)="expandAll()"
+                (handleUndo)="handleUndo()"
+                (handleSave)="handleSave()"
+                (handleCancel)="handleCancel()"
+                (handleSaveAndClose)="handleSaveAndClose()"
+              >
+              </app-toc-actions-buttons>
+            </div>
+            <app-document-toc
+              [isEditMode]="isEditMode"
+              [tocItems]="tocItems"
+              [documentType]="documentType"
+              [documentRef]="documentRef"
+              (reBuildTocItems)="onRebuildTocItems($event)"
+              [readonly]="
                                   environmentService.isCouncil() &&
                                   documentService.documentType === 'memorandum'
                                 "
-                        ></app-document-toc>
-                    </eui-fieldset>
-                    <!-- versions -->
-                    <hr/>
-                    <eui-fieldset
-                            class="eui-u-mt-s"
-                            label="{{ 'page.editor.versions-pane.label' | translate }}"
-                            isExpandable
-                            [isExpanded]="isVersionsPaneExpanded"
-                            (expanded)="onVersionsPaneExpanded($event)"
-                    >
-                        <div class="eui-u-display-flex app-u-gap-m eui-u-mb-m">
-                            <button
-                                    euiButton
-                                    euiIconButton
-                                    euiSecondary
-                                    euiOutline
-                                    euiSizeS
-                                    [title]="
+            ></app-document-toc>
+          </eui-fieldset>
+          <!-- versions -->
+          <hr/>
+          <eui-fieldset
+            class="eui-u-mt-s"
+            label="{{ 'page.editor.versions-pane.label' | translate }}"
+            isExpandable
+            [isExpanded]="isVersionsPaneExpanded"
+            (expand)="onVersionsPaneExpanded($event)"
+          >
+            <div class="eui-u-display-flex app-u-gap-m eui-u-mb-m">
+              <button
+                euiButton
+                euiIconButton
+                euiSecondary
+                euiOutline
+                euiSizeS
+                [title]="
                   ((versionCompareService.compareModeEnabled$ | async)
                     ? 'page.editor.versions.compare-button.tooltip-disable'
                     : 'page.editor.versions.compare-button.tooltip-enable'
@@ -154,18 +155,18 @@
                     : 'page.editor.versions.compare-button.tooltip-enable'
                   ) | translate
                 "
-                                    (click)="toggleVersionComparisonView()"
-                            >
-                                <eui-icon-svg icon="documents:outline"></eui-icon-svg>
-                            </button>
+                (click)="toggleVersionComparisonView()"
+              >
+                <eui-icon-svg icon="documents:sharp"></eui-icon-svg>
+              </button>
 
-                            <button
-                                    euiButton
-                                    euiIconButton
-                                    euiSecondary
-                                    euiOutline
-                                    euiSizeS
-                                    [title]="
+              <button
+                euiButton
+                euiIconButton
+                euiSecondary
+                euiOutline
+                euiSizeS
+                [title]="
                   ((documentService.versionSearchOpen$ | async)
                     ? 'page.editor.versions.search-button.tooltip-disable'
                     : 'page.editor.versions.search-button.tooltip-enable'
@@ -193,7 +194,7 @@
                     <div class="row g-0">
                       <div class="col-md-3 version-search-form-type-label">
                         {{
-                        'page.editor.versions.search.form.type' | translate
+                          'page.editor.versions.search.form.type' | translate
                         }}:
                       </div>
                       <div class="col-md-7 no-g">
@@ -248,8 +249,8 @@
                       <div class="col-md-4 version-search-form-author-label">
                         <label for="author"
                         >{{
-                          'page.editor.versions.search.form.author'
-                            | translate
+                            'page.editor.versions.search.form.author'
+                              | translate
                           }}:</label
                         >
                       </div>
@@ -300,7 +301,7 @@
             isExpandable
             [isExpanded]="isContributionsPaneExpanded"
             *ngIf="showContributionsPane"
-            (expanded)="onContributionsPaneExpanded($event)"
+            (expand)="onContributionsPaneExpanded($event)"
           >
             <div class="eui-u-display-flex app-u-gap-m eui-u-mb-m">
               <button euiButton euiIconButton euiSecondary euiOutline euiSizeS>
@@ -322,10 +323,10 @@
       <eui-page-column
         #documentPane
         class="eui-u-p-none eui-page-column--no-scrollbars document-pane"
-        
+
       >
         <!-- leos-editing-pane is used in leosFloatingSpacePlugin.js -->
-     <eui-page-column-body
+        <eui-page-column-body
           class="leos-editing-pane"
           [ngStyle]="{
             height: (documentService.searchPaneOpen$ | async) ? '87%' : '100%'
@@ -406,7 +407,7 @@
       <eui-page-column
         #versionForViewPane
         class="eui-u-p-none eui-page-column--no-scrollbars document-pane"
-        
+
         *ngIf="pageMode === PageMode.ViewVersion"
       >
         <eui-page-column-body
@@ -436,7 +437,7 @@
       <eui-page-column
         #compareModePane
         class="eui-u-p-none eui-page-column--no-scrollbars document-pane"
-        
+
         *ngIf="pageMode === PageMode.CompareVersions"
       >
         <eui-page-column-body
@@ -482,30 +483,30 @@
         *ngIf="
           pageMode === PageMode.CompareVersions && !isAnnotationsPaneCollapsed
         "
-            ></app-resize-handle>
-            <!-- document annotations -->
-            <eui-page-column
-                #annotationsPane
-                class="eui-page-column--right-column annotations-pane"
-                [label]="'page.editor.annotations-pane.label' | translate"
-                isCollapsible
-                [isCollapsed]="isAnnotationsPaneCollapsed"
-                (collapsed)="onToggleAnnotationsPaneCollapsed()"
-                style="flex-basis: 580px"
-            *ngIf="showAnnotations">
-                <eui-page-column-body class="eui-u-flex-grow">
-                    <app-document-annotations
-                            [containerId]="mainContainerId"
-                            [connectedEntity]="connectedEntity"
-                            [proposalRef]="proposalRef"
-                            [permissions]="documentService.permissions$ | async"
-                            [showStatusFilter]="showStatusFilter"
-                            [collapsed]="isAnnotationsPaneCollapsed"
-                            (sidebarShown)="onSidebarShown()"
-                            *ngIf="!milestoneViewData"
-                    ></app-document-annotations>
-                </eui-page-column-body>
-            </eui-page-column>
+      ></app-resize-handle>
+      <!-- document annotations -->
+      <eui-page-column
+        #annotationsPane
+        class="eui-page-column--right-column annotations-pane"
+        [label]="'page.editor.annotations-pane.label' | translate"
+        isCollapsible
+        [isCollapsed]="isAnnotationsPaneCollapsed"
+        (collapsed)="onToggleAnnotationsPaneCollapsed()"
+        style="flex-basis: 580px"
+        *ngIf="showAnnotations">
+        <eui-page-column-body class="eui-u-flex-grow">
+          <app-document-annotations
+            [containerId]="mainContainerId"
+            [connectedEntity]="connectedEntity"
+            [proposalRef]="proposalRef"
+            [permissions]="documentService.permissions$ | async"
+            [showStatusFilter]="showStatusFilter"
+            [collapsed]="isAnnotationsPaneCollapsed"
+            (sidebarShown)="onSidebarShown()"
+            *ngIf="!milestoneViewData"
+          ></app-document-annotations>
+        </eui-page-column-body>
+      </eui-page-column>
 
       <!-- splitter: document annotations & document:contribution
                  Note: It actually resizes the two document panes -->
@@ -518,35 +519,35 @@
       <eui-page-column
         #contributionViewPane
         class="eui-u-p-none eui-page-column--no-scrollbars document-pane contribution-view-merge-pane"
-        
+
         *ngIf="pageMode === PageMode.Contribution"
       >
         <eui-page-column-header-body>
           <div
-                  class="eui-u-overflow-auto eui-u-flex-justify-content-between eui-u-width-100 app-u-gap-xs"
-                  style="min-height: 35.99px; text-align: center;"
+            class="eui-u-overflow-auto eui-u-flex-justify-content-between eui-u-width-100 app-u-gap-xs"
+            style="min-height: 35.99px; text-align: center;"
           >
             <h4
-                    class="eui-u-font-size-s"
-                    *ngIf="(mergeContributionService.contributionSelections$ | async) === 0"
+              class="eui-u-font-size-s"
+              *ngIf="(mergeContributionService.contributionSelections$ | async) === 0"
             >
               {{
-              'page.editor.contribution.view.text.select-revisions'
-                      | translate
+                'page.editor.contribution.view.text.select-revisions'
+                  | translate
               }}
             </h4>
             <h4
-                    class="eui-u-font-size-s"
-                    *ngIf="(mergeContributionService.contributionSelections$ | async) > 0"
+              class="eui-u-font-size-s"
+              *ngIf="(mergeContributionService.contributionSelections$ | async) > 0"
             >
               {{
-              'page.editor.contribution.view.text.revisions-selected'
-                      | translate
-                      : {
-                        selected:
-                          mergeContributionService.contributionSelections$ | async,
-                        all: (contributionChanges$ | async).length
-                      }
+                'page.editor.contribution.view.text.revisions-selected'
+                  | translate
+                  : {
+                    selected:
+                      mergeContributionService.contributionSelections$ | async,
+                    all: (contributionChanges$ | async).length
+                  }
               }}
             </h4>
           </div>
@@ -615,59 +616,59 @@
 </eui-page>
 
 <app-download-econsilium-modal
-        *ngIf="documentRef"
-        #eConsiliumModal
+  *ngIf="documentRef"
+  #eConsiliumModal
 ></app-download-econsilium-modal>
 <app-proposal-milestone-view
-    #milestoneViewDialog
-    [milestone]="milestoneViewData"
-    (closed)="onMilestoneViewDialogClosed()"
-    *ngIf="milestoneViewData"
+  #milestoneViewDialog
+  [milestone]="milestoneViewData"
+  (closed)="onMilestoneViewDialogClosed()"
+  *ngIf="milestoneViewData"
 ></app-proposal-milestone-view>
 <eui-dialog
-    #openEditorDialog
-    [title]="'page.editor.open.editor.dialog.title' | translate"
-    [acceptLabel]="'global.actions.confirm' | translate"
-    [width]="'25vw'"
-    [isHandleCloseOnAccept]="true"
-    [isHandleCloseOnDismiss]="true"
-    [hasCloseButton]="false"
-    (clickOutside)="onCancelClose()"
-    (close)="onCancelClose()"
-    (accept)="onConfirmClose()"
-    (dismiss)="onCancelClose()"
+  #openEditorDialog
+  [title]="'page.editor.open.editor.dialog.title' | translate"
+  [acceptLabel]="'global.actions.confirm' | translate"
+  [width]="'25vw'"
+  [isHandleCloseOnAccept]="true"
+  [isHandleCloseOnDismiss]="true"
+  [hasCloseButton]="false"
+  (clickOutside)="onCancelClose()"
+  (close)="onCancelClose()"
+  (accept)="onConfirmClose()"
+  (dismiss)="onCancelClose()"
 >
-    <p>{{ 'page.editor.open.editor.dialog.body' | translate }}</p>
+  <p>{{ 'page.editor.open.editor.dialog.body' | translate }}</p>
 </eui-dialog>
 
 <!-- unsaved data dialog -->
 <eui-dialog
-    #unSavedDialog
-    [title]="getTranlsations('page.editor.toc.unsaved-changes-dialog.title')"
-    [isHandleCloseOnAccept]="true"
-    [isHandleCloseOnDismiss]="true"
+  #unSavedDialog
+  [title]="getTranlsations('page.editor.toc.unsaved-changes-dialog.title')"
+  [isHandleCloseOnAccept]="true"
+  [isHandleCloseOnDismiss]="true"
 >
-    <p euiSizeXL>
-        {{ 'page.editor.toc.unsaved-changes-dialog.body' | translate }}
-    </p>
-    <eui-dialog-footer>
-        <div class="eui-u-display-flex eui-u-flex-row eui-u-flex-justify-content-end" style="gap: 0.5rem">
-            <button
-                    euiButton
-                    class="mr-2"
-                    euiSecondary
-                    (click)="hanldeUnSaveDialogClose(false)"
-            >
-                {{ 'page.editor.toc.unsaved-changes-dialog.close' | translate }}
-            </button>
-            <button
-                    class=""
-                    euiButton
-                    euiPrimary
-                    (click)="hanldeUnSaveDialogClose(true)"
-            >
-                {{ 'page.editor.toc.unsaved-changes-dialog.save' | translate }}
-            </button>
-        </div>
-    </eui-dialog-footer>
+  <p euiSizeXL>
+    {{ 'page.editor.toc.unsaved-changes-dialog.body' | translate }}
+  </p>
+  <eui-dialog-footer>
+    <div class="eui-u-display-flex eui-u-flex-row eui-u-flex-justify-content-end" style="gap: 0.5rem">
+      <button
+        euiButton
+        class="mr-2"
+        euiSecondary
+        (click)="hanldeUnSaveDialogClose(false)"
+      >
+        {{ 'page.editor.toc.unsaved-changes-dialog.close' | translate }}
+      </button>
+      <button
+        class=""
+        euiButton
+        euiPrimary
+        (click)="hanldeUnSaveDialogClose(true)"
+      >
+        {{ 'page.editor.toc.unsaved-changes-dialog.save' | translate }}
+      </button>
+    </div>
+  </eui-dialog-footer>
 </eui-dialog>

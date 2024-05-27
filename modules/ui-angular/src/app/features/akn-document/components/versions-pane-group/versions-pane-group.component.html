@@ -1,10 +1,10 @@
 <eui-card class="version-panes" euiNoShadow *ngIf="!isFilteredOut">
   <eui-card-header>
-    <eui-card-header-title>{{ title | async }}</eui-card-header-title>
+    <eui-card-header-title>{{ title$ | async }}</eui-card-header-title>
     <eui-card-header-subtitle *ngIf="description">
       {{ description }}
     </eui-card-header-subtitle>
-    <eui-card-header-subtitle>{{ subtitle | async }}</eui-card-header-subtitle>
+    <eui-card-header-subtitle>{{ subtitle$ | async }}</eui-card-header-subtitle>
     <eui-card-header-right-content>
       <eui-chip euiSizeS euiPrimary *ngIf="isMilestone">
         <span
@@ -54,7 +54,7 @@
       >
         <div>{{ formatVersionNumber(version) }}</div>
         <div class="title">{{ formatTitle(version) }}</div>
-        <div>
+        <div class="">
           <app-version-actions-dropdown
             [version]="version"
             *ngIf="

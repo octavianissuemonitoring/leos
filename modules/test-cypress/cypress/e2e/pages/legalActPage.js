@@ -9,7 +9,7 @@ class legalActPage extends headerPage {
         previousIconActionMenu: () => cy.get(".leos-actions.Vaadin-Icons span[data-widget-type='insert.before'][style='display: inline-block;']"),
         nextIconActionMenu: () => cy.get(".leos-actions.Vaadin-Icons span[data-widget-type='insert.after'][style='display: inline-block;']"),
         deleteIconActionMenu: () => cy.get(".leos-actions.Vaadin-Icons span[data-widget-type='delete'][style='display: inline-block;']"),
-        trackChangesEnableToggle: () => cy.get("#SEE-TRACK_CHANGES-ID").find("input").first()
+        trackChangesEnableToggle: () => cy.get("#SEE-TRACK_CHANGES-ID").find("eui-slide-toggle").first()
     }
 
     clickCloseBtn() {
