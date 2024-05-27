@@ -11,7 +11,15 @@ import {
 } from '@eui/core';
 import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
-import { map, Observable, of, Subscription } from 'rxjs';
+import {
+  map,
+  Observable,
+  of,
+  Subject,
+  Subscription,
+  take,
+  takeUntil,
+} from 'rxjs';
 
 import { AppConfigService } from '@/core/services/app-config.service';
 import { AppLocalStorageService } from '@/core/services/app-local-storage.service';
@@ -41,12 +49,10 @@ export class AppComponent implements OnInit, OnDestroy {
   // Observe state changes
   userState: Observable<UserState>;
   // an array to keep all subscriptions and easily unsubscribe
-  subs: Subscription[] = [];
   i18nState: Observable<I18nState>;
   userPreferencesState: Observable<UserPreferences>;
   profile: Profile;
   isNotificationsShown$: Observable<boolean>;
-  contentAvailable$: Observable<boolean>;
   listSupportButtons = [
     { id: 1, label: 'app.support.contact-us' },
     { id: 2, label: 'app.support.learn' },
@@ -55,6 +61,8 @@ export class AppComponent implements OnInit, OnDestroy {
   ];
 
   notifications: Notification[];
+
+  private destroy$ = new Subject<void>();
 
   constructor(
     private store: Store<any>,
@@ -69,41 +77,36 @@ export class AppComponent implements OnInit, OnDestroy {
     this.i18nState = this.store.select(getI18nState);
     this.userPreferencesState = this.store.select(getUserPreferences);
     this.userState = this.store.select(getUserState);
-    this.subs.push(
-      this.userState.subscribe((user: UserState) => {
+    this.userState
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((user: UserState) => {
         this.userInfos = { ...user };
-      }),
-    );
+      });
     this.webSocket.connect();
   }
 
   ngOnInit() {
     const lang = this.storage.get('lang') ?? 'en';
-    this.checkIfContentAvailable();
     this.store.dispatch(new UpdateUserPreferencesAction({ lang }));
-    this.subs.push(
-      this.config.config.subscribe((config) => {
-        this.headerTitleHtml = config.headerTitle;
-        this.profile = config.profile;
-      }),
-    );
 
-    this.subs.push(
-      this.notificationsService
-        .fetchNotifications()
-        .subscribe((notifications) => {
-          this.notifications = notifications;
-          this.checkIfContentAvailable();
-        }),
-    );
+    this.config.config.pipe(takeUntil(this.destroy$)).subscribe((config) => {
+      this.headerTitleHtml = config.headerTitle;
+      this.profile = config.profile;
+    });
 
-    this.subs.push(
-      this.i18nState.subscribe((state) => {
-        const activeLang = state.activeLang ?? 'en';
-        this.translateService.use(activeLang);
-        this.storage.set('lang', activeLang);
-      }),
-    );
+    this.notificationsService.notifications$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((notifs) => {
+        this.notifications = notifs;
+      });
+
+    this.notificationsService.fetchNotifications().pipe(take(1)).subscribe();
+
+    this.i18nState.pipe(takeUntil(this.destroy$)).subscribe((state) => {
+      const activeLang = state.activeLang ?? 'en';
+      this.translateService.use(activeLang);
+      this.storage.set('lang', activeLang);
+    });
   }
 
   get showLoggedUser() {
@@ -113,7 +116,8 @@ export class AppComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.webSocket.removeSession();
     this.webSocket.disconnect();
-    this.subs.forEach((s: Subscription) => s.unsubscribe());
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   onListItemClicked(item) {
@@ -150,20 +154,5 @@ export class AppComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       this.notificationsService.toggleNotifications();
     }, 10);
-  }
-
-  checkIfContentAvailable(): void {
-    if (this.notifications) {
-      this.contentAvailable$ = of(this.notifications).pipe(
-        map((notifications) =>
-          notifications.some((notification) => {
-            const currentTime = Math.floor(Date.now() / 1000);
-            return notification.end > currentTime;
-          }),
-        ),
-      );
-    } else {
-      this.contentAvailable$ = of(false);
-    }
   }
 }

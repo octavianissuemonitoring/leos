@@ -2,7 +2,7 @@ class uploadDocumentPage {
     elements = {
         chooseFileInputBtn: () => cy.get("input[type='file']"),
         documentTitle: () => cy.get('input#docPurpose'),
-        activeStepLabel: () => cy.get('div.ux-wizard-step--active .ux-wizard-step__label-wrapper-label'),
+        activeStepLabel: () => cy.get('div.eui-wizard-step--active .eui-wizard-step__label-wrapper'),
         createBtn: () => cy.get('app-proposal-upload-wizard .app-dialog-footer-content button.eui-button.eui-button--primary')
     }
 

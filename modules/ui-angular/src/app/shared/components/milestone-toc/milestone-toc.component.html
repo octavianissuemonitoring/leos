@@ -25,11 +25,11 @@
           *ngIf="!treeControl.isExpanded(node)"
           icon="eui-chevron-forward"
         ></eui-icon-svg>
-        <eui-icon
+        <eui-icon-svg
           matTreeNodeToggle
           *ngIf="treeControl.isExpanded(node)"
           icon="eui-chevron-down"
-        ></eui-icon>
+        ></eui-icon-svg>
         <span class="label-extended" (click)="hanldeNodeSelect(node)">{{
           node.name
         }}</span>

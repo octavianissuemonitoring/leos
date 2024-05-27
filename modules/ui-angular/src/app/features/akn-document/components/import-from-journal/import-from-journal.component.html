@@ -42,7 +42,7 @@
         <eui-icon-svg
           euiDanger
           size="s"
-          class="eui-exclamation-circle"
+          icon="eui-alert-circle"
           [euiTooltip]="
             'dialog.import-from-journal.search.number-errorTooltip' | translate
           "
@@ -67,17 +67,20 @@
       euiInputGroup
       class="eui-u-width-auto eui-u-flex-row eui-u-flex-align-items-center"
     >
-      <button euiButton euiPrimary type="submit" [isLoading]="searching">
-        {{ 'dialog.import-from-journal.search.search-button' | translate }}
+      <button euiButton euiPrimary type="submit">
+        <eui-icon-svg *ngIf="searching" isLoading></eui-icon-svg>
+        <span>
+          {{ 'dialog.import-from-journal.search.search-button' | translate }}
+        </span>
       </button>
-      <span
-        euiIcon
+      <eui-icon-svg
         euiInfo
-        class="eui-icon eui-icon-info-circle eui-u-ml-m"
+        icon="eui-ecl-information"
+        class="eui-u-ml-m"
         [euiTooltip]="
           'dialog.import-from-journal.search.info-tooltip' | translate
         "
-      ></span>
+      ></eui-icon-svg>
     </div>
   </form>
   <div translate="dialog.import-from-journal.prompt"></div>
@@ -97,11 +100,7 @@
       (click)="toggleSelectAllRecitals()"
     >
       <eui-icon-svg
-        [icon]="
-          allRecitalsSelected
-            ? 'eui-checkbox'
-            : 'eui-checkbox-outline'
-        "
+        [icon]="allRecitalsSelected ? 'eui-checkbox' : 'eui-checkbox-outline'"
         [euiPrimary]="allRecitalsSelected"
       ></eui-icon-svg>
       <span
@@ -117,11 +116,7 @@
       (click)="toggleSelectAllArticles()"
     >
       <eui-icon-svg
-        [icon]="
-          allArticlesSelected
-            ? 'eui-checkbox'
-            : 'eui-checkbox-outline'
-        "
+        [icon]="allArticlesSelected ? 'eui-checkbox' : 'eui-checkbox-outline'"
         [euiPrimary]="allArticlesSelected"
       ></eui-icon-svg>
       <span

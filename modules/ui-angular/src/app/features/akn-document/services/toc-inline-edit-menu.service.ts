@@ -253,6 +253,50 @@ export abstract class TocInlineEditMenuService {
       ],
     };
   }
+  // protected buildChapterItem(
+  //   node: TableOfContentItemVO,
+  // ): EuiDropdownButtonMenuItem {
+  //   const toc = this.tocService.getCurrentToc();
+  //   const chapterTocVos =  this.flatten(toc.filter(obj => obj.tocItem.aknTag === "BODY" || obj.tocItem.aknTag === MAIN_BODY)[0].childItems)
+  //     .filter(obj => obj.tocItem.aknTag === node.tocItem.aknTag);
+
+  //   if(chapterTocVos.length > 0 ) {
+  //     switch (chapterTocVos[0].number) {
+  //       case 'I':
+  //         node.tocItem.numberingType = 'ROMAN_UPPER';
+  //         break;
+  //       case '1':
+  //         node.tocItem.numberingType = 'HIGHER_ELEMENT_NUM';
+  //         break;
+  //       default:
+  //         break;
+  //     }
+  //   }
+  //   return {
+  //     id: CHAPTER_NUMBER_CHANGE_ID,
+  //     label: this.translateService.instant(
+  //       'toc.edit.window.item.list.type.change.numbering',
+  //     ),
+  //     children: [
+  //       {
+  //         id: CHAPTER_NUMBER_ROMAN,
+  //         label: this.translateService.instant(
+  //           'toc.edit.window.item.regular.chapter.num.roman',
+  //         ),
+  //         disabled: node.tocItem.aknTag === 'CHAPTER' && node.tocItem.numberingType === 'ROMAN_UPPER',
+  //         command: () => this.handleHighSubdivChangeNumbering('ROMAN_UPPER', toc, chapterTocVos),
+  //       },
+  //       {
+  //         id: CHAPTER_NUMBER_ARABIC,
+  //         label: this.translateService.instant(
+  //           'toc.edit.window.item.regular.chapter.num.arabic',
+  //         ),
+  //         disabled: node.tocItem.aknTag === 'CHAPTER' && node.tocItem.numberingType === 'HIGHER_ELEMENT_NUM',
+  //         command: () => this.handleHighSubdivChangeNumbering('HIGHER_ELEMENT_NUM', toc, chapterTocVos),
+  //       },
+  //     ],
+  //   };
+  // }
 
   //  protected buildChapterItem(
   //    node: TableOfContentItemVO,
@@ -563,7 +607,7 @@ export abstract class TocInlineEditMenuService {
       nodeTargetParent,
       position,
     );
-    this.setIsGoingToMove(false, null);
+    //this.setIsGoingToMove(false, null);
   }
 
   private validateAndMove(
@@ -649,7 +693,7 @@ export abstract class TocInlineEditMenuService {
   }
 
   private onCancelMove() {
-    this.setIsGoingToMove(false, null);
+   // this.setIsGoingToMove(false, null);
   }
 
   private isDeletedOrMoved(selectedNode: TableOfContentItemVO) {

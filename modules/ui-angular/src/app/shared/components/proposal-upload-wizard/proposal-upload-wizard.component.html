@@ -11,9 +11,12 @@
         ) | translate
       "
             [isCompleted]="step1Complete"
+            class="eui-u-font-l"
+            style="margin: 1rem;"
     >
             <form [formGroup]="uploadForm" enctype="multipart/form-data">
-                <span>{{ 'page.workspace.upload-cn.button.label' | translate }}</span>
+                <span class="eui-u-font-m"
+                >{{ 'page.workspace.upload-cn.button.label' | translate }}</span>
                 <eui-file-upload
                     #uploadFile
                     formControlName="legFile"

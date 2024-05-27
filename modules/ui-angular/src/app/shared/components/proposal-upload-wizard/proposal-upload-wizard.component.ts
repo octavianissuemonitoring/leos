@@ -5,6 +5,7 @@ import {
   Inject,
   OnDestroy,
   OnInit,
+  Renderer2,
   ViewChild,
 } from '@angular/core';
 import {
@@ -61,6 +62,7 @@ export class ProposalUploadWizardComponent implements OnInit, OnDestroy {
     private proposalService: ProposalService,
     private router: Router,
     private cdr: ChangeDetectorRef,
+    private renderer: Renderer2,
     public translateService: TranslateService,
     public environmentService: EnvironmentService,
   ) {}
@@ -74,6 +76,22 @@ export class ProposalUploadWizardComponent implements OnInit, OnDestroy {
     this.initCreateForm();
   }
 
+  ngAfterViewInit() {
+    setTimeout(() => {
+      const targetElement = document.querySelector('.eui-dialog-container');
+      if (targetElement) {
+        const grandParentElement = targetElement.parentElement;
+        if (grandParentElement) {
+          this.renderer.addClass(
+            grandParentElement,
+            'cdk-overlay-panel-upload',
+          );
+        }
+      }
+      this.cdr.detectChanges();
+    }, 0);
+  }
+  
   handleSelectTemplate(template: CatalogItem | null) {
     this.selectedTemplate = template;
     this.updateTemplateAndLanguage();

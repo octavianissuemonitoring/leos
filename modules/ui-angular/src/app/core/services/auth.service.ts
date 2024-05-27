@@ -84,11 +84,7 @@ export class AuthService implements OnDestroy {
 
   markTokenAsExpired(token: string | null) {
     const storedTokenData = this.loadTokenData();
-    console.debug(
-      '[auth.service] markTokenAsExpired - expired: "%s", localStorage: "%s"',
-      token,
-      JSON.stringify(storedTokenData),
-    ); // DEBUG
+    console.debug('[auth.service] markTokenAsExpired '); // DEBUG
     if (token === storedTokenData?.accessToken) {
       console.debug('[auth.service] markTokenAsExpired - removing'); // DEBUG
       this.storage.remove(AuthService.TOKEN_KEY);
@@ -269,10 +265,7 @@ export class AuthService implements OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: ({ accessToken, expiresIn }) => {
-          console.debug('[auth.service] renewAccessToken - token renewed', {
-            accessToken,
-            expiresIn,
-          }); // DEBUG
+          console.debug('[auth.service] renewAccessToken - token renewed'); // DEBUG
           this.storeTokenData({ accessToken, expiresIn });
         },
         error: (requestError: HttpErrorResponse) => {

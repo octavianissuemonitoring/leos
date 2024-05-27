@@ -1,10 +1,12 @@
 import {
+  ChangeDetectorRef,
   Component,
   EventEmitter,
   Input,
   OnDestroy,
   OnInit,
   Output,
+  Renderer2,
   ViewChild,
 } from '@angular/core';
 import {
@@ -45,6 +47,8 @@ export class AddMilestoneDialogComponent implements OnInit, OnDestroy {
     private fb: FormBuilder,
     private proposalDetailsService: ProposalDetailsService,
     private translateService: TranslateService,
+    private renderer: Renderer2,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -54,6 +58,22 @@ export class AddMilestoneDialogComponent implements OnInit, OnDestroy {
     this.defaultType = this.types[0];
     this.buildForm();
     this.handleChanges();
+  }
+
+  ngAfterViewInit() {
+   setTimeout(() => {
+     const targetElement = document.querySelector('.eui-dialog-container');
+     if (targetElement) {
+       const grandParentElement = targetElement.parentElement;
+       if (grandParentElement) {
+         this.renderer.addClass(
+           grandParentElement,
+           'cdk-overlay-panel-milestone',
+         );
+       }
+     }
+     this.cdr.detectChanges();
+   }, 0);
   }
 
   ngOnDestroy(): void {

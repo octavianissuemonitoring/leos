@@ -88,47 +88,40 @@
             <eui-icon-svg icon="eui-ellipsis-vertical"></eui-icon-svg>
           </button>
           <eui-dropdown-content>
-            <ul euiList>
-              <li euiListItem>
-                <button euiListItem (click)="openMilestoneViewDialog(row, proposal.cloneProposalMetadataVO?.clonedProposal)">
-                  {{
-                    'page.collection.milestones.actions.view-milestone'
-                      | translate
-                  }}
-                </button>
-              </li>
-              <ng-container *appShowOnInstance="['ec', 'os']">
-                <li euiListItem>
-                  <button
-                    euiListItem
-                    (click)="openMilestoneSendCopyForContributionDialog(row)"
-                    *ngIf="!proposal.cloneProposalMetadataVO?.clonedProposal"
-                  >
-                    {{
-                      'page.collection.milestones.actions.send-copy-for-contribution'
-                        | translate
-                    }}
-                  </button>
-                  <button
-                    euiListItem
-                    (click)="openAnnotationWarningModal(row)"
-                    [disabled]="row.status !== milestoneStatus.Ready"
-                    *ngIf="proposal.cloneProposalMetadataVO?.clonedProposal"
-                  >
-                    {{
-                      'page.collection.milestones.actions.send-revision-for-merge'
-                        | translate
-                    }}
-                  </button>
-                </li>
-              </ng-container>
-              <li euiListItem>
-                <button euiListItem
-                        (click)="onDownloadMilestone(row)">
-                  {{ 'page.collection.actions-dropdown.download' | translate }}
-                </button>
-              </li>
-            </ul>
+            <button euiDropdownItem
+                    (click)="openMilestoneViewDialog(row, proposal.cloneProposalMetadataVO?.clonedProposal)">
+              {{
+                'page.collection.milestones.actions.view-milestone'
+                  | translate
+              }}
+            </button>
+            <ng-container *appShowOnInstance="['ec', 'os']">
+              <button
+                euiDropdownItem
+                (click)="openMilestoneSendCopyForContributionDialog(row)"
+                *ngIf="!proposal.cloneProposalMetadataVO?.clonedProposal"
+              >
+                {{
+                  'page.collection.milestones.actions.send-copy-for-contribution'
+                    | translate
+                }}
+              </button>
+              <button
+                euiDropdownItem
+                (click)="openAnnotationWarningModal(row)"
+                [disabled]="row.status !== milestoneStatus.Ready"
+                *ngIf="proposal.cloneProposalMetadataVO?.clonedProposal"
+              >
+                {{
+                  'page.collection.milestones.actions.send-revision-for-merge'
+                    | translate
+                }}
+              </button>
+            </ng-container>
+            <button euiDropdownItem
+                    (click)="onDownloadMilestone(row)">
+              {{ 'page.collection.actions-dropdown.download' | translate }}
+            </button>
           </eui-dropdown-content>
         </eui-dropdown>
       </td>
@@ -143,8 +136,9 @@
           "
         >
           <div class="icon-container">
-          <eui-icon *ngIf="clonedMilestone.contributionChanged" euiPrimary iconClass="eui-icon-info-circle eui-icon-1x"></eui-icon>
-          <span class="tooltip" [innerHTML]="'page.collection.milestones.component.tooltip' | translate"></span>
+            <eui-icon *ngIf="clonedMilestone.contributionChanged" euiPrimary
+                      iconClass="eui-icon-info-circle eui-icon-1x"></eui-icon>
+            <span class="tooltip" [innerHTML]="'page.collection.milestones.component.tooltip' | translate"></span>
           </div>
           {{ clonedMilestone.title }}
         </td>

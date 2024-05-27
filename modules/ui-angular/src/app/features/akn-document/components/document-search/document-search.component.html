@@ -31,7 +31,7 @@
           {{ doc.searchResultsCounter$ | async }}</span
         >
         <eui-icon-svg
-          icon="search-m"
+          icon="eui-search"
           *ngIf="(doc.searchResultsCounter$ | async) === 0 && !isSearchActive()"
         ></eui-icon-svg>
         <span

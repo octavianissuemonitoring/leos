@@ -1,7 +1,7 @@
 class navigationPane {
     elements = {
-        editBtn: () => cy.get('.eui-icon-edit'),
-        cancelBtn: () => cy.get('.eui-icon-times'),
+        editBtn: () => cy.get('eui-icon-svg[icon="eui-ecl-edit"]'),
+        cancelBtn: () => cy.get('eui-icon-svg[icon="eui-close"]'),
         menuOptions: () => cy.get('div.eui-list-item__container span')
     }
     
