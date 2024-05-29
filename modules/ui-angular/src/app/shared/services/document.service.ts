@@ -1249,6 +1249,10 @@ export class DocumentService {
     return null;
   }
 
+  toggleUserGuidanceOff() {
+    this.userGuidanceVisibleBS.next(false);
+  }
+
   private setSearchResultsCounter(count: number) {
     this.searchResultsCounterBS.next(count);
   }
