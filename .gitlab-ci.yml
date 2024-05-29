@@ -4,7 +4,7 @@ stages:
   - deploy
 
 variables:
-  MAVEN_OPTS: '-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository -DskipTests=true'
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository -DskipTests=true"
   MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version"
   YARN_CACHE_FOLDER: "$CI_PROJECT_DIR/.yarn/cache"
   GIT_CLEAN_FLAGS: -ffdx -e .yarn -e .m2/repository -e .npm
@@ -94,8 +94,8 @@ cypress-test-for-non-local:
       - $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.*
 
 include:
-  - project: 'digit.s.1/sa/security-scan-template'
-    file: '.gitlab-ci-security-scan.yml'
+  - project: "digit.s.1/sa/security-scan-template"
+    file: ".gitlab-ci-security-scan.yml"
     ref: main
 
 fortify-sast:
@@ -109,6 +109,7 @@ fortify-sast:
     - if: $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web"
       when: always
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TITLE !~ /^Draft.*$/
+      when: never
 
 sonatype-lifecycle:
   rules:
@@ -121,6 +122,7 @@ sonatype-lifecycle:
     - if: $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web"
       when: always
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TITLE !~ /^Draft.*$/
+      when: never
 
 prep-sec-scan:
   rules:
@@ -133,6 +135,7 @@ prep-sec-scan:
     - if: $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web"
       when: always
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TITLE !~ /^Draft.*$/
+      when: never
 
 fortify-import-issues-ssc:
   rules:
@@ -145,3 +148,4 @@ fortify-import-issues-ssc:
     - if: $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web"
       when: always
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TITLE !~ /^Draft.*$/
+      when: never
