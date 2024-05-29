@@ -96,6 +96,7 @@ export class DocumentComponent
 
   ngOnDestroy(): void {
     this.documentService.setIsEditorOpen(false);
+    this.documentService.toggleUserGuidanceOff();
     this.bookmarkMutationObserver?.disconnect();
     if (!this.readonly) {
       this.documentService.clearDocumentState();
