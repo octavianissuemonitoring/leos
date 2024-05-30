@@ -32,7 +32,7 @@
         }}</a>
       <ng-container>
         <button euiDropdownItem *ngIf="permissions.includes('CAN_DELETE')" (click)="handleConfirmationDelete()"
-                euiDanger>
+                class=eui-u-color-danger-100>
           {{ 'global.actions.delete' | translate }}
         </button>
         <app-confirm-delete-dialog

@@ -19,12 +19,12 @@
 
       <eui-toolbar-items [euiPositionRight]="false">
         <eui-toolbar-item>
-          <a euiButton euiPrimary [href]="headerLogoUrl">
+          <a euiButton euiPrimary [href]="headerLogoUrl" [appMoveToLeftSideToolbar]="'eui-toolbar__left'">
             {{ 'app.breadcrumb.home' | translate }}
           </a>
         </eui-toolbar-item>
         <eui-toolbar-item>
-          <eui-dropdown>
+          <eui-dropdown [appMoveToLeftSideToolbar]="'eui-toolbar__left'">
             <button euiButton euiPrimary>
             <span euiLabel>{{
                 'page.workspace.filter.filters.roles.support' | translate

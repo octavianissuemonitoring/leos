@@ -37,6 +37,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { EuiDropdownModule } from '@eui/components/eui-dropdown';
 import { DynamicDropdownHoverComponent } from '@/shared/components/dynamic-dropdown-hover/dynamic-dropdown-hover.component';
 import { DynamicDropdownClickComponent } from '@/shared/components/dynamic-dropdown-click/dynamic-dropdown-click.component';
+import { MoveToLeftSideToolbarDirective } from './directives/MoveToLeftSideToolbar.directive';
 
 @NgModule({
   imports: [
@@ -60,6 +61,7 @@ import { DynamicDropdownClickComponent } from '@/shared/components/dynamic-dropd
     ShowOnInstanceDirective,
     UserHasPermissionDirective,
     HideOnClickOutsideDirective,
+    MoveToLeftSideToolbarDirective,
     ProposalCreateDraftComponent,
     ProposalCreateFormComponent,
     ProposalCreateTemplateSelectorComponent,
@@ -91,6 +93,7 @@ import { DynamicDropdownClickComponent } from '@/shared/components/dynamic-dropd
     ShowOnInstanceDirective,
     UserHasPermissionDirective,
     HideOnClickOutsideDirective,
+    MoveToLeftSideToolbarDirective,
     ProposalCreateTemplateSelectorComponent,
     ConfirmDeleteDialogComponent,
     ConfirmDialogComponent,
