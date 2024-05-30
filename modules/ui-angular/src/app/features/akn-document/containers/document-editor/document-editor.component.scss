@@ -77,7 +77,8 @@
   }
 
   .eui-page-column__header-left-content-label {
-    font-size: var(--eui-base-font-size-s);
+    font-size: var(--eui-base-font-size-s) !important;
+    font-weight: bolder !important;
   }
 
   .eui-common-header__label-text {

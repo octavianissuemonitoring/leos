@@ -4,7 +4,7 @@
     <eui-card-header-subtitle *ngIf="description">
       {{ description }}
     </eui-card-header-subtitle>
-    <eui-card-header-subtitle>{{ subtitle$ | async }}</eui-card-header-subtitle>
+    <eui-card-header-subtitle class="eui-u-font-light eui-u-font-s">{{ subtitle$ | async }}</eui-card-header-subtitle>
     <eui-card-header-right-content>
       <eui-chip euiSizeS euiPrimary *ngIf="isMilestone">
         <span
