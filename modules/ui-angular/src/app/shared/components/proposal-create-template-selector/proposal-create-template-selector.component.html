@@ -45,7 +45,9 @@
                 [attr.aria-label]="isExpanded ? 'Collapse All' : 'Expand All'"
         >
             <eui-icon-svg
-                    [icon]="isExpanded ? 'eui-arrow-down' : 'eui-arrow-up'"
+                    [icon]="isExpanded ? 'contract' : 'expand'"
+                    set="outline"
+                    size="l"
             ></eui-icon-svg>
         </button>
     </div>
@@ -55,6 +57,7 @@
             (selectionChange)="onNodeClick($event)"
             [nodeTemplateRef]="nodeTemplateCustom2"
             [nodes]="treeNodes"
+            #treeComponent
     >
     </eui-tree>
 </div>
@@ -67,7 +70,7 @@
         <label
                 euiLabel
                 [euiDisabled]="node?.treeContentBlock?.disabled"
-                class="eui-u-text-truncate eui-u-p-2xs"
+                class="eui-u-text-truncate eui-u-p-2xs eui-u-color-grey-75"
                 [class.eui-label--selected]="node?.isSelected"
                 [class.eui-u-cursor-pointer]="node?.selectable">
             {{ node?.treeContentBlock?.label }}

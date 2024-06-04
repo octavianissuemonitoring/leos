@@ -1,4 +1,4 @@
-import { Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit, Renderer2, ViewChild } from '@angular/core';
 import {
   FormBuilder,
   FormControl,
@@ -44,6 +44,8 @@ export class ProposalCreateWizardComponent implements OnInit, OnDestroy {
     private proposalService: ProposalService,
     private router: Router,
     private translateService: TranslateService,
+    private renderer: Renderer2,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnDestroy(): void {
@@ -53,6 +55,22 @@ export class ProposalCreateWizardComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.initCreateForm();
+  }
+
+  ngAfterViewInit() {
+    setTimeout(() => {
+      const targetElement = document.querySelector('.eui-dialog-container');
+      if (targetElement) {
+        const grandParentElement = targetElement.parentElement;
+        if (grandParentElement) {
+          this.renderer.addClass(
+            grandParentElement,
+            'cdk-overlay-panel-upload',
+          );
+        }
+      }
+      this.cdr.detectChanges();
+    }, 0);
   }
 
   handleSelectTemplate(template: CatalogItem | null) {
