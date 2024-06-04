@@ -17,7 +17,8 @@
                     <FRBRuri value=""/>
                     <FRBRdate date="2999-01-01" name=""/>
                     <FRBRauthor href=""/>
-                    <FRBRlanguage language="en"/>
+                    <FRBRlanguage language="en"
+                     xml:id="FRBRlanguage"/>
                 </FRBRExpression>
                 <FRBRManifestation>
                     <FRBRthis value=""/>
@@ -81,7 +82,7 @@
 				<p xml:id="_coverpage__container_associatedReferences__p"/>
 			</container>
             <container name="mainDocLanguage" xml:id="_coverpage__container_2">
-                <p xml:id="_coverpage__container_2__p"><inline name="language" refersTo="~_FRBRlanguage" xml:id="_coverpage__container_2__p_inline">EN</inline></p>
+                <p xml:id="_coverpage__container_2__p"><inline name="language" refersTo="~FRBRlanguage" xml:id="_coverpage__container_2__p_inline">EN</inline></p>
             </container>
         </coverPage>
         <collectionBody xml:id="_body">
