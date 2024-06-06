@@ -142,9 +142,8 @@ export abstract class DocumentActionsService {
       this.appConfigService.config,
       this.documentService.documentConfig$,
       this.documentService.permissions$,
-      this.documentService.isEditorOpen$,
       this.pageModeService.pageMode$,
-    ]).subscribe(([appConfig, config, permissions, _, pageMode]) => {
+    ]).subscribe(([appConfig, config, permissions, pageMode]) => {
       this.profile = appConfig.profile;
       this.documentConfig = config;
       this.pageMode = pageMode;
