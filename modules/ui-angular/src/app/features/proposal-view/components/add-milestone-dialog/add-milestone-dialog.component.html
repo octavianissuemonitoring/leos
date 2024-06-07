@@ -42,11 +42,11 @@
         formControlName="milestonesType"
         class="milestones-select"
       >
-        <option *ngFor="let type of types" [value]="type.value">
+        <option *ngFor="let type of types" value="type.value">
           {{ type.label | translate }}
         </option>
       </select>
-    </div>
+    </div>  
     <div
       class="eui-u-flex milestones-required eui-u-flex-justify-content-between eui-u-flex-align-items-start"
     >
