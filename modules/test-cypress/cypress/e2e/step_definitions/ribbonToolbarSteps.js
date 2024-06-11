@@ -1,6 +1,5 @@
 import { Before, Given, When, And, Then } from "cypress-cucumber-preprocessor/steps";
-require('@cypress/xpath');
-import ribbonToolbar from "../pages/ribbonToolbar";
+import ribbonToolbar from "../pages/ribbonToolBar";
 
 When(`click on change annex structure in ribbon toolbar`, () => {
     ribbonToolbar.clickChangeAnnexStructureBtn();
