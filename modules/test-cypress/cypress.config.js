@@ -73,7 +73,7 @@ module.exports = defineConfig({
     },
     experimentalStudio: true,
     specPattern: "cypress/e2e/**/*.feature",
-    watchForFileChanges: false
+    watchForFileChanges: false,
   },
   env: {
     "localDraftingUrl": "localhost:8080/leos-pilot/ui",
