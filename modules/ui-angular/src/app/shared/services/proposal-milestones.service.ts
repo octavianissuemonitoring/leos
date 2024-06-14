@@ -45,11 +45,11 @@ export class ProposalMilestonesService {
       this.triggerRequestStoredDocumentAnnotationsBS.asObservable();
   }
 
-  listMilestoneView(proposalRef: string, legFileName: string) {
+  listMilestoneView(proposalRef: string, legFileName: string, legFileId: string) {
     return this.http.get<MilestoneViewResponse>(
       `${apiBaseUrl}/secured/list-milestones-view/${proposalRef}`,
       {
-        params: { legFileName },
+        params: { legFileName, legFileId },
       },
     );
   }
@@ -208,5 +208,20 @@ export class ProposalMilestonesService {
 
   resetReadyToMergeStatus(): void {
     this.readyToMergeStatusSource.next('');
+  }
+
+  handleAccept(proposalRef: string, legFileName: string, isAdded: boolean, docRef: string, docCategory: string) {
+    return this.http
+      .get(`${apiBaseUrl}/secured/contribution/milestones/accept-doc/${proposalRef}/${docRef}/${legFileName}?isAdded=${isAdded}&docCategory=${docCategory}`);
+  }
+
+  handleReject(proposalRef: string, parentLegFileName: string, milestoneLegFileName: string, isAdded: boolean, docRef: string) {
+    if (parentLegFileName) {
+      return this.http
+        .get(`${apiBaseUrl}/secured/contribution/milestones/reject-doc/${proposalRef}/${docRef}/${milestoneLegFileName}?isAdded=${isAdded}&parentLegFileName=${parentLegFileName}`);
+    } else {
+      return this.http
+        .get(`${apiBaseUrl}/secured/contribution/milestones/reject-doc/${proposalRef}/${docRef}/${milestoneLegFileName}?isAdded=${isAdded}`);
+    }
   }
 }

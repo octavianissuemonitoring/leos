@@ -34,6 +34,7 @@ import eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeProcessor;
 import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.store.TemplateService;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
 import eu.europa.ec.leos.services.support.XPathCatalog;
 import eu.europa.ec.leos.services.support.url.CollectionIdsAndUrlsHolder;
 import eu.europa.ec.leos.services.support.url.CollectionUrlBuilder;
@@ -99,8 +100,10 @@ public class BillContextService {
     private String annexTemplate;
     private CollectionIdsAndUrlsHolder idsAndUrlsHolder;
     private final Map<ContextActionService, String> actionMsgMap;
+    private DocumentLanguageContext documentLanguageContext;
     private String language;
     private boolean translated;
+    private String packageRef = null;
 
     @Autowired
     BillContextService(BillService billService,
@@ -112,7 +115,10 @@ public class BillContextService {
                        XmlNodeProcessor xmlNodeProcessor,
                        XmlNodeConfigProcessor xmlNodeConfigProcessor,
                        MessageHelper messageHelper, CollectionUrlBuilder urlBuilder,
-                       Provider<AnnexContextService> annexContextProvider, XPathCatalog xPathCatalog, RepositoryPropertiesMapper repositoryPropertiesMapper) {
+                       Provider<AnnexContextService> annexContextProvider,
+                       XPathCatalog xPathCatalog,
+                       RepositoryPropertiesMapper repositoryPropertiesMapper,
+                       DocumentLanguageContext documentLanguageContext) {
         this.billService = billService;
         this.packageService = packageService;
         this.proposalService = proposalService;
@@ -127,6 +133,7 @@ public class BillContextService {
         this.actionMsgMap = new EnumMap<>(ContextActionService.class);
         this.xPathCatalog = xPathCatalog;
         this.repositoryPropertiesMapper = repositoryPropertiesMapper;
+        this.documentLanguageContext = documentLanguageContext;
     }
 
     public void usePackage(LeosPackage leosPackage) {
@@ -218,6 +225,10 @@ public class BillContextService {
         this.eeaRelevance = eeaRelevance;
     }
 
+    public void usePackageRef(String packageRef) {
+        this.packageRef = packageRef;
+    }
+
     public Bill executeCreateBill() {
         LOG.trace("Executing 'Create Bill' use case...");
         Validate.notNull(leosPackage, BILL_PACKAGE_IS_REQUIRED);
@@ -230,6 +241,7 @@ public class BillContextService {
         BillMetadata metadata = metadataOption.get()
                 .builder()
                 .withPurpose(purpose)
+                .withPackageRef(packageRef)
                 .build();
 
         Bill billCreated = billService.createBill(bill.getId(), leosPackage.getPath(), metadata, actionMsgMap.get(ContextActionService.METADATA_UPDATED),
@@ -248,6 +260,7 @@ public class BillContextService {
         final String newRef = createRefForBillAndUpdateContext();
         BillMetadata metadata = getBillMetadata();
         metadata = metadata.builder().withLanguage(language).build();
+        documentLanguageContext.setDocumentLanguage(metadata.getLanguage());
         createRefForAnnexes(metadata);
 
         final String oldRef;
@@ -337,7 +350,7 @@ public class BillContextService {
         String docLanguage = language != null ? language : billDocument.getLanguage();
         String ref;
         if(translated) {
-            ref = LanguageMapUtils.generateTranslatedProposalReference(billDocument.getRef(), docLanguage);
+            ref = LanguageMapUtils.getTranslatedProposalReference(billDocument.getRef(), docLanguage);
         } else {
             ref = billService.generateBillReference(bill.getContent().get().getSource().getBytes(), docLanguage);
         }
@@ -347,6 +360,7 @@ public class BillContextService {
                 .withRef(ref)
                 .withLanguage(language)
                 .withEeaRelevance(eeaRelevance)
+                .withPackageRef(packageRef)
                 .build();
         final byte[] updatedSource = xmlNodeProcessor.setValuesInXml(billDocument.getSource(), createValueMap(updatedBillMetadata), xmlNodeConfigProcessor.getConfig(updatedBillMetadata.getCategory()));
         
@@ -454,6 +468,7 @@ public class BillContextService {
         annexContext.useAnnexNumber(annexNumber);
         annexContext.useCloneProposal(cloneProposal);
         annexContext.useOriginRef(originRef);
+        annexContext.usePackageRef(packageRef);
         Annex annex = annexContext.executeCreateAnnex();
 
         String href = annex.getName();
@@ -532,10 +547,10 @@ public class BillContextService {
             List<Annex> annexes = packageService.findDocumentsByPackagePath(leosPackage.getPath(), Annex.class, false);
             annexIndex = annexes.size() + 1;
         }
-        String docLanguage = language != null ? language : annexDocument.getLanguage();
+        String docLanguage = language != null ? language : annexMetadataVO.getLanguage();
         String ref;
         if(translated) {
-            ref = LanguageMapUtils.generateTranslatedProposalReference(annexDocument.getRef(), docLanguage);
+            ref = LanguageMapUtils.getTranslatedProposalReference(annexDocument.getRef(), docLanguage);
         } else {
             ref = annexService.generateAnnexReference(annex.getContent().get().getSource().getBytes(), docLanguage);
         }
@@ -543,13 +558,16 @@ public class BillContextService {
         final AnnexMetadata updatedAnnexMetadata = annex.getMetadata().getOrError(() -> "Annex metadata is required")
                 .builder()
                 .withPurpose(purpose)
+                .withEeaRelevance(eeaRelevance)
                 .withIndex(annexIndex)
                 .withNumber(annexMetadataVO.getNumber())
                 .withTitle(annexMetadataVO.getTitle())
                 .withType(billMetadata.getType())
                 .withTemplate(annexMetadataVO.getTemplate())
                 .withRef(ref)
-                .withLanguage(language)
+                .withPackageRef(packageRef)
+                .withClonedRef(annexDocument.getRef())
+                .withLanguage(docLanguage)
                 .build();
         final byte[] updatedSource = xmlNodeProcessor.setValuesInXml(annexDocument.getSource(), createValueMap(updatedAnnexMetadata),
                 xmlNodeConfigProcessor.getConfig(updatedAnnexMetadata.getCategory()), xmlNodeConfigProcessor.getOldPrefaceOfAnnexConfig());
@@ -649,7 +667,21 @@ public class BillContextService {
             annexContext.executeCreateMilestone();
         });
     }
-    
+
+    public void executeImportContributionAnnex() {
+        LOG.trace("Executing 'Import contribution annex' use case...");
+        Validate.notNull(packageService, "Bill package is required!");
+        AnnexContextService annexContext = annexContextProvider.get();
+        List<Annex> annexes = packageService.findDocumentsByPackagePath(leosPackage.getPath(), Annex.class, false);
+        int annexIndex = annexes.size() + 1;
+        String annexNumber = AnnexNumberGenerator.getAnnexNumber(annexIndex);
+        annexContext.useActionMessage(ContextActionService.ANNEX_BLOCK_UPDATED, messageHelper.getMessage("collection.block.annex.metadata.updated"));
+        this.annexDocument.getMetadata().setNumber(annexNumber);
+        this.annexDocument.getMetadata().setIndex(String.valueOf(annexIndex));
+        this.useLanguage(this.annexDocument.getMetadata().getLanguage());
+        executeImportBillAnnex();
+    }
+
     public String getProposalId() {
         Proposal proposal = proposalService.findProposalByPackagePath(leosPackage.getPath());
         return proposal != null ? proposal.getId() : null;

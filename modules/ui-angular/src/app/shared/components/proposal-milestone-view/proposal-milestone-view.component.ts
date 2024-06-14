@@ -24,6 +24,7 @@ import {
 import {AnnotateService} from '@/shared/services/annotate.service';
 import {DocumentService} from '@/shared/services/document.service';
 import {ProposalMilestonesService} from '@/shared/services/proposal-milestones.service';
+import {ConfirmDeleteDialogComponent} from "@/shared/components/confirm-delete-dialog/confirm-delete-dialog.component";
 
 type MilestoneDocument = {
   ref: string;
@@ -31,6 +32,7 @@ type MilestoneDocument = {
   xml: string;
   version: string;
   label: string;
+  selected: boolean;
   state: string;
   tocData: MilestoneTocItem[];
 };
@@ -41,6 +43,7 @@ export type MilestoneDescriptor = Pick<Milestone,
   | 'legDocumentName'
   | 'proposalRef'
   | 'title'
+  | 'legFileId'
   | 'versionedReference'>;
 
 @Component({
@@ -55,6 +58,7 @@ export type MilestoneDescriptor = Pick<Milestone,
 export class ProposalMilestoneViewComponent implements OnInit, OnDestroy {
   @Input() milestone: MilestoneDescriptor;
   @Input() parentClonedProposal: boolean;
+  @Input() parentLegDocumentName: string;
   @Output() closed = new EventEmitter();
   @ViewChild('dialog') dialog: EuiDialogComponent;
 
@@ -63,12 +67,15 @@ export class ProposalMilestoneViewComponent implements OnInit, OnDestroy {
   documentPaneElement: ElementRef;
   @ViewChild('annotationsPane', {read: ElementRef})
   annotationsPaneElement: ElementRef;
+  @ViewChild('confirmationForDelete')
+  confirmDeleteAnnex: ConfirmDeleteDialogComponent;
   status: string;
   isOpened = false;
 
   documents: MilestoneDocument[] = [];
   containerId = 'view-container-id';
   activeTabIndex: number;
+  tmpSelectedTab: number;
   showPdfExport = false;
   contributionChanged = false;
 
@@ -97,15 +104,16 @@ export class ProposalMilestoneViewComponent implements OnInit, OnDestroy {
       this.status = status;
     });
 
-    this.readyToMergeMessage = this.translateService.instant(
+    /*this.readyToMergeMessage = this.translateService.instant(
       'page.workspace.proposal-item.ready-status',
-    );
+    );*/
+    let isReadyToMerge = 'Ready to merge' === this.status;
 
     this.milestonesService.requestStoredDocumentAnnotations$.subscribe(
       (request) => this.requestStoredDocumentAnnotations(request),
     );
 
-    if (this.status === this.readyToMergeMessage) {
+    if (isReadyToMerge) {
       this.loadContribution(this.hiddenCategories);
     } else {
       this.loadDocuments(this.hiddenCategories);
@@ -175,6 +183,7 @@ export class ProposalMilestoneViewComponent implements OnInit, OnDestroy {
       .listContributionsView(
         this.milestone.proposalRef,
         this.milestone.legDocumentName,
+        this.milestone.legFileId,
       )
       .subscribe((response) => {
         this.handleMilestoneExplorerDocuments(response, hiddenCategories);
@@ -212,7 +221,7 @@ export class ProposalMilestoneViewComponent implements OnInit, OnDestroy {
     this.showPdfExport = response.pdfRenditionsPresent;
     this.contributionChanged = response.contributionChanged;
     this.documents = response.documents
-      .filter((x) => !hiddenCategories.includes(x.leosCategory))
+      .filter((x) => !hiddenCategories.includes(x.leosCategory) && (!this.parentClonedProposal || x.contentStatus !== 'Deleted'))
       .sort(this.tabOrderComparator)
       .map((x) => this.viewToDoc(x));
     this.setActiveTab(0);
@@ -227,6 +236,7 @@ export class ProposalMilestoneViewComponent implements OnInit, OnDestroy {
       label: this.createTabLabel(item),
       state: item.contentStatus,
       tocData: JSON.parse(item.tocData),
+      selected: false,
     };
   }
 
@@ -261,10 +271,119 @@ export class ProposalMilestoneViewComponent implements OnInit, OnDestroy {
   }
 
   private setActiveTab(index: number) {
+    this.documents.forEach(doc => {
+      doc.selected = false;
+    });
     const doc = this.documents[index];
     if (doc) {
       this.documentService.setDocumentRefAndCategory(doc.ref, doc.type);
+      doc.selected = true;
     }
     this.activeTabIndex = index;
+  }
+
+  shouldDisplayButtons(): boolean {
+    const doc= this.documents[this.activeTabIndex];
+    return this.contributionChanged &&
+      !this.parentClonedProposal &&
+      (doc.state === 'Added' || doc.state === 'Deleted' || doc.state === 'Processed');
+  }
+
+  evaluateState(state: string): boolean {
+    if (state === 'Added') {
+      return true;
+    } else if (state === 'Deleted') {
+      return false;
+    }
+    return false;
+  }
+
+  handleAcceptReject(doc: MilestoneDocument, accept: boolean) {
+    this.tmpSelectedTab = this.activeTabIndex;
+    if (accept) {
+      if (!this.evaluateState(doc.state)) {
+        if (doc.type === 'STAT_FINANC_LEGIS') {
+          this.dialogService.openDialog({
+            title: this.translateService.instant(
+              'page.collection.drafts.financial-statement.delete.confirm-dialog.title',
+            ),
+            content: this.translateService.instant(
+              'page.collection.drafts.financial-statement.delete.confirm-dialog.body',
+            ),
+            acceptLabel: this.translateService.instant('global.actions.delete'),
+            accept: () => {
+              this.doAccept();
+            },
+          });
+        } else {
+          this.confirmDeleteAnnex.deleteDialog.openDialog();
+        }
+      } else {
+        this.doAccept();
+      }
+    } else {
+      this.milestonesService.handleReject(this.milestone.proposalRef, this.parentLegDocumentName, this.milestone.legDocumentName, this.evaluateState(doc.state), doc.ref).subscribe({
+        next: (milestoneViewResponse: MilestoneViewResponse) => {
+          this.handleMilestoneExplorerDocuments(milestoneViewResponse, this.hiddenCategories);
+          this.setActiveTab(this.tmpSelectedTab);
+          this.appShell.growl({
+            severity: 'success',
+            summary: this.translateService.instant('global.notifications.title.success'),
+            detail: this.translateService.instant(
+              'page.collection.milestone-view-dialog.handle-doc.processed',
+            ),
+            life: 3000,
+            isGrowlSticky: false,
+            position: 'bottom-right',
+          });
+        },
+        error: (res) => {
+          this.appShell.growl({
+            severity: 'danger',
+            summary: this.translateService.instant(
+              'page.collection.milestone-view-dialog.handle-doc.error',
+            ),
+            detail: res,
+            life: 3000,
+            isGrowlSticky: false,
+            position: 'bottom-right',
+
+          });
+        }
+      });
+    }
+  }
+
+  doAccept() {
+    const doc:MilestoneDocument = this.documents[this.activeTabIndex];
+    this.milestonesService.handleAccept(this.milestone.proposalRef, this.milestone.legDocumentName, this.evaluateState(doc.state), doc.ref, doc.type).subscribe({
+      next: (milestoneViewResponse: MilestoneViewResponse) => {
+        this.handleMilestoneExplorerDocuments(milestoneViewResponse, this.hiddenCategories);
+        this.setActiveTab(this.tmpSelectedTab);
+        this.appShell.growl({
+          severity: 'success',
+          summary: this.translateService.instant('global.notifications.title.success'),
+          detail: this.translateService.instant(
+            'page.collection.milestone-view-dialog.handle-doc.processed',
+          ),
+          life: 3000,
+          isGrowlSticky: false,
+          position: 'bottom-right',
+        });
+      },
+      error: (res) => {
+        this.appShell.growl({
+          severity: 'danger',
+          summary: this.translateService.instant(
+            'page.collection.milestone-view-dialog.handle-doc.error',
+          ),
+          detail: res,
+          life: 3000,
+          isGrowlSticky: false,
+          position: 'bottom-right',
+
+        });
+      },
+    });
   }
 }

@@ -1,10 +1,10 @@
-import { Injectable } from '@angular/core';
+import {Injectable, OnDestroy} from '@angular/core';
 import { EuiDialogConfig, EuiDialogService } from '@eui/components/eui-dialog';
 import { getI18nState } from '@eui/core';
 import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
 import { cloneDeep } from 'lodash-es';
-import { BehaviorSubject, combineLatest, filter, Observable, take } from 'rxjs';
+import {BehaviorSubject, combineLatest, filter, Observable, Subject, take, takeUntil} from 'rxjs';
 
 import {
   ARTICLE_TYPE_CHANGE_ACTION_ID,
@@ -52,14 +52,15 @@ import {
   isMoveToItem,
   isUndeletableItem,
 } from '@/shared/utils/toc.utils';
-import { EuiDropdownItemComponent } from '@eui/components/eui-dropdown';
 import { DropdownModel } from '@/shared/dropdown.model';
+import {CoEditionVO} from "@/shared/models/coEditionVO.model";
 
 @Injectable()
-export abstract class TocInlineEditMenuService {
+export abstract class TocInlineEditMenuService implements OnDestroy {
   public items$: Observable<DropdownModel[]>;
   public documentConfig: DocumentConfig;
   public selectedNodeToMove: TableOfContentItemVO;
+  private destroy$ = new Subject<void>();
 
   private heading: string;
   private previousHeading: string;
@@ -69,6 +70,7 @@ export abstract class TocInlineEditMenuService {
   private itemsBS = new BehaviorSubject<DropdownModel[]>([]);
   private targetNodeBS = new BehaviorSubject<TableOfContentItemVO>(null);
   private documentConfigBS = new BehaviorSubject<DocumentConfig>(null);
+  private coEditionForDocumentId: Record<string, CoEditionVO[]>;
 
   protected constructor(
     protected store: Store<any>,
@@ -92,6 +94,16 @@ export abstract class TocInlineEditMenuService {
       });
 
     this.items$ = this.itemsBS.asObservable();
+    this.coEditionService.getDocCoEditionInfo()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((coEdits: Record<string, CoEditionVO[]>) => {
+        this.coEditionForDocumentId = coEdits;
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   public setDocumentConfig(documentConfig: DocumentConfig) {

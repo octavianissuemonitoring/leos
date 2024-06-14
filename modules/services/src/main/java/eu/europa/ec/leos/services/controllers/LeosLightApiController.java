@@ -32,7 +32,6 @@ import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.validation.ValidationService;
 import io.atlassian.fugue.Pair;
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,6 +48,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.servlet.http.HttpServletRequest;
 import java.io.File;
 import java.io.IOException;
 import java.util.Properties;
@@ -76,6 +76,8 @@ public class LeosLightApiController {
     private final ProposalConverterService proposalConverterService;
     private final LeosRepository leosRepository;
     private final PackageService packageService;
+
+    private static  final String CLIENT_CONTEXT_PARAMETER = "Client-Context";
 
     @Autowired
     public LeosLightApiController(MessageHelper messageHelper, TokenService tokenService,
@@ -126,15 +128,10 @@ public class LeosLightApiController {
 
     @PostMapping(value = "/secured/leos-light/export-document", produces = {MediaType.APPLICATION_OCTET_STREAM_VALUE, MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
     @ResponseBody
-    public ResponseEntity<Object> exportDocument(@RequestBody ExportDocumentRequest request) throws IOException {
-        String documentUrl = request.getDocumentUrl();
-        if (StringUtils.isEmpty(documentUrl)) {
-            throw new InvalidInputException(messageHelper.getMessage("leoslight.service.export.url.missing"));
-        }
+    public ResponseEntity<Object> exportDocument(@RequestBody ExportDocumentRequest request, HttpServletRequest httpRequest) throws IOException {
+        String clientContextToken = httpRequest.getHeader(CLIENT_CONTEXT_PARAMETER);
 
-        String docRef = documentUrl.substring(documentUrl.lastIndexOf('/') + 1);
-
-        Pair<Boolean, File> result = leosLightApiService.exportDocument(docRef, request.getCallbackAddress(), request.getOptions());
+        Pair<Boolean, File> result = leosLightApiService.exportDocument(request, clientContextToken);
         Boolean isExported = result.left();
         File file = result.right();
 
@@ -163,20 +160,22 @@ public class LeosLightApiController {
         if(authClient == null && !authClient.isVerified()) {
             throw new NotFoundException(messageHelper.getMessage("leoslight.auth.client.not.found"));
         }
-
         return tokenService.getClientContextToken(clientId, user, role, systemName);
     }
 
     @RequestMapping(value = "/secured/editlight/importProposal", method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<Object> importProposal(@RequestParam("legFile") MultipartFile file, @RequestParam("translatedLang") String translatedLang) {
+    public ResponseEntity<Object> importProposal(@RequestParam("legFile") MultipartFile file) {
         try {
             validatePath(file.getOriginalFilename());
-            String languageCode = encodeParam(translatedLang);
-            Pair<Object, Object> result = leosLightApiService.importProposal(file, languageCode);
+            Pair<Object, Object> result = leosLightApiService.importProposal(file);
             if(result.right() == HttpStatus.OK) {
                 return new ResponseEntity<>(result.left(), HttpStatus.OK);
-            } else {
+            } else if(result.right() == HttpStatus.ACCEPTED) {
+                return new ResponseEntity<>(result.left(), HttpStatus.ACCEPTED);
+            } else if(result.right() == HttpStatus.NOT_FOUND) {
+                return new ResponseEntity<>(result.left(), HttpStatus.NOT_FOUND);
+            }else {
                 return new ResponseEntity<>(result.left(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         } catch (Exception ex) {
@@ -184,7 +183,6 @@ public class LeosLightApiController {
             return new ResponseEntity<>("An error occurred during collection creation.", HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
-
 
     @RequestMapping(value = "/editlight/test", method = RequestMethod.GET)
     public String test() {

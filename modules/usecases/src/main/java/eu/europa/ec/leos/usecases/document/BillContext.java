@@ -32,6 +32,7 @@ import eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeProcessor;
 import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.store.TemplateService;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
 import eu.europa.ec.leos.services.support.XPathCatalog;
 import io.atlassian.fugue.Option;
 import org.apache.commons.lang3.Validate;
@@ -67,7 +68,7 @@ public class BillContext {
     private final XmlNodeConfigProcessor xmlNodeConfigProcessor;
     private final MessageHelper messageHelper;
     private XPathCatalog xPathCatalog;
-
+    private DocumentLanguageContext documentLanguageContext;
     private final Provider<AnnexContext> annexContextProvider;
 
     private LeosPackage leosPackage = null;
@@ -87,6 +88,7 @@ public class BillContext {
     private int annexIndex;
     private String annexNumber;
     private boolean cloneProposal = false;
+    private String packageRef = null;
 
     private final Map<ContextAction, String> actionMsgMap;
 
@@ -99,7 +101,10 @@ public class BillContext {
                 XmlContentProcessor xmlContentProcessor,
                 XmlNodeProcessor xmlNodeProcessor,
                 XmlNodeConfigProcessor xmlNodeConfigProcessor,
-                MessageHelper messageHelper, Provider<AnnexContext> annexContextProvider, XPathCatalog xPathCatalog) {
+                MessageHelper messageHelper,
+                Provider<AnnexContext> annexContextProvider,
+                XPathCatalog xPathCatalog,
+                DocumentLanguageContext documentLanguageContext) {
         this.billService = billService;
         this.packageService = packageService;
         this.proposalService = proposalService;
@@ -112,6 +117,7 @@ public class BillContext {
         this.annexContextProvider = annexContextProvider;
         this.actionMsgMap = new HashMap<>();
         this.xPathCatalog = xPathCatalog;
+        this.documentLanguageContext = documentLanguageContext;
     }
 
     public void usePackage(LeosPackage leosPackage) {
@@ -207,6 +213,10 @@ public class BillContext {
         this.cloneProposal = cloneProposal;
     }
 
+    public void usePackageRef(String packageRef) {
+        this.packageRef = packageRef;
+    }
+
     public Bill executeCreateBill() {
         LOG.trace("Executing 'Create Bill' use case...");
         Validate.notNull(leosPackage, "Bill package is required!");
@@ -220,6 +230,7 @@ public class BillContext {
                 .builder()
                 .withPurpose(purpose)
                 .withEeaRelevance(eeaRelevance)
+                .withPackageRef(packageRef)
                 .build();
 
         Bill billCreated = billService.createBill(bill.getId(), leosPackage.getPath(), metadata, actionMsgMap.get(ContextAction.METADATA_UPDATED),
@@ -246,6 +257,7 @@ public class BillContext {
         final String updateComment = actionMsgMap.get(ContextAction.METADATA_UPDATED);
         final byte[] billContent = xmlContentProcessor.doXMLPreProcessing(billDocument.getSource());
         bill = billService.createBillFromContent(leosPackage.getPath(), getBillMetadata(), updateComment, billContent, billDocument.getName());
+        documentLanguageContext.setDocumentLanguage(bill.getMetadata().get().getLanguage());
         List<Annex> annexes = new ArrayList<>();
         for (DocumentVO docChild : billDocument.getChildDocuments()) {
             if (docChild.getCategory() == ANNEX) {
@@ -316,6 +328,7 @@ public class BillContext {
                 .withPurpose(purpose)
                 .withEeaRelevance(eeaRelevance)
                 .withRef(ref)
+                .withPackageRef(packageRef)
                 .build();
         final byte[] updatedSource = xmlNodeProcessor.setValuesInXml(billDocument.getSource(), createValueMap(updatedBillMetadata), xmlNodeConfigProcessor.getConfig(updatedBillMetadata.getCategory()));
 
@@ -422,6 +435,7 @@ public class BillContext {
         annexContext.useAnnexNumber(annexNumber);
         annexContext.useCloneProposal(cloneProposal);
         annexContext.useOriginRef(originRef);
+        annexContext.usePackageRef(packageRef);
         Annex annex = annexContext.executeCreateAnnex();
 
         String href = annex.getName();
@@ -518,6 +532,7 @@ public class BillContext {
                 .withTemplate(annexMetadataVO.getTemplate())
                 .withClonedRef(annexDocument.getRef())
                 .withRef(ref)
+                .withPackageRef(packageRef)
                 .build();
         final byte[] updatedSource = xmlNodeProcessor.setValuesInXml(annexDocument.getSource(), createValueMap(updatedAnnexMetadata),
                 xmlNodeConfigProcessor.getConfig(updatedAnnexMetadata.getCategory()), xmlNodeConfigProcessor.getOldPrefaceOfAnnexConfig());

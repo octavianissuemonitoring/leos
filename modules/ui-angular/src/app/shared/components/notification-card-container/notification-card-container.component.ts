@@ -21,33 +21,33 @@ export class NotificationCardContainerComponent implements OnInit, OnDestroy {
   private destroy$: Subject<any> = new Subject();
 
   constructor(
-    private notifcationService: NotificationsService,
+    private notificationService: NotificationsService,
     protected euiDialogService: EuiDialogService,
     private translateService: TranslateService,
     private appConfig: AppConfigService,
   ) {}
 
   ngOnInit(): void {
-    this.notifcationService.notifications$
+    this.notificationService.notifications$
       .pipe(takeUntil(this.destroy$))
       .subscribe((notifications) => {
         this.notifications = notifications;
-      });
 
-    this.notifcationService.isShown$.subscribe((isShown) => {
-      this.isNotificationsShown = isShown;
-    });
-    this.setPermissions();
+        this.notificationService.isShown$.subscribe((isShown) => {
+          this.isNotificationsShown = isShown;
+        });
+        this.setPermissions();
+      });
   }
 
   ngOnDestroy(): void {
-    this.notifcationService.disableNotifications();
+    this.notificationService.disableNotifications();
     this.destroy$.next(null);
     this.destroy$.complete();
   }
 
   toggleNotificationVisibility() {
-    this.notifcationService.toggleNotifications();
+    this.notificationService.toggleNotifications();
   }
 
   openNotificationUploadDialog() {
@@ -68,15 +68,14 @@ export class NotificationCardContainerComponent implements OnInit, OnDestroy {
 
   closeNotifications() {
     if (this.isNotificationsShown) {
-      this.notifcationService.closeNotifications();
+      this.notificationService.closeNotifications();
     }
   }
 
   private setPermissions() {
     //TODO change the permission once a new permission is added in the back-end for the SUPPORT role.
     this.appConfig.config.subscribe((config) => {
-      const CAN_UPLOAD = config.userAppPermissions.includes('CAN_UPLOAD');
-      this.canUpload = CAN_UPLOAD;
+      this.canUpload = config.userAppPermissions.includes('CAN_UPLOAD');
     });
   }
 }
