@@ -8,7 +8,7 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import {EuiDialogComponent} from '@eui/components/eui-dialog';
+import {EuiDialogComponent, EuiDialogService} from '@eui/components/eui-dialog';
 import {TranslateService} from '@ngx-translate/core';
 import {Subject} from 'rxjs';
 
@@ -25,6 +25,7 @@ import {AnnotateService} from '@/shared/services/annotate.service';
 import {DocumentService} from '@/shared/services/document.service';
 import {ProposalMilestonesService} from '@/shared/services/proposal-milestones.service';
 import {ConfirmDeleteDialogComponent} from "@/shared/components/confirm-delete-dialog/confirm-delete-dialog.component";
+import {EuiGrowlService} from "@eui/core";
 
 type MilestoneDocument = {
   ref: string;
@@ -96,6 +97,8 @@ export class ProposalMilestoneViewComponent implements OnInit, OnDestroy {
     public documentService: DocumentService,
     public milestonesService: ProposalMilestonesService,
     public translateService: TranslateService,
+    private appShell: EuiGrowlService,
+    private dialogService: EuiDialogService,
   ) {
   }
 
@@ -183,7 +186,6 @@ export class ProposalMilestoneViewComponent implements OnInit, OnDestroy {
       .listContributionsView(
         this.milestone.proposalRef,
         this.milestone.legDocumentName,
-        this.milestone.legFileId,
       )
       .subscribe((response) => {
         this.handleMilestoneExplorerDocuments(response, hiddenCategories);
@@ -197,6 +199,7 @@ export class ProposalMilestoneViewComponent implements OnInit, OnDestroy {
         .listMilestoneView(
           this.milestone.proposalRef,
           this.milestone.legDocumentName,
+          this.milestone.legFileId,
         )
         .subscribe((response) => {
           this.handleMilestoneExplorerDocuments(response, hiddenCategories);
