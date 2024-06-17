@@ -2,7 +2,7 @@ class uploadDocumentPage {
     elements = {
         chooseFileInputBtn: () => cy.get("input[type='file']"),
         documentTitle: () => cy.get('input#docPurpose'),
-        activeStepLabel: () => cy.get('div.eui-wizard-step--active .eui-wizard-step__label-wrapper'),
+        activeStepLabel: () => cy.get('div.eui-wizard-step__label-wrapper .eui-wizard-step__label-wrapper-label'),
         createBtn: () => cy.get('app-proposal-upload-wizard .app-dialog-footer-content button.eui-button.eui-button--primary')
     }
 
@@ -11,7 +11,11 @@ class uploadDocumentPage {
     }
 
     uploadFile(location){
-        this.elements.chooseFileInputBtn().invoke('show').selectFile("cypress/fixtures/legFiles/" + location);
+        this.elements.chooseFileInputBtn().invoke('show').selectFile(location);
+    }
+
+    enterProposalTitle(title) {
+        this.elements.documentTitle().clear().type(title);
     }
 }
 export default new uploadDocumentPage();
