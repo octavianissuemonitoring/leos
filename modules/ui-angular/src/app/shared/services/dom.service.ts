@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@angular/core';
 
 import { getCacheBusterArg } from '@/shared/utils/url';
 
-import { createPromise, setDynamicInlineStyle, setDynamicStyle } from '../utils';
+import { createPromise, setDynamicStyle, setDynamicInlineStyle } from '../utils';
 
 @Injectable({
   providedIn: 'root',
@@ -84,6 +84,7 @@ export class DomService {
     style.dataset.count = String(newCount);
     return newCount;
   }
+
 
   private increaseInlineCount(style: HTMLStyleElement) {
     const oldCount = Number(style.dataset.count) || 0;
