@@ -23,7 +23,7 @@ public class IdGenerator {
     private static final String DEFAULT_PREFIX = "ec";
     private static final int DEFAULT_POSTFIX_LENGTH = 15;
     private static final Random RANDOM = new SecureRandom();
-    private static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01234567890";
+    private static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWYZabcdefghijklmnopqrstuvwxyz01234567890";
     public static final String PREFIX_DELIMITER = "_";
 
     /**
