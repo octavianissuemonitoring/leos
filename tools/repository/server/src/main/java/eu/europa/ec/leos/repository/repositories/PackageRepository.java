@@ -38,7 +38,7 @@ public interface PackageRepository extends JpaRepository<Package, BigDecimal> {
     @Query(value = "SELECT * FROM PACKAGE p WHERE p.ID IN (SELECT d.PACKAGE_ID FROM DOCUMENT d WHERE d.ID IN (SELECT v.document_id FROM DOCUMENT_VERSION v WHERE v.ID = ?1))", nativeQuery = true)
     Optional<Package> findPackageByDocumentVersionId(BigDecimal versionId);
 
-    @Query(value = "SELECT * FROM (SELECT rn as rank, last_pkg.package_id as packageId, to_char(greatest_last_date,'dd.mm.yyyy hh24:mi:ss') as greatestLastDate, last_pkg_meta.document_id as documentId, last_pkg_meta.ref as ref, last_pkg_meta.title as title \n" +
+    @Query(value = "SELECT rn as rank, last_pkg.package_id as packageId, to_char(greatest_last_date,'dd.mm.yyyy hh24:mi:ss') as greatestLastDate, last_pkg_meta.document_id as documentId, last_pkg_meta.ref as ref, last_pkg_meta.title as title \n" +
             "FROM (\n" +
             "SELECT package_id, greatest_last_date, rn\n" +
             "  FROM (SELECT package_id, row_number() OVER (ORDER BY greatest_last_date DESC) rn, greatest_last_date \n" +
@@ -80,7 +80,7 @@ public interface PackageRepository extends JpaRepository<Package, BigDecimal> {
             "WHERE d.CATEGORY_ID IN (SELECT id FROM DOCUMENT_CATEGORIES dc2 where category_code = 'PROPOSAL')) pkgver\n" +
             "JOIN (select version_id, title, category_code from DOCUMENT_CONTENT) doccon ON (pkgver.version_id = doccon.VERSION_ID)) LAST_PKG_META\n" +
             "ON (last_pkg.package_id = last_pkg_meta.package_id)\n" +
-            "order by rn) where packageid in (select package_id from PACKAGE_COLLABORATORS pc where collaborator_id in (select id from COLLABORATORS c where COLLABORATOR_NAME = ?1 ))", nativeQuery = true)
+            "order by rn", nativeQuery = true)
     List<PackagesRecentlyChanged> findRecentPackagesForUser(String userName, BigDecimal numberOfRecentPackages);
 
 
