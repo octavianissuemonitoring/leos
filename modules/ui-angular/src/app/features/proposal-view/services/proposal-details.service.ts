@@ -59,6 +59,7 @@ export class ProposalDetailsService implements OnDestroy {
     switchMap((name) => this.searchUsers(name)),
   );
   private destroy$ = new Subject<void>();
+  private translated : boolean = false;
 
   constructor(
     private appConfig: AppConfigService,
@@ -111,6 +112,14 @@ export class ProposalDetailsService implements OnDestroy {
 
   get proposalRef(): string {
     return this.proposalRefBS.getValue()[0];
+  }
+
+  setTranslasted(translated: boolean) {
+    this.translated = translated;
+  }
+
+  getTranslated(): boolean {
+    return this.translated;
   }
 
   createAnnex() {

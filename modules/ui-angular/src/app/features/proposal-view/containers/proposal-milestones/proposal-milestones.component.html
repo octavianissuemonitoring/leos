@@ -99,7 +99,7 @@
               <button
                 euiDropdownItem
                 (click)="openMilestoneSendCopyForContributionDialog(row)"
-                *ngIf="!proposal.cloneProposalMetadataVO?.clonedProposal"
+                *ngIf="!proposal.cloneProposalMetadataVO?.clonedProposal && !translated"
               >
                 {{
                   'page.collection.milestones.actions.send-copy-for-contribution'

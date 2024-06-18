@@ -49,6 +49,7 @@ export class ProposalMilestonesComponent implements OnInit, OnDestroy {
   permissions: Permission[];
   milestoneStatus = MilestoneStatus;
   inputMilestoneViewed = false;
+  translated = false;
 
   private milestonesCheckTimer: ReturnType<typeof setTimeout>;
   private milestonesStatus = {
@@ -123,6 +124,8 @@ export class ProposalMilestonesComponent implements OnInit, OnDestroy {
     this.proposalDetailsService.permissions$
       .pipe(takeUntil(this.destroy$))
       .subscribe((perms) => (this.permissions = perms));
+
+    this.translated = this.proposalDetailsService.getTranslated();
   }
 
   ngOnDestroy(): void {
