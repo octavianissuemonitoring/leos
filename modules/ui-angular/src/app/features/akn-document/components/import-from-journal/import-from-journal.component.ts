@@ -62,6 +62,8 @@ export class ImportFromJournalComponent
   allRecitalsSelected = false;
   searching = false;
   importing = false;
+  defaultType: DocType;
+  defaultYear: number;
 
   private destroy$ = new Subject<void>();
   private activeSearchData?: { year: number; number: number; type: DocType };
@@ -78,6 +80,12 @@ export class ImportFromJournalComponent
 
   ngOnInit() {
     this.searchForm = this.createFormGroup();
+    this.defaultType = this.types[0];
+    this.defaultYear = this.years[0];
+    this.searchForm.patchValue({
+      type: this.defaultType,
+      year: this.defaultYear,
+    });
   }
 
   ngAfterViewInit(): void {

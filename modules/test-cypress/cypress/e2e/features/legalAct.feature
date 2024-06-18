@@ -424,7 +424,7 @@ Feature: Legal Act Page Regression Features
             | DIRECTIVE  |
             | DECISION   |
         When click on search button in import office journal window
-        Then exclamation mark is appeared with "rgb(218, 33, 49)" color
+        Then exclamation mark is appeared with "rgb(48, 48, 48)" color
         When select option "DIRECTIVE" for type field
         And  select option "2016" for year field
         And  provide value "2102" in Nr. field
