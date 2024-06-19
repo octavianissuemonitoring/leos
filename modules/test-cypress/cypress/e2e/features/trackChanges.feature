@@ -39,7 +39,7 @@ Feature: Track Changes Feature
     Then num of point 1 of list 1 of paragraph 1 of article 1 has below content
       | ins  | "(a)"                              |
 
-  @add_trackchanges_text @local
+  #@add_trackchanges_text @local
   #Scenario: Basic tests for add track changes text in an article in Legal Act
     # Login
     #Given navigate to edit drafting application with "User1"
