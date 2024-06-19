@@ -53,6 +53,7 @@ class importOfficeJournalWindow {
 
     clickImportBtn(){
         this.elements.importBtn().click();
+        cy.wait(5000);
     }
 
     clickSelectAllRecitalsBtn(){
