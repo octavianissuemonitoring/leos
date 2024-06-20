@@ -76,6 +76,7 @@ export class AddMilestoneDialogComponent implements OnInit, OnDestroy {
          );
        }
      }
+     this.resetInitials();
      this.cdr.detectChanges();
    }, 0);
   }
