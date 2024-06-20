@@ -23,6 +23,8 @@ class ckEditorWindow {
         softEnterIcon: () => cy.get('.cke_button__leoshierarchicalelementshiftenterhandler'),
         addSubParagraphIcon: () => cy.get('.cke_button__leoshierarchicalelementsubparagraphafterlastpoint'),
         ckEditorBtns: () => cy.get('a.cke_button'),
+        ckEditorDialogHtml: () => cy.get('.cke_dialog_ui_html'),
+        ckEditorDialogOkBtn: () => cy.get('.cke_dialog_ui_button_ok'),
         docpurpose: () => this.elements.ckEditableInline().find("p[data-akn-name='docPurpose']")
     }
 
@@ -30,6 +32,14 @@ class ckEditorWindow {
         this.elements.docpurpose().type('{selectall}{del}');
         this.elements.docpurpose().type(content);
     }
+    getCkEditorDialogHtml() {
+        return this.elements.ckEditorDialogHtml();
+    }
+
+    clickCkEditorDialogOkBtn() {
+        this.elements.ckEditorDialogOkBtn().click();
+    }
+
     addTextAtCurrentCursorPositionWhenCKEditorOpen(newContent) {
         this.elements.ckEditableInline().type('{insert}' + newContent);
     }
