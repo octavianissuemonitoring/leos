@@ -103,10 +103,12 @@ export class ProposalViewComponent
     if (this.translatedDocs?.length > 0) {
       if (this.proposalRef === this.proposal.ref) {
         this.activeTabIndex = 0;
+        this.proposalDetailsService.setTranslasted(false);
       } else {
         this.translatedDocs.forEach((doc, index) => {
           if (this.proposalRef === doc.ref) {
             this.activeTabIndex = index + 1;
+            this.proposalDetailsService.setTranslasted(true);
           }
         });
       }

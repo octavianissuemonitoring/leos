@@ -31,7 +31,7 @@
           'page.collection.actions-dropdown.share' | translate
         }}</a>
       <ng-container>
-        <button euiDropdownItem *ngIf="permissions.includes('CAN_DELETE')" (click)="handleConfirmationDelete()"
+        <button euiDropdownItem *ngIf="permissions.includes('CAN_DELETE') && !translated" (click)="handleConfirmationDelete()"
                 class=eui-u-color-danger-100>
           {{ 'global.actions.delete' | translate }}
         </button>
