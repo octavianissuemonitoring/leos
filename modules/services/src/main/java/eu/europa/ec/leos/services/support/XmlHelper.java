@@ -28,6 +28,7 @@ import org.springframework.web.util.UriUtils;
 
 import javax.xml.datatype.DatatypeConfigurationException;
 import javax.xml.datatype.DatatypeFactory;
+import java.io.File;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
@@ -787,6 +788,25 @@ public class XmlHelper {
         if (path != null && path.contains("../")) {
             path = encodeParam(path);
             throw new SecurityException("you are not allowed to write in the path:" + path);
+        }
+    }
+
+    public static void validateBasePath(String path, String basePath) {
+        try {
+            final String BASE_DIR = System.getProperty("java.io.tmpdir") + basePath;
+            if (path != null && path.contains("../")) {
+                path = encodeParam(path);
+                throw new SecurityException("Invalid path manipulation detected:" + path);
+            }
+            File baseDir = new File(BASE_DIR);
+            File targetDir = new File(path);
+
+            // Ensure the target directory is within the base directory
+            if (!targetDir.getCanonicalPath().startsWith(baseDir.getCanonicalPath())) {
+                throw new SecurityException("Invalid path manipulation detected: " + path);
+            }
+        } catch(Exception e) {
+            throw new SecurityException("File path IO exception: " + path);
         }
     }
 }
