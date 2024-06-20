@@ -6,7 +6,7 @@ class milestoneTab extends headerPage {
         milestoneTitleTextBox: () => cy.get('#milestonesTitle'),
         createMilestoneBtn: () => cy.get('button.eui-button--primary').contains('Create Milestone'),
         milestoneTableBody: () => cy.get('app-proposal-milestones table tbody'),
-        milestoneActionMenuOptions: () => cy.get('div [matmenucontent] li button')
+        milestoneActionMenuOptions: () => cy.get('div.eui-dropdown__panel eui-dropdown-content button')
     }
 
     clickAddBtn(){
