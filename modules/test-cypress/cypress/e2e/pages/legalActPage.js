@@ -17,7 +17,7 @@ class legalActPage extends headerPage {
     }
 
     clickEnableTrackchangesToggleBtn() {
-        this.elements.trackChangesEnableToggle().realClick();
+        this.elements.trackChangesEnableToggle()[0].click();
     }
 
     getAllParagraphFromArticle(articleNumber) {
