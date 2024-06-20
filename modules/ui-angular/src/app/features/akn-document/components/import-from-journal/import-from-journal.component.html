@@ -14,8 +14,8 @@
         for="type"
         translate="dialog.import-from-journal.search.type"
       ></label>
-      <select euiSelect formControlName="type" name="type" id="type">
-        <option [value]="type" *ngFor="let type of types">{{ type }}</option>
+      <select euiSelect formControlName="type" name="type" id="type" required>
+        <option *ngFor="let type of types">{{ type }}</option>
       </select>
     </div>
     <!-- Year -->
@@ -32,8 +32,9 @@
         formControlName="year"
         name="year"
         id="year"
+        required
       >
-        <option [value]="year" *ngFor="let year of years">{{ year }}</option>
+        <option *ngFor="let year of years">{{ year }}</option>
       </select>
     </div>
     <!-- Number -->

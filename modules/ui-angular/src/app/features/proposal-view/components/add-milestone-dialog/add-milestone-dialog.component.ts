@@ -40,7 +40,7 @@ export class AddMilestoneDialogComponent implements OnInit, OnDestroy {
   form: FormGroup;
   types: any[];
 
-  private defaultType;
+  defaultType;
   private destroy$: Subject<any> = new Subject();
 
   constructor(
@@ -57,6 +57,10 @@ export class AddMilestoneDialogComponent implements OnInit, OnDestroy {
       : this.getTypeOptions();
     this.defaultType = this.types[0];
     this.buildForm();
+    this.form.patchValue({
+      milestonesType: this.defaultType.value,
+      milestonesTitle: this.defaultType.label,
+    });
     this.handleChanges();
   }
 
@@ -165,13 +169,13 @@ export class AddMilestoneDialogComponent implements OnInit, OnDestroy {
       .get('milestonesType')
       .valueChanges.pipe(takeUntil(this.destroy$))
       .subscribe((selectedValue) => {
+        const option = this.types.find((o) => o.label === selectedValue);
         const milestonesTitle = this.form.get('milestonesTitle');
-        if (selectedValue === OTHER_VALUE) {
+        if (option && option.value === OTHER_VALUE) {
           milestonesTitle.setValue('');
           milestonesTitle.enable();
           milestonesTitle.setValidators([Validators.required]);
-        } else {
-          const option = this.types.find((o) => o.value === selectedValue);
+        } else if (option) {
           milestonesTitle.setValue(option.label);
           milestonesTitle.disable();
           milestonesTitle.clearValidators();

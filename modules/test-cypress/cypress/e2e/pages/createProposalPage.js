@@ -9,11 +9,11 @@ class createProposalPage {
     }
 
     clickTemplateByName(templateName) {
-        return cy.xpath("//app-proposal-create-template-selector//label[contains(text(),'" + templateName + "')]").realClick();
+        return cy.xpath("//label[contains(text(),'" + templateName + "')]").click();
     }
 
     clickNextBtn() {
-        this.elements.nextBtn().realClick();
+        this.elements.nextBtn().click();
     }
 
     enterProposalTitle(title) {
@@ -21,7 +21,7 @@ class createProposalPage {
     }
 
     clickCreateBtn() {
-        this.elements.createBtn().realClick();
+        this.elements.createBtn().click();
     }
 }
 export default new createProposalPage();
