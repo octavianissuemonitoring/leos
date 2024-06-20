@@ -3,7 +3,7 @@ class legalActPage extends headerPage {
     elements = {
         closeBtn: () => cy.contains('Close'),
         ribbonToolBar: () => cy.get('app-ribbon-toolbar-container'),
-        trackChangesEnableToggle: () => cy.get("#SEE-TRACK_CHANGES-ID").find("input").first(),
+        trackChangesEnableToggle: () => cy.get("#SEE-TRACK_CHANGES-ID").find("eui-slide-toggle").first(),
         bill: () => cy.get('bill'),
         preface: () => this.elements.bill().find('preface'),
         longTitle: () => this.elements.preface().find('longtitle'),
@@ -17,7 +17,7 @@ class legalActPage extends headerPage {
     }
 
     clickEnableTrackchangesToggleBtn() {
-        this.elements.trackChangesEnableToggle()[0].click();
+        this.elements.trackChangesEnableToggle().realClick();
     }
 
     getAllParagraphFromArticle(articleNumber) {
