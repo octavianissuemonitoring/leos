@@ -26,7 +26,7 @@
     ></div>
 
     <div class="eui-u-p-absolute export-accept-reject-div">
-      <div *ngIf="shouldDisplayButtons()" class="accept-reject-div"style="margin-right: 50px;">
+      <div *ngIf="shouldDisplayButtons()" class="accept-reject-div" style="margin-right: 50px;">
         <button euiButton euiSizeS euiPrimary
                 [euiDisabled]="documents[this.activeTabIndex].state === 'Processed'"
                 class="accept-reject-button"
@@ -47,15 +47,6 @@
           {{ 'page.collection.milestone-view-dialog.export-button' | translate }}
         </button>
       </div>
-    </div>
-
-    <div class="eui-u-p-absolute accept-reject-div" *ngIf="contributionChanged && !parentClonedProposal">
-      <button euiButton euiSizeS euiPrimary class="accept-reject-button">
-          {{ 'page.collection.milestone-view-dialog.accept-button' | translate }}
-      </button>
-      <button euiButton euiSizeS euiPrimary class="accept-reject-button">
-        {{ 'page.collection.milestone-view-dialog.reject-button' | translate }}
-      </button>
     </div>
 
     <!-- Tabs -->
