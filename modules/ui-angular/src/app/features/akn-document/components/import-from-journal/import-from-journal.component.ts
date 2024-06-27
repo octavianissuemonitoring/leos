@@ -1,5 +1,6 @@
 import {
   AfterViewInit,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   EventEmitter,
@@ -76,6 +77,7 @@ export class ImportFromJournalComponent
     private euiAppShellService: EuiAppShellService,
     private euiGrowlService: EuiGrowlService,
     private translateService: TranslateService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
@@ -121,6 +123,8 @@ export class ImportFromJournalComponent
     };
     if (this.searchForm.valid) {
       this.searching = true;
+      const startTime = Date.now();
+
       this.importService.searchForImport(params).subscribe({
         next: (html) => {
           this.activeSearchData = html ? searchData : null;
@@ -132,7 +136,13 @@ export class ImportFromJournalComponent
           console.warn('stub:', 'importService.onSearchSubmit error', err); // FIXME
         },
         complete: () => {
-          this.searching = false;
+          const elapsedTime = Date.now() - startTime;
+          const remainingTime = Math.max(1000 - elapsedTime, 0);
+
+          setTimeout(() => {
+            this.searching = false;
+            this.cdr.detectChanges();
+          }, remainingTime);
         },
       });
     } else {
@@ -177,7 +187,12 @@ export class ImportFromJournalComponent
 
   private setDocHtml(html: string) {
     this.docContainer.nativeElement.innerHTML = html;
-    this.docLoaded = true;
+
+    if (this.docContainer.nativeElement.innerHTML === "") {
+      this.docLoaded = false;
+    } else {
+      this.docLoaded = true;
+    }
     // add eui checkbox styles to restore visibility
     this.docContainer.nativeElement
       .querySelectorAll(`input[type="checkbox"][data-element-type="import"]`)
