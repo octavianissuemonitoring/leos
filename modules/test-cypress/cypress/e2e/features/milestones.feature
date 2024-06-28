@@ -26,9 +26,9 @@ Feature: milestone section regression features
         Then add milestone window is displayed
         When click on milestone type dropdown
         Then "For Interservice Consultation" option is selected by default
-        Then milestone title textbox is disabled
+        Then milestone title textBox is disabled
         When click on option "Other" from milestone type dropdown
-        And  type "Commission proposal" in milestone title textbox
+        And  type "Commission proposal" in milestone title textBox
         When click on create milestone button
         Then successful message contains "Milestone created"
         And  "Commission proposal" is showing under title column of row 1 of milestones table
@@ -41,12 +41,12 @@ Feature: milestone section regression features
             | Download                     |
         When click on option "View" under milestone actions
         Then user is on milestone explorer window
-#        And  milestone explorer window contains below tabs
-#            | TabName                |
-#            | Explanatory Memorandum |
-#            | Legal Act              |
-#            | Annex 1                |
-#            | Annex 2                |
+        And  milestone explorer window contains below tabs
+            | TabName                         |
+            | Explanatory Memorandum  [1.0.0] |
+            | Legal Act  [1.0.0]              |
+            | Annex 1  [1.0.0]                |
+            | Annex 2  [1.0.0]                |
 #         When click on export button present in milestone explorer window
 #         And  recent pdf file present in downloads folder contains below words
 #             | EXPLANATORY MEMORANDUM                                                                  |
@@ -64,5 +64,5 @@ Feature: milestone section regression features
 #             | The President                                                                           |
 #             | ANNEX I                                                                                 |
 #             | ANNEX II                                                                                |
-#        When click on close button in milestone explorer view
-#        Then user is on proposal viewer page
+        When click on close button in milestone explorer view
+        Then user is on proposal viewer page
