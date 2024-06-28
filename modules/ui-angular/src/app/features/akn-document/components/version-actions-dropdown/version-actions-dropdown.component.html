@@ -12,33 +12,32 @@
   </button>
   <eui-dropdown-content>
     <div class="eui-u-flex eui-u-flex-column eui-u-flex-align-items-start">
+      <button euiDropdownItem (click)="handleCheckboxClick(version)">
+        {{ 'page.editor.versions.actions.view' | translate }}
+      </button>
       <button
         euiDropdownItem
-        translate="page.editor.versions.actions.view"
-        (click)="handleCheckboxClick(version)"
-      ></button>
-      <button
-        euiDropdownItem
-        translate="page.editor.versions.actions.revert"
         (click)="onVersionRevert(version.documentId, version.versionNumber)"
-      ></button>
-      <button
-        euiDropdownItem
-        translate="page.editor.versions.actions.export"
-        (click)="doc.versionExport(version)"
-      ></button>
+      >
+        {{ 'page.editor.versions.actions.revert' | translate }}
+      </button>
+      <button euiDropdownItem (click)="doc.versionExport(version)">
+        {{ 'page.editor.versions.actions.export' | translate }}
+      </button>
       <button
         euiDropdownItem
         *ngIf="isCNInstance"
-        translate="page.editor.versions.actions.changeBase"
         (click)="onBaseChange(version)"
-      ></button>
+      >
+        {{ 'page.editor.versions.actions.changeBase' | translate }}
+      </button>
       <button
         euiDropdownItem
-        translate="page.editor.versions.actions.explore"
         (click)="exploreMilestone.emit(version)"
         *ngIf="isMilestone"
-      ></button>
+      >
+        {{ 'page.editor.versions.actions.explore' | translate }}
+      </button>
     </div>
   </eui-dropdown-content>
 </eui-dropdown>
