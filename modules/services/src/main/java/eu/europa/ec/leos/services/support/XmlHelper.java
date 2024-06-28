@@ -793,12 +793,11 @@ public class XmlHelper {
 
     public static void validateBasePath(String path, String basePath) {
         try {
-            final String BASE_DIR = System.getProperty("java.io.tmpdir") + basePath;
             if (path != null && path.contains("../")) {
                 path = encodeParam(path);
                 throw new SecurityException("Invalid path manipulation detected:" + path);
             }
-            File baseDir = new File(BASE_DIR);
+            File baseDir = new File(basePath);
             File targetDir = new File(path);
 
             // Ensure the target directory is within the base directory

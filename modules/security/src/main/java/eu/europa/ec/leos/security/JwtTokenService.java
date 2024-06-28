@@ -181,7 +181,6 @@ class JwtTokenService implements TokenService {
             Calendar expires = Calendar.getInstance();
             expires.add(Calendar.MINUTE, expireInMin);
             Date expiresAt = expires.getTime();
-            boolean isTokenWithUser = false;
 
             Algorithm algorithm = Algorithm.HMAC256(secret);
 
