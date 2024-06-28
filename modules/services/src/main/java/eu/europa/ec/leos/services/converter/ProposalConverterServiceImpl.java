@@ -258,8 +258,9 @@ public abstract class ProposalConverterServiceImpl implements ProposalConverterS
         try {
             // we must clean also the folder.
             for (String parent : parentFolders) {
-                validateBasePath(FilenameUtils.normalize(parent), unzipPath);
-                FileUtils.deleteDirectory(new File(FilenameUtils.normalize(parent)));
+                final String basePath = System.getProperty("java.io.tmpdir") + unzipPath;
+                validateBasePath(FilenameUtils.normalize(parent), basePath);
+                FileUtils.deleteDirectory(new File(parent));
             }
         } catch (IOException e) {
             LOG.error("Error deleting the folder {}", e);

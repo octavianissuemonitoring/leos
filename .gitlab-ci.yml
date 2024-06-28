@@ -19,8 +19,7 @@ java-build:
     when: always
     paths:
       - pom.xml
-      - "**/target/*.war"
-      - "**/target/*.jar"
+      - "**/target"
       - "**/package-lock.json"
       - "**/yarn.lock"
   cache:
