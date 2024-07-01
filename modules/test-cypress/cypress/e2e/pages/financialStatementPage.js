@@ -3,7 +3,7 @@ import headerPage from './headerPage';
 class financialStatementPage extends headerPage{
     elements = {
         closeBtn: () => cy.xpath("//button[text()='Close']"),
-        doctype: () => cy.get("doctype[refersto='~_STAT_FINANC_LEGIS']")
+        doctype: () => cy.get("doctype[refersto='~STAT_FINANC_LEGIS']")
     }
 
     clickCloseBtn(){

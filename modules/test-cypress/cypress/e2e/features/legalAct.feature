@@ -66,17 +66,20 @@ Feature: Legal Act Page Regression Features
         When mouseover and click on article 1
         Then ck editor window is displayed
         Then numbered paragraph 1 of article contains "Text..." in edition mode
+        And  numbered paragraph 2 of article contains "Text..." in edition mode
         When append " New Text " at offset 7 in numbered paragraph 1 of article in edition mode
         Then numbered paragraph 1 of article contains "Text... New Text" in edition mode
         When move the cursor position to offset 7 in paragraph 1 of article in edition mode
         And  click enter from keyboard in edition mode
         Then numbered paragraph 1 of article contains "Text..." in edition mode
         And  numbered paragraph 2 of article contains "New Text" in edition mode
+        And  numbered paragraph 3 of article contains "Text..." in edition mode
         When click save and close button of ck editor
         Then ck editor window is not displayed
-        And  2 paragraphs are present in article 1
+        And  3 paragraphs are present in article 1
         And  content of paragraph 1 of article 1 contains "Text..."
         And  content of paragraph 2 of article 1 contains "New Text"
+        And  content of paragraph 3 of article 1 contains "Text..."
         When click on close button present in legal act page
         Then user is on proposal viewer page
 
