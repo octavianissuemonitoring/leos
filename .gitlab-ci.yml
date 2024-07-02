@@ -23,17 +23,13 @@ java-build:
     expire_in: 1 day
     when: always
     paths:
-      - $CI_PROJECT_DIR/tools/user-repo/web
-      - $CI_PROJECT_DIR/tools/repository/web
-      - $CI_PROJECT_DIR/modules/web
-      - $CI_PROJECT_DIR/modules/test-cypress
+      - $CI_PROJECT_DIR
       - "**/target/*.war"
       - "**/target/*.jar"
       - "**/package-lock.json"
       - "**/yarn.lock"
   cache:
     paths:
-      - $CI_PROJECT_DIR
       - $CI_PROJECT_DIR/.m2
       - $CI_PROJECT_DIR/.yarn
       - $CI_PROJECT_DIR/.npm
