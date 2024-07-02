@@ -25,6 +25,32 @@ define(function listItemNumberModule(require) {
 
     var sequenceMap = [
         {
+            type: "GREEK_ALPHA_LOWER_PARENTHESIS",
+            inDefault: true,
+            format: "x",
+            prefix: "(",
+            suffix: ")",
+            name: 'GreekAlphabets',
+            generator: function generateSequenceForAlpha(list, item, idx) {
+                return this.prefix+this.format.replace('x', generateGreekAlpha(idx))+this.suffix;
+            },
+            getIndex: function getIndexForAlpha(number) {
+                return generateGreekAlphaIndex(number.replace('(', '').replace(')', ''));
+            }
+        }, {
+            type: "CYRILLIC_ALPHA_LOWER_PARENTHESIS",
+            inDefault: true,
+            format: "x",
+            prefix: "(",
+            suffix: ")",
+            name: 'CyrillicAlphabets',
+            generator: function generateSequenceForAlpha(list, item, idx) {
+                return this.prefix+this.format.replace('x', generateCyrillicAlpha(idx))+this.suffix;
+            },
+            getIndex: function getIndexForAlpha(number) {
+                return generateCyrillicAlphaIndex(number.replace('(', '').replace(')', ''));
+            }
+        }, {
             type: "ALPHA_LOWER_PARENTHESIS",
             inDefault: true,
             format: "x",
@@ -116,45 +142,34 @@ define(function listItemNumberModule(require) {
         }
     ];
 
-    function getNumberingConfig(elementName) {
+    function getNumberingTypeByLang(elementName) {
         var tocItem = ckEditor.LEOS.tocItemsList.find(function (e) {
             return e.aknTag === elementName
         });
-        var numTypeName = tocItem.autoNumbering.langNumConfigs
+        return tocItem.autoNumbering.langNumConfigs
             .find(config => config.langGroup.toLowerCase() === ckEditor.LEOS.langGroup.toLowerCase())
             ?.numberingTypes[0];
-        return numberingConfigs.find(function (e) {
-            return e.type === numTypeName
-        });
     }
 
     function _getSequences(seqName) {
-        if (seqName) {
-            if (seqName === 'Paragraph') {
-                var numberingConfig = getNumberingConfig('paragraph');
-                var paragraphSequence = sequenceMap.find(function(el){return el.type === numberingConfig.type});
+        if(!seqName || seqName === '') {
+            return sequenceMap; // return all sequences
+        }
+        if(seqName === 'Paragraph') {
+            var numTypeName = getNumberingTypeByLang('paragraph');
+            var numberingConfig = numberingConfigs.find(function (e) {
+                return e.type === numTypeName
+            });
+            var paragraphSequence = sequenceMap.find(function(el){
+                return el.type === numberingConfig.type
+            });
+            if(paragraphSequence) {
                 paragraphSequence.format = 'x';
                 paragraphSequence.suffix = numberingConfig.suffix;
-                return paragraphSequence;
-            } else if (seqName === leosPluginUtils.POINT) {
-                var numberingConfig = getNumberingConfig('point');
-                if(numberingConfig.levels && numberingConfig.levels.levels) {
-                    var sequences$ = [];
-                    numberingConfig.levels.levels.forEach(level => {
-                        var seq$ = sequenceMap.find(el => el.type === level.numberingType);
-                        if(seq$) {
-                            sequences$.push(seq$);
-                        }
-                    });
-                    return sequences$;
-                }
-                return sequenceMap.find(function(el){return el.type === numberingConfig.type});
-            } else {
-                return defaultList.find(function(el){return el.name === seqName});
             }
-        }
-        else {//return all sequences
-            return sequenceMap;
+            return paragraphSequence;
+        } else {
+            return defaultList.find(function(el){return el.name === seqName});
         }
     }
 
@@ -250,16 +265,99 @@ define(function listItemNumberModule(require) {
     }
 
     /*
+     * Returns the array containing literals for alpha points
+     */
+    function generateGreekAlpha(sequenceNumber) {
+        var startOfAlfaNumerical = 945;
+        var endOfAlfaNumerical = 969;
+        var sequenceBase = endOfAlfaNumerical - startOfAlfaNumerical;
+        var currentSequenceBase = 0;
+        var sequence = [];
+        while (true) {
+            var currentLetter;
+            if (currentSequenceBase > 0) {
+                var currentBaseCount = parseInt(sequenceNumber / (Math.pow(sequenceBase, currentSequenceBase)));
+                if (currentBaseCount === 0) {
+                    break;
+                }
+                currentLetter = String.fromCharCode(currentBaseCount + startOfAlfaNumerical - 1);
+            }
+
+            if (currentSequenceBase === 0) {
+                currentLetter = String.fromCharCode((sequenceNumber % sequenceBase) + startOfAlfaNumerical);
+            }
+            currentSequenceBase++;
+            sequence.unshift(currentLetter);
+        }
+        return sequence.join("");
+    }
+
+    /*
+     * Returns the index of a cyrillic alpha number
+     */
+    function generateGreekAlphaIndex(number) {
+        var mult = 1;
+        var cumulator = 0;
+        for (var idxLetter = number.length-1; idxLetter >= 0; idxLetter--) {
+            var letterValue = number.charCodeAt(idxLetter)-944;
+            if (letterValue <= 0 || letterValue >= 25) {
+                return -1;
+            }
+            cumulator += (letterValue) * mult;
+            mult *= 24;
+        }
+        return cumulator;
+    }
+
+    /*
+     * Returns the array containing literals for alpha points
+     */
+    function generateCyrillicAlpha(sequenceNumber) {
+        var startOfAlfaNumerical = 1072;
+        var endOfAlfaNumerical = 1102;
+        var sequenceBase = endOfAlfaNumerical - startOfAlfaNumerical;
+        var currentSequenceBase = 0;
+        var sequence = [];
+        while (true) {
+            var currentLetter;
+            if (currentSequenceBase > 0) {
+                var currentBaseCount = parseInt(sequenceNumber / (Math.pow(sequenceBase, currentSequenceBase)));
+                if (currentBaseCount === 0) {
+                    break;
+                }
+                currentLetter = String.fromCharCode(currentBaseCount + startOfAlfaNumerical - 1);
+            }
+
+            if (currentSequenceBase === 0) {
+                currentLetter = String.fromCharCode((sequenceNumber % sequenceBase) + startOfAlfaNumerical);
+            }
+            currentSequenceBase++;
+            sequence.unshift(currentLetter);
+        }
+        return sequence.join("");
+    }
+
+    /*
+     * Returns the index of a cyrillic alpha number
+     */
+    function generateCyrillicAlphaIndex(number) {
+        var mult = 1;
+        var cumulator = 0;
+        for (var idxLetter = number.length-1; idxLetter >= 0; idxLetter--) {
+            var letterValue = number.charCodeAt(idxLetter)-1071;
+            if (letterValue <= 0 || letterValue >= 31) {
+                return -1;
+            }
+            cumulator += (letterValue) * mult;
+            mult *= 30;
+        }
+        return cumulator;
+    }
+
+    /*
      * To identify the sequence first point in the list is used
      */
     function identifySequence(listItems, currentNestingLevel) {
-        if(listItems && listItems.length > 0 && _isPoint(listItems[0])) {
-            var sequences$ = _getSequences(leosPluginUtils.POINT);
-            if(sequences$ && Array.isArray(sequences$)) {
-                return sequences$[currentNestingLevel - 1];
-            }
-            return sequences$;
-        }
         return getSequenceFromDefaultList(currentNestingLevel);
     }
 
@@ -325,7 +423,14 @@ define(function listItemNumberModule(require) {
             var listItems = _removeCrossHeadingsFromListItems(orderedList.children);
             var sequence = '';
             if (typeof seqNum === 'undefined' || !seqNum) {
-                sequence = identifySequence(listItems, currentNestingLevel);
+                if(listItems && listItems.length > 0 && _isPoint(listItems[0])) {
+                    var numType = getNumberingTypeByLang(leosPluginUtils.POINT);
+                    if(numType && numType !== 'NONE') {
+                        sequence = identifySequence(listItems, currentNestingLevel);
+                    }
+                } else {
+                    sequence = identifySequence(listItems, currentNestingLevel);
+                }
             } else {
                 sequence = seqNum;
             }
