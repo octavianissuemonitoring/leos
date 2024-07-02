@@ -44,6 +44,7 @@ cypress-test-for-local:
     name: code.europa.eu:4567/leos/core/image-for-tests:1.0.2
   variables:
     TAGS_TO_RUN: "@local"
+    GIT_CLEAN_FLAGS: none
   stage: test
   resource_group: cypress
   rules:
