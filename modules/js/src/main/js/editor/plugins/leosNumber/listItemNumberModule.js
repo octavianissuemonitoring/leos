@@ -269,8 +269,8 @@ define(function listItemNumberModule(require) {
      */
     function generateGreekAlpha(sequenceNumber) {
         var startOfAlfaNumerical = 945;
-        var endOfAlfaNumerical = 969;
-        var sequenceBase = endOfAlfaNumerical - startOfAlfaNumerical;
+        var endOfAlfaNumerical = 970;
+        var sequenceBase = 24;
         var currentSequenceBase = 0;
         var sequence = [];
         while (true) {
@@ -284,7 +284,11 @@ define(function listItemNumberModule(require) {
             }
 
             if (currentSequenceBase === 0) {
-                currentLetter = String.fromCharCode((sequenceNumber % sequenceBase) + startOfAlfaNumerical);
+                var decimalCodePoint = (sequenceNumber % sequenceBase) + startOfAlfaNumerical;
+                if(decimalCodePoint >= 962) {
+                    decimalCodePoint = decimalCodePoint + 1;
+                }
+                currentLetter = String.fromCharCode(decimalCodePoint);
             }
             currentSequenceBase++;
             sequence.unshift(currentLetter);
@@ -300,6 +304,9 @@ define(function listItemNumberModule(require) {
         var cumulator = 0;
         for (var idxLetter = number.length-1; idxLetter >= 0; idxLetter--) {
             var letterValue = number.charCodeAt(idxLetter)-944;
+            if(letterValue > 18) {
+                letterValue = letterValue - 1;
+            }
             if (letterValue <= 0 || letterValue >= 25) {
                 return -1;
             }
@@ -314,7 +321,7 @@ define(function listItemNumberModule(require) {
      */
     function generateCyrillicAlpha(sequenceNumber) {
         var startOfAlfaNumerical = 1072;
-        var endOfAlfaNumerical = 1102;
+        var endOfAlfaNumerical = 1104;
         var sequenceBase = endOfAlfaNumerical - startOfAlfaNumerical;
         var currentSequenceBase = 0;
         var sequence = [];
@@ -345,11 +352,11 @@ define(function listItemNumberModule(require) {
         var cumulator = 0;
         for (var idxLetter = number.length-1; idxLetter >= 0; idxLetter--) {
             var letterValue = number.charCodeAt(idxLetter)-1071;
-            if (letterValue <= 0 || letterValue >= 31) {
+            if (letterValue <= 0 || letterValue >= 33) {
                 return -1;
             }
             cumulator += (letterValue) * mult;
-            mult *= 30;
+            mult *= 32;
         }
         return cumulator;
     }
