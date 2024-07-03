@@ -269,7 +269,7 @@ define(function listItemNumberModule(require) {
      */
     function generateGreekAlpha(sequenceNumber) {
         var startOfAlfaNumerical = 945;
-        var endOfAlfaNumerical = 970;
+        var endOfAlfaNumerical = 969;
         var sequenceBase = 24;
         var currentSequenceBase = 0;
         var sequence = [];
