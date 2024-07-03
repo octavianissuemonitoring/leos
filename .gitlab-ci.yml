@@ -1,7 +1,7 @@
 stages:
   - build
   - test
-  - deploy
+#  - deploy
 
 variables:
   MAVEN_OPTS: '-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository -DskipTests=true'
@@ -39,19 +39,13 @@ java-build:
     - if: $CI_PIPELINE_SOURCE == "web"
     - if: $CI_PIPELINE_SOURCE == "schedule"
 
-cypress-test-for-local:
-  image:
-    name: code.europa.eu:4567/leos/core/image-for-tests:1.0.2
+deploy:
   variables:
-    TAGS_TO_RUN: "@local"
     GIT_CLEAN_FLAGS: none
   stage: test
-  resource_group: cypress
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_PIPELINE_SOURCE == "web"
-    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
-      when: never
   script:
     - cd $CI_PROJECT_DIR/tools/user-repo/web
     - mvn spring-boot:run -Dspring-boot.run.profiles=h2 &
@@ -60,6 +54,27 @@ cypress-test-for-local:
     - cd $CI_PROJECT_DIR/modules/web
     - mvn jetty:run-war &
     - sleep 40
+  cache:
+    paths:
+      - $CI_PROJECT_DIR
+    policy: pull-push
+
+cypress-test-for-local:
+  image:
+    name: code.europa.eu:4567/leos/core/image-for-tests:1.0.2
+  variables:
+    TAGS_TO_RUN: "@local"
+    GIT_CLEAN_FLAGS: none
+  stage: test
+  needs:
+    - deploy
+  resource_group: cypress
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
+      when: never
+  script:
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - npm install
     - npx cypress run --browser chrome --headed -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN"
