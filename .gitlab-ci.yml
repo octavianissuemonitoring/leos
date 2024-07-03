@@ -83,6 +83,7 @@ cypress-test-for-non-local:
   script:
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - npm install
+    - cypress install
     - npx cypress run --browser chrome --headed -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN"
   after_script:
     - cd $CI_PROJECT_DIR/modules/test-cypress
