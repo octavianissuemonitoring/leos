@@ -77,7 +77,7 @@ cypress-test-for-local:
     - node ./cucumberReport.js
   artifacts:
     expire_in: 5 days
-    when: never
+    when: always
     paths:
       - $CI_PROJECT_DIR/modules/test-cypress/cypress/screenshots/**/*.png
       - $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.*
@@ -98,7 +98,7 @@ cypress-test-for-non-local:
     - node ./cucumberReport.js
   artifacts:
     expire_in: 5 days
-    when: never
+    when: always
     paths:
       - $CI_PROJECT_DIR/modules/test-cypress/cypress/screenshots/**/*.png
       - $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.*
