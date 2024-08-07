@@ -200,6 +200,13 @@ export class ProposalMilestoneViewComponent implements OnInit, OnDestroy {
           true,
           dbg
         );
+      } else if (this.parentLegDocumentId) {
+        this.milestonesService.sendRequestStoredDocumentAnnotationsFromVersionedRef(
+          this.milestone.proposalRef,
+          this.milestone.legDocumentName,
+          doc.ref + '_' + doc.version,
+          true,
+        );
       } else {
         this.milestonesService.sendRequestStoredDocumentAnnotationsFromVersionedRef(
           this.milestone.proposalRef,
