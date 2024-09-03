@@ -19,6 +19,7 @@ import eu.europa.ec.digit.leos.pilot.export.exception.XmlUtilException;
 import eu.europa.ec.digit.leos.pilot.export.exception.XmlValidationException;
 import eu.europa.ec.digit.leos.pilot.export.model.ApplyMetadataRequest;
 import eu.europa.ec.digit.leos.pilot.export.model.ApplyMetadataResponse;
+import eu.europa.ec.digit.leos.pilot.export.model.ImportOptionsFormat;
 import eu.europa.ec.digit.leos.pilot.export.model.metadata.fieldInfo.MetadataFieldInfo;
 import eu.europa.ec.digit.leos.pilot.export.model.metadata.fieldInfo.MultipleReferencesFieldInfo;
 import eu.europa.ec.digit.leos.pilot.export.model.metadata.fieldInfo.ReferenceFieldInfo;
@@ -42,12 +43,42 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Service
 class MetadataServiceImpl implements MetadataService {
     private static final Logger LOG = LoggerFactory.getLogger(MetadataServiceImpl.class);
 
+    public byte[] applyMetadataExt(MultipartFile inputFile, String importOption, ImportOptionsFormat importOptionsFormat) {
+        try {
+            Map<String, Object> zipContent = ZipUtil.unzipByteArray(this.applyMetadataThrowException(inputFile));
+
+            return new byte[0];
+        } catch(ApplyMetadataException ex) {
+            return ex.getResponse();
+        } catch(Exception ex){
+            LOG.error("Error creating code file", ex);
+            return new byte[0];
+        }
+    }
+
+    private byte[] getFinalLegFile(Map<String, Object> zipContent) {
+        Optional<String> optKey = zipContent.keySet().stream().filter((key) -> !key.equals("content.xml")).findFirst();
+        if (!optKey.isPresent()) {
+            return new byte[0];
+        }
+        return objectToByteArray(zipContent.get(optKey.get()));
+    }
+
     public byte[] applyMetadata(MultipartFile inputFile) {
+        try {
+            return this.applyMetadataThrowException(inputFile);
+        } catch(ApplyMetadataException ex) {
+            return ex.getResponse();
+        }
+    }
+
+    private byte[] applyMetadataThrowException(MultipartFile inputFile) throws ApplyMetadataException {
         ApplyMetadataRequest request = null;
 
         try {
@@ -61,16 +92,16 @@ class MetadataServiceImpl implements MetadataService {
 
             validateDocumentXmlFiles(documentXmlFiles);
             ApplyMetadataResponse response = processApplyMetadataRequest(request, documentXmlFiles);
-            XmlFile xmlResponse = MetadataUtil.akn4euResponseToXmlFile(response);
+            //XmlFile xmlResponse = MetadataUtil.akn4euResponseToXmlFile(response);
             return buildResponse(response, documentXmlFiles, documentFurtherContent);
         }
         catch(XmlValidationException ex) {
             LOG.error("One or more xml files do not match the xml schema", ex);
-            return buildXmlValidationErrorResponse(request);
+            throw new ApplyMetadataException(buildXmlValidationErrorResponse(request));
         }
         catch(Exception ex){
             LOG.error("Error applying metadata", ex);
-            return buildErrorResponse(request);
+            throw new ApplyMetadataException(buildErrorResponse(request));
         }
     }
 
@@ -324,4 +355,16 @@ class MetadataServiceImpl implements MetadataService {
         return null;
     }
 
+    private final class ApplyMetadataException extends Exception {
+        private final byte[] response;
+
+        public ApplyMetadataException(byte[] response) {
+            super();
+            this.response = response;
+        }
+
+        public byte[] getResponse() {
+            return this.response;
+        }
+    }
 }

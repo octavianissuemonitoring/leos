@@ -13,6 +13,7 @@
  */
 package eu.europa.ec.digit.leos.pilot.export.service.impl;
 
+import eu.europa.ec.digit.leos.pilot.export.model.ImportOptionsFormat;
 import eu.europa.ec.digit.leos.pilot.export.model.CustomMultipartFile;
 import eu.europa.ec.digit.leos.pilot.export.model.LeosConvertDocumentInput;
 import eu.europa.ec.digit.leos.pilot.export.model.LeosRenditionOutput;
@@ -41,8 +42,8 @@ public class LeosDocumentServiceImpl implements LeosDocumentService {
     private final MetadataService metadataService;
 
     public LeosDocumentServiceImpl(LeosLegDocumentService leosLegDocumentService,
-            XmlDocumentService xmlDocumentService,
-            MetadataService metadataService) {
+                                   XmlDocumentService xmlDocumentService,
+                                   MetadataService metadataService) {
         this.leosLegDocumentService = leosLegDocumentService;
         this.xmlDocumentService = xmlDocumentService;
         this.metadataService = metadataService;
@@ -95,6 +96,10 @@ public class LeosDocumentServiceImpl implements LeosDocumentService {
 
     public byte[] applyMetadata(MultipartFile inputFile) {
         return metadataService.applyMetadata(inputFile);
+    }
+
+    public byte[] applyMetadataExt(MultipartFile inputFile, String importOptions, ImportOptionsFormat importOptionsFormat) {
+        return metadataService.applyMetadataExt(inputFile, importOptions, importOptionsFormat);
     }
 
 }

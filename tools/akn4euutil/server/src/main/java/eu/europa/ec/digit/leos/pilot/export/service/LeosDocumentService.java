@@ -13,6 +13,7 @@
  */
 package eu.europa.ec.digit.leos.pilot.export.service;
 
+import eu.europa.ec.digit.leos.pilot.export.model.ImportOptionsFormat;
 import eu.europa.ec.digit.leos.pilot.export.model.LeosConvertDocumentInput;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -27,4 +28,5 @@ public interface LeosDocumentService {
     byte[] updateWithTranslations(LeosConvertDocumentInput convertDocumentInput);
 
     byte[] applyMetadata(MultipartFile inputFile);
+    byte[] applyMetadataExt(MultipartFile inputFile, String importOptions, ImportOptionsFormat importOptionsFormat);
 }
