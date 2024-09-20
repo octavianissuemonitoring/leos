@@ -265,7 +265,6 @@ table, tr, td, th {
 [leos\:softaction="del_trans"] table,
 [leos\:softaction="move_to"] table {
   @include borderStyle(2px, dotted);
-  @extend %softRemoved;
 }
 
 .leos-content-soft-new table, [leos\:softaction="add"] table,
