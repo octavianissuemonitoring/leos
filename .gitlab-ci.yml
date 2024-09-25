@@ -55,6 +55,8 @@ cypress-test-for-local-1:
     TAGS_TO_RUN: "@local and @cypress1"
     GIT_CLEAN_FLAGS: none
   stage: test
+  dependencies:
+    - java-build
   resource_group: cypress
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local and @cypress1"
@@ -89,6 +91,8 @@ cypress-test-for-local-2:
     TAGS_TO_RUN: "@local and @cypress2"
     GIT_CLEAN_FLAGS: none
   stage: test
+  dependencies:
+    - java-build
 #  resource_group: cypress
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local and @cypress2"
@@ -123,6 +127,8 @@ cypress-test-for-local-3:
     TAGS_TO_RUN: "@local and @cypress3"
     GIT_CLEAN_FLAGS: none
   stage: test
+  dependencies:
+    - java-build
   #  resource_group: cypress
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local and @cypress3"
