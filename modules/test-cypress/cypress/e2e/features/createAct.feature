@@ -1,7 +1,7 @@
 #Author: Satyabrata Das
 #Keywords Summary : Testing different functionalities related to create act in drafting instance
 
-@createProposalScenarios
+@createProposalScenarios @cypress2
 Feature: create act regression features
 
     @createProposalByUploadingAndDownloadingLegFile @local

@@ -1,7 +1,7 @@
 #Author: Satyabrata Das
 #Keywords Summary : Testing different functionalities in explanatory memorandum page in drafting instance
 
-@explanatoryMemorandumPageScenarios
+@explanatoryMemorandumPageScenarios @cypress2
 Feature: explanatory memorandum page regression features
 
   Background:

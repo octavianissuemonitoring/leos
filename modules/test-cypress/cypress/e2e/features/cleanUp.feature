@@ -1,7 +1,7 @@
 #Author: Satyabrata Das
 #Keywords Summary : clean up acts in drafting instance
 
-@cleanUpScenario
+@cleanUpScenario @cypress1
 Feature: clean up scenario
 
     @cleanUpProposal

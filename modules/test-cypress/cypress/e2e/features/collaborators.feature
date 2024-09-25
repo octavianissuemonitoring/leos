@@ -1,7 +1,7 @@
 #Author: Satyabrata Das
 #Keywords Summary : Testing different functionalities in collaborator section in drafting instance
 
-@CollaboratorScenarios
+@CollaboratorScenarios @cypress1
 Feature: collaborator section regression features
 
   @reviewerRoleAccess @local

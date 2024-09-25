@@ -1,7 +1,7 @@
 #Author: Satyabrata Das
 #Keywords Summary : Testing different functionalities of clone proposal in drafting instance
 
-@ForkAndMergeScenarios
+@ForkAndMergeScenarios @cypress2
 Feature: fork and merge features
 
   @nonSupportUserAccessToCloneProposal @local

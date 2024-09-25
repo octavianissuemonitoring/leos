@@ -1,5 +1,5 @@
 
-@ImportProposalScenario
+@ImportProposalScenario @cypress3
   Feature: Import act feature
 
     @import_proposal_api @local

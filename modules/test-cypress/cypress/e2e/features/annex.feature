@@ -1,7 +1,7 @@
 #Author: Satyabrata Das
 #Keywords Summary : Testing different functionalities in annex in drafting instance
 
-@AnnexScenarios
+@AnnexScenarios @cypress1
 Feature: Annex Page Regression Features
 
     Background:

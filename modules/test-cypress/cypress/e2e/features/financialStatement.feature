@@ -1,7 +1,7 @@
 #Author: Satyabrata Das
 #Keywords Summary : Testing different functionalities in financial statement page in drafting instance
 
-@financialStatementPageScenarios
+@financialStatementPageScenarios @cypress2
 Feature: financial statement page regression features
 
   Background:

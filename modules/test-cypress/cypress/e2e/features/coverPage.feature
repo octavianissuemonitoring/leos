@@ -1,7 +1,7 @@
 #Author: Satyabrata Das
 #Keywords Summary : Testing different functionalities in cover page in drafting instance
 
-@CoverPageScenarios
+@CoverPageScenarios @cypress2
 Feature: cover page Regression Features
 
     Background:

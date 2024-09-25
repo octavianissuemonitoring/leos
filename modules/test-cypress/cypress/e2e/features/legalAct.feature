@@ -1,7 +1,7 @@
 #Author: Satyabrata Das
 #Keywords Summary : Testing different functionalities in legal act in drafting instance
 
-@LegalActScenarios
+@LegalActScenarios @cypress3
 Feature: Legal Act Page Regression Features
 
     @citation_recital_editing @local

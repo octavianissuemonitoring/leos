@@ -1,7 +1,7 @@
 #Author: Satyabrata Das
 #Keywords Summary : Testing different functionalities in act viewer page in drafting instance
 
-@ProposalViewerScenarios
+@ProposalViewerScenarios @cypress1
 Feature: act viewer page Regression Features
 
     Background:

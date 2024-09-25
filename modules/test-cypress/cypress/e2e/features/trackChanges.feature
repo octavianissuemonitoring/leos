@@ -1,7 +1,7 @@
 #Author: Felipe Machado
 #Keywords Summary : Testing different scenarios for track changes
 
-@TrackChangesScenarios
+@TrackChangesScenarios @cypress3
 Feature: Track Changes Feature
 
   @trackChanges_on_num_text @local

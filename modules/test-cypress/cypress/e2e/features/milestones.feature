@@ -1,7 +1,7 @@
 #Author: Satyabrata Das
 #Keywords Summary : Testing different functionalities in milestone section in drafting instance
 
-@milestoneSectionScenarios
+@milestoneSectionScenarios @cypress3
 Feature: milestone section regression features
 
     Background:

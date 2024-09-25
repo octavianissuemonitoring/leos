@@ -1,7 +1,7 @@
 #Author: Satyabrata Das
 #Keywords Summary : Testing different functionalities inside ck editor in drafting instance
 
-@ckEditorScenarios
+@ckEditorScenarios @cypress1
 Feature: CK Editor Regression Features
 
     @ckEditorPlugin @local

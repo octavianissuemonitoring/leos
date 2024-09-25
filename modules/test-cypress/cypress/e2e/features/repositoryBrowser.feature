@@ -1,7 +1,7 @@
 #Author: Satyabrata Das
 #Keywords Summary : Testing different functionalities in repository browser page in drafting instance
 
-@RepositoryBrowserScenarios
+@RepositoryBrowserScenarios @cypress3
 Feature: repository browser page Regression Features
 
     @uploadFileNotVisibleNonSupportUser @local

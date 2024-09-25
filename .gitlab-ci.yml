@@ -6,10 +6,10 @@ stages:
 variables:
   MAVEN_OPTS: '-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository -DskipTests=true'
   MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version"
-  YARN_CACHE_FOLDER: "$CI_PROJECT_DIR/.yarn/cache"
+#  YARN_CACHE_FOLDER: "$CI_PROJECT_DIR/.yarn/cache"
   GIT_CLEAN_FLAGS: -ffdx -e .yarn -e .m2/repository -e .npm
-  npm_config_cache: '$CI_PROJECT_DIR/.npm'
-  CYPRESS_CACHE_FOLDER: '$CI_PROJECT_DIR/cache/Cypress'
+#  npm_config_cache: '$CI_PROJECT_DIR/.npm'
+#  CYPRESS_CACHE_FOLDER: '$CI_PROJECT_DIR/cache/Cypress'
 
 #cache:
 #    key: ${CI_COMMIT_REF_SLUG}
@@ -48,11 +48,11 @@ java-build:
     - if: $CI_PIPELINE_SOURCE == "web"
     - if: $CI_PIPELINE_SOURCE == "schedule"
 
-cypress-test-for-local:
+cypress-test-for-local-1:
   image:
     name: code.europa.eu:4567/leos/core/image-for-tests:1.0.2
   variables:
-    TAGS_TO_RUN: "@local"
+    TAGS_TO_RUN: "@local and @cypress1"
     GIT_CLEAN_FLAGS: none
   stage: test
   resource_group: cypress
@@ -86,10 +86,44 @@ cypress-test-for-local-2:
   image:
     name: code.europa.eu:4567/leos/core/image-for-tests:1.0.2
   variables:
-    TAGS_TO_RUN: "@local"
+    TAGS_TO_RUN: "@local and @cypress2"
     GIT_CLEAN_FLAGS: none
   stage: test
 #  resource_group: cypress
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
+      when: never
+  script:
+    - cd $CI_PROJECT_DIR/tools/user-repo/web
+    - mvn spring-boot:run -Dspring-boot.run.profiles=h2 &
+    - cd $CI_PROJECT_DIR/tools/repository/web
+    - mvn spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &
+    - cd $CI_PROJECT_DIR/modules/web
+    - mvn jetty:run-war &
+    - sleep 40
+    - cd $CI_PROJECT_DIR/modules/test-cypress
+    - npm install
+    - npx cypress run --browser chrome --headed -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN"
+  after_script:
+    - cd $CI_PROJECT_DIR/modules/test-cypress
+    - node ./cucumberReport.js
+  artifacts:
+    expire_in: 5 days
+    when: always
+    paths:
+      - $CI_PROJECT_DIR/modules/test-cypress/cypress/screenshots/**/*.png
+      - $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.*
+
+cypress-test-for-local-3:
+  image:
+    name: code.europa.eu:4567/leos/core/image-for-tests:1.0.2
+  variables:
+    TAGS_TO_RUN: "@local and @cypress3"
+    GIT_CLEAN_FLAGS: none
+  stage: test
+  #  resource_group: cypress
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
     - if: $CI_PIPELINE_SOURCE == "web"
