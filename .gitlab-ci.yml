@@ -58,11 +58,13 @@ cypress-test-for-local-1:
   script:
     - cd $CI_PROJECT_DIR/tools/user-repo/web
     - mvn spring-boot:run -Dspring-boot.run.profiles=h2 &
+    - sleep 40
     - cd $CI_PROJECT_DIR/tools/repository/web
     - mvn spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &
+    - sleep 40
     - cd $CI_PROJECT_DIR/modules/web
     - mvn jetty:run-war &
-    - sleep 90
+    - sleep 40
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - npm install
     - npx cypress run --browser chrome --headed -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN"
@@ -94,11 +96,13 @@ cypress-test-for-local-2:
   script:
     - cd $CI_PROJECT_DIR/tools/user-repo/web
     - mvn spring-boot:run -Dspring-boot.run.profiles=h2 &
+    - sleep 40
     - cd $CI_PROJECT_DIR/tools/repository/web
     - mvn spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &
+    - sleep 40
     - cd $CI_PROJECT_DIR/modules/web
     - mvn jetty:run-war &
-    - sleep 90
+    - sleep 40
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - npm install
     - npx cypress run --browser chrome --headed -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN"
@@ -130,11 +134,13 @@ cypress-test-for-local-3:
   script:
     - cd $CI_PROJECT_DIR/tools/user-repo/web
     - mvn spring-boot:run -Dspring-boot.run.profiles=h2 &
+    - sleep 40
     - cd $CI_PROJECT_DIR/tools/repository/web
     - mvn spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &
+    - sleep 40
     - cd $CI_PROJECT_DIR/modules/web
     - mvn jetty:run-war &
-    - sleep 90
+    - sleep 40
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - npm install
     - npx cypress run --browser chrome --headed -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN"
