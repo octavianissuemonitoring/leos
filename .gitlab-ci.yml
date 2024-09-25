@@ -9,7 +9,7 @@ variables:
   YARN_CACHE_FOLDER: "$CI_PROJECT_DIR/.yarn/cache"
   GIT_CLEAN_FLAGS: -ffdx -e .yarn -e .m2/repository -e .npm
   npm_config_cache: '$CI_PROJECT_DIR/.npm'
-#  CYPRESS_CACHE_FOLDER: '$CI_PROJECT_DIR/cache/Cypress'
+  CYPRESS_CACHE_FOLDER: '$CI_PROJECT_DIR/cache/Cypress'
 
 java-build:
   image: code.europa.eu:4567/leos/core/image-for-tests:1.0.2
@@ -62,7 +62,7 @@ cypress-test-for-local-1:
     - mvn spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &
     - cd $CI_PROJECT_DIR/modules/web
     - mvn jetty:run-war &
-    - sleep 40
+    - sleep 90
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - npm install
     - npx cypress run --browser chrome --headed -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN"
@@ -98,7 +98,7 @@ cypress-test-for-local-2:
     - mvn spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &
     - cd $CI_PROJECT_DIR/modules/web
     - mvn jetty:run-war &
-    - sleep 40
+    - sleep 90
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - npm install
     - npx cypress run --browser chrome --headed -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN"
@@ -134,7 +134,7 @@ cypress-test-for-local-3:
     - mvn spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &
     - cd $CI_PROJECT_DIR/modules/web
     - mvn jetty:run-war &
-    - sleep 40
+    - sleep 90
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - npm install
     - npx cypress run --browser chrome --headed -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN"
