@@ -89,7 +89,7 @@ cypress-test-for-local-2:
     TAGS_TO_RUN: "@local"
     GIT_CLEAN_FLAGS: none
   stage: test
-  resource_group: cypress
+#  resource_group: cypress
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
     - if: $CI_PIPELINE_SOURCE == "web"
