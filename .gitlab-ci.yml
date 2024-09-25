@@ -57,7 +57,7 @@ cypress-test-for-local-1:
   stage: test
   dependencies:
     - java-build
-  resource_group: cypress
+#  resource_group: cypress
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local and @cypress1"
     - if: $CI_PIPELINE_SOURCE == "web"
