@@ -57,7 +57,7 @@ cypress-test-for-local-1:
   stage: test
   resource_group: cypress
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local and @cypress1"
     - if: $CI_PIPELINE_SOURCE == "web"
     - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
       when: never
@@ -91,7 +91,7 @@ cypress-test-for-local-2:
   stage: test
 #  resource_group: cypress
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local and @cypress2"
     - if: $CI_PIPELINE_SOURCE == "web"
     - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
       when: never
@@ -125,7 +125,7 @@ cypress-test-for-local-3:
   stage: test
   #  resource_group: cypress
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local and @cypress3"
     - if: $CI_PIPELINE_SOURCE == "web"
     - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
       when: never
