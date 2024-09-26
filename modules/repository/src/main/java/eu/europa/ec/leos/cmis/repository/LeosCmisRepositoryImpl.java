@@ -19,6 +19,7 @@ import eu.europa.ec.leos.cmis.extensions.LeosMetadataExtensions;
 import eu.europa.ec.leos.domain.common.RepositoryProfileType;
 import eu.europa.ec.leos.domain.repository.LinkedPackage;
 import eu.europa.ec.leos.domain.vo.CloneDocumentMetadataVO;
+import eu.europa.ec.leos.domain.vo.WorkflowCollaboratorConfigVO;
 import eu.europa.ec.leos.repository.RepositoryProfile;
 import eu.europa.ec.leos.repository.mapping.LeosMapper;
 import eu.europa.ec.leos.domain.repository.LeosCategory;
@@ -685,6 +686,16 @@ public class LeosCmisRepositoryImpl implements LeosRepository {
     @Override
     public LeosDocument findConfigByName(String name) {
         return null;
+    }
+
+    @Override
+    public WorkflowCollaboratorConfigVO getWorkflowCollaboratorConfig(String packageName, String clientName) {
+        return null;
+    }
+
+    @Override
+    public Integer createOrUpdateWorkflowCollaboratorConfig(String clientSystemId, String proposalName, String aclCallbackUrl, String userCheckCallbackUrl) {
+        return -1;
     }
 
     @Override

@@ -1,10 +1,15 @@
 package eu.europa.ec.leos.services.collection;
 
+import eu.europa.ec.leos.domain.repository.LeosPackage;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.vo.WorkflowCollaboratorConfigVO;
 import eu.europa.ec.leos.model.user.Entity;
+import eu.europa.ec.leos.repository.LeosRepository;
 import eu.europa.ec.leos.services.dto.collaborator.CollaboratorDTO;
 import eu.europa.ec.leos.services.dto.collaborator.WorkflowCollaboratorDTO;
 import eu.europa.ec.leos.services.request.WorkflowCollaboratorAclRequest;
+import eu.europa.ec.leos.services.store.PackageService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
@@ -12,9 +17,20 @@ import java.util.List;
 
 @Service
 public class WorkflowCollaboratorServiceImpl implements WorkflowCollaboratorService{
+
+    private final LeosRepository leosRepository;
+    private final PackageService packageService;
+
+    @Autowired
+    public WorkflowCollaboratorServiceImpl(LeosRepository leosRepository, PackageService packageService) {
+        this.leosRepository = leosRepository;
+        this.packageService = packageService;
+    }
+
     @Override
-    public String setWorkflowCollaboratorAcl(String clientSystemId, Proposal proposal, WorkflowCollaboratorAclRequest wcar) {
-        return null;
+    public Integer setWorkflowCollaboratorAcl(Proposal proposal, String clientSystemId, WorkflowCollaboratorAclRequest wcar) {
+        LeosPackage leosPackage = packageService.findPackageByDocumentRef(proposal.getMetadata().get().getRef(), Proposal.class);
+        return this.leosRepository.createOrUpdateWorkflowCollaboratorConfig(clientSystemId,leosPackage.getName(), wcar.getAclCallbackUrl(), wcar.getUserCheckCallbackUrl());
     }
 
     @Override
@@ -37,7 +53,15 @@ public class WorkflowCollaboratorServiceImpl implements WorkflowCollaboratorServ
     }
 
     @Override
-    public WorkflowCollaboratorDTO getCollaborators(Proposal proposal, String clientSystemId) {
-        return null;
+    public WorkflowCollaboratorDTO getCollaborators(String packageName, String clientSystemId) {
+        final WorkflowCollaboratorConfigVO workflowCollaboratorConfig = this.leosRepository.getWorkflowCollaboratorConfig(packageName, clientSystemId);
+        WorkflowCollaboratorDTO wc = WorkflowCollaboratorDTO.builder()
+                .aclCallbackUrl(workflowCollaboratorConfig.getAclCallBackUrl())
+                .userCheckCallbackUrl(workflowCollaboratorConfig.getUserCheckCallbackUrl())
+                .clientSystemId(clientSystemId)
+                .collaborators(fillCollaboratorList())
+                .build();
+        return wc;
     }
+
 }

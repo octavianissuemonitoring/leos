@@ -9,6 +9,7 @@ import java.util.List;
 @Builder
 public class WorkflowCollaboratorDTO {
     private String aclCallbackUrl;
+    private String userCheckCallbackUrl;
     private String clientSystemId;
     private List<CollaboratorDTO> collaborators;
 }

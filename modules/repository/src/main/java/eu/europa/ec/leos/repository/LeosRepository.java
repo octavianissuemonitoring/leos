@@ -25,6 +25,7 @@ import eu.europa.ec.leos.domain.repository.document.LeosDocument;
 import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.vo.CloneDocumentMetadataVO;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
+import eu.europa.ec.leos.domain.vo.WorkflowCollaboratorConfigVO;
 import eu.europa.ec.leos.model.filter.QueryFilter;
 import eu.europa.ec.leos.model.user.Collaborator;
 import eu.europa.ec.leos.vo.response.FavouritePackageResponse;
@@ -407,4 +408,7 @@ public interface LeosRepository {
 
     LeosDocument findConfigByName(String name);
 
+    WorkflowCollaboratorConfigVO getWorkflowCollaboratorConfig(String packageName, String clientName);
+
+    Integer createOrUpdateWorkflowCollaboratorConfig(String clientSystemId, String packageName, String aclCallbackUrl, String userCheckCallbackUrl);
 }

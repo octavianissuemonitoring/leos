@@ -9,13 +9,13 @@ import java.util.List;
 
 public interface WorkflowCollaboratorService {
 
-    @PreAuthorize("hasPermission(#proposal, 'CAN_ADD_REMOVE_COLLABORATOR')")
-    String setWorkflowCollaboratorAcl(String clientSystemId, Proposal proposal, WorkflowCollaboratorAclRequest wcar);
+    //Not pre-authorize check since it is done on behave of an client system and not a user
+    Integer setWorkflowCollaboratorAcl(Proposal proposal, String clientSystemId, WorkflowCollaboratorAclRequest wcar);
 
-    @PreAuthorize("hasPermission(#proposal, 'CAN_ADD_REMOVE_COLLABORATOR')")
+    //TODO custom pre-authorize only delete what the systemClientId has created
     String removeWorkflowCollaboratorAcl(String clientSystemId, Proposal proposal);
 
     List<WorkflowCollaboratorDTO> getCollaborators(Proposal proposal);
 
-    WorkflowCollaboratorDTO getCollaborators(Proposal proposal, String clientSystemId);
+    WorkflowCollaboratorDTO getCollaborators(String proposalName, String clientSystemId);
 }
