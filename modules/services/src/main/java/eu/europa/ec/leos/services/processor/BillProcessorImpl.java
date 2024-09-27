@@ -17,6 +17,7 @@ import eu.europa.ec.leos.domain.repository.Content;
 import eu.europa.ec.leos.domain.repository.document.Bill;
 import eu.europa.ec.leos.domain.common.TocMode;
 import eu.europa.ec.leos.i18n.MessageHelper;
+import eu.europa.ec.leos.model.annex.LevelItemVO;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.model.xml.Element;
 import eu.europa.ec.leos.services.numbering.NumberService;
@@ -27,6 +28,7 @@ import eu.europa.ec.leos.services.support.IdGenerator;
 import eu.europa.ec.leos.services.support.XmlHelper;
 import eu.europa.ec.leos.services.structure.StructureContext;
 import eu.europa.ec.leos.services.utils.StructureConfigUtils;
+import eu.europa.ec.leos.vo.structure.NumberingConfig;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import eu.europa.ec.leos.vo.structure.TocItem;
 import io.atlassian.fugue.Pair;
@@ -47,6 +49,7 @@ import static eu.europa.ec.leos.services.support.XmlHelper.ID_PLACEHOLDER_ESCAPE
 import static eu.europa.ec.leos.services.support.XmlHelper.INDENT;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_HTML_OL_ID_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_ACTION_ATTR;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEVEL;
 import static eu.europa.ec.leos.services.support.XmlHelper.LIST;
 import static eu.europa.ec.leos.services.support.XmlHelper.NUM;
 import static eu.europa.ec.leos.services.support.XmlHelper.PARAGRAPH;
@@ -54,6 +57,7 @@ import static eu.europa.ec.leos.services.support.XmlHelper.POINT;
 import static eu.europa.ec.leos.services.support.XmlHelper.RECITAL;
 import static eu.europa.ec.leos.services.support.XmlHelper.SUBPARAGRAPH;
 import static eu.europa.ec.leos.services.support.XmlHelper.SUBPOINT;
+import static eu.europa.ec.leos.services.utils.StructureConfigUtils.getNumberingConfigByTagName;
 import static org.apache.commons.lang3.StringUtils.replaceAll;
 
 @Service
@@ -91,9 +95,11 @@ public class BillProcessorImpl implements BillProcessor {
         String language = document.getMetadata().get().getLanguage();
         documentLanguageContext.setDocumentLanguage(document.getMetadata().get().getLanguage());
         switch (tagName) {
-            case CITATION:
-                template = XmlHelper.getTemplate(StructureConfigUtils.getTocItemByNameOrThrow(items, CITATION), messageHelper);
-                updatedContent = insertNewElement(document, elementId, before, tagName, template);
+            case LEVEL:
+                template = XmlHelper.getTemplate(StructureConfigUtils.getTocItemByNameOrThrow(items, LEVEL), StructureConfigUtils.HASH_NUM_VALUE, messageHelper);
+                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), template, tagName, elementId, before, document.isTrackChangesEnabled());
+                updatedContent = xmlContentProcessor.insertDepthAttribute(updatedContent, tagName, elementId);
+                updatedContent = numberService.renumberLevel(updatedContent);
                 break;
             case RECITAL:
                 template = XmlHelper.getTemplate(StructureConfigUtils.getTocItemByNameOrThrow(items, RECITAL), StructureConfigUtils.HASH_NUM_VALUE, messageHelper);
@@ -159,6 +165,7 @@ public class BillProcessorImpl implements BillProcessor {
         byte[] updatedContent = getContent(document);
         documentLanguageContext.setDocumentLanguage(document.getMetadata().get().getLanguage());
         updatedContent = xmlContentProcessor.prepareForRenumber(updatedContent);
+        updatedContent = numberService.renumberLevel(updatedContent);
         updatedContent = numberService.renumberRecitals(updatedContent);
         updatedContent = numberService.renumberArticles(updatedContent);
         updatedContent = xmlContentProcessor.doXMLPostProcessing(updatedContent);
@@ -177,6 +184,11 @@ public class BillProcessorImpl implements BillProcessor {
         String language = document.getMetadata().get().getLanguage();
         documentLanguageContext.setDocumentLanguage(language);
         switch (tagName) {
+            case LEVEL:
+                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(contentBytes, content, tagName, elementId, before, document.isTrackChangesEnabled());
+                updatedContent = xmlContentProcessor.insertDepthAttribute(updatedContent, tagName, elementId);
+                updatedContent = numberService.renumberLevel(updatedContent);
+                break;
             case CITATION:
                 updatedContent = xmlContentProcessor.insertElementByTagNameAndId(contentBytes, content, tagName, elementId, before, document.isTrackChangesEnabled());
                 break;
@@ -253,6 +265,10 @@ public class BillProcessorImpl implements BillProcessor {
                 updatedContent = elementProcessor.deleteElement(document, elementId, tagName, false);
                 updatedContent = numberService.renumberArticles(updatedContent);
                 break;
+            case LEVEL:
+                updatedContent = elementProcessor.deleteElement(document, elementId, tagName, false);
+                updatedContent = numberService.renumberLevel(updatedContent);
+                break;
             default:
                 throw new UnsupportedOperationException("Unsupported operation for tag: " + tagName);
         }
@@ -305,14 +321,25 @@ public class BillProcessorImpl implements BillProcessor {
             List<TableOfContentItemVO> toc = tableOfContentProcessor.buildTableOfContent(BILL, contentBytes, TocMode.RAW);
             updatedContent = xmlContentProcessor.indentElement(contentBytes, elementName, elementId, elementContent, toc);
             if (updatedContent != null) {
+                updatedContent = numberService.renumberLevel(updatedContent);
                 updatedContent = numberService.renumberRecitals(updatedContent);
                 updatedContent = numberService.renumberArticles(updatedContent, true);
                 updatedContent = xmlContentProcessor.doXMLPostProcessing(updatedContent);
             }
         } else {
             updatedContent = elementProcessor.updateElement(document, elementContent, elementName, elementId, false);
+            if (hasDepth(elementName)) {
+                updatedContent = xmlContentProcessor.insertDepthAttribute(updatedContent, elementName, elementId);
+            }
         }
         return updatedContent;
+    }
+
+    private boolean hasDepth(String tagName) {
+        List<TocItem> tocItems = structureContextProvider.get().getTocItems();
+        List<NumberingConfig> numberingConfigs = structureContextProvider.get().getNumberingConfigs();
+        NumberingConfig numberingConfig = getNumberingConfigByTagName(tocItems, numberingConfigs, tagName, documentLanguageContext.getDocumentLanguage());
+        return numberingConfig.getLevels() != null && numberingConfig.getLevels().getLevels().size() > 0;
     }
 
     @Override
@@ -377,6 +404,7 @@ public class BillProcessorImpl implements BillProcessor {
 
     private byte[] renumberAndProcess(byte[] docContent, boolean renumberChildElements) {
         byte [] updatedContent = numberService.renumberRecitals(docContent);
+        updatedContent = numberService.renumberLevel(updatedContent);
         updatedContent = numberService.renumberArticles(updatedContent, renumberChildElements);
         updatedContent = numberService.renumberParagraph(updatedContent);
         return xmlContentProcessor.doXMLPostProcessing(updatedContent);
@@ -386,4 +414,14 @@ public class BillProcessorImpl implements BillProcessor {
         final Content content = document.getContent().getOrError(() -> "Document content is required!");
         return content.getSource().getBytes();
     }
+
+    @Override
+    public LevelItemVO getLevelItemVO(Bill document, String elementId, String elementTagName) throws Exception {
+        Validate.notNull(document, "Document is required.");
+        Validate.notNull(elementId, "ElementId is required.");
+
+        final byte[] contentBytes = getContent(document);
+        return xmlContentProcessor.getLevelItemVo(contentBytes, elementId, elementTagName);
+    }
+
 }

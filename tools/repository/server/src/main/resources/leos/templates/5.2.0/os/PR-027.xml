@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<akomaNtoso xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0" xmlns:leos="urn:eu:europa:ec:leos" xmlns:xml="http://www.w3.org/XML/1998/namespace">
+    <documentCollection name="PROP_ACT">
+        <meta>
+            <identification source="~CJ">
+                <FRBRWork>
+                    <FRBRthis value=""/>
+                    <FRBRuri value=""/>
+                    <FRBRalias value="" name=""/>
+                    <FRBRdate date="2999-01-01" name=""/>
+                    <FRBRauthor href=""/>
+                    <preservation xmlns:akn4eu="http://imfc.europa.eu/akn4eu">
+                        <akn4eu:fileCUID value="xxxxxxxx"/>
+                        <akn4eu:docCUID value="yyyyyyyyy"/>
+                    </preservation>
+                    <FRBRcountry value="EU"/>
+                    <FRBRprescriptive value="false"/>
+                </FRBRWork>
+                <FRBRExpression>
+                    <FRBRthis value=""/>
+                    <FRBRuri value=""/>
+                    <FRBRdate date="2999-01-01" name=""/>
+                    <FRBRauthor href=""/>
+                    <FRBRlanguage language="en"
+                     xml:id="FRBRlanguage"/>
+                </FRBRExpression>
+                <FRBRManifestation>
+                    <FRBRthis value=""/>
+                    <FRBRuri value=""/>
+                    <FRBRdate date="2999-01-01" name=""/>
+                    <FRBRauthor href=""/>
+					<preservation xmlns:akn4eu="http://imfc.europa.eu/akn4eu">
+                		<akn4eu:akn4euVersion value="4.1.1.0"/>
+						<akn4eu:akn4euDocumentation href="https://op.europa.eu/en/web/eu-vocabularies/dataset/-/resource?uri=http://publications.europa.eu/resource/dataset/akn4eu"/>
+                	</preservation>
+                </FRBRManifestation>
+            </identification>
+            <references source="~CJ">
+                <TLCLocation xml:id="BEL_BRU" href="http://publications.europa.eu/resource/authority/place/LUX_LUX" showAs="Luxembourg"/>
+                <TLCOrganization xml:id="CJ"  href="http://publications.europa.eu/resource/authority/corporate-body/CJ" showAs="Court of Justice"/>
+                <TLCReference xml:id="PROP_ACT" href="http://publications.europa.eu/resource/authority/resource-type/PROP_ACT" name="docType" showAs="Proposal for an act"/>
+                <TLCReference xml:id="DEC" href="http://publications.europa.eu/resource/authority/resource-type/DEC" name="docType" showAs="Decision"/>
+                <TLCReference xml:id="language" href="http://publications.europa.eu/resource/authority/language/ENG" name="language" showAs="en"/>
+            </references>
+            <proprietary source="~CJ">
+                <leos:templateVersion>4.1.0</leos:templateVersion>
+                <leos:docVersion>0.1.0</leos:docVersion>
+                <leos:template>SJ-027</leos:template>
+                <leos:docTemplate>PR-027</leos:docTemplate>
+            </proprietary>
+        </meta>
+        <coverPage>
+            <container name="logo_court">
+                <p>
+                    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWYAAABCCAYAAABkbHyCAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAA4RpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNi1jMTQyIDc5LjE2MDkyNCwgMjAxNy8wNy8xMy0wMTowNjozOSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wTU09Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9tbS8iIHhtbG5zOnN0UmVmPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvc1R5cGUvUmVzb3VyY2VSZWYjIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD0ieG1wLmRpZDoxNzkyNTBmNy0xNjY1LWMzNGYtODRjMC03YTMzNjdjZWJkZGIiIHhtcE1NOkRvY3VtZW50SUQ9InhtcC5kaWQ6QjM3QzVBNjYwNTExMTFFRTkwNDNGMEM0RkI5RjVGNEEiIHhtcE1NOkluc3RhbmNlSUQ9InhtcC5paWQ6QjM3QzVBNjUwNTExMTFFRTkwNDNGMEM0RkI5RjVGNEEiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIDIwMTggKFdpbmRvd3MpIj4gPHhtcE1NOkRlcml2ZWRGcm9tIHN0UmVmOmluc3RhbmNlSUQ9InhtcC5paWQ6YTE2YTUzZmItOWRkOC1iMDQ4LTgzMDctMzk4Y2E3NzBiNDQ0IiBzdFJlZjpkb2N1bWVudElEPSJhZG9iZTpkb2NpZDpwaG90b3Nob3A6MWI1MjBhZjEtYTg1NC0xZTQzLWE4MzEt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"
+                         alt="Court of Justice of the European Union" title="Court of Justice of the European Union"/>
+                </p>
+            </container>
+            <!--container name="actingEntity">
+                <p><organization refersTo="~COM">Court of Justice of the European Union</organization></p>
+            </container-->
+            <container name="mainDoc">
+                <block name="placeAndDate">
+                    <location refersTo="~LUX_LUX">Luxembourg</location>, <date class="template" date="2999-01-01"/>
+                </block>
+                <block name="reference" class="template">
+                    <docNumber class="template"/>
+                </block>  
+            </container>
+            <container name="procedureIdentifier" class="template" >
+                <p>
+                    <docketNumber class="template" />
+                </p>
+            </container> 
+            <longTitle refersTo="~DEC">
+                <p>
+                    <docStage>Proposal for a</docStage>
+                    <docType refersTo="~DEC">REQUEST FOR A PRELIMINARY RULING</docType>
+                    <docPurpose leos:editable="true" leos:deletable="false">on ...</docPurpose>
+                </p>
+            </longTitle>
+            <container class="template" name="associatedReferences">
+				<p/>
+			</container>
+            <container name="mainDocLanguage">
+                <p><inline name="language" refersTo="~FRBRlanguage">EN</inline></p>
+            </container>
+        </coverPage>
+        <collectionBody/>
+    </documentCollection>
+</akomaNtoso>

@@ -56,6 +56,16 @@
 @import 'bill/modules/recital';
 @import 'bill/modules/recitals';
 
+@import 'bill/modules/rqdec/paragraph';
+@import 'bill/modules/rqdec/levelSubParagraph';
+@import 'bill/modules/rqdec/levelNumber';
+@import 'bill/modules/rqdec/level';
+@import 'bill/modules/rqdec/higherElements';
+@import 'bill/modules/rqdec/list';
+@import 'bill/modules/rqdec/preface';
+@import 'bill/modules/rqdec/longTitle';
+@import 'bill/modules/rqdec/hcontainer';
+
 @import 'bill/editor';
 @import 'bill/xml';
 @import 'bill/toc';

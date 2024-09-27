@@ -328,6 +328,7 @@ public abstract class BillServiceImpl implements BillService {
         documentLanguageContext.setDocumentLanguage(language);
         newXmlContent = numberService.renumberArticles(newXmlContent, true);
         newXmlContent = numberService.renumberRecitals(newXmlContent);
+        newXmlContent = numberService.renumberLevel(newXmlContent);
         newXmlContent = numberService.renumberHigherSubDivisions(newXmlContent, tocList);
         newXmlContent = xmlContentProcessor.doXMLPostProcessing(newXmlContent);
 

@@ -51,12 +51,10 @@
         @extend %xmlSubParagraph;
         @extend %xmlArticlePointSubParagraph;
         @extend %xmlClause;
-        @extend %xmlList;
         @extend %xmlTable;
         @extend %xmlImage;
         @extend %xmlChangeDetails;
 
-        @extend %xmlHigherElements;
         @extend %xmlReference;
         @extend %compare;
         @extend %documentFooter;
@@ -64,6 +62,21 @@
         @extend %xmlTrackChanges;
 
         display: block;
+    }
+
+    bill:not([name="RQDEC"]) {
+        @extend %xmlList;
+        @extend %xmlHigherElements;
+    }
+
+    bill[name="RQDEC"] {
+        @extend %xmlPreface;
+        @extend %xmlLevel;
+        @extend %xmlParagraph;
+        @extend %xmlListRQDEC;
+        @extend %xmlHigherElementsRQDEC;
+        @extend %xmlLongTitleRQDEC;
+        @extend %xmlHContainer;
     }
 
     div.leos-document-view div.leos-doc-content bill {

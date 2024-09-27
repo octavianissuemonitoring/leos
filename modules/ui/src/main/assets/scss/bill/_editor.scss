@@ -34,6 +34,9 @@
         @extend %editorWidget;
 
         @extend %editorTrackChanges;
+
+        @extend %editorParagraph;
+        @extend %editorLevel;
     }
     .cke_editable.cke_show_blocks {
         @extend %showblockCitations;

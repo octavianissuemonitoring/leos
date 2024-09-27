@@ -48,6 +48,17 @@ public class EditElementResponse {
         this.isClonedProposal = isClonedProposal;
     }
 
+    public EditElementResponse(User user, String[] permissions, String elementId, String elementTagName, String element, String alternatives, LevelItemVO levelItem, boolean isClonedProposal) {
+        this.elementId = elementId;
+        this.elementTagName = elementTagName;
+        this.element = element;
+        this.alternatives = alternatives;
+        this.levelItem = levelItem;
+        this.user = user;
+        this.permissions = permissions;
+        this.isClonedProposal = isClonedProposal;
+    }
+
     public String getElementId() {
         return elementId;
     }

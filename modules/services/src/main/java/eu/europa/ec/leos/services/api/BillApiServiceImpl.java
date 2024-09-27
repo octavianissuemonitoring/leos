@@ -32,6 +32,8 @@ import eu.europa.ec.leos.model.action.CheckinCommentVO;
 import eu.europa.ec.leos.model.action.CheckinElement;
 import eu.europa.ec.leos.model.action.TrackChangeActionType;
 import eu.europa.ec.leos.model.action.VersionVO;
+import eu.europa.ec.leos.model.annex.AnnexStructureType;
+import eu.europa.ec.leos.model.annex.LevelItemVO;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.model.xml.Element;
 import eu.europa.ec.leos.repository.mapping.RepositoryProperties;
@@ -110,6 +112,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+import static eu.europa.ec.leos.services.support.XmlHelper.NUM;
 import static eu.europa.ec.leos.services.support.XmlHelper.XMLID;
 
 public abstract class BillApiServiceImpl implements BillApiService {
@@ -276,10 +279,16 @@ public abstract class BillApiServiceImpl implements BillApiService {
                         bill.getMetadata().get().getDocTemplate(), "alternatives");
             }
 
+            LevelItemVO levelItemVO = new LevelItemVO();
+            if (AnnexStructureType.LEVEL.getType().equalsIgnoreCase(elementTagName)
+                    || NUM.equalsIgnoreCase(elementTagName)) {
+                levelItemVO = billProcessor.getLevelItemVO(bill, elementId, elementTagName);
+            }
+
             String[] permissions = leosPermissionAuthorityMapHelper.getPermissionsForRoles(securityContext.getAuthorities());
             User user = securityContext.getUser();
             return new EditElementResponse(user, permissions,
-                    elementId, elementTagName, element, jsonAlternatives, isClonedProposal);
+                    elementId, elementTagName, element, jsonAlternatives, levelItemVO, isClonedProposal);
         } catch (Exception ex) {
             LOG.error("Exception while edit element operation for ", ex);
             throw new RuntimeException(ex);
