@@ -418,10 +418,10 @@
         <numberingConfig>
             <type>ARABIC_PARENTHESIS</type>
             <numbered>true</numbered>
-            <prefix>(</prefix>
+            <prefix></prefix>
             <suffix>)</suffix>
             <sequence>1</sequence>
-            <description>(1), (2), etc</description>
+            <description>1), 2), etc</description>
             <regex>\d+$|#</regex>
             <regexJS>^\d+$</regexJS>
             <msgValidationError>arabic.num.config.validation.error.message</msgValidationError>
@@ -502,7 +502,7 @@
             <levels>
                 <level>
                     <depth>1</depth>
-                    <numberingType>ARABIC_POSTFIXDOT</numberingType>
+                    <numberingType>ARABIC_PARENTHESIS</numberingType>
                 </level>
                 <level>
                     <depth>2</depth>
@@ -510,7 +510,7 @@
                 </level>
                 <level>
                     <depth>3</depth>
-                    <numberingType>ARABIC_POSTFIXDOT</numberingType>
+                    <numberingType>ROMAN_LOWER_PARENTHESIS</numberingType>
                 </level>
                 <level>
                     <depth>4</depth>

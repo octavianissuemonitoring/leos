@@ -103,6 +103,29 @@
                 </paragraph>
             </hcontainer>
             <part leos:depth="1">
+                <heading leos:editable="false" >ORDONNANCE</heading>
+                <paragraph>
+                     <content>
+                         <p>[OMISSIS]</p>
+                     </content>
+                 </paragraph>
+                 <paragraph>
+                     <content>
+                          <p>[OMISSIS] [Identification de la juriction]</p>
+                    </content>
+                 </paragraph>
+                <paragraph>
+                    <content>
+                        <p>Le 13 octobre 2023</p>
+                    </content>
+                </paragraph>
+                <paragraph>
+                    <content>
+                        <p>Conformément à l’article 19, paragraphe 3, sous b), TUE, à l’article 267 TFUE et à l’article 4 bis de la Ley Orgánica del Poder Judicial (loi organique relative au pouvoir judiciaire, ci-après la « LOPJ »), il apparaît nécessaire que la Cour de justice de l’Union européenne [ci-après la «Cour»] interprète l’article487, paragraphe 1, point 4, du Texto Refundido de la Ley Concursal (texte de refonte de la loi sur l’insolvabilité, ci-après le « TRLC »)/statue sur la validité de cette disposition, la présente demande de décision préjudicielle étant introduite à cet effet.</p>
+                    </content>
+                </paragraph>
+            </part>
+            <part leos:depth="1">
                 <heading leos:editable="false" >EN FAIT</heading>
                 <section leos:depth="1">
                     <num>PREMIÈREMENT.-</num>
@@ -279,7 +302,7 @@
                             <content><p><b>Deuxièmement.–</b>La Cour de justice de l’Union européenne est saisie des questions préjudicielles suivantes :</p></content>
                         </subparagraph>
                         <point>
-                            <num leos:editable="false">1.</num>
+                            <num leos:editable="false">1)</num>
                             <content>
                                 <p>
                                     L’article 23, paragraphe 1, de la directive (UE) 2019/1023 du Parlement
@@ -300,7 +323,7 @@
                             </content>
                         </point>
                         <point>
-                            <num leos:editable="false">2.</num>
+                            <num leos:editable="false">2)</num>
                             <content>
                                 <p>
                                     L’article 487, paragraphe 1, point 4, du Texto Refundido de la Ley
@@ -318,7 +341,7 @@
                             </content>
                         </point>
                         <point>
-                            <num leos:editable="false">3.</num>
+                            <num leos:editable="false">3)</num>
                             <content>
                                 <p>
                                     L’article 487, paragraphe 1, point 4, du Texto Refundido de la Ley
