@@ -324,6 +324,7 @@
   "page.editor.close-compare-view-button.tooltip": "Close compare view",
   "page.editor.create-note-button.tooltip": "New Document Note",
   "page.editor.validate-email-sent": "You will receive an email shortly with the validation result at {{userEmail}}",
+  "page.editor.export-version-email-sent-download": "You may receive an email shortly with {{fileType}} file at {{userEmail}}<br> or the file will be downloaded in few moments.",
   "page.editor.export-email-sent": "You will receive an email shortly with {{fileType}} file(s) at {{userEmail}}",
   "page.editor.export-version-email-sent": "You will receive an email shortly with {{fileType}} file at {{userEmail}}",
   "page.editor.export-econsilium-success": "The file has been exported. You can find it in the <em>Proposal Viewer</em> page, under the <em>Exports</em> tab.",

@@ -22,7 +22,7 @@
     <parent>
         <groupId>eu.europa.ec.leos.pilot</groupId>
         <artifactId>leos-modules</artifactId>
-        <version>5.1.2</version>
+        <version>5.1.3</version>
     </parent>
 
     <artifactId>leos-ui-angular</artifactId>
