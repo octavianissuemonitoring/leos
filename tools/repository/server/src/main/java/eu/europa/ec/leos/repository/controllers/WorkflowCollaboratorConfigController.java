@@ -72,8 +72,7 @@ public class WorkflowCollaboratorConfigController {
     //get config for a client_id and a package_id
 
     @PostMapping(path = "/workflow-collaborator-config",
-            consumes = {MediaType.APPLICATION_JSON_VALUE},
-            produces = {MediaType.APPLICATION_JSON_VALUE})
+            consumes = {MediaType.APPLICATION_JSON_VALUE})
     @Operation(summary = "Create or replace Workflow collaborator configuration")
     public ResponseEntity<Object> setWorkflowConfiguration(@Valid @RequestBody WorkflowCollaboratorConfigRequest workflowCollaboratorConfigRequest) {
         try {
