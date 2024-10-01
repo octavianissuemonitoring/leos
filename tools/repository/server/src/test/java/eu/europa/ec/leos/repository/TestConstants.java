@@ -12,7 +12,7 @@ public class TestConstants {
     public final String SAMPLE_ACL_CALLBACK_URL2 = "https://intragate.ec.europa.eu/consultation?dossier=abc2";
     public final String SAMPLE_USER_CHECK_CALLBACK_URL = SAMPLE_ACL_CALLBACK_URL+"&userId=${userId}";
 
-    public WorkflowCollaboratorConfigRequest getMockWorkflowCollaboratorConfig (){
+    public WorkflowCollaboratorConfigRequest getMockWorkflowCollaboratoRequestrConfig(){
         return WorkflowCollaboratorConfigRequest.builder()
                         .clientName(ISCCLIENTID)
                         .packageName(PACKAGE_LEOS)
@@ -21,4 +21,5 @@ public class TestConstants {
                         .build()
         ;
     }
+
 }

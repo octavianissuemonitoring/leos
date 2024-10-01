@@ -34,6 +34,7 @@ import static eu.europa.ec.leos.services.support.XmlHelper.encodeParam;
 @AllArgsConstructor
 public class WorkflowCollaboratorController {
 
+    public static final String SYSTEM_CLIENT_ID_NOT_FOUND_ON_JWT_TOKEN = "systemClientId not found on jwt token";
     private final WorkflowCollaboratorService workflowCollaboratorService;
     private final ProposalService proposalService;
     private final PackageService packageService;
@@ -45,12 +46,11 @@ public class WorkflowCollaboratorController {
             @RequestBody WorkflowCollaboratorAclRequest workflowCollaboratorAclRequest,
             @RequestHeader("Authorization") String authorizationHeader) {
         proposalRef = encodeParam(proposalRef);
-        final String info = String.format("proposalRef:%s, payload:%s", proposalRef, workflowCollaboratorAclRequest);
-        log.debug(info);
-        Proposal proposal = proposalService.findProposalByRef(proposalRef);//for security check
+        logDebug("proposalRef:%s, payload:%s", proposalRef, workflowCollaboratorAclRequest.toString());
+        Proposal proposal = proposalService.findProposalByRef(proposalRef);
         Optional<String> systemClientId = HttpUtils.extractSystemClientIdFromAuthorizationHeader(authorizationHeader);
         if (!systemClientId.isPresent()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "systemClientId not found on jwt token");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, SYSTEM_CLIENT_ID_NOT_FOUND_ON_JWT_TOKEN);
         }
         final Integer integer = workflowCollaboratorService.setWorkflowCollaboratorAcl(proposal, systemClientId.get(), workflowCollaboratorAclRequest);
         return new ResponseEntity<>(integer, HttpStatus.OK);
@@ -66,14 +66,14 @@ public class WorkflowCollaboratorController {
             @PathVariable("proposalRef") String proposalRef,
             @RequestHeader("Authorization") String authorizationHeader) {
         proposalRef = encodeParam(proposalRef);
-        logProposalInput(proposalRef);
+        logDebug("get workflow collaborator for %s ",proposalRef);
         LeosPackage leosPackage = packageService.findPackageByDocumentRef(proposalRef, Proposal.class);
         Optional<String> systemClientId = HttpUtils.extractSystemClientIdFromAuthorizationHeader(authorizationHeader);
         if (!systemClientId.isPresent()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "systemClientId not found on jwt token");
         }
-        final WorkflowCollaboratorDTO collaborators = workflowCollaboratorService.getCollaborators(leosPackage.getName(),systemClientId.get());
-        return new ResponseEntity<>(collaborators, HttpStatus.OK);
+        final Optional<WorkflowCollaboratorDTO> collaborators = workflowCollaboratorService.getCollaborators(leosPackage.getName(),systemClientId.get());
+        return collaborators.isPresent() ? new ResponseEntity<>(collaborators.get(), HttpStatus.OK) : new ResponseEntity("workflow-collaborators not found ", HttpStatus.NOT_FOUND);
     }
 
     /**
@@ -83,7 +83,7 @@ public class WorkflowCollaboratorController {
     @ResponseBody
     public ResponseEntity<List<WorkflowCollaboratorDTO>> getWorkflowCollaboratorAcls(@PathVariable("proposalRef") String proposalRef) {
         proposalRef = encodeParam(proposalRef);
-        logProposalInput(proposalRef);
+        logDebug("get all workflow collaborators for %s ",proposalRef);
         Proposal proposal = proposalService.findProposalByRef(proposalRef);
         final List<WorkflowCollaboratorDTO> collaborators = workflowCollaboratorService.getCollaborators(proposal);
         return new ResponseEntity<>(collaborators, HttpStatus.OK);
@@ -91,14 +91,22 @@ public class WorkflowCollaboratorController {
 
     @DeleteMapping(value = "/{proposalRef}/workflow-collaborators")
     @ResponseBody
-    public ResponseEntity<Object> deleteWorkflowCollaboratorAcl(@PathVariable("proposalRef") String proposalRef) {
+    public ResponseEntity<Object> deleteWorkflowCollaboratorAcl(
+            @PathVariable("proposalRef") String proposalRef,
+            @RequestHeader("Authorization") String authorizationHeader) {
         proposalRef = encodeParam(proposalRef);
-        final String info = logProposalInput(proposalRef);
-        return new ResponseEntity<>(info, HttpStatus.OK);
+        logDebug("Delete workflow collaborator %s", proposalRef);
+        Optional<String> systemClientId = HttpUtils.extractSystemClientIdFromAuthorizationHeader(authorizationHeader);
+        if (!systemClientId.isPresent()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "systemClientId not found on jwt token");
+        }
+        Proposal proposal = proposalService.findProposalByRef(proposalRef);
+        workflowCollaboratorService.deleteWorkflowCollaborator(systemClientId.get(), proposal);
+        return new ResponseEntity<>(HttpStatus.OK);
     }
 
-    private String logProposalInput(String proposalRef) {
-        final String info = String.format("proposalRef:%s", proposalRef);
+    private String logDebug(String text, String ... stringArgs) {
+        final String info = String.format(text, stringArgs);
         if (log.isDebugEnabled()) {
             log.debug(info);
         }

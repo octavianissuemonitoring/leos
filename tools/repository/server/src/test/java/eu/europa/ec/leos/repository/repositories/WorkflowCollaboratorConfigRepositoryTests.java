@@ -80,7 +80,7 @@ public class WorkflowCollaboratorConfigRepositoryTests {
         final Optional<LeosClients> leosClient = leosClientsRepository.findByName(TestConstants.DECISIONCLIENTID);
         final WorkflowCollaboratorConfig workflowCollaboratorConfig = saveWorkflowCollaboratorConfig(pkg, leosClient);
         workflowCollaboratorConfigRepository.delete(workflowCollaboratorConfig);
-        final List<WorkflowCollaboratorConfig> list = workflowCollaboratorConfigRepository.findByPackageIdAndClientName(pkg.get().getId(), TestConstants.ISCCLIENTID);
+        final List<WorkflowCollaboratorConfig> list = workflowCollaboratorConfigRepository.findByPackageNameAndClientName(pkg.get().getName(), TestConstants.ISCCLIENTID);
         assertThat(list, hasSize(0));
     }
 
@@ -89,13 +89,12 @@ public class WorkflowCollaboratorConfigRepositoryTests {
         Optional<Package> pkg = packageRepository.findPackageByName("package_leos");
         final Optional<LeosClients> leosClient = leosClientsRepository.findByName(TestConstants.ISCCLIENTID);
         final WorkflowCollaboratorConfig workflowCollaboratorConfig = saveWorkflowCollaboratorConfig(pkg, leosClient);
-        final List<WorkflowCollaboratorConfig> list = workflowCollaboratorConfigRepository.findByPackageIdAndClientName(pkg.get().getId(), TestConstants.ISCCLIENTID);
+        final List<WorkflowCollaboratorConfig> list = workflowCollaboratorConfigRepository.findByPackageNameAndClientName(pkg.get().getName(), TestConstants.ISCCLIENTID);
         assertThat(list, hasSize(1));
         workflowCollaboratorConfigRepository.delete(list.get(0));
-        final List<WorkflowCollaboratorConfig> list2 = workflowCollaboratorConfigRepository.findByPackageIdAndClientName(pkg.get().getId(), TestConstants.ISCCLIENTID);
+        final List<WorkflowCollaboratorConfig> list2 = workflowCollaboratorConfigRepository.findByPackageNameAndClientName(pkg.get().getName(), TestConstants.ISCCLIENTID);
         assertThat(list2, hasSize(0));
     }
 
-    //TODO multiple save
 
 }

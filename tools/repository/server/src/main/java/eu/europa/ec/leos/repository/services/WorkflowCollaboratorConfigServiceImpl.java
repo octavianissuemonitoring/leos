@@ -14,6 +14,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
+import static eu.europa.ec.leos.repository.utils.RestPreconditions.assertFound;
+
 @Service
 public class WorkflowCollaboratorConfigServiceImpl implements WorkflowCollaboratorConfigService {
 
@@ -37,17 +39,20 @@ public class WorkflowCollaboratorConfigServiceImpl implements WorkflowCollaborat
         return workflowCollaboratorConfigRepository.findById(id);
     }
 
-    //get config for a client_id and a package_id
     @Override
-    public Optional<WorkflowCollaboratorConfig> getWorkflowCollaboratorConfig(BigDecimal packageId, String clientName) {
-        final List<WorkflowCollaboratorConfig> list = workflowCollaboratorConfigRepository.findByPackageIdAndClientName(packageId, clientName);
-        return list.stream().findFirst();
+    public Optional<WorkflowCollaboratorConfig> getWorkflowCollaboratorConfig(BigDecimal id) {
+        return workflowCollaboratorConfigRepository.findById(id);
     }
-    //get all the workflow configs for a package_id
 
     @Override
-    public List<WorkflowCollaboratorConfig> getWorkflowCollaboratorConfigs(BigDecimal packageId) {
-        return workflowCollaboratorConfigRepository.findByPackageIdAndClientName(packageId, null);
+    public Optional<WorkflowCollaboratorConfig> getWorkflowCollaboratorConfig(String packageName, String clientName) {
+        final List<WorkflowCollaboratorConfig> list = workflowCollaboratorConfigRepository.findByPackageNameAndClientName(packageName, clientName);
+        return list.stream().findFirst();
+    }
+
+    @Override
+    public List<WorkflowCollaboratorConfig> getWorkflowCollaboratorConfigs(String packageName) {
+        return workflowCollaboratorConfigRepository.findByPackageNameAndClientName(packageName, null);
     }
     //create or replace a workflow config
     @Override
@@ -63,14 +68,12 @@ public class WorkflowCollaboratorConfigServiceImpl implements WorkflowCollaborat
     }
 
     private WorkflowCollaboratorConfig convert(WorkflowCollaboratorConfigRequest wccr) {
-        //TODO check and throw error if packageName or clientName not present
         Optional<Package> pkg = packageRepository.findPackageByName(wccr.getPackageName());
+        Package pack = assertFound(pkg,"package "+wccr.getPackageName()+" not found");
         final Optional<LeosClients> leosClient = clientsRepository.findByName(wccr.getClientName());
-        //TODO if leosClient not found
-        final Optional<WorkflowCollaboratorConfig> workflowCollaboratorConfig = getWorkflowCollaboratorConfig(pkg.get().getId(), wccr.getClientName());
-        /*if (workflowCollaboratorConfig.isPresent()) {
-            return workflowCollaboratorConfigRepository.findById(workflowCollaboratorConfig.get().getId());
-        }*/
+        LeosClients client = assertFound(leosClient,"client "+wccr.getClientName()+" not found");
+        final Optional<WorkflowCollaboratorConfig> workflowCollaboratorConfig = getWorkflowCollaboratorConfig(pkg.get().getName(), wccr.getClientName());
+        assertFound(leosClient,"workflow collaborator config not found for package "+wccr.getPackageName()+"  and client "+wccr.getClientName());
         if (workflowCollaboratorConfig.isPresent()) {
             final WorkflowCollaboratorConfig wcc = workflowCollaboratorConfig.get();
             wcc.setAclCallbackUrl(wccr.getAclCallbackUrl());
@@ -79,8 +82,8 @@ public class WorkflowCollaboratorConfigServiceImpl implements WorkflowCollaborat
         }
         return WorkflowCollaboratorConfig
                         .builder()
-                        .pkg(pkg.get())
-                        .leosClients(leosClient.get())
+                        .pkg(pack)
+                        .leosClients(client)
                         .aclCallbackUrl(wccr.getAclCallbackUrl())
                         .userCheckCallbackUrl(wccr.getUserCheckCallbackUrl())
                         .build();

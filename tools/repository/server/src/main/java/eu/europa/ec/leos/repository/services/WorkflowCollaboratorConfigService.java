@@ -8,20 +8,19 @@ import java.util.List;
 import java.util.Optional;
 
 public interface WorkflowCollaboratorConfigService {
-    //get config for a client_id and a package_id
-    Optional<WorkflowCollaboratorConfig> getWorkflowCollaboratorConfig(BigDecimal packageId, String clientName);
 
-    List<WorkflowCollaboratorConfig> getWorkflowCollaboratorConfigs(BigDecimal packageId);
-            ;
-    //get all the workflow configs for a package_id
+    Optional<WorkflowCollaboratorConfig> getWorkflowCollaboratorConfig(BigDecimal id);
+
+    Optional<WorkflowCollaboratorConfig> getWorkflowCollaboratorConfig(String packageName, String clientName);
+
+    List<WorkflowCollaboratorConfig> getWorkflowCollaboratorConfigs(String packageName);
+
     Optional<WorkflowCollaboratorConfig> getWorkflowCollaboratorConfigById(BigDecimal configId);
 
-    //create or replace a workflow config
     BigDecimal save(WorkflowCollaboratorConfig workflowCollaboratorConfig);
 
     BigDecimal save(WorkflowCollaboratorConfigRequest workflowCollaboratorConfigRequest);
 
-    //delete a workflow config
     void delete(WorkflowCollaboratorConfig workflowCollaboratorConfig);
 
 }

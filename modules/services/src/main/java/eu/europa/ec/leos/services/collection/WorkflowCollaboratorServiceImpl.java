@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class WorkflowCollaboratorServiceImpl implements WorkflowCollaboratorService{
@@ -34,8 +35,12 @@ public class WorkflowCollaboratorServiceImpl implements WorkflowCollaboratorServ
     }
 
     @Override
-    public String removeWorkflowCollaboratorAcl(String clientSystemId, Proposal proposal) {
-        return null;
+    public void deleteWorkflowCollaborator(String clientSystemId, Proposal proposal) {
+        LeosPackage leosPackage = packageService.findPackageByDocumentRef(proposal.getMetadata().get().getRef(), Proposal.class);
+        final Optional<WorkflowCollaboratorDTO> wc = getCollaborators(leosPackage.getName(), clientSystemId);
+        if (wc.isPresent()) {
+            this.leosRepository.deleteWorkflowCollaborator(wc.get().getId());
+        }
     }
 
     @Override
@@ -53,15 +58,20 @@ public class WorkflowCollaboratorServiceImpl implements WorkflowCollaboratorServ
     }
 
     @Override
-    public WorkflowCollaboratorDTO getCollaborators(String packageName, String clientSystemId) {
-        final WorkflowCollaboratorConfigVO workflowCollaboratorConfig = this.leosRepository.getWorkflowCollaboratorConfig(packageName, clientSystemId);
-        WorkflowCollaboratorDTO wc = WorkflowCollaboratorDTO.builder()
-                .aclCallbackUrl(workflowCollaboratorConfig.getAclCallBackUrl())
-                .userCheckCallbackUrl(workflowCollaboratorConfig.getUserCheckCallbackUrl())
-                .clientSystemId(clientSystemId)
-                .collaborators(fillCollaboratorList())
-                .build();
-        return wc;
+    public Optional<WorkflowCollaboratorDTO> getCollaborators(String packageName, String clientSystemId) {
+        final Optional<WorkflowCollaboratorConfigVO> workflowCollaboratorConfigOpt = this.leosRepository.getWorkflowCollaboratorConfig(packageName, clientSystemId);
+        if (workflowCollaboratorConfigOpt.isPresent()) {
+            final WorkflowCollaboratorConfigVO workflowCollaboratorConfig = workflowCollaboratorConfigOpt.get();
+            WorkflowCollaboratorDTO wc = WorkflowCollaboratorDTO.builder()
+                    .aclCallbackUrl(workflowCollaboratorConfig.getAclCallBackUrl())
+                    .userCheckCallbackUrl(workflowCollaboratorConfig.getUserCheckCallbackUrl())
+                    .clientSystemId(clientSystemId)
+                    .collaborators(fillCollaboratorList())
+                    .id(workflowCollaboratorConfig.getId())
+                    .build();
+            return Optional.of(wc);
+        }
+        return Optional.empty();
     }
 
 }

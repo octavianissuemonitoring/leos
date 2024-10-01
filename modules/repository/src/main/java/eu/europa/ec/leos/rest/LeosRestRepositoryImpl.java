@@ -59,6 +59,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.StringUtils;
+import org.springframework.web.client.HttpClientErrorException;
 import org.w3c.dom.Document;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
@@ -68,6 +69,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.math.BigInteger;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -1066,14 +1068,24 @@ public class LeosRestRepositoryImpl implements LeosRepository {
 
     @Override
     @PerformanceLogger
-    public WorkflowCollaboratorConfigVO getWorkflowCollaboratorConfig(String packageName, String clientName) {
-        return repository.getWorkflowCollaboratorConfig(packageName, clientName);
+    public Optional<WorkflowCollaboratorConfigVO> getWorkflowCollaboratorConfig(String packageName, String clientName) {
+        try {
+            return Optional.of(repository.getWorkflowCollaboratorConfig(packageName, clientName));
+        } catch (HttpClientErrorException.NotFound ex) {
+            return Optional.empty();
+        }
     }
 
     @Override
     @PerformanceLogger
-    public Integer createOrUpdateWorkflowCollaboratorConfig(String clientName, String packageName, String aclCallbackUrl, String userCheckCallbackUrl) {
-        return repository.createOrUpdateWorkflowCollaboratorConfig(clientName, packageName, aclCallbackUrl, userCheckCallbackUrl);
+    public Integer createOrUpdateWorkflowCollaboratorConfig(String clientSystemId, String packageName, String aclCallbackUrl, String userCheckCallbackUrl) {
+        return repository.createOrUpdateWorkflowCollaboratorConfig(clientSystemId, packageName, aclCallbackUrl, userCheckCallbackUrl);
+    }
+
+    @Override
+    @PerformanceLogger
+    public void deleteWorkflowCollaborator(BigInteger id) {
+        repository.deleteWorkflowCollaborator(id);
     }
 
     @Override

@@ -43,6 +43,7 @@ import org.springframework.context.annotation.ScopedProxyMode;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.math.BigInteger;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -562,4 +563,13 @@ public class RestRepository extends AbstractRestClient {
         return getEntity(url, String.class);
     }
 
+    public void deleteWorkflowCollaborator(BigInteger id) {
+        LOGGER.trace("delete WorkflowCollaboratorConfig ... [id =" + id + "]");
+        String url = getUrl(leosRestRepositoryWorkflowCollaboratorConfig);
+        String urlTemplate = UriComponentsBuilder.fromHttpUrl(url)
+                .path("/{id}")
+                .encode()
+                .toUriString();
+        delete(urlTemplate, id);
+    }
 }

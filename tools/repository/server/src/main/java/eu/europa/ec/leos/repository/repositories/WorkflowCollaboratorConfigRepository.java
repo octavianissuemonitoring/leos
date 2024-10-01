@@ -14,7 +14,7 @@ public interface WorkflowCollaboratorConfigRepository extends JpaRepository<Work
 
     @Query(value="SELECT wfc FROM WorkflowCollaboratorConfig wfc " +
             "WHERE (:clientName is null OR wfc.leosClients.name = :clientName) " +
-            "AND wfc.pkg.id = :packageId ")
-    List<WorkflowCollaboratorConfig> findByPackageIdAndClientName(@Param("packageId") BigDecimal packageId, @Param("clientName") String clientName);
+            "AND wfc.pkg.name = :packageName ")
+    List<WorkflowCollaboratorConfig> findByPackageNameAndClientName(@Param("packageName") String packageName, @Param("clientName") String clientName);
 
 }

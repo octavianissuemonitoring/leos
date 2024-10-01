@@ -31,8 +31,10 @@ import eu.europa.ec.leos.model.user.Collaborator;
 import eu.europa.ec.leos.vo.response.FavouritePackageResponse;
 import eu.europa.ec.leos.vo.response.RecentPackageResponse;
 
+import java.math.BigInteger;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
@@ -408,7 +410,9 @@ public interface LeosRepository {
 
     LeosDocument findConfigByName(String name);
 
-    WorkflowCollaboratorConfigVO getWorkflowCollaboratorConfig(String packageName, String clientName);
+    Optional<WorkflowCollaboratorConfigVO> getWorkflowCollaboratorConfig(String packageName, String clientName);
 
     Integer createOrUpdateWorkflowCollaboratorConfig(String clientSystemId, String packageName, String aclCallbackUrl, String userCheckCallbackUrl);
+
+    void deleteWorkflowCollaborator(BigInteger id);
 }

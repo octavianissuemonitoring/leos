@@ -36,6 +36,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -43,14 +44,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
 import java.math.BigDecimal;
-import java.net.MalformedURLException;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import static com.sun.jndi.toolkit.url.UrlUtil.decode;
+import static org.springframework.web.util.UriUtils.decode;
 
 @RestController
 @Tag(name = "Workflow Collaborator Config API", description = "Workflow Collaborator Config API")
@@ -76,7 +77,6 @@ public class WorkflowCollaboratorConfigController {
     @Operation(summary = "Create or replace Workflow collaborator configuration")
     public ResponseEntity<Object> setWorkflowConfiguration(@Valid @RequestBody WorkflowCollaboratorConfigRequest workflowCollaboratorConfigRequest) {
         try {
-            //validate(workflowCollaboratorConfigRequest);
             log.info("POST workflowCollaboratorConfigRequest "+workflowCollaboratorConfigRequest);
             final BigDecimal id = workflowCollaboratorConfigService.save(workflowCollaboratorConfigRequest);
             return ResponseEntity.ok(id);
@@ -92,53 +92,60 @@ public class WorkflowCollaboratorConfigController {
             @ApiResponse(responseCode = "200", description = "Workflow collaborator config Found", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE) }),
             @ApiResponse(responseCode = "500", description = "Error while handling request", content = @Content) })
     public ResponseEntity<Object> getWorkflowCollaboratorConfig
-            (@RequestParam("packageName") String packageName, @RequestParam("clientName") String clientName) throws MalformedURLException, RepositoryException {
+            (@RequestParam("packageName") String packageName,
+             @RequestParam("clientName") String clientName) {
         final Optional<WorkflowCollaboratorConfig> workflowCollaboratorConfig = getWorkflowCollaboratorConfiguration(packageName, clientName);
-        return ResponseEntity.ok(convert(workflowCollaboratorConfig.get()));
+        if (workflowCollaboratorConfig.isPresent()) {
+            return ResponseEntity.ok(convert(workflowCollaboratorConfig.get()));
+        }
+        return new ResponseEntity<>("Resource not found for packageName "+packageName+", clientName "+clientName, HttpStatus.NOT_FOUND);
     }
 
-    private Optional<WorkflowCollaboratorConfig> getWorkflowCollaboratorConfiguration(String packageName, String clientName) throws MalformedURLException, RepositoryException {
-        packageName = decode(packageName);
-        clientName = decode(clientName);
+    private Optional<WorkflowCollaboratorConfig> getWorkflowCollaboratorConfiguration
+            (String packageName, String clientName) {
+        packageName = decode(packageName, StandardCharsets.UTF_8.name());
+        clientName = decode(clientName, StandardCharsets.UTF_8.name());
         log.info(String.format("searching for a package %s and clientId %s.", packageName, clientName));
+        return workflowCollaboratorConfigService.getWorkflowCollaboratorConfig(packageName, clientName);
+    }
+
+    @GetMapping(path = "/workflow-collaborator-config/all")
+    @Operation(summary = "Get a list of Workflow collaborator configs associated to a packageName")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "List Workflow collaborator config Found", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE) }),
+            @ApiResponse(responseCode = "500", description = "Error while handling request", content = @Content) })
+    public ResponseEntity<Object> getWorkflowCollaboratorConfigs
+            (@RequestParam("packageName") String packageName)
+            throws  RepositoryException {
+        packageName = decode(packageName, StandardCharsets.UTF_8.name());
+        log.info(String.format("searching for a package %s.",packageName));
         Package pkg = packageService.getPackageByName(packageName);
         RestPreconditions.checkFound(pkg, HttpStatus.NOT_FOUND ,"Error while searching for a package");
-        final Optional<WorkflowCollaboratorConfig> workflowCollaboratorConfig = workflowCollaboratorConfigService.getWorkflowCollaboratorConfig(BigDecimal.valueOf(Long.valueOf(pkg.getId())), clientName);
-        RestPreconditions.checkFound(workflowCollaboratorConfig, HttpStatus.NOT_FOUND ,String.format("Error while searching for a package %s and clientId %s.", packageName, clientName));
-        return workflowCollaboratorConfig;
+        final List<WorkflowCollaboratorConfig> workflowCollaboratorConfigs = workflowCollaboratorConfigService.getWorkflowCollaboratorConfigs(packageName);
+        RestPreconditions.checkFound(workflowCollaboratorConfigs, HttpStatus.NOT_FOUND ,String.format("Error while searching for a package %s.",packageName));
+        return ResponseEntity.ok(convert(workflowCollaboratorConfigs));
     }
 
-    @DeleteMapping(path = "/workflow-collaborator-config")
-    @Operation(summary = "Delete a Workflow collaborator config for a packageName and a clientName")
+    @DeleteMapping(path = "/workflow-collaborator-config/{id}")
+    @Operation(summary = "Delete a Workflow collaborator config")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Workflow collaborator config Found", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE) }),
             @ApiResponse(responseCode = "500", description = "Error while handling request", content = @Content) })
     public ResponseEntity<Object> deleteWorkflowCollaboratorConfig
-            (@RequestParam("packageName") String packageName, @RequestParam("clientName") String clientName)
-            throws MalformedURLException, RepositoryException {
-        final Optional<WorkflowCollaboratorConfig> workflowCollaboratorConfiguration = getWorkflowCollaboratorConfiguration(packageName, clientName);
+            (@PathVariable("id") int id) {
+        final Optional<WorkflowCollaboratorConfig> workflowCollaboratorConfiguration = getWorkflowCollaboratorConfiguration(id);
         if (workflowCollaboratorConfiguration.isPresent()) {
             workflowCollaboratorConfigService.delete(workflowCollaboratorConfiguration.get());
         }
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping(path = "/workflow-collaborator-config/all")
-    @Operation(summary = "Get a list of Workflow collaborator config associated to a packageName")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "List Workflow collaborator config Found", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE) }),
-            @ApiResponse(responseCode = "500", description = "Error while handling request", content = @Content) })
-    public ResponseEntity<Object> getWorkflowCollaboratorConfigs
-            (@RequestParam("packageName") String packageName)
-            throws MalformedURLException, RepositoryException {
-        packageName = decode(packageName);
-        log.info(String.format("searching for a package %s.",packageName));
-        Package pkg = packageService.getPackageByName(packageName);
-        RestPreconditions.checkFound(pkg, HttpStatus.NOT_FOUND ,"Error while searching for a package");
-        final List<WorkflowCollaboratorConfig> workflowCollaboratorConfigs = workflowCollaboratorConfigService.getWorkflowCollaboratorConfigs(BigDecimal.valueOf(Long.valueOf(pkg.getId())));
-        RestPreconditions.checkFound(workflowCollaboratorConfigs, HttpStatus.NOT_FOUND ,String.format("Error while searching for a package %s.",packageName));
-        return ResponseEntity.ok(convert(workflowCollaboratorConfigs));
+    private Optional<WorkflowCollaboratorConfig> getWorkflowCollaboratorConfiguration(int id){
+        final Optional<WorkflowCollaboratorConfig> workflowCollaboratorConfig = workflowCollaboratorConfigService.getWorkflowCollaboratorConfig(BigDecimal.valueOf(id));
+        RestPreconditions.checkFound(workflowCollaboratorConfig, HttpStatus.NOT_FOUND ,String.format("Error while searching workflow collaborator config for id %s.", id));
+        return workflowCollaboratorConfig;
     }
+
 
     private List<WorkflowCollaboratorConfiguration> convert(List<WorkflowCollaboratorConfig> list) {
         return list.stream().map(this::convert)
@@ -152,14 +159,29 @@ public class WorkflowCollaboratorConfigController {
                 .packageName(workflowCollaboratorConfig.getPkg().getName())
                 .aclCallBackUrl(workflowCollaboratorConfig.getAclCallbackUrl())
                 .userCheckCallbackUrl(workflowCollaboratorConfig.getUserCheckCallbackUrl())
+                .id(workflowCollaboratorConfig.getId())
                 .build();
+    }
+
+    @DeleteMapping(path = "/workflow-collaborator-config")
+    @Operation(summary = "Delete a Workflow collaborator config for a packageName and a clientName")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Workflow collaborator config Found", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE) }),
+            @ApiResponse(responseCode = "500", description = "Error while handling request", content = @Content) })
+    public ResponseEntity<Object> deleteWorkflowCollaboratorConfig
+            (@RequestParam("packageName") String packageName, @RequestParam("clientName") String clientName) {
+        final Optional<WorkflowCollaboratorConfig> workflowCollaboratorConfiguration = getWorkflowCollaboratorConfiguration(packageName, clientName);
+        if (workflowCollaboratorConfiguration.isPresent()) {
+            workflowCollaboratorConfigService.delete(workflowCollaboratorConfiguration.get());
+        }
+        return ResponseEntity.ok().build();
     }
 
     // Handle validation errors
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, String>> handleValidationExceptions(MethodArgumentNotValidException ex) {
         Map<String, String> errors = new HashMap<>();
-        ex.getBindingResult().getAllErrors().forEach((error) -> {
+        ex.getBindingResult().getAllErrors().forEach(error -> {
             String fieldName = ((FieldError) error).getField();
             String errorMessage = error.getDefaultMessage();
             errors.put(fieldName, errorMessage);
