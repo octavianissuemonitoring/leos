@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tomcat-users>
-  <user username="demo" password="demo" roles="LEOS_USER"/>
-  <user username="john" password="demo" roles="LEOS_USER"/>
-  <user username="jane" password="demo" roles="LEOS_USER"/>
+  <role rolename="leos"/>
+  <user username="jane" password="demo" roles="leos"/>
+  <user username="demo" password="demo" roles="leos"/>
+  <user username="john" password="demo" roles="leos"/>
+  <user username="dasatya" password="demo" roles="leos"/>
 </tomcat-users>
