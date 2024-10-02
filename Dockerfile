@@ -5,6 +5,8 @@ COPY ./core/modules/web/src/etc/tomcat/server.xml /usr/local/tomcat/conf/
 RUN mkdir $CATALINA_HOME/app_conf/
 RUN mkdir $CATALINA_HOME/repository/
 RUN mkdir $CATALINA_HOME/userRepo/
+ADD ./core/tools/user-repo/web/target/classes/*.* $CATALINA_HOME/app_conf/
+ADD ./core/tools/repository/config/target/generated-config/*.* $CATALINA_HOME/app_conf/
 ADD ./core/modules/config/target/generated-config/*.* $CATALINA_HOME/app_conf/
 ADD ./core/modules/web/target/*.war ${CATALINA_HOME}/webapps/
 ADD ./core/tools/repository/web/target/*.war ${CATALINA_HOME}/repository/
