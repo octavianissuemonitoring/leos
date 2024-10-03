@@ -1,0 +1,24 @@
+FROM maven:3.6.3-jdk-8
+WORKDIR /app
+RUN mkdir /app/core/tools/user-repo/web/target/classes/
+RUN mkdir /app/core/tools/repository/config/target/generated-config/
+RUN mkdir /app/core/modules/config/target/generated-config/
+RUN mkdir /app/core/modules/web/target/
+RUN mkdir /app/core/tools/repository/web/target/
+RUN mkdir /app/core/tools/user-repo/web/target/
+ADD ./core/tools/user-repo/web/target/classes/*.* /app/core/tools/user-repo/web/target/classes/
+ADD ./core/tools/repository/config/target/generated-config/*.* /app/core/tools/repository/config/target/generated-config/
+ADD ./core/modules/config/target/generated-config/*.* /app/core/modules/config/target/generated-config/
+ADD ./core/modules/web/target/*.war /app/core/modules/web/target/
+ADD ./core/tools/repository/web/target/*.war /app/core/tools/repository/web/target/
+ADD ./core/tools/user-repo/web/target/*.war /app/core/tools/user-repo/web/target/
+WORKDIR /app/core/tools/user-repo/web
+RUN mvn spring-boot:run -Dspring-boot.run.profiles=h2 &
+WORKDIR /app/core/tools/user-repo/web
+RUN mvn spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &
+WORKDIR /app/core/modules/web
+RUN mvn jetty:run-war &
+RUN sleep 40
+EXPOSE 8080
+EXPOSE 9095
+EXPOSE 9097
