@@ -26,7 +26,7 @@
                 <Valve className="org.apache.catalina.valves.AccessLogValve" directory="logs"
                        prefix="localhost_access_log" suffix=".txt"
                        pattern="%h %l %u %t &quot;%r&quot; %s %b" />
-                <Context path="/leos-pilot" docBase="leos-pilot"/>
+                <!--<Context path="/leos-pilot" docBase="leos-pilot"/>-->
             </Host>
         </Engine>
     </Service>
