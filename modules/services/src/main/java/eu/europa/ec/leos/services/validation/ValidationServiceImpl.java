@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -47,8 +47,6 @@ class ValidationServiceImpl implements ValidationService {
 
     @Override
     public List<ErrorVO> validateDocument(DocumentVO documentVO) {
-        Validate.notNull(documentVO.getId(), "Document id is required!");
-        Validate.notNull(documentVO.getDocumentType(), "Document type is required!");
         final List<ErrorVO> result = new ArrayList<>();
         try {
             validatorFactory

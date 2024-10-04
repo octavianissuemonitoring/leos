@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,9 +13,9 @@
  */
 package eu.europa.ec.leos.services.milestone;
 
-import eu.europa.ec.leos.domain.cmis.LeosLegStatus;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
 import eu.europa.ec.leos.domain.common.InstanceType;
+import eu.europa.ec.leos.domain.repository.LeosLegStatus;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
 import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.services.clone.CloneContext;
 import eu.europa.ec.leos.services.export.ComparisonType;
@@ -55,10 +55,10 @@ public class ProposalMilestoneServiceImpl extends AbstractMilestoneService {
     @Override
     protected LegPackage createLegPackage(String proposalId) throws IOException {
         if(cloneContext != null && cloneContext.isClonedProposal()) {
-            ExportLW exportOptions = new ExportLW(ExportOptions.Output.PDF,
-                    true, ComparisonType.SIMPLE);
+            ExportLW exportOptions = new ExportLW(ExportOptions.Output.PDF, true);
             exportOptions.setWithSuggestions(false);
             exportOptions.setWithAnonymization(true);
+            exportOptions.setWithTrackChangesAnonymization(false);
             return legService.createLegPackageForClone(proposalId, exportOptions);
         }
         ExportLW exportOptions = new ExportLW(ExportOptions.Output.WORD, false, ComparisonType.NONE);

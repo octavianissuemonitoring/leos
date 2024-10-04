@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,11 +13,12 @@
  */
 package eu.europa.ec.leos.services.export;
 
-import eu.europa.ec.leos.domain.cmis.document.Annex;
-import eu.europa.ec.leos.domain.cmis.document.Explanatory;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.Annex;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.Explanatory;
 import freemarker.template.Configuration;
 import freemarker.template.Template;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,10 +34,12 @@ import java.util.Map;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 @Component
-class ExportHelper {
+public class ExportHelper {
     private static final Logger LOG = LoggerFactory.getLogger(ExportServiceImpl.class);
 
     private final Configuration freemarkerConfiguration;
+
+    private static final String MAIN_DOCUMENT_FILE_NAME = "main";
 
     @Value("${leos.freemarker.ftl.export.legiswrite.pdf}")
     private String exportTemplateLW_pdf;
@@ -95,7 +98,7 @@ class ExportHelper {
         return byteOutputStream;
     }
 
-    public String createJsonOutputDescriptorFile(ExportOptions exportOptions) {
+    public String createJsonOutputDescriptorFile(ExportOptions exportOptions, boolean isClonedProposal) {
         Validate.notNull(exportOptions);
         StringBuilder sb = new StringBuilder();
         sb.append("{\n");
@@ -111,7 +114,7 @@ class ExportHelper {
         if (exportOptions.getExportOutput().equals(ExportOptions.Output.WORD)) {
             sb.append("   \"format\":[\"LW\"],\n");
         } else {
-            sb.append("   \"format\":[\"PDF\"],\n");
+            sb.append("   \"format\":[\"PDF_A\"],\n");
         }
         sb.append("   \"mode\":\"individual\",\n");
 
@@ -121,7 +124,9 @@ class ExportHelper {
             sb.append("    \"convertAnnotations\":\"no\",\n");
         }
 
-        if (exportOptions.getComparisonType() != null) {
+        if (isClonedProposal) {
+            sb.append("    \"comparisonType\":\"NONE\",\n");
+        } else if (exportOptions.getComparisonType() != null) {
             sb.append("    \"comparisonType\":\"");
             sb.append(exportOptions.getComparisonType());
             sb.append("\",\n");
@@ -166,4 +171,16 @@ class ExportHelper {
                 throw new IllegalStateException("Not possible!!!");
         }
     }
+
+    public String getCiudFromMainWithLang(LegPackage legPackage) {
+        String cuid = "";
+        for (int ind = 0; ind < legPackage.getContainedFiles().size() && StringUtils.isEmpty(cuid); ind++) {
+            String document = legPackage.getContainedFiles().get(ind);
+            if (document.startsWith(MAIN_DOCUMENT_FILE_NAME) && document.lastIndexOf("_") != -1) {
+                cuid = document.substring(document.indexOf("-") + 1, document.lastIndexOf("_"));
+            }
+        }
+        return cuid;
+    }
+
 }

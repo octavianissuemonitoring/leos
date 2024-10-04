@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -32,10 +32,11 @@ define(function SoftActionsExtensionModule(require) {
     var SUBPARAGRAPH = "subparagraph";
     var AKNP = "aknp";
     var LIST = "list";
-    var SOFT_MOVE_PLACEHOLDER_ID_PREFIX = "moved_";
+    var SOFT_MOVE_PLACEHOLDER_ID_PREFIX = "movedX";
     var DOUBLE_COMPARE_PREFIX = "doubleCompare-";
     var SIMPLE_COMPARE_PREFIX = "marked-";
     var REVISION_CONTENT_PREFIX = "revision-";
+    var MERGE_CONTRIBUTION = "merge-contribution-wrapper";
 
     var SOFT_MOVE_LABEL_STYLE = "leos-soft-move-label";
     var TRANSPARENT_SOFT_MOVE_LABEL_STYLE = "leos-transparent-soft-move-label";
@@ -46,6 +47,8 @@ define(function SoftActionsExtensionModule(require) {
     var DOUBLE_COMPARE_CONTENT_CLASS = "leos-double-comparison-content";
     var SIMPLE_COMPARE_CONTENT_CLASS = "leos-simple-comparison-content";
     var REVISION_CONTENT_CLASS = "leos-revision-content";
+
+    var otherParentElements;
 
     function _initSoftActions(connector) {
         log.debug("Initializing Soft Actions extension...");
@@ -63,8 +66,8 @@ define(function SoftActionsExtensionModule(require) {
     // direction should be "FROM" or "TO"
     function _displaySoftMoveLabelForDirection(direction, target) {
         const firstLabels = [];
-        var moveItems = $(target).find(eval("SOFT_MOVE_" + direction.toUpperCase() + "_SELECTOR"));
-        var parentElement = target;
+        var moveItems = $(document).find(eval("SOFT_MOVE_" + direction.toUpperCase() + "_SELECTOR"));
+        var parentElement = target.parentElement;
         moveItems.each(function(i, moveItem) {
             if (moveItem.hasAttribute(SOFT_MOVE_LABEL_ATTR)) {
                 var label = moveItem.getAttribute(SOFT_MOVE_LABEL_ATTR);
@@ -73,9 +76,9 @@ define(function SoftActionsExtensionModule(require) {
                 id = _resolveId(id, direction, parentElement);
                 var movedElement = _findMovedElementById(id);
                 if (movedElement) { // See LEOS-5227 point 5
-                    var containsLabel = (firstLabels.indexOf(label) > -1);
+                    var containsLabel = (firstLabels.indexOf({label,id}) > -1);
                     if(!containsLabel) {
-                        firstLabels.push(label);
+                        firstLabels.push({label,id});
                         var nums = $(moveItem).children(NUM);
                         var contents = $(moveItem).children(CONTENT);
                         var subparagraphs = $(moveItem).children(SUBPARAGRAPH);
@@ -120,6 +123,20 @@ define(function SoftActionsExtensionModule(require) {
         }, this);
     }
 
+    function _hideSoftMoveLabels(target) {
+        var moveLabels = $(target.parentElement).find('span.' + SOFT_MOVE_LABEL_STYLE);
+        moveLabels.each(function(i, moveItem) {
+            moveItem.style.display = "none";;
+        }, this);
+    }
+
+    function _showSoftMoveLabels(target) {
+        var moveLabels = $(target.parentElement).find('span.' + SOFT_MOVE_LABEL_STYLE);
+        moveLabels.each(function(i, moveItem) {
+            moveItem.style.display = "inline-block";;
+        }, this);
+    }
+
     function _insertLabel(aknp,id, label, parentElement, style){
         if (aknp && aknp.localName === AKNP) {
             var $aknp = $(aknp);
@@ -135,8 +152,12 @@ define(function SoftActionsExtensionModule(require) {
         span.innerHTML = label;
         span.setAttribute("title", label);
         span.onclick = function(event) {
+            if ($(event.target).closest('#' + target.id).length > 0) {
+                target = $(event.target).closest('#' + target.id)[0];
+            }
             _navigateToMovedElement(id, target);
         };
+        span.classList.remove(MERGE_CONTRIBUTION);
         return span;
     }
 
@@ -161,35 +182,71 @@ define(function SoftActionsExtensionModule(require) {
     }
 
     function _findMovedElementById(id) {
+        if (!id) {
+            return;
+        }
         var movedElement = document.getElementById(id);
         if (!movedElement) { // movedElement not found
-            id = id.replace('moved_transformed_','moved_');
+            id = id.replace('movedXtransformedX','movedX');
             movedElement = document.getElementById(id);
             if (!movedElement) { // movedElement not found
-                id = id.replace('moved_','');
+                id = id.replace('movedX','');
                 movedElement = document.getElementById(id);
             }
         }
         return movedElement;
     }
     
-    function _displaySoftMoveLabels(target) {
-        if(target != null) {
-            _displaySoftMoveLabelForDirection("TO", target);
-            _displaySoftMoveLabelForDirection("FROM", target);
+    function _displaySoftMoveLabels(connector, target, otherTargets) {
+        var isTrackChangesShowed = !!connector.isTrackChangesShowed ? connector.isTrackChangesShowed() : false;
+        if (isTrackChangesShowed) {
+            if (target != null) {
+                _showSoftMoveLabels(target);
+                _displaySoftMoveLabelForDirection("TO", target);
+                _displaySoftMoveLabelForDirection("FROM", target);
+            }
+        } else {
+            if (target != null) {
+                _hideSoftMoveLabels(target);
+            }
+        }
+        otherParentElements = otherTargets;
+        if (!!otherTargets && otherTargets.length > 0) {
+            for (const t of otherTargets) {
+                const targetElt = document.getElementById(t);
+                if (!!targetElt) {
+                    _displaySoftMoveLabelForDirection("TO", targetElt);
+                    _displaySoftMoveLabelForDirection("FROM", targetElt);
+                }
+            }
         }
     }
 
     function _navigateToMovedElement(id, parentElement) {
+        if (id.includes(REVISION_CONTENT_PREFIX) && id.includes(SOFT_MOVE_PLACEHOLDER_ID_PREFIX)) {
+            id = REVISION_CONTENT_PREFIX + SOFT_MOVE_PLACEHOLDER_ID_PREFIX + id.replaceAll(REVISION_CONTENT_PREFIX, '')
+                .replaceAll(SOFT_MOVE_PLACEHOLDER_ID_PREFIX, '');
+        }
         var element = document.getElementById(id);
-        contentScroller.scrollTo(element, parentElement, null);
+        if ($(parentElement).find('#' + id).length == 0) {
+            if (!!otherParentElements && otherParentElements.length > 0) {
+                for (const t of otherParentElements) {
+                    const targetElt = document.getElementById(t);
+                    if (!!targetElt && $(targetElt).find('#' + id).length > 0) {
+                        contentScroller.scrollTo(element, targetElt.parentElement, null);
+                    }
+                }
+            }
+        } else {
+            contentScroller.scrollTo(element, parentElement, null);
+        }
     }
 
     function _connectorStateChangeListener() {
         var connector = this;
         log.debug("Soft Actions extension state changed...");
         setTimeout(function(){ 
-            _displaySoftMoveLabels(connector.target);
+            _displaySoftMoveLabels(connector, connector.target, connector.otherTargets);
         }, 1000);
     }
 

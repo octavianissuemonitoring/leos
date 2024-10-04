@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,13 +14,14 @@
 package eu.europa.ec.leos.services.document;
 
 import com.google.common.base.Stopwatch;
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.metadata.BillMetadata;
 import eu.europa.ec.leos.domain.common.TocMode;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.metadata.BillMetadata;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.action.VersionVO;
+import eu.europa.ec.leos.model.messaging.UpdateInternalReferencesMessage;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.repository.document.BillRepository;
 import eu.europa.ec.leos.repository.store.PackageRepository;
@@ -31,8 +32,11 @@ import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeProcessor;
+import eu.europa.ec.leos.services.store.XmlDocumentService;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
 import eu.europa.ec.leos.services.support.VersionsUtil;
 import eu.europa.ec.leos.services.support.XPathCatalog;
+import eu.europa.ec.leos.services.tracking.TrackChangesContext;
 import eu.europa.ec.leos.services.validation.ValidationService;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import org.apache.commons.lang3.Validate;
@@ -59,6 +63,7 @@ public abstract class BillServiceImpl implements BillService {
     protected final PackageRepository packageRepository;
     protected final XmlNodeProcessor xmlNodeProcessor;
     protected final XmlContentProcessor xmlContentProcessor;
+    private final XmlDocumentService xmlDocumentService;
     protected final XmlNodeConfigProcessor xmlNodeConfigProcessor;
     protected final AttachmentProcessor attachmentProcessor;
     protected final ValidationService validationService;
@@ -67,18 +72,22 @@ public abstract class BillServiceImpl implements BillService {
     protected final MessageHelper messageHelper;
     protected final TableOfContentProcessor tableOfContentProcessor;
     protected final XPathCatalog xPathCatalog;
+    protected final TrackChangesContext trackChangesContext;
+    private final DocumentLanguageContext documentLanguageContext;
 
     @Autowired
     BillServiceImpl(BillRepository billRepository, PackageRepository packageRepository,
                     XmlNodeProcessor xmlNodeProcessor, XmlContentProcessor xmlContentProcessor,
+                    XmlDocumentService xmlDocumentService,
                     XmlNodeConfigProcessor xmlNodeConfigProcessor, AttachmentProcessor attachmentProcessor,
                     ValidationService validationService, DocumentVOProvider documentVOProvider, NumberService numberService,
                     MessageHelper messageHelper, TableOfContentProcessor tableOfContentProcessor,
-                    XPathCatalog xPathCatalog) {
+                    XPathCatalog xPathCatalog, TrackChangesContext trackChangesContext, DocumentLanguageContext documentLanguageContext) {
         this.billRepository = billRepository;
         this.packageRepository = packageRepository;
         this.xmlNodeProcessor = xmlNodeProcessor;
         this.xmlContentProcessor = xmlContentProcessor;
+        this.xmlDocumentService = xmlDocumentService;
         this.xmlNodeConfigProcessor = xmlNodeConfigProcessor;
         this.attachmentProcessor = attachmentProcessor;
         this.validationService = validationService;
@@ -87,19 +96,27 @@ public abstract class BillServiceImpl implements BillService {
         this.messageHelper = messageHelper;
         this.tableOfContentProcessor = tableOfContentProcessor;
         this.xPathCatalog = xPathCatalog;
+        this.trackChangesContext = trackChangesContext;
+        this.documentLanguageContext = documentLanguageContext;
     }
 
     @Override
     public Bill findBill(String id, boolean latest) {
         LOG.trace("Finding Bill... [id={}]", id);
-        return billRepository.findBillById(id, latest);
+        Bill bill = billRepository.findBillById(id, Bill.class, latest);
+        trackChangesContext.setTrackChangesEnabled(bill.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(bill.getMetadata().get().getLanguage());
+        return bill;
     }
 
     @Override
     @Cacheable(value = "docVersions")
     public Bill findBillVersion(String id) {
         LOG.trace("Finding Bill version... [it={}]", id);
-        return billRepository.findBillById(id, false);
+        Bill bill = billRepository.findBillById(id, Bill.class, false);
+        trackChangesContext.setTrackChangesEnabled(bill.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(bill.getMetadata().get().getLanguage());
+        return bill;
     }
 
     @Override
@@ -119,32 +136,51 @@ public abstract class BillServiceImpl implements BillService {
         LOG.trace("Updating Bill Xml Content... [id={}]", bill.getId());
         final BillMetadata metadata = bill.getMetadata().getOrError(() -> "Bill metadata is required!");
         bill = billRepository.updateBill(bill.getId(), metadata, updatedBillContent, VersionType.MINOR, comments);
-        
+        bill = updateInternalReferencesAsync(bill);
         //call validation on document with updated content
-        validationService.validateDocumentAsync(documentVOProvider.createDocumentVO(bill, updatedBillContent));
-        
+        validationService.validateDocumentAsync(documentVOProvider.createDocumentVO(bill, bill.getContent().get().getSource().getBytes()));
         return bill;
     }
 
     @Override
-    public Bill updateBill(String id, Map<String, Object> properties, boolean latest) {
+    public Bill updateBill(String ref, String id, Map<String, Object> properties, boolean latest) {
         LOG.trace("Updating Bill metadata properties... [id={}]", id);
-        return billRepository.updateBill(id, properties, latest);
+        Bill bill = billRepository.updateBill(ref, id, properties, latest);
+        return updateInternalReferencesAsync(bill);
+    }
+
+    @Override
+    public Bill updateBill(String id, byte[] updatedContent) {
+        LOG.trace("Updating Bill content... [id={}]", id);
+        Bill bill = billRepository.updateBill(id, updatedContent);
+        return updateInternalReferencesAsync(bill);
     }
 
     @Override
     public Bill updateBill(Bill bill, BillMetadata updatedMetadata, VersionType versionType, String comment) {
         LOG.trace("Updating Bill... [id={}, updatedMetadata={}]", bill.getId(), updatedMetadata);
         Stopwatch stopwatch = Stopwatch.createStarted();
-        byte[] updatedBytes = updateDataInXml(getContent(bill), updatedMetadata); //FIXME: Do we need latest data again??
+        byte[] updatedBytes = updateDataInXml(getContent(bill), updatedMetadata);
         
         bill = billRepository.updateBill(bill.getId(), updatedMetadata, updatedBytes, versionType, comment);
-        
+        bill = updateInternalReferencesAsync(bill);
         //call validation on document with updated content
-        validationService.validateDocumentAsync(documentVOProvider.createDocumentVO(bill, updatedBytes));
+        validationService.validateDocumentAsync(documentVOProvider.createDocumentVO(bill, bill.getContent().get().getSource().getBytes()));
         
         LOG.trace("Updated Bill ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
         return bill;
+    }
+
+    private Bill updateInternalReferencesAsync(Bill bill) {
+        try {
+            xmlDocumentService.updateInternalReferencesAsync(new UpdateInternalReferencesMessage(bill.getId(),
+                    bill.getMetadata().get().getRef()));
+        } catch (Exception e) {
+            LOG.error("Error while updating internal references", e);
+        }
+        LOG.debug("updateInternalReferences processed for {}: ", bill.getMetadata().get().getRef());
+        //fetch updated version
+        return findBill(bill.getId(), true);
     }
 
     @Override
@@ -152,19 +188,26 @@ public abstract class BillServiceImpl implements BillService {
         LOG.trace("Updating Bill... [id={}, milestoneComments={}, versionType={}, comment={}]", bill.getId(), milestoneComments, versionType, comment);
         final byte[] updatedBytes = getContent(bill);
         bill = billRepository.updateMilestoneComments(bill.getId(), milestoneComments, updatedBytes, versionType, comment);
+        trackChangesContext.setTrackChangesEnabled(bill.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(bill.getMetadata().get().getLanguage());
         return bill;
     }
 
     @Override
-    public Bill updateBillWithMilestoneComments(String billId, List<String> milestoneComments){
+    public Bill updateBillWithMilestoneComments(String ref, String billId, List<String> milestoneComments){
         LOG.trace("Updating Bill... [id={}, milestoneComments={}]", billId, milestoneComments);
-        return billRepository.updateMilestoneComments(billId, milestoneComments);
+        Bill bill = billRepository.updateMilestoneComments(ref, billId, milestoneComments);
+        trackChangesContext.setTrackChangesEnabled(bill.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(bill.getMetadata().get().getLanguage());
+        return bill;
     }
 
     @Override
     public Bill addAttachment(Bill bill, String href, String showAs, String actionMsg) {
         LOG.trace("Add attachment in bill ... [id={}, href={}]", bill.getId(), href);
         Stopwatch stopwatch = Stopwatch.createStarted();
+
+        documentLanguageContext.setDocumentLanguage(bill.getMetadata().get().getLanguage());
 
         //Do the xml update
         byte[] xmlBytes = getContent(bill);
@@ -174,6 +217,7 @@ public abstract class BillServiceImpl implements BillService {
         bill = billRepository.updateBill(bill.getId(), bill.getMetadata().get(), updatedBytes, VersionType.MINOR, actionMsg);
 
         LOG.trace("Added attachment in Bill ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
+        trackChangesContext.setTrackChangesEnabled(bill.isTrackChangesEnabled());
         return bill;
     }
 
@@ -190,6 +234,8 @@ public abstract class BillServiceImpl implements BillService {
         bill = billRepository.updateBill(bill.getId(), bill.getMetadata().get(), updatedBytes, VersionType.MINOR, actionMsg);
 
         LOG.trace("Removed attachment from Bill ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
+        trackChangesContext.setTrackChangesEnabled(bill.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(bill.getMetadata().get().getLanguage());
         return bill;
     }
 
@@ -197,6 +243,8 @@ public abstract class BillServiceImpl implements BillService {
     public Bill updateAttachments(Bill bill, HashMap<String, String> attachmentsElements, String actionMsg) {
         LOG.trace("Update attachments in bill ... [id={}]", bill.getId());
         Stopwatch stopwatch = Stopwatch.createStarted();
+
+        documentLanguageContext.setDocumentLanguage(bill.getMetadata().get().getLanguage());
 
         //Do the xml update
         byte[] xmlBytes = getContent(bill);
@@ -206,13 +254,14 @@ public abstract class BillServiceImpl implements BillService {
         bill = billRepository.updateBill(bill.getId(), bill.getMetadata().get(), updatedBytes, VersionType.MINOR, actionMsg);
 
         LOG.trace("Update attachments in Bill ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
+        trackChangesContext.setTrackChangesEnabled(bill.isTrackChangesEnabled());
         return bill;
     }
     
     @Override
     public Bill createVersion(String id, VersionType versionType, String comment) {
         LOG.trace("Creating Bill version... [id={}, versionType={}, comment={}]", id, versionType, comment);
-        final Bill bill = findBill(id, true);
+        Bill bill = findBill(id, true);
         final BillMetadata metadata = bill.getMetadata().getOrError(() -> "Bill metadata is required!");
         final Content content = bill.getContent().getOrError(() -> "Bill content is required!");
         final byte[] contentBytes = content.getSource().getBytes();
@@ -240,6 +289,7 @@ public abstract class BillServiceImpl implements BillService {
     }
 
     protected byte[] updateDataInXml(final byte[] content, BillMetadata dataObject) {
+        documentLanguageContext.setDocumentLanguage(dataObject.getLanguage());
         byte[] updatedBytes = xmlNodeProcessor.setValuesInXml(content, createValueMap(dataObject), xmlNodeConfigProcessor.getConfig(dataObject.getCategory()));
         return xmlContentProcessor.doXMLPostProcessing(updatedBytes);
     }
@@ -252,7 +302,10 @@ public abstract class BillServiceImpl implements BillService {
     @Override
     public Bill findBillByRef(String ref) {
         LOG.trace("Finding Bill by ref... [ref=" + ref + "]");
-        return billRepository.findBillByRef(ref);
+        Bill bill = billRepository.findBillByRef(ref);
+        trackChangesContext.setTrackChangesEnabled(bill.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(bill.getMetadata().get().getLanguage());
+        return bill;
     }
     
     @Override
@@ -261,10 +314,12 @@ public abstract class BillServiceImpl implements BillService {
         Validate.notNull(tocList, "Table of content list is required");
 
         byte[] newXmlContent;
-        newXmlContent = xmlContentProcessor.createDocumentContentWithNewTocList(tocList, getContent(bill), user);
-        
-        newXmlContent = numberService.renumberArticles(newXmlContent);
+        newXmlContent = xmlContentProcessor.createDocumentContentWithNewTocList(tocList, getContent(bill), user, bill.isTrackChangesEnabled());
+        String language = bill.getMetadata().get().getLanguage();
+        documentLanguageContext.setDocumentLanguage(language);
+        newXmlContent = numberService.renumberArticles(newXmlContent, true);
         newXmlContent = numberService.renumberRecitals(newXmlContent);
+        newXmlContent = numberService.renumberHigherSubDivisions(newXmlContent, tocList);
         newXmlContent = xmlContentProcessor.doXMLPostProcessing(newXmlContent);
 
         return updateBill(bill, newXmlContent, actionMsg);
@@ -281,9 +336,9 @@ public abstract class BillServiceImpl implements BillService {
     }
     
     @Override
-    public List<VersionVO> getAllVersions(String documentId, String docRef) {
+    public List<VersionVO> getAllVersions(String documentId, String docRef, int pageIndex, int pageSize) {
         // TODO temporary call. paginated loading will be implemented in the future Story
-        List<Bill> majorVersions = findAllMajors(docRef, 0, 9999);
+        List<Bill> majorVersions = findAllMajors(docRef, pageIndex, pageSize);
         LOG.trace("Found {} majorVersions for [id={}]", majorVersions.size(), documentId);
         
         List<VersionVO> majorVersionsVO = VersionsUtil.buildVersionVO(majorVersions, messageHelper);
@@ -328,19 +383,28 @@ public abstract class BillServiceImpl implements BillService {
     @Override
     public Bill createBill(String templateId, String path, BillMetadata metadata, String actionMsg, byte[] content) {
         LOG.trace("Creating Bill... [templateId={}, path={}, metadata={}]", templateId, path, metadata);
-        String ref = generateBillReference(templateId, content, metadata.getLanguage());
-        metadata = metadata.withRef(ref);
+        String ref = generateBillReference(content, metadata.getLanguage());
+        metadata = metadata
+                .builder()
+                .withRef(ref)
+                .build();
         Bill bill = billRepository.createBill(templateId, path, ref + XML_DOC_EXT, metadata);
         LOG.info("Created Bill with ref '{}' in path {}", ref, path);
         byte[] updatedBytes = updateDataInXml((content == null) ? getContent(bill) : content, metadata);
-        return billRepository.updateBill(bill.getId(), metadata, updatedBytes, VersionType.MINOR, actionMsg);
+        bill = billRepository.updateBill(bill.getId(), metadata, updatedBytes, VersionType.MINOR, actionMsg);
+        trackChangesContext.setTrackChangesEnabled(bill.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(bill.getMetadata().get().getLanguage());
+        return bill;
     }
 
     @Override
     public Bill createBillFromContent(String path, BillMetadata metadata, String actionMsg, byte[] content, String name) {
         LOG.trace("Creating Bill From Content... [path={}, metadata={}]", path, metadata);
         Bill bill = billRepository.createBillFromContent(path, name, metadata, content);
-        return billRepository.updateBill(bill.getId(), metadata, content, VersionType.MINOR, actionMsg);
+        bill = billRepository.updateBill(bill.getId(), metadata, content, VersionType.MINOR, actionMsg);
+        trackChangesContext.setTrackChangesEnabled(bill.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(bill.getMetadata().get().getLanguage());
+        return bill;
     }
 
 }

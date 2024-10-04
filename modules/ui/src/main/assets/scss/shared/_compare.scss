@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /**
- * Copyright 2020 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -88,7 +88,7 @@ $RED_OUTLINE: 1px solid $RED_COLOR;
     }
   }
 
-  .leos-content-new:not([leos\:origin]) {
+  .leos-content-new:not([leos\:origin]):not(list) {
     @extend %contentAddedEC;
     * {
       @extend %contentAddedEC;
@@ -139,6 +139,10 @@ $RED_OUTLINE: 1px solid $RED_COLOR;
       @extend %numRemoved;
       @extend %contentRemovedCN;
     }
+  }
+
+  paragraph > num.leos-content-removed {
+    margin-left: -40px;
   }
 
   .leos-content-new-cn[leos\:softaction="add"] {

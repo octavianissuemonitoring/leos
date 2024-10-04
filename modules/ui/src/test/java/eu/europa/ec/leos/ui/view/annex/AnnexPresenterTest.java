@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,17 +14,17 @@
 package eu.europa.ec.leos.ui.view.annex;
 
 import com.vaadin.server.VaadinServletService;
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.Content.Source;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Annex;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.AnnexMetadata;
-import eu.europa.ec.leos.domain.cmis.metadata.ProposalMetadata;
 import eu.europa.ec.leos.domain.common.TocMode;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.Content.Source;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Annex;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.metadata.AnnexMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.user.Entity;
@@ -32,17 +32,18 @@ import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.clone.CloneContext;
-import eu.europa.ec.leos.services.template.TemplateStructureService;
-import eu.europa.ec.leos.services.processor.AnnexProcessor;
-import eu.europa.ec.leos.services.document.DocumentContentService;
-import eu.europa.ec.leos.services.processor.ElementProcessor;
 import eu.europa.ec.leos.services.document.AnnexService;
 import eu.europa.ec.leos.services.document.ContributionService;
+import eu.europa.ec.leos.services.document.DocumentContentService;
 import eu.europa.ec.leos.services.document.ProposalService;
-import eu.europa.ec.leos.services.messaging.UpdateInternalReferencesProducer;
+import eu.europa.ec.leos.services.processor.AnnexProcessor;
+import eu.europa.ec.leos.services.processor.ElementProcessor;
 import eu.europa.ec.leos.services.store.PackageService;
-import eu.europa.ec.leos.services.toc.StructureContext;
-import eu.europa.ec.leos.services.toc.StructureServiceImpl;
+import eu.europa.ec.leos.services.template.TemplateStructureService;
+import eu.europa.ec.leos.services.structure.StructureContext;
+import eu.europa.ec.leos.services.structure.StructureServiceImpl;
+import eu.europa.ec.leos.services.tracking.TrackChangesContext;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.test.support.model.ModelHelper;
 import eu.europa.ec.leos.test.support.web.presenter.LeosPresenterTest;
 import eu.europa.ec.leos.ui.event.search.ShowConfirmDialogEvent;
@@ -50,9 +51,9 @@ import eu.europa.ec.leos.ui.support.CoEditionHelper;
 import eu.europa.ec.leos.vo.coedition.CoEditionActionInfo;
 import eu.europa.ec.leos.vo.coedition.CoEditionActionInfo.Operation;
 import eu.europa.ec.leos.vo.coedition.CoEditionVO;
-import eu.europa.ec.leos.vo.toc.NumberingConfig;
+import eu.europa.ec.leos.vo.structure.NumberingConfig;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.web.event.NavigationRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.CloseDocumentEvent;
 import eu.europa.ec.leos.web.event.view.document.DeleteElementRequestEvent;
@@ -63,7 +64,6 @@ import eu.europa.ec.leos.web.event.view.document.SaveElementRequestEvent;
 import eu.europa.ec.leos.web.support.SessionAttribute;
 import eu.europa.ec.leos.web.support.UrlBuilder;
 import eu.europa.ec.leos.web.support.UuidHelper;
-import eu.europa.ec.leos.web.support.user.UserHelper;
 import eu.europa.ec.leos.web.ui.navigation.Target;
 import io.atlassian.fugue.Option;
 import org.hamcrest.Matchers;
@@ -75,7 +75,6 @@ import org.mockito.Mockito;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import javax.inject.Provider;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.Instant;
@@ -90,6 +89,7 @@ import static eu.europa.ec.leos.services.support.XmlHelper.LEVEL;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.sameInstance;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.mock;
@@ -155,9 +155,6 @@ public class AnnexPresenterTest extends LeosPresenterTest {
     private StructureContext structureContext;
 
     @Mock
-    private UpdateInternalReferencesProducer updateInternalReferencesProducer;
-
-    @Mock
     private PackageService packageService;
     
     @Mock
@@ -165,6 +162,9 @@ public class AnnexPresenterTest extends LeosPresenterTest {
 
     @Mock
     private CloneContext cloneContext;
+
+    @Mock
+    private TrackChangesContext trackChangesContext;
 
     private String docRef;
     private String docId;
@@ -189,7 +189,7 @@ public class AnnexPresenterTest extends LeosPresenterTest {
 
         byte[] bytesFile = getFileContent("/structure-test2.xml");
         when(templateStructureService.getStructure(docTemplate)).thenReturn(bytesFile);
-        ReflectionTestUtils.setField(structureServiceImpl, "structureSchema", "toc/schema/structure_1.xsd");
+        ReflectionTestUtils.setField(structureServiceImpl, "structureSchema", "schema/structure/structure_1.xsd");
 
         tocItems = structureServiceImpl.getTocItems(docTemplate);
         tocRules = structureServiceImpl.getTocRules(docTemplate);
@@ -222,10 +222,10 @@ public class AnnexPresenterTest extends LeosPresenterTest {
         when(content.getSource()).thenReturn(source);
 
         AnnexMetadata annexMetadata = new AnnexMetadata("", "REGULATION", "", "AN-000.xml",
-                "EN", docTemplate, "annex-id", 1, "Annex 1", docTitle, "", "0.0.1", false);
+                "EN", docTemplate, "annex-id", 1, "Annex 1", docTitle, "", "0.0.1", false, null);
         Instant now = Instant.now();
         Annex annex = getMockedAnnex(content, documentVersion, annexMetadata);
-        DocumentVO annexVO = new DocumentVO(docId,"EN", LeosCategory.ANNEX, "login",  Date.from(now));
+        DocumentVO annexVO = new DocumentVO(docId,"EN", LeosCategory.ANNEX, "login",  Date.from(now), annex.isTrackChangesEnabled());
         annexVO.setDocNumber(1);
         annexVO.setTitle(docTitle);
         annexVO.addCollaborators(Collections.emptyList());
@@ -246,7 +246,7 @@ public class AnnexPresenterTest extends LeosPresenterTest {
                 "", "", "", "", VersionType.MAJOR, true,
                 "REGULATION for EC", Collections.emptyList(), Arrays.asList(""), "login", Instant.now(),
                 Option.some(content), Option.some(proposalMetadata), false, "", "",
-                "", null, null);
+                "", null, null, false);
 
         when(annexScreen.isCoverPageVisible()).thenReturn(true);
         when(annexService.findAnnexByRef(docRef)).thenReturn(annex);
@@ -283,18 +283,20 @@ public class AnnexPresenterTest extends LeosPresenterTest {
         verify(documentContentService).isCoverPageExists(leosProposal.getContent().get().getSource().getBytes());
         verify(documentContentService).getCoverPageContent(leosProposal.getContent().get().getSource().getBytes());
         verify(documentContentService).toEditableContent(any(XmlDocument.class), any(), any(), any());
+        verify(documentContentService).isRevisionAnnex(any());
 
-        verify(annexScreen, times(1)).isCoverPageVisible();
-        verify(annexScreen).setContent(displayableContent);
+        verify(annexScreen).isCoverPageVisible();
+        verify(annexScreen).setContent(displayableContent, false);
         verify(annexScreen).setTitle(docTitle, docNumber);
         verify(annexScreen).setToc(argThat(sameInstance(tableOfContentItemVoList)));
-        verify(annexScreen).setPermissions(argThat(org.hamcrest.Matchers.hasProperty("id",equalTo(annexVO.getId()))), eq(false));
+        verify(annexScreen).setPermissions(argThat(org.hamcrest.Matchers.hasProperty("id",equalTo(annexVO.getId()))), eq(false), anyBoolean());
         verify(annexScreen).initAnnotations(argThat(org.hamcrest.Matchers.hasProperty("id",equalTo(annexVO.getId()))), any(), any());
         verify(annexScreen).updateUserCoEditionInfo(coEditionVos, PRESENTER_ID);
         verify(annexScreen).setStructureChangeMenuItem();
-        verify(annexService).getAllVersions(docId, docRef);
-        verify(contributionService).getDocumentContributions(docId, 1, Annex.class);
+        verify(annexService).getAllVersions(docId, docRef, 0, 9999);
+        verify(contributionService).getDocumentContributions(docRef, 1, Annex.class);
         verify(annexScreen).setDataFunctions(any(), any(), any(), any(), any(), any(), any(), any(), any());
+        verify(annexScreen).setLiveDiffingRequired(anyBoolean());
         verifyNoMoreInteractions(userHelper, annexService, documentContentService, annexScreen);
     }
 
@@ -308,10 +310,10 @@ public class AnnexPresenterTest extends LeosPresenterTest {
         when(content.getSource()).thenReturn(source);
 
         AnnexMetadata annexMetadata = new AnnexMetadata("", "REGULATION", "", "AN-000.xml",
-                "EN", docTemplate, "annex-id", 1, "Annex 1", docTitle, "", "0.0.1", false);
+                "EN", docTemplate, "annex-id", 1, "Annex 1", docTitle, "", "0.0.1", false, null);
         Instant now = Instant.now();
         Annex annex = getMockedAnnex(content, documentVersion, annexMetadata);
-        DocumentVO annexVO = new DocumentVO(docId,"EN", LeosCategory.ANNEX, "login",  Date.from(now));
+        DocumentVO annexVO = new DocumentVO(docId,"EN", LeosCategory.ANNEX, "login",  Date.from(now), annex.isTrackChangesEnabled());
         annexVO.setDocNumber(1);
         annexVO.setTitle(docTitle);
         annexVO.addCollaborators(Collections.emptyList());
@@ -331,7 +333,7 @@ public class AnnexPresenterTest extends LeosPresenterTest {
                 "", "", "", "", VersionType.MAJOR, true,
                 "REGULATION for EC", Collections.emptyList(), Arrays.asList(""), "login", Instant.now(),
                 Option.some(content), Option.some(proposalMetadata), true, "", "",
-                "", null, null);
+                "", null, null, false);
 
         when(annexScreen.isCoverPageVisible()).thenReturn(true);
         when(annexService.findAnnexByRef(docRef)).thenReturn(annex);
@@ -369,27 +371,31 @@ public class AnnexPresenterTest extends LeosPresenterTest {
         verify(documentContentService).isCoverPageExists(leosProposal.getContent().get().getSource().getBytes());
         verify(documentContentService).getCoverPageContent(leosProposal.getContent().get().getSource().getBytes());
         verify(documentContentService).toEditableContent(any(XmlDocument.class), any(), any(), any());
+        verify(documentContentService).isRevisionAnnex(any());
 
-        verify(annexScreen, times(1)).isCoverPageVisible();
-        verify(annexScreen).setContent(displayableContent);
+        verify(annexScreen).isCoverPageVisible();
+        verify(annexScreen).setContent(displayableContent, false);
         verify(annexScreen).setTitle(docTitle, docNumber);
         verify(annexScreen).setToc(argThat(sameInstance(tableOfContentItemVoList)));
-        verify(annexScreen).setPermissions(argThat(org.hamcrest.Matchers.hasProperty("id",equalTo(annexVO.getId()))), eq(true));
+        verify(annexScreen).setPermissions(argThat(org.hamcrest.Matchers.hasProperty("id",equalTo(annexVO.getId()))), eq(true), anyBoolean());
         verify(annexScreen).initAnnotations(argThat(org.hamcrest.Matchers.hasProperty("id",equalTo(annexVO.getId()))), any(), any());
         verify(annexScreen).updateUserCoEditionInfo(coEditionVos, PRESENTER_ID);
         verify(annexScreen).setStructureChangeMenuItem();
-        verify(contributionService).getDocumentContributions(docId, 1, Annex.class);
+        verify(contributionService).getDocumentContributions(docRef, 1, Annex.class);
         verify(annexScreen).setDataFunctions(any(), any(), any(), any(), any(), any(), any(), any(), any());
-        verify(annexService).getAllVersions(docId, docRef);
+        verify(annexService).getAllVersions(docId, docRef, 0, 9999);
         verify(cloneContext, Mockito.times(8)).setCloneProposalMetadataVO(any());
+        verify(annexScreen).setDocumentVersionInfo(any());
+        verify(annexScreen).initTrackChanges(any());
+        verify(annexScreen).setLiveDiffingRequired(anyBoolean());
         verifyNoMoreInteractions(userHelper, annexService, documentContentService, annexScreen);
     }
 
     private Annex getMockedAnnex(Content content, String documentVersion, AnnexMetadata annexMetadata) {
         return new Annex(docId, "Annex", "login", Instant.now(), "login", Instant.now(),
                     documentVersion, "", documentVersion, "", VersionType.MINOR, true,
-                    docTitle, Collections.emptyList(), Arrays.asList(""), "", "", "",
-                    Option.some(content), Option.some(annexMetadata));
+                    docTitle, Collections.emptyList(), Arrays.asList(""), docId+"0.1.0"+"Document Created", false, "", "",
+                    Option.some(content), Option.some(annexMetadata), false);
     }
     
     @Test
@@ -401,7 +407,7 @@ public class AnnexPresenterTest extends LeosPresenterTest {
 
     @Test
     public void testCloseDocumentUnsavedAnnexInSession() {
-        AnnexMetadata annexMetadata = new AnnexMetadata("", "REGULATION", "", "AN-000.xml", "EN", docTemplate, "annex-id", 1, "Annex 1", docTitle, "", "0.0.1", false);
+        AnnexMetadata annexMetadata = new AnnexMetadata("", "REGULATION", "", "AN-000.xml", "EN", docTemplate, "annex-id", 1, "Annex 1", docTitle, "", "0.0.1", false, null);
 
         Annex annex = getMockedAnnex(mock(Content.class), "0.0.1", annexMetadata);
         when(httpSession.getAttribute(eq("annex#" + docRef))).thenReturn(annex);
@@ -420,9 +426,9 @@ public class AnnexPresenterTest extends LeosPresenterTest {
         when(source.getBytes()).thenReturn(byteContent);
         when(content.getSource()).thenReturn(source);
         Instant now = Instant.now();
-        AnnexMetadata annexMetadata = new AnnexMetadata("", "REGULATION", "", "AN-000.xml", "EN", docTemplate, "annex-id", 1, "Annex 1", docTitle, "", "0.0.1", false);
+        AnnexMetadata annexMetadata = new AnnexMetadata("", "REGULATION", "", "AN-000.xml", "EN", docTemplate, "annex-id", 1, "Annex 1", docTitle, "", "0.0.1", false, null);
         Annex annex = getMockedAnnex(content, documentVersion, annexMetadata);
-        DocumentVO annexVO = new DocumentVO(docId,"EN", LeosCategory.ANNEX, "login",  Date.from(now));
+        DocumentVO annexVO = new DocumentVO(docId,"EN", LeosCategory.ANNEX, "login",  Date.from(now), annex.isTrackChangesEnabled());
         annexVO.setDocNumber(1);
         annexVO.setTitle(docTitle);
         String displayableContent = "document displayable content";
@@ -442,7 +448,7 @@ public class AnnexPresenterTest extends LeosPresenterTest {
                 "", "", "", "", VersionType.MAJOR, true,
                 "REGULATION for EC", Collections.emptyList(), Arrays.asList(""), "login", Instant.now(),
                 Option.some(content), Option.some(proposalMetadata), false, "", "",
-                "", null, null);
+                "", null, null, false);
 
         when(annexScreen.isCoverPageVisible()).thenReturn(true);
         when(annexService.findAnnexByRef(docRef)).thenReturn(annex);
@@ -469,16 +475,18 @@ public class AnnexPresenterTest extends LeosPresenterTest {
         verify(documentContentService).getCoverPageContent(leosProposal.getContent().get().getSource().getBytes());
         verify(documentContentService).toEditableContent(any(XmlDocument.class), any(), any(), any());
         verify(documentContentService).isCoverPageExists(any());
+        verify(documentContentService).isRevisionAnnex(any());
 
         verify(annexScreen).isCoverPageVisible();
         verify(annexScreen).setDocumentVersionInfo(any());
-        verify(annexScreen).setContent(displayableContent);
+        verify(annexScreen).setContent(displayableContent, false);
         verify(annexScreen).setTitle(docTitle, docNumber);
         verify(annexScreen).setToc(argThat(sameInstance(tableOfContentItemVoList)));
-        verify(annexScreen).setPermissions(argThat(org.hamcrest.Matchers.hasProperty("id",equalTo(annexVO.getId()))), eq(false));
+        verify(annexScreen).setPermissions(argThat(org.hamcrest.Matchers.hasProperty("id",equalTo(annexVO.getId()))), eq(false), anyBoolean());
         verify(annexScreen).initAnnotations(argThat(org.hamcrest.Matchers.hasProperty("id",equalTo(annexVO.getId()))), any(), any());
         verify(annexScreen).updateUserCoEditionInfo(coEditionVos, PRESENTER_ID);
         verify(annexScreen).setStructureChangeMenuItem();
+        verify(annexScreen).setLiveDiffingRequired(anyBoolean());
         verifyNoMoreInteractions(userHelper, annexService, documentContentService, annexScreen);
     }
 
@@ -490,7 +498,7 @@ public class AnnexPresenterTest extends LeosPresenterTest {
         when(source.getBytes()).thenReturn(byteContent);
         when(content.getSource()).thenReturn(source);
 
-        AnnexMetadata annexMetadata = new AnnexMetadata("", "REGULATION", "", "AN-000.xml", "EN", docTemplate, "annex-id", 1, "Annex 1", docTitle, "", "0.0.1", false);
+        AnnexMetadata annexMetadata = new AnnexMetadata("", "REGULATION", "", "AN-000.xml", "EN", docTemplate, "annex-id", 1, "Annex 1", docTitle, "", "0.0.1", false, null);
     
         Annex originalDocument = getMockedAnnex(content, "", annexMetadata);
     
@@ -524,7 +532,7 @@ public class AnnexPresenterTest extends LeosPresenterTest {
         when(source.getBytes()).thenReturn(byteContent);
         when(content.getSource()).thenReturn(source);
 
-        AnnexMetadata annexMetadata = new AnnexMetadata("", "REGULATION", "", "AN-000.xml", "EN", docTemplate, "annex-id", 1, "Annex 1", docTitle, "", "0.0.1", false);
+        AnnexMetadata annexMetadata = new AnnexMetadata("", "REGULATION", "", "AN-000.xml", "EN", docTemplate, "annex-id", 1, "Annex 1", docTitle, "", "0.0.1", false, null);
     
         Annex originalDocument = getMockedAnnex(content, "", annexMetadata);
     
@@ -556,7 +564,7 @@ public class AnnexPresenterTest extends LeosPresenterTest {
         when(source.getBytes()).thenReturn(byteContent);
         when(content.getSource()).thenReturn(source);
 
-        AnnexMetadata annexMetadata = new AnnexMetadata("", "REGULATION", "", "AN-000.xml", "EN", docTemplate, "annex-id", 1, "Annex 1", docTitle, "", "0.0.1", false);
+        AnnexMetadata annexMetadata = new AnnexMetadata("", "REGULATION", "", "AN-000.xml", "EN", docTemplate, "annex-id", 1, "Annex 1", docTitle, "", "0.0.1", false, null);
     
         Annex document = getMockedAnnex(content, "", annexMetadata);
         String elementTag = LEVEL;
@@ -572,7 +580,7 @@ public class AnnexPresenterTest extends LeosPresenterTest {
         annexPresenter.editElement(new EditElementRequestEvent(elementId, elementTag));
 
         verify(annexService).findAnnexByRef(docRef);
-        verify(annexScreen).showElementEditor(elementId, elementTag, contentString, null);
+        verify(annexScreen).showElementEditor(elementId, elementTag, contentString, null, Collections.emptyList());
         verifyNoMoreInteractions(annexService, annexScreen);
     }
 
@@ -585,7 +593,7 @@ public class AnnexPresenterTest extends LeosPresenterTest {
         when(source.getBytes()).thenReturn(byteContent);
         when(content.getSource()).thenReturn(source);
 
-        AnnexMetadata annexMetadata = new AnnexMetadata("", "REGULATION", "", "AN-000.xml", "EN", docTemplate, "annex-id", 1, "Annex 1", docTitle, "", "0.0.1", false);
+        AnnexMetadata annexMetadata = new AnnexMetadata("", "REGULATION", "", "AN-000.xml", "EN", docTemplate, "annex-id", 1, "Annex 1", docTitle, "", "0.0.1", false, null);
 
         Annex document = getMockedAnnex(content, "", annexMetadata);
         String elementTag = LEVEL;
@@ -602,7 +610,7 @@ public class AnnexPresenterTest extends LeosPresenterTest {
         annexPresenter.editElement(new EditElementRequestEvent(elementId, elementTag));
         verify(eventBus).post(any(ShowConfirmDialogEvent.class));
 
-        verify(annexScreen, times(0)).showElementEditor(elementId, elementTag, contentString, null);
+        verify(annexScreen, times(0)).showElementEditor(elementId, elementTag, contentString, null, Collections.emptyList());
         verifyNoMoreInteractions(annexService, annexScreen);
     }
     @Test
@@ -614,7 +622,7 @@ public class AnnexPresenterTest extends LeosPresenterTest {
         when(source.getBytes()).thenReturn(byteContent);
         when(content.getSource()).thenReturn(source);
 
-        AnnexMetadata annexMetadata = new AnnexMetadata("", "REGULATION", "", "AN-000.xml", "EN", docTemplate, "annex-id", 1, "Annex 1", docTitle, "", "0.0.1", false);
+        AnnexMetadata annexMetadata = new AnnexMetadata("", "REGULATION", "", "AN-000.xml", "EN", docTemplate, "annex-id", 1, "Annex 1", docTitle, "", "0.0.1", false, null);
     
         Annex originalDocument = getMockedAnnex(content, "", annexMetadata);
     

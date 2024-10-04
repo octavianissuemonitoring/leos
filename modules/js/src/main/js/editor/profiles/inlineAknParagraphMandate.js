@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -54,6 +54,7 @@ define(function aknParagraphMandateProfileModule(require) {
     plugins.push(require("plugins/leosSpellChecker/leosSpellCheckerPlugin"));
     plugins.push(require("plugins/leosPreventSelectAll/leosPreventSelectAllPlugin"));
     plugins.push(require("plugins/leosIndentMandate/leosIndentMandatePlugin"));
+    plugins.push(require("plugins/leosTextHighlight/leosTextHighlightPlugin"));
 
     var pluginNames=[];
     var specificConfig={
@@ -81,7 +82,7 @@ define(function aknParagraphMandateProfileModule(require) {
         // comma-separated list of plugins to be loaded
         plugins: "toolbar,wysiwygarea,elementspath,clipboard,undo,pastefromword,enterkey,button,dialog,dialogui,"
         + "widget,lineutils,basicstyles," + "indent,"
-        + "fakeobjects,specialchar,table,tableresize,tabletools,tableselection,contextmenu,menubutton,mathjax,pastetext",
+        + "fakeobjects,specialchar,table,tableresize,tabletools,tableselection,contextmenu,menubutton,mathjax,pastetext,colorbutton",
         // comma-separated list of plugins that must not be loaded
         removePlugins: "",
         // comma-separated list of additional plugins to be loaded
@@ -106,7 +107,8 @@ define(function aknParagraphMandateProfileModule(require) {
         	{ name: 'tools', items: [ 'LeosShowBlocks' ] },
         	'/',
         	{ name: 'splitmerge', items: [ 'leosHierarchicalElementShiftEnterHandler', 'leosElementMerge', 'Table' ] },
-        	{ name : "mode" , items: [ 'Sourcedialog' ] }
+        	{ name : "mode" , items: [ 'Sourcedialog' ] },
+            { name : "colors" , items: [ 'BGColor' ] }
     	],
         //show toolbar on startup
         startupFocus: 'end',
@@ -119,6 +121,7 @@ define(function aknParagraphMandateProfileModule(require) {
         height: 515,
         //MathJax plugin configuration - Sets the path to the MathJax library
         mathJaxLib: './webjars/MathJax/2.7.0/MathJax.js?config=default',
+        mathJaxClass: 'mathTex',
         // LEOS-2887 removing tooltip title
         title: false
     };

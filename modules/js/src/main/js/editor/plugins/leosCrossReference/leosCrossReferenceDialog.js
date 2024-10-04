@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -29,7 +29,7 @@ define(function leosCrossReferenceDialog(require) {
     var dialogDefinition = {
         dialogName: "leosCrossReferenceDialog"
     };
-
+    var THIS_REF = "this";
     dialogDefinition.initializeDialog = function initializeDialog(editor) {
         var docType = editor.LEOS.type;
         tabHandlers.build(editor);
@@ -66,7 +66,8 @@ define(function leosCrossReferenceDialog(require) {
             },
             addTabs: function addTabs(dialogDefinitionCKE) {
                 editor.LEOS.documentsMetadata.forEach(function (documentMetadata) {
-                    if (documentMetadata.category !== "MEMORANDUM" && documentMetadata.category !== "COUNCIL_EXPLANATORY") {
+                    if (documentMetadata.category !== "MEMORANDUM" && documentMetadata.category !== "COUNCIL_EXPLANATORY"
+                                && documentMetadata.category !== "STAT_FINANC_LEGIS") {
                         tabHandlers.addHandler(documentMetadata.ref);
                         var htmlTocTemplate = '<div id="treeContainer' + documentMetadata.ref + '" class="crTableOfContent"></div>';
                         var htmlContentTemplate = '<div><div id="contentContainer' + documentMetadata.ref + '"  class="selected-content'
@@ -124,7 +125,14 @@ define(function leosCrossReferenceDialog(require) {
                                         var $widget = $(widget.element.$);
                                         $widget.removeAttr('leos:broken');
                                         // Sets the user friendly label for referenced element
-                                        $widget.html(tabHandlers.nodeContentHandlers[documentMetadata.ref].getRefrenceText());
+                                        var refTxt = tabHandlers.nodeContentHandlers[documentMetadata.ref].getRefrenceText();
+                                        if (refTxt.toLowerCase().startsWith(THIS_REF)) {
+                                            var ranges = editor.getSelection().getRanges();
+                                            var isStart = ranges != null && ranges.length > 0 && ranges[0] != null && ranges[0].collapsed && (ranges[0].startOffset == 0 || ranges[0].checkStartOfBlock());
+                                            var first = refTxt.charAt(0);
+                                            refTxt = (isStart ? first.toUpperCase() : first.toLowerCase()) + refTxt.slice(1);
+                                        }
+                                        $widget.html(refTxt);
                                     }
                                 },
 
@@ -168,8 +176,8 @@ define(function leosCrossReferenceDialog(require) {
      */
     function centralizeDialog(dialog) {
         window.setTimeout(function () {
-            console.log(document.documentElement.clientHeight);
-            console.log(dialog.getSize().height);
+            //console.log(document.documentElement.clientHeight);
+            //console.log(dialog.getSize().height);
             dialog.move(dialog.getPosition().x, (document.documentElement.clientHeight / 2) - (dialog.getSize().height / 2));
         }, 0)
     }
@@ -182,6 +190,8 @@ define(function leosCrossReferenceDialog(require) {
                 return editor.lang.leosCrossReference.bill;
             case "ANNEX":
                 return editor.lang.leosCrossReference.annex + " " + annexIndex;
+            case "STAT_FINANC_LEGIS":
+                return editor.lang.leosCrossReference.financialStatement;
             default:
                 return "";
         }
@@ -365,10 +375,10 @@ define(function leosCrossReferenceDialog(require) {
             return this.elementIds;
         },
         addSelectedElementId: function addSelectedElementId(elementId) {
-            this.getSelectedElementIds().add(elementId);
+            this.getSelectedElementIds().add(elementId.split("/").pop());
         },
         removeSelectedElementId: function removeSelectedElementId(elementId) {
-            this.getSelectedElementIds().delete(elementId);
+            this.getSelectedElementIds().delete(elementId.split("/").pop());
         },
         getSelectedMrefId: function getSelectedMrefId() {
             return this.selectedMrefId;
@@ -490,7 +500,7 @@ define(function leosCrossReferenceDialog(require) {
                 var charPositionBefore = textInEditor.charAt(indexPositionBefore);
                 while ((charPositionBefore.charCodeAt(0) === CHAR_SPACE || charPositionBefore.charCodeAt(0) === CHAR_NBSP) && indexPositionBefore > 0) {
                     indexPositionBefore--;
-                    charPositionBefore = charPositionBefore.charAt(indexPositionBefore);
+                    charPositionBefore = textInEditor.charAt(indexPositionBefore);
                 }
                 if (charPositionBefore.charCodeAt(0) === CHAR_SPACE || charPositionBefore.charCodeAt(0) === CHAR_NBSP || charPositionBefore === '.') {
                     capital = true;

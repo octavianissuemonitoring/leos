@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,8 +14,8 @@
 package eu.europa.ec.leos.services.milestone;
 
 
-import eu.europa.ec.leos.domain.cmis.LeosLegStatus;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.LeosLegStatus;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
 import eu.europa.ec.leos.services.clone.CloneContext;
 import eu.europa.ec.leos.services.export.LegPackage;
 import eu.europa.ec.leos.services.store.LegService;
@@ -25,6 +25,7 @@ import org.slf4j.LoggerFactory;
 import javax.annotation.Nonnull;
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 import java.util.concurrent.locks.StampedLock;
 
 public abstract class AbstractMilestoneService implements MilestoneService{
@@ -68,12 +69,27 @@ public abstract class AbstractMilestoneService implements MilestoneService{
     }
 
     @Override
-    public LegDocument updateMilestone(String legId, LeosLegStatus status) {
+    public LegDocument updateMilestone(String ref, String legId, LeosLegStatus status) {
         LOG.trace("Updating Leg document status... [legId={}, status={}]", legId, status.name());
         if(legId != null && !legId.isEmpty()){
             long stamp = updateMilestoneLock.writeLock();
             try{
-                return legService.updateLegDocument(legId, status);
+                return legService.updateLegDocument(ref, legId, status);
+            } finally {
+                updateMilestoneLock.unlockWrite(stamp);
+            }
+        } else {
+            return null;
+        }
+    }
+
+    @Override
+    public LegDocument updateMilestone(String ref, String legId, List<String> containedDocuments) {
+        LOG.trace("Updating Leg document contained files [legId={}]", legId);
+        if(legId != null && !legId.isEmpty()){
+            long stamp = updateMilestoneLock.writeLock();
+            try{
+                return legService.updateLegDocument(ref, legId, containedDocuments);
             } finally {
                 updateMilestoneLock.unlockWrite(stamp);
             }
@@ -123,7 +139,7 @@ public abstract class AbstractMilestoneService implements MilestoneService{
         LegDocument legDocument = legService.findLegDocumentByAnyDocumentIdAndJobId(documentId, jobId);
         if(legDocument != null ){
             if(!LeosLegStatus.FILE_ERROR.equals(legDocument.getStatus())){
-                return legService.updateLegDocument(legDocument.getId(), LeosLegStatus.FILE_ERROR);
+                return legService.updateLegDocument(legDocument.getMilestoneRef(), legDocument.getId(), LeosLegStatus.FILE_ERROR);
             } else {
                 return legDocument;
             }

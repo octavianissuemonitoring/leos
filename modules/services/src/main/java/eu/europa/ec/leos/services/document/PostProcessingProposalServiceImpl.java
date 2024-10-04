@@ -1,16 +1,18 @@
 package eu.europa.ec.leos.services.document;
 
-import eu.europa.ec.leos.cmis.mapping.CmisProperties;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
 import eu.europa.ec.leos.domain.common.ErrorCode;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.domain.common.Result;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosCategoryClass;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.model.user.User;
+import eu.europa.ec.leos.repository.mapping.RepositoryPropertiesMapper;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.support.XPathCatalog;
@@ -26,7 +28,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.Map;
 
 import static eu.europa.ec.leos.services.support.XmlHelper.BILL;
@@ -40,50 +41,68 @@ public class PostProcessingProposalServiceImpl extends PostProcessingDocumentSer
     private static final Logger LOG = LoggerFactory.getLogger(PostProcessingProposalServiceImpl.class);
 
     private ProposalService proposalService;
+    private BillService billService;
+    private AnnexService annexService;
+    private MemorandumService memorandumService;
+    private FinancialStatementService financialStatementService;
+    private DocumentContentService documentContentService;
     private UserService userService;
     private SecurityContext securityContext;
     private MessageHelper messageHelper;
+    private RepositoryPropertiesMapper repositoryPropertiesMapper;
 
     @Value("${leos.cmis.repository.sysadmin}")
     private String repositorySysadmin;
 
     @Autowired
     PostProcessingProposalServiceImpl(XmlContentProcessor xmlContentProcessor, ProposalService proposalService,
-                                      UserService userService, XPathCatalog xPathCatalog,
-                                      SecurityContext securityContext, MessageHelper messageHelper) {
+            BillService billService, AnnexService annexService, MemorandumService memorandumService,
+            FinancialStatementService financialStatementService, DocumentContentService documentContentService,
+            UserService userService, XPathCatalog xPathCatalog,
+            SecurityContext securityContext, MessageHelper messageHelper, RepositoryPropertiesMapper repositoryPropertiesMapper) {
         super(xmlContentProcessor, xPathCatalog);
         this.proposalService = proposalService;
+        this.billService = billService;
+        this.annexService = annexService;
+        this.memorandumService = memorandumService;
+        this.financialStatementService = financialStatementService;
+        this.documentContentService = documentContentService;
         this.userService = userService;
         this.securityContext = securityContext;
         this.messageHelper = messageHelper;
+        this.repositoryPropertiesMapper = repositoryPropertiesMapper;
     }
 
     @Override
     public Result<?> processDocument(DocumentVO documentVO) {
         if (documentVO.getCategory().equals(LeosCategory.PROPOSAL)) {
-            byte[] updatedDocContent = preserveDocumentReference(documentVO.getSource());
-            documentVO.setSource(updatedDocContent);
-            for (DocumentVO doc : documentVO.getChildDocuments()) {
-                try {
-                    if (!doc.getCategory().equals(LeosCategory.PROPOSAL)) {
-                        byte[] docContent = doc.getSource();
-                        if (doc.getCategory().equals(LeosCategory.BILL)) {
-                            updatedDocContent = preserveDocumentReference(docContent);
-                            doc.setSource(updatedDocContent);
+            if(documentVO.getSource() != null) {
+                byte[] updatedDocContent = preserveDocumentReference(documentVO.getSource());
+                documentVO.setSource(updatedDocContent);
+                for (DocumentVO doc : documentVO.getChildDocuments()) {
+                    try {
+                        if (!doc.getCategory().equals(LeosCategory.PROPOSAL)) {
+                            byte[] docContent = doc.getSource();
+                            if (doc.getCategory().equals(LeosCategory.BILL)) {
+                                updatedDocContent = preserveDocumentReference(docContent);
+                                doc.setSource(updatedDocContent);
 
-                            for (DocumentVO annex : doc.getChildDocuments()) {
-                                byte[] annexContent = annex.getSource();
-                                byte[] updatedDocContentAnnex = preserveDocumentReference(annexContent);
-                                annex.setSource(updatedDocContentAnnex);
+                                for (DocumentVO annex : doc.getChildDocuments()) {
+                                    byte[] annexContent = annex.getSource();
+                                    byte[] updatedDocContentAnnex = preserveDocumentReference(annexContent);
+                                    annex.setSource(updatedDocContentAnnex);
+                                }
+                            } else {
+                                updatedDocContent = preserveDocumentReference(docContent);
+                                doc.setSource(updatedDocContent);
                             }
-                        } else {
-                            updatedDocContent = preserveDocumentReference(docContent);
-                            doc.setSource(updatedDocContent);
                         }
+                    } catch (Exception e) {
+                        return new Result<>(e.getMessage(), ErrorCode.EXCEPTION);
                     }
-                } catch (Exception e) {
-                    return new Result<>(e.getMessage(), ErrorCode.EXCEPTION);
                 }
+            } else {
+                return new Result<>(messageHelper.getMessage("wizard.document.upload.error.document.proposal.not.found"), ErrorCode.EXCEPTION);
             }
         }
         return new Result<>("OK", null);
@@ -102,6 +121,7 @@ public class PostProcessingProposalServiceImpl extends PostProcessingDocumentSer
                         if (doc.getCategory().equals(LeosCategory.BILL)) {
                             updatedDocContent = preserveOriginalDocumentProperties(docContent, legFileName, iscRef);
                             updatedDocContent = xmlContentProcessor.setAttributeForAllChildren(updatedDocContent, BILL, Collections.emptyList(), LEOS_ORIGIN_ATTR, EC);
+                            updatedDocContent = xmlContentProcessor.updateInitialNumberForArticles(updatedDocContent);
                             doc.setSource(updatedDocContent);
 
                             for (DocumentVO annex : doc.getChildDocuments()) {
@@ -137,11 +157,59 @@ public class PostProcessingProposalServiceImpl extends PostProcessingDocumentSer
                 Proposal originalProposal = proposalService.findProposal(documentVO.getId());
                 byte[] xmlContent = originalProposal.getContent().getOrThrow(() ->
                         new IllegalArgumentException("Proposal not found")).getSource().getBytes();
+                String docVersion = "";
+                if (documentVO != null && documentVO.getMetadata() != null && documentVO.getMetadata().getDocVersion() != null) {
+                    docVersion = documentVO.getMetadata().getDocVersion();
+                }
                 byte[] updatedProposalContent = preserveClonedDocumentProperties(xmlContent,
-                        idsAndUrlsHolder.getProposalId(), cloneProposalMetadataVO);
+                        idsAndUrlsHolder.getProposalId(), cloneProposalMetadataVO, docVersion);
                 documentVO.setSource(updatedProposalContent);
                 //update original proposal with cloned metadata properties
                 proposalService.updateProposal(originalProposal.getId(), updatedProposalContent);
+
+                //Update child documents
+                for(DocumentVO child : documentVO.getChildDocuments()) {
+                    LeosCategoryClass documentCategory = LeosCategoryClass.caseInsensitiveValueOf(child.getCategory().name());
+                    XmlDocument xmlDocument = documentContentService.getDocumentById(child.getId(), documentCategory);
+                    xmlContent = xmlDocument.getContent().getOrThrow(() ->
+                            new IllegalArgumentException("Document not found")).getSource().getBytes();
+                    byte[] updatedContent;
+                    switch (child.getCategory()) {
+                        case BILL:
+                            updatedContent = preserveClonedDocumentProperties(xmlContent, idsAndUrlsHolder.getBillId(),
+                                    cloneProposalMetadataVO);
+                            child.setSource(updatedContent);
+                            billService.updateBill(child.getId(), updatedContent);
+                            break;
+                        case MEMORANDUM:
+                            updatedContent = preserveClonedDocumentProperties(xmlContent, idsAndUrlsHolder.getMemorandumId(),
+                                    cloneProposalMetadataVO);
+                            child.setSource(updatedContent);
+                            memorandumService.updateMemorandum(child.getId(), updatedContent);
+                            break;
+                        case STAT_FINANC_LEGIS:
+                            updatedContent = preserveClonedDocumentProperties(xmlContent, idsAndUrlsHolder.getFinancialStatementId(),
+                                    cloneProposalMetadataVO);
+                            child.setSource(updatedContent);
+                            financialStatementService.updateFinancialStatement(child.getId(), updatedContent);
+                            break;
+                        case ANNEX:
+                            String clonedAnnexId = idsAndUrlsHolder.getDocCloneAndOriginIdMap().entrySet()
+                                    .stream()
+                                    .filter(entry -> child.getRef().equals(entry.getValue()))
+                                    .map(Map.Entry::getKey)
+                                    .findFirst()
+                                    .orElse(null);
+                            updatedContent = preserveClonedDocumentProperties(xmlContent, clonedAnnexId,
+                                    cloneProposalMetadataVO);
+                            child.setSource(updatedContent);
+                            annexService.updateAnnex(child.getId(), updatedContent);
+                            break;
+                        default:
+                            LOG.debug("Do nothing for rest of the categories like FS, MEDIA, CONFIG & LEG");
+                            break;
+                    }
+                }
             } catch (Exception e) {
                 LOG.error("Error occurred while saving cloned metadata to original proposal", e);
                 return new Result<>(e.getMessage(), ErrorCode.EXCEPTION);
@@ -151,12 +219,5 @@ public class PostProcessingProposalServiceImpl extends PostProcessingDocumentSer
             }
         }
         return new Result<>("OK", null);
-    }
-
-    @Override
-    public void updatePostCloneMetadataProperties(String id, CloneProposalMetadataVO cloneProposalMetadataVO) {
-        Map<String, Object> properties = new HashMap<>();
-        properties.put(CmisProperties.CLONED_FROM.getId(), cloneProposalMetadataVO.getClonedFromObjectId());
-        proposalService.updateProposal(id, properties);
     }
 }

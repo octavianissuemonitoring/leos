@@ -1,7 +1,7 @@
 package eu.europa.ec.leos.services.notification;
 
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.metadata.ProposalMetadata;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.notification.EmailNotification;
 import eu.europa.ec.leos.model.notification.collaborators.CollaboratorEmailNotification;
@@ -85,6 +85,9 @@ public class CollaborationEmailNotificationProcessor implements EmailNotificatio
         StringJoiner collaborators = new StringJoiner(", ");
         proposal.getCollaborators().forEach((collaborator) -> {
             User user = userService.getUser(collaborator.getLogin());
+            if (user == null) {
+                throw new IllegalStateException("User '" + collaborator.getLogin() + "' not found in the database!");
+            }
             if (collaboratorAuthority != null && collaboratorAuthority.getName().equals(collaborator.getRole())) {
                 collaborators.add(user.getName());
             }

@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,21 +13,23 @@
  */
 package eu.europa.ec.leos.services.processor;
 
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.document.Annex;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.document.Annex;
 import eu.europa.ec.leos.domain.common.TocMode;
 import eu.europa.ec.leos.i18n.MessageHelper;
+import eu.europa.ec.leos.model.annex.AnnexStructureType;
 import eu.europa.ec.leos.model.annex.LevelItemVO;
 import eu.europa.ec.leos.model.xml.Element;
 import eu.europa.ec.leos.services.numbering.NumberService;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
 import eu.europa.ec.leos.services.support.XmlHelper;
 import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
-import eu.europa.ec.leos.services.toc.StructureContext;
-import eu.europa.ec.leos.vo.toc.NumberingConfig;
-import eu.europa.ec.leos.vo.toc.StructureConfigUtils;
+import eu.europa.ec.leos.services.structure.StructureContext;
+import eu.europa.ec.leos.vo.structure.NumberingConfig;
+import eu.europa.ec.leos.services.utils.StructureConfigUtils;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import io.atlassian.fugue.Pair;
 import org.apache.commons.lang3.Validate;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,12 +44,13 @@ import static eu.europa.ec.leos.services.support.XmlHelper.CONTENT;
 import static eu.europa.ec.leos.services.support.XmlHelper.DOC;
 import static eu.europa.ec.leos.services.support.XmlHelper.INDENT;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEVEL;
+import static eu.europa.ec.leos.services.support.XmlHelper.LIST;
 import static eu.europa.ec.leos.services.support.XmlHelper.NUM;
 import static eu.europa.ec.leos.services.support.XmlHelper.PARAGRAPH;
 import static eu.europa.ec.leos.services.support.XmlHelper.POINT;
 import static eu.europa.ec.leos.services.support.XmlHelper.SUBPARAGRAPH;
 import static eu.europa.ec.leos.services.support.XmlHelper.SUBPOINT;
-import static eu.europa.ec.leos.vo.toc.StructureConfigUtils.getNumberingConfigByTagName;
+import static eu.europa.ec.leos.services.utils.StructureConfigUtils.getNumberingConfigByTagName;
 
 @Service
 class AnnexProcessorImpl implements AnnexProcessor {
@@ -58,10 +61,12 @@ class AnnexProcessorImpl implements AnnexProcessor {
     protected final TableOfContentProcessor tableOfContentProcessor;
     private MessageHelper messageHelper;
     private Provider<StructureContext> structureContextProvider;
+    private DocumentLanguageContext documentLanguageContext;
 
     @Autowired
     public AnnexProcessorImpl(XmlContentProcessor xmlContentProcessor, NumberService numberService, ElementProcessor<Annex> elementProcessor,
-                              MessageHelper messageHelper, Provider<StructureContext> structureContextProvider, TableOfContentProcessor tableOfContentProcessor) {
+                              MessageHelper messageHelper, Provider<StructureContext> structureContextProvider,
+            TableOfContentProcessor tableOfContentProcessor, DocumentLanguageContext documentLanguageContext) {
         super();
         this.xmlContentProcessor = xmlContentProcessor;
         this.numberService = numberService;
@@ -69,6 +74,7 @@ class AnnexProcessorImpl implements AnnexProcessor {
         this.messageHelper = messageHelper;
         this.structureContextProvider = structureContextProvider;
         this.tableOfContentProcessor = tableOfContentProcessor;
+        this.documentLanguageContext = documentLanguageContext;
     }
     
     @Override
@@ -76,7 +82,9 @@ class AnnexProcessorImpl implements AnnexProcessor {
         Validate.notNull(document, "Document is required.");
         Validate.notNull(elementId, "Element id is required.");
         
-        byte[] xmlContent = elementProcessor.deleteElement(document, elementId, tagName);
+        byte[] xmlContent = elementProcessor.deleteElement(document, elementId, tagName, false);
+        String language = document.getMetadata().get().getLanguage();
+        documentLanguageContext.setDocumentLanguage(language);
         return updateAnnexContent(elementId, tagName, xmlContent);
     }
     
@@ -85,38 +93,37 @@ class AnnexProcessorImpl implements AnnexProcessor {
         Validate.notNull(document, "Document is required.");
         Validate.notNull(elementId, "Element id is required.");
 
-        final Element parentElement;
+        Element parentElement;
         String template;
         byte[] updatedContent;
         List<TocItem> items = structureContextProvider.get().getTocItems();
-
+        String language = document.getMetadata().get().getLanguage();
+        documentLanguageContext.setDocumentLanguage(language);
         switch (tagName) {
             case LEVEL:
                 template = XmlHelper.getTemplate(StructureConfigUtils.getTocItemByNameOrThrow(items, LEVEL), StructureConfigUtils.HASH_NUM_VALUE, messageHelper);
-                template = addDocTypeToTemplateXmlId(template);
-                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), template, tagName, elementId, before);
+                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), template, tagName, elementId, before, document.isTrackChangesEnabled());
                 updatedContent = xmlContentProcessor.insertDepthAttribute(updatedContent, tagName, elementId);
                 updatedContent = numberService.renumberLevel(updatedContent);
                 break;
             case ARTICLE:
                 template = XmlHelper.getTemplate(StructureConfigUtils.getTocItemByNameOrThrow(items, ARTICLE), StructureConfigUtils.HASH_NUM_VALUE, "Article heading...", messageHelper);
-                template = addDocTypeToTemplateXmlId(template);
-                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), template, tagName, elementId, before);
+                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), template, tagName, elementId, before, document.isTrackChangesEnabled());
                 updatedContent = numberService.renumberArticles(updatedContent);
                 break;
             case PARAGRAPH:
                 template = XmlHelper.getTemplate(StructureConfigUtils.getTocItemByNameOrThrow(items, tagName), messageHelper);
-                template = addDocTypeToTemplateXmlId(template);
-                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), template, tagName, elementId, before);
+                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), template, tagName, elementId, before, document.isTrackChangesEnabled());
                 break;
             case SUBPARAGRAPH:
-                parentElement = xmlContentProcessor.getParentElement(getContent(document), elementId);
+                parentElement = getParentElementForSubParagraph(document, elementId);
                 if (isFirstSubParagraph(document, parentElement.getElementId(), parentElement.getElementTagName(), elementId)) {
                     updatedContent = insertAnnexBlock(document, parentElement.getElementId(), parentElement.getElementTagName(), before);
-                } else if (!PARAGRAPH.equals(parentElement.getElementTagName())) {
+                } else if (Arrays.asList(POINT, INDENT).contains(parentElement.getElementTagName())) {
+                    updatedContent = insertAnnexBlock(document, parentElement.getElementId(), parentElement.getElementTagName(), before);
+                } else if (!Arrays.asList(PARAGRAPH).contains(parentElement.getElementTagName())) {
                     template = XmlHelper.getTemplate(StructureConfigUtils.getTocItemByNameOrThrow(items, SUBPARAGRAPH), messageHelper);
-                    template = addDocTypeToTemplateXmlId(template);
-                    updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), template, tagName, elementId, before);
+                    updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), template, tagName, elementId, before, document.isTrackChangesEnabled());
                 } else {
                     throw new UnsupportedOperationException("Unsupported operation for tag: " + tagName);
                 }
@@ -124,8 +131,7 @@ class AnnexProcessorImpl implements AnnexProcessor {
             case POINT:
             case INDENT:
                 template = XmlHelper.getTemplate(StructureConfigUtils.getTocItemByNameOrThrow(items, tagName), StructureConfigUtils.HASH_NUM_VALUE, messageHelper);
-                template = addDocTypeToTemplateXmlId(template);
-                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), template, tagName, elementId, before);
+                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), template, tagName, elementId, before, document.isTrackChangesEnabled());
                 updatedContent = xmlContentProcessor.insertAffectedAttributeIntoParentElements(updatedContent, elementId);
                 updatedContent = numberService.renumberLevel(updatedContent);
                 updatedContent = numberService.renumberParagraph(updatedContent);
@@ -151,33 +157,36 @@ class AnnexProcessorImpl implements AnnexProcessor {
         final Element parentElement;
         byte[] updatedContent;
         List<TocItem> items = structureContextProvider.get().getTocItems();
-
+        String language = document.getMetadata().get().getLanguage();
+        documentLanguageContext.setDocumentLanguage(language);
         switch (tagName) {
             case LEVEL:
-                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), elementContent, tagName, elementId, before);
+                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), elementContent, tagName, elementId, before, document.isTrackChangesEnabled());
                 updatedContent = xmlContentProcessor.insertDepthAttribute(updatedContent, tagName, elementId);
                 updatedContent = numberService.renumberLevel(updatedContent);
                 break;
             case ARTICLE:
-                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), elementContent, tagName, elementId, before);
+                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), elementContent, tagName, elementId, before, document.isTrackChangesEnabled());
                 updatedContent = numberService.renumberArticles(updatedContent);
                 break;
             case PARAGRAPH:
-                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), elementContent, tagName, elementId, before);
+                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), elementContent, tagName, elementId, before, document.isTrackChangesEnabled());
                 break;
             case SUBPARAGRAPH:
-                parentElement = xmlContentProcessor.getParentElement(getContent(document), elementId);
+                parentElement = getParentElementForSubParagraph(document, elementId);
                 if (isFirstSubParagraph(document, parentElement.getElementId(), parentElement.getElementTagName(), elementId)) {
                     updatedContent = insertAnnexBlock(document, parentElement.getElementId(), parentElement.getElementTagName(), before);
-                } else if (!PARAGRAPH.equals(parentElement.getElementTagName())) {
-                    updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), elementContent, tagName, elementId, before);
+                } else if (Arrays.asList(POINT, INDENT).contains(parentElement.getElementTagName())) {
+                    updatedContent = insertAnnexBlockWithElementContent(document, parentElement.getElementId(), parentElement.getElementTagName(), before, elementContent);
+                } else if (!Arrays.asList(PARAGRAPH).contains(parentElement.getElementTagName())) {
+                    updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), elementContent, tagName, elementId, before, document.isTrackChangesEnabled());
                 } else {
                     throw new UnsupportedOperationException("Unsupported operation for tag: " + tagName);
                 }
                 break;
             case POINT:
             case INDENT:
-                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), elementContent, tagName, elementId, before);
+                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), elementContent, tagName, elementId, before, document.isTrackChangesEnabled());
                 updatedContent = xmlContentProcessor.insertAffectedAttributeIntoParentElements(updatedContent, elementId);
                 updatedContent = numberService.renumberLevel(updatedContent);
                 updatedContent = numberService.renumberParagraph(updatedContent);
@@ -195,26 +204,55 @@ class AnnexProcessorImpl implements AnnexProcessor {
         return updatedContent;
     }
 
-    private String addDocTypeToTemplateXmlId(String template) {
-        return XmlHelper.addDocTypeToXmlId(template, XmlHelper.ANNEX);
+    private boolean isFirstSubParagraph(Annex annex, String elementId, String tagName, String subParElementId) {
+        Element firstSubParElement = xmlContentProcessor.getChildElement(getContent(annex), tagName, elementId, Arrays.asList(SUBPARAGRAPH, LIST), 1);
+        if (firstSubParElement.getElementTagName().equalsIgnoreCase(LIST)) {
+            firstSubParElement = xmlContentProcessor.getChildElement(getContent(annex), firstSubParElement.getElementTagName(), firstSubParElement.getElementId(),
+                    Arrays.asList(SUBPARAGRAPH), 1);
+        }
+        return firstSubParElement != null && subParElementId.equals(firstSubParElement.getElementId());
     }
 
-    private boolean isFirstSubParagraph(Annex annex, String elementId, String tagName, String subParElementId) {
-        Element firstSubParElement = xmlContentProcessor.getChildElement(getContent(annex), tagName, elementId, Arrays.asList(SUBPARAGRAPH), 1);
-        return firstSubParElement != null && subParElementId.equals(firstSubParElement.getElementId());
+    private Element getParentElementForSubParagraph(Annex annex, String elementId) {
+        Element parentElement = xmlContentProcessor.getParentElement(getContent(annex), elementId);
+        if (parentElement.getElementTagName().equalsIgnoreCase(LIST)) {
+            parentElement = xmlContentProcessor.getParentElement(getContent(annex), parentElement.getElementId());
+        }
+        return parentElement;
     }
 
     @Override
     public byte[] updateAnnexBlock(Annex annex, String elementId, String tagName, String elementFragment) {
         byte[] updatedContent = null;
+        String language = annex.getMetadata().get().getLanguage();
+        documentLanguageContext.setDocumentLanguage(language);
         if (xmlContentProcessor.needsToBeIndented(elementFragment)) {
             byte[] contentBytes = getContent(annex);
-            List<TableOfContentItemVO> toc = tableOfContentProcessor.buildTableOfContent(DOC, contentBytes, TocMode.NOT_SIMPLIFIED);
+            List<TableOfContentItemVO> toc = tableOfContentProcessor.buildTableOfContent(DOC, contentBytes, TocMode.RAW);
             updatedContent = xmlContentProcessor.indentElement(contentBytes, tagName, elementId, elementFragment, toc);
         } else {
-            updatedContent = elementProcessor.updateElement(annex, elementFragment, tagName, elementId);
+            updatedContent = elementProcessor.updateElement(annex, elementFragment, tagName, elementId, false);
         }
         return updateAnnexContent(elementId, tagName, updatedContent);
+    }
+
+    public byte[] renumberDocument(Annex document, AnnexStructureType structureType) {
+        Validate.notNull(document, "Document is required.");
+        byte[] updatedContent = getContent(document);
+        updatedContent = xmlContentProcessor.prepareForRenumber(updatedContent);
+        String language = document.getMetadata().get().getLanguage();
+        documentLanguageContext.setDocumentLanguage(language);
+        switch(structureType) {
+            case ARTICLE:
+                updatedContent = numberService.renumberArticles(updatedContent, true);
+                break;
+            case LEVEL:
+                updatedContent = numberService.renumberLevel(updatedContent);
+                updatedContent = numberService.renumberParagraph(updatedContent);
+                break;
+        }
+        updatedContent = xmlContentProcessor.doXMLPostProcessing(updatedContent);
+        return updatedContent;
     }
 
     private byte[] updateAnnexContent(String elementId, String tagName, byte[] xmlContent) {
@@ -225,14 +263,22 @@ class AnnexProcessorImpl implements AnnexProcessor {
 
         if (hasDepth(tagName)) {
             xmlContent = xmlContentProcessor.insertDepthAttribute(xmlContent, tagName, elementId);
-            xmlContent = numberService.renumberLevel(xmlContent);
-        } else if (Arrays.asList(PARAGRAPH, SUBPARAGRAPH, POINT, INDENT, SUBPOINT).contains(tagName)) {
-            xmlContent = numberService.renumberParagraph(xmlContent);
-            if (Arrays.asList(POINT, INDENT, SUBPOINT, SUBPARAGRAPH).contains(tagName)) {
+        }
+        switch (tagName) {
+            case PARAGRAPH:
+            case SUBPARAGRAPH:
+            case POINT:
+            case INDENT:
+            case SUBPOINT:
+                xmlContent = numberService.renumberParagraph(xmlContent);
                 xmlContent = numberService.renumberLevel(xmlContent);
-            }
-        } else if (tagName.equals(ARTICLE)) {
-            xmlContent = numberService.renumberArticles(xmlContent);
+                break;
+            case ARTICLE:
+                xmlContent = numberService.renumberArticles(xmlContent);
+                break;
+            case LEVEL:
+                xmlContent = numberService.renumberLevel(xmlContent);
+                break;
         }
         return xmlContentProcessor.doXMLPostProcessing(xmlContent);
     }
@@ -240,7 +286,7 @@ class AnnexProcessorImpl implements AnnexProcessor {
     private boolean hasDepth(String tagName) {
         List<TocItem> tocItems = structureContextProvider.get().getTocItems();
         List<NumberingConfig> numberingConfigs = structureContextProvider.get().getNumberingConfigs();
-        NumberingConfig numberingConfig = getNumberingConfigByTagName(tocItems, numberingConfigs, tagName);
+        NumberingConfig numberingConfig = getNumberingConfigByTagName(tocItems, numberingConfigs, tagName, documentLanguageContext.getDocumentLanguage());
         return numberingConfig.getLevels() != null && numberingConfig.getLevels().getLevels().size() > 0;
     }
     
@@ -267,7 +313,7 @@ class AnnexProcessorImpl implements AnnexProcessor {
         Validate.notNull(elementId, "ElementId is required.");
     
         final byte[] contentBytes = getContent(document);
-        return xmlContentProcessor.getMergeOnElement(contentBytes, elementContent, elementName, elementId);
+        return xmlContentProcessor.getMergeOnElement(contentBytes, elementContent, elementName, elementId, true);
     }
 
     @Override
@@ -285,13 +331,23 @@ class AnnexProcessorImpl implements AnnexProcessor {
         Validate.notNull(elementContent, "ElementContent is required.");
         Validate.notNull(elementName, "ElementName is required.");
         Validate.notNull(elementId, "ElementId is required.");
-        
+
+        documentLanguageContext.setDocumentLanguage(document.getMetadata().get().getLanguage());
         final byte[] contentBytes = getContent(document);
         byte[] updatedContent = xmlContentProcessor.mergeElement(contentBytes, elementContent, elementName, elementId);
         if (updatedContent != null) {
             updatedContent = xmlContentProcessor.doXMLPostProcessing(updatedContent);
         }
         return updatedContent;
+    }
+
+    @Override
+    public byte[] renumberingAndPostProcessing(byte[] docContent, String language) {
+        documentLanguageContext.setDocumentLanguage(language);
+        byte [] updatedContent = numberService.renumberLevel(docContent);
+        updatedContent = numberService.renumberParagraph(updatedContent);
+        updatedContent = numberService.renumberArticles(updatedContent);
+        return xmlContentProcessor.doXMLPostProcessing(updatedContent);
     }
 
     @Override

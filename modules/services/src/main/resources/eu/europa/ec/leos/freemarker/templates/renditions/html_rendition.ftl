@@ -5,7 +5,7 @@
       strip_whitespace=true>
 
 <#--
-    Copyright 2019 European Commission
+    Copyright 2024 European Union
 
     Licensed under the EUPL, Version 1.2 or - as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
     You may not use this work except in compliance with the Licence.
@@ -26,9 +26,9 @@
 
 <html>
 <head>
+    ${trackchanges_css}
     <meta charset="UTF-8"/>
     <link href="css/${styleSheetName}" rel="stylesheet" type="text/css" />
-
     <#if toc_file?has_content>
         <link href="css/jqtree.css" rel="stylesheet" type="text/css"/>
         <link href="css/leos-toc-rendition.css" rel="stylesheet" type="text/css"/>

@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,7 +14,7 @@
 package eu.europa.ec.leos.services.document;
 
 
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.model.user.Collaborator;
 import eu.europa.ec.leos.repository.store.WorkspaceRepository;
 import org.slf4j.Logger;
@@ -40,19 +40,19 @@ class SecurityServiceImpl implements SecurityService {
         T document = workspaceRepository.findDocumentById(id, type, true);
         List<Collaborator> collaborators = document.getCollaborators();
         collaborators.add(new Collaborator(userLogin, authority, userEntity));
-        return updateCollaborators(id, collaborators, type);
+        return updateCollaborators(document.getMetadata().get().getRef(), id, collaborators, type);
     }
 
     @Override
-    public <T extends XmlDocument> T updateCollaborators(String id, List<Collaborator> collaborators, Class<T> type) {
-        return workspaceRepository.updateDocumentCollaborators(id, collaborators, type);
+    public <T extends XmlDocument> T updateCollaborators(String ref, String id, List<Collaborator> collaborators, Class<T> type) {
+        return workspaceRepository.updateDocumentCollaborators(ref, id, collaborators, type);
     }
 
     @Override
     public <T extends XmlDocument> T removeCollaborator(String id, String userLogin, Class<T> type) {
         T document = workspaceRepository.findDocumentById(id, type, true);
         List<Collaborator> collaborators = document.getCollaborators();
-        collaborators.remove(userLogin);
-        return workspaceRepository.updateDocumentCollaborators(id, collaborators, type);
+        collaborators.removeIf(c -> userLogin.equals(c.getLogin()));
+        return workspaceRepository.updateDocumentCollaborators(document.getMetadata().get().getRef(), id, collaborators, type);
     }
 }

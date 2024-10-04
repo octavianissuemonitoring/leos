@@ -1,11 +1,11 @@
 /**
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.1 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
  * You may obtain a copy of the Licence at:
  *
- *     https://joinup.ec.europa.eu/software/page/eupl
+ * https://joinup.ec.europa.eu/software/page/eupl
  *
  * Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -28,6 +28,7 @@ import java.util.concurrent.locks.StampedLock;
 @Service
 public class CoEditionServiceImpl implements CoEditionService {
 
+    private static final String SESSION_ID_MUST_NOT_BE_NULL = "sessionId must not be null";
     @Autowired
     private InfoHandler infoHandler;
 
@@ -35,7 +36,7 @@ public class CoEditionServiceImpl implements CoEditionService {
 
     @Override
     public CoEditionActionInfo storeUserEditInfo(String sessionId, String presenterId, User user, String documentId, String elementId, InfoType infoType) {
-        Validate.notNull(sessionId, "sessionId must not be null");
+        Validate.notNull(sessionId, SESSION_ID_MUST_NOT_BE_NULL);
         Validate.notNull(presenterId, "presenterId must not be null");
         Validate.notNull(user, "user must not be null");
         Validate.notNull(documentId, "documentId must not be null");
@@ -74,7 +75,7 @@ public class CoEditionServiceImpl implements CoEditionService {
 
     @Override
     public CoEditionActionInfo removeUserEditInfo(String sessionId) {
-        Validate.notNull(sessionId, "sessionId must not be null");
+        Validate.notNull(sessionId, SESSION_ID_MUST_NOT_BE_NULL);
 
         long stamp = infoHandlerLock.writeLock();
         try {
@@ -85,6 +86,18 @@ public class CoEditionServiceImpl implements CoEditionService {
             return actionInfo;
         } finally {
             infoHandlerLock.unlockWrite(stamp);
+        }
+    }
+
+    @Override
+    public List<CoEditionVO> getCoEditionsFromSession(String sessionId) {
+        Validate.notNull(sessionId, SESSION_ID_MUST_NOT_BE_NULL);
+
+        long stamp = infoHandlerLock.readLock();
+        try {
+            return infoHandler.getSessionEditInfo(sessionId);
+        } finally {
+            infoHandlerLock.unlockRead(stamp);
         }
     }
 

@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -21,5 +21,12 @@ public enum ContextActionService {
     ANNEX_STRUCTURE_UPDATED,
     ANNEX_ADDED,
     ANNEX_METADATA_UPDATED,
-    ANNEX_DELETED
+    ANNEX_DELETED,
+    EXPLANATORY_ADDED,
+    EXPLANATORY_DELETED,
+    EXPLANATORY_UPDATED,
+    EXPLANATORY_METADATA_UPDATED,
+    STAT_FINANC_LEGIS_ADDED,
+    STAT_FINANC_LEGIS_METADATA_UPDATED,
+    STAT_FINANC_LEGIS_DELETED
 }

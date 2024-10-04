@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,9 +14,9 @@
 package eu.europa.ec.leos.ui.view.coverpage;
 
 import com.vaadin.server.StreamResource;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.metadata.LeosMetadata;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.domain.vo.SearchMatchVO;
 import eu.europa.ec.leos.model.action.ContributionVO;
@@ -27,13 +27,13 @@ import eu.europa.ec.leos.ui.view.ComparisonDisplayMode;
 import eu.europa.ec.leos.ui.view.TriFunction;
 import eu.europa.ec.leos.vo.coedition.CoEditionVO;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.web.event.view.document.CheckElementCoEditionEvent.Action;
 import eu.europa.ec.leos.web.model.VersionInfoVO;
 
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -46,7 +46,7 @@ interface CoverPageScreen {
 
     void refreshElementEditor(String elementId, String elementTagName, String elementContent);
 
-    void showElementEditor(String elementId, String elementTagName, String element);
+    void showElementEditor(String elementId, String elementTagName, String element, List<LeosPermission> permissions);
 
     void setUserGuidance(String guidance);
 
@@ -97,7 +97,7 @@ interface CoverPageScreen {
 
     void showVersion(String versionContent, String versionInfo);
 
-    void showRevision(String versionContent, String contributionStatus, ContributionVO contributionVO, List<TocItem> tocItemList);
+    void showRevision(String versionContent, ContributionVO contributionVO, List<TocItem> tocItemList, List<LeosPermission> permissionsForRevision);
 
     void disableMergePane();
 
@@ -125,4 +125,6 @@ interface CoverPageScreen {
     void refineSearch(Long searchId, int matchedIndex, boolean isReplaced);
 
     boolean isCoverPageVisible();
+
+    Optional<ContributionVO> findContributionAndShowTab(String revisionVersion);
 }

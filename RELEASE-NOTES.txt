@@ -1,202 +1,71 @@
 ABOUT LEOS
 ================================================================================
 
-    LEOS is a software that was created under ISA2 Action 2016.38 Legislation 
-Interoperability Tools - LegIT to address the need of the public administration 
-and European Institutions to generate draft legislation in a legal XML format. 
-    
-    It is a legislation editor and this current prototype supports the drafting 
-of the 'secondary' legislation of the EU law which has to be adopted under the 
-Ordinary Legislative Procedure. 
+LEOS (Legislation Editing Open Software) is a software designed to address the need of the public administrations and European Institutions to generate draft legislation in a legal XML format. It was created under ISA Programme - ISA Action 1.13. LEOS - Legislation Editing Open Software and it continued to evolved under ISA2 Action 2016.38 Legislation Interoperability Tools - LegIT.  The LEOS journey continues under Digital Europe Programme (https://digital-strategy.ec.europa.eu/en/activities/digital-programme).
 
-    Therefore, it covers the writing of Proposals for Directive, Decision and 
-Regulation submitted by the Commission to the Council and the Parliament.
+LEOS has been created to addresses the modernisation and digital transformation of the drafting and revising of legislation in EU Institutions, EU agencies and bodies and Member States. The aim is to:
 
-    If you want to find out more about this procedure, please read the European 
-Parliament's article.
-europarl.europa.eu/about-parliament/en/powers-and-procedures/legislative-powers
+-  Improve the quality of legislation.
+-  Increase the efficiency of the legislative process across the Union.
+-  Facilitate interoperability and seamless cooperation between the different actors in the legislative process in and between EU Institutions and Member States.
+-  Improve transparency and accessibility and thus effectiveness of law.
+-  Explore and pilot the use of innovative technologies such as Artificial Intelligence.
 
-    Given the high diversity of legislative traditions encountered across the 
-Union and the different levels of modernisation, it was extremely difficult to 
-provide a universal single turnkey ICT solution that adapts to each specific 
-context.
+It is based on the Akoma Ntoso XML format an OASIS LegalDocML standard (in particular, it supports the AKN4EU interinstitutional instantiation subschema of Akoma Ntoso) that facilitates interoperability between EU institutions and Member States
 
-    Even if a significant part of the business logic can be found embedded in 
-the code, we design with the goal of delivering re-usable building blocks so 
-LEOS is released Open Source as we believe that some parts of it could be reused
-and adapted by some other Public Administration having similar needs.
+The code is available for free under EUPL licence (version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence")), and the development team paid attention to organise the code in a structured way to ease its reusability (modules, plugins…).  
 
-    For more information on the features please follow us on Joinup:
-joinup.ec.europa.eu/solution/leos-open-source-software-editing-legislation
-
-    The code is available for free under EUPL licence (version 1.2 or – as soon they 
- will be approved by the European Commission - subsequent 
- versions of the EUPL (the "Licence")), and the development team 
-paid attention to organise the code in a structured way to ease its reusability 
-(modules, plugins…).
-    For more information on the EUPL licence:
-https://joinup.ec.europa.eu/collection/eupl
-
-    The LEOS demo provided in our release comes with an example user interface 
-that includes the logo of the European Commission. 
-This is just for demonstration purpose and please note that the logo of the 
-European Commission may be used by third parties only if:
--  Permission is requested and granted before the logo is used
--  There is no likelihood of the user of the logo being confused with the 
-European Commission
--  It is not used in connection with objectives or activities which are 
-incompatible with the aims and principles of the European Commission
--  It is not used to imply or suggest unintended endorsement or promotion of the
-objectives and activities of the user of the logo by the European Commission
-
-    For more information please visit :
-ec.europa.eu/info/resources-partners/european-commission-visual-identity_en
+For more information on the EUPL licence, please visit this https://joinup.ec.europa.eu/collection/eupl. 
 
 WHAT'S NEW?
 ================================================================================
-The main differences compared to the previous version are:
+What’s new?
+This Beta version is currently used for a pilot across the Commission services. 
+The main differences compared to the previous prototype version are:
+-  Acts are managed as a set of elements (explanatory memorandum, legal text, 
+annexes…) and global metadata are propagated across sub-elements
+-  Improved version management, with major versions and possibility to see 
+differences between versions
+-  Import feature, enabling to import some content already published in the 
+Official Journal of the EU
+-  New security layer
+-  Support of images
+-  Improved table of content edition
+-  Possible to add comments & highligts using annotations
+-  Possible to add suggestions on a part of text with the feature to accept and 
+reject a suggestion
 
--	Improved Annotations with new bulk actions and revisited logic for orphan handling as well as enhanced UI for better user experience;
--	New Search&Replace functionality with fine grained occurrences detection option, improved navigation over results and enhanced replace functionality;
--	Core XML handling library migrated to Xerces, resulting in revised Architecture, better code testing coverage and performance enhancements;
--	Enhanced collaborators management feature;
--	First iteration of new standalone export module that enables the extraction of HTML renditions given a .leg package;
--	Several bug fixes and enhanced editing experience;
 
 WHAT'S GONE?
 ================================================================================
-Nothing this time.
-
-
-ACKNOWLEDGMENTS
-================================================================================
-We would like to thank our collaborators from Ref2Link project for providing us the Ref2Link version 1.2.0 . 
-https://joinup.ec.europa.eu/collection/justice-law-and-security/solution/ref2link 
-We welcome further contributions. So have your say! We count on your feedback.
+What’s gone?
+Note that some features of the prototype were removed :
+- The locking of the edited area and the notifications mechanism have not been 
+retained because judged too cumbersome; it might come back under another form
+- The pdf rendering is now delegated to a service external to the project 
+- Feedback view is removed as workflows are not part of system
 
 
 GET IN TOUCH
 ================================================================================
 
-We are envisaging to create an open source community on software for 
+    We are envisaging to create an open source community on software for 
 legislation drafting, in order to share best practices, experiences, expertise, 
 and why not code!!
-Should you be interested in joining our open source community, or you would just 
-like to share with us some observations on our work, please contact us at:
-DIGIT-LEOS-FEEDBACK@ec.europa.eu.
+Should you be interested or would you just like to share with us some 
+observations on our work, you can join the conversation one legislative drafting
+here 
+https://joinup.ec.europa.eu/news/efficient-legislative-drafting 
+OR contact us at DIGIT-LEOS-FEEDBACK@ec.europa.eu .
 
 We are looking forward to hearing from you,
 
-The LEOS Team
-
+The LEOS Team for 
+LegIT ISA2 Action
 
 CHANGE LOG
 ================================================================================
 
-3.1.2 (LEOS)
-------------------
-
-	* Patch fix for Log4Shell error: CVE-2021-45046, CVE-2021-45105 and CVE-2021-44832.
-
-3.1.1 (LEOS)
-------------------
-
-	* Patch fix for Log4Shell error: CVE-2021-44228
-
-3.1.0 (LEOS)
-------------------
-    * Proposal Viewer
-		- Management support for collaborators that belong to more than a single group; 
-
-    * Annotations
-		- New button to disable annotations popup;
-		- New Bulk actions over annotations:
-			- Multi selection of annotations;
-			- Possibility to accept / reject / delete several annotations in bulk;
-		- Improved orphan detection algorithm for suggestions;
-		- Improved orphan contextualization for suggestions: include preceding and succeeding text to help the drafter to locate the exact placement;
-		- New Comment feature for suggestions;
-		- UI improvements on annotations panel:
-			- Scrollable annotations pane;
-			- New clear filter button;
-			- CKEditor added allowing text styling and URLs to be added to comment annotations;
-		- Annotation card display date format reviewed;
-		
-	* Annex Viewer
-		- Show annex number on UI;
-		
-	* Document Viewer
-		- New Search&Replace functionality:
-			- New occurrences counter and possibility to navigate over occurrences;
-			- New match case & whole words search features;
-			- Possibility to replace single occurrence or all occurrences in one step;
-		- New enriched Spellcheck & grammar checker;
-		- Implicit save: improved trigger detection functionality to optimize user experience;	
-		
-	* Table of Content
-		- Improved user experience by allowing user to close details pane when selecting an element;
-		
-	* AKN4EU Utils
-		- New export export service available: export HTML Renditions;
-		
-	* Technical Tasks & Improvements
-		- Ref2link updated to 1.2.0 version;
-		- Migrated from VTD to Xerces library;
-		- Navigation between editing instances with explicit need to save&close first;
-		- CKEditor plugins placement reviewed: no longer overlaps preceding document text;
-		- Performance improvements;
-		- Interface rename: "Legal Text" to "Legal Act";
-		
-	* Bug Fixes
-		* Editor
-			- Table plugin revisited and fixed several corner cases that were making structure inconsistent upon save;
-			- In case of triple click, edition box opened and the annotation toolbar was displayed;
-			- Shortcut plugins behavior consistency reviewed;
-			- Fixed corner cases for navigation between CKEditor instances with double click functionality;
-			- User was not able to delete all elements of mandate Article;
-			- Removing heading of Article from CKEditor leaves empty node;
-			- In specific corner cases, CKEditor was able to be saved with empty sub-paragraphs;
-			
-		* Proposal Viewer
-			- After creation of a new proposal, independently if the chosen template, the heading would always be the same;
-			
-		* Annexes
-			- Alinea of point (a) could not be edited;
-			- Corner case issue fixed where annexes were lost when importing a new proposal;
-			- Editor focus lost upon Level indent/outdent;
-			- Corner case issue fixed where loading annotations on annexes was not performing correctly;
-			- Show co-edition message on save fixed;
-			- Soft enter was missing for Annex at paragraphs;
-			
-		* Annotations
-			- Fixed corner case that would prevent annotations panel to open;
-			- Removed "Disable annotations" button on Milestone Explorer;
-			- Annotation: conflicts with requirejs;
-			- Fixed issue: Users were able to create comments on Milestone explorer view under certain circumstances;
-			- Notification of displayed annotations now working for posting groups (not only to Collaborators);
-			- Author filter reviewed;
-
-		* Milestone Explorer
-			- Corner case issue fixed where annexes inclusion on milestone was not correct;			
-			
-		* Document Viewer
-			- Ref2link URLs styling fixes;
-			- Fixed corner cases working with articles without heading;
-			
-		* Table of Content
-			- Deleting point on moved list caused invalid numbering;
-			- Moved list of points could not be moved back to original position;
-			- Edition of TOC on annexes errors fixed;
-			
-		* Diffing feature
-			- Styling issues fixed;
-			
-		* Versions management
-			- Wrong list remained displayed after revert followed by save;
-			- Recent changes list with invalid versions fixed;
-			- Last edited time on versions synched with real last edition;
-             
-			 
 3.0.0 (LEOS-Pilot)
 ------------------
     * Updated HOWTO documentation

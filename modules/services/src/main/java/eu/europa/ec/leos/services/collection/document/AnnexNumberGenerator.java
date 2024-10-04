@@ -8,10 +8,12 @@ import org.apache.jena.sparql.util.RomanNumeral;
  */
 public class AnnexNumberGenerator {
 
+	private AnnexNumberGenerator(){
+	}
 	private static final String ANNEX_TITLE_PREFIX = "Annex";
 
 	/**
-	 * @param Annex
+	 * @param number
 	 *            number for conversion
 	 * @return Roman Number
 	 */

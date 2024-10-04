@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.1 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -22,8 +22,11 @@ import com.vaadin.ui.TreeGrid;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.model.action.ActionType;
+import eu.europa.ec.leos.model.action.TrackChangeActionType;
+import eu.europa.ec.leos.services.processor.content.TableOfContentHelper;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.toc.TocDropResult;
+import eu.europa.ec.leos.vo.structure.TocItem;
 
 import java.util.List;
 import java.util.Map;
@@ -33,9 +36,10 @@ import static eu.europa.ec.leos.model.action.SoftActionType.DELETE;
 import static eu.europa.ec.leos.model.action.SoftActionType.MOVE_FROM;
 import static eu.europa.ec.leos.model.action.SoftActionType.MOVE_TO;
 import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.hasTocItemSoftAction;
+import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.hasTocItemTrackChangeAction;
 import static eu.europa.ec.leos.services.processor.content.TableOfContentProcessor.resetUserInfo;
 import static eu.europa.ec.leos.services.support.XmlHelper.EC;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEVEL;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TC_DELETE_ACTION;
 import static eu.europa.ec.leos.services.support.XmlHelper.LS;
 import static eu.europa.ec.leos.services.support.XmlHelper.PARAGRAPH;
 import static eu.europa.ec.leos.services.support.XmlHelper.SOFT_MOVE_PLACEHOLDER_ID_PREFIX;
@@ -63,13 +67,13 @@ public class ProposalTocEditor extends AbstractTocEditor {
     }
 
     @Override
-    public ActionType deleteItem(TreeGrid<TableOfContentItemVO> tocTree, TableOfContentItemVO tableOfContentItemVO) {
+    public ActionType deleteItem(TreeGrid<TableOfContentItemVO> tocTree, TableOfContentItemVO tableOfContentItemVO, boolean isTrackChangesEnabled) {
         final ActionType actionType;
-            if (!containsItemOfOrigin(tableOfContentItemVO, EC, LS)) {
-                actionType = hardDeleteFromTree(tocTree, tableOfContentItemVO);
-            } else {
+            if (isTrackChangesEnabled) {
                 softDeleteItem(tocTree, tableOfContentItemVO, LS);
                 actionType = ActionType.SOFTDELETED;
+            } else {
+                actionType = hardDeleteFromTree(tocTree, tableOfContentItemVO);
             }
         updateDepthOfTocItems(tocTree.getTreeData().getChildren(tableOfContentItemVO.getParentItem()));
         tocTree.getDataProvider().refreshAll();
@@ -88,13 +92,6 @@ public class ProposalTocEditor extends AbstractTocEditor {
                     ? droppedItems : Lists.reverse(droppedItems);
             for (TableOfContentItemVO sourceItem : sourceItems) {
                 performAddOrMoveAction(isAdd, tocTree, tocRules, sourceItem, targetItem, parentItem, position);
-                if (position.equals(ItemPosition.AS_CHILDREN)
-                        && LEVEL.equals(sourceItem.getTocItem().getAknTag().value())
-                        && LEVEL.equals(targetItem.getTocItem().getAknTag().value())) {
-                    TableOfContentItemVO lastChild = getLastChildLevel(sourceItem, targetItem);
-                    TableOfContentItemVO actualTargetItem = getActualTargetItem(sourceItem, targetItem, parentItem, position, true);
-                    moveSourceAfterChildOrSibling(sourceItem, tocTree, actualTargetItem, lastChild);
-                }
             }
             tocTree.deselectAll();
             tocTree.getDataProvider().refreshAll();
@@ -105,7 +102,6 @@ public class ProposalTocEditor extends AbstractTocEditor {
     @Override
     protected void addOrMoveItem(final boolean isAdd, final TableOfContentItemVO sourceItem, final TableOfContentItemVO targetItem,
                                  final TreeGrid<TableOfContentItemVO> tocTree, final TableOfContentItemVO actualTargetItem, final ItemPosition position) {
-        boolean isRestored = false;
         if (isAdd) {
             super.addOrMoveItem(true, sourceItem, targetItem, tocTree, actualTargetItem, position);
             moveOriginAttribute(sourceItem, targetItem);
@@ -115,9 +111,9 @@ public class ProposalTocEditor extends AbstractTocEditor {
         } else {
             handleMoveAction(sourceItem, tocTree);
             super.addOrMoveItem(false, sourceItem, targetItem, tocTree, actualTargetItem, position);
-            isRestored = restoreMovedItemOrSetNumber(tocTree, sourceItem, targetItem, position);
+            restoreMovedItemOrSetNumber(tocTree, sourceItem, targetItem, position);
         }
-        handleLevelMove(sourceItem, targetItem, tocTree, actualTargetItem, position, isRestored);
+        handleLevelMove(sourceItem, targetItem);
         resetUserInfo(sourceItem);
         updateDepthOfTocItems(tocTree.getTreeData().getChildren(sourceItem.getParentItem()));
     }
@@ -134,7 +130,7 @@ public class ProposalTocEditor extends AbstractTocEditor {
         if ((moveFromItem.getOriginAttr() != null && moveFromItem.getOriginAttr().equals(EC)) &&
                 ((moveFromItem.getSoftActionAttr() == null) || ((!hasTocItemSoftAction(moveFromItem, MOVE_FROM)) &&
                         (!hasTocItemSoftAction(moveFromItem, MOVE_TO)) && (!hasTocItemSoftAction(moveFromItem, ADD))
-                        && (!hasTocItemSoftAction(moveFromItem, DELETE))))) {
+                        && (!hasTocItemSoftAction(moveFromItem, DELETE)) && (!TableOfContentHelper.hasTocItemTrackChangeAction(moveFromItem, TrackChangeActionType.DELETE))))) {
 
             TableOfContentItemVO moveToTemp = copyMovingItemToTemp(moveFromItem, Boolean.TRUE, tocTree);
 
@@ -146,7 +142,7 @@ public class ProposalTocEditor extends AbstractTocEditor {
             dropItemAtOriginalPosition(moveToTemp, moveToFinal, container);
             container.removeItem(moveToTemp);
             if (moveToTemp.getParentItem() != null) {
-                moveToTemp.getParentItem().removeChildItem(moveToTemp);
+                TableOfContentHelper.removeChildItem(moveToTemp.getParentItem(), moveToTemp);
             }
         }
         moveFromItem.setOriginNumAttr(LS);
@@ -166,7 +162,7 @@ public class ProposalTocEditor extends AbstractTocEditor {
 
         moveToItem = new TableOfContentItemVO(originalItem.getTocItem(), TEMP_PREFIX + SOFT_MOVE_PLACEHOLDER_ID_PREFIX + originalItem.getId(), originalItem.getOriginAttr(), originalItem.getNumber(),
                 EC, originalItem.getHeading(), originalItem.getNode(), originalItem.getList(), originalItem.getContent(),
-                MOVE_TO, isSoftActionRoot,null, null);
+                MOVE_TO, isSoftActionRoot,null, null, LEOS_TC_DELETE_ACTION);
 
         moveToItem.setSoftMoveTo(originalItem.getId());
         moveToItem.setItemDepth(originalItem.getItemDepth());

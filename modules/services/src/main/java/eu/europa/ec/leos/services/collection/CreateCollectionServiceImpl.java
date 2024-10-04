@@ -1,7 +1,23 @@
 package eu.europa.ec.leos.services.collection;
 
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
+import java.io.File;
+import java.util.Date;
+import java.util.concurrent.TimeUnit;
+
+import javax.inject.Provider;
+
+import org.apache.commons.lang3.Validate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import com.google.common.base.Stopwatch;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.common.ErrorCode;
 import eu.europa.ec.leos.domain.common.Result;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
@@ -10,26 +26,17 @@ import eu.europa.ec.leos.model.notification.cloneProposal.ClonedProposalNotifica
 import eu.europa.ec.leos.model.notification.cloneProposal.RevisionDoneNotification;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.clone.CloneContext;
+import eu.europa.ec.leos.services.collection.document.ContextActionService;
 import eu.europa.ec.leos.services.converter.ProposalConverterService;
 import eu.europa.ec.leos.services.document.ContributionService;
 import eu.europa.ec.leos.services.document.PostProcessingDocumentService;
+import eu.europa.ec.leos.services.exception.XmlValidationException;
 import eu.europa.ec.leos.services.notification.NotificationService;
-import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.support.url.CollectionIdsAndUrlsHolder;
 import eu.europa.ec.leos.services.support.url.CollectionUrlBuilder;
 import io.atlassian.fugue.Pair;
-import org.apache.commons.lang3.Validate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
 
-import javax.inject.Provider;
-import java.io.File;
-import java.util.Date;
-
-import static eu.europa.ec.leos.domain.cmis.LeosCategory.PROPOSAL;
+import static eu.europa.ec.leos.domain.repository.LeosCategory.PROPOSAL;
 
 @Service
 public class CreateCollectionServiceImpl implements CreateCollectionService {
@@ -44,7 +51,6 @@ public class CreateCollectionServiceImpl implements CreateCollectionService {
 
     private CollectionUrlBuilder urlBuilder;
     private MessageHelper messageHelper;
-    private XmlContentProcessor xmlContentProcessor;
     private CloneContext cloneContext;
 
     @Value("${notification.functional.mailbox}")
@@ -58,7 +64,7 @@ public class CreateCollectionServiceImpl implements CreateCollectionService {
             ProposalConverterService proposalConverterService,
             NotificationService notificationService,
             SecurityContext securityContext, CollectionUrlBuilder urlBuilder,
-            MessageHelper messageHelper, XmlContentProcessor xmlContentProcessor,
+            MessageHelper messageHelper,
             CloneContext cloneContext) {
         this.proposalContextProvider = proposalContextProvider;
         this.proposalConverterService = proposalConverterService;
@@ -68,17 +74,29 @@ public class CreateCollectionServiceImpl implements CreateCollectionService {
         this.securityContext = securityContext;
         this.urlBuilder = urlBuilder;
         this.messageHelper = messageHelper;
-        this.xmlContentProcessor = xmlContentProcessor;
         this.cloneContext = cloneContext;
     }
 
-    private DocumentVO createDocumentVOFromLegfile(File legDocument) {
+    @Override
+    public DocumentVO createDocumentVOFromLegfile(File legDocument) throws XmlValidationException {
         Validate.notNull(legDocument, "Leg document is required");
-
-        DocumentVO propDocument = proposalConverterService.createProposalFromLegFile(legDocument, new DocumentVO(PROPOSAL), true);
+        DocumentVO propDocument = proposalConverterService.createProposalFromLegFile(legDocument, true);
 
         CollectionContextService context = proposalContextProvider.get();
         context.useTemplate(propDocument.getMetadata().getDocTemplate());
+        return propDocument;
+    }
+
+    @Override
+    public DocumentVO getProposalDocumentFromLeg(File legDocument) throws CreateCollectionException {
+        DocumentVO propDocument;
+        try {
+            propDocument = createDocumentVOFromLegfile(legDocument);
+        } catch (XmlValidationException e) {
+            LOG.error("Xml validation error occurred while creating proposal from leg file: {}", e);
+            CreateCollectionError error = new CreateCollectionError(e.getErrorCode().ordinal(), e.getMessage());
+            throw new CreateCollectionException(error.getMessage());
+        }
         return propDocument;
     }
 
@@ -90,44 +108,81 @@ public class CreateCollectionServiceImpl implements CreateCollectionService {
             }
         }
     }
-    
+
     @Override
-    public CreateCollectionResult createCollection(File legDocument) throws CreateCollectionException {
-
-        String proposalUrl;
-        String proposalId;
-
+    public CreateCollectionResult createCollection(DocumentVO documentVO) throws CreateCollectionException {
+        Stopwatch stopwatch = Stopwatch.createStarted();
+        LOG.debug("Handling create document request event... [category={}]", documentVO.getCategory());
         CollectionIdsAndUrlsHolder idsAndUrlsHolder = new CollectionIdsAndUrlsHolder();
-        DocumentVO propDocument = createDocumentVOFromLegfile(legDocument);
-        
+        if (LeosCategory.PROPOSAL.equals(documentVO.getCategory())) {
+            CollectionContextService context = proposalContextProvider.get();
+            String template = documentVO.getMetadata().getDocTemplate();
+            String[] templates = (template != null) ? template.split(";") : new String[0];
+            for (String name : templates) {
+                context.useTemplate(name);
+            }
+            context.usePurpose(documentVO.getMetadata().getDocPurpose());
+            context.useEeaRelevance(documentVO.getMetadata().getEeaRelevance());
+            context.useActionMessage(ContextActionService.METADATA_UPDATED, messageHelper.getMessage("operation.metadata.updated"));
+            context.useActionMessage(ContextActionService.DOCUMENT_CREATED, messageHelper.getMessage("operation.document.created"));
+            context.useLanguage(documentVO.getMetadata().getLanguage());
+            context.useTranslated(false);
+            //create proposal
+            Proposal proposal = context.executeCreateProposal();
+
+            String proposalId = proposal.getMetadata().get().getRef();
+            String proposalUrl = urlBuilder.buildProposalViewUrl(proposalId);
+            idsAndUrlsHolder.setProposalId(proposalId);
+            idsAndUrlsHolder.setProposalUrl(proposalUrl);
+            LOG.info("New document of type {} created in {} milliseconds ({} sec)", documentVO.getCategory(),
+                    stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+            return new CreateCollectionResult(idsAndUrlsHolder, true, null);
+        }
+        CreateCollectionError error = new CreateCollectionError(0,
+                messageHelper.getMessage("repository.create.proposal.error"));
+        throw new CreateCollectionException(error.getMessage());
+    }
+
+    @Override
+    public CreateCollectionResult createCollectionFromLeg(File legDocument, DocumentVO propDocument, String language, boolean isTranslated) {
+        CollectionIdsAndUrlsHolder idsAndUrlsHolder = new CollectionIdsAndUrlsHolder();
+
         CollectionContextService context = proposalContextProvider.get();
         context.useDocument(propDocument);
         context.useIdsAndUrlsHolder(idsAndUrlsHolder);
+        context.useCloneProposal(false);
+        context.useLanguage(language);
+        context.useTranslated(isTranslated);
+        context.useOriginRef(propDocument.getRef());
         addTemplateInContext(context, propDocument);
         postProcessingDocumentService.processDocument(propDocument);
         Proposal proposal = context.executeImportProposal();
-        
-        proposalId = proposal.getMetadata().get().getRef();
-        proposalUrl = urlBuilder.buildProposalViewUrl(proposalId);
+
+        String proposalId = proposal.getMetadata().get().getRef();
+        String proposalUrl = urlBuilder.buildProposalViewUrl(proposalId);
         idsAndUrlsHolder.setProposalId(proposalId);
         idsAndUrlsHolder.setProposalUrl(proposalUrl);
 
         return new CreateCollectionResult(idsAndUrlsHolder, true, null);
     }
-    
-    @Override
-    public CreateCollectionResult cloneCollection(File legDocument, String iscRef, String targetUser, String connectedEntity) throws CreateCollectionException {
-        String proposalUrl;
-        String proposalId;
-        String cmisObjectId;
 
+    @Override
+    public CreateCollectionResult cloneCollection(File legDocument, String originRef, String targetUser, String connectedEntity) {
+        Validate.notNull(originRef, "originRef reference is required!");
         CollectionIdsAndUrlsHolder idsAndUrlsHolder = new CollectionIdsAndUrlsHolder();
-        DocumentVO propDocument = createDocumentVOFromLegfile(legDocument);
+        DocumentVO propDocument = null;
+        try {
+            propDocument = createDocumentVOFromLegfile(legDocument);
+        } catch (XmlValidationException e) {
+            LOG.error("Xml validation error occurred while creating proposal from leg file: {}", e);
+            CreateCollectionError error = new CreateCollectionError(e.getErrorCode().ordinal(), e.getMessage());
+            return new CreateCollectionResult(idsAndUrlsHolder, false, error);
+        }
 
         //set metadata to cloned proposal
         CloneProposalMetadataVO cloneProposalMetadataVO = new CloneProposalMetadataVO();
         cloneProposalMetadataVO.setClonedProposal(Boolean.TRUE);
-        cloneProposalMetadataVO.setOriginRef(iscRef);
+        cloneProposalMetadataVO.setOriginRef(originRef);
         cloneProposalMetadataVO.setClonedFromRef(propDocument.getRef());
         cloneProposalMetadataVO.setClonedFromObjectId(propDocument.getId());
         cloneProposalMetadataVO.setLegFileName(legDocument.getName());
@@ -137,23 +192,24 @@ public class CreateCollectionServiceImpl implements CreateCollectionService {
         CollectionContextService context = proposalContextProvider.get();
         context.useDocument(propDocument);
         context.useIdsAndUrlsHolder(idsAndUrlsHolder);
-        context.useIscRef(iscRef);
+        context.useOriginRef(originRef);
         context.useCloneProposal(true);
+        context.useLanguage(propDocument.getMetadata().getLanguage().toUpperCase());
+        context.useTranslated(false);
         context.useConnectedEntity(connectedEntity);
         context.useClonedProposalMetadataVO(cloneProposalMetadataVO);
         addTemplateInContext(context, propDocument);
 
-        Result<?> result = postProcessingDocumentService.saveOriginalProposalIdToClonedProposal(propDocument, legDocument.getName(), iscRef);
+        Result<?> result = postProcessingDocumentService.saveOriginalProposalIdToClonedProposal(propDocument, legDocument.getName(), originRef);
         if (result.isError()) {
-            CreateCollectionError error = new CreateCollectionError(result.getErrorCode().get().ordinal(),
+            CreateCollectionError error = new CreateCollectionError(result.getErrorCode().orElse(ErrorCode.EXCEPTION).ordinal(),
                     messageHelper.getMessage("clone.proposal.metadata.preserve.error"));
             return new CreateCollectionResult(idsAndUrlsHolder, false, error);
         }
 
         Proposal proposal = context.executeImportProposal();
-        proposalId = proposal.getMetadata().get().getRef();
-        cmisObjectId = proposal.getId();
-        proposalUrl = urlBuilder.buildProposalViewUrl(proposalId);
+        String proposalId = proposal.getMetadata().get().getRef();
+        String proposalUrl = urlBuilder.buildProposalViewUrl(proposalId);
         idsAndUrlsHolder.setProposalId(proposalId);
         idsAndUrlsHolder.setProposalUrl(proposalUrl);
         idsAndUrlsHolder.addDocCloneAndOriginIdMap(proposalId, propDocument.getRef());
@@ -171,17 +227,16 @@ public class CreateCollectionServiceImpl implements CreateCollectionService {
             } catch (Exception e) {
                 LOG.error("Error deleting the cloned proposal", e);
             }
-            CreateCollectionError error = new CreateCollectionError(result.getErrorCode().get().ordinal(),
+            CreateCollectionError error = new CreateCollectionError(result.getErrorCode().orElse(ErrorCode.EXCEPTION).ordinal(),
                     messageHelper.getMessage("clone.proposal.metadata.preserve.error"));
             return new CreateCollectionResult(idsAndUrlsHolder, true, error);
-        } else {
-            postProcessingDocumentService.updatePostCloneMetadataProperties(cmisObjectId, cloneProposalMetadataVO);
         }
+
         try {
             //Send CNS notification
             notificationService.sendNotification(new ClonedProposalNotification(notificationRecepient,
-                    messageHelper.getMessage("clone.proposal.notification.title.iscRef", iscRef),
-                    legDocument.getName(), proposalUrl, iscRef));
+                    messageHelper.getMessage("clone.proposal.notification.title.originRef", originRef),
+                    legDocument.getName(), proposalUrl, originRef));
         } catch (Exception e) {
             LOG.error("CNS notification exception. Service is not available at the moment.", e);
         }
@@ -191,13 +246,13 @@ public class CreateCollectionServiceImpl implements CreateCollectionService {
     @Override
     public Result<?> updateOriginalProposalAfterRevisionDone(String cloneProposalRef, String cloneLegFileName) {
         CloneProposalMetadataVO cloneProposalMetadataVO = cloneContext.getCloneProposalMetadataVO();
-        if(cloneProposalMetadataVO == null) {
+        if (cloneProposalMetadataVO == null) {
             cloneProposalMetadataVO = new CloneProposalMetadataVO();
         }
         cloneProposalMetadataVO.setRevisionStatus(messageHelper.getMessage("clone.proposal.status.contribution.done"));
         Result<?> result = contributionService.updateContributionStatusAfterContributionDone(cloneProposalRef,
                 cloneLegFileName, cloneProposalMetadataVO);
-        if(result.isOk()) {
+        if (result.isOk()) {
             Proposal updatedProposal = (Proposal) ((Pair) result.get()).left();
             String proposalUrl = urlBuilder.buildProposalViewUrl(updatedProposal.getMetadata().get().getRef());
             try {
@@ -209,7 +264,7 @@ public class CreateCollectionServiceImpl implements CreateCollectionService {
             } catch (Exception e) {
                 LOG.error("CNS notification exception. Service is not available at the moment.", e);
             }
-            return new Result<>(new Pair<String, LegDocument>(proposalUrl, (LegDocument) ((Pair) result.get()).right()), null);
+            return new Result<>(new Pair<>(proposalUrl, (LegDocument) ((Pair) result.get()).right()), null);
         }
         return result;
     }

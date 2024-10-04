@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -55,6 +55,15 @@ define(function mathJaxExtensionModule(require) {
         log.debug("MathJax extension state changed...");
         // KLUGE delay execution due to sync issues with target update
         setTimeout(_forceMathJaxRendering, 500, connector.target);
+        var otherTargets = connector.otherTargets;
+        if (!!otherTargets && otherTargets.length > 0) {
+            for (const t of otherTargets) {
+                const targetElt = document.getElementById(t);
+                if (!!targetElt) {
+                    setTimeout(_forceMathJaxRendering, 500, targetElt);
+                }
+            }
+        }
     }
 
     function _forceMathJaxRendering(scope) {

@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -21,6 +21,8 @@ define(function leosHierarchicalElementShiftEnterHandlerModule(require) {
     var leosKeyHandler = require("plugins/leosKeyHandler/leosKeyHandler");
     var pluginName = "leosHierarchicalElementShiftEnterHandler";
     var leosPluginUtils = require("plugins/leosPluginUtils");
+    var UTILS = require("core/leosUtils");
+    var identityHandler = require("plugins/leosAttrHandler/leosIdentityHandlerModule");
 
     var LOG = require("logger");
     var SHIFT_ENTER = CKEDITOR.SHIFT + 13;
@@ -36,6 +38,7 @@ define(function leosHierarchicalElementShiftEnterHandlerModule(require) {
     var DATA_AKN_WRAPPED_CONTENT_ID = "data-akn-wrapped-content-id";
     var DATA_AKN_NAME = "data-akn-name";
     var DATA_AKN_ELEMENT = "data-akn-element";
+	var PARAGRAPH = "paragraph";
     var SUBPARAGRAPH = "subparagraph";
     
     var CMD_NAME = "leosHierarchicalElementShiftEnterHandler";
@@ -44,7 +47,7 @@ define(function leosHierarchicalElementShiftEnterHandlerModule(require) {
         icons: pluginName.toLowerCase(),
         init : function init(editor) {
             editor.ui.addButton(pluginName, {
-                label: 'Soft enter',
+                label: 'Add new element',
                 command: CMD_NAME,
                 toolbar: 'shiftenter'
             });
@@ -84,8 +87,10 @@ define(function leosHierarchicalElementShiftEnterHandlerModule(require) {
 
     var _handleCKEvent = function _handleCKEvent(event) {
         var editor = event.editor;
-        var cmd = event.listenerData;
-        _setCurrentShiftEnterStatus(editor, cmd);
+        if (!UTILS.isMouseOutsideEditor(editor)) {
+            var cmd = event.listenerData;
+            _setCurrentShiftEnterStatus(editor, cmd);
+        }
     }
 
     var _setCurrentShiftEnterStatus = function _setCurrentShiftEnterStatus(editor, cmd) {
@@ -99,17 +104,66 @@ define(function leosHierarchicalElementShiftEnterHandlerModule(require) {
     function _onShiftEnterKeyCommand(cmd, editor) {
         LOG.debug("SHIFT_ENTER button clicked");
         _executeShiftEnter(editor);
+        leosPluginUtils.manageEmptyLists(editor);
+        leosPluginUtils.managePoints(editor);
+        leosPluginUtils.manageEmptySubparagraphs(editor);
+        leosPluginUtils.manageCrossheadings(editor);
+        leosPluginUtils.manageSiblingLists(editor);
     }
 
     function _onEnterKey(context) {
         LOG.debug("ENTER button clicked");
         var elementType = context.editor.LEOS.elementType;
         var selection = context.editor.getSelection();
+        var currentElement = leosKeyHandler.getSelectedElement(selection);
+        // Specific if for unnumbered paragaphs with children.
+        // When we already have a subparagraph (intro), we cannot have more.
+        if (!_isEnterAllowedForUnnumberedParagraph(currentElement, context.editor)) {
+            context.event.cancel();
+            return;
+        }
+        var isINP = _isINP(currentElement, context.editor);
+        var enterAsShiftEnterForPoints = elementType === 'article' && isINP && isShiftEnterAllowedInThisContext(context.editor);
+        if (selection.getStartElement().getName() === 'ol') {
+            selection = leosPluginUtils.selectLastEditableElement(selection);
+        }
         if (_isElementInsideTable(selection.getStartElement())) {
             context.event.cancel();
-        } else if (elementType && (elementType === 'level' || elementType === 'paragraph') && (_isStartElementOrderedListOrContent(selection))) {
+        } else if (elementType && (enterAsShiftEnterForPoints || elementType === 'block' || ((elementType === 'level' || elementType === 'paragraph') && _isStartElementOrderedListOrContent(selection)))) {
             _executeShiftEnter(context.editor);
+            leosPluginUtils.manageEmptyLists(context.editor);
+            leosPluginUtils.managePoints(context.editor);
+            leosPluginUtils.manageEmptySubparagraphs(context.editor);
+            leosPluginUtils.manageCrossheadings(context.editor);
+            leosPluginUtils.manageSiblingLists(context.editor);
         }
+        if (enterAsShiftEnterForPoints) {
+            context.event.cancel();
+        }
+    }
+
+    function _isINP(currentElement, editor) {
+        var elementName = currentElement.getName && currentElement.getName();
+        if (editor.LEOS.instanceType !== 'COUNCIL' && elementName === "li"
+            && currentElement.getAttribute("data-akn-name") === "subparagraph"
+            && currentElement.getAttribute(DATA_AKN_NUM) === null
+            && currentElement.getAttribute("refersto") === "~_INP") {
+            return true;
+        }
+        do {
+            elementName = currentElement.getName && currentElement.getName();
+            // Added in case of the unnumbered paragraph: shift-enter should be disabled
+            if (editor.LEOS.instanceType !== 'COUNCIL' && elementName === "li"
+                && (currentElement.getAttribute("data-akn-name") === "aknNumberedParagraph" || currentElement.getAttribute("data-akn-element") === "point")
+                && currentElement.getAttribute(DATA_AKN_NUM)
+                && currentElement.find("ol").count() !== 0
+                && currentElement.find("[refersto='~_INP']").count() !== 0) {
+                return true;
+            }
+            if (elementName === "ol") {
+                return false;
+            }
+        } while (currentElement = currentElement.getParent());
     }
 
     function _isElementInsideTable(element) {
@@ -119,23 +173,41 @@ define(function leosHierarchicalElementShiftEnterHandlerModule(require) {
     function _isStartElementOrderedListOrContent(selection) {
         var startElement = selection.getStartElement();
         return startElement
-            && (startElement.getAscendant('ol') && startElement.getAscendant('ol').getAttribute(DATA_AKN_NAME) !== 'aknAnnexOrderedList')
-            ||  startElement.getAttribute(DATA_AKN_NAME) === 'aknContent';
+            && (
+                (startElement.getAscendant('ol')
+                && startElement.getAscendant('ol').getAttribute(DATA_AKN_NAME) !== 'aknAnnexOrderedList'
+                && startElement.getAttribute(DATA_AKN_NAME) !== 'aknHeading' )
+            ||  startElement.getAttribute(DATA_AKN_NAME) === 'aknContent');
+    }
+
+    function _renameIntroToP(editor, element) {
+        element.renameNode('p');
+        leosPluginUtils.copyContentAndMpAttributeToElement(element, element);
     }
 
     function _executeShiftEnter(editor) {
         var selection = editor.getSelection();
         var startElement = leosKeyHandler.getSelectedElement(selection);
+        if (leosPluginUtils.isListIntro(startElement)) {
+            startElement.insertBefore(startElement.getParent());
+            _renameIntroToP(editor, startElement);
+        }
+        if (leosPluginUtils.isListEnding(startElement)) {
+            startElement.insertAfter(startElement.getParent());
+            _renameIntroToP(editor, startElement);
+        }
         var startElementName = startElement.getName && startElement.getName();
         // grab the content from selection to the end of the current inline content
-        var contentAfterShiftEnter = getContentAfterShiftEnter(editor);
+        var contentAfterShiftEnter = getContentAfterShiftEnter(editor, selection);
         // if the current inline content is not wrap in p, wrap it if it is not heading
         var wrappingP = startElementName === 'h2' ? startElement : wrapCurrentInlineContent(startElement, editor);
+
         // insert new subparagraph with extracted content in the next line
         contentAfterShiftEnter.insertAfter(wrappingP);
         // make selection at the beginning of the new subparagraph
-        setNewSelection(editor, contentAfterShiftEnter);
-        
+        leosPluginUtils.setFocus(contentAfterShiftEnter, editor);
+        editor.fire("handleTrackTraceForEnterCreated");
+
         editor.fire("change");
     }
 
@@ -173,7 +245,8 @@ define(function leosHierarchicalElementShiftEnterHandlerModule(require) {
         var inlineWrapper = getInlineWrapper(el);
         if (inlineWrapper != null) {
             var inlineWrapperName = inlineWrapper.getName && inlineWrapper.getName();
-            if ((inlineWrapperName === 'li') || (inlineWrapperName === 'th') || (inlineWrapperName === 'td')) {
+            if ((inlineWrapperName === 'li') || (inlineWrapperName ===
+             'th') || (inlineWrapperName === 'td')) {
                 var blockChild = _getBlockElementIfExists(inlineWrapper);
                 var rangeContent = getFirstRange(editor).clone();
 
@@ -181,6 +254,15 @@ define(function leosHierarchicalElementShiftEnterHandlerModule(require) {
                     rangeContent.setStart(inlineWrapper, 0);
 
                 var content = rangeContent.extractContents();
+                if(inlineWrapperName === 'li' && inlineWrapper.getChildCount() > 0) {
+                    for(var i = 0; i < inlineWrapper.getChildCount(); i++) {
+                        var child = inlineWrapper.getChildren().getItem(i);
+                        if(child.getName && child.getName() === "span" && leosKeyHandler.isContentEmptyTextNode(child)) {
+                            child.remove();
+                            i--;
+                        }
+                    }
+                }
                 var pElement = new CKEDITOR.dom.element('p');
                 if ((inlineWrapperName === 'th') || (inlineWrapperName === 'td')) {
                     pElement.setAttribute(DATA_AKN_NAME, 'aknParagraph');
@@ -189,6 +271,10 @@ define(function leosHierarchicalElementShiftEnterHandlerModule(require) {
                     pElement.setAttribute(DATA_AKN_WRAPPED_CONTENT_ID, inlineWrapper.getAttribute(DATA_AKN_CONTENT_ID));
                     pElement.setAttribute(DATA_AKN_MP_ID, inlineWrapper.getAttribute(DATA_AKN_MP_ID));
                 }
+
+				if(inlineWrapper.getAttribute(DATA_AKN_ELEMENT) != null) {
+					pElement.setAttribute(DATA_AKN_ELEMENT, inlineWrapper.getAttribute(DATA_AKN_ELEMENT));
+				}
 
                 if (leosKeyHandler.isContentEmptyTextNode(content)) {
                     pElement.appendBogus();
@@ -214,8 +300,7 @@ define(function leosHierarchicalElementShiftEnterHandlerModule(require) {
         return inlineWrapper;
     };
 
-    var getContentAfterShiftEnter = function getContentAfterShiftEnter(editor) {
-        var selection = editor.getSelection();
+    var getContentAfterShiftEnter = function getContentAfterShiftEnter(editor, selection) {
         var startElement = selection.getStartElement();
         var startElementName = startElement.getName && startElement.getName();
         var startElementParent = startElement.getParent();
@@ -232,9 +317,15 @@ define(function leosHierarchicalElementShiftEnterHandlerModule(require) {
             } else if (_isElementInsideTable(startElementParent)) {
                 pElement.setAttribute(DATA_AKN_NAME, 'aknParagraph');
             }
-            pElement.setAttribute(DATA_AKN_ELEMENT, SUBPARAGRAPH);
+			if (startElementName === 'p' && startElement.hasAttribute(DATA_AKN_ELEMENT)) {
+                pElement.setAttribute(DATA_AKN_ELEMENT, startElement.getAttribute(DATA_AKN_ELEMENT));
+            } else if(leosPluginUtils.isAnnexUnnumberedCNParagraph(startElement)) {            
+				pElement.setAttribute(DATA_AKN_ELEMENT, PARAGRAPH);
+			} else {
+				pElement.setAttribute(DATA_AKN_ELEMENT, SUBPARAGRAPH);
+			}
 
-            if (leosKeyHandler.isContentEmptyTextNode(content) && _isStartElementOrderedListOrContent(selection)) {
+            if (leosKeyHandler.isContentEmptyTextNode(content)) {
                 pElement.appendBogus();
             } else {
                 pElement.append(content);
@@ -267,15 +358,6 @@ define(function leosHierarchicalElementShiftEnterHandlerModule(require) {
         return selection.getRanges()[0];
     };
 
-    var setNewSelection = function setNewSelection(editor, content) {
-        var rangeToSelect, firstChildElement = content.getFirst();
-        rangeToSelect = editor.createRange();
-        rangeToSelect.setStart(firstChildElement, 0);
-        rangeToSelect.setEnd(firstChildElement, 0);
-        rangeToSelect.collapse(true);
-        rangeToSelect.select();
-    };
-
     var _getBlockElement = function _getBlockElement(element) {
         while (element.type != CKEDITOR.NODE_ELEMENT || !element.isBlockBoundary()) {
             element = element.getParent();
@@ -300,9 +382,12 @@ define(function leosHierarchicalElementShiftEnterHandlerModule(require) {
     
     function _isSubparMandateElementInsideUnNumberedPar(element) {
         var currentElement = element.getAscendant('ol');
-        if (_isSubparMandateElement(currentElement)) {
+        if (_isSubparMandateElement(currentElement)) { // When you able to edit subparagraph
             do {
                 var elementName = currentElement.getName && currentElement.getName();
+                if (elementName === 'point') {
+                    break;
+                }
                 if (elementName === 'paragraph') {
                     var firstChildElementName = currentElement.getFirst().getName && currentElement.getFirst().getName();
                     if (firstChildElementName !== 'num' && firstChildElementName !== 'div') {
@@ -311,6 +396,14 @@ define(function leosHierarchicalElementShiftEnterHandlerModule(require) {
                     break;
                 }
             } while (currentElement = currentElement.getParent());
+        } else if (leosPluginUtils.isSubparagraph(element)) { // When you able to edit entire paragraphs (Annex)
+            // We need to enable it for articles (Legal text)
+            if (leosPluginUtils.isInsideList(element)) {
+                currentElement = currentElement.getAscendant('ol');
+            }
+            if (leosPluginUtils.isAnnexList(currentElement)) { // For annexes, all paragraphs are unumbered
+                return true;
+            }
         }
         return false;
     }
@@ -339,9 +432,27 @@ define(function leosHierarchicalElementShiftEnterHandlerModule(require) {
             return false;
         }
 
+        if (leosPluginUtils.isCrossHeadingInList(startElement)) {
+            return false;
+        }
+
         // If selection on several block elements, avoid problems and block it
         if (selection.getRanges().length > 0 && (_getBlockElement(getFirstRange(editor).startContainer) != _getBlockElement(getFirstRange(editor).endContainer))) {
             return false;
+        }
+
+        if (!!selection.getRanges() && !!selection.getRanges()[0]) {
+            var range = selection.getRanges()[0];
+            if (!!range.startContainer && !!range.startContainer.getAscendant('ol') && range.startContainer.getAscendant('ol').getAttribute('data-akn-allow-soft-enter') === 'false') {
+                return false;
+            }
+            if(range.collapsed
+                && range.checkEndOfBlock(true)
+                && range.getNextEditableNode() === null
+                && !!range.endContainer && !!range.endContainer.getAttribute
+                && range.endContainer.getAttribute(leosPluginUtils.REFERS_TO) === leosPluginUtils.WRP){
+                return false;
+            }
         }
 
         var allowedElementsForShiftEnter = editor.LEOS.profile.config.allowedElementsForShiftEnter;
@@ -349,7 +460,9 @@ define(function leosHierarchicalElementShiftEnterHandlerModule(require) {
             var elements = Object.values(allowedElementsForShiftEnter);
             for (var i = 0; i < elements.length; i++) {
                 if (elements[i].elementName === 'table') {
-                    return _isElementInsideTable(selection.getStartElement());
+                    if (_isElementInsideTable(selection.getStartElement())) {
+                        return true;
+                    }
                 }
             }
 
@@ -375,7 +488,7 @@ define(function leosHierarchicalElementShiftEnterHandlerModule(require) {
         }
 
         // If element is annex subparagraph soft-enter has to be disabled
-        if (_isAnnexSubparagraphElement(selection.getStartElement())) {
+        if (leosPluginUtils.isAnnexSubparagraphElement(selection.getStartElement())) {
             return false;
         }
         
@@ -393,16 +506,36 @@ define(function leosHierarchicalElementShiftEnterHandlerModule(require) {
         do {
             var elementName = currentElement.getName && currentElement.getName();
             // Added in case of the unnumbered paragraph: shift-enter should be disabled
-            if (editor.LEOS.instanceType === 'COMMISSION' && elementName === "li" && currentElement.getAttribute("data-akn-name") === "aknNumberedParagraph" && currentElement.getAttribute(DATA_AKN_NUM) === null) {
+            if (editor.LEOS.instanceType !== 'COUNCIL' && elementName === "li" && currentElement.getAttribute("data-akn-name") === "aknNumberedParagraph" && currentElement.getAttribute(DATA_AKN_NUM) === null) {
                 return false;
             }
             if (elementName === "ol") {
                 break;
             }
         } while (currentElement = currentElement.getParent());
-        
+
+        // element is a table or contains table and cursor is outside table
+        if((startElement.getName && startElement.getName() === 'table') || startElement.findOne('table') !== null){
+            return false;
+        }
         return true;
     };
+
+    function _isEnterAllowedForUnnumberedParagraph(currentElement, editor) {
+        do {
+            var elementName = currentElement.getName && currentElement.getName();
+            // Added in case of the unnumbered paragraph: shift-enter should be disabled
+            if (editor.LEOS.instanceType !== 'COUNCIL' && elementName === "li"
+                && currentElement.getAttribute("data-akn-name") === "aknNumberedParagraph"
+                && currentElement.getAttribute(DATA_AKN_NUM) === null
+                && currentElement.find("ol").count() !== 0) {
+                return false;
+            }
+            if (elementName === "ol") {
+                return true;
+            }
+        } while (currentElement = currentElement.getParent());
+    }
 
     pluginTools.addPlugin(pluginName, pluginDefinition);
 

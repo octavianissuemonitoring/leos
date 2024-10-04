@@ -19,6 +19,7 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
+import java.nio.charset.StandardCharsets;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -106,6 +107,18 @@ public class XercesUtilsTest extends LeosTest {
         byte[] fileContent = TestUtils.getFileContent(FILE_PREFIX + "/bill1.xml");
         Document document = XercesUtils.createXercesDocument(fileContent);
         fullScanTags(document);
+    }
+
+    @Test
+    public void test_addDivsToFinStmntHtml() {
+        byte[] fileContent = TestUtils.getFileContent(FILE_PREFIX + "/finstmnt.xml");
+        String nsContent = XmlHelper.addDummyNamespace(new String(fileContent));
+        Document document = XercesUtils.createXercesDocument(nsContent.getBytes(StandardCharsets.UTF_8));
+        byte[] contentWrappedDiv = LeosXercesUtils.wrapWithPageOrientationDivs(document);
+        String result = squeezeXmlAndRemoveAllNS(new String(contentWrappedDiv));
+        byte[] fileDivWrappedContent = TestUtils.getFileContent(FILE_PREFIX + "/finstmnt_div_wrapped.xml");
+        String expected = squeezeXmlAndRemoveAllNS(new String(fileDivWrappedContent));
+        assertEquals(expected, result);
     }
 
     @Test
@@ -476,13 +489,9 @@ public class XercesUtilsTest extends LeosTest {
         Document document = createXercesDocument(fileContent);
         Node current = XercesUtils.getElementById(document, "art_1");
 
-        boolean removed = XercesUtils.removeAttribute(current, XMLID);
-        assertTrue(removed);
+        XercesUtils.removeAttribute(current, XMLID);
         String newNode = XercesUtils.nodeToString(current);
         assertFalse(newNode.contains("xml:id=\"art_1\""));
-
-        removed = XercesUtils.removeAttribute(current, "notPresentAttribute");
-        assertFalse(removed);
     }
 
     @Test

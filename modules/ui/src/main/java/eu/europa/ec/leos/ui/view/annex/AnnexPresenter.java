@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -17,29 +17,30 @@ import com.google.common.base.Stopwatch;
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
 import com.vaadin.server.VaadinServletService;
-import eu.europa.ec.leos.cmis.domain.ContentImpl;
-import eu.europa.ec.leos.cmis.domain.SourceImpl;
-import eu.europa.ec.leos.cmis.mapping.CmisProperties;
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.LeosExportStatus;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Annex;
-import eu.europa.ec.leos.domain.cmis.document.ExportDocument;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.AnnexMetadata;
-import eu.europa.ec.leos.domain.cmis.metadata.LeosMetadata;
+import eu.europa.ec.leos.domain.annotation.AnnotateMetadata;
+import eu.europa.ec.leos.domain.annotation.AnnotationStatus;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.domain.common.Result;
 import eu.europa.ec.leos.domain.common.TocMode;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosExportStatus;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Annex;
+import eu.europa.ec.leos.domain.repository.document.ExportDocument;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.metadata.AnnexMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.domain.vo.SearchMatchVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
+import eu.europa.ec.leos.model.action.ActionType;
 import eu.europa.ec.leos.model.action.CheckinCommentVO;
+import eu.europa.ec.leos.model.action.CheckinElement;
 import eu.europa.ec.leos.model.action.ContributionVO;
 import eu.europa.ec.leos.model.action.VersionVO;
 import eu.europa.ec.leos.model.annex.AnnexStructureType;
@@ -47,12 +48,17 @@ import eu.europa.ec.leos.model.annex.LevelItemVO;
 import eu.europa.ec.leos.model.event.DocumentUpdatedByCoEditorEvent;
 import eu.europa.ec.leos.model.event.ExportPackageCreatedEvent;
 import eu.europa.ec.leos.model.event.UpdateUserInfoEvent;
-import eu.europa.ec.leos.model.messaging.UpdateInternalReferencesMessage;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.model.xml.Element;
+import eu.europa.ec.leos.repository.domain.ContentImpl;
+import eu.europa.ec.leos.repository.domain.SourceImpl;
+import eu.europa.ec.leos.repository.mapping.RepositoryProperties;
+import eu.europa.ec.leos.repository.mapping.RepositoryPropertiesMapper;
 import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.SecurityContext;
+import eu.europa.ec.leos.services.annotate.AnnotateService;
 import eu.europa.ec.leos.services.clone.CloneContext;
+import eu.europa.ec.leos.services.clone.InternalRefMap;
 import eu.europa.ec.leos.services.document.AnnexService;
 import eu.europa.ec.leos.services.document.ContributionService;
 import eu.europa.ec.leos.services.document.DocumentContentService;
@@ -65,21 +71,25 @@ import eu.europa.ec.leos.services.export.ExportOptions;
 import eu.europa.ec.leos.services.export.ExportService;
 import eu.europa.ec.leos.services.export.ExportVersions;
 import eu.europa.ec.leos.services.export.FileHelper;
-import eu.europa.ec.leos.services.export.ZipPackageUtil;
 import eu.europa.ec.leos.services.label.ReferenceLabelService;
-import eu.europa.ec.leos.services.messaging.UpdateInternalReferencesProducer;
 import eu.europa.ec.leos.services.notification.NotificationService;
 import eu.europa.ec.leos.services.numbering.NumberService;
 import eu.europa.ec.leos.services.processor.AnnexProcessor;
 import eu.europa.ec.leos.services.processor.AttachmentProcessor;
 import eu.europa.ec.leos.services.processor.ElementProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
+import eu.europa.ec.leos.services.request.DownloadExportRequest;
 import eu.europa.ec.leos.services.search.SearchService;
 import eu.europa.ec.leos.services.store.ExportPackageService;
 import eu.europa.ec.leos.services.store.LegService;
 import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.store.WorkspaceService;
-import eu.europa.ec.leos.services.toc.StructureContext;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
+import eu.europa.ec.leos.services.support.VersionsUtil;
+import eu.europa.ec.leos.services.template.TemplateConfigurationService;
+import eu.europa.ec.leos.services.structure.StructureContext;
+import eu.europa.ec.leos.services.tracking.TrackChangesContext;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.ui.component.ComparisonComponent;
 import eu.europa.ec.leos.ui.event.ChangeBaseVersionEvent;
 import eu.europa.ec.leos.ui.event.CloseBrowserRequestEvent;
@@ -93,6 +103,7 @@ import eu.europa.ec.leos.ui.event.DownloadXmlVersionRequestEvent;
 import eu.europa.ec.leos.ui.event.FetchMilestoneByVersionedReferenceEvent;
 import eu.europa.ec.leos.ui.event.InitLeosEditorEvent;
 import eu.europa.ec.leos.ui.event.MergeElementRequestEvent;
+import eu.europa.ec.leos.ui.event.ToggleLiveDiffingRequiredEvent;
 import eu.europa.ec.leos.ui.event.contribution.ApplyContributionsRequestEvent;
 import eu.europa.ec.leos.ui.event.contribution.CompareAndShowRevisionEvent;
 import eu.europa.ec.leos.ui.event.doubleCompare.DocuWriteExportRequestEvent;
@@ -120,11 +131,8 @@ import eu.europa.ec.leos.ui.event.toc.SaveTocRequestEvent;
 import eu.europa.ec.leos.ui.event.view.AnnexStructureChangeEvent;
 import eu.europa.ec.leos.ui.event.view.DownloadXmlFilesRequestEvent;
 import eu.europa.ec.leos.ui.event.view.ToolBoxExportRequestEvent;
-import eu.europa.ec.leos.ui.model.AnnotateMetadata;
-import eu.europa.ec.leos.ui.model.AnnotationStatus;
-import eu.europa.ec.leos.services.clone.InternalRefMap;
 import eu.europa.ec.leos.ui.support.CoEditionHelper;
-import eu.europa.ec.leos.ui.support.DownloadExportRequest;
+import eu.europa.ec.leos.ui.support.ConfirmDialogHelper;
 import eu.europa.ec.leos.ui.view.AbstractLeosPresenter;
 import eu.europa.ec.leos.ui.view.CommonDelegate;
 import eu.europa.ec.leos.ui.view.ComparisonDelegate;
@@ -137,7 +145,7 @@ import eu.europa.ec.leos.usecases.document.CollectionContext;
 import eu.europa.ec.leos.usecases.document.ContextAction;
 import eu.europa.ec.leos.vo.coedition.InfoType;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.web.event.NavigationRequestEvent;
 import eu.europa.ec.leos.web.event.NotificationEvent;
 import eu.europa.ec.leos.web.event.NotificationEvent.Type;
@@ -152,17 +160,23 @@ import eu.europa.ec.leos.web.event.component.VersionListRequestEvent;
 import eu.europa.ec.leos.web.event.component.VersionListResponseEvent;
 import eu.europa.ec.leos.web.event.component.WindowClosedEvent;
 import eu.europa.ec.leos.web.event.view.AddChangeDetailsMenuEvent;
+import eu.europa.ec.leos.web.event.view.EnableTrackChangesEvent;
 import eu.europa.ec.leos.web.event.view.document.CheckElementCoEditionEvent;
+import eu.europa.ec.leos.web.event.view.document.CloseDocumentConfirmationEvent;
 import eu.europa.ec.leos.web.event.view.document.CloseDocumentEvent;
 import eu.europa.ec.leos.web.event.view.document.CloseElementEvent;
 import eu.europa.ec.leos.web.event.view.document.ComparisonEvent;
+import eu.europa.ec.leos.web.event.view.document.ConfirmRenumberingEvent;
+import eu.europa.ec.leos.web.event.view.document.ConvertAkn4euVersionDocument;
 import eu.europa.ec.leos.web.event.view.document.DeleteElementRequestEvent;
+import eu.europa.ec.leos.web.event.view.document.DocumentNavigationRequest;
 import eu.europa.ec.leos.web.event.view.document.DocumentUpdatedEvent;
 import eu.europa.ec.leos.web.event.view.document.EditElementRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.FetchCrossRefTocRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.FetchCrossRefTocResponseEvent;
 import eu.europa.ec.leos.web.event.view.document.FetchElementRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.FetchElementResponseEvent;
+import eu.europa.ec.leos.web.event.view.document.FetchUserGuidanceRequest;
 import eu.europa.ec.leos.web.event.view.document.FetchUserPermissionsRequest;
 import eu.europa.ec.leos.web.event.view.document.InsertElementRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.InstanceTypeResolver;
@@ -173,6 +187,7 @@ import eu.europa.ec.leos.web.event.view.document.ReferenceLabelRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.ReferenceLabelResponseEvent;
 import eu.europa.ec.leos.web.event.view.document.RefreshContributionEvent;
 import eu.europa.ec.leos.web.event.view.document.RefreshDocumentEvent;
+import eu.europa.ec.leos.web.event.view.document.RenumberingEvent;
 import eu.europa.ec.leos.web.event.view.document.RequestFilteredAnnotations;
 import eu.europa.ec.leos.web.event.view.document.ResponseFilteredAnnotations;
 import eu.europa.ec.leos.web.event.view.document.SaveElementRequestEvent;
@@ -191,14 +206,11 @@ import eu.europa.ec.leos.web.support.UrlBuilder;
 import eu.europa.ec.leos.web.support.UuidHelper;
 import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
 import eu.europa.ec.leos.web.support.log.LogUtil;
-import eu.europa.ec.leos.web.support.user.UserHelper;
 import eu.europa.ec.leos.web.support.xml.DownloadStreamResource;
 import eu.europa.ec.leos.web.ui.navigation.Target;
 import eu.europa.ec.leos.web.ui.screen.document.ColumnPosition;
 import io.atlassian.fugue.Option;
 import io.atlassian.fugue.Pair;
-import org.apache.commons.io.FileUtils;
-import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
@@ -210,11 +222,11 @@ import org.springframework.stereotype.Component;
 import javax.inject.Provider;
 import javax.servlet.http.HttpSession;
 import java.io.ByteArrayInputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.text.SimpleDateFormat;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -222,6 +234,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -260,7 +273,6 @@ class AnnexPresenter extends AbstractLeosPresenter {
     private final Provider<StructureContext> structureContextProvider;
     private final ReferenceLabelService referenceLabelService;
     private final Provider<AnnexContext> annexContextProvider;
-    private final UpdateInternalReferencesProducer updateInternalReferencesProducer;
     private final TransformationService transformationService;
     private final LegService legService;
     private final ProposalService proposalService;
@@ -268,6 +280,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
     private final ExportPackageService exportPackageService;
     private final NotificationService notificationService;
     private final CloneContext cloneContext;
+    private final RepositoryPropertiesMapper repositoryPropertiesMapper;
     private CloneProposalMetadataVO cloneProposalMetadataVO;
     private DownloadExportRequest downloadExportRequest;
     protected final AttachmentProcessor attachmentProcessor;
@@ -283,10 +296,17 @@ class AnnexPresenter extends AbstractLeosPresenter {
     private boolean milestoneExplorerOpened = false;
     private InstanceTypeResolver instanceTypeResolver;
 
-    private final static SimpleDateFormat dateFormatter = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+    private static final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.systemDefault());
     private MergeContributionHelper mergeContributionHelper;
     private NumberService numberService;
     private XmlContentProcessor xmlContentProcessor;
+    private final AnnotateService annotateService;
+    private final List<String> openElementEditors;
+
+    private final TemplateConfigurationService templateConfigurationService;
+
+    private TrackChangesContext trackChangesContext;
+    private DocumentLanguageContext documentLanguageContext;
 
     @Autowired
     AnnexPresenter(SecurityContext securityContext, HttpSession httpSession, EventBus eventBus,
@@ -298,9 +318,13 @@ class AnnexPresenter extends AbstractLeosPresenter {
                    MessageHelper messageHelper, ConfigurationHelper cfgHelper, Provider<CollectionContext> proposalContextProvider,
                    CoEditionHelper coEditionHelper, EventBus leosApplicationEventBus, UuidHelper uuidHelper,
                    Provider<StructureContext> structureContextProvider, ReferenceLabelService referenceLabelService, WorkspaceService workspaceService,
-                   UpdateInternalReferencesProducer updateInternalReferencesProducer, TransformationService transformationService, LegService legService,
-                   ProposalService proposalService, SearchService searchService, ExportPackageService exportPackageService,
-                   NotificationService notificationService, CommonDelegate<Annex> commonDelegate, CloneContext cloneContext, AttachmentProcessor attachmentProcessor, InstanceTypeResolver instanceTypeResolver, NumberService numberService, MergeContributionHelper mergeContributionHelper, XmlContentProcessor xmlContentProcessor) {
+                   TransformationService transformationService, LegService legService,
+                   ProposalService proposalService, SearchService searchService, ExportPackageService exportPackageService, AnnotateService annotateService,
+                   NotificationService notificationService, CommonDelegate<Annex> commonDelegate, CloneContext cloneContext,
+                   AttachmentProcessor attachmentProcessor, InstanceTypeResolver instanceTypeResolver, NumberService numberService,
+                   MergeContributionHelper mergeContributionHelper, XmlContentProcessor xmlContentProcessor,
+                   TemplateConfigurationService templateConfigurationService, RepositoryPropertiesMapper repositoryPropertiesMapper,
+                   TrackChangesContext trackChangesContext, DocumentLanguageContext documentLanguageContext) {
         super(securityContext, httpSession, eventBus, leosApplicationEventBus, uuidHelper, packageService, workspaceService);
         this.attachmentProcessor = attachmentProcessor;
         LOG.trace("Initializing annex presenter...");
@@ -322,7 +346,6 @@ class AnnexPresenter extends AbstractLeosPresenter {
         this.annexContextProvider = annexContextProvider;
         this.structureContextProvider = structureContextProvider;
         this.referenceLabelService = referenceLabelService;
-        this.updateInternalReferencesProducer = updateInternalReferencesProducer;
         this.transformationService = transformationService;
         this.legService = legService;
         this.proposalService = proposalService;
@@ -335,6 +358,12 @@ class AnnexPresenter extends AbstractLeosPresenter {
         this.numberService = numberService;
         this.mergeContributionHelper = mergeContributionHelper;
         this.xmlContentProcessor = xmlContentProcessor;
+        this.openElementEditors = new ArrayList<>();
+        this.annotateService = annotateService;
+        this.templateConfigurationService = templateConfigurationService;
+        this.repositoryPropertiesMapper = repositoryPropertiesMapper;
+        this.trackChangesContext = trackChangesContext;
+        this.documentLanguageContext = documentLanguageContext;
     }
 
     @Override
@@ -356,6 +385,13 @@ class AnnexPresenter extends AbstractLeosPresenter {
             Annex annex = getDocument();
             populateViewData(annex, TocMode.SIMPLIFIED);
             populateVersionsData(annex);
+            String revisionReference = getRevisionRef();
+            if (revisionReference != null) {
+                Optional<ContributionVO> contributionVO = annexScreen.findContributionAndShowTab(revisionReference);
+                if (contributionVO.isPresent()) {
+                    eventBus.post(new OpenRevisionDocumentEvent(contributionVO.get()));
+                }
+            }
         } catch (Exception exception) {
             LOG.error("Exception occurred in init(): ", exception);
             eventBus.post(new NotificationEvent(Type.INFO, "unknown.error.message"));
@@ -368,7 +404,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
             proposalRef = proposal.getMetadata().get().getRef();
             connectedEntity = userHelper.getCollaboratorConnectedEntityByLoggedUser(proposal.getCollaborators());
             byte[] xmlContent = proposal.getContent().get().getSource().getBytes();
-            if(proposal != null && proposal.isClonedProposal()) {
+            if (proposal != null && proposal.isClonedProposal()) {
                 populateCloneProposalMetadataVO(xmlContent);
             }
         }
@@ -397,6 +433,10 @@ class AnnexPresenter extends AbstractLeosPresenter {
         return (String) httpSession.getAttribute(id + "." + SessionAttribute.ANNEX_REF.name());
     }
 
+    private String getRevisionRef() {
+        return (String) httpSession.getAttribute(id + "." + SessionAttribute.REVISION_VERSION.name());
+    }
+
     private Annex getDocument() {
         documentRef = getDocumentRef();
         Annex annex = annexService.findAnnexByRef(documentRef);
@@ -409,27 +449,31 @@ class AnnexPresenter extends AbstractLeosPresenter {
         documentId = annex.getId();
         structureContextProvider.get().useDocumentTemplate(annex.getMetadata().getOrError(() -> "Annex metadata is required!").getDocTemplate());
         cloneContext.setCloneProposalMetadataVO(cloneProposalMetadataVO);
+        populateTrackChangesContext(annex);
     }
 
     private void populateViewData(Annex annex, TocMode mode) {
         Validate.notNull(annex, "Annex document should not be null");
-        try{
+        try {
             Option<AnnexMetadata> annexMetadata = annex.getMetadata();
             if (annexMetadata.isDefined()) {
                 annexScreen.setTitle(annexMetadata.get().getTitle(), annexMetadata.get().getNumber());
             }
-            annexScreen.setContent(getEditableXml(annex));
+            annexScreen.setContent(getEditableXml(annex), annex.isTrackChangesEnabled());
             annexScreen.setToc(getTableOfContent(annex, mode));
             annexScreen.setStructureChangeMenuItem();
             DocumentVO annexVO = createAnnexVO(annex);
             annexScreen.updateUserCoEditionInfo(coEditionHelper.getCurrentEditInfo(annex.getVersionSeriesId()), id);
-            annexScreen.setPermissions(annexVO, isClonedProposal());
+            boolean isAnnexFromCouncil = documentContentService.isRevisionAnnex(annex);
+            annexScreen.setPermissions(annexVO, isClonedProposal(), isAnnexFromCouncil);
+            annexScreen.setLiveDiffingRequired(annex.isLiveDiffingRequired());
             annexScreen.initAnnotations(annexVO, proposalRef, connectedEntity);
-            if(isClonedProposal()) {
+            if (isClonedProposal()) {
                 eventBus.post(new AddChangeDetailsMenuEvent());
+                annexScreen.initTrackChanges(proposalRef);
             }
-        }
-        catch (Exception ex) {
+            populateTrackChangesContext(annex);
+        } catch (Exception ex) {
             LOG.error("Error while processing document", ex);
             eventBus.post(new NotificationEvent(Type.INFO, "error.message", ex.getMessage()));
         }
@@ -437,14 +481,14 @@ class AnnexPresenter extends AbstractLeosPresenter {
 
     @Subscribe
     public void initLeosEditor(InitLeosEditorEvent event) {
-        List<LeosMetadata> documentsMetadata = packageService.getDocumentsMetadata(event.getDocument().getId());
+        List<LeosMetadata> documentsMetadata = packageService.getDocumentsMetadata(getDocumentRef());
         annexScreen.initLeosEditor(event.getDocument(), documentsMetadata);
     }
 
     private void populateVersionsData(Annex annex) {
         DocumentVO annexVO = createAnnexVO(annex);
         final List<VersionVO> allVersions = getVersionVOS();
-        final List<ContributionVO> allContributions = contributionService.getDocumentContributions(documentId, getDocument().getMetadata().get().getIndex(), Annex.class);
+        final List<ContributionVO> allContributions = contributionService.getDocumentContributions(documentRef, getDocument().getMetadata().get().getIndex(), Annex.class);
         annexScreen.setDataFunctions(
                 annexVO,
                 allVersions,
@@ -455,13 +499,28 @@ class AnnexPresenter extends AbstractLeosPresenter {
     }
 
     private List<VersionVO> getVersionVOS() {
-        return annexService.getAllVersions(documentId, documentRef);
+        return annexService.getAllVersions(documentId, documentRef, 0, 9999);
     }
 
     @Subscribe
     public void updateVersionsTab(DocumentUpdatedEvent event) {
         final List<VersionVO> allVersions = getVersionVOS();
         annexScreen.refreshVersions(allVersions, comparisonMode);
+        if (annexScreen.isCleanVersionVisible()) {
+            showCleanVersion(new ShowCleanVersionRequestEvent());
+        }
+        if (event.isModified()) {
+            CollectionContext context = proposalContextProvider.get();
+            context.useChildDocument(documentId);
+            context.executeUpdateProposalAsync();
+        }
+    }
+
+    @Subscribe
+    public void getUserGuidance(FetchUserGuidanceRequest event) {
+        Annex annex = annexService.findAnnex(documentId, true);
+        String jsonGuidance = templateConfigurationService.getTemplateConfiguration(annex.getMetadata().get().getDocTemplate(), "guidance");
+        annexScreen.setUserGuidance(jsonGuidance);
     }
 
     private Integer countMinorVersionsFn(String currIntVersion) {
@@ -531,15 +590,21 @@ class AnnexPresenter extends AbstractLeosPresenter {
 
     private void doDownloadActualVersion(Boolean isWithAnnotations, String annotations) {
         try {
-            XmlDocument original = documentContentService.getOriginalAnnex(getDocument());
+            Annex currentDocument = getDocument();
+            XmlDocument original = documentContentService.getOriginalAnnex(currentDocument);
             ExportOptions exportOptions;
             if (InstanceType.COMMISSION.toString().equals(instanceTypeResolver.getInstanceType())) {
                 exportOptions = new ExportLW(ExportOptions.Output.PDF, Annex.class, false);
-                exportOptions.setExportVersions(new ExportVersions<>(isClonedProposal() ? original : null, getDocument()));
-
+                exportOptions.setExportVersions(new ExportVersions<>(isClonedProposal() ? original : null, currentDocument));
+                exportOptions.setWithCoverPage(true);
             } else {
+                boolean isLiveDiffing = currentDocument.isLiveDiffingRequired() || !documentContentService.isRevisionAnnex(currentDocument);
+                if (!isLiveDiffing) {
+                    original = currentDocument; // For NO Diffing
+                }
                 exportOptions = new ExportDW(ExportOptions.Output.WORD, Annex.class, false);
-                exportOptions.setExportVersions(new ExportVersions<>(original, getDocument()));
+                exportOptions.setExportVersions(new ExportVersions<>(original, currentDocument));
+                exportOptions.setWithCoverPage(false);
             }
             exportOptions.setWithFilteredAnnotations(isWithAnnotations);
             exportOptions.setFilteredAnnotations(annotations);
@@ -588,7 +653,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
 
         String language = original.getMetadata().get().getLanguage();
 
-        if(intermediate != null){
+        if (intermediate != null) {
             comparedInfo = messageHelper.getMessage("version.compare.double", original.getVersionLabel(), intermediate.getVersionLabel(), current.getVersionLabel());
             leosComparedContent = comparisonDelegate.doubleCompareHtmlContents(original, intermediate, current, true);
             docuWriteComparedContent = legService.doubleCompareXmlContents(original, intermediate, current, false);
@@ -617,7 +682,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
     }
 
     @Subscribe
-    void exportToDocuWrite(DocuWriteExportRequestEvent event){
+    void exportToDocuWrite(DocuWriteExportRequestEvent event) {
         try {
             this.createDocuWritePackageForExport(event.getExportOptions());
         } catch (Exception e) {
@@ -639,10 +704,34 @@ class AnnexPresenter extends AbstractLeosPresenter {
         }
     }
 
+    @Subscribe
+    void confirmRenumberDocument(ConfirmRenumberingEvent event) {
+        annexScreen.confirmRenumberDocument();
+    }
+
+    @Subscribe
+    void renumberDocument(RenumberingEvent event) {
+
+        Stopwatch stopwatch = Stopwatch.createStarted();
+        final Annex annex = getDocument();
+
+        AnnexStructureType structureType = getStructureType();
+        final byte[] newXmlContent = annexProcessor.renumberDocument(annex, structureType);
+
+        final String title = messageHelper.getMessage("operation.element.document_renumbered");
+        final String description = messageHelper.getMessage("operation.checkin.minor");
+        final CheckinCommentVO checkinComment = new CheckinCommentVO(title, description, new CheckinElement(ActionType.DOCUMENT_RENUMBERED));
+        final String checkinCommentJson = CheckinCommentUtil.getJsonObject(checkinComment);
+
+        updateAnnexContent(annex, newXmlContent, checkinCommentJson, "document.renumbered");
+        LOG.info("Renumbering document executed, in {} milliseconds ({} sec)", stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+
+    }
+
     private void createDocuWritePackageForExport(ExportOptions exportOptions) throws Exception {
         final String proposalId = this.getContextProposalId();
         exportOptions.setDocuwrite(true);
-        if (proposalId != null){
+        if (proposalId != null) {
             final String jobFileName = "Proposal_" + proposalId + "_AKN2DW_" + System.currentTimeMillis() + ".docx";
             final byte[] exportedBytes = exportService.createDocuWritePackage(jobFileName, proposalId, exportOptions);
             this.setAnnexScreenDownloadStreamResourceForExport(jobFileName, exportedBytes);
@@ -652,18 +741,18 @@ class AnnexPresenter extends AbstractLeosPresenter {
 
     private void createDocumentPackageForExport(ExportOptions exportOptions) throws Exception {
         final String proposalId = this.getContextProposalId();
-        if (proposalId != null){
+        if (proposalId != null) {
             final String jobFileName = "Proposal_" + proposalId + "_AKN2DW_" + System.currentTimeMillis() + ".zip";
             exportService.createDocumentPackage(jobFileName, proposalId, exportOptions, user);
         }
     }
 
-    private void setAnnexScreenDownloadStreamResourceForExport(String jobFileName, byte[] exportedBytes){
+    private void setAnnexScreenDownloadStreamResourceForExport(String jobFileName, byte[] exportedBytes) {
         DownloadStreamResource downloadStreamResource = new DownloadStreamResource(jobFileName, new ByteArrayInputStream(exportedBytes));
         annexScreen.setDownloadStreamResourceForExport(downloadStreamResource);
     }
 
-    private String getContextProposalId(){
+    private String getContextProposalId() {
         LeosPackage leosPackage = packageService.findPackageByDocumentId(documentId);
         BillContext context = billContextProvider.get();
         context.usePackage(leosPackage);
@@ -694,7 +783,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
                 final String jobFileName = "Proposal_" + proposalId + "_AKN2DW_CLEAN_" + System.currentTimeMillis() + ".docx";
                 ExportOptions exportOptions = new ExportDW(ExportOptions.Output.WORD, Annex.class, false, true);
                 exportOptions.setExportVersions(new ExportVersions<Annex>(null, getDocument()));
-                byte[] exportedBytes = exportService.createDocuWritePackage(FileHelper.getReplacedExtensionFilename(jobFileName,"zip"), proposalId, exportOptions);
+                byte[] exportedBytes = exportService.createDocuWritePackage(FileHelper.getReplacedExtensionFilename(jobFileName, "zip"), proposalId, exportOptions);
                 DownloadStreamResource downloadStreamResource = new DownloadStreamResource(jobFileName, new ByteArrayInputStream(exportedBytes));
                 annexScreen.setDownloadStreamResourceForMenu(downloadStreamResource);
             } catch (Exception e) {
@@ -710,6 +799,10 @@ class AnnexPresenter extends AbstractLeosPresenter {
         final Annex currentDocument = getDocument();
         XmlDocument original = documentContentService.getOriginalAnnex(currentDocument);
         ExportOptions exportOptions = new ExportDW(ExportOptions.Output.WORD, Annex.class, false);
+        boolean isLiveDiffing = currentDocument.isLiveDiffingRequired() || !documentContentService.isRevisionAnnex(currentDocument);
+        if (!isLiveDiffing) {
+            original = currentDocument; // For NO Diffing
+        }
         exportOptions.setExportVersions(new ExportVersions(original, currentDocument));
         exportOptions.setRelevantElements(event.getRelevantElements());
         exportOptions.setWithFilteredAnnotations(event.isWithAnnotations());
@@ -750,7 +843,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
 
             byte[] exportedBytes = exportService.createExportPackage(jobFileName, proposalId, exportOptions);
             exportDocument = exportPackageService.createExportDocument(proposalId, exportOptions.getComments(), exportedBytes);
-            exportPackageService.updateExportDocument(exportDocument.getId(), LeosExportStatus.NOTIFIED);
+            exportPackageService.updateExportDocument(null, exportDocument.getId(), LeosExportStatus.NOTIFIED);
             notificationService.sendNotification(proposalRef, exportDocument.getId());
             processedStatus = LeosExportStatus.PROCESSED_OK;
             eventBus.post(new NotificationEvent("document.export.package.window.title", "document.export.package.creation.success", NotificationEvent.Type.TRAY));
@@ -758,9 +851,9 @@ class AnnexPresenter extends AbstractLeosPresenter {
         } catch (Exception e) {
             LogUtil.logError(LOG, eventBus, "Unexpected error occurred while generating Export Package", e);
         } finally {
-            exportDocument = exportPackageService.findExportDocumentById(exportDocument.getId(), false);
+            exportDocument = exportPackageService.findExportDocumentById(exportDocument.getId(), true);
             if ((exportDocument != null) && (!exportDocument.getStatus().equals(LeosExportStatus.FILE_READY))) {
-                exportDocument = exportPackageService.updateExportDocument(exportDocument.getId(), processedStatus);
+                exportDocument = exportPackageService.updateExportDocument(null, exportDocument.getId(), processedStatus);
                 leosApplicationEventBus.post(new ExportPackageCreatedEvent(proposalRef, exportDocument));
             }
         }
@@ -769,7 +862,14 @@ class AnnexPresenter extends AbstractLeosPresenter {
     private List<String> getCommentsForExportPackage(String title, ExportOptions exportOptions) {
         List<String> comments = new ArrayList<>();
         comments.add(title);
-        comments.add(messageHelper.getMessage("document.export.package.creation.comment.annex"));
+
+        Annex annex = getDocument();
+        AnnexMetadata metadata = annex.getMetadata().get();
+        String annexTitleNumber = StringUtils.EMPTY;
+        if(StringUtils.isNotBlank(metadata.getNumber())) {
+            annexTitleNumber = StringUtils.substringAfter(metadata.getNumber(), " ");
+        }
+        comments.add(messageHelper.getMessage("document.export.package.creation.comment.annex", annexTitleNumber));
         if (exportOptions.isComparisonMode()) {
             StringBuilder versionsComment = new StringBuilder();
             versionsComment.append(exportOptions.getExportVersions().getOriginal() != null ? getCommentForVersion(exportOptions.getExportVersions().getOriginal()) : "");
@@ -802,7 +902,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
         String baseRevisionId = document.getBaseRevisionId();
         cloneContext.setCloneProposalMetadataVO(cloneProposalMetadataVO);
 
-        if(!StringUtils.isEmpty(baseRevisionId) && baseRevisionId.split(CMIS_PROPERTY_SPLITTER).length >= 3) {
+        if (!StringUtils.isEmpty(baseRevisionId) && baseRevisionId.split(CMIS_PROPERTY_SPLITTER).length >= 3) {
             String versionLabel = baseRevisionId.split(CMIS_PROPERTY_SPLITTER)[1];
             String versionComment = baseRevisionId.split(CMIS_PROPERTY_SPLITTER)[2];
             versionInfoVO.setRevisedBaseVersion(versionLabel);
@@ -812,14 +912,14 @@ class AnnexPresenter extends AbstractLeosPresenter {
         byte[] coverPageContent = new byte[0];
         byte[] annexContent = document.getContent().get().getSource().getBytes();
         boolean isCoverPageExists = documentContentService.isCoverPageExists(annexContent);
-        if(annexScreen.isCoverPageVisible() && !isCoverPageExists) {
+        if (annexScreen.isCoverPageVisible() && !isCoverPageExists) {
             Proposal proposal = getProposalFromPackage();
             byte[] xmlContent = proposal.getContent().get().getSource().getBytes();
             coverPageContent = documentContentService.getCoverPageContent(xmlContent);
         }
         String editableXml = documentContentService.toEditableContent(document,
                 urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest()), securityContext, coverPageContent);
-        return StringEscapeUtils.unescapeXml(editableXml);
+        return editableXml;
     }
 
     private byte[] getContent(Annex annex) {
@@ -833,22 +933,50 @@ class AnnexPresenter extends AbstractLeosPresenter {
         LOG.trace("Handling close document request...");
 
         //if unsaved changes remain in the session, first ask for confirmation
-        if(isAnnexUnsaved()){
-            eventBus.post(new ShowConfirmDialogEvent(event, null));
+        if (this.isAnnexUnsaved() || this.isHasOpenElementEditors()) {
+            eventBus.post(new ShowConfirmDialogEvent(new CloseDocumentConfirmationEvent(), null));
             return;
         }
-
-        coEditionHelper.removeUserEditInfo(id, strDocumentVersionSeriesId, null, InfoType.DOCUMENT_INFO);
-        resetCloneProposalMetadataVO();
-        eventBus.post(new NavigationRequestEvent(Target.PREVIOUS));
+        this.closeDocument();
     }
 
-    private boolean isAnnexUnsaved(){
+    @Subscribe
+    void handleNavigationRequest(DocumentNavigationRequest event) {
+        LOG.trace("Handling document navigation request...");
+        if (event.getNavigationEvent() != null) event.getNavigationEvent().setForwardToDocument(false);
+        if (isAnnexUnsaved() || this.isHasOpenElementEditors()) {
+            eventBus.post(new ShowConfirmDialogEvent(event.getNavigationEvent(), null));
+            return;
+        }
+        eventBus.post(event.getNavigationEvent());
+    }
+
+    private boolean isAnnexUnsaved() {
         return getAnnexFromSession() != null;
     }
 
     private Annex getAnnexFromSession() {
         return (Annex) httpSession.getAttribute("annex#" + getDocumentRef());
+    }
+
+    private boolean isHasOpenElementEditors() {
+        return this.openElementEditors.size() > 0;
+    }
+
+    @Subscribe
+    void handleCloseDocumentConfirmation(CloseDocumentConfirmationEvent event) {
+        this.closeDocument();
+    }
+
+    private void closeDocument() {
+        coEditionHelper.removeUserEditInfo(id, strDocumentVersionSeriesId, null, InfoType.DOCUMENT_INFO);
+        resetCloneProposalMetadataVO();
+        eventBus.post(new NavigationRequestEvent(Target.PREVIOUS, false));
+    }
+
+    @Subscribe
+    void handleShowConfirmDialog(ShowConfirmDialogEvent event) {
+        ConfirmDialogHelper.showOpenEditorDialog(this.leosUI, event, this.eventBus, this.messageHelper);
     }
 
     @Subscribe
@@ -884,7 +1012,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
     }
 
     @Subscribe
-    void deleteElement(DeleteElementRequestEvent event){
+    void deleteElement(DeleteElementRequestEvent event) {
         try {
             Stopwatch stopwatch = Stopwatch.createStarted();
             Annex annex = getDocument();
@@ -894,22 +1022,20 @@ class AnnexPresenter extends AbstractLeosPresenter {
             // save document into repository
             annex = annexService.updateAnnex(annex, updatedXmlContent, VersionType.MINOR, messageHelper.getMessage("operation.annex.block.deleted"));
             if (annex != null) {
-                eventBus.post(new NotificationEvent(Type.INFO, "document.annex.block.deleted", tagName.equalsIgnoreCase(LEVEL) ? StringUtils.capitalize(POINT) : StringUtils.capitalize(tagName)));
                 eventBus.post(new RefreshDocumentEvent());
                 eventBus.post(new DocumentUpdatedEvent());
                 leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
-                updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(annex.getId(), annex.getMetadata().get().getRef(), id));
+                LOG.info("Element '{}' in Annex {} id {}, deleted in {} milliseconds ({} sec)", event.getElementId(), annex.getName(), annex.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+
             }
-            LOG.info("Element '{}' in Annex {} id {}, deleted in {} milliseconds ({} sec)", event.getElementId(), annex.getName(), annex.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
-        }
-        catch (Exception ex){
+        } catch (Exception ex) {
             LOG.error("Exception while deleting element operation for ", ex);
             eventBus.post(new NotificationEvent(Type.INFO, "error.message", ex.getMessage()));
         }
     }
 
     @Subscribe
-    void insertElement(InsertElementRequestEvent event){
+    void insertElement(InsertElementRequestEvent event) {
         Stopwatch stopwatch = Stopwatch.createStarted();
         String tagName = event.getElementTagName();
         Annex annex = getDocument();
@@ -917,13 +1043,12 @@ class AnnexPresenter extends AbstractLeosPresenter {
 
         annex = annexService.updateAnnex(annex, updatedXmlContent, VersionType.MINOR, messageHelper.getMessage("operation.annex.block.inserted"));
         if (annex != null) {
-            eventBus.post(new NotificationEvent(Type.INFO, "document.annex.block.inserted",  tagName.equalsIgnoreCase(LEVEL) ? StringUtils.capitalize(POINT) : StringUtils.capitalize(tagName)));
             eventBus.post(new RefreshDocumentEvent());
             eventBus.post(new DocumentUpdatedEvent());
             leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
-            updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(annex.getId(), annex.getMetadata().get().getRef(), id));
+            LOG.info("New Element of type '{}' inserted in Annex {} id {}, in {} milliseconds ({} sec)", tagName, annex.getName(), annex.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+
         }
-        LOG.info("New Element of type '{}' inserted in Annex {} id {}, in {} milliseconds ({} sec)", tagName, annex.getName(), annex.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
     }
 
     @Subscribe
@@ -944,11 +1069,12 @@ class AnnexPresenter extends AbstractLeosPresenter {
                     eventBus.post(new CloseElementEvent());
                     eventBus.post(new DocumentUpdatedEvent());
                     leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
+                    LOG.info("Element '{}' merged into '{}' in Annex {} id {}, in {} milliseconds ({} sec)", elementId, mergeOnElement.getElementId(), annex.getName(), annex.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
                 }
             } else {
                 annexScreen.showAlertDialog("operation.element.not.performed");
             }
-            LOG.info("Element '{}' merged into '{}' in Annex {} id {}, in {} milliseconds ({} sec)", elementId, mergeOnElement.getElementId(), annex.getName(), annex.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+
         } catch (Exception e) {
             LOG.error("Unexpected error in mergeElement", e);
             eventBus.post(new NotificationEvent(Type.ERROR, "unknown.error.message"));
@@ -986,26 +1112,26 @@ class AnnexPresenter extends AbstractLeosPresenter {
 
         //load content from session if exists
         Annex annexFromSession = getAnnexFromSession();
-        if(annexFromSession != null) {
-            annexScreen.setContent(getEditableXml(annexFromSession));
-        }else{
+        if (annexFromSession != null) {
+            annexScreen.setContent(getEditableXml(annexFromSession), annexFromSession.isTrackChangesEnabled());
+            annexScreen.setLiveDiffingRequired(annexFromSession.isLiveDiffingRequired());
+        } else {
             eventBus.post(new RefreshDocumentEvent());
         }
         LOG.debug("User edit information removed");
     }
 
-
     @Subscribe
-    void editElement(EditElementRequestEvent event){
+    void editElement(EditElementRequestEvent event) {
         String elementId = event.getElementId();
         String elementTagName = event.getElementTagName();
         elementToEditAfterClose = null;
-        LOG.trace("Handling edit element request... for {},id={}",elementTagName , elementId );
+        LOG.trace("Handling edit element request... for {},id={}", elementTagName, elementId);
         try {
             //show confirm dialog if there is any unsaved replaced text
             //it can be detected from the session attribute
-            if(isAnnexUnsaved()){
-                eventBus.post(new ShowConfirmDialogEvent(event, new CancelElementEditorEvent(event.getElementId(),event.getElementTagName())));
+            if (isAnnexUnsaved()) {
+                eventBus.post(new ShowConfirmDialogEvent(event, new CancelElementEditorEvent(event.getElementId(), event.getElementTagName())));
                 return;
             }
 
@@ -1017,22 +1143,22 @@ class AnnexPresenter extends AbstractLeosPresenter {
                 levelItemVO = annexProcessor.getLevelItemVO(annex, elementId, elementTagName);
             }
             coEditionHelper.storeUserEditInfo(httpSession.getId(), id, user, strDocumentVersionSeriesId, elementId, InfoType.ELEMENT_INFO);
-            annexScreen.showElementEditor(elementId, elementTagName, element, levelItemVO);
-        }
-        catch (Exception ex){
+            annexScreen.showElementEditor(elementId, elementTagName, element, levelItemVO, securityContext.getPermissions(annex));
+            openElementEditors.add(elementId);
+        } catch (Exception ex) {
             LOG.error("Exception while edit element operation for ", ex);
             eventBus.post(new NotificationEvent(Type.INFO, "error.message", ex.getMessage()));
         }
     }
 
     @Subscribe
-    void saveElement(SaveElementRequestEvent event){
+    void saveElement(SaveElementRequestEvent event) {
         Stopwatch stopwatch = Stopwatch.createStarted();
         String elementId = event.getElementId();
         String elementTagName = event.getElementTagName();
         String elementContent = event.getElementContent();
         elementToEditAfterClose = null;
-        LOG.trace("Handling save element request... for {},id={}",elementTagName , elementId );
+        LOG.trace("Handling save element request... for {},id={}", elementTagName, elementId);
 
         try {
             Annex annex = getDocument();
@@ -1048,7 +1174,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
                     splittedContent = annexProcessor.getSplittedElement(updatedXmlContent, event.getElementContent(), elementTagName, elementId);
                     if (splittedContent != null) {
                         elementToEditAfterClose = splittedContent.right();
-                        if(splittedContent.left() != null){
+                        if (splittedContent.left() != null) {
                             updatedXmlContent = splittedContent.left();
                         }
                         eventBus.post(new CloseElementEvent());
@@ -1075,24 +1201,24 @@ class AnnexPresenter extends AbstractLeosPresenter {
             case SUBPARAGRAPH:
             case CONTENT:
             case SUBPOINT:
-                return elementContent.contains("<" + elementTagName);
+                return elementContent.contains("<" + elementTagName + ">") || StringUtils.countMatches(elementContent, "<" + elementTagName) > 1;
             case PARAGRAPH:
                 return elementContent.contains("<paragraph") || elementContent.contains("<subparagraph");
             case LEVEL:
                 return elementContent.contains("<level") || elementContent.contains("<subparagraph");
             case POINT:
-                return elementContent.contains("<alinea");
             case INDENT:
-                return elementContent.contains("<alinea");
+                return elementContent.contains("<subparagraph>");
             default:
                 return false;
         }
     }
 
     @Subscribe
-    void closeAnnexBlock(CloseElementEditorEvent event){
+    void closeAnnexBlock(CloseElementEditorEvent event) {
         String elementId = event.getElementId();
         coEditionHelper.removeUserEditInfo(id, strDocumentVersionSeriesId, elementId, InfoType.ELEMENT_INFO);
+        openElementEditors.remove(elementId);
         LOG.debug("User edit information removed");
         eventBus.post(new RefreshDocumentEvent());
         if (elementToEditAfterClose != null) {
@@ -1136,16 +1262,39 @@ class AnnexPresenter extends AbstractLeosPresenter {
     }
 
     private void compareAndShowRevision(ContributionVO contributionVO) {
-        final Annex revision = annexService.findAnnex(contributionVO.getDocumentId(), false);
-        final String revisionContent = documentContentService.getDocumentForContributionAsHtml(contributionVO.getXmlContent(),
+        final Annex contributionVersion = annexService.findAnnexVersion(contributionVO.getDocumentId());
+        //Get clean document cleaning soft, origin and other irrelevant attributes.
+        List<LeosPermission> permissionsForRevision = securityContext.getPermissions(contributionVersion);
+        String contributionHtml = documentContentService.getCleanDocumentAsHtml(contributionVersion,
                 urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest()),
-                securityContext.getPermissions(revision));
+                permissionsForRevision);
+
+        //Get the original version submitted to LS from the metadata of the document
+        final Annex originalVersion = annexService.findFirstVersion(contributionVersion.getMetadata().get().getRef());
+        final List<LeosPermission> permissionsForOriginal = securityContext.getPermissions(originalVersion);
+        final String originalVersionHtml = documentContentService.getCleanDocumentAsHtml(originalVersion,
+                urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest()),
+                permissionsForOriginal);
+
+        //Get the compared content
+        final String comparedContent = comparisonDelegate.getContributionComparedContent(originalVersionHtml, contributionHtml);
+        populateVersionsData(contributionVersion);
+        //Get the merge view xml with wrappers generated using the css and freemarker
 
         cloneContext.setContribution(Boolean.TRUE);
         annexScreen.refreshVersions(getVersionVOS(), false);
         Annex annex = getDocument();
-        List<TocItem>  tocItemList = getTocITems(annex);
-        annexScreen.showRevision(revisionContent, revision.getContributionStatus(), contributionVO, tocItemList);
+        List<TocItem> tocItemList = getTocITems(annex);
+
+        final String temporaryAnnotationsId = this.storeRevisionAnnotationsTemporary(contributionVO.getDocumentId(), contributionVO.getLegFileName(), contributionVO.getVersionedReference());
+        annexScreen.showRevisionWithSidebar(comparedContent, contributionVO, tocItemList, temporaryAnnotationsId, permissionsForRevision, permissionsForOriginal);
+    }
+
+    private String storeRevisionAnnotationsTemporary(final String documentId, final String legFileName, final String versionedReference) {
+        final LeosPackage leosPackage = this.packageService.findPackageByDocumentId(documentId);
+        //final LegDocument referenceDocument = this.legService.findLastLegByVersionedReference(leosPackage.getPath(), versionedReference);
+        final LegDocument legDocument = this.packageService.findDocumentByPackagePathAndName(leosPackage.getPath(), legFileName, LegDocument.class);
+        return this.legService.storeLegDocumentTemporary(legDocument);
     }
 
     private List<TocItem> getTocITems(Annex annex) {
@@ -1159,9 +1308,9 @@ class AnnexPresenter extends AbstractLeosPresenter {
         final Annex revision = annexService.findAnnex(event.getContributionVO().getDocumentId(), false);
         Map<String, Object> properties = new HashMap<>();
         String contributionStatus = event.getContributionVO().getContributionStatus().getValue();
-        properties.put(CmisProperties.CONTRIBUTION_STATUS.getId(), contributionStatus);
-        Annex updatedAnnex = annexService.updateAnnex(revision.getId(), properties, false);
-        if(updatedAnnex != null) {
+        properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.CONTRIBUTION_STATUS), contributionStatus);
+        Annex updatedAnnex = annexService.updateAnnex(revision.getMetadata().get().getRef(), revision.getId(), properties, false);
+        if (updatedAnnex != null) {
             annexScreen.disableMergePane();
             event.getSelectedItem().setVisible(false);
         } else {
@@ -1175,9 +1324,9 @@ class AnnexPresenter extends AbstractLeosPresenter {
 
         annexScreen.disableMergePane();
         Map<String, Object> properties = new HashMap<>();
-        properties.put(CmisProperties.CONTRIBUTION_STATUS.getId(), ContributionVO.ContributionStatus.CONTRIBUTION_DONE.getValue());
-        annexService.updateAnnex(revision.getId(), properties, false);
-        final List<ContributionVO> allContributions = contributionService.getDocumentContributions(documentId, getDocument().getMetadata().get().getIndex(), Annex.class);
+        properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.CONTRIBUTION_STATUS), ContributionVO.ContributionStatus.CONTRIBUTION_DONE.getValue());
+        annexService.updateAnnex(revision.getMetadata().get().getRef(), revision.getId(), properties, false);
+        final List<ContributionVO> allContributions = contributionService.getDocumentContributions(documentRef, getDocument().getMetadata().get().getIndex(), Annex.class);
         annexScreen.populateContributions(allContributions);
         eventBus.post(new RefreshDocumentEvent());
         eventBus.post(new NotificationEvent(Type.INFO, msgKey));
@@ -1196,7 +1345,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
 
     @Subscribe
     public void acceptSelectedContributions(ApplyContributionsRequestEvent event) throws IOException {
-        if(event.getMergeActionVOS() == null || event.getMergeActionVOS().isEmpty()) {
+        if (event.getMergeActionVOS() == null || event.getMergeActionVOS().isEmpty()) {
             // Nothing to be done
             eventBus.post(new NotificationEvent(Type.INFO,
                     "contribution.no.contribution.available.notification.message"));
@@ -1206,11 +1355,13 @@ class AnnexPresenter extends AbstractLeosPresenter {
         String mergeActionKey = "contribution.merge.action.accepted.notification";
         Annex annex = getDocument();
         List<TocItem> tocItemList = getTocITems(annex);
+        documentLanguageContext.setDocumentLanguage(annex.getMetadata().get().getLanguage());
         byte[] xmlClonedContent = event.getMergeActionVOS().get(0).getContributionVO().getXmlContent();
         List<InternalRefMap> intRefMap = getInternalRefMaps(event, annex, xmlClonedContent);
 
         byte[] xmlContent = mergeContributionHelper.updateDocumentWithContributions(event, annex, tocItemList, intRefMap);
         AnnexStructureType annexStructureType = getStructureType();
+        String language = annex.getMetadata().get().getLanguage();
         switch (annexStructureType) {
             case ARTICLE:
                 xmlContent = numberService.renumberArticles(xmlContent);
@@ -1222,7 +1373,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
         }
         xmlContent = xmlContentProcessor.doXMLPostProcessing(xmlContent);
         updateAnnexContent(annex, xmlContent, messageHelper.getMessage("contribution.merge.operation.message"), mergeActionKey);
-        if(event.isAllContributions()) {
+        if (event.isAllContributions()) {
             markRevisionAsProcessed(event.getMergeActionVOS().get(0).getContributionVO().getDocumentId(), "contribution.accept.all.notification.message");
         } else {
             eventBus.post(new RefreshContributionEvent());
@@ -1235,11 +1386,11 @@ class AnnexPresenter extends AbstractLeosPresenter {
         Map<String, String> attachmentsClonedContent = attachmentProcessor.getAttachmentsHrefFromBill(xmlClonedContent);
         List<InternalRefMap> map = new ArrayList<>();
         String ref = annex.getName().replace(".xml", "");
-        String clonedRef  = event.getMergeActionVOS().get(0).getContributionVO().getDocumentName().replace(".xml", "");
+        String clonedRef = event.getMergeActionVOS().get(0).getContributionVO().getDocumentName().replace(".xml", "");
         map.add(new InternalRefMap("BILL", ref, clonedRef));
         Map<String, String> attachments = attachmentProcessor.getAttachmentsHrefFromBill(xmlContent);
         attachments.forEach((docType, href) -> {
-            if(docType.equals("ANNEX")) {
+            if (docType.equals("ANNEX")) {
                 docType = docType + " I";
             }
             String cloned = attachmentsClonedContent.get(docType);
@@ -1261,18 +1412,11 @@ class AnnexPresenter extends AbstractLeosPresenter {
     @Subscribe
     void showCleanVersion(ShowCleanVersionRequestEvent event) {
         final Annex annex = getDocument();
-        final String versionContent = documentContentService.getCleanDocumentAsHtml(annex,
+        String versionContent = documentContentService.getCleanDocumentAsHtml(annex,
                 urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest()),
                 securityContext.getPermissions(annex));
         final String versionInfo = getVersionInfoAsString(annex);
         annexScreen.showCleanVersion(versionContent, versionInfo);
-    }
-
-    @Subscribe
-    void refreshCleanVersion(DocumentUpdatedEvent event) {
-        if (annexScreen.isCleanVersionVisible()) {
-            showCleanVersion(new ShowCleanVersionRequestEvent());
-        }
     }
 
     @Subscribe
@@ -1314,9 +1458,39 @@ class AnnexPresenter extends AbstractLeosPresenter {
 
     @Subscribe
     void versionRestore(RestoreVersionRequestEvent event) {
+        Boolean akn4euConversionDocumentsEnabled = Boolean.valueOf(cfgHelper.getProperty("leos.akn4eu.conversion.documents.enable"));
+
         final Annex version = annexService.findAnnexVersion(event.getVersionId());
         final byte[] resultXmlContent = getContent(version);
-        annexService.updateAnnex(getDocument(), resultXmlContent, VersionType.MINOR, messageHelper.getMessage("operation.restore.version", version.getVersionLabel()));
+
+        if (akn4euConversionDocumentsEnabled && documentContentService.isDeprecatedDocument(resultXmlContent, cfgHelper.getProperty(
+                "akn4eu.first.version.with.intro.in.lists"), cfgHelper.getProperty(
+                "leos.template.first.version.with.intro.in.lists"))) {
+            ConfirmDialogHelper.showConvertEditorDialog(this.leosUI, new ShowConfirmDialogEvent(new ConvertAkn4euVersionDocument(resultXmlContent, version.getVersionLabel()), null),
+                    this.eventBus, messageHelper.getMessage("document.akn4eu.version.convert.title"),
+                    messageHelper.getMessage("document.akn4eu.version.convert.message"),
+                    messageHelper.getMessage("document.akn4eu.version.convert.confirm"));
+        } else {
+            doRestoreVersion(resultXmlContent, version.getVersionLabel());
+        }
+    }
+
+    @Subscribe
+    void doAkn4euConversion(ConvertAkn4euVersionDocument event) {
+        byte[] xmlContent = documentContentService.akn4euVersionDocumentConversion(event.getXmlContent(), cfgHelper.getProperty(
+                "akn4eu.first.version.with.intro.in.lists"), cfgHelper.getProperty(
+                "leos.template.first.version.with.intro.in.lists"));
+        //, messageHelper.getMessage("operation.akn4eu.version.conversion")
+        NotificationEvent notificationEvent = new NotificationEvent("document.akn4eu.version.converted.caption",
+                "document.akn4eu.version.converted.message",
+                NotificationEvent.Type.TRAY);
+        eventBus.post(notificationEvent);
+        doRestoreVersion(xmlContent, event.getVersionLabel() + " - " + messageHelper.getMessage("operation.akn4eu.version.conversion"));
+    }
+
+    void doRestoreVersion(byte[] xmlContent, String versionLabel) {
+        annexService.updateAnnex(getDocument(), xmlContent, VersionType.MINOR, messageHelper.getMessage("operation.restore.version",
+                versionLabel));
 
         List<Annex> documentVersions = annexService.findVersions(documentId);
         annexScreen.updateTimeLineWindow(documentVersions);
@@ -1325,7 +1499,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
         leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
     }
 
-    private String getVersionInfoAsString(XmlDocument document) {
+    private String getVersionInfoAsString(Annex document) {
         final VersionInfoVO versionInfo = getVersionInfo(document);
         final String versionInfoString = messageHelper.getMessage(
                 "document.version.caption",
@@ -1351,7 +1525,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
             eventBus.post(layoutEvent);
             eventBus.post(new ResetRevisionComponentEvent());
         }
-        updateVersionsTab(new DocumentUpdatedEvent());
+        updateVersionsTab(new DocumentUpdatedEvent(false));
     }
 
     @Subscribe
@@ -1376,10 +1550,8 @@ class AnnexPresenter extends AbstractLeosPresenter {
         AnnexStructureType structureType = getStructureType();
         annex = annexService.saveTableOfContent(annex, event.getTableOfContentItemVOs(), structureType, messageHelper.getMessage("operation.toc.updated"), user);
 
-        eventBus.post(new NotificationEvent(Type.INFO, "toc.edit.saved"));
         eventBus.post(new DocumentUpdatedEvent());
         leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
-        updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(annex.getId(), annex.getMetadata().get().getRef(), id));
         LOG.info("Toc saved in Annex {} id {}, in {} milliseconds ({} sec)", annex.getName(), annex.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
     }
 
@@ -1395,10 +1567,11 @@ class AnnexPresenter extends AbstractLeosPresenter {
         Annex annex = getDocument();
         List<LeosPermission> userPermissions = securityContext.getPermissions(annex);
         annexScreen.sendUserPermissions(userPermissions);
+        annotateService.sendUserPermissions(userPermissions);
     }
 
     @Subscribe
-    public void fetchSearchMetadata(SearchMetadataRequest event){
+    public void fetchSearchMetadata(SearchMetadataRequest event) {
         if (!milestoneExplorerOpened) {
             List<AnnotateMetadata> metadataList = new ArrayList<>();
             if (instanceTypeResolver.getInstanceType().equals(InstanceType.COMMISSION.toString()) || instanceTypeResolver.getInstanceType().equals(InstanceType.COUNCIL.toString())) {
@@ -1413,7 +1586,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
     }
 
     @Subscribe
-    public void fetchMetadata(DocumentMetadataRequest event){
+    public void fetchMetadata(DocumentMetadataRequest event) {
         AnnotateMetadata metadata = new AnnotateMetadata();
         Annex annex = getDocument();
         metadata.setVersion(annex.getVersionLabel());
@@ -1425,7 +1598,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
     @Subscribe
     void mergeSuggestion(MergeSuggestionRequest event) {
         Annex document = getDocument();
-        byte[] resultXmlContent = elementProcessor.replaceTextInElement(document, event.getOrigText(), event.getNewText(), event.getElementId(), event.getStartOffset(), event.getEndOffset());
+        byte[] resultXmlContent = elementProcessor.replaceTextInElement(document, event.getOrigText(), event.getNewText(), event.getElementId(), event.getStartOffset(), event.getEndOffset(), false);
         if (resultXmlContent == null) {
             eventBus.post(new MergeSuggestionResponse(messageHelper.getMessage("document.merge.suggestion.failed"), MergeSuggestionResponse.Result.ERROR));
             return;
@@ -1436,8 +1609,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
             eventBus.post(new DocumentUpdatedEvent());
             leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
             eventBus.post(new MergeSuggestionResponse(messageHelper.getMessage("document.merge.suggestion.success"), MergeSuggestionResponse.Result.SUCCESS));
-        }
-        else {
+        } else {
             eventBus.post(new MergeSuggestionResponse(messageHelper.getMessage("document.merge.suggestion.failed"), MergeSuggestionResponse.Result.ERROR));
         }
     }
@@ -1448,15 +1620,22 @@ class AnnexPresenter extends AbstractLeosPresenter {
         commonDelegate.mergeSuggestions(annex, event, elementProcessor, annexService::updateAnnex);
     }
 
-    private VersionInfoVO getVersionInfo(XmlDocument document) {
+    private VersionInfoVO getVersionInfo(Annex document) {
         String userId = document.getLastModifiedBy();
         User user = userHelper.getUser(userId);
 
+        String versionLabel = null;
+        String versionComment = null;
+        String baseRevisionId = document.getBaseRevisionId();
+        if (StringUtils.isNotBlank(baseRevisionId) && baseRevisionId.split(CMIS_PROPERTY_SPLITTER).length >= 3) {
+            versionLabel = baseRevisionId.split(CMIS_PROPERTY_SPLITTER)[1];
+            versionComment = baseRevisionId.split(CMIS_PROPERTY_SPLITTER)[2];
+        }
         return new VersionInfoVO(
                 document.getVersionLabel(),
                 user.getName(), user.getDefaultEntity() != null ? user.getDefaultEntity().getOrganizationName() : "",
-                dateFormatter.format(Date.from(document.getLastModificationInstant())),
-                document.getVersionType());
+                dateFormatter.format(document.getLastModificationInstant()),
+                document.getVersionType(), versionLabel, versionComment);
     }
 
     private DocumentVO createAnnexVO(Annex annex) {
@@ -1465,32 +1644,23 @@ class AnnexPresenter extends AbstractLeosPresenter {
                         annex.getMetadata().exists(m -> m.getLanguage() != null) ? annex.getMetadata().get().getLanguage() : "EN",
                         LeosCategory.ANNEX,
                         annex.getLastModifiedBy(),
-                        Date.from(annex.getLastModificationInstant()));
-
+                        Date.from(annex.getLastModificationInstant()), annex.isTrackChangesEnabled());
+        annexVO.setProposalRef(proposalRef);
         if (annex.getMetadata().isDefined()) {
             AnnexMetadata metadata = annex.getMetadata().get();
             annexVO.setDocNumber(metadata.getIndex());
             annexVO.setTitle(metadata.getTitle());
             annexVO.getMetadata().setInternalRef(metadata.getRef());
         }
-        if(!annex.getCollaborators().isEmpty()) {
+        if (!annex.getCollaborators().isEmpty()) {
             annexVO.addCollaborators(annex.getCollaborators());
         }
         return annexVO;
     }
 
     @Subscribe
-    void updateProposalMetadata(DocumentUpdatedEvent event) {
-        if (event.isModified()) {
-            CollectionContext context = proposalContextProvider.get();
-            context.useChildDocument(documentId);
-            context.executeUpdateProposalAsync();
-        }
-    }
-
-    @Subscribe
     public void onInfoUpdate(UpdateUserInfoEvent updateUserInfoEvent) {
-        if(isCurrentInfoId(updateUserInfoEvent.getActionInfo().getInfo().getDocumentId())) {
+        if (isCurrentInfoId(updateUserInfoEvent.getActionInfo().getInfo().getDocumentId())) {
             if (!id.equals(updateUserInfoEvent.getActionInfo().getInfo().getPresenterId())) {
                 eventBus.post(new NotificationEvent(leosUI, "coedition.caption", "coedition.operation." + updateUserInfoEvent.getActionInfo().getOperation().getValue(),
                         NotificationEvent.Type.TRAY, updateUserInfoEvent.getActionInfo().getInfo().getUserName()));
@@ -1539,7 +1709,8 @@ class AnnexPresenter extends AbstractLeosPresenter {
             }
         }
         // we are combining two operations (get toc + get selected element ancestors)
-        final Map<String, List<TableOfContentItemVO>> tocItemList = packageService.getTableOfContent(annex.getId(), TocMode.SIMPLIFIED_CLEAN);
+        final Map<String, List<TableOfContentItemVO>> tocItemList = packageService.getTableOfContent(annex.getMetadata().get().getRef(),
+        TocMode.SIMPLIFIED_CLEAN);
         eventBus.post(new FetchCrossRefTocResponseEvent(new TocAndAncestorsVO(tocItemList, elementAncestorsIds, messageHelper, structureContextProvider.get().getNumberingConfigs())));
     }
 
@@ -1578,7 +1749,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
         structureContextProvider.get().useDocumentTemplate(template);
         annexContext.useTemplate(template);
         annexContext.useAnnexId(documentId);
-        annexContext.useActionMessage(ContextAction.ANNEX_STRUCTURE_UPDATED, messageHelper.getMessage("operation.annex.switch."+ elementType +".structure"));
+        annexContext.useActionMessage(ContextAction.ANNEX_STRUCTURE_UPDATED, messageHelper.getMessage("operation.annex.switch." + elementType + ".structure"));
         annexContext.executeUpdateAnnexStructure();
         refreshView(elementType);
     }
@@ -1596,7 +1767,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
         }
         List<SearchMatchVO> matches = Collections.emptyList();
         try {
-            matches = searchService.searchText(getContent(annex), event.getSearchText(), event.matchCase, event.completeWords);
+            matches = searchService.searchTextForHighlight(getContent(annex), event.getSearchText(), event.matchCase, event.completeWords);
         } catch (Exception e) {
             eventBus.post(new NotificationEvent(Type.ERROR, "Error while searching{1}", e.getMessage()));
         }
@@ -1606,7 +1777,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
     }
 
     @Subscribe
-    void saveAndCloseAfterReplace(SaveAndCloseAfterReplaceEvent event){
+    void saveAndCloseAfterReplace(SaveAndCloseAfterReplaceEvent event) {
         // save document into repository
         Annex annex = getDocument();
 
@@ -1634,11 +1805,13 @@ class AnnexPresenter extends AbstractLeosPresenter {
                 getContent(annexFromSession),
                 event.getSearchText(),
                 event.getReplaceText(),
-                event.getSearchMatchVOs());
+                event.getSearchMatchVOs(),
+                annexFromSession.isTrackChangesEnabled());
 
         Annex annexUpdated = copyIntoNew(annexFromSession, updatedContent);
         httpSession.setAttribute("annex#" + getDocumentRef(), annexUpdated);
-        annexScreen.setContent(getEditableXml(annexUpdated));
+        annexScreen.setContent(getEditableXml(annexUpdated), annexUpdated.isTrackChangesEnabled());
+        annexScreen.setLiveDiffingRequired(annexUpdated.isLiveDiffingRequired());
         eventBus.post(new ReplaceAllMatchResponseEvent(true));
     }
 
@@ -1669,15 +1842,17 @@ class AnnexPresenter extends AbstractLeosPresenter {
                 source.getCollaborators(),
                 source.getMilestoneComments(),
                 source.getBaseRevisionId(),
+                source.isLiveDiffingRequired(),
                 source.getContributionStatus(),
                 source.getClonedFrom(),
                 updatedContentOptionObj,
-                source.getMetadata()
+                source.getMetadata(),
+                source.isTrackChangesEnabled()
         );
     }
 
     @Subscribe
-    void saveAfterReplace(SaveAfterReplaceEvent event){
+    void saveAfterReplace(SaveAfterReplaceEvent event) {
         // save document into repository
         Annex annex = getDocument();
 
@@ -1686,7 +1861,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
         annex = annexService.updateAnnex(annex, annexFromSession.getContent().get().getSource().getBytes(),
                 VersionType.MINOR, messageHelper.getMessage("operation.search.replace.updated"));
         if (annex != null) {
-            httpSession.setAttribute("annex#"+getDocumentRef(), annex);
+            httpSession.setAttribute("annex#" + getDocumentRef(), annex);
             eventBus.post(new DocumentUpdatedEvent());
             leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
             eventBus.post(new NotificationEvent(Type.INFO, "document.replace.success"));
@@ -1705,11 +1880,13 @@ class AnnexPresenter extends AbstractLeosPresenter {
                     getContent(annexFromSession),
                     event.getSearchText(),
                     event.getReplaceText(),
-                    Arrays.asList(event.getSearchMatchVO()));
+                    Arrays.asList(event.getSearchMatchVO()),
+                    annexFromSession.isTrackChangesEnabled());
 
             Annex annexUpdated = copyIntoNew(annexFromSession, updatedContent);
             httpSession.setAttribute("annex#" + getDocumentRef(), annexUpdated);
-            annexScreen.setContent(getEditableXml(annexUpdated));
+            annexScreen.setContent(getEditableXml(annexUpdated), annexUpdated.isTrackChangesEnabled());
+            annexScreen.setLiveDiffingRequired(annexUpdated.isLiveDiffingRequired());
             annexScreen.refineSearch(event.getSearchId(), event.getMatchIndex(), true);
         } else {
             annexScreen.refineSearch(event.getSearchId(), event.getMatchIndex(), false);
@@ -1720,7 +1897,7 @@ class AnnexPresenter extends AbstractLeosPresenter {
     void closeSearchBar(SearchBarClosedEvent event) {
         //Cleanup the session etc
         annexScreen.closeSearchBar();
-        httpSession.removeAttribute("annex#"+getDocumentRef());
+        httpSession.removeAttribute("annex#" + getDocumentRef());
         eventBus.post(new RefreshDocumentEvent());
     }
 
@@ -1730,15 +1907,61 @@ class AnnexPresenter extends AbstractLeosPresenter {
         String versionLabel = event.getVersionLabel();
         String versionTitle = event.getBaseVersionTitle();
         Map<String, Object> properties = new HashMap<>();
-        properties.put(CmisProperties.BASE_REVISION_ID.getId(), documentId + CMIS_PROPERTY_SPLITTER + versionLabel + CMIS_PROPERTY_SPLITTER + versionTitle);
-        Annex updatedAnnex = annexService.updateAnnex(documentId, properties, true);
+        properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.BASE_REVISION_ID), documentId + CMIS_PROPERTY_SPLITTER + versionLabel + CMIS_PROPERTY_SPLITTER + versionTitle);
+        Annex updatedAnnex = annexService.updateAnnex(getDocumentRef(), documentId, properties, true);
         VersionInfoVO versionInfoVO = getVersionInfo(updatedAnnex);
         versionInfoVO.setRevisedBaseVersion(versionLabel);
         versionInfoVO.setBaseVersionTitle(event.getBaseVersionTitle());
-        annexScreen.setContent(getEditableXml(updatedAnnex));
-        annexScreen.setDocumentVersionInfo(versionInfoVO);
+        annexScreen.setContent(getEditableXml(updatedAnnex), updatedAnnex.isTrackChangesEnabled());
+        annexScreen.setLiveDiffingRequired(updatedAnnex.isLiveDiffingRequired());
         eventBus.post(new NotificationEvent(NotificationEvent.Type.INFO, "document.base.version.changed.info",
                 versionLabel));
+    }
+
+    @Subscribe
+    void toggleLiveDiffingRequired(ToggleLiveDiffingRequiredEvent event) {
+        boolean liveDiffingRequired = event.isLiveDiffingRequired();
+        Annex updatedAnnex = updateLiveDiffingRequired(liveDiffingRequired);
+
+        NotificationEvent notification;
+        if (liveDiffingRequired) {
+            String baseRevisionId = updatedAnnex.getBaseRevisionId();
+            if (org.apache.commons.lang.StringUtils.isEmpty(baseRevisionId)) {
+                VersionVO versionVO = VersionsUtil.buildVersionVO(Arrays.asList(updatedAnnex), messageHelper).get(0);
+                updatedAnnex = updateBaseVersion(versionVO.getDocumentId(), versionVO.getVersionNumber().toString(),
+                        versionVO.getCheckinCommentVO().getTitle());
+                notification = new NotificationEvent(Type.INFO, "document.live.diffing.on.warning", versionVO.getVersionNumber().toString());
+            } else {
+                notification = new NotificationEvent(Type.INFO, "document.live.diffing.on");
+            }
+        } else {
+            notification = new NotificationEvent(Type.INFO, "document.live.diffing.off");
+        }
+
+        annexScreen.setLiveDiffingRequired(updatedAnnex.isLiveDiffingRequired());
+        annexScreen.setContent(getEditableXml(updatedAnnex), updatedAnnex.isTrackChangesEnabled());
+        eventBus.post(notification);
+
+    }
+
+    @Subscribe
+    public void enableTrackChanges(EnableTrackChangesEvent event) {
+        Map<String, Object> properties = new HashMap<>();
+        properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.TRACK_CHANGES_ENABLED), event.isEnabled());
+        Annex annex = annexService.updateAnnex(getDocumentRef(), documentId, properties, false);
+        populateTrackChangesContext(annex);
+    }
+
+    private Annex updateBaseVersion(String documentId, String versionLabel, String versionTitle) {
+        Map<String, Object> properties = new HashMap<>();
+        properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.BASE_REVISION_ID), documentId + CMIS_PROPERTY_SPLITTER + versionLabel + CMIS_PROPERTY_SPLITTER + versionTitle);
+        return annexService.updateAnnex(getDocumentRef(), documentId, properties, true);
+    }
+
+    private Annex updateLiveDiffingRequired(boolean liveDiffingRequired) {
+        Map<String, Object> properties = new HashMap<>();
+        properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.LIVE_DIFFING_REQUIRED), liveDiffingRequired);
+        return annexService.updateAnnex(getDocumentRef(), documentId, properties, true);
     }
 
     @Subscribe
@@ -1749,5 +1972,9 @@ class AnnexPresenter extends AbstractLeosPresenter {
     private boolean isClonedProposal() {
         cloneContext.setCloneProposalMetadataVO(cloneProposalMetadataVO);
         return cloneContext != null && cloneContext.isClonedProposal();
+    }
+
+    private void populateTrackChangesContext(Annex annex) {
+        this.trackChangesContext.setTrackChangesEnabled(annex.isTrackChangesEnabled());
     }
 }

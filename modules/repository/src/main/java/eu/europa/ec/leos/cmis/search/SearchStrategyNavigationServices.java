@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,9 +14,9 @@
 package eu.europa.ec.leos.cmis.search;
 
 import eu.europa.ec.leos.cmis.mapping.CmisProperties;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.LeosLegStatus;
-import eu.europa.ec.leos.model.filter.QueryFilter;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.repository.mapping.RepositoryProperties;
+import eu.europa.ec.leos.repository.mapping.RepositoryPropertiesMapper;
 import org.apache.chemistry.opencmis.client.api.CmisObject;
 import org.apache.chemistry.opencmis.client.api.Document;
 import org.apache.chemistry.opencmis.client.api.FileableCmisObject;
@@ -32,12 +32,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 class SearchStrategyNavigationServices extends SearchStrategyImpl {
 
     private static final Logger logger = LoggerFactory.getLogger(SearchStrategyNavigationServices.class);
+
+    private final static RepositoryPropertiesMapper repositoryPropertiesMapper = new CmisProperties();
     
     SearchStrategyNavigationServices(Session cmisSession) {
         super(cmisSession);
@@ -55,7 +56,7 @@ class SearchStrategyNavigationServices extends SearchStrategyImpl {
             documents = findChildren(folder, primaryType, context);
         }
         return documents.stream()
-                .filter(document -> categoryList.contains(document.getPropertyValue(CmisProperties.DOCUMENT_CATEGORY.getId())))
+                .filter(document -> categoryList.contains(document.getPropertyValue(repositoryPropertiesMapper.getId(RepositoryProperties.DOCUMENT_CATEGORY))))
                 .collect(Collectors.toList());
     }
 
@@ -63,7 +64,7 @@ class SearchStrategyNavigationServices extends SearchStrategyImpl {
         ItemIterable<CmisObject> children = folder.getChildren(context);
         return StreamSupport.stream(children.spliterator(), false)
                 .filter(cmisObject -> cmisObject.getType().getId().equals(primaryType))
-                .map(cmisObject -> (Document) cmisObject)
+                .map(Document.class::cast)
                 .collect(Collectors.toList());
     }
 

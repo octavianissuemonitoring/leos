@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,22 +14,23 @@
 package eu.europa.ec.leos.services.processor;
 
 
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.Content.Source;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.metadata.BillMetadata;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.Content.Source;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.metadata.BillMetadata;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.user.Collaborator;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
 import eu.europa.ec.leos.services.template.TemplateStructureService;
 import eu.europa.ec.leos.services.numbering.NumberService;
 import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
-import eu.europa.ec.leos.services.toc.StructureContext;
-import eu.europa.ec.leos.services.toc.StructureServiceImpl;
+import eu.europa.ec.leos.services.structure.StructureContext;
+import eu.europa.ec.leos.services.structure.StructureServiceImpl;
 import eu.europa.ec.leos.test.support.LeosTest;
-import eu.europa.ec.leos.vo.toc.NumberingConfig;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.NumberingConfig;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import io.atlassian.fugue.Option;
 import org.junit.Before;
 import org.junit.Test;
@@ -83,10 +84,14 @@ public class BillProcessorImplTest extends LeosTest {
     private StructureContext structureContext;
 
     @InjectMocks
+    protected DocumentLanguageContext documentLanguageContext = Mockito.spy(new DocumentLanguageContext());
+
+    @InjectMocks
     private StructureServiceImpl structureServiceImpl = Mockito.spy(new StructureServiceImpl());
 
     @InjectMocks
-    private BillProcessorImpl billProcessorImpl = new BillProcessorImpl(xmlContentProcessor, elementProcessor, tableOfContentProcessor, numberService, messageHelper, structureContextProvider);
+    private BillProcessorImpl billProcessorImpl = new BillProcessorImpl(xmlContentProcessor, elementProcessor, tableOfContentProcessor,
+            numberService, messageHelper, structureContextProvider, documentLanguageContext);
     // TODO test getArticleTemplate
     
     private String docTemplate;
@@ -96,9 +101,10 @@ public class BillProcessorImplTest extends LeosTest {
     @Before
     public void setUp(){
         docTemplate = "BL-023";
+        documentLanguageContext.setDocumentLanguage("en");
         byte[] bytesFile = getFileContent("/structure-test-bill-EC.xml");
         when(templateStructureService.getStructure(docTemplate)).thenReturn(bytesFile);
-        ReflectionTestUtils.setField(structureServiceImpl, "structureSchema", "toc/schema/structure_1.xsd");
+        ReflectionTestUtils.setField(structureServiceImpl, "structureSchema", "schema/structure/structure_1.xsd");
 
         tocItems = structureServiceImpl.getTocItems(docTemplate);
         numberingConfigs = structureServiceImpl.getNumberingConfigs(docTemplate);
@@ -131,7 +137,7 @@ public class BillProcessorImplTest extends LeosTest {
         final String articleId = "486";
 
         when(xmlContentProcessor.insertElementByTagNameAndId(argThat(is(originalByteContent)), argThat(is(any(String.class))), argThat(is(articleTag)),
-                argThat(is(articleId)), eq(before))).thenReturn(
+                argThat(is(articleId)), eq(before), eq(false))).thenReturn(
                 updatedByteContent);
         when(numberService.renumberArticles(updatedByteContent)).thenReturn(renumberdContent);
         when(xmlContentProcessor.doXMLPostProcessing(argThat(is(renumberdContent)))).thenReturn(renumberdContent);
@@ -165,8 +171,8 @@ public class BillProcessorImplTest extends LeosTest {
         final String articleTag = ARTICLE;
         final String articleId = "486";
 
-        when(elementProcessor.deleteElement(argThat(is(originalDocument)), argThat(is(articleId)),
-                argThat(is(articleTag)))).thenReturn(updatedByteContent);
+        when(elementProcessor.deleteElement(originalDocument, articleId,
+                articleTag, false)).thenReturn(updatedByteContent);
         when(xmlContentProcessor.insertAffectedAttributeIntoParentElements(argThat(is(updatedByteContent)), argThat(is(articleId)))).thenReturn(updatedByteContent);
         when(numberService.renumberArticles(argThat(is(updatedByteContent)))).thenReturn(renumberdContent);
         when(xmlContentProcessor.doXMLPostProcessing(argThat(is(renumberdContent)))).thenReturn(renumberdContent);
@@ -181,7 +187,7 @@ public class BillProcessorImplTest extends LeosTest {
         return new Bill(docId, "Legaltext", "login", Instant.now(), "login", Instant.now(),
                     "", "", "Version 1.0.0", "", VersionType.MAJOR,
                 true, "title", collaborators, Arrays.asList(""), "", "",
-                "", Option.some(content), Option.some(billMetadata));
+                "", Option.some(content), Option.some(billMetadata), false);
     }
     
     public byte[] getFileContent(String fileName) {

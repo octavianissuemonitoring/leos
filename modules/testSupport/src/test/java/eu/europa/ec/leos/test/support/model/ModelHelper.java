@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,10 +13,10 @@
  */
 package eu.europa.ec.leos.test.support.model;
 
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.metadata.BillMetadata;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.metadata.BillMetadata;
 import eu.europa.ec.leos.model.user.Collaborator;
 import eu.europa.ec.leos.model.user.Entity;
 import eu.europa.ec.leos.model.user.User;
@@ -60,7 +60,7 @@ public class ModelHelper {
         Bill bill = new Bill(docId, "Proposal", "login", Instant.now(), "login", Instant.now(),
                 "", "", "", "", VersionType.MINOR, true,
                 "title", collaborators, Arrays.asList(""),
-                null, "", "", Option.some(content), Option.some(billMetadata));
+                null, "", "", Option.some(content), Option.some(billMetadata), false);
         return bill;
     }
 }

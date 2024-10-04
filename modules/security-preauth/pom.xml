@@ -1,6 +1,6 @@
 <!--
 
-    Copyright 2017 European Commission
+    Copyright 2024 European Union
 
     Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
     You may not use this work except in compliance with the Licence.
@@ -16,9 +16,9 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>eu.europa.ec.digit.leos.pilot</groupId>
+        <groupId>eu.europa.ec.leos.pilot</groupId>
         <artifactId>leos-modules</artifactId>
-        <version>3.2.0</version>
+        <version>5.1.2</version>
     </parent>
 
     <artifactId>leos-security-preauth</artifactId>
@@ -26,12 +26,12 @@
 
     <dependencies>
         <dependency>
-            <groupId>eu.europa.ec.digit.leos.pilot</groupId>
+            <groupId>eu.europa.ec.leos.pilot</groupId>
             <artifactId>leos-domain</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>eu.europa.ec.digit.leos.pilot</groupId>
+            <groupId>eu.europa.ec.leos.pilot</groupId>
             <artifactId>leos-security</artifactId>
             <version>${project.version}</version>
         </dependency>

@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.1 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -22,9 +22,10 @@ import com.vaadin.data.provider.TreeDataProvider;
 import com.vaadin.ui.TreeGrid;
 
 import eu.europa.ec.leos.model.action.ActionType;
-import eu.europa.ec.leos.vo.toc.NumberingConfig;
+import eu.europa.ec.leos.vo.structure.NumberingConfig;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.toc.TocDropResult;
+import eu.europa.ec.leos.vo.structure.TocItem;
 
 public interface TocEditor {
 
@@ -42,7 +43,7 @@ public interface TocEditor {
 
     boolean checkIfConfirmDeletion(TreeData<TableOfContentItemVO> treeData, TableOfContentItemVO tableOfContentItemVO);
 
-    ActionType deleteItem(TreeGrid<TableOfContentItemVO> tocTree, TableOfContentItemVO tableOfContentItemVO);
+    ActionType deleteItem(TreeGrid<TableOfContentItemVO> tocTree, TableOfContentItemVO tableOfContentItemVO, boolean isTrackChangesEnabled);
     
     void undeleteItem(TreeGrid<TableOfContentItemVO> tocTree, TableOfContentItemVO tableOfContentItemVO);
     

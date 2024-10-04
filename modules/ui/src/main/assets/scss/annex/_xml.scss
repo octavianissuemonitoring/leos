@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /**
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -24,10 +24,6 @@
         doc[name="ANNEX" i] {
             @extend %xmlCoverPage;
             @extend %xmlSecondPage;
-
-            mainbody[leos\:origin="cn"], preface[leos\:origin="cn"] {
-                font-weight: bold;
-            }
 
             .cke_editable {
                 font-weight: normal;
@@ -56,13 +52,17 @@
         @extend %xmlHigherElements;
         @extend %xmlImage;
         @extend %documentFooter;
+        @extend %xmlGuidance;
+        @extend %xmlMainbody;
 
         @extend %xmlArticle;
         @extend %xmlArticleParagraph;
         @extend %xmlSubParagraph;
-        @extend %xmlArticleAlinea;
+        @extend %xmlArticlePointSubParagraph;
         @extend %xmlReference;
         @extend %xmlChangeDetails;
+
+        @extend %xmlTrackChanges;
 
         @include editor;
         

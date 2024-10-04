@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -47,6 +47,7 @@ define(function aknCitationMandateProfileModule(require) {
     plugins.push(require("plugins/leosPreventElementDeletion/leosPreventElementDeletionPlugin"));
     plugins.push(require("plugins/leosSpellChecker/leosSpellCheckerPlugin"));
     plugins.push(require("plugins/leosPreventSelectAll/leosPreventSelectAllPlugin"));
+    plugins.push(require("plugins/leosTextHighlight/leosTextHighlightPlugin"));
 
     var pluginNames=[];
     var specificConfig={};
@@ -72,7 +73,7 @@ define(function aknCitationMandateProfileModule(require) {
         // comma-separated list of plugins to be loaded
         plugins: "toolbar,wysiwygarea,elementspath," +
                  "clipboard,undo,pastefromword,basicstyles,specialchar,enterkey," +
-                 "button,dialog,dialogui,contextmenu,menubutton,widget",
+                 "button,dialog,dialogui,contextmenu,menubutton,widget,colorbutton",
         // comma-separated list of toolbar button names that must not be rendered
         removeButtons: "Bold,Italic,Underline,Strike,TextColor,PasteFromWord",
         // comma-separated list of additional plugins to be loaded
@@ -123,6 +124,8 @@ define(function aknCitationMandateProfileModule(require) {
             name : "mode"
         }, {
             name : "about"
+        }, {
+            name : "colors"
         } ]
     };
     // adding the specific configs coming from the plugins.

@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -23,15 +23,16 @@ define(function actionHandlerModule(require) {
         log.debug("Setting up action handler...");
         if (connector.editorChannel) {
             let channel = connector.editorChannel;
-            let subscriptions = connector.actionSubscriptions || [];
+            if(channel.bus?.subscriptions) {
+                channel.bus.unsubscribeFor({"topic": "actions.insert.*.element"});
+                channel.bus.unsubscribeFor({"topic": "actions.edit.element"});
+                channel.bus.unsubscribeFor({"topic": "actions.delete.element"});
+            }
+            connector.actionSubscriptions = [];
             // subscribe to editor channel action topics
-            let insertAction = channel.subscribe("actions.insert.*.element", _insertElementAction.bind(undefined, connector));
-            subscriptions.push(insertAction);
-            let editAction = channel.subscribe("actions.edit.element", _editElementAction.bind(undefined, connector));
-            subscriptions.push(editAction);
-            let deleteAction = channel.subscribe("actions.delete.element", _deleteElementAction.bind(undefined, connector));
-            subscriptions.push(deleteAction);
-            connector.actionSubscriptions = subscriptions;
+            connector.actionSubscriptions.push(channel.subscribe("actions.insert.*.element", _insertElementAction.bind(undefined, connector)));
+            connector.actionSubscriptions.push(channel.subscribe("actions.edit.element", _editElementAction.bind(undefined, connector)));
+            connector.actionSubscriptions.push(channel.subscribe("actions.delete.element", _deleteElementAction.bind(undefined, connector)));
         }
     }
 
@@ -56,16 +57,26 @@ define(function actionHandlerModule(require) {
                 currentInstance.fire("close");
                 connector.editElementAction(data);
             } else {
-                currentInstance.readOnly = false;
-                var isSaved = currentInstance.fire("save", {
-                    data: currentInstance.getData()
-                });
-                if (isSaved) {
+                if (currentInstance.fire("canBeSaved")) {
+                    currentInstance.readOnly = false;
+                    currentInstance.fire("save", {
+                        data: currentInstance.getData(),
+                        isSaveAndClose: true
+                    });
                     currentInstance.fire("close");
+                    connector.editElementAction(data);
+                } else {
+                    _cancelActionElement(data.elementId);
                 }
-                connector.editElementAction(data);
             }
         }
+    }
+
+    function _cancelActionElement(elementId) {
+        CKEDITOR.fire("editorInitEnds");
+        let element = document.querySelector(`#${elementId}`);
+        $(element).css( "pointer-events", "all" );
+        $(element).next().children().css( "pointer-events", "all" );
     }
 
     function _getCurrentEditorInstance() {

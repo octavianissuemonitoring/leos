@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,10 +14,9 @@
 package eu.europa.ec.leos.ui.view.document;
 
 import com.vaadin.server.StreamResource;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.LeosMetadata;
-import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.domain.vo.SearchMatchVO;
 import eu.europa.ec.leos.model.action.ContributionVO;
@@ -28,7 +27,7 @@ import eu.europa.ec.leos.ui.view.ComparisonDisplayMode;
 import eu.europa.ec.leos.ui.view.TriFunction;
 import eu.europa.ec.leos.vo.coedition.CoEditionVO;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.web.event.view.document.CheckElementCoEditionEvent.Action;
 import eu.europa.ec.leos.web.model.VersionInfoVO;
 import eu.europa.ec.leos.web.support.xml.DownloadStreamResource;
@@ -36,6 +35,7 @@ import eu.europa.ec.leos.web.support.xml.DownloadStreamResource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -46,7 +46,7 @@ interface DocumentScreen {
 
     void setDocumentVersionInfo(VersionInfoVO versionInfoVO);
 
-    void refreshContent(final String documentContent);
+    void refreshContent(final String documentContent, boolean trackChangesEnabled);
 
     void populateMarkedContent(String comparedContent, String comparedInfo, Bill original, Bill current);
 
@@ -54,7 +54,7 @@ interface DocumentScreen {
 
     void setToc(List<TableOfContentItemVO> tableOfContentItemVoList);
     
-    void showElementEditor(String elementId, String elementTagName, String elementContent, String alternatives);
+    void showElementEditor(String elementId, String elementTagName, String elementContent, String alternatives, List<LeosPermission> permissions);
 
     void refreshElementEditor(String elementId, String elementTagName, String elementContent);
     
@@ -88,6 +88,8 @@ interface DocumentScreen {
 
     void initAnnotations(DocumentVO bill, String proposalRef, String connectedEntity);
 
+    void initTrackChanges(String proposalRef);
+
     void scrollToMarkedChange(final String elementId);
 
     void scrollTo(final String elementId);
@@ -119,8 +121,9 @@ interface DocumentScreen {
 
     void showVersion(String content, String versionInfo);
 
-    void showRevision(String content, String contributionStatus, ContributionVO contributionVO,
-                      List<TocItem> tocItemList);
+    void showRevision(String content, ContributionVO contributionVO, List<TocItem> tocItemList, List<LeosPermission> permissionsForRevision, List<LeosPermission> permissionsForOriginal);
+
+    void showRevisionWithSidebar(String versionContent, ContributionVO contributionVO, List<TocItem> tocItemList, String temporaryAnnotationsId, List<LeosPermission> permissionsForRevision, List<LeosPermission> permissionsForOriginal);
 
     void disableMergePane();
 
@@ -170,4 +173,8 @@ interface DocumentScreen {
     void saveDoneForReplacedItems();
 
     boolean isCoverPageVisible();
+
+    void confirmRenumberDocument();
+
+    Optional<ContributionVO> findContributionAndShowTab(String revisionVersion);
 }

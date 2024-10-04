@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,10 +14,9 @@
 package eu.europa.ec.leos.repository.document;
 
 
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.metadata.ProposalMetadata;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
 import org.springframework.security.access.prepost.PostAuthorize;
 
@@ -68,15 +67,17 @@ public interface ProposalRepository {
     /**
      * Updates a [Proposal] document with the given metadata.
      *
+     *
+     * @param ref
      * @param id       the ID of the proposal document to update.
      * @param metadata the metadata of the proposal.
      * @return the updated proposal document.
      */
-    Proposal updateProposal(String id, ProposalMetadata metadata);
+    Proposal updateProposal(String ref, String id, ProposalMetadata metadata);
 
     Proposal updateProposal(String id, List<String> milestoneComments, byte[] content, VersionType versionType, String comment);
 
-    Proposal updateMilestoneComments(String id, List<String> milestoneComments);
+    Proposal updateMilestoneComments(String ref, String id, List<String> milestoneComments);
 
     /**
      * Updates a [Proposal] document with the given content and metadata properties.
@@ -130,21 +131,24 @@ public interface ProposalRepository {
     /**
      * Updates a [Proposal] metadata properties.
      *
+     * @param ref
      * @param id       the ID of the proposal document to update.
      * @param properties the cmis metadata properties to update.
      * @return the updated proposal document.
      */
-    Proposal updateProposal(String id, Map<String, Object> properties);
+    Proposal updateProposal(String ref, String id, Map<String, Object> properties);
 
     /**
      * Updates a [Proposal] document with the given metadata properties.
      *
+     *
+     * @param ref
      * @param id       the ID of the proposal document to update.
      * @param properties the metadata properties of the proposal.
      * @param latest
      * @return the updated proposal document.
      */
-    Proposal updateProposal(String id, Map<String, Object> properties, boolean latest);
+    Proposal updateProposal(String ref, String id, Map<String, Object> properties, boolean latest);
 
     /**
      * Updates a [Proposal] document with the given content.
@@ -181,4 +185,12 @@ public interface ProposalRepository {
     Integer findRecentMinorVersionsCount(String documentId, String documentRef);
 
     Proposal findFirstVersion(String ref);
+
+
+    /**
+     * Only to be used internally to get the proposal document using ref.
+     * @param ref
+     * @return
+     */
+    Proposal getProposalByRef(String ref);
 }

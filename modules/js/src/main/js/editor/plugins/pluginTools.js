@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -70,9 +70,14 @@ define(function pluginToolsModule(require) {
         var filterList = [];
         var config = transformationConfigResolver._.resolverConfigs.from;
         for (var el in config) {
-            var entry = el.split("/")[0] + '[*]'; //allow attributes and classes
-            if (filterList.indexOf(entry) <= -1) {
-                filterList.push(entry);
+            var entryArr = el.split("/");
+            for(var i=0; i < entryArr.length; i++) {
+                if(entryArr[i] !== 'text') {
+                    var entry = entryArr[i] + '[*]'; //allow attributes and classes
+                    if (filterList.indexOf(entry) <= -1) {
+                        filterList.push(entry);
+                    }
+                }
             }
         }
         return filterList.join("; ");

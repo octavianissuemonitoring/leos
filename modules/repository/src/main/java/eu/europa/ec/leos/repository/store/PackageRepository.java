@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,13 +13,15 @@
  */
 package eu.europa.ec.leos.repository.store;
 
-import eu.europa.ec.leos.domain.cmis.LeosExportStatus;
-import eu.europa.ec.leos.domain.cmis.LeosLegStatus;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.ExportDocument;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
-import eu.europa.ec.leos.domain.cmis.document.LeosDocument;
+import eu.europa.ec.leos.domain.repository.LeosExportStatus;
+import eu.europa.ec.leos.domain.repository.LeosLegStatus;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.LinkedPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.ExportDocument;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.document.LeosDocument;
+import eu.europa.ec.leos.vo.response.FavouritePackageResponse;
 
 import java.util.List;
 
@@ -37,9 +39,12 @@ public interface PackageRepository {
      *
      * @param path the path where to create the package.
      * @param name the name of the package.
+     * @param originRef
+     * @param language
+     * @param isTranslated
      * @return the created package.
      */
-    LeosPackage createPackage(String path, String name);
+    LeosPackage createPackage(String path, String name, String originRef, String language, Boolean isTranslated);
 
     /**
      * Deletes a [LeosPackage] with the specified characteristics.
@@ -73,10 +78,20 @@ public interface PackageRepository {
     /**
      * Updating Leg document status.
      *
+     * @param ref
      * @param id     the leg document id.
      * @param status the updated status.
      */
-    LegDocument updateLegDocument(String id, LeosLegStatus status);
+    LegDocument updateLegDocument(String ref, String id, LeosLegStatus status);
+
+    /**
+     * Updating Leg document contained documents.
+     *
+     * @param ref
+     * @param id     the leg document id.
+     * @param containedDocuments the updated contained documents.
+     */
+    LegDocument updateLegDocument(String ref, String id, List<String> containedDocuments);
 
     /**
      * Updating Leg document status and content.
@@ -96,6 +111,48 @@ public interface PackageRepository {
      * @return the found package.
      */
     LeosPackage findPackageByDocumentId(String documentId);
+
+    /**
+     * Finds a [LeosPackage] with the specified characteristics.
+     *
+     * @param packageId the ID of the package.
+     * @return the found package.
+     */
+    LeosPackage findPackageByPackageId(String packageId);
+
+    /**
+     * Finds a [LinkedPackage] with the specified characteristics.
+     *
+     * @param pkgId the ID of the package.
+     * @return the found package.
+     */
+    List<LinkedPackage> findLinkedPackageByPackageId(String pkgId);
+
+    /**
+     * Finds a [LinkedPackage] with the specified characteristics.
+     *
+     * @param linkedPkgId the ID of the package.
+     * @return the found linked package.
+     */
+    LinkedPackage findLinkedPackageByLinkedPackageId(String linkedPkgId);
+
+    /**
+     * Finds a [LeosPackage] with the specified characteristics.
+     *
+     * @param documentRef the doc ref of a document inside the package.
+     * @param type the type class of the document.
+     * @return the found package.
+     */
+    <D extends LeosDocument> LeosPackage findPackageByDocumentRef(String documentRef, Class<? extends D> type);
+
+    /**
+     * Finds a [FavouritePackageResponse] from ref and userId.
+     *
+     * @param ref the doc ref of a document inside the package.
+     * @param userId the userId of logged user.
+     * @return the found FavouritePackageResponse.
+     */
+    FavouritePackageResponse getFavouritePackage(String ref, String userId);
 
     /**
      * Finds documents with the specified characteristics.
@@ -179,18 +236,19 @@ public interface PackageRepository {
     /**
      * Updating Export document status.
      *
+     * @param ref
      * @param id     the export document id.
      * @param status the updated status.
      */
-    ExportDocument updateExportDocument(String id, LeosExportStatus status);
+    ExportDocument updateExportDocument(String ref, String id, LeosExportStatus status);
 
     /**
      * Updating Export document status.
-     *
+     * @param ref
      * @param id     the export document id.
      * @param comments the updated comments.
      */
-    ExportDocument updateExportDocument(String id, List<String> comments);
+    ExportDocument updateExportDocument(String ref, String id, List<String> comments);
 
     /**
      * Deleting Export document.

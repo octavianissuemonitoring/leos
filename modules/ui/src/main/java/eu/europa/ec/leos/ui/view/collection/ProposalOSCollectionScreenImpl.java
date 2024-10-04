@@ -1,5 +1,5 @@
 /*
- * Copyright 2020 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -22,6 +22,7 @@ import com.vaadin.server.VaadinResponse;
 import com.vaadin.spring.annotation.SpringComponent;
 import com.vaadin.spring.annotation.ViewScope;
 import com.vaadin.ui.MenuBar;
+import com.vaadin.ui.UI;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.i18n.LanguageHelper;
@@ -37,9 +38,11 @@ import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.ui.event.view.collection.DeleteCollectionEvent;
 import eu.europa.ec.leos.ui.event.view.collection.DownloadProposalEvent;
 import eu.europa.ec.leos.ui.event.view.collection.ExportProposalEvent;
+import eu.europa.ec.leos.ui.wizard.document.CreateSupportDocumentWizard;
+import eu.europa.ec.leos.vo.catalog.CatalogItem;
 import eu.europa.ec.leos.web.support.UrlBuilder;
 import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.services.user.UserHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
@@ -48,6 +51,7 @@ import org.vaadin.dialogs.ConfirmDialog;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 
 @ViewScope
 @SpringComponent
@@ -105,6 +109,7 @@ public class ProposalOSCollectionScreenImpl extends CollectionScreenImpl {
         exportCollectionToPdf.setDescription(messageHelper.getMessage("collection.description.menuitem.export.pdf"));
 
         downloadCollection.setDescription(messageHelper.getMessage("collection.description.button.download.legiswrite"));
+
     }
 
     @Override
@@ -136,6 +141,14 @@ public class ProposalOSCollectionScreenImpl extends CollectionScreenImpl {
             }
         };
         fileDownloader.extend(downloadCollection);
+    }
+
+    @Override
+    public void showSupportDocumentWizard(List<CatalogItem> templates, List<String> templateDocPresent) {
+        CreateSupportDocumentWizard createSupportDocumentWizard = new CreateSupportDocumentWizard(templates, templateDocPresent, messageHelper, langHelper, eventBus, cfgHelper);
+        UI.getCurrent().addWindow(createSupportDocumentWizard);
+        createSupportDocumentWizard.focus();
+        createSupportingDocumentsButton.setEnabled(Boolean.valueOf(cfgHelper.getProperty("leos.supporting.documents.enable")));
     }
 
     private void initExportPdfDownloader() {

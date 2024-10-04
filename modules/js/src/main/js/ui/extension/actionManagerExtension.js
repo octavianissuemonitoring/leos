@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -25,6 +25,10 @@ define(function actionManagerExtensionModule(require) {
 
     // configuration
     var EDITOR_CHANNEL_CFG = CONFIG.channels.editor;
+    var IGNORE_EDIT_CLICK = {
+        elementName: ["A", "AUTHORIALNOTE", "HYPOTHESIS-HIGHLIGHT", "MREF", "REF", "IMG", "GUIDANCE","INLINE"],
+        elementClass: ["leos-soft-move-label", "leos-content-soft-removed"]
+    };
 
     var actionsListOpened = false;
     var zIndex = 1;
@@ -93,9 +97,13 @@ define(function actionManagerExtensionModule(require) {
 
     function _registerActionsHandler(connector, $rootElement) {
         // register delegated event handlers for content
-        // LEOS-2764 Listening on 'mouseup' events for double clicks in place of
-        //  'dblclick' to avoid that double click will be managed by annotate
-        $rootElement.on("mouseup.actions", ".leos-editable-content", _handleDoubleClickAction.bind(undefined, connector, "edit"));
+        if(connector.getState().isAngularUI){
+            $rootElement.on("click.actions", ".leos-editable-content", _handleElementClickAction.bind(undefined, connector, "edit"));
+        } else {
+            // LEOS-2764 Listening on 'mouseup' events for double clicks in place of
+            // 'dblclick' to avoid that double click will be managed by annotate
+            $rootElement.on("mouseup.actions", ".leos-editable-content", _handleDoubleClickAction.bind(undefined, connector, "edit"));
+        }
         // register delegated event handlers for widgets
         $rootElement.on("click.actions", "[data-widget-type='insert.before']", _handleAction.bind(undefined, connector, "insert.before"));
         $rootElement.on("click.actions", "[data-widget-type='edit']", _handleAction.bind(undefined, connector, "edit"));
@@ -115,8 +123,10 @@ define(function actionManagerExtensionModule(require) {
             }
         });
 
-        EDITABLE_ELEMENTS = EDITABLE_ELEMENTS.substr(0, EDITABLE_ELEMENTS.length - 2);
-
+        EDITABLE_ELEMENTS = EDITABLE_ELEMENTS.substring(0, EDITABLE_ELEMENTS.length - 2);
+        $rootElement.off("mouseenter.actions");
+        $rootElement.off("mouseleave.actions");
+        $rootElement.off("click.actions");
         $rootElement.on("mouseenter.actions", EDITABLE_ELEMENTS, _attachActions.bind(undefined, connector));
         $rootElement.on("mouseleave.actions", EDITABLE_ELEMENTS, _detachActions.bind(undefined, connector));
 
@@ -131,8 +141,13 @@ define(function actionManagerExtensionModule(require) {
 
     function _registerEditorChannelSubscriptions(connector, $rootElement) {
         if (connector.editorChannel) {
-            connector.editorChannel.subscribe("editor.open", _editorOpen.bind(undefined, connector));
-            connector.editorChannel.subscribe("editor.close", _editorClose.bind(undefined, connector));
+            let channel = connector.editorChannel;
+            if(channel.bus?.subscriptions) {
+                channel.bus.unsubscribeFor({"topic": "editor.open"});
+                channel.bus.unsubscribeFor({"topic": "editor.close"});
+            }
+            channel.subscribe("editor.open", _editorOpen.bind(undefined, connector));
+            channel.subscribe("editor.close", _editorClose.bind(undefined, connector));
         }
     }
 
@@ -164,7 +179,11 @@ define(function actionManagerExtensionModule(require) {
     function _editorOpen(connector, data) {
         connector.editedElementsIdList.push(data.elementId);
         let element = document.getElementById(data.elementId);
-        _hideActionButtons(element.actions, element);
+        if(element?.actions){
+            _hideActionButtons(element.actions, element);
+            $(element.actions).remove();
+            element.actions = null;
+        }
     }
 
     function _editorClose(connector, data) {
@@ -231,26 +250,44 @@ define(function actionManagerExtensionModule(require) {
             let $element = $(element);
             $element.addClass("leos-editable-content");
 
-            var elementHeigh = element.clientHeight;
-            var remainingSpace = _getRemainingSpace($element, elementHeigh, showActionsList);
+            var elementHeight = element.clientHeight;
+            if(elementHeight === 0){
+                elementHeight = $('#'+$element[0].id)[0].clientHeight;
+            }
+            var remainingSpace = _getRemainingSpace($element, elementHeight, showActionsList);
             var top = (remainingSpace / 3.33);
 
             let tocItemElement = tocItemsList.find(function(e){return e.aknTag.toLowerCase() === element.tagName.toLowerCase()});
             var left_position;
 
-            if (tocItemElement && tocItemElement.actionsPosition && 'LEFT' === tocItemElement.actionsPosition) {
-                left_position = $element.position().left - 30;
-            } else {
-                left_position = $element.position().left + element.offsetWidth - 5;
+            var offsetLeft = $element[0].offsetLeft;
+            if(offsetLeft === 0){
+                offsetLeft = $('#'+$element[0].id)[0].offsetLeft;
             }
 
+            if (
+              tocItemElement &&
+              tocItemElement.actionsPosition &&
+              "LEFT" === tocItemElement.actionsPosition
+            ) {
+              left_position = offsetLeft - 30;
+            } else {
+                var offsetWidth = element.offsetWidth;
+                if(offsetWidth === 0){
+                    offsetWidth = $('#'+$element[0].id)[0].offsetWidth;
+                }
+                left_position = offsetLeft + offsetWidth + 10;
+            }
+            var elementOffsetTop = $element[0].offsetTop;
+            if(elementOffsetTop === 0){
+                elementOffsetTop = $('#'+$element[0].id)[0].offsetTop;
+            }
             $actions.css({
-                top: $element.position().top - top,
-                left: left_position,
-                height: elementHeigh + remainingSpace,
-                zIndex: zIndex++ //last inserted has the precedence
+              top: elementOffsetTop - top,
+              left: left_position,
+              height: elementHeight + remainingSpace,
+              zIndex: zIndex++, //last inserted has the precedence
             });
-
 
         }
 
@@ -261,10 +298,13 @@ define(function actionManagerExtensionModule(require) {
             } else {
                 $actions.children().css({display: "inline-block"})
                 $($actions.children()[0]).css({display: "none"})
+                if(isCoedition($(element))){
+                    $actions.children("[data-widget-type='delete']").css({display: "none"});
+                }
             }
             actionsListOpened = !actionsListOpened;
         } else {
-            $(actions.children[0]).css({display: "inline-block"})
+            $($actions.children()[0]).css({display: "inline-block"});
         }
     }
 
@@ -296,7 +336,24 @@ define(function actionManagerExtensionModule(require) {
 
     function _hideActionButtons(actions, element) {
         $(actions).children().css({display: "none"});
-        $(element).removeClass("leos-editable-content");
+        $(element).removeClass("leos-editable-content").filter("[class='']").removeAttr("class");
+    }
+
+    function _handleElementClickAction(connector, action, event) {
+        const selection = window.getSelection();
+
+        // Means the event was fired from single click and not selection
+        if (selection.isCollapsed && selection.type === "Caret") {
+            // Ignore clicks coming from specific elements
+            const shouldBeIgnored = connector.getState().isAngularUI &&
+                (IGNORE_EDIT_CLICK.elementName.includes(event.target.nodeName) ||
+                 IGNORE_EDIT_CLICK.elementClass.some((cl) => event.target?.classList?.contains(cl)) ||
+                 IGNORE_EDIT_CLICK.elementName.includes(event.target?.offsetParent?.nodeName)
+                );
+            if (!shouldBeIgnored) {
+                _handleAction(connector, "edit", event);
+            }
+        }
     }
 
     function _handleDoubleClickAction(connector, action, event) {
@@ -304,6 +361,7 @@ define(function actionManagerExtensionModule(require) {
             _handleAction(connector, "edit", event)
         }
     }
+
 
     function _isCouncilInstance(connector) {
         return UTILS.COUNCIL_INSTANCE === connector.instanceType;
@@ -332,10 +390,13 @@ define(function actionManagerExtensionModule(require) {
             };
             var topic = "actions." + action + ".element";
             if (action == 'edit') {
+                var cursorAndChildPos = getTextPositionFromElement(event.target, event.originalEvent.clientX, event.originalEvent.clientY);
+                data.elementCursorPos = cursorAndChildPos[0];
+                data.elementCursorChildPos = cursorAndChildPos[1];
+                data.elementCursorId = getElementIdForCursorPos(event.target);
                 var id = setInterval(function() {
                     if (!connector.semaphoreInitEditorOngoing) {
                         CKEDITOR.fire("editorInitOngoing");
-                        connector.semaphoreInitEditorOngoing = true;
                         if (connector.editorChannel) {
                             connector.editorChannel.publish(topic, data);
                         }
@@ -348,6 +409,72 @@ define(function actionManagerExtensionModule(require) {
         }
     }
 
+    function isElementTransformedToText(node) {
+        // For External References or Annotation Elements
+        return node.nodeType === Node.ELEMENT_NODE
+            && ((node.localName === "a" && node.hasAttribute("data-ref2link-initial"))
+                || (node.localName === "hypothesis-highlight"));
+    }
+
+    function getTextPositionFromElement(element, clickX, clickY) {
+        var posFound = 0;
+        var childIndex = 0;
+        if (element.localName === 'paragraph' || element.localName === 'subparagraph' || element.localName === 'point') {
+            var elementToFind = new CKEDITOR.dom.element(element);
+            elementToFind = elementToFind.findOne("aknp");
+            if (elementToFind) {
+                element = elementToFind.$;
+            }
+        }
+        if (element.localName !== 'num') {
+            var nodes = element.childNodes;
+            var sizeOfLastTextNode = 0;
+            var cumulativeSizeForElementTransformedToText = 0;
+            var countElementsTransformedToText = 0;
+            var countEmptyElements = 0;
+            var selection = window.getSelection();
+            for (var i = 0; i < nodes.length; i++) {
+                var node = nodes[i];
+                if (node.textContent && node.textContent === "") {
+                    countEmptyElements++;
+                    continue;
+                }
+                if (isElementTransformedToText(node)) {
+                    cumulativeSizeForElementTransformedToText = cumulativeSizeForElementTransformedToText + sizeOfLastTextNode + node.textContent.length;
+                    countElementsTransformedToText++;
+                } else if (node.nodeType === Node.TEXT_NODE) {
+                    sizeOfLastTextNode = node.textContent.length;
+                    if (node === selection.anchorNode) {
+                        break
+                    }
+                } else {
+                    cumulativeSizeForElementTransformedToText = 0;
+                }
+            }
+            if(selection?.anchorNode?.parentNode?.childNodes) {
+                childIndex = Array.prototype.indexOf.call(selection.anchorNode.parentNode.childNodes, selection.anchorNode) - (countElementsTransformedToText*2) - countEmptyElements;
+            }
+            posFound = selection.anchorOffset + cumulativeSizeForElementTransformedToText;
+        }
+        return [posFound, childIndex];
+    }
+
+    function getElementIdForCursorPos(element) {
+        var id = "";
+        if (element.localName === "num" && element.parentElement && element.parentElement.localName === "article") {
+            id = element.nextElementSibling.id;
+        } else {
+            var elementsWithoutValidId = ["num", "aknp", "content", "mp", "inline"];
+            var selection = window.getSelection();
+            var elementToGetId = selection.anchorNode.parentElement;
+            while (elementToGetId.parentElement && elementsWithoutValidId.includes(elementToGetId.localName)) {
+                elementToGetId = elementToGetId.parentElement;
+            }
+            id = elementToGetId.id;
+        }
+        return id;
+    }
+
     function _disableActions($element){
         $element.css("pointer-events", "none" );
         $element.parents('.leos-actions').children().css( "pointer-events", "none" );
@@ -358,13 +485,17 @@ define(function actionManagerExtensionModule(require) {
         $(element).css( "pointer-events", "all" );
         $(element).next().children().css( "pointer-events", "all" );
     }
-
     function _isValidAction(action, elementId, elementType, editable, deletable, user) {
         if (action && elementId && elementType) {
             return ((!editable && action === "edit") ||
                 (!deletable && action === "delete")) ? false : true;
         }
         return false;
+    }
+
+    function _cancelActionElement(elementId) {
+        CKEDITOR.fire("editorInitEnds");
+        _enableActions(elementId);
     }
 
     // handle connector unregistration from server-side
@@ -381,7 +512,7 @@ define(function actionManagerExtensionModule(require) {
     function _setupEditorChannel(connector) {
         // retrieve editor channel
         connector.editorChannel = postal.channel(EDITOR_CHANNEL_CFG.name);
-        connector.enableActions = _enableActions;
+        connector.cancelActionElement = _cancelActionElement;
     }
 
     function _teardownEditorChannel(connector) {
@@ -393,16 +524,21 @@ define(function actionManagerExtensionModule(require) {
         let actions = element.actions;
         if (!actions) {
             let $element = $(element);
-            let actionString = _generateActions($element, _getEditable($element), _getDeletable($element), connector);
-            actions = ($.parseHTML(actionString))[0];
-            $element.after(actions);
+            let nextSibling = $element.next();
+            if(nextSibling && nextSibling[0]?.tagName == 'DIV' && nextSibling.hasClass('leos-actions')){
+                actions = nextSibling;
+            }else{
+                let actionString = _generateActions($element, _getEditable($element), _getDeletable($element), connector);
+                actions = ($.parseHTML(actionString))[0];
+                $element.after(actions);
+            }
         }
         return actions;
     }
 
     function _insertBeforeAndAfterIcon($element, deletable, connector) {
         var insertBeforeAndAfter;
-        let type = _getType($element);
+        let type = _getType($element).toLowerCase();
         switch (type) {
             case 'citation':
             case 'recital':
@@ -413,6 +549,8 @@ define(function actionManagerExtensionModule(require) {
             case 'subparagraph':
             case 'point':
             case 'indent':
+            case 'block':
+            case 'crossHeading':
             case 'alinea': {
                 insertBeforeAndAfter = deletable;
                 break;
@@ -433,10 +571,17 @@ define(function actionManagerExtensionModule(require) {
         return deletable;
     }
 
+    function isCoedition($element){
+       return $element && $element[0]?.previousSibling?.hasAttribute('class')
+        && $element[0]?.previousSibling?.getAttribute('class').includes('leos-user-coedition');
+    }
+
     function _generateActions($element, editable, deletable, connector) {
         let type = _getType($element);
         type = type === 'level' ? 'point' : type;
-        type = type === 'alinea' ? 'sub-point' : type;
+        type = type === 'alinea' || type === 'subparagraph' ? 'sub-point' : type;
+        type = type === 'crossHeading' ? 'crossheading' : type;
+        type = type === 'block' ? 'crossheading' : type;
         var insertBeforeAndAfter = _insertBeforeAndAfterIcon($element, deletable, connector);
         editable = editable || (editable && $element.attr('leos\:optionlist'));
         deletable = _isDeletable($element, deletable, connector);

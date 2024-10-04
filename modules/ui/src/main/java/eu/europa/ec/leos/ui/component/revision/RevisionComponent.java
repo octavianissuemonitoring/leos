@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -28,10 +28,11 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.VerticalLayout;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.action.ContributionVO;
+import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.ui.component.LeosDisplayField;
 import eu.europa.ec.leos.ui.component.navigation.NavigationHelper;
@@ -79,11 +80,14 @@ public class RevisionComponent<T extends XmlDocument> extends CustomComponent im
     private int contributionSelection = 0;
     private String acceptSelectedChanges;
     private String acceptAllOption;
+    private List<LeosPermission> permissionsForRevision;
 
-    public RevisionComponent(EventBus eventBus, MessageHelper messageHelper, SecurityContext securityContext) {
+    public RevisionComponent(EventBus eventBus, MessageHelper messageHelper, SecurityContext securityContext,
+            List<LeosPermission> permissionsForRevision) {
         this.eventBus = eventBus;
         this.messageHelper = messageHelper;
         this.securityContext = securityContext;
+        this.permissionsForRevision = permissionsForRevision;
 
         setSizeFull();
         VerticalLayout revisionLayout = new VerticalLayout();
@@ -321,7 +325,11 @@ public class RevisionComponent<T extends XmlDocument> extends CustomComponent im
         scrollPaneExtension.getState().containerSelector = ".leos-revision-content";
         SliderPinsExtension<LeosDisplayField> sliderPins = new SliderPinsExtension<>(revisionContent, getSelectorStyleMap());
         NavigationHelper navHelper = new NavigationHelper(sliderPins);
-        new MergeContributionExtension<>(revisionContent, eventBus);
+        MergeContributionExtension<LeosDisplayField, String> mergeContributionExtension = new MergeContributionExtension<>(revisionContent, eventBus);
+        mergeContributionExtension.getState().setCanAccept(permissionsForRevision.stream()
+                .anyMatch(leosPermission -> leosPermission.equals(LeosPermission.CAN_ACCEPT_CHANGES)));
+        mergeContributionExtension.getState().setCanReject(permissionsForRevision.stream()
+                .anyMatch(leosPermission -> leosPermission.equals(LeosPermission.CAN_REJECT_CHANGES)));
         this.eventBus.register(navHelper);//Registering helper object to eventBus. Presently this method is called only once if multiple invocation occurs in future will need to unregister the object on close of document.
         return revisionContent;
     }
@@ -335,7 +343,7 @@ public class RevisionComponent<T extends XmlDocument> extends CustomComponent im
         return selectorStyleMap;
     }
 
-    public void populateRevisionContent(String revisionContentText, LeosCategory leosCategory, String contributionStatus, ContributionVO contributionVO) {
+    public void populateRevisionContent(String revisionContentText, LeosCategory leosCategory, ContributionVO contributionVO) {
         this.contributionVO = contributionVO;
         applyButton.setEnabled(false);
         revisionContent.addStyleName(leosCategory.name().toLowerCase());
@@ -343,7 +351,7 @@ public class RevisionComponent<T extends XmlDocument> extends CustomComponent im
                 replaceAll("(?i) leos:softmove_to=\"", " leos:softmove_to=\"revision-").
                 replaceAll("(?i) leos:softmove_from=\"", " leos:softmove_from=\"revision-"));
 
-        if (ContributionVO.ContributionStatus.CONTRIBUTION_DONE.getValue().equalsIgnoreCase(contributionStatus)) {
+        if (ContributionVO.ContributionStatus.CONTRIBUTION_DONE.getValue().equalsIgnoreCase(contributionVO.getContributionStatus().getValue())) {
             //Revision done or declined
             disableMergePane(true);
         } else {
@@ -413,5 +421,9 @@ public class RevisionComponent<T extends XmlDocument> extends CustomComponent im
             contributionSelection--;
         }
         return contributionSelection;
+    }
+
+    public LeosDisplayField getRevisionContent() {
+        return this.revisionContent;
     }
 }

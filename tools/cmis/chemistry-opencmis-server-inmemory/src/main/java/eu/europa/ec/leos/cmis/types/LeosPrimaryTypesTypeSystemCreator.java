@@ -57,7 +57,12 @@ public class LeosPrimaryTypesTypeSystemCreator implements TypeCreator {
                         LeosPropertyDefinition.LEOS_CONTRIBUTION_STATUS,
                         LeosPropertyDefinition.LEOS_ANNEX_DOC_INDEX,
                         LeosPropertyDefinition.LEOS_ANNEX_DOC_NUMBER,
-                        LeosPropertyDefinition.LEOS_ANNEX_DOC_TITLE);
+                        LeosPropertyDefinition.LEOS_ANNEX_DOC_TITLE,
+                        LeosPropertyDefinition.LEOS_ANNEX_CLONED_REF,
+                        LeosPropertyDefinition.LEOS_LIVE_DIFFING_REQUIRED,
+                        LeosPropertyDefinition.LEOS_TRACK_CHANGES_ENABLED,
+                        LeosPropertyDefinition.LEOS_CALLBACK_ADDRESS,
+                        LeosPropertyDefinition.LEOS_IMPORTED);
         typesList.add(leosXmlDocType);
 
         // create LEOS Media File document type

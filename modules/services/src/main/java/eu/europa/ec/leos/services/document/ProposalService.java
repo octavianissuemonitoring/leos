@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,13 +14,14 @@
 package eu.europa.ec.leos.services.document;
 
 
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.ProposalMetadata;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
 import eu.europa.ec.leos.domain.common.TocMode;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
+import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.model.action.VersionVO;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 
@@ -31,7 +32,8 @@ public interface ProposalService {
 
     Proposal createProposal(String templateId, String path, ProposalMetadata metadata, byte[] content);
 
-    Proposal createProposalFromContent(String path, ProposalMetadata metadata, byte[] content);
+    Proposal createProposalFromContent(String path, ProposalMetadata metadata, DocumentVO proposalDocument,
+            Boolean translated);
 
     Proposal createClonedProposalFromContent(String path, ProposalMetadata metadata,
                                        CloneProposalMetadataVO cloneProposalMetadataVO, byte[] content);
@@ -42,7 +44,7 @@ public interface ProposalService {
 
     Proposal updateProposal(Proposal proposal, ProposalMetadata metadata);
 
-    Proposal updateProposal(String id, Map<String, Object> properties);
+    Proposal updateProposal(String ref, String id, Map<String, Object> properties);
 
     Proposal updateProposal(String proposalId, byte[] updatedBytes);
 
@@ -54,7 +56,7 @@ public interface ProposalService {
 
     Proposal updateProposalWithMilestoneComments(Proposal proposal, List<String> milestoneComments, VersionType versionType, String comment);
 
-    Proposal updateProposalWithMilestoneComments(String proposalId, List<String> milestoneComments);
+    Proposal updateProposalWithMilestoneComments(String ref, String proposalId, List<String> milestoneComments);
 
     Proposal removeComponentRef(Proposal proposal, String href);
 
@@ -70,7 +72,7 @@ public interface ProposalService {
 
     void removeClonedProposalMetadata(String proposalId, String clonedProposalId, CloneProposalMetadataVO cloneProposalMetadataVO);
 
-    List<CloneProposalMetadataVO> getClonedProposalMetadataVOs(String proposalId, String legDocumentName);
+    List<CloneProposalMetadataVO> getClonedProposalMetadataVOs(String proposalId, String legDocumentName, String docVersion);
 
     String generateProposalName(String ref, String language);
 
@@ -82,9 +84,9 @@ public interface ProposalService {
 
     Proposal updateProposal(Proposal proposal, byte[] updatedProposalContent, VersionType versionType, String comment);
 
-    Proposal updateProposal(String proposalId, ProposalMetadata metadata);
+    Proposal updateProposal(String ref, String proposalId, ProposalMetadata metadata);
 
-    Proposal updateProposal(String id, Map<String, Object> properties, boolean latest);
+    Proposal updateProposal(String ref, String id, Map<String, Object> properties, boolean latest);
 
     Proposal updateProposal(Proposal proposal, byte[] updatedProposalContent, String comment);
 
@@ -92,7 +94,7 @@ public interface ProposalService {
 
     List<Proposal> findVersions(String id);
 
-    List<VersionVO> getAllVersions(String documentID, String docRef);
+    List<VersionVO> getAllVersions(String documentID, String docRef, int pageIndex, int pageSize);
 
     List<Proposal> findAllMinorsForIntermediate(String docRef, String currIntVersion, int startIndex, int maxResults);
 
@@ -109,4 +111,8 @@ public interface ProposalService {
     XmlDocument findFirstVersion(String ref);
 
     String getPurposeFromXml(byte[] xml);
+
+    Proposal getProposalByRef(String ref);
+
+    String getOriginalMilestoneName(String docName, byte[] xmlContent);
 }

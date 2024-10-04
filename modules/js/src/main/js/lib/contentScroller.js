@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -49,7 +49,9 @@ define(function contentScrollerModule(require) {
 	}
 
     function _scrollTo(element, target, additionalAction, blink= true) {
-        if (typeof element == 'string') {//if ID is passed get element
+
+	    if (typeof element == 'string') {//if ID is passed get element
+	        element = element.charAt(0) === '~' ? element.substring(1) : element;
             element = _findEditElementById(element);
         }
 

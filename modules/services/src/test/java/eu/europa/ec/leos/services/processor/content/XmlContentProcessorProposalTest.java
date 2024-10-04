@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -17,6 +17,7 @@ import eu.europa.ec.leos.domain.common.ErrorCode;
 import eu.europa.ec.leos.domain.common.Result;
 import eu.europa.ec.leos.model.annex.LevelItemVO;
 import eu.europa.ec.leos.model.xml.Element;
+import eu.europa.ec.leos.services.dto.coedition.CoEditionContext;
 import eu.europa.ec.leos.services.numbering.NumberProcessorHandler;
 import eu.europa.ec.leos.services.numbering.NumberProcessorHandlerProposal;
 import eu.europa.ec.leos.services.numbering.config.NumberConfigFactory;
@@ -25,6 +26,7 @@ import eu.europa.ec.leos.services.numbering.processor.NumberProcessorParagraphAn
 import eu.europa.ec.leos.services.support.XPathCatalog;
 import eu.europa.ec.leos.services.support.XmlHelper;
 import eu.europa.ec.leos.services.label.ref.Ref;
+import eu.europa.ec.leos.services.tracking.TrackChangesContext;
 import eu.europa.ec.leos.services.util.TestUtils;
 import io.atlassian.fugue.Pair;
 import org.junit.Test;
@@ -43,10 +45,11 @@ import java.util.List;
 import static eu.europa.ec.leos.services.support.XmlHelper.ARTICLE;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEVEL;
 import static eu.europa.ec.leos.services.support.XmlHelper.NUM;
-import static eu.europa.ec.leos.services.support.XmlHelper.SUBPOINT;
+import static eu.europa.ec.leos.services.support.XmlHelper.SUBPARAGRAPH;
 import static eu.europa.ec.leos.services.support.XercesUtils.createXercesDocument;
 import static eu.europa.ec.leos.services.support.XercesUtils.getId;
 import static eu.europa.ec.leos.services.util.TestUtils.squeezeXmlAndRemoveAllNS;
+import static eu.europa.ec.leos.services.util.TestUtils.squeezeXmlRemovingAttributeAndRemoveAllNS;
 import static org.hamcrest.Matchers.any;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.equalTo;
@@ -59,7 +62,6 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.booleanThat;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -72,6 +74,12 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
     List<NumberProcessor> numberProcessors;
     @Mock
     NumberProcessor numberProcessor;
+    @Mock
+    CoEditionContext coEditionContext;
+    @Mock
+    TrackChangesContext trackChangesContext;
+
+    //TrackChangesContext trackChangesContext = new TrackChangesContext();
     @InjectMocks
     protected NumberConfigFactory numberConfigFactory = Mockito.spy(new NumberConfigFactory());
     @InjectMocks
@@ -119,29 +127,29 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
 
     @Test
     public void test_getTagContentByNameAndId_should_returnTagContent_when_tagAndIdFound() {
-        String tagContent = xercesXmlContentProcessor.getElementByNameAndId(docContent, SUBPOINT, "art486-aln1");
-        String expected = "<alinea xml:id=\"art486-aln1\">" +
+        String tagContent = xercesXmlContentProcessor.getElementByNameAndId(docContent, SUBPARAGRAPH, "art486-aln1");
+        String expected = "<subparagraph xml:id=\"art486-aln1\">" +
                 "                        <content xml:id=\"c3\">" +
                 "                            <p class=\"Paragraph(unnumbered)\" xml:id=\"p3\">This Regulation shall enter into force on the day following that of its publication in the <i xml:id=\"i2\">Official Journal of the European<authorialNote marker=\"8\" xml:id=\"a3\"><p>TestNote3</p></authorialNote> Union</i>.</p>" +
                 "                        </content>" +
-                "                    </alinea>";
+                "                    </subparagraph>";
         assertEquals(squeezeXmlAndRemoveAllNS(expected), squeezeXmlAndRemoveAllNS(tagContent));
     }
 
     @Test
     public void test_getTagContentByNameAndId_should_returnNull_when_tagAndIdNotFound() {
-        String tagContent = xercesXmlContentProcessor.getElementByNameAndId(docContent, SUBPOINT, "art486-aln1123456789");
+        String tagContent = xercesXmlContentProcessor.getElementByNameAndId(docContent, SUBPARAGRAPH, "art486-aln1123456789");
         assertThat(tagContent, is(nullValue()));
     }
 
     @Test
     public void test_getTagContentByNameAndId_should_returnFirstTag_when_IdNull() {
-        String tagContent = xercesXmlContentProcessor.getElementByNameAndId(docContent, SUBPOINT, null);
-        String expected = "<alinea xml:id=\"art486-aln1\">" +
+        String tagContent = xercesXmlContentProcessor.getElementByNameAndId(docContent, SUBPARAGRAPH, null);
+        String expected = "<subparagraph xml:id=\"art486-aln1\">" +
                 "                        <content xml:id=\"c3\">" +
                 "                            <p class=\"Paragraph(unnumbered)\" xml:id=\"p3\">This Regulation shall enter into force on the day following that of its publication in the <i xml:id=\"i2\">Official Journal of the European<authorialNote marker=\"8\" xml:id=\"a3\"><p>TestNote3</p></authorialNote> Union</i>.</p>" +
                 "                        </content>" +
-                "                    </alinea>";
+                "                    </subparagraph>";
         assertEquals(squeezeXmlAndRemoveAllNS(expected), squeezeXmlAndRemoveAllNS(tagContent));
     }
 
@@ -149,7 +157,7 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
     public void test_getTagContentByNameAndId_should_throwRuntimeException_when_illegalXmlFormat() {
         String xml = " <article xml:id=\"art486\">" +
                 "                    <num class=\"ArticleNumber\">Article 486</num>";
-        String tagContent = xercesXmlContentProcessor.getElementByNameAndId(xml.getBytes(UTF_8), SUBPOINT, "art486-aln1");
+        String tagContent = xercesXmlContentProcessor.getElementByNameAndId(xml.getBytes(UTF_8), SUBPARAGRAPH, "art486-aln1");
         assertThat(tagContent, is(nullValue()));
     }
 
@@ -157,11 +165,11 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
     public void test_replaceElement() {
         String newContent = "<article xml:id=\"artnew\">" +
                 "                    <num class=\"ArticleNumber\" xml:id=\"num1\">Article new</num>" +
-                "                    <alinea xml:id=\"artnew-aln1\">" +
+                "                    <subparagraph xml:id=\"artnew-aln1\">" +
                 "                        <content xml:id=\"c\">" +
                 "                            <p class=\"Paragraph(unnumbered)\" xml:id=\"p\">new content</p>" +
                 "                        </content>" +
-                "                    </alinea>" +
+                "                    </subparagraph>" +
                 "                </article>";
 
         byte[] returnedElement = xercesXmlContentProcessor.replaceElement(docContent, "//*[@xml:id = 'art486']", true, newContent);
@@ -205,11 +213,11 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
     public void test_replaceElementByTagNameAndId_should_match_returnedTagContent() {
         String newContent = "<article xml:id=\"art486\">" +
                 "                    <num class=\"ArticleNumber\" xml:id=\"num1\">Article 486</num>" +
-                "                    <alinea xml:id=\"art486-aln1\">" +
+                "                    <subparagraph xml:id=\"art486-aln1\">" +
                 "                        <content xml:id=\"c\">" +
                 "                            <p class=\"Paragraph(unnumbered)\" xml:id=\"p\">This text should appear in the main document after merge<authorialNote marker=\"1\" xml:id=\"a4\"><p xml:id=\"p1\">TestNoteX</p></authorialNote> with the updated Article <i xml:id=\"i1\">Official Journal of the European Union</i>.</p>" +
                 "                        </content>" +
-                "                    </alinea>" +
+                "                    </subparagraph>" +
                 "                </article>";
 
         byte[] returnedElement = xercesXmlContentProcessor.replaceElementById(docContent, newContent, "art486");
@@ -219,7 +227,7 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
 
     @Test
     public void test_removeElementByTagNameAndId() {
-        byte[] returnedElement = xercesXmlContentProcessor.removeElementById(docContent, "art486");
+        byte[] returnedElement = xercesXmlContentProcessor.removeElementById(docContent, "art486", false);
         byte[] expected = TestUtils.getFileContent(FILE_PREFIX + "/test_deleteElementByTagNameAndId.xml");
         assertEquals(squeezeXmlAndRemoveAllNS(new String(expected)), squeezeXmlAndRemoveAllNS(new String(returnedElement)));
     }
@@ -263,7 +271,7 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
                 "              </paragraph>" +
                 "             </article>";
 
-        byte[] returnedElement = xercesXmlContentProcessor.insertElementByTagNameAndId(docContent, template, ARTICLE, "art486", false);
+        byte[] returnedElement = xercesXmlContentProcessor.insertElementByTagNameAndId(docContent, template, ARTICLE, "art486", false, false);
         byte[] expected = TestUtils.getFileContent(FILE_PREFIX + "/test_insertElementByTagNameAndId_when_insert_after.xml");
         assertEquals(squeezeXmlAndRemoveAllNS(new String(expected)), squeezeXmlAndRemoveAllNS(new String(returnedElement)));
     }
@@ -281,7 +289,7 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
                 "              </paragraph>" +
                 "             </article>";
 
-        byte[] returnedElement = xercesXmlContentProcessor.insertElementByTagNameAndId(docContent, template, ARTICLE, "art486", true);
+        byte[] returnedElement = xercesXmlContentProcessor.insertElementByTagNameAndId(docContent, template, ARTICLE, "art486", true, false);
 
         byte[] expected = TestUtils.getFileContent(FILE_PREFIX + "/test_insertElementByTagNameAndId_when_insert_before.xml");
         assertEquals(squeezeXmlAndRemoveAllNS(new String(expected)), squeezeXmlAndRemoveAllNS(new String(returnedElement)));
@@ -485,7 +493,7 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
                 "<p xml:id=\"ElementId\">This is an example <i xml:id=\"testEltId\">of the replacement</i> text</p>" +
                 "</bill>";
 
-        byte[] result = xercesXmlContentProcessor.replaceTextInElement(xmlContent.getBytes(), origText, newText, eltId, start, end);
+        byte[] result = xercesXmlContentProcessor.replaceTextInElement(xmlContent.getBytes(), origText, newText, eltId, start, end, false);
 
         // Then
         assertEquals(squeezeXmlAndRemoveAllNS(expectedXmlContent), squeezeXmlAndRemoveAllNS(new String(result, UTF_8)));
@@ -503,7 +511,7 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
         int start = 0;
         int end = 7;
 
-        byte[] result = xercesXmlContentProcessor.replaceTextInElement(xml, origText, newText, eltId, start, end);
+        byte[] result = xercesXmlContentProcessor.replaceTextInElement(xml, origText, newText, eltId, start, end, false);
 
         // Then
         assertNotNull(result);
@@ -522,7 +530,7 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
         int start = 76;
         int end = 81;
 
-        byte[] result = xercesXmlContentProcessor.replaceTextInElement(xml, origText, newText, eltId, start, end);
+        byte[] result = xercesXmlContentProcessor.replaceTextInElement(xml, origText, newText, eltId, start, end, false);
 
         // Then
         assertNotNull(result);
@@ -541,7 +549,7 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
         int start = 80;
         int end = 85;
 
-        byte[] result = xercesXmlContentProcessor.replaceTextInElement(xml, origText, newText, eltId, start, end);
+        byte[] result = xercesXmlContentProcessor.replaceTextInElement(xml, origText, newText, eltId, start, end, false);
 
         // Then
         assertNotNull(result);
@@ -563,7 +571,7 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
                 "<p xml:id=\"cit_5__p\">Having regard to the opinion of the Committee of the Countries<authorialNote marker=\"1\" placement=\"bottom\" xml:id=\"authorialnote_2\"><p xml:id=\"authorialNote_2__p\">OJ C [...], [...], p. [...]</p></authorialNote>,</p>" +
                 "</bill>";
 
-        byte[] result = xercesXmlContentProcessor.replaceTextInElement(xmlContent.getBytes(), origText, newText, eltId, start, end);
+        byte[] result = xercesXmlContentProcessor.replaceTextInElement(xmlContent.getBytes(), origText, newText, eltId, start, end, false);
 
         // Then
         assertEquals(squeezeXmlAndRemoveAllNS(expectedXmlContent), squeezeXmlAndRemoveAllNS(new String(result, UTF_8)));
@@ -580,7 +588,7 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
         int start = 32;
         int end = 60;
 
-        byte[] result = xercesXmlContentProcessor.replaceTextInElement(xmlContent.getBytes(), origText, newText, eltId, start, end);
+        byte[] result = xercesXmlContentProcessor.replaceTextInElement(xmlContent.getBytes(), origText, newText, eltId, start, end, false);
 
         // Then
         assertNull(result);
@@ -597,7 +605,7 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
         int start = 32;
         int end = 60;
 
-        byte[] result = xercesXmlContentProcessor.replaceTextInElement(xmlContent.getBytes(), origText, newText, eltId, start, end);
+        byte[] result = xercesXmlContentProcessor.replaceTextInElement(xmlContent.getBytes(), origText, newText, eltId, start, end, false);
 
         // Then
         assertTrue(result == null);
@@ -606,11 +614,11 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
     @Test
     public void test_getParentElement_should_returnParentElement_when_childIdFound() {
         Element element = xercesXmlContentProcessor.getParentElement(docContent, "c3");
-        String expected = "<alinea xml:id=\"art486-aln1\">" +
+        String expected = "<subparagraph xml:id=\"art486-aln1\">" +
                 "                        <content xml:id=\"c3\">" +
                 "                            <p class=\"Paragraph(unnumbered)\" xml:id=\"p3\">This Regulation shall enter into force on the day following that of its publication in the <i xml:id=\"i2\">Official Journal of the European<authorialNote marker=\"8\" xml:id=\"a3\"><p>TestNote3</p></authorialNote> Union</i>.</p>" +
                 "                        </content>" +
-                "                    </alinea>";
+                "                    </subparagraph>";
 
         assertEquals(squeezeXmlAndRemoveAllNS(expected), squeezeXmlAndRemoveAllNS(element.getElementFragment()));
     }
@@ -661,6 +669,21 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
     }
 
     @Test
+    public void test_doImportedElementPreProcessing_defArticle() {
+        byte[] documentXml = TestUtils.getFileContent(FILE_PREFIX + "/test_doImportedElementPreProcessing_defArticle.xml");
+        String returnedElement = xercesXmlContentProcessor.doImportedElementPreProcessing(new String(documentXml, UTF_8), null);
+        byte[] expected = TestUtils.getFileContent(FILE_PREFIX + "/test_doImportedElementPreProcessing_defArticle_expected.xml");
+        assertEquals(squeezeXmlAndRemoveAllNS(new String(expected, UTF_8)), squeezeXmlAndRemoveAllNS(returnedElement));
+
+        Document document = createXercesDocument(returnedElement.getBytes(XmlHelper.UTF_8));
+        Node node = document.getFirstChild();
+        String id = getId(node);
+        assertNotNull(id);
+        assertTrue(id.startsWith("impX"));
+        assertFalse(id.contains("null"));
+    }
+
+    @Test
     public void test_doImportedElementPreProcessing() {
         byte[] documentXml = TestUtils.getFileContent(FILE_PREFIX + "/test_doImportedElementPreProcessing_article.xml");
         String returnedElement = xercesXmlContentProcessor.doImportedElementPreProcessing(new String(documentXml, UTF_8), null);
@@ -671,7 +694,7 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
         Node node = document.getFirstChild();
         String id = getId(node);
         assertNotNull(id);
-        assertTrue(id.startsWith("_imp_"));
+        assertTrue(id.startsWith("impX"));
         assertFalse(id.contains("null"));
     }
 
@@ -687,9 +710,9 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
     public void test_doXMLPostProcessing_clonedProposal_ECOrigin_shouldOnlyChangeLabel() {
         //Given
         byte[] documentXml = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_clonedProposal_ECOrigin.xml");
-        when(cloneContext.isClonedProposal()).thenReturn(true);
+        when(trackChangesContext.isTrackChangesEnabled()).thenReturn(true);
         when(referenceLabelService.generateSoftMoveLabel(
-                argThat(equalTo(new Ref("moved_art_1__para_1", "art_1__para_1", null, "ec"))),
+                argThat(equalTo(new Ref("movedXart_1__para_1", "art_1__para_1", null, "ec"))),
                 argThat(any(String.class)),
                 argThat(any(Node.class)),
                 argThat(any(String.class)),
@@ -698,21 +721,24 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
                         "MOVED to art_1__para_1",
                         null));
         when(referenceLabelService.generateSoftMoveLabel(
-                argThat(equalTo(new Ref("art_1__para_1", "moved_art_1__para_1", null, "ec"))),
+                argThat(equalTo(new Ref("art_1__para_1", "movedXart_1__para_1", null, "ec"))),
                 argThat(any(String.class)),
                 argThat(any(Node.class)),
                 argThat(any(String.class)),
                 argThat(any(String.class))))
                 .thenReturn(new Result<String>(
-                        "MOVED from moved_art_1__para_1",
+                        "MOVED from movedXart_1__para_1",
                         null));
 
         // When
         byte[] returnedElement = xercesXmlContentProcessor.doXMLPostProcessing(documentXml);
+        String result = squeezeXmlRemovingAttributeAndRemoveAllNS(new String(returnedElement, UTF_8), "leos:title");
+        result = squeezeXmlRemovingAttributeAndRemoveAllNS(result, "leos:action");
+        result = squeezeXmlRemovingAttributeAndRemoveAllNS(result, "leos:uid");
 
         //Then
         byte[] expected = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_clonedProposal_ECOrigin_shouldOnlyChangeLabel_expected.xml");
-        assertEquals(squeezeXmlAndRemoveAllNS(new String(expected)), squeezeXmlAndRemoveAllNS(new String(returnedElement)));
+        assertEquals(squeezeXmlAndRemoveAllNS(new String(expected)), squeezeXmlAndRemoveAllNS(result));
     }
 
     @Test
@@ -720,8 +746,9 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
         //Given
         byte[] documentXml = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_clonedProposal_noOriginAttribute.xml");
         when(cloneContext.isClonedProposal()).thenReturn(true);
+        when(trackChangesContext.isTrackChangesEnabled()).thenReturn(true);
         when(referenceLabelService.generateSoftMoveLabel(
-                argThat(equalTo(new Ref("moved_art_1__para_1", "art_1__para_1", null, null))),
+                argThat(equalTo(new Ref("movedXart_1__para_1", "art_1__para_1", null, null))),
                 argThat(any(String.class)),
                 argThat(any(Node.class)),
                 argThat(any(String.class)),
@@ -730,21 +757,24 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
                         "MOVED to art_1__para_1",
                         null));
         when(referenceLabelService.generateSoftMoveLabel(
-                argThat(equalTo(new Ref("art_1__para_1", "moved_art_1__para_1", null, null))),
+                argThat(equalTo(new Ref("art_1__para_1", "movedXart_1__para_1", null, null))),
                 argThat(any(String.class)),
                 argThat(any(Node.class)),
                 argThat(any(String.class)),
                 argThat(any(String.class))))
                 .thenReturn(new Result<String>(
-                        "MOVED from moved_art_1__para_1",
+                        "MOVED from movedXart_1__para_1",
                         null));
 
         // When
         byte[] returnedElement = xercesXmlContentProcessor.doXMLPostProcessing(documentXml);
+        String result = squeezeXmlRemovingAttributeAndRemoveAllNS(new String(returnedElement, UTF_8), "leos:title");
+        result = squeezeXmlRemovingAttributeAndRemoveAllNS(result, "leos:action");
+        result = squeezeXmlRemovingAttributeAndRemoveAllNS(result, "leos:uid");
 
         //Then
         byte[] expected = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_clonedProposal_noOriginAttribute_expected.xml");
-        assertEquals(squeezeXmlAndRemoveAllNS(new String(expected)), squeezeXmlAndRemoveAllNS(new String(returnedElement)));
+        assertEquals(squeezeXmlAndRemoveAllNS(new String(expected)), squeezeXmlAndRemoveAllNS(result));
     }
 
     @Test
@@ -763,15 +793,17 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
 
         // When
         when(cloneContext.isClonedProposal()).thenReturn(true);
-        NumberProcessor numberProcessorPoint = new NumberProcessorParagraphAndPoint(messageHelper, numberProcessorHandler);
+        when(trackChangesContext.isTrackChangesEnabled()).thenReturn(true);
+
+        NumberProcessor numberProcessorPoint = new NumberProcessorParagraphAndPoint(messageHelper, numberProcessorHandler, securityContext, trackChangesContext);
         ReflectionTestUtils.setField(numberProcessorHandler, "numberProcessors", Arrays.asList(numberProcessorPoint));
         Pair<byte[], String> result = xercesXmlContentProcessor.updateSoftMovedElement(xmlContent,
                 new String(elementFragment, UTF_8));
 
         // Then
         byte[] expectedDocument = TestUtils.getFileContent(FILE_PREFIX + "/test_bill_with_updated_moved_element_expected.xml");
-        assertEquals(squeezeXmlAndRemoveAllNS(new String(expectedDocument, UTF_8)),
-                squeezeXmlAndRemoveAllNS(new String(result.left(), UTF_8)));
+        assertEquals(squeezeXmlRemovingAttributeAndRemoveAllNS(new String(expectedDocument, UTF_8), "leos:softuser"),
+                squeezeXmlRemovingAttributeAndRemoveAllNS(new String(result.left(), UTF_8), "leos:softuser"));
     }
 
     @Test
@@ -782,14 +814,116 @@ public class XmlContentProcessorProposalTest extends XmlContentProcessorTest {
 
         // When
         when(cloneContext.isClonedProposal()).thenReturn(true);
-        NumberProcessor numberProcessorPoint = new NumberProcessorParagraphAndPoint(messageHelper, numberProcessorHandler);
+        when(trackChangesContext.isTrackChangesEnabled()).thenReturn(true);
+
+        NumberProcessor numberProcessorPoint = new NumberProcessorParagraphAndPoint(messageHelper, numberProcessorHandler, securityContext, trackChangesContext);
         ReflectionTestUtils.setField(numberProcessorHandler, "numberProcessors", Arrays.asList(numberProcessorPoint));
         Pair<byte[], String> result = xercesXmlContentProcessor.updateSoftMovedElement(xmlContent, new String(elementFragment, UTF_8));
 
         // Then
         byte[] expectedDocument = TestUtils.getFileContent(FILE_PREFIX + "/test_bill_with_updated_moved_element_within_article_expected.xml");
-        assertEquals(squeezeXmlAndRemoveAllNS(new String(expectedDocument, UTF_8)),
-                squeezeXmlAndRemoveAllNS(result.right()));
+        assertEquals(squeezeXmlRemovingAttributeAndRemoveAllNS(new String(expectedDocument, UTF_8), "leos:softuser"),
+                squeezeXmlRemovingAttributeAndRemoveAllNS(result.right(), "leos:softuser"));
+    }
+
+    @Test
+    public void test_movePointsAfterArticleIsMoved_same_article_clonedProposal() {
+        //Given
+        byte[] xmlContent = TestUtils.getFileContent(FILE_PREFIX + "/test_bill_with_moved_article_point_same_article.xml");
+        byte[] elementFragment = TestUtils.getFileContent(FILE_PREFIX + "/test_moved_article_fragment_with_moved_point_in_same_article.xml");
+
+        // When
+        when(cloneContext.isClonedProposal()).thenReturn(true);
+        when(trackChangesContext.isTrackChangesEnabled()).thenReturn(true);
+
+        NumberProcessor numberProcessorPoint = new NumberProcessorParagraphAndPoint(messageHelper, numberProcessorHandler, securityContext, trackChangesContext);
+        ReflectionTestUtils.setField(numberProcessorHandler, "numberProcessors", Arrays.asList(numberProcessorPoint));
+        Pair<byte[], String> result = xercesXmlContentProcessor.updateSoftMovedElement(xmlContent, new String(elementFragment, UTF_8));
+
+        // Then
+        byte[] expectedDocument = TestUtils.getFileContent(FILE_PREFIX + "/test_moved_article_fragment_with_moved_point_in_same_article_expected.xml");
+        assertEquals(squeezeXmlRemovingAttributeAndRemoveAllNS(new String(expectedDocument, UTF_8), "leos:softuser"),
+                squeezeXmlRemovingAttributeAndRemoveAllNS(result.right(), "leos:softuser"));
+    }
+
+    @Test
+    public void test_movePointsAfterArticleIsMoved_different_article_clonedProposal() {
+        //Given
+        byte[] xmlContent = TestUtils.getFileContent(FILE_PREFIX + "/test_bill_with_moved_article_point_different_article.xml");
+        byte[] elementFragment = TestUtils.getFileContent(FILE_PREFIX + "/test_moved_article_fragment_with_moved_point_in_different_article.xml");
+
+        // When
+        when(cloneContext.isClonedProposal()).thenReturn(true);
+        when(trackChangesContext.isTrackChangesEnabled()).thenReturn(true);
+
+        NumberProcessor numberProcessorPoint = new NumberProcessorParagraphAndPoint(messageHelper, numberProcessorHandler, securityContext, trackChangesContext);
+        ReflectionTestUtils.setField(numberProcessorHandler, "numberProcessors", Arrays.asList(numberProcessorPoint));
+        Pair<byte[], String> result = xercesXmlContentProcessor.updateSoftMovedElement(xmlContent, new String(elementFragment, UTF_8));
+
+        // Then
+        byte[] expectedDocument = TestUtils.getFileContent(FILE_PREFIX + "/test_bill_with_moved_article_point_different_article_expected.xml");
+        assertEquals(squeezeXmlRemovingAttributeAndRemoveAllNS(new String(expectedDocument, UTF_8), "leos:softuser"),
+                squeezeXmlRemovingAttributeAndRemoveAllNS(new String(result.left()), "leos:softuser"));
+    }
+
+    @Test
+    public void test_moveParagraphAfterArticleIsMoved_same_article_clonedProposal() {
+        //Given
+        byte[] xmlContent = TestUtils.getFileContent(FILE_PREFIX + "/test_bill_with_moved_article_paragraph_same_article.xml");
+        byte[] elementFragment = TestUtils.getFileContent(FILE_PREFIX + "/test_moved_article_fragment_with_moved_paragraph_in_same_article.xml");
+
+        // When
+        when(cloneContext.isClonedProposal()).thenReturn(true);
+        when(trackChangesContext.isTrackChangesEnabled()).thenReturn(true);
+
+        NumberProcessor numberProcessorPoint = new NumberProcessorParagraphAndPoint(messageHelper, numberProcessorHandler, securityContext, trackChangesContext);
+        ReflectionTestUtils.setField(numberProcessorHandler, "numberProcessors", Arrays.asList(numberProcessorPoint));
+        Pair<byte[], String> result = xercesXmlContentProcessor.updateSoftMovedElement(xmlContent, new String(elementFragment, UTF_8));
+
+        // Then
+        byte[] expectedDocument = TestUtils.getFileContent(FILE_PREFIX + "/test_moved_article_fragment_with_moved_paragraph_in_same_article_expected.xml");
+        assertEquals(squeezeXmlRemovingAttributeAndRemoveAllNS(new String(expectedDocument, UTF_8), "leos:softuser"),
+                squeezeXmlRemovingAttributeAndRemoveAllNS(result.right(), "leos:softuser"));
+    }
+
+    @Test
+    public void test_moveParagraphAfterArticleIsMoved_different_article_clonedProposal() {
+        //Given
+        byte[] xmlContent = TestUtils.getFileContent(FILE_PREFIX + "/test_bill_with_moved_article_paragraph_different_article.xml");
+        byte[] elementFragment = TestUtils.getFileContent(FILE_PREFIX + "/test_moved_article_fragment_with_moved_paragraph_in_different_article.xml");
+
+        // When
+        when(cloneContext.isClonedProposal()).thenReturn(true);
+        when(trackChangesContext.isTrackChangesEnabled()).thenReturn(true);
+
+        NumberProcessor numberProcessorPoint = new NumberProcessorParagraphAndPoint(messageHelper, numberProcessorHandler, securityContext, trackChangesContext);
+        ReflectionTestUtils.setField(numberProcessorHandler, "numberProcessors", Arrays.asList(numberProcessorPoint));
+        Pair<byte[], String> result = xercesXmlContentProcessor.updateSoftMovedElement(xmlContent, new String(elementFragment, UTF_8));
+
+        // Then
+        byte[] expectedDocument = TestUtils.getFileContent(FILE_PREFIX + "/test_bill_with_moved_article_paragraph_different_article_expected.xml");
+        assertEquals(squeezeXmlRemovingAttributeAndRemoveAllNS(new String(expectedDocument, UTF_8), "leos:softuser"),
+                squeezeXmlRemovingAttributeAndRemoveAllNS(new String(result.left()), "leos:softuser"));
+    }
+    
+    @Test
+    public void test_annex_point_insert_depth_attribute() throws Exception {
+        byte[] docContent = TestUtils.getFileContent(FILE_PREFIX + "/test_annex_point_insert_depth_attribute.xml");
+        byte[] docContentExpected = TestUtils.getFileContent(FILE_PREFIX + "/test_annex_point_insert_depth_attribute_expected.xml");
+        
+        byte[] result = xercesXmlContentProcessor.insertDepthAttribute(docContent, "point", "para_1_list_point_b");
+        
+        assertEquals(squeezeXmlAndRemoveAllNS(new String(docContentExpected)), squeezeXmlAndRemoveAllNS(new String(result)));
+    }
+    
+    @Test
+    public void test_annex_level_insert_depth_attribute() throws Exception {
+        byte[] docContent = TestUtils.getFileContent(FILE_PREFIX + "/test_annex_level_insert_depth_attribute.xml");
+        byte[] docContentExpected = TestUtils.getFileContent(FILE_PREFIX + "/test_annex_level_insert_depth_attribute_expected.xml");
+        
+        byte[] result = xercesXmlContentProcessor.insertDepthAttribute(docContent, "level", "level_1");
+        
+        assertEquals(squeezeXmlAndRemoveAllNS(new String(docContentExpected)), squeezeXmlAndRemoveAllNS(new String(result)));
     }
 
     @Test

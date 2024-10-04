@@ -1,5 +1,5 @@
 /*
- * Copyright 2021 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -19,7 +19,10 @@ define(function refToLinkExtensionModule(require) {
     var log = require("logger");
     var $ = require("jquery");
     var refToLink = require("refToLink");
+    var UTILS = require("core/leosUtils");
     var referencesCache = new Map();
+    var target;
+    var otherTargets;
 
     var regExpEscape = function (pattern) {
         return pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -35,6 +38,9 @@ define(function refToLinkExtensionModule(require) {
 
     function _initRefToLink(connector) {
         log.debug("Initializing refToLink extension...");
+
+        target = UTILS.getParentElement(connector);
+        otherTargets = connector.otherTargets;
 
         // configure ref2Link
         $.fn.ref2link.options = {tooltipTrigger: 'notooltip'}; //Disabling the tooltip 
@@ -76,8 +82,18 @@ define(function refToLinkExtensionModule(require) {
 
         function _addToObserver(selectors) {
             selectors.forEach(selector => {
-                const elementsToObserve = document.querySelectorAll("#docContainer " + selector);
+                const elementsToObserve = document.querySelectorAll("#" + target.id + " " + selector);
                 elementsToObserve.forEach(elementToObserve => observer.observe(elementToObserve));
+
+                if (!!otherTargets && otherTargets.length > 0) {
+                    for (const t of otherTargets) {
+                        const targetElt = document.getElementById(t);
+                        if (!!targetElt) {
+                            const elementsToObserve = document.querySelectorAll("#" + targetElt.id + " " + selector);
+                            elementsToObserve.forEach(elementToObserve => observer.observe(elementToObserve));
+                        }
+                    }
+                }
             });
         }
     }

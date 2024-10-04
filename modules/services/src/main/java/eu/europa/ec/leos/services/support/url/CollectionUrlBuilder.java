@@ -29,11 +29,25 @@ public class CollectionUrlBuilder {
                 , billId);
     }
 
+    public String buildExplanatoryViewUrl(String memorandumId) {
+        return  MessageFormat.format(
+                applicationProperties.getProperty("leos.mapping.url") +
+                        applicationProperties.getProperty("leos.document.view.explanatory.uri")
+                , memorandumId);
+    }
+
     public String buildMemorandumViewUrl(String memorandumId) {
         return  MessageFormat.format(
                 applicationProperties.getProperty("leos.mapping.url") +
                         applicationProperties.getProperty("leos.document.view.memorandum.uri")
                 , memorandumId);
+    }
+
+    public String buildFinancialStatementViewUrl(String financialStatementId) {
+        return  MessageFormat.format(
+                applicationProperties.getProperty("leos.mapping.url") +
+                        applicationProperties.getProperty("leos.document.view.financialstatement.uri")
+                , financialStatementId);
     }
 
     public String buildAnnexViewUrl(String annexId) {

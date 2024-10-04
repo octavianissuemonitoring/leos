@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -86,6 +86,9 @@ define(function leosPointCrossHeadingPluginModule(require) {
         if (cmd.state != TRISTATE_DISABLED) {
             _updateEditor(cmd, editor, elt);
         }
+        leosPluginUtils.manageEmptyLists(editor);
+        leosPluginUtils.manageCrossheadings(editor);
+        leosPluginUtils.manageSiblingLists(editor);
     }
 
     function _refresh(cmd, editor, path) {

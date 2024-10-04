@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.1 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,8 +13,13 @@
  */
 package eu.europa.ec.leos.vo.toc;
 
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import eu.europa.ec.leos.model.action.SoftActionType;
 import eu.europa.ec.leos.vo.coedition.CoEditionVO;
+import eu.europa.ec.leos.vo.structure.NumberingType;
+import eu.europa.ec.leos.vo.structure.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItemTypeName;
 import eu.europa.ec.leos.vo.toc.indent.IndentedItemType;
 import org.w3c.dom.Node;
 
@@ -25,11 +30,14 @@ import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.stream.Stream;
 
+import static eu.europa.ec.leos.util.LeosDomainUtil.addDateIfNotNull;
 import static eu.europa.ec.leos.util.LeosDomainUtil.addFieldIfNotNull;
 import static eu.europa.ec.leos.util.LeosDomainUtil.addListFieldIfNotNull;
 import static eu.europa.ec.leos.util.LeosDomainUtil.calculateLeftPadd;
-import static eu.europa.ec.leos.util.LeosDomainUtil.addDateIfNotNull;
 
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id", scope = TableOfContentItemVO.class)
 public class TableOfContentItemVO implements Serializable {
 
     public static final long serialVersionUID = -1;
@@ -38,6 +46,7 @@ public class TableOfContentItemVO implements Serializable {
     private String id;
     private String originAttr;
     private String number;
+    private String initialNum;
     private String originNumAttr;
     private String heading;
     private String originHeadingAttr;
@@ -49,11 +58,12 @@ public class TableOfContentItemVO implements Serializable {
     private boolean isBlock;
     private boolean isCrossHeading;
     private boolean isCrossHeadingInList;
-
+    private TocItemTypeName tocItemType = TocItemTypeName.REGULAR;
     private final List<TableOfContentItemVO> childItems = new ArrayList<>();
     private TableOfContentItemVO parentItem;
     private SoftActionType softActionAttr;
     private Boolean isSoftActionRoot;
+    private String trackChangeAction = "";
     private String softMoveTo;
     private String softMoveFrom;
     private String softTransFrom;
@@ -78,6 +88,11 @@ public class TableOfContentItemVO implements Serializable {
 
     private String style;
     private Boolean isAutoNumOverwritten = false;
+    private NumberingType numberingType;
+
+    public TableOfContentItemVO() {
+        super();
+    }
 
     public TableOfContentItemVO(TocItem tocItem, String id, String originAttr, String number, String originNumAttr, String heading,
                                 Node node, String content) {
@@ -105,6 +120,13 @@ public class TableOfContentItemVO implements Serializable {
     }
 
     public TableOfContentItemVO(TocItem tocItem, String id, String originAttr, String number, String originNumAttr, String heading,
+            Node node, String list, String content, SoftActionType softActionAttr, Boolean isSoftActionRoot, String softUserAttr,
+            GregorianCalendar softDateAttr, String trackChangeAction) {
+        this(tocItem, id, originAttr, number, originNumAttr, heading, node, list, content, softActionAttr, isSoftActionRoot, softUserAttr, softDateAttr);
+        this.trackChangeAction = trackChangeAction;
+    }
+
+    public TableOfContentItemVO(TocItem tocItem, String id, String originAttr, String number, String originNumAttr, String heading,
                                 Node node, String list, String content, SoftActionType softActionAttr, Boolean isSoftActionRoot, String softUserAttr, GregorianCalendar softDateAttr,
                                 String softMoveFrom, String softMoveTo, String softTransFrom, boolean undeleted, SoftActionType numSoftActionAttr) {
         this(tocItem, id, originAttr, number, originNumAttr, heading, node,
@@ -114,6 +136,16 @@ public class TableOfContentItemVO implements Serializable {
         this.softTransFrom = softTransFrom;
         this.undeleted = undeleted;
         this.numSoftActionAttr = numSoftActionAttr;
+    }
+
+    public TableOfContentItemVO(TocItem tocItem, String id, String originAttr, String number, String originNumAttr, String heading,
+            Node node, String list, String content, SoftActionType softActionAttr, Boolean isSoftActionRoot, String softUserAttr, GregorianCalendar softDateAttr,
+            String softMoveFrom, String softMoveTo, String softTransFrom, boolean undeleted, SoftActionType numSoftActionAttr, String trackChangeAction) {
+        this(tocItem, id, originAttr, number, originNumAttr, heading, node,
+                list, content, softActionAttr, isSoftActionRoot, softUserAttr,
+                softDateAttr, softMoveFrom, softMoveTo, softTransFrom, undeleted,
+                numSoftActionAttr);
+        this.trackChangeAction = trackChangeAction;
     }
 
     public TableOfContentItemVO(TocItem tocItem, String id, String originAttr, String number, String originNumAttr, String heading, String originHeadingAttr,
@@ -426,24 +458,13 @@ public class TableOfContentItemVO implements Serializable {
     }
 
     public boolean containsItem(String aknTag) {
-        List<TableOfContentItemVO> childItems = this.childItems;
-        for(TableOfContentItemVO child : childItems) {
+        List<TableOfContentItemVO> chldItms = this.childItems;
+        for(TableOfContentItemVO child : chldItms) {
             if(child.getTocItem().getAknTag().value().equals(aknTag)) {
                 return true;
             }
         }
         return false;
-    }
-
-    public boolean containsOnlySameIndentType(NumberingType numberingType) {
-        List<TableOfContentItemVO> childItems = this.childItems;
-        for(TableOfContentItemVO child : childItems) {
-            if(child.getTocItem().getAknTag().value().equals("indent") &&
-                    child.getTocItem().getNumberingType() != numberingType) {
-                return false;
-            }
-        }
-        return true;
     }
 
     public List<CoEditionVO> getCoEditionVos() {
@@ -554,9 +575,8 @@ public class TableOfContentItemVO implements Serializable {
         TableOfContentItemVO that = (TableOfContentItemVO) o;
 
         if (id != null ? !id.equals(that.id) : that.id != null) return false;
-        if (node != null ? !node.equals(that.node) : that.node != null) return false;
+        return  node != null ? node.equals(that.node) : that.node == null;
 
-        return true;
     }
 
     @Override
@@ -576,48 +596,49 @@ public class TableOfContentItemVO implements Serializable {
         final String RIGHT_CHAR = "\n";
         final String LEFT_CHAR = "\t";
 
-        String LEFT_PAD_CLASSNAME = calculateLeftPadd(deep, LEFT_CHAR);
-        String LEFT_PAD = calculateLeftPadd(deep + 1, LEFT_CHAR);
+        String leftPadClassname = calculateLeftPadd(deep, LEFT_CHAR);
+        String leftPad = calculateLeftPadd(deep + 1, LEFT_CHAR);
 
         final StringBuilder sb = new StringBuilder(RIGHT_CHAR);
-        sb.append(LEFT_PAD_CLASSNAME).append( "TableOfContentItemVO[").append(RIGHT_CHAR);
-        addFieldIfNotNull("id", item.id, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("tocItem", item.tocItem != null ? item.tocItem.getAknTag() : null, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("node", item.node, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("originAttr", item.originAttr, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("number", item.number, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("originNumAttr", item.originNumAttr, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("heading", item.heading, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("originHeadingAttr", item.originHeadingAttr, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("list", item.list, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("movedOnEmptyParent", item.movedOnEmptyParent, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("undeleted", item.undeleted, LEFT_PAD, RIGHT_CHAR, sb);
-        sb.append(LEFT_PAD + "parentItem=").append(getParentString(item.parentItem)).append(RIGHT_CHAR);
-        addFieldIfNotNull("softActionAttr", item.softActionAttr, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("isSoftActionRoot", item.isSoftActionRoot, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("softMoveTo", item.softMoveTo, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("softMoveFrom", item.softMoveFrom, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("softUserAttr", item.softUserAttr, LEFT_PAD, RIGHT_CHAR, sb);
-        addDateIfNotNull("softDateAttr", item.softDateAttr, LEFT_PAD, RIGHT_CHAR, sb);
-        addListFieldIfNotNull("coEditionVos", item.coEditionVos, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("isAffected", item.isAffected, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("isNumberingToggled", item.isNumberingToggled, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("numSoftActionAttr", item.numSoftActionAttr, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("headingSoftActionAttr", item.headingSoftActionAttr, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("restored", item.restored, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("itemDepth", item.itemDepth, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("originalIndentLevel", item.originalIndentLevel, LEFT_PAD, RIGHT_CHAR, sb);
-        addFieldIfNotNull("elementNumberId", item.elementNumberId, LEFT_PAD, RIGHT_CHAR, sb);
+        sb.append(leftPadClassname).append( "TableOfContentItemVO[").append(RIGHT_CHAR);
+        addFieldIfNotNull("id", item.id, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("tocItem", item.tocItem != null ? item.tocItem.getAknTag() : null, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("node", item.node, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("originAttr", item.originAttr, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("number", item.number, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("initialNum", item.initialNum, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("originNumAttr", item.originNumAttr, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("heading", item.heading, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("originHeadingAttr", item.originHeadingAttr, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("list", item.list, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("movedOnEmptyParent", item.movedOnEmptyParent, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("undeleted", item.undeleted, leftPad, RIGHT_CHAR, sb);
+        sb.append(leftPad + "parentItem=").append(getParentString(item.parentItem)).append(RIGHT_CHAR);
+        addFieldIfNotNull("softActionAttr", item.softActionAttr, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("isSoftActionRoot", item.isSoftActionRoot, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("softMoveTo", item.softMoveTo, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("softMoveFrom", item.softMoveFrom, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("softUserAttr", item.softUserAttr, leftPad, RIGHT_CHAR, sb);
+        addDateIfNotNull("softDateAttr", item.softDateAttr, leftPad, RIGHT_CHAR, sb);
+        addListFieldIfNotNull("coEditionVos", item.coEditionVos, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("isAffected", item.isAffected, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("isNumberingToggled", item.isNumberingToggled, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("numSoftActionAttr", item.numSoftActionAttr, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("headingSoftActionAttr", item.headingSoftActionAttr, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("restored", item.restored, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("itemDepth", item.itemDepth, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("originalIndentLevel", item.originalIndentLevel, leftPad, RIGHT_CHAR, sb);
+        addFieldIfNotNull("elementNumberId", item.elementNumberId, leftPad, RIGHT_CHAR, sb);
 
-        if(item.childItems.size() > 0) {
+        if(!item.childItems.isEmpty()) {
             final StringBuilder sbChildren = new StringBuilder();
             for (TableOfContentItemVO child : item.childItems){
                 sbChildren.append(printTocAsTree(child, deep + 2));
             }
-            sb.append(LEFT_PAD).append("childItems=[").append(sbChildren).append(RIGHT_CHAR);
+            sb.append(leftPad).append("childItems=[").append(sbChildren).append(RIGHT_CHAR);
         }
 
-        sb.append(LEFT_PAD_CLASSNAME).append("]");
+        sb.append(leftPadClassname).append("]");
         return sb.toString();
     }
 
@@ -645,5 +666,37 @@ public class TableOfContentItemVO implements Serializable {
 
     public void setIndentLevel(int indentLevel) {
         this.indentLevel = indentLevel;
+    }
+
+    public void setInitialNum(String initialNum) {
+        this.initialNum = initialNum;
+    }
+
+    public String getInitialNum() {
+        return initialNum;
+    }
+
+    public void setTocItemType(TocItemTypeName tocItemType) {
+        this.tocItemType = tocItemType;
+    }
+
+    public TocItemTypeName getTocItemType() {
+        return this.tocItemType;
+    }
+
+    public String getTrackChangeAction() {
+        return trackChangeAction;
+    }
+
+    public void setTrackChangeAction(String trackChangeAction) {
+        this.trackChangeAction = trackChangeAction;
+    }
+
+    public NumberingType getNumberingType() {
+        return numberingType;
+    }
+
+    public void setNumberingType(NumberingType numberingType) {
+        this.numberingType = numberingType;
     }
 }

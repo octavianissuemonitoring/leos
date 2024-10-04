@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,20 +13,28 @@
  */
 package eu.europa.ec.leos.services.processor.content;
 
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.model.action.SoftActionType;
 import eu.europa.ec.leos.model.annex.LevelItemVO;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.model.xml.Element;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import io.atlassian.fugue.Pair;
+import org.w3c.dom.Node;
 
 import java.util.List;
 import java.util.Map;
 
-import org.w3c.dom.Node;
-
 public interface XmlContentProcessor {
+
+    byte[] addTrackChangesAttributes(byte[] xmlContent);
+
+    byte[] addTrackChangesAttributes(byte[] xmlContent, String elementId);
+
+    byte[] anonymizeTrackChanges(byte[] xmlContent);
+
+    byte[] cleanTrackChanges(byte[] xmlContent);
 
     String getElementValue(byte[] xmlContent, String xPath, boolean namespaceEnabled);
 
@@ -56,16 +64,19 @@ public interface XmlContentProcessor {
 
     byte[] replaceElementById(byte[] xmlContent, String newContent, String elementId);
 
-    byte[] removeElementById(byte[] xmlContent, String elementId);
+    byte[] removeElementById(byte[] xmlContent, String elementId, boolean isTrackChangesEnabled);
 
-    byte[] insertElementByTagNameAndId(byte[] xmlContent, String articleTemplate, String tagName, String idAttributeValue, boolean before);
+    byte[] insertElementByTagNameAndId(byte[] xmlContent, String articleTemplate, String tagName, String idAttributeValue, boolean before, boolean isTrackChangesEnabled);
+
+    byte[] insertElementByTagNameAndIdWithoutCheckOnIntro(byte[] xmlContent, String elementTemplate, String idAttributeValue,
+                                                          boolean before, boolean isTrackChangesEnabled);
 
     byte[] addChildToParent(byte[] xmlContent, String elementContent, String parentId);
 
-    byte[] createDocumentContentWithNewTocList(List<TableOfContentItemVO> tableOfContentItemVOs, byte[] content, User user);
+    byte[] createDocumentContentWithNewTocList(List<TableOfContentItemVO> tableOfContentItemVOs, byte[] content, User user, boolean isTrackChangesEnabled);
 
     byte[] appendElementToTag(byte[] xmlContent, String tagName, String newContent, boolean asFirstChild);
-    
+
     byte[] doXMLPreProcessing(byte[] xmlContent);
 
     byte[] doXMLPostProcessing(byte[] xmlContent);
@@ -79,6 +90,14 @@ public interface XmlContentProcessor {
     byte[] updateReferences(byte[] xmlContent) throws Exception;
 
     Pair<byte[], String> updateSoftMovedElement(byte[] xmlContent, String elementContent);
+
+    byte[] applyMoveActionOnElement(byte[] xmlContent, String elementId, boolean accept);
+
+    byte[] applyDeleteActionOnElement(byte[] xmlContent, String elementId, boolean accept);
+
+    byte[] applyAddActionOnElement(byte[] xmlContent, String elementId, boolean accept);
+
+    byte[] restoreNumElementOnIntermediateNodes(byte[] xmlContent, String originId, String destId, String tagName);
 
     /**
      * Finds the first element with the id,if there are others, XML is incorrect
@@ -147,7 +166,17 @@ public interface XmlContentProcessor {
      * @param endOffset
      * @return: On success returns updated content. On failure throws exception.
      */
-    byte[] replaceTextInElement(byte[] xmlContent, String origText, String newText, String elementId, int startOffset, int endOffset);
+    byte[] replaceTextInElement(byte[] xmlContent, String origText, String newText, String elementId, int startOffset, int endOffset, boolean isTrackChangesEnabled);
+
+    /**
+     * removing an attribute {@param attributeName} on all children of an XML element {@param parentTag}.
+     *
+     * @param xmlContent
+     * @param parentTag
+     * @param attributeName
+     * @return: On success returns updated content. On failure throws exception.
+     */
+    byte[] removeAttributeForAllChildren(byte[] xmlContent, String parentTag, List<String> elementTags, String attributeName);
 
     /**
      * adding and attribute {@param attributeName} on all children of an XML element {@param parentTag}.
@@ -159,6 +188,14 @@ public interface XmlContentProcessor {
      * @return: On success returns updated content. On failure throws exception.
      */
     byte[] setAttributeForAllChildren(byte[] xmlContent, String parentTag, List<String> elementTags, String attributeName, String value) throws Exception;
+
+    /**
+     * checks if this element is intro of a list
+     *
+     * @param idAttributeValue
+     * @return is list intro ?
+     */
+    Boolean isListIntro(byte[] xmlContent, String idAttributeValue);
 
     /**
      * get the parent element id given a child id attribute value
@@ -194,6 +231,35 @@ public interface XmlContentProcessor {
     Element getChildElement(byte[] xmlContent, String tagName, String idAttributeValue, List<String> elementTags, int position);
 
     /**
+     * get the first child element given an element id attribute value
+     *
+     * @param xmlContent
+     * @param idAttributeValue
+     * @return first child of element
+     */
+    Element getFirstChildElement(byte[] xmlContent, String idAttributeValue);
+
+    /**
+     * get the last child element given an element id attribute value
+     *
+     * @param xmlContent
+     * @param idAttributeValue
+     * @return last child of element
+     */
+    Element getLastChildElement(byte[] xmlContent, String idAttributeValue);
+
+    /**
+     * get the last child element given an element id attribute value, tag name, considering only tag elements provided
+     *
+     * @param xmlContent
+     * @param tagName
+     * @param idAttributeValue
+     * @param elementTags
+     * @return last child of element
+     */
+    Element getLastChildElement(byte[] xmlContent, String tagName, String idAttributeValue, List<String> elementTags);
+
+    /**
      * get element from the given document if a split operation is already performed over element passed as argument
      *
      * @param xmlContent
@@ -213,7 +279,7 @@ public interface XmlContentProcessor {
      * @param idAttributeValue
      * @return
      */
-    Element getMergeOnElement(byte[] xmlContent, String content, String tagName, String idAttributeValue) throws Exception;
+    Element getMergeOnElement(byte[] xmlContent, String content, String tagName, String idAttributeValue, boolean checkParent) throws Exception;
 
     /**
      * get element from the given document if a merge operation is performed over element passed as argument
@@ -255,6 +321,8 @@ public interface XmlContentProcessor {
 
     byte[] insertDepthAttribute(byte[] xmlContent, String tagName, String elementId);
 
+    byte[] insertCrossheadingAttributes(byte[] xmlContent, String tagName, String elementId, boolean before);
+
     LevelItemVO getLevelItemVo(byte[] xmlContent, String elementId, String elementTagName) throws Exception;
 
     byte[] updateDepthAttribute(byte[] xmlContent) throws Exception;
@@ -262,6 +330,8 @@ public interface XmlContentProcessor {
     byte[] updateRefsWithRefOrigin(byte[] source, String newRef, String oldRef);
 
     byte[] insertAffectedAttributeIntoParentElements(byte[] xmlContent, String idAttributeValue);
+
+    byte[] prepareForRenumber(byte[] xmlContent);
 
     boolean evalXPath(byte[] xmlContent, String xPath, boolean namespaceEnabled);
 
@@ -274,7 +344,7 @@ public interface XmlContentProcessor {
     boolean isAnnexComparisonRequired(byte[] contentBytes);
 
     byte[] insertAutoNumOverwriteAttributeIntoParentElements(byte[] xmlContent, String idAttributeValue);
-    
+
     byte[] getCoverPageContentForRendition(byte[] xmlContent);
 
     byte[] insertAttributeToElement(byte[] xmlContent, String elementTag, String elementId, String attrName, String attrVal);
@@ -282,7 +352,7 @@ public interface XmlContentProcessor {
     byte[] removeAttributeFromElement(byte[] xmlContent, String elementId, String attrName);
 
     List<Element> getElementsByPath(byte[] xmlContent, String xPath);
-    
+
     void updateSoftMoveLabelAttribute(Node documentNode, String attr);
 
     String getAttributeValueByXpath(byte[] xmlContent, String xPath, String attrName);
@@ -290,4 +360,31 @@ public interface XmlContentProcessor {
     String getDocReference(byte[] xmlContent);
 
     LeosCategory identifyCategory(String docName, byte[] xmlContent);
+
+    void updateIfEmptyOrigin(Node node, boolean isEmptyOrigin);
+
+    void updateElementSplit(Node paragraph);
+
+    String getOriginalMilestoneName(String docName, byte[] xmlContent);
+
+    boolean isClonedDocument(byte[] xmlContent);
+
+    String getOriginalDocRefFromClonedContent(byte[] xmlContent);
+
+    byte[] updateInitialNumberForArticles(byte[] xmlContent);
+    
+    byte[] insertSoftAddedClassAttribute(byte[] contentBytes);
+    
+    boolean isRevisionAnnex(byte[] contentBytes);
+
+    String getOriginOfDocument(Node node);
+
+    boolean containsAlineas(Node node);
+
+    byte[] convertAlineasInDocumentContent(byte[] xmlContent);
+
+    byte[] removeDuplicateIds(byte[] xmlContent, boolean namespaceEnabled);
+
+    byte[] addTrackChangesAttributesForMovedElement(byte[] xmlContent, String elementId, SoftActionType direction, String trackUser, String softUser,
+                                                    String title);
 }

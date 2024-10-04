@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -30,13 +30,13 @@ import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.dnd.DragSourceExtension;
 import com.vaadin.ui.dnd.event.DragStartListener;
 import cool.graph.cuid.Cuid;
-import eu.europa.ec.leos.domain.cmis.metadata.LeosMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.processor.content.TableOfContentHelper;
 import eu.europa.ec.leos.services.support.XmlHelper;
-import eu.europa.ec.leos.services.toc.StructureContext;
+import eu.europa.ec.leos.services.structure.StructureContext;
 import eu.europa.ec.leos.ui.component.LeosDisplayField;
 import eu.europa.ec.leos.ui.event.InitLeosEditorEvent;
 import eu.europa.ec.leos.ui.event.StateChangeEvent;
@@ -49,19 +49,20 @@ import eu.europa.ec.leos.ui.extension.ChangeDetailsExtension;
 import eu.europa.ec.leos.ui.extension.LeosEditorExtension;
 import eu.europa.ec.leos.ui.extension.MathJaxExtension;
 import eu.europa.ec.leos.ui.extension.RefToLinkExtension;
+import eu.europa.ec.leos.ui.extension.TrackChangesExtension;
 import eu.europa.ec.leos.ui.extension.UserCoEditionExtension;
 import eu.europa.ec.leos.ui.extension.UserGuidanceExtension;
-import eu.europa.ec.leos.vo.toc.AlternateConfig;
-import eu.europa.ec.leos.vo.toc.NumberingConfig;
-import eu.europa.ec.leos.vo.toc.OptionsType;
+import eu.europa.ec.leos.vo.structure.AlternateConfig;
+import eu.europa.ec.leos.vo.structure.NumberingConfig;
+import eu.europa.ec.leos.vo.structure.OptionsType;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.web.event.view.document.DocumentUpdatedEvent;
 import eu.europa.ec.leos.web.event.view.document.InstanceTypeResolver;
 import eu.europa.ec.leos.web.event.view.document.RefreshDocumentEvent;
 import eu.europa.ec.leos.web.model.VersionInfoVO;
 import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.web.ui.component.actions.LegalTextActionsMenuBar;
 import eu.europa.ec.leos.web.ui.themes.LeosTheme;
 import org.apache.commons.lang3.StringUtils;
@@ -107,6 +108,7 @@ public class LegalTextComponent extends CustomComponent implements ContentPane {
     protected ActionManagerExtension<LeosDisplayField> actionManagerExtension;
     protected UserCoEditionExtension<LeosDisplayField, String> userCoEditionExtension;
     private AnnotateExtension<LeosDisplayField, String> annotateExtension;
+    private TrackChangesExtension<LeosDisplayField, String> trackChangesExtension;
     private Provider<StructureContext> structureContextProvider;
     private InstanceTypeResolver instanceTypeResolver;
 
@@ -207,7 +209,7 @@ public class LegalTextComponent extends CustomComponent implements ContentPane {
         if(tocItemsList != null) {
             for (TocItem tocItem : tocItemsList) {
                 if (!tocItem.isRoot() && tocItem.isDraggable() && tocItem.isDisplay()) {
-                    Label itemLabel = new Label(TableOfContentHelper.getDisplayableTocItem(tocItem, messageHelper));
+                    Label itemLabel = new Label(TableOfContentHelper.getDisplayableTocItem(tocItem, null, messageHelper));
                     itemLabel.setWidth(91, Unit.PIXELS);
                     itemLabel.setStyleName("leos-drag-item");
 
@@ -375,13 +377,9 @@ public class LegalTextComponent extends CustomComponent implements ContentPane {
         return searchButton;
     }
 
-    private boolean isAnnotateAuthorityEquals(ConfigurationHelper cfgHelper, String instance) {
-        return cfgHelper.getProperty("annotate.authority") != null && cfgHelper.getProperty("annotate.authority").equals(instance);
-    }
-
     void initAnnotateExtension(final DocumentVO bill, final String proposalRef, final String connectedEntity) {
         annotateExtension = new AnnotateExtension<>(docContent, eventBus, cfgHelper, null, AnnotateExtension.OperationMode.NORMAL,
-                isAnnotateAuthorityEquals(cfgHelper, "LEOS"), true, proposalRef,
+                ConfigurationHelper.isAnnotateAuthorityEquals(cfgHelper, "LEOS"), true, proposalRef,
                 connectedEntity);
     }
 
@@ -436,8 +434,7 @@ public class LegalTextComponent extends CustomComponent implements ContentPane {
     @Subscribe
     public void handleElementState(StateChangeEvent event) {
         if (event.getState() != null) {
-            legalTextActionMenuBar.setSaveVersionEnabled(event.getState().isState());
-            legalTextActionMenuBar.setImporterEnabled(event.getState().isState());
+            legalTextActionMenuBar.setEnabled(event.getState().isState());
             textRefreshNote.setEnabled(event.getState().isState());
             textRefreshButton.setEnabled(event.getState().isState());
             searchDelegate.handleElementState(event);
@@ -465,7 +462,7 @@ public class LegalTextComponent extends CustomComponent implements ContentPane {
         List<NumberingConfig> numberingConfigs = structureContextProvider.get().getNumberingConfigs();
         List<AlternateConfig> alternateConfigs = structureContextProvider.get().getAlternateConfigs();
         leosEditorExtension = new LeosEditorExtension<>(docContent, eventBus, cfgHelper, tocItems,
-                numberingConfigs, alternateConfigs, documentsMetadata, bill.getMetadata().getInternalRef());
+                numberingConfigs, alternateConfigs, documentsMetadata, bill);
     }
 
     public void displayDocumentUpdatedByCoEditorWarning() {
@@ -474,5 +471,11 @@ public class LegalTextComponent extends CustomComponent implements ContentPane {
 
     public void closeSearchBarComponent() {
         searchDelegate.closeSearchBarComponent();
+    }
+
+    public void initTrackChanges(final String proposalRef) {
+        if (trackChangesExtension == null) {
+            trackChangesExtension = new TrackChangesExtension<>(docContent, securityContext, proposalRef, eventBus);
+        }
     }
 }

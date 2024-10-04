@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,8 +13,8 @@
  */
 package eu.europa.ec.leos.repository.store;
 
-import eu.europa.ec.leos.domain.cmis.document.LeosDocument;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.document.LeosDocument;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.model.filter.QueryFilter;
 import eu.europa.ec.leos.model.user.Collaborator;
 import eu.europa.ec.leos.repository.LeosRepository;
@@ -62,9 +62,9 @@ public class WorkspaceRepositoryImpl implements WorkspaceRepository {
     }
 
     @Override
-    public <T extends XmlDocument> T updateDocumentCollaborators(String id, List<Collaborator> collaborators, Class<? extends T> type) {
+    public <T extends XmlDocument> T updateDocumentCollaborators(String ref, String id, List<Collaborator> collaborators, Class<? extends T> type) {
         logger.debug("Updating document collaborators... [id=" + id + ", collaborators=" + collaborators + "]");
-        return leosRepository.updateDocument(id, collaborators, type);
+        return leosRepository.updateDocument(ref, id, collaborators, type);
     }
 
     @Override

@@ -1,5 +1,4 @@
-<akomaNtoso xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0" xmlns:leos="urn:eu:europa:ec:leos"
-           >
+<akomaNtoso xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0" xmlns:leos="urn:eu:europa:ec:leos">
     <bill name="REG">
         <meta>
             <identification source="~COM">
@@ -26,43 +25,16 @@
                 </FRBRManifestation>
             </identification>
             <references source="~COM">
-                <TLCLocation href="http://publications.europa.eu/resource/authority/place/BEL_BRU"
-                             showAs="Brussels"
-                             xml:id="_BEL_BRU"/>
-                <TLCOrganization href="http://publications.europa.eu/resource/authority/corporate-body/CONSIL"
-                                 showAs="Council of the European Union"
-                                 xml:id="CONSIL"/>
-                <TLCOrganization href="http://publications.europa.eu/resource/authority/corporate-body/EP"
-                                 showAs="European Parliament"
-                                 xml:id="EP"/>
-                <TLCOrganization href="http://publications.europa.eu/resource/authority/corporate-body/COM"
-                                 showAs="European Commission"
-                                 xml:id="COM"/>
-                <TLCRole href="http://publications.europa.eu/resource/authority/role/PRESID"
-                         showAs="President"
-                         xml:id="PRESID"/>
-                <TLCReference href="http://publications.europa.eu/resource/authority/resource-type/REG"
-                              name="docType"
-                              showAs="Regulation"
-                              xml:id="REG"/>
-                <TLCReference href="http://eurovoc.europa.eu/5456"
-                              name="contentSubject"
-                              showAs="Legal basis"
-                              xml:id="legalBasis"/>
-                <TLCReference href="http://publications.europa.eu/resource/authority/language/ENG"
-                              name="language"
-                              showAs="en"
-                              xml:id="language"/>
-                <TLCReference href="http://eur-lex.europa.eu/procedure/EN/2012_227"
-                              name="procedureReference"
-                              shortForm="2012/227/COD"
-                              showAs="2012/0227 (COD)"
-                              xml:id="_procedure_2012_227"/>
-                <TLCReference href="http://publications.europa.eu/resource/authority/identifier/COMnumber"
-                              name="identifier"
-                              shortForm="COM/2012/466"
-                              showAs="COM(2012) 466"
-                              xml:id="_azs3y"/>
+                <TLCLocation href="http://publications.europa.eu/resource/authority/place/BEL_BRU" showAs="Brussels" xml:id="_BEL_BRU"/>
+                <TLCOrganization href="http://publications.europa.eu/resource/authority/corporate-body/CONSIL" showAs="Council of the European Union" xml:id="CONSIL"/>
+                <TLCOrganization href="http://publications.europa.eu/resource/authority/corporate-body/EP" showAs="European Parliament" xml:id="EP"/>
+                <TLCOrganization href="http://publications.europa.eu/resource/authority/corporate-body/COM" showAs="European Commission" xml:id="COM"/>
+                <TLCRole href="http://publications.europa.eu/resource/authority/role/PRESID" showAs="President" xml:id="PRESID"/>
+                <TLCReference href="http://publications.europa.eu/resource/authority/resource-type/REG" name="docType" showAs="Regulation" xml:id="REG"/>
+                <TLCReference href="http://eurovoc.europa.eu/5456" name="contentSubject" showAs="Legal basis" xml:id="legalBasis"/>
+                <TLCReference href="http://publications.europa.eu/resource/authority/language/ENG" name="language" showAs="en" xml:id="language"/>
+                <TLCReference href="http://eur-lex.europa.eu/procedure/EN/2012_227" name="procedureReference" shortForm="2012/227/COD" showAs="2012/0227 (COD)" xml:id="_procedure_2012_227"/>
+                <TLCReference href="http://publications.europa.eu/resource/authority/identifier/COMnumber" name="identifier" shortForm="COM/2012/466" showAs="COM(2012) 466" xml:id="_azs3y"/>
             </references>
             <proprietary source="~_leos">
                 <leos:templateVersion>2.0.0</leos:templateVersion>
@@ -80,10 +52,7 @@
         <coverPage xml:id="coverpage">
             <container name="logo" xml:id="coverpage__container_1">
                 <p xml:id="coverpage__container_1__p">
-                    <img alt="European Commission"
-                         src="data:image/png;base64,iVBORw0KG..."
-                         title="European Commission"
-                         xml:id="coverpage__container_1__p__img"/>
+                    <img alt="European Commission" src="data:image/png;base64,iVBORw0KG..." title="European Commission" xml:id="coverpage__container_1__p__img"/>
                 </p>
             </container>
             <container name="mainDoc" xml:id="akn_ito6Ch">
@@ -174,9 +143,7 @@
                 <intro xml:id="recitalsIntro">
                     <p xml:id="recs_intro">Whereas:</p>
                 </intro>
-                <recital leos:deletable="true"
-                         leos:editable="true"
-                         xml:id="imp_rec_d179e87_9jqEzL">
+                <recital leos:deletable="true" leos:editable="true" xml:id="impXrec_d179e87_9jqEzL">
                     <num xml:id="recs_sGR9NK">(1)</num>
                     <p xml:id="recs_ain12d">The G-20 Declaration of 2 April 2009 on Strengthening of the Financial
                         System called for internationally consistent efforts that are aimed at strengthening
@@ -194,9 +161,7 @@
                     </p>
                 </recital>
 
-                <recital leos:deletable="true"
-                         leos:editable="true"
-                         xml:id="imp_rec_d179e102_s8COA0">
+                <recital leos:deletable="true" leos:editable="true" xml:id="impXrec_d179e102_s8COA0">
                     <num xml:id="recs_pKrCue">(2)</num>
                     <p xml:id="recs_5anVUo">The High Level Group on Financial Supervision in the EU chaired by Jacques
                         de Larosière (the "de Larosière group") invited the Union to develop a more harmonised
@@ -207,9 +172,7 @@
                     </p>
                 </recital>
 
-                <recital leos:deletable="true"
-                         leos:editable="true"
-                         xml:id="imp_rec_d179e140_OMtVOf">
+                <recital leos:deletable="true" leos:editable="true" xml:id="impXrec_d179e140_OMtVOf">
                     <num xml:id="recs_ggt4wS">(3)</num>
                     <p xml:id="recs_F47RtN">Directive 2006/48/EC of the European Parliament and of the Council of 14
                         June 2006 relating to the taking up and pursuit of the business of credit institutions
@@ -236,9 +199,7 @@
                 </recital>
 
 
-                <recital leos:deletable="true"
-                         leos:editable="true"
-                         xml:id="imp_rec_d179e1193_QZu78o">
+                <recital leos:deletable="true" leos:editable="true" xml:id="impXrec_d179e1193_QZu78o">
                     <num xml:id="recs_EhXlcF">(4)</num>
                     <p xml:id="recs_pgzsba">Regulation (EU) No 648/2012 should be amended accordingly,</p>
                 </recital>
@@ -274,62 +235,62 @@
                     </paragraph>
                 </article>
                 <article leos:deletable="true" leos:editable="true" xml:id="art_2">
-                    <num xml:id="imp_art_d179e1221_P9kEii_l5sIk5">Article 1</num>
-                    <heading xml:id="imp_art_d179e1221_P9kEii_QVmXB0">Scope</heading>
-                    <paragraph xml:id="imp_art_d179e1221_P9kEii_oHxHh8">
-                        <subparagraph xml:id="imp_art_d179e1221_P9kEii_DV2icu">
-                            <content xml:id="imp_art_d179e1221_P9kEii_THG15B">
-                                <p xml:id="imp_art_d179e1221_P9kEii_LTEPGI">This Regulation lays down uniform rules
+                    <num xml:id="impXart_d179e1221_P9kEii_l5sIk5">Article 1</num>
+                    <heading xml:id="impXart_d179e1221_P9kEii_QVmXB0">Scope</heading>
+                    <paragraph xml:id="impXart_d179e1221_P9kEii_oHxHh8">
+                        
+                        <list xml:id="impXart_d179e1221_P9kEii_z694nQ"><subparagraph refersTo="~_INP" xml:id="impXart_d179e1221_P9kEii_DV2icu">
+                            <content xml:id="impXart_d179e1221_P9kEii_THG15B">
+                                <p xml:id="impXart_d179e1221_P9kEii_LTEPGI">This Regulation lays down uniform rules
                                     concerning general prudential requirements that institutions supervised under
                                     Directive 2013/36/EU shall comply with in relation to the following items:
                                 </p>
                             </content>
                         </subparagraph>
-                        <list xml:id="imp_art_d179e1221_P9kEii_z694nQ">
-                            <point xml:id="imp_art_d179e1221_P9kEii_7vqFIG">
-                                <num xml:id="imp_art_d179e1221_P9kEii_BDRJur">(a)</num>
-                                <content xml:id="imp_art_d179e1221_P9kEii_DZpz46">
-                                    <p xml:id="imp_art_d179e1221_P9kEii_gJwSRp">own funds requirements relating to
+                            <point xml:id="impXart_d179e1221_P9kEii_7vqFIG">
+                                <num xml:id="impXart_d179e1221_P9kEii_BDRJur">(a)</num>
+                                <content xml:id="impXart_d179e1221_P9kEii_DZpz46">
+                                    <p xml:id="impXart_d179e1221_P9kEii_gJwSRp">own funds requirements relating to
                                         entirely quantifiable, uniform and standardised elements of credit risk, market
                                         risk, operational risk and settlement risk;
                                     </p>
                                 </content>
                             </point>
-                            <point xml:id="imp_art_d179e1221_P9kEii_meP2AS">
-                                <num xml:id="imp_art_d179e1221_P9kEii_Tpz3I5">(b)</num>
-                                <content xml:id="imp_art_d179e1221_P9kEii_IDOTXN">
-                                    <p xml:id="imp_art_d179e1221_P9kEii_BvbriB">requirements limiting large exposures;
+                            <point xml:id="impXart_d179e1221_P9kEii_meP2AS">
+                                <num xml:id="impXart_d179e1221_P9kEii_Tpz3I5">(b)</num>
+                                <content xml:id="impXart_d179e1221_P9kEii_IDOTXN">
+                                    <p xml:id="impXart_d179e1221_P9kEii_BvbriB">requirements limiting large exposures;
                                     </p>
                                 </content>
                             </point>
-                            <point xml:id="imp_art_d179e1221_P9kEii_QPPi7I">
-                                <num xml:id="imp_art_d179e1221_P9kEii_sKUtuB">(c)</num>
-                                <content xml:id="imp_art_d179e1221_P9kEii_oR90ov">
-                                    <p xml:id="imp_art_d179e1221_P9kEii_19OinT">after the delegated act referred to in
+                            <point xml:id="impXart_d179e1221_P9kEii_QPPi7I">
+                                <num xml:id="impXart_d179e1221_P9kEii_sKUtuB">(c)</num>
+                                <content xml:id="impXart_d179e1221_P9kEii_oR90ov">
+                                    <p xml:id="impXart_d179e1221_P9kEii_19OinT">after the delegated act referred to in
                                         Article 460 has entered into force, liquidity requirements relating to entirely
                                         quantifiable, uniform and standardised elements of liquidity risk;
                                     </p>
                                 </content>
                             </point>
-                            <point xml:id="imp_art_d179e1221_P9kEii_JhAvs2">
-                                <num xml:id="imp_art_d179e1221_P9kEii_2MtFoo">(d)</num>
-                                <content xml:id="imp_art_d179e1221_P9kEii_DlbOCD">
-                                    <p xml:id="imp_art_d179e1221_P9kEii_kphtxo">reporting requirements related to points
+                            <point xml:id="impXart_d179e1221_P9kEii_JhAvs2">
+                                <num xml:id="impXart_d179e1221_P9kEii_2MtFoo">(d)</num>
+                                <content xml:id="impXart_d179e1221_P9kEii_DlbOCD">
+                                    <p xml:id="impXart_d179e1221_P9kEii_kphtxo">reporting requirements related to points
                                         (a), (b) and (c) and to leverage;
                                     </p>
                                 </content>
                             </point>
-                            <point xml:id="imp_art_d179e1221_P9kEii_i8rp45">
-                                <num xml:id="imp_art_d179e1221_P9kEii_1INAyz">(e)</num>
-                                <content xml:id="imp_art_d179e1221_P9kEii_db1MNb">
-                                    <p xml:id="imp_art_d179e1221_P9kEii_tGHCF1">public disclosure requirements.</p>
+                            <point xml:id="impXart_d179e1221_P9kEii_i8rp45">
+                                <num xml:id="impXart_d179e1221_P9kEii_1INAyz">(e)</num>
+                                <content xml:id="impXart_d179e1221_P9kEii_db1MNb">
+                                    <p xml:id="impXart_d179e1221_P9kEii_tGHCF1">public disclosure requirements.</p>
                                 </content>
                             </point>
                         </list>
                     </paragraph>
-                    <paragraph xml:id="imp_art_d179e1221_P9kEii_i7E3Oa">
-                        <content xml:id="imp_art_d179e1221_P9kEii_X1IUVI">
-                            <p xml:id="imp_art_d179e1221_P9kEii_gJFhHI">This Regulation does not govern publication
+                    <paragraph xml:id="impXart_d179e1221_P9kEii_i7E3Oa">
+                        <content xml:id="impXart_d179e1221_P9kEii_X1IUVI">
+                            <p xml:id="impXart_d179e1221_P9kEii_gJFhHI">This Regulation does not govern publication
                                 requirements for competent authorities in the field of prudential regulation and
                                 supervision of institutions as set out in Directive 2013/36/EU.
                             </p>
@@ -337,14 +298,12 @@
                     </paragraph>
                 </article>
                 <chapter leos:depth="1" xml:id="chapter">
-                    <article leos:deletable="true"
-                             leos:editable="true"
-                             xml:id="imp_art_d179e1262_nWKVTv">
-                        <num xml:id="imp_art_d179e1262_nWKVTv_5w3GqY">Article 2</num>
-                        <heading xml:id="imp_art_d179e1262_nWKVTv_lylMhW">Supervisory powers</heading>
-                        <paragraph xml:id="imp_art_d179e1262_nWKVTv_XInC3R">
-                            <content xml:id="imp_art_d179e1262_nWKVTv_ITWClk">
-                                <p xml:id="imp_art_d179e1262_nWKVTv_ErDFaD">For the purposes of ensuring compliance with
+                    <article leos:deletable="true" leos:editable="true" xml:id="impXart_d179e1262_nWKVTv">
+                        <num xml:id="impXart_d179e1262_nWKVTv_5w3GqY">Article 2</num>
+                        <heading xml:id="impXart_d179e1262_nWKVTv_lylMhW">Supervisory powers</heading>
+                        <paragraph xml:id="impXart_d179e1262_nWKVTv_XInC3R">
+                            <content xml:id="impXart_d179e1262_nWKVTv_ITWClk">
+                                <p xml:id="impXart_d179e1262_nWKVTv_ErDFaD">For the purposes of ensuring compliance with
                                     this Regulation, competent authorities shall have the powers and shall follow the
                                     procedures set out in Directive 2013/36/EU.
                                 </p>
@@ -352,16 +311,14 @@
                         </paragraph>
                     </article>
                     <section>
-                        <article leos:deletable="true"
-                                 leos:editable="true"
-                                 xml:id="imp_art_d179e1269_ACTBmf">
-                            <num xml:id="imp_art_d179e1269_ACTBmf_Y8FsqY">Article 3</num>
-                            <heading xml:id="imp_art_d179e1269_ACTBmf_76RK0U">Application of stricter requirements by
+                        <article leos:deletable="true" leos:editable="true" xml:id="impXart_d179e1269_ACTBmf">
+                            <num xml:id="impXart_d179e1269_ACTBmf_Y8FsqY">Article 3</num>
+                            <heading xml:id="impXart_d179e1269_ACTBmf_76RK0U">Application of stricter requirements by
                                 institutions
                             </heading>
-                            <paragraph xml:id="imp_art_d179e1269_ACTBmf_1RuZjm">
-                                <content xml:id="imp_art_d179e1269_ACTBmf_8PGx1V">
-                                    <p xml:id="imp_art_d179e1269_ACTBmf_Seh2CF">This Regulation shall not prevent institutions
+                            <paragraph xml:id="impXart_d179e1269_ACTBmf_1RuZjm">
+                                <content xml:id="impXart_d179e1269_ACTBmf_8PGx1V">
+                                    <p xml:id="impXart_d179e1269_ACTBmf_Seh2CF">This Regulation shall not prevent institutions
                                         from holding own funds and their components in excess of, or applying measures that are
                                         stricter than those required by this Regulation.
                                     </p>
@@ -369,58 +326,56 @@
                             </paragraph>
                         </article>
                     </section>
-                    <article leos:deletable="true"
-                             leos:editable="true"
-                             xml:id="imp_art_d179e1276_YsW4Ef">
-                        <num xml:id="imp_art_d179e1276_YsW4Ef_92FVgw">Article 4</num>
-                        <heading xml:id="imp_art_d179e1276_YsW4Ef_hi80ZZ">Definitions</heading>
-                        <paragraph xml:id="imp_art_d179e1276_YsW4Ef_drVHDs">
-                            <num xml:id="imp_art_d179e1276_YsW4Ef_PRwcBT">1.</num>
-                            <subparagraph xml:id="imp_art_d179e1276_YsW4Ef_wzJMCY">
-                                <content xml:id="imp_art_d179e1276_YsW4Ef_tLR9Ps">
-                                    <p xml:id="imp_art_d179e1276_YsW4Ef_l1wyP5">For the purposes of this Regulation, the
+                    <article leos:deletable="true" leos:editable="true" xml:id="impXart_d179e1276_YsW4Ef">
+                        <num xml:id="impXart_d179e1276_YsW4Ef_92FVgw">Article 4</num>
+                        <heading xml:id="impXart_d179e1276_YsW4Ef_hi80ZZ">Definitions</heading>
+                        <paragraph xml:id="impXart_d179e1276_YsW4Ef_drVHDs">
+                            <num xml:id="impXart_d179e1276_YsW4Ef_PRwcBT">1.</num>
+                            
+                            <list xml:id="impXart_d179e1276_YsW4Ef_q0DVmQ"><subparagraph refersTo="~_INP" xml:id="impXart_d179e1276_YsW4Ef_wzJMCY">
+                                <content xml:id="impXart_d179e1276_YsW4Ef_tLR9Ps">
+                                    <p xml:id="impXart_d179e1276_YsW4Ef_l1wyP5">For the purposes of this Regulation, the
                                         following definitions shall apply:
                                     </p>
                                 </content>
                             </subparagraph>
-                            <list xml:id="imp_art_d179e1276_YsW4Ef_q0DVmQ">
-                                <point xml:id="imp_art_d179e1276_YsW4Ef_ZuVNgI">
-                                    <num xml:id="imp_art_d179e1276_YsW4Ef_sUBxM8">(a)</num>
-                                    <content xml:id="imp_art_d179e1276_YsW4Ef_YiwdZ9">
-                                        <p xml:id="imp_art_d179e1276_YsW4Ef_sfv982">'credit institution' means an
+                                <point xml:id="impXart_d179e1276_YsW4Ef_ZuVNgI">
+                                    <num xml:id="impXart_d179e1276_YsW4Ef_sUBxM8">(a)</num>
+                                    <content xml:id="impXart_d179e1276_YsW4Ef_YiwdZ9">
+                                        <p xml:id="impXart_d179e1276_YsW4Ef_sfv982">'credit institution' means an
                                             undertaking the business of which is to take deposits or other repayable funds
                                             from the public and to grant credits for its own account;
                                         </p>
                                     </content>
                                 </point>
-                                <point xml:id="imp_art_d179e1276_YsW4Ef_eluJlj">
-                                    <num xml:id="imp_art_d179e1276_YsW4Ef_pbgRY6">(b)</num>
-                                    <alinea xml:id="imp_art_d179e1276_YsW4Ef_Enjtmv">
-                                        <content xml:id="imp_art_d179e1276_YsW4Ef_N8T4VV">
-                                            <p xml:id="imp_art_d179e1276_YsW4Ef_GLPSNi">'investment firm' means a
+                                <point xml:id="impXart_d179e1276_YsW4Ef_eluJlj">
+                                    <num xml:id="impXart_d179e1276_YsW4Ef_pbgRY6">(b)</num>
+                                    
+                                    <list xml:id="impXart_d179e1276_YsW4Ef_SqgyUd"><subparagraph refersTo="~_INP" xml:id="impXart_d179e1276_YsW4Ef_Enjtmv">
+                                        <content xml:id="impXart_d179e1276_YsW4Ef_N8T4VV">
+                                            <p xml:id="impXart_d179e1276_YsW4Ef_GLPSNi">'investment firm' means a
                                                 person as defined in point (1) of Article 4(1) of Directive 2004/39/EC,
                                                 which is subject to the requirements imposed by that Directive, excluding
                                                 the following:
                                             </p>
                                         </content>
-                                    </alinea>
-                                    <list xml:id="imp_art_d179e1276_YsW4Ef_SqgyUd">
-                                        <point xml:id="imp_art_d179e1276_YsW4Ef_VhWdEQ">
-                                            <num xml:id="imp_art_d179e1276_YsW4Ef_dfMkHx">(a)</num>
-                                            <content xml:id="imp_art_d179e1276_YsW4Ef_5KcLZd">
-                                                <p xml:id="imp_art_d179e1276_YsW4Ef_i9UYFP">credit institutions;</p>
+                                    </subparagraph>
+                                        <point xml:id="impXart_d179e1276_YsW4Ef_VhWdEQ">
+                                            <num xml:id="impXart_d179e1276_YsW4Ef_dfMkHx">(a)</num>
+                                            <content xml:id="impXart_d179e1276_YsW4Ef_5KcLZd">
+                                                <p xml:id="impXart_d179e1276_YsW4Ef_i9UYFP">credit institutions;</p>
                                             </content>
                                         </point>
-                                        <point xml:id="imp_art_d179e1276_YsW4Ef_9AbC95">
-                                            <num xml:id="imp_art_d179e1276_YsW4Ef_2rAKy9">(b)</num>
-                                            <content xml:id="imp_art_d179e1276_YsW4Ef_acqicC">
-                                                <p xml:id="imp_art_d179e1276_YsW4Ef_zyHUX1">local firms;</p>
+                                        <point xml:id="impXart_d179e1276_YsW4Ef_9AbC95">
+                                            <num xml:id="impXart_d179e1276_YsW4Ef_2rAKy9">(b)</num>
+                                            <content xml:id="impXart_d179e1276_YsW4Ef_acqicC">
+                                                <p xml:id="impXart_d179e1276_YsW4Ef_zyHUX1">local firms;</p>
                                             </content>
                                         </point>
-                                        <point xml:id="imp_art_d179e1276_YsW4Ef_JxumiT">
-                                            <num xml:id="imp_art_d179e1276_YsW4Ef_phoaWp">(c)</num>
-                                            <content xml:id="imp_art_d179e1276_YsW4Ef_gkzLed">
-                                                <p xml:id="imp_art_d179e1276_YsW4Ef_DnfrFx">firms which are not authorised
+                                        <point xml:id="impXart_d179e1276_YsW4Ef_JxumiT">
+                                            <num xml:id="impXart_d179e1276_YsW4Ef_phoaWp">(c)</num>
+                                            <content xml:id="impXart_d179e1276_YsW4Ef_gkzLed">
+                                                <p xml:id="impXart_d179e1276_YsW4Ef_DnfrFx">firms which are not authorised
                                                     to provide the ancillary service referred to in point (1) of Section B
                                                     of Annex I to Directive 2004/39/EC, which provide only one or more of
                                                     the investment services and activities listed in points 1, 2, 4 and 5 of
@@ -432,18 +387,18 @@
                                         </point>
                                     </list>
                                 </point>
-                                <point xml:id="imp_art_d179e1276_YsW4Ef_jPcuZ7">
-                                    <num xml:id="imp_art_d179e1276_YsW4Ef_C59NjV">(c)</num>
-                                    <content xml:id="imp_art_d179e1276_YsW4Ef_5dMIO3">
-                                        <p xml:id="imp_art_d179e1276_YsW4Ef_iHDiPN">"institution" means a credit
+                                <point xml:id="impXart_d179e1276_YsW4Ef_jPcuZ7">
+                                    <num xml:id="impXart_d179e1276_YsW4Ef_C59NjV">(c)</num>
+                                    <content xml:id="impXart_d179e1276_YsW4Ef_5dMIO3">
+                                        <p xml:id="impXart_d179e1276_YsW4Ef_iHDiPN">"institution" means a credit
                                             institution or an investment firm;.
                                         </p>
                                     </content>
                                 </point>
-                                <point xml:id="imp_art_d179e1276_YsW4Ef_FOoxwG">
-                                    <num xml:id="imp_art_d179e1276_YsW4Ef_jyujuW">(d)</num>
-                                    <content xml:id="imp_art_d179e1276_YsW4Ef_mRRivp">
-                                        <p xml:id="imp_art_d179e1276_YsW4Ef_ArSYQl">'local firm' means a firm
+                                <point xml:id="impXart_d179e1276_YsW4Ef_FOoxwG">
+                                    <num xml:id="impXart_d179e1276_YsW4Ef_jyujuW">(d)</num>
+                                    <content xml:id="impXart_d179e1276_YsW4Ef_mRRivp">
+                                        <p xml:id="impXart_d179e1276_YsW4Ef_ArSYQl">'local firm' means a firm
                                             dealing for its own account on markets in financial futures or options or other
                                             derivatives and on cash markets for the sole purpose of hedging positions on
                                             derivatives markets, or dealing for the accounts of other members of those
@@ -453,44 +408,40 @@
                                         </p>
                                     </content>
                                 </point>
-                                <point xml:id="imp_art_d179e1276_YsW4Ef_DCXszA">
-                                    <num xml:id="imp_art_d179e1276_YsW4Ef_73VLmI">(e)</num>
-                                    <content xml:id="imp_art_d179e1276_YsW4Ef_co1FjY">
-                                        <p xml:id="imp_art_d179e1276_YsW4Ef_VvfE2h">'insurance undertaking' means
+                                <point xml:id="impXart_d179e1276_YsW4Ef_DCXszA">
+                                    <num xml:id="impXart_d179e1276_YsW4Ef_73VLmI">(e)</num>
+                                    <content xml:id="impXart_d179e1276_YsW4Ef_co1FjY">
+                                        <p xml:id="impXart_d179e1276_YsW4Ef_VvfE2h">'insurance undertaking' means
                                             insurance undertaking as defined in point (1) of Article 13 of Directive
                                             2009/138/EC of the European Parliament and of the Council of 25 November 2009 on
                                             the taking-up and pursuit of the business of Insurance and Reinsurance (Solvency
                                             II)
-                                            <authorialNote marker="20"
-                                                           placement="bottom"
-                                                           xml:id="imp_art_d179e1276_YsW4Ef_WJR11i">
-                                                <p xml:id="imp_art_d179e1276_YsW4Ef_UweuzK">OJ L 335, 17.12.2009, p. 1.</p>
+                                            <authorialNote marker="20" placement="bottom" xml:id="impXart_d179e1276_YsW4Ef_WJR11i">
+                                                <p xml:id="impXart_d179e1276_YsW4Ef_UweuzK">OJ L 335, 17.12.2009, p. 1.</p>
                                             </authorialNote>
                                             ;
                                         </p>
                                     </content>
                                 </point>
-                                <point xml:id="imp_art_d179e1276_YsW4Ef_6ZUsp3">
-                                    <num xml:id="imp_art_d179e1276_YsW4Ef_Uw9PBw">(f)</num>
-                                    <content xml:id="imp_art_d179e1276_YsW4Ef_vdEyMZ">
-                                        <p xml:id="imp_art_d179e1276_YsW4Ef_frf4pU">'reinsurance undertaking'
+                                <point xml:id="impXart_d179e1276_YsW4Ef_6ZUsp3">
+                                    <num xml:id="impXart_d179e1276_YsW4Ef_Uw9PBw">(f)</num>
+                                    <content xml:id="impXart_d179e1276_YsW4Ef_vdEyMZ">
+                                        <p xml:id="impXart_d179e1276_YsW4Ef_frf4pU">'reinsurance undertaking'
                                             means reinsurance undertaking as defined in point (4) of Article 13 of Directive
                                             2009/138/EC;
                                         </p>
                                     </content>
                                 </point>
-                                <point xml:id="imp_art_d179e1276_YsW4Ef_LGMm7c">
-                                    <num xml:id="imp_art_d179e1276_YsW4Ef_4lS08V">(g)</num>
-                                    <content xml:id="imp_art_d179e1276_YsW4Ef_J7IVch">
-                                        <p xml:id="imp_art_d179e1276_YsW4Ef_eySBbo">'collective investment undertaking'
+                                <point xml:id="impXart_d179e1276_YsW4Ef_LGMm7c">
+                                    <num xml:id="impXart_d179e1276_YsW4Ef_4lS08V">(g)</num>
+                                    <content xml:id="impXart_d179e1276_YsW4Ef_J7IVch">
+                                        <p xml:id="impXart_d179e1276_YsW4Ef_eySBbo">'collective investment undertaking'
                                             or 'CIU' means a UCITS as defined in Article 1(2) of Directive
                                             2009/65/EC of the European Parliament and of the Council of 13 July 2009 on the
                                             coordination of laws, regulations and administrative provisions relating to
                                             undertakings for collective investment in transferable securities (UCITS)
-                                            <authorialNote marker="21"
-                                                           placement="bottom"
-                                                           xml:id="imp_art_d179e1276_YsW4Ef_YemZ6D">
-                                                <p xml:id="imp_art_d179e1276_YsW4Ef_f6qpyx">OJ L 302, 17.11.2009, p. 32.</p>
+                                            <authorialNote marker="21" placement="bottom" xml:id="impXart_d179e1276_YsW4Ef_YemZ6D">
+                                                <p xml:id="impXart_d179e1276_YsW4Ef_f6qpyx">OJ L 302, 17.11.2009, p. 32.</p>
                                             </authorialNote>
                                             , including, unless otherwise provided, third-country entities which carry out
                                             similar activities, which are subject to supervision pursuant to Union law or to
@@ -498,19 +449,17 @@
                                             at least equivalent to those applied in the Union, an AIF as defined in Article
                                             4(1)(a) of Directive 2011/61/EU of the European Parliament and of the Council of
                                             8 June 2011 on Alternative Investment Fund Managers
-                                            <authorialNote marker="22"
-                                                           placement="bottom"
-                                                           xml:id="imp_art_d179e1276_YsW4Ef_9eMtNK">
-                                                <p xml:id="imp_art_d179e1276_YsW4Ef_rwNm4J">OJ L 174, 1.7.2011, p. 1.</p>
+                                            <authorialNote marker="22" placement="bottom" xml:id="impXart_d179e1276_YsW4Ef_9eMtNK">
+                                                <p xml:id="impXart_d179e1276_YsW4Ef_rwNm4J">OJ L 174, 1.7.2011, p. 1.</p>
                                             </authorialNote>
                                             , or a non-EU AIF as defined in Article 4(1)(aa) of that Directive;
                                         </p>
                                     </content>
                                 </point>
-                                <point xml:id="imp_art_d179e1276_YsW4Ef_2521zN">
-                                    <num xml:id="imp_art_d179e1276_YsW4Ef_20L0jF">(h)</num>
-                                    <content xml:id="imp_art_d179e1276_YsW4Ef_lhZu2o">
-                                        <p xml:id="imp_art_d179e1276_YsW4Ef_Ne39lo">'public sector entity' means a
+                                <point xml:id="impXart_d179e1276_YsW4Ef_2521zN">
+                                    <num xml:id="impXart_d179e1276_YsW4Ef_20L0jF">(h)</num>
+                                    <content xml:id="impXart_d179e1276_YsW4Ef_lhZu2o">
+                                        <p xml:id="impXart_d179e1276_YsW4Ef_Ne39lo">'public sector entity' means a
                                             non-commercial administrative body responsible to central governments, regional
                                             governments or local authorities, or to authorities that exercise the same
                                             responsibilities as regional governments and local authorities, or a
@@ -521,101 +470,101 @@
                                         </p>
                                     </content>
                                 </point>
-                                <point xml:id="imp_art_d179e1276_YsW4Ef_ylTRV5">
-                                    <num xml:id="imp_art_d179e1276_YsW4Ef_deXzb2">(i)</num>
-                                    <content xml:id="imp_art_d179e1276_YsW4Ef_7r4Orl">
-                                        <p xml:id="imp_art_d179e1276_YsW4Ef_WshKqG">'management body' means
+                                <point xml:id="impXart_d179e1276_YsW4Ef_ylTRV5">
+                                    <num xml:id="impXart_d179e1276_YsW4Ef_deXzb2">(i)</num>
+                                    <content xml:id="impXart_d179e1276_YsW4Ef_7r4Orl">
+                                        <p xml:id="impXart_d179e1276_YsW4Ef_WshKqG">'management body' means
                                             management body as defined in point (7) of Article 3(1) of Directive 2013/36/EU;
                                         </p>
                                     </content>
                                 </point>
-                                <point xml:id="imp_art_d179e1276_YsW4Ef_3sn9lG">
-                                    <num xml:id="imp_art_d179e1276_YsW4Ef_j8JPpE">(j)</num>
-                                    <content xml:id="imp_art_d179e1276_YsW4Ef_ARz0B1">
-                                        <p xml:id="imp_art_d179e1276_YsW4Ef_D93Qx8">'senior management' means
+                                <point xml:id="impXart_d179e1276_YsW4Ef_3sn9lG">
+                                    <num xml:id="impXart_d179e1276_YsW4Ef_j8JPpE">(j)</num>
+                                    <content xml:id="impXart_d179e1276_YsW4Ef_ARz0B1">
+                                        <p xml:id="impXart_d179e1276_YsW4Ef_D93Qx8">'senior management' means
                                             senior management as defined in point (9) of Article 3(1) of Directive
                                             2013/36/EU;
                                         </p>
                                     </content>
                                 </point>
-                                <point xml:id="imp_art_d179e1276_YsW4Ef_WKxd6Z">
-                                    <num xml:id="imp_art_d179e1276_YsW4Ef_oi0rWb">(k)</num>
-                                    <content xml:id="imp_art_d179e1276_YsW4Ef_kNthoC">
-                                        <p xml:id="imp_art_d179e1276_YsW4Ef_IXHWeZ">"systemic risk" means systemic
+                                <point xml:id="impXart_d179e1276_YsW4Ef_WKxd6Z">
+                                    <num xml:id="impXart_d179e1276_YsW4Ef_oi0rWb">(k)</num>
+                                    <content xml:id="impXart_d179e1276_YsW4Ef_kNthoC">
+                                        <p xml:id="impXart_d179e1276_YsW4Ef_IXHWeZ">"systemic risk" means systemic
                                             risk as defined in point (10) of Article 3(1) of Directive 2013/36/EU;
                                         </p>
                                     </content>
                                 </point>
-                                <point xml:id="imp_art_d179e1276_YsW4Ef_PSWtzG">
-                                    <num xml:id="imp_art_d179e1276_YsW4Ef_fyaYE0">(l)</num>
-                                    <content xml:id="imp_art_d179e1276_YsW4Ef_2P1WLd">
-                                        <p xml:id="imp_art_d179e1276_YsW4Ef_GfGJBN">"model risk" means model risk
+                                <point xml:id="impXart_d179e1276_YsW4Ef_PSWtzG">
+                                    <num xml:id="impXart_d179e1276_YsW4Ef_fyaYE0">(l)</num>
+                                    <content xml:id="impXart_d179e1276_YsW4Ef_2P1WLd">
+                                        <p xml:id="impXart_d179e1276_YsW4Ef_GfGJBN">"model risk" means model risk
                                             as defined in point (11) of Article 3(1) of Directive 2013/36/EU;
                                         </p>
                                     </content>
                                 </point>
-                                <point xml:id="imp_art_d179e1276_YsW4Ef_gk4xFM">
-                                    <num xml:id="imp_art_d179e1276_YsW4Ef_qU4s40">(m)</num>
-                                    <alinea xml:id="imp_art_d179e1276_YsW4Ef_rkV5BY">
-                                        <content xml:id="imp_art_d179e1276_YsW4Ef_4017jr">
-                                            <p xml:id="imp_art_d179e1276_YsW4Ef_yphZrc">'originator' means an
+                                <point xml:id="impXart_d179e1276_YsW4Ef_gk4xFM">
+                                    <num xml:id="impXart_d179e1276_YsW4Ef_qU4s40">(m)</num>
+                                    
+                                    <list xml:id="impXart_d179e1276_YsW4Ef_QtPqz4"><subparagraph refersTo="~_INP" xml:id="impXart_d179e1276_YsW4Ef_rkV5BY">
+                                        <content xml:id="impXart_d179e1276_YsW4Ef_4017jr">
+                                            <p xml:id="impXart_d179e1276_YsW4Ef_yphZrc">'originator' means an
                                                 entity which:
                                             </p>
                                         </content>
-                                    </alinea>
-                                    <list xml:id="imp_art_d179e1276_YsW4Ef_QtPqz4">
-                                        <point xml:id="imp_art_d179e1276_YsW4Ef_JoYO5B">
-                                            <num xml:id="imp_art_d179e1276_YsW4Ef_1zeW57">(a)</num>
-                                            <content xml:id="imp_art_d179e1276_YsW4Ef_8XW90t">
-                                                <p xml:id="imp_art_d179e1276_YsW4Ef_LWUzqy">itself or through related
+                                    </subparagraph>
+                                        <point xml:id="impXart_d179e1276_YsW4Ef_JoYO5B">
+                                            <num xml:id="impXart_d179e1276_YsW4Ef_1zeW57">(a)</num>
+                                            <content xml:id="impXart_d179e1276_YsW4Ef_8XW90t">
+                                                <p xml:id="impXart_d179e1276_YsW4Ef_LWUzqy">itself or through related
                                                     entities, directly or indirectly, was involved in the original agreement
                                                     which created the obligations or potential obligations of the debtor or
                                                     potential debtor giving rise to the exposure being securitised; or
                                                 </p>
                                             </content>
                                         </point>
-                                        <point xml:id="imp_art_d179e1276_YsW4Ef_YWNiJb">
-                                            <num xml:id="imp_art_d179e1276_YsW4Ef_mLLhjh">(b)</num>
-                                            <content xml:id="imp_art_d179e1276_YsW4Ef_mXJSJ1">
-                                                <p xml:id="imp_art_d179e1276_YsW4Ef_pQQdv2">purchases a third party's
+                                        <point xml:id="impXart_d179e1276_YsW4Ef_YWNiJb">
+                                            <num xml:id="impXart_d179e1276_YsW4Ef_mLLhjh">(b)</num>
+                                            <content xml:id="impXart_d179e1276_YsW4Ef_mXJSJ1">
+                                                <p xml:id="impXart_d179e1276_YsW4Ef_pQQdv2">purchases a third party's
                                                     exposures for its own account and then securitises them;
                                                 </p>
                                             </content>
                                         </point>
                                     </list>
                                 </point>
-                                <point xml:id="imp_art_d179e1276_YsW4Ef_rqKvyh">
-                                    <num xml:id="imp_art_d179e1276_YsW4Ef_xdx88j">(n)</num>
-                                    <content xml:id="imp_art_d179e1276_YsW4Ef_WuYIjS">
-                                        <p xml:id="imp_art_d179e1276_YsW4Ef_fW8fba">'sponsor' means an institution
+                                <point xml:id="impXart_d179e1276_YsW4Ef_rqKvyh">
+                                    <num xml:id="impXart_d179e1276_YsW4Ef_xdx88j">(n)</num>
+                                    <content xml:id="impXart_d179e1276_YsW4Ef_WuYIjS">
+                                        <p xml:id="impXart_d179e1276_YsW4Ef_fW8fba">'sponsor' means an institution
                                             other than an originator institution that establishes and manages an
                                             asset-backed commercial paper programme or other securitisation scheme that
                                             purchases exposures from third-party entities;
                                         </p>
                                     </content>
                                 </point>
-                                <point xml:id="imp_art_d179e1276_YsW4Ef_9ja2ab">
-                                    <num xml:id="imp_art_d179e1276_YsW4Ef_nojqST">(o)</num>
-                                    <alinea xml:id="imp_art_d179e1276_YsW4Ef_dN9RTn">
-                                        <content xml:id="imp_art_d179e1276_YsW4Ef_75jWwF">
-                                            <p xml:id="imp_art_d179e1276_YsW4Ef_GEG1zB">'parent undertaking'
+                                <point xml:id="impXart_d179e1276_YsW4Ef_9ja2ab">
+                                    <num xml:id="impXart_d179e1276_YsW4Ef_nojqST">(o)</num>
+                                    
+                                    <list xml:id="impXart_d179e1276_YsW4Ef_pMTM6D"><subparagraph refersTo="~_INP" xml:id="impXart_d179e1276_YsW4Ef_dN9RTn">
+                                        <content xml:id="impXart_d179e1276_YsW4Ef_75jWwF">
+                                            <p xml:id="impXart_d179e1276_YsW4Ef_GEG1zB">'parent undertaking'
                                                 means:
                                             </p>
                                         </content>
-                                    </alinea>
-                                    <list xml:id="imp_art_d179e1276_YsW4Ef_pMTM6D">
-                                        <point xml:id="imp_art_d179e1276_YsW4Ef_8GNbIq">
-                                            <num xml:id="imp_art_d179e1276_YsW4Ef_u27hvB">(a)</num>
-                                            <content xml:id="imp_art_d179e1276_YsW4Ef_6VuKLM">
-                                                <p xml:id="imp_art_d179e1276_YsW4Ef_K2X5as">a parent undertaking within the
+                                    </subparagraph>
+                                        <point xml:id="impXart_d179e1276_YsW4Ef_8GNbIq">
+                                            <num xml:id="impXart_d179e1276_YsW4Ef_u27hvB">(a)</num>
+                                            <content xml:id="impXart_d179e1276_YsW4Ef_6VuKLM">
+                                                <p xml:id="impXart_d179e1276_YsW4Ef_K2X5as">a parent undertaking within the
                                                     meaning of Articles 1 and 2 of Directive 83/349/EEC;
                                                 </p>
                                             </content>
                                         </point>
-                                        <point xml:id="imp_art_d179e1276_YsW4Ef_NksDDt">
-                                            <num xml:id="imp_art_d179e1276_YsW4Ef_ojAyJ6">(b)</num>
-                                            <content xml:id="imp_art_d179e1276_YsW4Ef_b0Mnkb">
-                                                <p xml:id="imp_art_d179e1276_YsW4Ef_jWI84r">for the purposes of Section II
+                                        <point xml:id="impXart_d179e1276_YsW4Ef_NksDDt">
+                                            <num xml:id="impXart_d179e1276_YsW4Ef_ojAyJ6">(b)</num>
+                                            <content xml:id="impXart_d179e1276_YsW4Ef_b0Mnkb">
+                                                <p xml:id="impXart_d179e1276_YsW4Ef_jWI84r">for the purposes of Section II
                                                     of Chapters 3 and 4 of Title VII and Title VIII of Directive 2013/36/EU
                                                     and Part Five of this Regulation, a parent undertaking within the
                                                     meaning of Article 1(1) of Directive 83/349/EEC and any undertaking
@@ -626,48 +575,48 @@
                                         </point>
                                     </list>
                                 </point>
-                                <point xml:id="imp_art_d179e1276_YsW4Ef_QDAZi0">
-                                    <num xml:id="imp_art_d179e1276_YsW4Ef_b4yp9B">(p)</num>
-                                    <alinea xml:id="imp_art_d179e1276_YsW4Ef_Rfzqhn">
-                                        <content xml:id="imp_art_d179e1276_YsW4Ef_vjpfwY">
-                                            <p xml:id="imp_art_d179e1276_YsW4Ef_ROh9EY">'subsidiary' means:</p>
+                                <point xml:id="impXart_d179e1276_YsW4Ef_QDAZi0">
+                                    <num xml:id="impXart_d179e1276_YsW4Ef_b4yp9B">(p)</num>
+                                    
+                                    <list xml:id="impXart_d179e1276_YsW4Ef_4P4bbA"><subparagraph refersTo="~_INP" xml:id="impXart_d179e1276_YsW4Ef_Rfzqhn">
+                                        <content xml:id="impXart_d179e1276_YsW4Ef_vjpfwY">
+                                            <p xml:id="impXart_d179e1276_YsW4Ef_ROh9EY">'subsidiary' means:</p>
                                         </content>
-                                    </alinea>
-                                    <list xml:id="imp_art_d179e1276_YsW4Ef_4P4bbA">
-                                        <point xml:id="imp_art_d179e1276_YsW4Ef_1isvEV">
-                                            <num xml:id="imp_art_d179e1276_YsW4Ef_Tw4ss9">(a)</num>
-                                            <content xml:id="imp_art_d179e1276_YsW4Ef_y0qSKl">
-                                                <p xml:id="imp_art_d179e1276_YsW4Ef_BDGG0n">a subsidiary undertaking within
+                                    </subparagraph>
+                                        <point xml:id="impXart_d179e1276_YsW4Ef_1isvEV">
+                                            <num xml:id="impXart_d179e1276_YsW4Ef_Tw4ss9">(a)</num>
+                                            <content xml:id="impXart_d179e1276_YsW4Ef_y0qSKl">
+                                                <p xml:id="impXart_d179e1276_YsW4Ef_BDGG0n">a subsidiary undertaking within
                                                     the meaning of Articles 1 and 2 of Directive 83/349/EEC;
                                                 </p>
                                             </content>
                                         </point>
-                                        <point xml:id="imp_art_d179e1276_YsW4Ef_xWV8wb">
-                                            <num xml:id="imp_art_d179e1276_YsW4Ef_S6ooiA">(b)</num>
-                                            <content xml:id="imp_art_d179e1276_YsW4Ef_U4Glcl">
-                                                <p xml:id="imp_art_d179e1276_YsW4Ef_sdgFw0">a subsidiary undertaking within
+                                        <point xml:id="impXart_d179e1276_YsW4Ef_xWV8wb">
+                                            <num xml:id="impXart_d179e1276_YsW4Ef_S6ooiA">(b)</num>
+                                            <content xml:id="impXart_d179e1276_YsW4Ef_U4Glcl">
+                                                <p xml:id="impXart_d179e1276_YsW4Ef_sdgFw0">a subsidiary undertaking within
                                                     the meaning of Article 1(1) of Directive 83/349/EEC and any undertaking
                                                     over which a parent undertaking effectively exercises a dominant
                                                     influence.
                                                 </p>
                                             </content>
                                         </point>
-                                    </list>
-                                    <alinea xml:id="imp_art_d179e1276_YsW4Ef_iCIczu">
-                                        <content xml:id="imp_art_d179e1276_YsW4Ef_XrxRus">
-                                            <p xml:id="imp_art_d179e1276_YsW4Ef_ipKEyh">Subsidiaries of subsidiaries shall
+                                    <subparagraph refersTo="~_WRP" xml:id="impXart_d179e1276_YsW4Ef_iCIczu">
+                                        <content xml:id="impXart_d179e1276_YsW4Ef_XrxRus">
+                                            <p xml:id="impXart_d179e1276_YsW4Ef_ipKEyh">Subsidiaries of subsidiaries shall
                                                 also be considered to be subsidiaries of the undertaking that is their
                                                 original parent undertaking;
                                             </p>
                                         </content>
-                                    </alinea>
+                                    </subparagraph></list>
+                                    
                                 </point>
                             </list>
                         </paragraph>
-                        <paragraph xml:id="imp_art_d179e1276_YsW4Ef_G44dwn">
-                            <num xml:id="imp_art_d179e1276_YsW4Ef_wHiVwI">2.</num>
-                            <content xml:id="imp_art_d179e1276_YsW4Ef_c7fKKh">
-                                <p xml:id="imp_art_d179e1276_YsW4Ef_YHnJYX">Where reference in this Regulation is made to
+                        <paragraph xml:id="impXart_d179e1276_YsW4Ef_G44dwn">
+                            <num xml:id="impXart_d179e1276_YsW4Ef_wHiVwI">2.</num>
+                            <content xml:id="impXart_d179e1276_YsW4Ef_c7fKKh">
+                                <p xml:id="impXart_d179e1276_YsW4Ef_YHnJYX">Where reference in this Regulation is made to
                                     real estate or residential or commercial immovable property or a mortgage on such
                                     property, it shall include shares in Finnish residential housing companies operating in
                                     accordance with the Finnish Housing Company Act of 1991 or subsequent equivalent
@@ -679,10 +628,10 @@
                                 </p>
                             </content>
                         </paragraph>
-                        <paragraph xml:id="imp_art_d179e1276_YsW4Ef_3rYiau">
-                            <num xml:id="imp_art_d179e1276_YsW4Ef_bY7cKk">3.</num>
-                            <content xml:id="imp_art_d179e1276_YsW4Ef_aiAjdc">
-                                <p xml:id="imp_art_d179e1276_YsW4Ef_3VeDCL">Trade finance as referred to in point (80) of
+                        <paragraph xml:id="impXart_d179e1276_YsW4Ef_3rYiau">
+                            <num xml:id="impXart_d179e1276_YsW4Ef_bY7cKk">3.</num>
+                            <content xml:id="impXart_d179e1276_YsW4Ef_aiAjdc">
+                                <p xml:id="impXart_d179e1276_YsW4Ef_3VeDCL">Trade finance as referred to in point (80) of
                                     paragraph 1 is generally uncommitted and requires satisfactory supporting transactional
                                     documentation for each drawdown request enabling refusal of the finance in the event of
                                     any doubt about credit-worthiness or the supporting transactional documentation.
@@ -696,12 +645,7 @@
                 </chapter>
             </part>
 
-            <clause leos:alternative="true"
-                    leos:deletable="true"
-                    leos:editable="true"
-                    leos:optionlist="listOption1"
-                    leos:selectedoption="1"
-                    xml:id="clause_1">
+            <clause leos:alternative="true" leos:deletable="true" leos:editable="true" leos:optionlist="listOption1" leos:selectedoption="1" xml:id="clause_1">
                 <content xml:id="clause_1__content">
                     <p xml:id="clause_1__content__p">This Regulation shall be binding in its entirety and directly
                         applicable in all Member States.
@@ -724,8 +668,7 @@
                     <person refersTo="" xml:id="conclusions__block_1__signature_1__person">[...]</person>
                 </signature>
                 <signature xml:id="conclusions__block_1__signature_2">
-                    <organization refersTo="~CONSIL"
-                                  xml:id="conclusions__block_1__signature_2__organization">For the
+                    <organization refersTo="~CONSIL" xml:id="conclusions__block_1__signature_2__organization">For the
                         Council
                     </organization>
                     <role refersTo="~PRESID" xml:id="conclusions__block_1__signature_2__role">The President</role>

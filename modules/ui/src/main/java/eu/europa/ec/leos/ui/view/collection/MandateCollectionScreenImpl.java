@@ -12,7 +12,7 @@ import com.vaadin.spring.annotation.ViewScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.UI;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.i18n.LanguageHelper;
@@ -35,7 +35,7 @@ import eu.europa.ec.leos.vo.catalog.CatalogItem;
 import eu.europa.ec.leos.web.event.view.repository.ExplanatoryCreateWizardRequestEvent;
 import eu.europa.ec.leos.web.support.UrlBuilder;
 import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.web.support.xml.DownloadStreamResource;
 import eu.europa.ec.leos.web.ui.component.SearchContextComponent;
 import org.slf4j.Logger;
@@ -123,6 +123,8 @@ public class MandateCollectionScreenImpl extends CollectionScreenImpl {
 
         explanatoryBlockHeading.setCaption(messageHelper.getMessage("collection.block.explanatory.caption"));
         explanatoryBlockHeading.addRightButton(addCreateExplanatoryButton());
+
+        createSupportingDocumentsButton.setVisible(false);
         explanatoryBlockHeading.setCaption(messageHelper.getMessage("collection.block.explanatory.caption"));
     }
 

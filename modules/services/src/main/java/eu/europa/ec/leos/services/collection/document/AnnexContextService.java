@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,15 +13,16 @@
  */
 package eu.europa.ec.leos.services.collection.document;
 
-import eu.europa.ec.leos.cmis.mapping.CmisProperties;
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Annex;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.metadata.AnnexMetadata;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Annex;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.metadata.AnnexMetadata;
+import eu.europa.ec.leos.domain.vo.CloneDocumentMetadataVO;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.model.user.Collaborator;
+import eu.europa.ec.leos.repository.mapping.RepositoryPropertiesMapper;
 import eu.europa.ec.leos.services.document.AnnexService;
 import eu.europa.ec.leos.services.document.ProposalService;
 import eu.europa.ec.leos.services.document.SecurityService;
@@ -34,7 +35,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
@@ -43,11 +44,17 @@ import java.util.Map;
 public class AnnexContextService {
 
     private static final Logger LOG = LoggerFactory.getLogger(AnnexContextService.class);
+    private static final String ANNEX_PACKAGE_IS_REQUIRED = "Annex package is required!";
+    private static final String ANNEX_PURPOSE_IS_REQUIRED = "Annex purpose is required!";
+    private static final String ANNEX_TYPE_IS_REQUIRED = "Annex type is required!";
+    private static final String ANNEX_NUMBER_IS_REQUIRED = "Annex number is required";
+    private static final String ANNEX_METADATA_IS_REQUIRED = "Annex metadata is required!";
 
     private final TemplateService templateService;
     private final AnnexService annexService;
     private final ProposalService proposalService;
     private final SecurityService securityService;
+    private final RepositoryPropertiesMapper repositoryPropertiesMapper;
 
     private LeosPackage leosPackage;
     private Annex annex = null;
@@ -63,16 +70,22 @@ public class AnnexContextService {
     private String annexNumber;
     private String versionComment;
     private String milestoneComment;
+    private boolean eeaRelevance;
+    private boolean cloneProposal = false;
+    private String originRef;
+    private String language;
+    private String packageRef = null;
 
     public AnnexContextService(
             TemplateService templateService,
             AnnexService annexService,
-            ProposalService proposalService, SecurityService securityService) {
+            ProposalService proposalService, SecurityService securityService, RepositoryPropertiesMapper repositoryPropertiesMapper) {
         this.templateService = templateService;
         this.annexService = annexService;
         this.proposalService = proposalService;
         this.securityService = securityService;
-        this.actionMsgMap = new HashMap<>();
+        this.actionMsgMap = new EnumMap<>(ContextActionService.class);
+        this.repositoryPropertiesMapper = repositoryPropertiesMapper;
     }
 
     public void useTemplate(String template) {
@@ -91,27 +104,21 @@ public class AnnexContextService {
     }
 
     public void usePackage(LeosPackage leosPackage) {
-        Validate.notNull(leosPackage, "Annex package is required!");
+        Validate.notNull(leosPackage, ANNEX_PACKAGE_IS_REQUIRED);
         LOG.trace("Using Annex package... [id={}, path={}]", leosPackage.getId(), leosPackage.getPath());
         this.leosPackage = leosPackage;
     }
 
     public void usePurpose(String purpose) {
-        Validate.notNull(purpose, "Annex purpose is required!");
+        Validate.notNull(purpose, ANNEX_PURPOSE_IS_REQUIRED);
         LOG.trace("Using Annex purpose... [purpose={}]", purpose);
         this.purpose = purpose;
     }
     
     public void useType(String type) {
-        Validate.notNull(type, "Annex type is required!");
+        Validate.notNull(type, ANNEX_TYPE_IS_REQUIRED);
         LOG.trace("Using Annex type... [type={}]", type);
         this.type = type;
-    }
-
-    public void usePackageTemplate(String template) {
-        Validate.notNull(template, "template is required!");
-        LOG.trace("Using template... [template={}]", template);
-        this.template = template;
     }
     
     public void useIndex(int index) {
@@ -160,59 +167,99 @@ public class AnnexContextService {
         actionMsgMap.put(action, actionMsg);
     }
 
+    public void useEeaRelevance(boolean eeaRelevance) {
+        LOG.trace("Using Proposal eeaRelevance... [eeaRelevance={}]", eeaRelevance);
+        this.eeaRelevance = eeaRelevance;
+    }
+
+    public void useCloneProposal(boolean cloneProposal) {
+        this.cloneProposal = cloneProposal;
+    }
+
+    public void usePackageRef(String packageRef) {
+        this.packageRef = packageRef;
+    }
+
     public Annex executeCreateAnnex() {
         LOG.trace("Executing 'Create Annex' use case...");
 
-        Validate.notNull(leosPackage, "Annex package is required!");
+        Validate.notNull(leosPackage, ANNEX_PACKAGE_IS_REQUIRED);
         Validate.notNull(annex, "Annex template is required!");
         Validate.notNull(collaborators, "Annex collaborators are required!");
-        Validate.notNull(annexNumber, "Annex number is required");
+        Validate.notNull(annexNumber, ANNEX_NUMBER_IS_REQUIRED);
 
         Option<AnnexMetadata> metadataOption = annex.getMetadata();
-        Validate.isTrue(metadataOption.isDefined(), "Annex metadata is required!");
+        Validate.isTrue(metadataOption.isDefined(), ANNEX_METADATA_IS_REQUIRED);
 
-        Validate.notNull(purpose, "Annex purpose is required!");
-        Validate.notNull(type, "Annex type is required!");
+        Validate.notNull(purpose, ANNEX_PURPOSE_IS_REQUIRED);
+        Validate.notNull(type, ANNEX_TYPE_IS_REQUIRED);
         
-        AnnexMetadata metadata = metadataOption.get().withPurpose(purpose).withIndex(index).withNumber(annexNumber).withType(type).withTemplate(template);
+        AnnexMetadata metadata = metadataOption.get()
+                .builder()
+                .withPurpose(purpose)
+                .withIndex(index)
+                .withNumber(annexNumber)
+                .withType(type)
+                .withTemplate(template)
+                .withPackageRef(packageRef)
+                .build();
 
-        annex = annexService.createAnnex(annex.getId(), leosPackage.getPath(), metadata, actionMsgMap.get(ContextActionService.ANNEX_METADATA_UPDATED), null);
-        annex = securityService.updateCollaborators(annex.getId(), collaborators, Annex.class);
+        if (cloneProposal) {
+            CloneDocumentMetadataVO cloneDocumentMetadataVO = new CloneDocumentMetadataVO("USER_ADDED_IN_CLONE_PROPOSAL", originRef);
+            annex = annexService.createClonedAnnex(annex.getId(), leosPackage.getPath(), metadata, cloneDocumentMetadataVO, actionMsgMap.get(ContextActionService.ANNEX_METADATA_UPDATED),
+                    getContent(annex));
+        } else {
+            annex = annexService.createAnnex(annex.getId(), leosPackage.getPath(), metadata, actionMsgMap.get(ContextActionService.ANNEX_METADATA_UPDATED),
+                    getContent(annex));
+        }
 
+        annex = securityService.updateCollaborators(annex.getMetadata().get().getRef(), annex.getId(), collaborators, Annex.class);
         return annexService.createVersion(annex.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextActionService.DOCUMENT_CREATED));
     }
 
     public Annex executeImportAnnex() {
         LOG.trace("Executing 'Import Annex' use case...");
-        Validate.notNull(leosPackage, "Annex package is required!");
+        Validate.notNull(leosPackage, ANNEX_PACKAGE_IS_REQUIRED);
         Validate.notNull(annex, "Annex template is required!");
         Validate.notNull(collaborators, "Annex collaborators are required!");
-        Validate.notNull(annexNumber, "Annex number is required");
-        Validate.notNull(purpose, "Annex purpose is required!");
-        Validate.notNull(type, "Annex type is required!");
+        Validate.notNull(annexNumber, ANNEX_NUMBER_IS_REQUIRED);
+        Validate.notNull(purpose, ANNEX_PURPOSE_IS_REQUIRED);
+        Validate.notNull(type, ANNEX_TYPE_IS_REQUIRED);
         
         final String actionMessage = actionMsgMap.get(ContextActionService.ANNEX_BLOCK_UPDATED);
         AnnexMetadata metadataDocument = (AnnexMetadata) annexDocument.getMetadataDocument();
-        metadataDocument = metadataDocument.withPurpose(purpose);
-        annex = annexService.createAnnexFromContent(leosPackage.getPath(), metadataDocument, actionMessage, annexDocument.getSource(), annexDocument.getName());
-        annex = securityService.updateCollaborators(annex.getId(), collaborators, Annex.class);
-        Map<String, Object> annexProperties = new HashMap<>();
-        annexProperties.put(CmisProperties.CLONED_FROM.getId(), annexDocument.getId());
-        annex = annexService.updateAnnex(annex.getId(), annexProperties, true);
+        metadataDocument = metadataDocument
+                .builder()
+                .withPurpose(purpose)
+                .withEeaRelevance(eeaRelevance)
+                .withType(type)
+                .withLanguage(language)
+                .build();
+        if (cloneProposal) {
+            CloneDocumentMetadataVO cloneDocumentMetadataVO = new CloneDocumentMetadataVO(annexDocument.getRef(), originRef);
+            annex = annexService.createClonedAnnexFromContent(leosPackage.getPath(), metadataDocument, cloneDocumentMetadataVO, actionMessage, annexDocument.getSource(), annexDocument.getName());
+        } else {
+            annex = annexService.createAnnexFromContent(leosPackage.getPath(), metadataDocument, actionMessage, annexDocument.getSource(), annexDocument.getName());
+        }
+        annex = securityService.updateCollaborators(annex.getMetadata().get().getRef(), annex.getId(), collaborators, Annex.class);
         return annexService.createVersion(annex.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextActionService.DOCUMENT_CREATED));
     }
 
     public void executeUpdateAnnexMetadata() {
         LOG.trace("Executing 'Update annex metadata' use case...");
-        Validate.notNull(purpose, "Annex purpose is required!");
+        Validate.notNull(purpose, ANNEX_PURPOSE_IS_REQUIRED);
         Validate.notNull(annexId, "Annex id is required!");
 
         annex = annexService.findAnnex(annexId, true);
         Option<AnnexMetadata> metadataOption = annex.getMetadata();
-        Validate.isTrue(metadataOption.isDefined(), "Annex metadata is required!");
+        Validate.isTrue(metadataOption.isDefined(), ANNEX_METADATA_IS_REQUIRED);
 
         // Updating only purpose at this time. other metadata needs to be set, if needed
-        AnnexMetadata annexMetadata = metadataOption.get().withPurpose(purpose);
+        AnnexMetadata annexMetadata = metadataOption.get()
+                .builder()
+                .withPurpose(purpose)
+                .withEeaRelevance(eeaRelevance)
+                .build();
         annexService.updateAnnex(annex, annexMetadata, VersionType.MINOR, actionMsgMap.get(ContextActionService.METADATA_UPDATED));
     }
 
@@ -220,13 +267,17 @@ public class AnnexContextService {
         LOG.trace("Executing 'Update annex index' use case...");
         Validate.notNull(annexId, "Annex id is required!");
         Validate.notNull(index, "Annex index is required!");
-        Validate.notNull(annexNumber, "Annex number is required");
+        Validate.notNull(annexNumber, ANNEX_NUMBER_IS_REQUIRED);
         Validate.notNull(actionMsgMap, "Action Map is required");
         annex = annexService.findAnnex(annexId, true);
         Option<AnnexMetadata> metadataOption = annex.getMetadata();
-        Validate.isTrue(metadataOption.isDefined(), "Annex metadata is required!");
+        Validate.isTrue(metadataOption.isDefined(), ANNEX_METADATA_IS_REQUIRED);
         AnnexMetadata metadata = metadataOption.get();
-        AnnexMetadata annexMetadata = metadata.withIndex(index).withNumber(annexNumber);
+        AnnexMetadata annexMetadata = metadata
+                .builder()
+                .withIndex(index)
+                .withNumber(annexNumber)
+                .build();
         annex = annexService.updateAnnex(annex, annexMetadata, VersionType.MINOR, actionMsgMap.get(ContextActionService.ANNEX_METADATA_UPDATED));
     }
 
@@ -235,11 +286,17 @@ public class AnnexContextService {
         annex = annexService.findAnnex(annexId, true); //Get the existing annex document
         
         Option<AnnexMetadata> metadataOption = annex.getMetadata();
-        Validate.isTrue(metadataOption.isDefined(), "Annex metadata is required!");
+        Validate.isTrue(metadataOption.isDefined(), ANNEX_METADATA_IS_REQUIRED);
         AnnexMetadata metadata = metadataOption.get();
-        AnnexMetadata annexMetadata = metadata.withPurpose(metadata.getPurpose()).
-                    withType(metadata.getType()).withTitle(metadata.getTitle()).withTemplate(template).
-                    withDocVersion(metadata.getDocVersion()).withDocTemplate(template);
+        AnnexMetadata annexMetadata = metadata
+                .builder()
+                .withPurpose(metadata.getPurpose())
+                .withType(metadata.getType())
+                .withTitle(metadata.getTitle())
+                .withTemplate(template)
+                .withDocVersion(metadata.getDocVersion())
+                .withDocTemplate(template)
+                .build();
         
         annex = annexService.updateAnnex(annex, xmlContent, annexMetadata, VersionType.INTERMEDIATE, actionMsgMap.get(ContextActionService.ANNEX_STRUCTURE_UPDATED));
     }
@@ -254,7 +311,7 @@ public class AnnexContextService {
         List<String> milestoneComments = annex.getMilestoneComments();
         milestoneComments.add(milestoneComment);
         if (annex.getVersionType().equals(VersionType.MAJOR)) {
-            annex = annexService.updateAnnexWithMilestoneComments(annex.getId(), milestoneComments);
+            annex = annexService.updateAnnexWithMilestoneComments(annex.getMetadata().get().getRef(), annex.getId(), milestoneComments);
             LOG.info("Major version {} already present. Updated only milestoneComment for [annex={}]", annex.getVersionLabel(), annex.getId());
         } else {
             annex = annexService.updateAnnexWithMilestoneComments(annex, milestoneComments, VersionType.MAJOR, versionComment);
@@ -269,5 +326,13 @@ public class AnnexContextService {
     public String getProposalId() {
         Proposal proposal = proposalService.findProposalByPackagePath(leosPackage.getPath());
         return proposal != null ? proposal.getId() : null;
+    }
+
+    public void useOriginRef(String originRef) {
+        this.originRef = originRef;
+    }
+
+    public void useLanguage(String language) {
+        this.language = language;
     }
 }

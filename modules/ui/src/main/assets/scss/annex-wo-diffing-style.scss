@@ -34,8 +34,8 @@ doc[name="ANNEX" i] article > heading, doc[name="ANNEX" i] .cke_editable article
     font-weight: normal;
 }
 
-akomaNtoso doc[name="ANNEX" i] mainbody[leos\:origin="cn"], akomaNtoso doc[name="ANNEX" i] preface[leos\:origin="cn"] {
-    font-weight: normal;
+akomaNtoso doc[name="ANNEX" i] mainbody, akomaNtoso doc[name="ANNEX" i] preface {
+  font-weight: normal;
 }
 
 doc[name="ANNEX" i] .leos-authnote marker {

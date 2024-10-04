@@ -6,6 +6,8 @@ import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTCreationException;
 import com.auth0.jwt.exceptions.SignatureVerificationException;
 import com.auth0.jwt.interfaces.Claim;
+import eu.europa.ec.leos.config.PasswordConfigurator;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,9 +20,17 @@ import javax.annotation.PostConstruct;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
 
-import static org.springframework.util.StringUtils.isEmpty;
+import static org.springframework.util.StringUtils.hasLength;
 
 /**
  * Default class to generate and validate tokens.
@@ -28,6 +38,7 @@ import static org.springframework.util.StringUtils.isEmpty;
 @Component
 class JwtTokenService implements TokenService {
     private static final Logger LOG = LoggerFactory.getLogger(JwtTokenService.class);
+    private static final String VALIDATION_ERROR = "Error occurred while token validation. Error: {}";
 
     // Authority should be made parameter if we need tokens for more than one systems
     @Value("${annotate.authority}")
@@ -36,21 +47,44 @@ class JwtTokenService implements TokenService {
     private String annotateClientId;
     @Value("${annotate.jwt.issuer.client.secret}")
     private String annotateSecret;
-    private static final int ANNOT_TOKEN_EXPIRE_IN_MIN = 9;
-    
+
+    @Value("${leos.api.jwt.auth.client.dgt.id}")
+    private String dgtClientId;
+    @Value("${leos.api.jwt.auth.client.dgt.secret}")
+    private String dgtSecret;
+
+    @Value("${leos.api.jwt.auth.client.ngLeos.id}")
+    private String ngClientId;
+    @Value("${leos.api.jwt.auth.client.ngLeos.secret}")
+    private String ngClientSecret;
+
     @Value("${leos.api.jwt.auth.access.token.id}")
     private String leosApiId;
     @Value("${leos.api.jwt.auth.access.token.secret}")
     private String leosApiSecret;
+
     @Value("${leos.api.jwt.auth.access.token.expire.min}")
     private int accessTokenExpirationInMin;
+
+    private static final int ANNOT_TOKEN_EXPIRE_IN_MIN = 9;
+
+    private static final int DGT_TOKEN_EXPIRE_IN_MIN = 60;
+
+    private static final int NG_TOKEN_EXPIRE_IN_MIN = 365 * 24 * 60; //minutes in one year
+
+    private static final int CONTEXT_TOKEN_EXPIRE_IN_MIN = 365 * 24 * 60; //minutes in one year
+
     @Value("${leos.api.jwt.auth.clients}")
     private String authClients;
     private List<AuthClient> registeredClients = new ArrayList<>();
+    private List<String> listAccessTokens = Collections.synchronizedList(new ArrayList<>());
+    private Map<String, String> accessTokenSessionMap = Collections.synchronizedMap(new HashMap<>());
     
     @Autowired
     @Qualifier("applicationProperties")
     private Properties applicationProperties;
+
+    PasswordConfigurator passwordConfigurator = new PasswordConfigurator();
     
     @Autowired
     JwtTokenService() {
@@ -63,14 +97,20 @@ class JwtTokenService implements TokenService {
         String keyPrefix = "leos.api.jwt.auth.client.";
         for (String clientName : clientsNames) {
             String clientId = applicationProperties.getProperty(keyPrefix + clientName + ".id");
-            String clientSecret = applicationProperties.getProperty(keyPrefix + clientName + ".secret");
-            if(clientId == null || clientSecret == null){
+            String clientSecret = passwordConfigurator.getProperty(keyPrefix + clientName + ".secret");
+            if (clientId == null || clientSecret == null) {
                 LOG.error("the key 'leos.api.jwt.auth.clients' and its corresponding clientId/secret is not configured correctly for each single client");
                 // for now we do not block the deployment of the application throwing an Exception
             } else {
                 // if not configured correctly we do not add to the list of the known clients
                 registeredClients.add(new AuthClient(clientName, clientId, clientSecret));
             }
+        }
+        boolean containsNgClient = Arrays.asList(clientsNames).contains("ngLeos");
+        if (!containsNgClient) {
+            ngClientId = "ngLeosClientId";
+            ngClientSecret = "ngLeosSecret";
+            registeredClients.add(new AuthClient("ngLeos", ngClientId, ngClientSecret));
         }
     }
     
@@ -87,27 +127,61 @@ class JwtTokenService implements TokenService {
         final String subject = String.format("acct:%s@%s", userLogin, annotateAuthority);
         final String audience = getDomainName(url);
         final Date now = Calendar.getInstance().getTime();
-        return generateToken(annotateClientId, subject, audience, now, now, ANNOT_TOKEN_EXPIRE_IN_MIN, annotateSecret, userLogin);
+        return generateToken(annotateClientId, subject, audience, now, now, ANNOT_TOKEN_EXPIRE_IN_MIN, annotateSecret, userLogin, null, null);
     }
-    
+
+    @Override
+    public String getDgtToken(String user) {
+        return createAccessToken(user, dgtClientId, DGT_TOKEN_EXPIRE_IN_MIN, dgtSecret);
+    }
+
     /**
      * Generate Access Token using server Id and server Secret (LEOS). The token should be verified with the same issuer/secret
      * AccessTokens are generated by the server, and jwtToken(jwt-bearer) by the client.
      */
     @Override
     public String getAccessToken(String user) {
-        final Date now = Calendar.getInstance().getTime();
-        return generateToken(leosApiId, null, null, now, now, accessTokenExpirationInMin,
-                leosApiSecret, user);
+        return createAccessToken(user, leosApiId, accessTokenExpirationInMin, leosApiSecret);
     }
-    
+
+    @Override
+    public String getNgAccessToken(String user) {
+        return createAccessToken(user, ngClientId, NG_TOKEN_EXPIRE_IN_MIN, ngClientSecret);
+    }
+
+    private String createAccessToken(String user, String clientId, int tokenExpireInMin, String clientSecret) {
+        final Date now = Calendar.getInstance().getTime();
+        return generateToken(clientId, null, null, now, now, tokenExpireInMin,
+                clientSecret, user, null, null);
+    }
+
+    @Override
+    public String getClientContextToken(String clientId, String user, String role, String systemName) {
+        AuthClient authClient = getAuthClient(clientId);
+        if(authClient == null) {
+            return null;
+        }
+        final Date now = Calendar.getInstance().getTime();
+        return generateToken(authClient.getClientId(), null, null, now, now, CONTEXT_TOKEN_EXPIRE_IN_MIN,
+                authClient.getSecret(), user, role, systemName);
+    }
+
+    @Override
+    public AuthClient getAuthClient(String clientId) {
+        return this.registeredClients.stream()
+                .filter(authClient -> authClient.getClientId().equals(clientId))
+                .findFirst()
+                .orElse(null);
+    }
+
     private String generateToken(String clientId, String subject, String audience, Date issuedAt, Date notBefore,
-                                 int expireInMin, String secret, String user) {
+                                 int expireInMin, String secret, String user, String role, String systemName) {
         String token = null;
         try {
             Calendar expires = Calendar.getInstance();
             expires.add(Calendar.MINUTE, expireInMin);
             Date expiresAt = expires.getTime();
+            boolean isTokenWithUser = false;
 
             Algorithm algorithm = Algorithm.HMAC256(secret);
 
@@ -119,18 +193,24 @@ class JwtTokenService implements TokenService {
                     .withNotBefore(notBefore)
                     .withExpiresAt(expiresAt);
 
-            if(!isEmpty(user)){
+            if (hasLength(user)) {
                 builder.withClaim("user", user);
+            }
+
+            if (hasLength(role)) {
+                builder.withClaim("role", role);
+            }
+
+            if (hasLength(systemName)) {
+                builder.withClaim("systemName", systemName);
             }
 
             token = builder.sign(algorithm);
 
-        } catch (UnsupportedEncodingException e) {
+        } catch (UnsupportedEncodingException | JWTCreationException e) {
             //UTF-8 encoding not supported
-            LOG.error("Error occurred while token validation. Error: {}", e.getMessage());
-        } catch (JWTCreationException e) {
             //Invalid Signing configuration / Couldn't convert Claims.
-            LOG.error("Error occurred while token validation. Error: {}", e.getMessage());
+            LOG.error(VALIDATION_ERROR, e.getMessage());
         }
         return token;
     }
@@ -164,6 +244,35 @@ class JwtTokenService implements TokenService {
     }
 
     @Override
+    public boolean validateClientContextToken(String token) {
+        return registeredClients.stream().anyMatch(authClient -> isClientContextTokenValid(authClient.getClientId(), authClient.getSecret(), token));
+    }
+
+    @Override
+    public boolean validateUserFromClientContext(String contextToken, String accessToken) {
+        String userFromContextToken = extractUserFromToken(contextToken);
+        return StringUtils.isNotBlank(userFromContextToken) && userFromContextToken.equalsIgnoreCase(extractUserFromToken(accessToken));
+    }
+
+    @Override
+    public String extractUserRoleFromToken(String token) {
+        Claim claim = JWT.decode(token).getClaim("role");
+        if(claim.isNull()){
+            return "";
+        }
+        return claim.asString();
+    }
+
+    @Override
+    public String extractUserSystemNameFromToken(String token) {
+        Claim claim = JWT.decode(token).getClaim("systemName");
+        if(claim.isNull()){
+            return "";
+        }
+        return claim.asString();
+    }
+
+    @Override
     public String extractUserFromToken(String token) {
         Claim claim = JWT.decode(token).getClaim("user");
         if(claim.isNull()){
@@ -183,7 +292,22 @@ class JwtTokenService implements TokenService {
         } catch (SignatureVerificationException e) {
             return false; //wrong token
         } catch (Exception e) {
-            LOG.error("Error occurred while token validation. Error: {}", e.getMessage());
+            LOG.error(VALIDATION_ERROR, e.getMessage());
+            return false;
+        }
+    }
+
+    private boolean isClientContextTokenValid(String clientId, String secret, String token) {
+        try {
+            JWT.require(Algorithm.HMAC256(secret))
+                    .withIssuer(clientId)
+                    .build()
+                    .verify(token);
+            return true;
+        } catch (SignatureVerificationException e) {
+            return false; //wrong token
+        } catch (Exception e) {
+            LOG.error(VALIDATION_ERROR, e.getMessage());
             return false;
         }
     }
@@ -195,6 +319,36 @@ class JwtTokenService implements TokenService {
             return domain.startsWith("www.") ? domain.substring(4) : domain;
         } catch (URISyntaxException ue) {
             return url;
+        }
+    }
+
+    public List<String> getAccessTokenList() {
+        return listAccessTokens;
+    }
+
+    public void setAccessTokenInList(String token) {
+        listAccessTokens.add(token);
+    }
+
+    public void cleanAccessTokenInList() {
+        synchronized (listAccessTokens) {
+            listAccessTokens.clear();
+        }
+    }
+
+    public Map<String, String> getAccessTokenSessionMap() {
+        return accessTokenSessionMap;
+    }
+
+    public void setAccessTokenMap(String token, String jSessionId) {
+        if (jSessionId != null) {
+            accessTokenSessionMap.put(token, jSessionId);
+        }
+    }
+
+    public void cleanAccessTokenSessionMap() {
+        synchronized (accessTokenSessionMap) {
+            accessTokenSessionMap.clear();
         }
     }
 }

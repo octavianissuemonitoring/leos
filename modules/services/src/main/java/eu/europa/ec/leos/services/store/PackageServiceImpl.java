@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,18 +14,20 @@
 package eu.europa.ec.leos.services.store;
 
 import cool.graph.cuid.Cuid;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.document.Annex;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.document.LeosDocument;
-import eu.europa.ec.leos.domain.cmis.document.Memorandum;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.LeosMetadata;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.LinkedPackage;
+import eu.europa.ec.leos.domain.repository.document.Annex;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.LeosDocument;
+import eu.europa.ec.leos.domain.repository.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.common.TocMode;
 import eu.europa.ec.leos.repository.store.PackageRepository;
 import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
-import eu.europa.ec.leos.services.toc.StructureContext;
+import eu.europa.ec.leos.services.structure.StructureContext;
+import eu.europa.ec.leos.vo.response.FavouritePackageResponse;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,6 +52,9 @@ class PackageServiceImpl implements PackageService {
     private final PackageRepository packageRepository;
     private final Provider<StructureContext> structureContextProvider;
     private final TableOfContentProcessor tableOfContentProcessor;
+    private String language;
+    private boolean translated = false;
+    private String originRef;
 
     @Value("${leos.workspaces.path}")
     protected String storagePath;
@@ -65,7 +70,7 @@ class PackageServiceImpl implements PackageService {
     @Override
     public LeosPackage createPackage() {
         String name = generatePackageName();
-        return packageRepository.createPackage(storagePath, name);
+        return packageRepository.createPackage(storagePath, name, originRef, language, translated);
     }
 
     @Override
@@ -76,6 +81,31 @@ class PackageServiceImpl implements PackageService {
     @Override
     public LeosPackage findPackageByDocumentId(String documentId) {
         return packageRepository.findPackageByDocumentId(documentId);
+    }
+
+    @Override
+    public <T extends LeosDocument> LeosPackage findPackageByDocumentRef(String documentRef, Class<? extends T> type) {
+        return packageRepository.findPackageByDocumentRef(documentRef, type);
+    }
+
+    @Override
+    public LeosPackage findPackageByPackageId(String packageId) {
+        return packageRepository.findPackageByPackageId(packageId);
+    }
+
+    @Override
+    public List<LinkedPackage> findLinkedPackagesByPackageId(String pkgId) {
+        return packageRepository.findLinkedPackageByPackageId(pkgId);
+    }
+
+    @Override
+    public LinkedPackage findLinkedPackageByLinkedPkgId(String linkedPkgId) {
+        return packageRepository.findLinkedPackageByLinkedPackageId(linkedPkgId);
+    }
+
+    @Override
+    public FavouritePackageResponse getFavouritePackage(String ref, String userId) {
+        return packageRepository.getFavouritePackage(ref, userId);
     }
 
     @Override
@@ -103,8 +133,8 @@ class PackageServiceImpl implements PackageService {
     }
 
     @Override
-    public Map<String, List<TableOfContentItemVO>> getTableOfContent(String documentId, TocMode mode) {
-        LeosPackage leosPackage = findPackageByDocumentId(documentId);
+    public Map<String, List<TableOfContentItemVO>> getTableOfContent(String documentRef, TocMode mode) {
+        LeosPackage leosPackage = findPackageByDocumentRef(documentRef, XmlDocument.class);
         List<XmlDocument> documents = findDocumentsByPackagePath(leosPackage.getPath(), XmlDocument.class, true);
         Map<String, List<TableOfContentItemVO>> tocItemsMap = new HashMap<>();
         for (XmlDocument document : documents) {
@@ -126,8 +156,8 @@ class PackageServiceImpl implements PackageService {
     }
 
     @Override
-    public List<LeosMetadata> getDocumentsMetadata(String documentId) {
-        LeosPackage leosPackage = findPackageByDocumentId(documentId);
+    public List<LeosMetadata> getDocumentsMetadata(String documentRef) {
+        LeosPackage leosPackage = findPackageByDocumentRef(documentRef, XmlDocument.class);
         List<XmlDocument> documents = findDocumentsByPackagePath(leosPackage.getPath(), XmlDocument.class, false);
         Comparator<XmlDocument> annexIndexComparator = Comparator.comparing(o -> {
             if (o instanceof Annex) {
@@ -138,8 +168,23 @@ class PackageServiceImpl implements PackageService {
         });
         return documents.stream()
                 .filter(p -> p.getCategory() != LeosCategory.PROPOSAL)
-                .sorted(Comparator.<XmlDocument, String>comparing(o -> o.getCategory().name(), Comparator.reverseOrder())
+                .sorted(Comparator.<XmlDocument, String>comparing(o -> "ANNEX".equals(o.getCategory().name())  ? "1" + o.getCategory().name() : "0" + o.getCategory().name())
                         .thenComparing(annexIndexComparator))
                 .map(p -> p.getMetadata().get()).collect(Collectors.toList());
+    }
+
+    @Override
+    public void useLanguage(String language) {
+        this.language = language;
+    }
+
+    @Override
+    public void useTranslated(Boolean translated) {
+        this.translated = translated;
+    }
+
+    @Override
+    public void useOriginRef(String originRef) {
+        this.originRef = originRef;
     }
 }

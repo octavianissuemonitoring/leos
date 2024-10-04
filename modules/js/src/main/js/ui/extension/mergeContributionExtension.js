@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -19,201 +19,296 @@ define(function mergeContributionExtensionModule(require) {
     var $ = require("jquery");
     var UTILS = require("core/leosUtils");
 
+    var MAIN_ELEMENT_SELECTOR = "";
+    var REVISION_PREFIX = "revision-";
+    var MOVED_PREFIX = "movedX";
+    var DELETED_PREFIX = "deletedX";
     var MERGE_ACTION_ATTR = "leos:mergeAction";
-    var LEOS_SOFT_ACTION = "leos:softaction";
-    var CONTRIBUTION_SELECTED = "selected-contribution-wrapper";
-    var LEOS_CONTENT_REMOVED = "leos-content-removed";
-    var LEOS_CONTENT_NEW = "leos-content-new";
+    var SELECTED_ACTION_ATTR = "leos:selectedAction";
+    var TRACK_ACTION_ATTR = "leos:action";
+    var SOFT_ACTION_ATTR = "leos:softaction";
     var MERGE_CONTRIBUTION = "merge-contribution-wrapper";
-    var REVISION_MOVED = "revision-moved_";
     var MERGE_ACTION_WRAPPER = ".merge-actions-wrapper";
-    var MOVE_FROM = "move_from",MOVE_TO = "move_to", PARENT_AFFECTED = "parent_affected";
-    var MOVE = "move", DELETE = "delete", ADD = "add", CONTENT_CHANGE = "content_change";
-    var SUB_ELEMENT = ["span","content"];
+    var ACTION_DONE_CLASS = "contribution-wrapper-after-merge";
+    var MOVE_FROM = "move_from", INSERT = "insert", DELETE = "delete", PARENT_AFFECTED = "parent_affected", UNDO = "UNDO"
+        , PROCESSED = "PROCESSED", ACCEPT = "ACCEPT", ACCEPT_TC = "ACCEPT_TC";
+    var HIGHER_ELTS = ['chapter' , 'title', 'section', 'part'];
 
+    var callback = (mutationList, observer) => {
+        var $elements = $('.' + MERGE_CONTRIBUTION);
+        for (var i = 0; i < $elements.length; i++) {
+            var $element = $($elements[i]);
+            var $actions = $element.next(MERGE_ACTION_WRAPPER);
+            _setActionsPosition($element, $actions);
+       }
+    };
     var wrapperElementsList;
-    var mergeActionList = new Array();
 
     function _initExtension(connector) {
         connector.refreshContributions = _refreshContributions;
         connector.populateMergeActionList = _populateMergeActionList;
+        connector.updateMergeActionList = _updateMergeActionList;
         connector.populateTocItemList = _populateTocItemList;
         connector.onStateChange = _connectorStateChangeListener;
         log.debug("Registering merge contribution extension unregistration listener...");
         connector.onUnregister = _unregisterActionTriggers;
-        mergeActionList = new Array();
     }
 
     function _connectorStateChangeListener() {
         var connector = this;
         log.debug("Change details extension state changed...");
         _requestTocItemList(connector);
+        _refreshContributions(connector);
     }
 
     function _registerActionTriggers(connector) {
-        var removed_elements = $(".leos-content-removed");
-        var new_elements = $(".leos-content-new");
-        var changed_element = $.merge(removed_elements, new_elements);
-        changed_element.each(function (index) {
-            var $element = $(changed_element[index]);
-            if (SUB_ELEMENT.includes(UTILS.getElementTagName($element))) {
-                if(!($element.parent().hasClass(MERGE_CONTRIBUTION))){
-                    var elementParentName = UTILS.getElementTagName($element.parent());
-                    var $parent = elementParentName === "aknp" ? $element.parent() : UTILS.getParentWrapper($element, wrapperElementsList);
-                    if($parent) {
-                        $parent.attr(PARENT_AFFECTED,true);
-                        _attachWrapperActionEvents(connector, $parent)
+        const $changed_element = $("[leos\\:action='" + DELETE + "'], del, [leos\\:action='" + INSERT + "'], ins, [leos\\:softaction='" + MOVE_FROM + "']");
+        var $parent_element;
+        for (let i = 0; i < $changed_element.length; i++) {
+            var $element = $($changed_element[i]);
+            if ($element.length > 0 && $element.attr(UTILS.ID) && $element.attr(UTILS.ID).includes(REVISION_PREFIX) && UTILS.getElementTagName($element).toLowerCase() !== UTILS.NUM) {
+                var $main_element = $element.closest(MAIN_ELEMENT_SELECTOR);
+                if ($main_element.length > 0 && UTILS.getElementTagName($main_element).toLowerCase() !== UTILS.NUM) {
+                    const mainEltTag = UTILS.getElementTagName($main_element).toLowerCase();
+                    if ($main_element.attr(UTILS.ID) != $element.attr(UTILS.ID)) {
+                        $main_element.attr(PARENT_AFFECTED, "true");
+                    } else {
+                        $main_element.removeAttr(PARENT_AFFECTED);
+                    }
+                    if (HIGHER_ELTS.indexOf(mainEltTag) === -1) {
+                        _attachWrapperActionEvents(connector, $main_element);
+                        checkIfAlreadyProcessedAndSetCssClass($changed_element, $element, $main_element);
+                    } else {
+                        _attachWrapperActionEvents(connector, $element);
                     }
                 }
-            } else {
-                _attachWrapperActionEvents(connector, $element);
+                if ($main_element.length > 0 && UTILS.getElementTagName($main_element).toLowerCase() !== UTILS.NUM) {
+                    $parent_element = $main_element.parents(MAIN_ELEMENT_SELECTOR);
+                    if ($parent_element.length > 0) {
+                        for (let j = 0; j < $parent_element.length; j++) {
+                            var $parent = $($parent_element[j]);
+                            const parentEltTag = UTILS.getElementTagName($parent).toLowerCase();
+                            if (parentEltTag !== UTILS.NUM
+                                && HIGHER_ELTS.indexOf(parentEltTag) === -1 && $changed_element.index($parent) === -1) {
+                                $parent.attr(PARENT_AFFECTED, "true");
+                                _attachWrapperActionEvents(connector, $parent);
+                            }
+                        }
+                    }
+                }
             }
-        });
+        }
+        _checkAndRemoveInvalidActions();
+    }
+
+    function checkIfAlreadyProcessedAndSetCssClass($changed_elements, $element, $main_element) {
+        const $originalElementWithChangedID =$("#" + $element.attr(UTILS.ID).replace(REVISION_PREFIX, ''));
+        const $originalElement =$("#" + $element.attr(UTILS.ID).replace(REVISION_PREFIX, '').replace(MOVED_PREFIX, '').replace(DELETED_PREFIX, ''));
+        const action = $element.attr(MERGE_ACTION_ATTR);
+        const selectedAction = $element.attr(SELECTED_ACTION_ATTR);
+        if (!action && !selectedAction) {
+            if ($originalElementWithChangedID.length > 0 && $changed_elements.index($originalElementWithChangedID) !== -1 &&
+                ($element.attr(TRACK_ACTION_ATTR) || $element.attr(TRACK_ACTION_ATTR)) &&
+                ($element.attr(TRACK_ACTION_ATTR) === $originalElementWithChangedID.attr(TRACK_ACTION_ATTR)
+                    || $element.attr(SOFT_ACTION_ATTR) === $originalElementWithChangedID.attr(SOFT_ACTION_ATTR))) {
+                $main_element[0].classList.add(ACTION_DONE_CLASS);
+            } else if ($originalElement.length === 0 && $changed_elements.index($originalElement) === -1 && $element.attr(TRACK_ACTION_ATTR) === DELETE) {
+                $main_element[0].classList.add(ACTION_DONE_CLASS);
+            } else if ($originalElement.length > 0 && $changed_elements.index($originalElement) === -1  && $element.attr(TRACK_ACTION_ATTR) === INSERT && !$element.attr(SOFT_ACTION_ATTR)) {
+                $main_element[0].classList.add(ACTION_DONE_CLASS);
+            }
+        } else if (!!action) {
+            $main_element[0].classList.add(ACTION_DONE_CLASS);
+        }
+    }
+
+    function _refreshActions($element, $actions) {
+        const action = $element.attr(MERGE_ACTION_ATTR);
+        const selectedAction = $element.attr(SELECTED_ACTION_ATTR);
+        if ($actions.length > 0) {
+            $actions.removeClass("selectedAccept");
+            $actions.removeClass("selectedAcceptTc");
+            $actions.removeClass("selectedProcessed");
+            $actions.removeClass("selectedUndo");
+            if (!action && !selectedAction && $element.hasClass(ACTION_DONE_CLASS)) {
+                $actions.css({display: "none"});
+            } else if (!!selectedAction && !!action && action !== UNDO) {
+                $actions.addClass("selectedUndo");
+            } else if (!!selectedAction && (!action || action === UNDO)) {
+                if (selectedAction === ACCEPT) {
+                    $actions.addClass("selectedAccept");
+                } else if (selectedAction === ACCEPT_TC) {
+                    $actions.addClass("selectedAcceptTc");
+                } else if (selectedAction === PROCESSED) {
+                    $actions.addClass("selectedProcessed");
+                } else if (selectedAction === UNDO) {
+                    $actions.addClass("selectedUndo");
+                }
+            } else if (!selectedAction && !!action && action !== UNDO) {
+                if (action === ACCEPT) {
+                    $actions.addClass("selectedAccept");
+                } else if (action === ACCEPT_TC) {
+                    $actions.addClass("selectedAcceptTc");
+                } else if (action === PROCESSED) {
+                    $actions.addClass("selectedProcessed");
+                } else if (action === UNDO) {
+                    $actions.addClass("selectedUndo");
+                }
+            }
+        }
+    }
+
+    function _checkAndRemoveInvalidActions() {
+        const $wrappedElements = $("." + MERGE_CONTRIBUTION);
+
+        for (let i = 0; i < $wrappedElements.length; i++) {
+            const $wrappedElement = $($wrappedElements[i]);
+            const $wrappedParent = $wrappedElement.parents("." + MERGE_CONTRIBUTION);
+            let $wrappedChildren = null;
+            if (!!$wrappedParent && !!$wrappedParent.length > 0) {
+                $wrappedChildren = $wrappedParent.find("." + MERGE_CONTRIBUTION);
+            }
+
+            // Checks if sub element has been moved to an added element
+            if (!!$wrappedParent && $wrappedParent.length > 0) {
+                const id = $wrappedElement.attr(UTILS.ID);
+                if (!!id && id.includes(MOVED_PREFIX)) {
+                    const $moveDestElt = $('#' + id.replaceAll(MOVED_PREFIX, ''));
+                    if ($moveDestElt.length === 1) {
+                        const $wrappedDestParent = $moveDestElt.parents("." + MERGE_CONTRIBUTION);
+                        if ($wrappedDestParent.length === 1 && !$wrappedDestParent.hasClass(ACTION_DONE_CLASS)
+                            && !!$wrappedDestParent.attr(TRACK_ACTION_ATTR) && $wrappedDestParent.attr(TRACK_ACTION_ATTR) === INSERT) {
+                            _removeWrapperAndAction($wrappedElement);
+                            // If action is not on parent and all children are not wrapped anymore, remove action on parent
+                            const $updatedMrappedChildren = $wrappedParent.find("." + MERGE_CONTRIBUTION);
+                            if ($updatedMrappedChildren.length === 0 && !$wrappedParent.attr(TRACK_ACTION_ATTR) && !$wrappedParent.attr(SOFT_ACTION_ATTR)) {
+                                _removeWrapperAndAction($wrappedParent);
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Checks if sub element is included in element not yet added, action should be made on added parent
+            if ($wrappedParent.length === 1 && !$wrappedParent.hasClass(ACTION_DONE_CLASS)
+                && !!$wrappedParent.attr(TRACK_ACTION_ATTR) && $wrappedParent.attr(TRACK_ACTION_ATTR) === INSERT) {
+                _removeWrapperAndAction($wrappedElement);
+            }
+        }
+    }
+
+    function _removeWrapperAndAction($element) {
+        $element[0].classList.remove(MERGE_CONTRIBUTION);
+        let $actions = $element.next(MERGE_ACTION_WRAPPER);
+        if (!!$actions && $actions.length > 0) {
+            $actions.remove();
+        }
+        $element.actions = null;
     }
 
     function _attachWrapperActionEvents(connector, $element) {
-       if (!($element.hasClass(MERGE_CONTRIBUTION) || ($element.parent().hasClass(LEOS_CONTENT_NEW) &&
-            $element.parent().attr(LEOS_SOFT_ACTION) !== MOVE_FROM) ||
-            $element.parent().hasClass(LEOS_CONTENT_REMOVED))) {
-            $element.addClass(MERGE_CONTRIBUTION);
-            _attachActions(connector, $element);
-            _createClickActions(connector, $element);
-       } else if ($element.hasClass(CONTRIBUTION_SELECTED)) {
-            let $parent = UTILS.getParentWrapper($element, wrapperElementsList);
-            $parent.children(MERGE_ACTION_WRAPPER).remove();
-            $parent.removeClass(CONTRIBUTION_SELECTED);
-            _attachActions(connector, $element);
-            _createClickActions(connector, $element);
+       if (!$element.hasClass(MERGE_CONTRIBUTION)) {
+           $element[0].classList.add(MERGE_CONTRIBUTION);
+           _attachActions(connector, $element);
+           _createClickActions(connector, $element);
+           let observer = new MutationObserver(callback);
+           $element[0].observer = observer;
+           observer.observe($element[0], { childList: true, subtree: true });
        }
     }
 
     function _createClickActions(connector, $element) {
-        $element.on("click.actions", "[data-widget-type='accept']", _handleAction.bind(undefined, connector, "accept", $element));
-        $element.on("click.actions", "[data-widget-type='reject']", _handleAction.bind(undefined, connector, "reject", $element));
-        $element.on("click.actions", "[data-widget-type='undo']", _handleAction.bind(undefined, connector, "undo", $element));
-        $element.on("click.actions", "[data-widget-type='unselect']", _handleAction.bind(undefined, connector, "unselect", $element));
+        var threeDots = $($element.actions).find("[data-widget-type='show.all.actions']");
+        if (threeDots.length > 0) {
+            threeDots[0].addEventListener("click", (event) => {
+                connector.showActionMenu(event, $element[0], $element.actions);
+            });
+        }
+        var undo = $($element.actions).find("[data-widget-type='undo']");
+        if (undo.length > 0) {
+            undo[0].addEventListener("click", (event) => {
+                connector.undo(event, $element[0], $element.actions);
+            });
+        }
     }
 
     function _attachActions(connector, element) {
         let actions = _getActionButtons(connector, element);
         actions.target = element;
         element.actions = actions;
+        _showActionButtons(actions, element);
     }
 
-    function _generateActions(processed) {
+    function _getRemainingSpace($element, elementHeigh) {
+        let heightForSingleIcon = 31;
+        var totChildren = $element.next().children().length - 1;
+        var actionButtonsHeigh = totChildren * heightForSingleIcon;
+
+        var remainingSpace = 0;
+        if (actionButtonsHeigh > elementHeigh) {
+            remainingSpace = actionButtonsHeigh - elementHeigh;
+        }
+        return remainingSpace;
+    }
+
+    function _setActionsPosition($element, $actions) {
+        if ($actions.length > 0) {
+            var elementHeigh = $element[0].clientHeight;
+            var actionsWidth = $actions[0].offsetWidth;
+            var remainingSpace = _getRemainingSpace($element, elementHeigh);
+
+            var left_position;
+
+            left_position = $element.position().left + $element[0].offsetWidth /*- 8*/;
+
+            $actions.css({
+                top: $element.position().top + 9,
+                left: left_position + 5 /*- actionsWidth*/,
+            });
+        }
+    }
+
+    function _showActionButtons(actions, $element) {
+        let $actions = $(actions);
+        if ($actions.children().length) {
+            $(function() {
+                _refreshActions($element, $actions);
+                _setActionsPosition($element, $actions);
+            });
+        }
+    }
+
+    function _generateActions(action) {
         let template = ['<div class="Vaadin-Icons merge-actions-wrapper">'];
+        template.push(`<span class="merge-actions-icon" data-widget-type="show.all.actions" title="Show all actions">&#xe774</span>`);
         template.push('<div class="merge-actions">');
-        if (processed) {
-            template.push('<span class="undo" data-widget-type="undo" title="Undo">reply</span>');
-        } else {
-            template.push('<span class="accept" data-widget-type="accept" title="Accept">check</span>');
-            template.push('<span class="reject" data-widget-type="reject" title="Reject">close</span>');
-        }
+        template.push('<span class="accepted_tc" data-widget-type="accepted_tc"><img src="assets/images/accepted_tc.png" alt="" height="16"/></span>');
+        template.push('<span class="accepted" data-widget-type="accepted"><img src="assets/images/accepted.png" alt="" height="16"/></span>');
+        template.push('<span class="processed" data-widget-type="processed"><img src="assets/images/processed.png" alt="" height="16"/></span>');
+        template.push('<span class="undo" data-widget-type="undo" title="Undo">reply</span>');
         template.push('</div>');
         template.push('</div>');
         return template.join('');
     }
 
-    function _generateUnselectAction(action) {
-        let template = ['<div class="Vaadin-Icons merge-actions-wrapper">'];
-        template.push('<span class="unselect" data-widget-type="unselect" title="Unselect">rotate-left</span>');
-        if (action === 'accept') {
-            template.push('<span class="accept" data-widget-type="accept" title="Accepted">check</span>');
-        } else if (action === 'reject') {
-            template.push('<span class="reject" data-widget-type="reject" title="Rejected">close</span>');
+    function _updateMergeActionList(mergeAction) {
+        var $elements = $('.' + MERGE_CONTRIBUTION);
+        for (var i = 0; i < $elements.length; i++) {
+            var $element = $($elements[i]);
+            var $actions = $element.next(MERGE_ACTION_WRAPPER);
+            _refreshActions($element, $actions);
+            _setActionsPosition($element, $actions);
         }
-
-        template.push('</div>');
-        return template.join('');
-    }
-
-    function _handleAction(connector, action, $element, event) {
-        log.debug("Handling action for: "+$element);
-        event.stopPropagation();
-        _executeAction(connector, action, $element)
-        _handleMovedElement(connector, action, $element);
-    }
-
-    function _handleMovedElement(connector, action, $element) {
-        var softAction = $element.attr(LEOS_SOFT_ACTION);
-        if(softAction) {
-            var $movedElement;
-            if( softAction === MOVE_FROM) {
-                $movedElement = $('#'+$element.attr('leos:softmove_from'));
-            } else if(softAction === MOVE_TO) {
-                $movedElement = $('#'+ $element.attr('leos:softmove_to'));
-            }
-            if($movedElement) {
-                _executeAction(connector, action, $movedElement)
-            }
-        }
-    }
-
-    function _executeAction(connector, action, $element) {
-        let element = $element[0];
-        let $parent = $element.hasClass(MERGE_CONTRIBUTION) ? $element : UTILS.getParentWrapper($element, wrapperElementsList);
-        let wrapperId = $parent[0].getAttribute("id");
-        let elementState = getElementState($element);
-        const data = {
-            action: action,
-            elementState: elementState,
-            elementId: element.id,
-            elementTagName: element.localName,
-        };
-        if (action === 'unselect') {
-            $parent.children(MERGE_ACTION_WRAPPER).remove();
-            $parent.removeClass(CONTRIBUTION_SELECTED);
-            let actionString = _generateActions($parent.attr(MERGE_ACTION_ATTR) && $parent.attr(MERGE_ACTION_ATTR) !== null);
-            let actions = ($.parseHTML(actionString))[0];
-            $parent.prepend(actions);
-            let index = mergeActionList.findIndex(element => element.elementId === data.elementId);
-            if (index !== -1) {
-                mergeActionList.splice(index, 1);
-            }
-            const selectionData = {
-                selected : false,
-            };
-            connector.handleContributionSelection(selectionData);
-        } else if (!$parent.hasClass(CONTRIBUTION_SELECTED)) {
-            $parent.addClass(CONTRIBUTION_SELECTED);
-            $parent.children(MERGE_ACTION_WRAPPER).remove();
-            let unselectActionString = _generateUnselectAction(action);
-            let unseletAction = ($.parseHTML(unselectActionString))[0];
-            $parent.prepend(unseletAction);
-            //in case of move there are two elements TO & FROM, element TO should not be sent for processing, only FROM
-            // element is sent, FROM element is first removed from original (left side) document and then inserted at new position
-            if (wrapperId !== null && wrapperId !== undefined && !wrapperId.startsWith(REVISION_MOVED)) {
-                mergeActionList.push(data);
-            }
-            const selectionData = {
-                selected : true,
-            };
-            connector.handleContributionSelection(selectionData);
-        }
-    }
-
-    function getElementState($element) {
-        let elementState;
-        if ($element.attr(LEOS_SOFT_ACTION) && ($element.attr(LEOS_SOFT_ACTION) === MOVE_FROM || $element.attr(LEOS_SOFT_ACTION) === MOVE_TO)) {
-            elementState = MOVE;
-        } else if ($element.hasClass(LEOS_CONTENT_REMOVED)) {
-            elementState = DELETE;
-        } else if ($element.hasClass(LEOS_CONTENT_NEW)) {
-            elementState = ADD;
-        } else if (($element.attr(PARENT_AFFECTED))) {
-            elementState = CONTENT_CHANGE;
-        }
-        return elementState;
     }
 
     function _getActionButtons(connector, $element) {
         let actions = $element.actions;
         if (!actions) {
-            let mergeActionAttrVal = $element.attr(MERGE_ACTION_ATTR);
-            let processed = mergeActionAttrVal != null ? true : false;
-            let actionString = _generateActions(processed);
+            let mergeActionAttrVal = $element.attr(MERGE_ACTION_ATTR) || $element.attr(SELECTED_ACTION_ATTR);
+            let action = mergeActionAttrVal != null ? true : false;
+            let actionString = _generateActions(action);
             actions = ($.parseHTML(actionString))[0];
-            $element.prepend(actions);
+            $(actions).insertAfter($element);
         }
         return actions;
     }
@@ -225,50 +320,22 @@ define(function mergeContributionExtensionModule(require) {
     function _populateTocItemList() {
         let connector = this;
         wrapperElementsList = JSON.parse(connector.getState().tocItemsJsonArray);
+        var wrappedEltsList = wrapperElementsList.filter(elt => elt.draggable).map(elt => elt.aknTag);
+        wrappedEltsList.push(UTILS.NUM);
+        wrappedEltsList.push(UTILS.PARAGRAPH);
+        wrappedEltsList.push(UTILS.HEADING);
+        MAIN_ELEMENT_SELECTOR = wrappedEltsList.join(',');
         _registerActionTriggers(connector);
     }
 
     function _refreshContributions() {
         let connector = this;
-        mergeActionList = new Array();
         _registerActionTriggers(connector);
     }
 
     function _populateMergeActionList(selectAll) {
         let connector = this;
-        return connector.handleMergeAction(selectAll === true ? _acceptAllElements(connector) : mergeActionList);
-    }
-
-    function _acceptAllElements(connector) {
-        mergeActionList = new Array();
-        var removed_elements = $(".leos-content-removed");
-        var new_elements = $(".leos-content-new");
-        var changed_element = $.merge(removed_elements, new_elements);
-        for (let i = 0; i < changed_element.length; i++) {
-            var $element = $(changed_element[i]);
-            if (SUB_ELEMENT.includes(UTILS.getElementTagName($element))) {
-                if ($element.parent().hasClass(MERGE_CONTRIBUTION)) {
-                    var elementParentName = UTILS.getElementTagName($element.parent());
-                    var $parent = elementParentName === "aknp" ? $element.parent() : UTILS.getParentWrapper($element, wrapperElementsList);
-                    if($parent) {
-                        $parent.attr(PARENT_AFFECTED,true);
-                        _triggerAction(connector, $parent, "accept")
-                    }
-                }
-            } else {
-                _triggerAction(connector, $element, "accept");
-            }
-        }
-        return mergeActionList;
-    }
-
-    function _triggerAction(connector, $element, action) {
-       if (($element.hasClass(MERGE_CONTRIBUTION) || ($element.parent().hasClass(LEOS_CONTENT_NEW) &&
-            $element.parent().attr(LEOS_SOFT_ACTION) !== MOVE_FROM) ||
-            $element.parent().hasClass(LEOS_CONTENT_REMOVED))) {
-             _executeAction(connector, action, $element)
-             _handleMovedElement(connector, action, $element);
-       }
+        return connector.handleMergeAction();
     }
 
     function _unregisterActionTriggers() {

@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,10 +13,12 @@
  */
 package eu.europa.ec.leos.services.store;
 
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.document.LeosDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.LeosMetadata;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.LinkedPackage;
+import eu.europa.ec.leos.domain.repository.document.LeosDocument;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.common.TocMode;
+import eu.europa.ec.leos.vo.response.FavouritePackageResponse;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 
 import java.util.List;
@@ -32,7 +34,16 @@ public interface PackageService {
 
     LeosPackage findPackageByDocumentId(String documentId);
 
-    // TODO consider using package id instead of path
+    LeosPackage findPackageByPackageId(String packageId);
+
+    List<LinkedPackage> findLinkedPackagesByPackageId(String pkgId);
+
+    LinkedPackage findLinkedPackageByLinkedPkgId(String linkedPkgId);
+
+    <T extends LeosDocument> LeosPackage findPackageByDocumentRef(String documentRef, Class<? extends T> type);
+
+    FavouritePackageResponse getFavouritePackage(String ref, String userId);
+
     <T extends LeosDocument> List<T> findDocumentsByPackagePath(String path, Class<T> filterType, Boolean fetchContent);
     
     <T extends LeosDocument> T findDocumentByPackagePathAndName(String path, String name, Class<T> filterType);
@@ -44,4 +55,10 @@ public interface PackageService {
     Map<String, List<TableOfContentItemVO>> getTableOfContent(String documentId, TocMode mode);
 
     List<LeosMetadata> getDocumentsMetadata(String documentId);
+
+    void useLanguage(String language);
+
+    void useTranslated(Boolean isTranslated);
+
+    void useOriginRef(String originRef);
 }

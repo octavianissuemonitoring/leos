@@ -1,14 +1,14 @@
-<article xml:id="imp_art_d164e11586_t839nO">
+<article xml:id="impXart_d164e11586_t839nO">
     <num>Article 142</num>
     <heading>Definitions</heading>
     <paragraph xml:id="par1">
         <num>1.</num>
-        <subparagraph>
-            <content>
-                <p>For the purposes of this Chapter, the following definitions shall apply:</p>
-            </content>
-        </subparagraph>
         <list xml:id="list_L1">
+            <subparagraph refersTo="~_INP">
+                <content>
+                    <p>For the purposes of this Chapter, the following definitions shall apply:</p>
+                </content>
+            </subparagraph>
             <point xml:id="list_L1_point_1">
                 <num>1)</num>
                 <content>
@@ -23,20 +23,20 @@
             </point>
             <point xml:id="list_L1_point_3">
                 <num>3)</num>
-                <alinea>
-                    <content>
-                        <p>point (c)</p>
-                    </content>
-                </alinea>
                 <list xml:id="list_L2">
+                    <subparagraph refersTo="~_INP">
+                        <content>
+                            <p>point (c)</p>
+                        </content>
+                    </subparagraph>
                     <point xml:id="list_L2_point_1">
-                        <num>(a)</num>
+                        <num>a)</num>
                         <content>
                             <p>point (i)</p>
                         </content>
                     </point>
                     <point xml:id="list_L2_point_2">
-                        <num>(b)</num>
+                        <num>(b</num>
                         <content>
                             <p>point (ii)</p>
                         </content>

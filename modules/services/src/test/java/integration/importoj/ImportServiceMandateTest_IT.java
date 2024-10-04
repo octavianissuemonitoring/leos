@@ -1,5 +1,5 @@
 /*
- * Copyright 2020 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,18 +13,18 @@
  */
 package integration.importoj;
 
-import eu.europa.ec.leos.domain.cmis.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.Bill;
 import eu.europa.ec.leos.integration.ExternalDocumentProvider;
 import eu.europa.ec.leos.services.importoj.ConversionHelper;
 import eu.europa.ec.leos.services.importoj.ImportServiceImpl;
 import eu.europa.ec.leos.services.numbering.NumberService;
 import eu.europa.ec.leos.services.numbering.NumberServiceMandate;
 import eu.europa.ec.leos.services.numbering.NumberServiceMandateTest;
-import eu.europa.ec.leos.services.support.XPathCatalog;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
-import eu.europa.ec.leos.services.support.XercesUtils;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessorMandate;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessorProposal;
+import eu.europa.ec.leos.services.support.XPathCatalog;
+import eu.europa.ec.leos.services.support.XercesUtils;
 import eu.europa.ec.leos.services.util.TestUtils;
 import org.junit.Before;
 import org.junit.Test;
@@ -73,8 +73,9 @@ public class ImportServiceMandateTest_IT extends NumberServiceMandateTest {
 
     @Before
     public void onSetUp() {
-        numberService = new NumberServiceMandate(xmlContentMandateProcessor, structureContextProvider, numberProcessorHandler, parentChildConverter);
-        importService = new ImportServiceImpl(externalDocumentProvider, conversionHelper, xmlContentProcessor, numberService, xPathCatalog);
+        numberService = new NumberServiceMandate(xmlContentMandateProcessor, structureContextProvider, numberProcessorHandler,
+                parentChildConverter, documentLanguageContext);
+        importService = new ImportServiceImpl(externalDocumentProvider, conversionHelper, xmlContentProcessor, numberService, xPathCatalog, documentLanguageContext);
     }
 
     @Test
@@ -89,7 +90,7 @@ public class ImportServiceMandateTest_IT extends NumberServiceMandateTest {
 
         // When
         long startTime = System.currentTimeMillis();
-        byte[] xmlResult = importService.insertSelectedElements(originalDocument, xmlInput, elementsIds, "EN");
+        byte[] xmlResult = importService.insertSelectedElements(originalDocument, xmlInput, elementsIds);
         long endTime = System.currentTimeMillis();
 
         // Then
@@ -112,7 +113,7 @@ public class ImportServiceMandateTest_IT extends NumberServiceMandateTest {
         IntStream.range(1, 2).forEach(val -> elementsIds.add("art_" + val));  //total are 155, import only 1
 
         // When
-        byte[] xmlResult = importService.insertSelectedElements(originalDocument, xmlInput, elementsIds, "EN");
+        byte[] xmlResult = importService.insertSelectedElements(originalDocument, xmlInput, elementsIds);
 
         // Then
         Document document = createXercesDocument(xmlResult);

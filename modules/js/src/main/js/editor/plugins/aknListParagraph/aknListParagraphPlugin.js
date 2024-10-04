@@ -1,5 +1,5 @@
 /*
- * Copyright 2020 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -21,6 +21,7 @@ define(function aknListParagraphPluginModule(require) {
     var pluginName = "aknListParagraph";
     var leosKeyHandler = require("plugins/leosKeyHandler/leosKeyHandler");
     var UTILS = require("core/leosUtils");
+    var leosPluginUtils = require("plugins/leosPluginUtils");
 
     var ENTER_KEY = 13;
     var SHIFT_ENTER = CKEDITOR.SHIFT + ENTER_KEY;
@@ -61,7 +62,9 @@ define(function aknListParagraphPluginModule(require) {
     function _onEnterKey(context) {
         let selection = context.event.editor.getSelection();
         let element = leosKeyHandler.getSelectedElement(selection);
-        if ((UTILS.getElementOrigin(element) === ORIGIN_EC && !context.event.editor.LEOS.isClonedProposal) || _isSubparagraphElement(element)) {
+        if ((UTILS.getElementOrigin(element) === ORIGIN_EC && !context.event.editor.LEOS.isClonedProposal) 
+				|| leosPluginUtils.isAnnexSubparagraphElement(element)
+				|| leosKeyHandler.isContentEmptyTextNode(element)) {
             context.event.cancel();
         }
     }
@@ -79,12 +82,15 @@ define(function aknListParagraphPluginModule(require) {
     }
 
     function _onShiftEnterKey(context) {
-        context.event.cancel();
+        var shiftEnterCmd = context.editor.getCommand("leosHierarchicalElementShiftEnterHandler");
+        if (!shiftEnterCmd || shiftEnterCmd.state == CKEDITOR.TRISTATE_DISABLED) {
+            context.event.cancel();
+        }
     }
 
     function _transformParagraph(event) {
-        if (!event.data.dataValue.includes("</list>") && event.data.dataValue.includes("<subparagraph>")) {
-            event.data.dataValue = event.data.dataValue.replace("<subparagraph>", "").replace("</paragraph>", "").replace(/subparagraph>/g, "paragraph>").replace(/<subparagraph /g, "<paragraph ");
+        if (!event.data.dataValue.includes("</list>") && event.data.dataValue.includes("</subparagraph>")) {
+            event.data.dataValue = event.data.dataValue.replace(/<subparagraph[^>]*(?:>)/, "").replace("</paragraph>", "").replace(/subparagraph>/g, "paragraph>").replace(/<subparagraph /g, "<paragraph ");
         }
     }
 
@@ -104,6 +110,15 @@ define(function aknListParagraphPluginModule(require) {
             }, {
                 akn : "leos:softdate",
                 html : "data-akn-attr-softdate"
+            }, {
+                akn : "leos:action",
+                html : "data-akn-action"
+            }, {
+                akn : "leos:uid",
+                html : "data-akn-uid"
+            }, {
+                akn : "leos:title",
+                html : "title"
             }]
         },
         rootElementsForFrom: ["paragraph"],

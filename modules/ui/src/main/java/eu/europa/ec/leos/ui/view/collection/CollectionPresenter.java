@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -16,38 +16,36 @@ package eu.europa.ec.leos.ui.view.collection;
 import com.google.common.base.Stopwatch;
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.LeosExportStatus;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Annex;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.document.Explanatory;
-import eu.europa.ec.leos.domain.cmis.document.ExportDocument;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
-import eu.europa.ec.leos.domain.cmis.document.Memorandum;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.AnnexMetadata;
-import eu.europa.ec.leos.domain.cmis.metadata.BillMetadata;
-import eu.europa.ec.leos.domain.cmis.metadata.ExplanatoryMetadata;
-import eu.europa.ec.leos.domain.cmis.metadata.ProposalMetadata;
 import eu.europa.ec.leos.domain.common.Result;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosExportStatus;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Annex;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.Explanatory;
+import eu.europa.ec.leos.domain.repository.document.ExportDocument;
+import eu.europa.ec.leos.domain.repository.document.FinancialStatement;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.metadata.AnnexMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.BillMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.ExplanatoryMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.FinancialStatementMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.domain.vo.MetadataVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
+import eu.europa.ec.leos.integration.rest.UserJSON;
 import eu.europa.ec.leos.model.event.ExportPackageCreatedEvent;
 import eu.europa.ec.leos.model.event.ExportPackageDeletedEvent;
 import eu.europa.ec.leos.model.event.ExportPackageUpdatedEvent;
 import eu.europa.ec.leos.model.event.MilestoneCreatedEvent;
 import eu.europa.ec.leos.model.event.MilestoneUpdatedEvent;
 import eu.europa.ec.leos.model.event.UpdateUserInfoEvent;
-import eu.europa.ec.leos.model.messaging.UpdateInternalReferencesMessage;
-import eu.europa.ec.leos.model.notification.collaborators.AddCollaborator;
-import eu.europa.ec.leos.model.notification.collaborators.EditCollaborator;
-import eu.europa.ec.leos.model.notification.collaborators.RemoveCollaborator;
-import eu.europa.ec.leos.model.user.Collaborator;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.permissions.Role;
 import eu.europa.ec.leos.repository.RepositoryContext;
@@ -55,26 +53,36 @@ import eu.europa.ec.leos.security.LeosPermissionAuthorityMapHelper;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.security.UserAuthentication;
 import eu.europa.ec.leos.services.clone.CloneContext;
-import eu.europa.ec.leos.services.collection.CreateCollectionService;
+import eu.europa.ec.leos.services.collection.CollaboratorService;
+import eu.europa.ec.leos.services.collection.CollectionContextService;
 import eu.europa.ec.leos.services.collection.CreateCollectionResult;
+import eu.europa.ec.leos.services.collection.CreateCollectionService;
+import eu.europa.ec.leos.services.collection.document.ContextActionService;
+import eu.europa.ec.leos.services.collection.document.FinancialStatementContextService;
+import eu.europa.ec.leos.services.converter.ProposalConverterService;
 import eu.europa.ec.leos.services.document.AnnexService;
 import eu.europa.ec.leos.services.document.BillService;
 import eu.europa.ec.leos.services.document.DocumentContentService;
 import eu.europa.ec.leos.services.document.ExplanatoryService;
 import eu.europa.ec.leos.services.document.ProposalService;
 import eu.europa.ec.leos.services.document.SecurityService;
+import eu.europa.ec.leos.services.exception.CollaboratorException;
+import eu.europa.ec.leos.services.exception.SendNotificationException;
 import eu.europa.ec.leos.services.export.ExportDW;
 import eu.europa.ec.leos.services.export.ExportLW;
 import eu.europa.ec.leos.services.export.ExportLeos;
 import eu.europa.ec.leos.services.export.ExportOptions;
 import eu.europa.ec.leos.services.export.ExportService;
-import eu.europa.ec.leos.services.messaging.UpdateInternalReferencesProducer;
 import eu.europa.ec.leos.services.milestone.MilestoneService;
 import eu.europa.ec.leos.services.notification.NotificationService;
+import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
+import eu.europa.ec.leos.services.store.ArchiveService;
 import eu.europa.ec.leos.services.store.ExportPackageService;
 import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.store.TemplateService;
 import eu.europa.ec.leos.services.store.WorkspaceService;
+import eu.europa.ec.leos.services.tracking.TrackChangesContext;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.services.user.UserService;
 import eu.europa.ec.leos.ui.event.CloneProposalRequestEvent;
 import eu.europa.ec.leos.ui.event.CloseScreenRequestEvent;
@@ -86,16 +94,26 @@ import eu.europa.ec.leos.ui.event.FetchMilestoneEvent;
 import eu.europa.ec.leos.ui.event.NotifyExportPackageEvent;
 import eu.europa.ec.leos.ui.event.RevisionDoneEvent;
 import eu.europa.ec.leos.ui.event.UpdateCommentsExportPackageEvent;
+import eu.europa.ec.leos.ui.event.contribution.ViewContributionEvent;
+import eu.europa.ec.leos.ui.event.revision.OpenAndViewContibutionEvent;
+import eu.europa.ec.leos.ui.event.search.ShowConfirmDialogEvent;
 import eu.europa.ec.leos.ui.event.view.collection.AddCollaboratorRequest;
 import eu.europa.ec.leos.ui.event.view.collection.CancelCreateExplanatoryRequest;
+import eu.europa.ec.leos.ui.event.view.collection.ContributionAnnexAcceptEvent;
+import eu.europa.ec.leos.ui.event.view.collection.ContributionAnnexProcessedEvent;
+import eu.europa.ec.leos.ui.event.view.collection.ContributionAnnexRejectEvent;
 import eu.europa.ec.leos.ui.event.view.collection.CreateAnnexRequest;
 import eu.europa.ec.leos.ui.event.view.collection.CreateExplanatoryRequest;
+import eu.europa.ec.leos.ui.event.view.collection.CreateFinancialStatementRequest;
+import eu.europa.ec.leos.ui.event.view.collection.CreateSupportDocumentRequest;
 import eu.europa.ec.leos.ui.event.view.collection.DeleteAnnexEvent;
 import eu.europa.ec.leos.ui.event.view.collection.DeleteAnnexRequest;
 import eu.europa.ec.leos.ui.event.view.collection.DeleteCollectionEvent;
 import eu.europa.ec.leos.ui.event.view.collection.DeleteCollectionRequest;
 import eu.europa.ec.leos.ui.event.view.collection.DeleteExplanatoryEvent;
 import eu.europa.ec.leos.ui.event.view.collection.DeleteExplanatoryRequest;
+import eu.europa.ec.leos.ui.event.view.collection.DeleteFinancialStatementEvent;
+import eu.europa.ec.leos.ui.event.view.collection.DeleteFinancialStatementRequest;
 import eu.europa.ec.leos.ui.event.view.collection.DownloadMandateEvent;
 import eu.europa.ec.leos.ui.event.view.collection.DownloadProposalEvent;
 import eu.europa.ec.leos.ui.event.view.collection.EditCollaboratorRequest;
@@ -110,10 +128,12 @@ import eu.europa.ec.leos.ui.event.view.collection.SearchUserRequest;
 import eu.europa.ec.leos.ui.model.ExportPackageVO;
 import eu.europa.ec.leos.ui.model.MilestonesVO;
 import eu.europa.ec.leos.ui.support.CoEditionHelper;
+import eu.europa.ec.leos.ui.support.ConfirmDialogHelper;
 import eu.europa.ec.leos.ui.view.AbstractLeosPresenter;
+import eu.europa.ec.leos.ui.view.ComparisonDelegate;
 import eu.europa.ec.leos.ui.window.milestone.MilestoneExplorer;
+import eu.europa.ec.leos.ui.window.milestone.MilestoneHelper;
 import eu.europa.ec.leos.usecases.document.BillContext;
-import eu.europa.ec.leos.usecases.document.CollectionContext;
 import eu.europa.ec.leos.usecases.document.ContextAction;
 import eu.europa.ec.leos.vo.catalog.CatalogItem;
 import eu.europa.ec.leos.web.event.NavigationRequestEvent;
@@ -122,23 +142,27 @@ import eu.europa.ec.leos.web.event.component.WindowClosedEvent;
 import eu.europa.ec.leos.web.event.view.annex.OpenAnnexEvent;
 import eu.europa.ec.leos.web.event.view.document.CollaboratorsUpdatedEvent;
 import eu.europa.ec.leos.web.event.view.document.CollaboratorsUpdatedEvent.Operation;
+import eu.europa.ec.leos.web.event.view.document.ConvertAkn4euVersionProposal;
 import eu.europa.ec.leos.web.event.view.document.DocumentUpdatedEvent;
 import eu.europa.ec.leos.web.event.view.document.OpenCoverPageEvent;
 import eu.europa.ec.leos.web.event.view.document.OpenLegalTextEvent;
 import eu.europa.ec.leos.web.event.view.explanatory.OpenExplanatoryEvent;
+import eu.europa.ec.leos.web.event.view.financialStatment.OpenFinancialStatementEvent;
 import eu.europa.ec.leos.web.event.view.memorandum.OpenMemorandumEvent;
 import eu.europa.ec.leos.web.event.view.repository.ExplanatoryCreateWizardRequestEvent;
+import eu.europa.ec.leos.web.event.view.repository.SupportingDocumentsCreateWizardRequestEvent;
 import eu.europa.ec.leos.web.event.window.SaveMetaDataRequestEvent;
 import eu.europa.ec.leos.web.model.UserVO;
 import eu.europa.ec.leos.web.support.SessionAttribute;
 import eu.europa.ec.leos.web.support.UuidHelper;
+import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
 import eu.europa.ec.leos.web.support.log.LogUtil;
-import eu.europa.ec.leos.web.support.user.UserHelper;
 import eu.europa.ec.leos.web.support.xml.DownloadStreamResource;
 import eu.europa.ec.leos.web.ui.component.MoveAnnexEvent;
 import eu.europa.ec.leos.web.ui.navigation.Target;
 import io.atlassian.fugue.Pair;
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
@@ -158,6 +182,7 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -165,13 +190,14 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.StampedLock;
 import java.util.stream.Collectors;
 
-import static eu.europa.ec.leos.security.LeosPermission.CAN_ADD_REMOVE_COLLABORATOR;
+import static eu.europa.ec.leos.services.support.XmlHelper.XML_DOC_EXT;
 
 @Component
 @Scope("prototype")
@@ -180,13 +206,13 @@ class CollectionPresenter extends AbstractLeosPresenter {
     private static final Logger LOG = LoggerFactory.getLogger(CollectionPresenter.class);
 
     private final CollectionScreen collectionScreen;
-    private final Provider<CollectionContext> proposalContextProvider;
+    private final Provider<CollectionContextService> proposalContextProvider;
     private final Provider<BillContext> billContextProvider;
+    private final Provider<FinancialStatementContextService> financialStatementContextProvider;
     private final Provider<RepositoryContext> repositoryContextProvider;
     private final AnnexService annexService;
     private final ExplanatoryService explanatoryService;
     private final BillService billService;
-    private final PackageService packageService;
     private final UserHelper userHelper;
     private final ExportService exportService;
     private final MilestoneService milestoneService;
@@ -197,10 +223,13 @@ class CollectionPresenter extends AbstractLeosPresenter {
     private final CoEditionHelper coEditionHelper;
     private final LeosPermissionAuthorityMapHelper authorityMapHelper;
     private final ProposalService proposalService;
-    private final UpdateInternalReferencesProducer updateInternalReferencesProducer;
     private final CreateCollectionService createCollectionService;
+    private final CollaboratorService collaboratorService;
     private UserService userService;
     private final ExportPackageService exportPackageService;
+    private final ArchiveService archiveService;
+    private final ProposalConverterService proposalConverterService;
+    private final XmlContentProcessor xmlContentProcessor;
 
     private String proposalId;
     private String proposalVersionSeriesId;
@@ -214,6 +243,11 @@ class CollectionPresenter extends AbstractLeosPresenter {
     private final CloneContext cloneContext;
     private UserAuthentication userAuthentication;
     private final DocumentContentService documentContentService;
+    private final ConfigurationHelper cfgHelper;
+    private final ComparisonDelegate comparisonDelegate;
+    private final static SimpleDateFormat dateFormatter = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+
+    private TrackChangesContext trackChangesContext;
 
     @Value("${leos.clone.originRef}")
     private String cloneOriginRef;
@@ -222,9 +256,9 @@ class CollectionPresenter extends AbstractLeosPresenter {
     CollectionPresenter(SecurityContext securityContext, HttpSession httpSession, EventBus eventBus,
                         EventBus leosApplicationEventBus,
                         CollectionScreen collectionScreen,
-                        Provider<CollectionContext> proposalContextProvider,
+                        Provider<CollectionContextService> proposalContextProvider,
                         Provider<BillContext> billContextProvider,
-                        Provider<RepositoryContext> repositoryContextProvider, AnnexService annexService,
+                        Provider<FinancialStatementContextService> financialStatementContextProvider, Provider<RepositoryContext> repositoryContextProvider, AnnexService annexService,
                         BillService billService,
                         ExplanatoryService explanatoryService,
                         PackageService packageService,
@@ -235,20 +269,21 @@ class CollectionPresenter extends AbstractLeosPresenter {
                         NotificationService notificationService, MessageHelper messageHelper,
                         TemplateService templateService, CoEditionHelper coEditionHelper,
                         LeosPermissionAuthorityMapHelper authorityMapHelper, UuidHelper uuidHelper, ProposalService proposalService, WorkspaceService workspaceService,
-                        UpdateInternalReferencesProducer updateInternalReferencesProducer, CreateCollectionService createCollectionService, UserService userService,
-                        ExportPackageService exportPackageService, CloneContext cloneContext, UserAuthentication userAuthentication,
-                        DocumentContentService documentContentService) {
+                        CreateCollectionService createCollectionService, CollaboratorService collaboratorService, UserService userService,
+                        ExportPackageService exportPackageService, ArchiveService archiveService, CloneContext cloneContext, UserAuthentication userAuthentication,
+                        DocumentContentService documentContentService, ComparisonDelegate comparisonDelegate,
+                        ProposalConverterService proposalConverterService, XmlContentProcessor xmlContentProcessor, ConfigurationHelper cfgHelper, TrackChangesContext trackChangesContext) {
 
         super(securityContext, httpSession, eventBus, leosApplicationEventBus, uuidHelper, packageService, workspaceService);
 
         this.collectionScreen = collectionScreen;
         this.proposalContextProvider = proposalContextProvider;
         this.billContextProvider = billContextProvider;
+        this.financialStatementContextProvider = financialStatementContextProvider;
         this.repositoryContextProvider = repositoryContextProvider;
         this.annexService = annexService;
         this.explanatoryService = explanatoryService;
         this.billService = billService;
-        this.packageService = packageService;
         this.milestoneService = milestoneService;
         this.userHelper = userHelper;
         this.exportService = exportService;
@@ -259,13 +294,19 @@ class CollectionPresenter extends AbstractLeosPresenter {
         this.coEditionHelper = coEditionHelper;
         this.authorityMapHelper = authorityMapHelper;
         this.proposalService = proposalService;
-        this.updateInternalReferencesProducer = updateInternalReferencesProducer;
         this.createCollectionService = createCollectionService;
+        this.collaboratorService = collaboratorService;
         this.userService = userService;
         this.exportPackageService = exportPackageService;
+        this.archiveService = archiveService;
         this.cloneContext = cloneContext;
         this.userAuthentication = userAuthentication;
         this.documentContentService = documentContentService;
+        this.comparisonDelegate = comparisonDelegate;
+        this.proposalConverterService = proposalConverterService;
+        this.xmlContentProcessor = xmlContentProcessor;
+        this.cfgHelper = cfgHelper;
+        this.trackChangesContext = trackChangesContext;
     }
 
     @Override
@@ -293,6 +334,7 @@ class CollectionPresenter extends AbstractLeosPresenter {
                         proposal.getContent().get().getSource().getBytes() :
                         new byte[0];
                 isClonedProposal = proposal.isClonedProposal();
+                populateTrackChangesContext(proposal);
             }
         }
         if (isClonedProposal) {
@@ -335,9 +377,15 @@ class CollectionPresenter extends AbstractLeosPresenter {
     }
 
     private DocumentVO createViewObject(List<XmlDocument> documents, byte[] proposalXmlContent) {
+        Boolean akn4euConversionDocumentsEnabled = Boolean.valueOf(cfgHelper.getProperty("leos.akn4eu.conversion.documents.enable"));
         DocumentVO proposalVO = new DocumentVO(LeosCategory.PROPOSAL);
         List<DocumentVO> annexVOList = new ArrayList<>();
         docVersionSeriesIds = new HashSet<>();
+        boolean isValid = true;
+        String akn4euVersionConversionValue = cfgHelper.getProperty(
+                "akn4eu.first.version.with.intro.in.lists");
+        String leosTemplateVersionConversionValue = cfgHelper.getProperty(
+                "leos.template.first.version.with.intro.in.lists");
         //We have the latest version of the document, no need to search for them again
         for (XmlDocument document : documents) {
             switch (document.getCategory()) {
@@ -351,8 +399,12 @@ class CollectionPresenter extends AbstractLeosPresenter {
                     proposalVO.setUpdatedOn(Date.from(proposal.getLastModificationInstant()));
                     proposalVO.setLanguage(metadataVO.getLanguage());
                     proposalVO.setSource(proposalXmlContent);
-                    if (proposalXmlContent != null && documentContentService.isCoverPageExists(proposalXmlContent)) {
+                    proposalVO.setRef(proposal.getMetadata().get().getRef());
+                    if (ArrayUtils.isNotEmpty(proposalXmlContent) && documentContentService.isCoverPageExists(proposalXmlContent)) {
                         proposalVO.addChildDocument(getCoverPageVO(proposalVO));
+                    }
+                    if (akn4euConversionDocumentsEnabled) {
+                        isValid = documentContentService.isDeprecatedDocument(proposal, akn4euVersionConversionValue, leosTemplateVersionConversionValue) ? false : isValid;
                     }
                     break;
                 }
@@ -362,9 +414,13 @@ class CollectionPresenter extends AbstractLeosPresenter {
                     explanatoryVO.addCollaborators(explanatory.getCollaborators());
                     explanatoryVO.getMetadata().setInternalRef(explanatory.getMetadata().getOrError(() -> "Explanatory metadata is not available!").getRef());
                     explanatoryVO.setVersionSeriesId(explanatory.getVersionSeriesId());
+                    explanatoryVO.setRef(explanatory.getMetadata().get().getRef());
                     explanatoryVO.setTemplate(explanatory.getMetadata().getOrError(() -> "Explanatory metadata is not available!").getTemplate());
                     proposalVO.addChildDocument(explanatoryVO);
                     docVersionSeriesIds.add(explanatory.getVersionSeriesId());
+                    if (akn4euConversionDocumentsEnabled) {
+                        isValid = documentContentService.isDeprecatedDocument(explanatory, akn4euVersionConversionValue, leosTemplateVersionConversionValue) ? false : isValid;
+                    }
                     break;
                 }
                 case MEMORANDUM: {
@@ -374,7 +430,11 @@ class CollectionPresenter extends AbstractLeosPresenter {
                     memorandumVO.addCollaborators(memorandum.getCollaborators());
                     memorandumVO.getMetadata().setInternalRef(memorandum.getMetadata().getOrError(() -> "Memorandum metadata is not available!").getRef());
                     memorandumVO.setVersionSeriesId(memorandum.getVersionSeriesId());
+                    memorandumVO.setRef(memorandum.getMetadata().get().getRef());
                     docVersionSeriesIds.add(memorandum.getVersionSeriesId());
+                    if (akn4euConversionDocumentsEnabled) {
+                        isValid = documentContentService.isDeprecatedDocument(memorandum, akn4euVersionConversionValue, leosTemplateVersionConversionValue) ? false : isValid;
+                    }
                     break;
                 }
                 case BILL: {
@@ -384,7 +444,11 @@ class CollectionPresenter extends AbstractLeosPresenter {
                     billVO.addCollaborators(bill.getCollaborators());
                     billVO.getMetadata().setInternalRef(bill.getMetadata().getOrError(() -> "Legal text metadata is not available!").getRef());
                     billVO.setVersionSeriesId(bill.getVersionSeriesId());
+                    billVO.setRef(bill.getMetadata().get().getRef());
                     docVersionSeriesIds.add(bill.getVersionSeriesId());
+                    if (akn4euConversionDocumentsEnabled) {
+                        isValid = documentContentService.isDeprecatedDocument(bill, akn4euVersionConversionValue, leosTemplateVersionConversionValue) ? false : isValid;
+                    }
                     break;
                 }
                 case ANNEX: {
@@ -395,6 +459,22 @@ class CollectionPresenter extends AbstractLeosPresenter {
                     annexVOList.add(annexVO);
                     annexVO.setVersionSeriesId(annex.getVersionSeriesId());
                     docVersionSeriesIds.add(annex.getVersionSeriesId());
+                    if (akn4euConversionDocumentsEnabled) {
+                        isValid = documentContentService.isDeprecatedDocument(annex, akn4euVersionConversionValue, leosTemplateVersionConversionValue) ? false : isValid;
+                    }
+                    break;
+                }
+                case STAT_FINANC_LEGIS: {
+                    FinancialStatement financialStatement = (FinancialStatement) document;
+                    DocumentVO financialStatementVO = createFinancialStatementVO(financialStatement);
+                    proposalVO.addChildDocument(financialStatementVO);
+                    financialStatementVO.addCollaborators(financialStatement.getCollaborators());
+                    financialStatementVO.getMetadata().setInternalRef(financialStatement.getMetadata().getOrError(() -> "financialStatement metadata is not available!").getRef());
+                    financialStatementVO.setVersionSeriesId(financialStatement.getVersionSeriesId());
+                    docVersionSeriesIds.add(financialStatement.getVersionSeriesId());
+                    if (akn4euConversionDocumentsEnabled) {
+                        isValid = documentContentService.isDeprecatedDocument(financialStatement, akn4euVersionConversionValue, leosTemplateVersionConversionValue) ? false : isValid;
+                    }
                     break;
                 }
                 default:
@@ -403,6 +483,12 @@ class CollectionPresenter extends AbstractLeosPresenter {
             }
         }
 
+        if (!isValid) {
+            ConfirmDialogHelper.showConvertEditorDialog(this.leosUI, new ShowConfirmDialogEvent(new ConvertAkn4euVersionProposal(documents), null),
+                    this.eventBus, messageHelper.getMessage("document.akn4eu.version.convert.title"),
+                    messageHelper.getMessage("documents.akn4eu.version.convert.message"),
+                    messageHelper.getMessage("document.akn4eu.version.convert.confirm"));
+        }
         annexVOList.sort(Comparator.comparingInt(DocumentVO::getDocNumber));
         DocumentVO legalText = proposalVO.getChildDocument(LeosCategory.BILL);
         if (legalText != null) {
@@ -415,26 +501,75 @@ class CollectionPresenter extends AbstractLeosPresenter {
     }
 
     private MilestonesVO getMilestonesVO(LegDocument legDocument) {
-        List<CloneProposalMetadataVO> cloneProposalMetadataVOs = proposalService.getClonedProposalMetadataVOs(proposalId, legDocument.getName());
+        String docVersion = userHelper.getPropVersion(legDocument);
+        List<CloneProposalMetadataVO> cloneProposalMetadataVOs = proposalService.getClonedProposalMetadataVOs(proposalId, legDocument.getName(), docVersion);
         MilestonesVO milestonesVO = new MilestonesVO(legDocument.getMilestoneComments(),
                 Date.from(legDocument.getCreationInstant()),
                 Date.from(legDocument.getLastModificationInstant()),
                 messageHelper.getMessage("milestones.column.status.value." + legDocument.getStatus().name()),
-                legDocument.getName());
+                legDocument.getName(), getProposalRef());
 
         if (cloneProposalMetadataVOs != null && !cloneProposalMetadataVOs.isEmpty()) {
             List<MilestonesVO> clonedMilestonesVOS = new ArrayList<>();
-            cloneProposalMetadataVOs.forEach(clonedProposalMetadataVO -> {
+            cloneProposalMetadataVOs.forEach(cpmVo -> {
                 List<String> titles = new ArrayList<>();
-                titles.add(messageHelper.getMessage("clone.proposal.contribution.sent") + userService.getUser(clonedProposalMetadataVO.getTargetUser()).getName());
-                MilestonesVO milestoneVO = new MilestonesVO(titles, clonedProposalMetadataVO.getCreationDate(),
-                        null, clonedProposalMetadataVO.getRevisionStatus(), null);
+                titles.add(messageHelper.getMessage("clone.proposal.contribution.sent").concat(" ").
+                        concat(userService.getUser(cpmVo.getTargetUser()).getName()));
+                MilestonesVO milestoneVO = new MilestonesVO(titles, cpmVo.getCreationDate(),
+                        null, cpmVo.getRevisionStatus(),
+                        cpmVo.getLegFileName(), cpmVo.getCloneProposalRef());
                 milestoneVO.setClone(true);
+                if (cpmVo.getRevisionStatus().equalsIgnoreCase(
+                        messageHelper.getMessage("clone.proposal.status.contribution.done")) &&
+                        identifyContributionChanges(cpmVo.getCloneProposalRef(), cpmVo.getLegFileName())) {
+                    milestoneVO.setContributionChanged(true);
+                }
                 clonedMilestonesVOS.add(milestoneVO);
             });
             milestonesVO.setClonedMilestones(clonedMilestonesVOS);
         }
         return milestonesVO;
+    }
+
+    private boolean identifyContributionChanges(String clonedProposalRef, String clonedLegFileName) {
+        Validate.notNull(clonedProposalRef, "Cloned proposal ref should not be null");
+        Validate.notNull(clonedLegFileName, "Cloned leg file name should not be null");
+        Proposal proposal = proposalService.getProposalByRef(clonedProposalRef);
+        LeosPackage clonedLeosPackage = packageService.findPackageByDocumentId(proposal.getId());
+        LegDocument clonedLegDocument = getLegDocument(clonedLegFileName, clonedLeosPackage);
+        LeosPackage originalLeosPackage = packageService.findPackageByDocumentId(proposalId);
+        String originalLegName = proposalService.getOriginalMilestoneName(proposal.getName(), proposal.getContent().get().getSource().getBytes());
+        LegDocument originalLegDocument = getLegDocument(originalLegName, originalLeosPackage);
+        boolean contributionChanged = false;
+        if (clonedLegDocument != null && originalLegDocument != null) {
+            File legFileTemp = null, originalLegFileTemp = null;
+            try {
+                legFileTemp = File.createTempFile("milestone", ".leg");
+                Map<String, Object> contributionFiles = MilestoneHelper.getMilestoneFiles(legFileTemp, clonedLegDocument);
+                Map<String, Object> annexAddedMap = MilestoneHelper.populateAnnexAddedMap(contributionFiles, clonedLegDocument, getAnnexes(originalLeosPackage),
+                        xmlContentProcessor);
+                if (annexAddedMap != null && annexAddedMap.size() > 0) {
+                    contributionChanged = true;
+                } else {
+                    originalLegFileTemp = File.createTempFile("milestoneOriginal", ".leg");
+                    Map<String, Object> originalDocumentFiles = MilestoneHelper.getMilestoneFiles(originalLegFileTemp, originalLegDocument);
+                    Map<String, Object> annexDeletedMap = MilestoneHelper.populateAnnexDeletedMap(originalDocumentFiles,
+                            contributionFiles, originalLegDocument, getAnnexes(originalLeosPackage), xmlContentProcessor);
+                    if (annexDeletedMap != null && annexDeletedMap.size() > 0) {
+                        contributionChanged = true;
+                    }
+                }
+            } catch (IOException e) {
+                LOG.error("Exception occurred while deleting the file from file system" + e);
+            } finally {
+                try {
+                    MilestoneHelper.deleteTempFilesIfExists(legFileTemp);
+                } catch (IOException e) {
+                    LOG.error("Exception occurred while deleting the file from file system" + e);
+                }
+            }
+        }
+        return contributionChanged;
     }
 
     private void populateExportPackages() {
@@ -528,7 +663,7 @@ class CollectionPresenter extends AbstractLeosPresenter {
             Stopwatch stopwatch = Stopwatch.createStarted();
             byte[] updatedContent = exportService.updateExportPackageWithComments(notifyExportPackageEvent.getId());
             exportDocument = exportPackageService.updateExportDocument(notifyExportPackageEvent.getId(), updatedContent);
-            exportPackageService.updateExportDocument(exportDocument.getId(), LeosExportStatus.NOTIFIED);
+            exportPackageService.updateExportDocument(null, exportDocument.getId(), LeosExportStatus.NOTIFIED);
             notificationService.sendNotification(proposalRef, exportDocument.getId());
             processedStatus = LeosExportStatus.PROCESSED_OK;
             LOG.info("Export Package {} for proposal {} notified in {} milliseconds ({} sec)", exportDocument.getId(), proposalRef, stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
@@ -536,10 +671,12 @@ class CollectionPresenter extends AbstractLeosPresenter {
             LOG.error("Unexpected error occurred while notifiying Export Package", e);
             eventBus.post(new NotificationEvent(NotificationEvent.Type.ERROR, "collection.block.export.package.action.notify.error", e.getMessage()));
         } finally {
-            exportDocument = exportPackageService.findExportDocumentById(exportDocument.getId(), false);
-            if ((exportDocument != null) && (!exportDocument.getStatus().equals(LeosExportStatus.FILE_READY))) {
-                exportDocument = exportPackageService.updateExportDocument(exportDocument.getId(), processedStatus);
-                leosApplicationEventBus.post(new ExportPackageUpdatedEvent(proposalRef, exportDocument));
+            if (exportDocument != null) {
+                exportDocument = exportPackageService.findExportDocumentById(exportDocument.getId(), true);
+                if ((exportDocument != null) && (!exportDocument.getStatus().equals(LeosExportStatus.FILE_READY))) {
+                    exportDocument = exportPackageService.updateExportDocument(null, exportDocument.getId(), processedStatus);
+                    leosApplicationEventBus.post(new ExportPackageUpdatedEvent(proposalRef, exportDocument));
+                }
             }
         }
     }
@@ -549,10 +686,13 @@ class CollectionPresenter extends AbstractLeosPresenter {
         try {
             Stopwatch stopwatch = Stopwatch.createStarted();
             final Map<String, byte[]> exportPackageContent = exportService.getExportPackageContent(previewExportPackageEvent.getId(), ".docx");
-            DownloadStreamResource downloadStreamResource = new DownloadStreamResource(exportPackageContent.keySet().stream().findFirst().get(),
-                    new ByteArrayInputStream(exportPackageContent.values().stream().findFirst().get()));
-            collectionScreen.setExportPackageStreamResource(downloadStreamResource);
-            LOG.info("Export Package {} for proposal {} downloaded in {} milliseconds ({} sec)", previewExportPackageEvent.getId(), proposalRef, stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+            Optional<Map.Entry<String, byte[]>> first = exportPackageContent.entrySet().stream().findFirst();
+            if(first.isPresent()){
+                DownloadStreamResource downloadStreamResource = new DownloadStreamResource(first.get().getKey(),
+                        new ByteArrayInputStream(first.get().getValue()));
+                collectionScreen.setExportPackageStreamResource(downloadStreamResource);
+                LOG.info("Export Package {} for proposal {} downloaded in {} milliseconds ({} sec)", previewExportPackageEvent.getId(), proposalRef, stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+            }
         } catch (Exception e) {
             LOG.error("Unexpected error occurred while downloading Export Package", e);
             eventBus.post(new NotificationEvent(NotificationEvent.Type.ERROR, "collection.block.export.package.action.download.error", e.getMessage()));
@@ -563,7 +703,7 @@ class CollectionPresenter extends AbstractLeosPresenter {
     private void updateCommentsExportPackage(UpdateCommentsExportPackageEvent updateCommentsExportPackageEvent) {
         try {
             Stopwatch stopwatch = Stopwatch.createStarted();
-            ExportDocument exportDocument = exportPackageService.updateExportDocument(updateCommentsExportPackageEvent.getId(), updateCommentsExportPackageEvent.getComments());
+            ExportDocument exportDocument = exportPackageService.updateExportDocument(proposalRef, updateCommentsExportPackageEvent.getId(), updateCommentsExportPackageEvent.getComments());
             leosApplicationEventBus.post(new ExportPackageUpdatedEvent(proposalRef, exportDocument));
             LOG.info("Export Package {} for proposal {} comments updated in {} milliseconds ({} sec)", updateCommentsExportPackageEvent.getId(), proposalRef, stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
         } catch (Exception e) {
@@ -590,7 +730,7 @@ class CollectionPresenter extends AbstractLeosPresenter {
                 explanatory.getMetadata().exists(e -> e.getLanguage() != null) ? explanatory.getMetadata().get().getLanguage() : "EN",
                 LeosCategory.COUNCIL_EXPLANATORY,
                 explanatory.getLastModifiedBy(),
-                Date.from(explanatory.getLastModificationInstant()));
+                Date.from(explanatory.getLastModificationInstant()), explanatory.isTrackChangesEnabled());
 
         if (explanatory.getMetadata().isDefined()) {
             ExplanatoryMetadata metadata = explanatory.getMetadata().get();
@@ -606,7 +746,7 @@ class CollectionPresenter extends AbstractLeosPresenter {
                 memorandum.getMetadata().exists(m -> m.getLanguage() != null) ? memorandum.getMetadata().get().getLanguage() : "EN",
                 LeosCategory.MEMORANDUM,
                 memorandum.getLastModifiedBy(),
-                Date.from(memorandum.getLastModificationInstant()));
+                Date.from(memorandum.getLastModificationInstant()), memorandum.isTrackChangesEnabled());
     }
 
     // FIXME refine
@@ -615,7 +755,7 @@ class CollectionPresenter extends AbstractLeosPresenter {
                 bill.getMetadata().exists(m -> m.getLanguage() != null) ? bill.getMetadata().get().getLanguage() : "EN",
                 LeosCategory.BILL,
                 bill.getLastModifiedBy(),
-                Date.from(bill.getLastModificationInstant()));
+                Date.from(bill.getLastModificationInstant()), bill.isTrackChangesEnabled());
     }
 
     // FIXME refine
@@ -625,16 +765,34 @@ class CollectionPresenter extends AbstractLeosPresenter {
                         annex.getMetadata().exists(m -> m.getLanguage() != null) ? annex.getMetadata().get().getLanguage() : "EN",
                         LeosCategory.ANNEX,
                         annex.getLastModifiedBy(),
-                        Date.from(annex.getLastModificationInstant()));
+                        Date.from(annex.getLastModificationInstant()), annex.isTrackChangesEnabled());
 
         if (annex.getMetadata().isDefined()) {
             AnnexMetadata metadata = annex.getMetadata().get();
             annexVO.setDocNumber(metadata.getIndex());
             annexVO.setTitle(metadata.getTitle());
             annexVO.getMetadata().setNumber(metadata.getNumber());
+            annexVO.setRef(annex.getMetadata().get().getRef());
         }
 
         return annexVO;
+    }
+
+    // FIXME refine
+    private DocumentVO createFinancialStatementVO(FinancialStatement financialStatement) {
+        DocumentVO financialDocumentVO =
+                new DocumentVO(financialStatement.getId(),
+                        financialStatement.getMetadata().exists(m -> m.getLanguage() != null) ? financialStatement.getMetadata().get().getLanguage() : "EN",
+                        LeosCategory.STAT_FINANC_LEGIS,
+                        financialStatement.getLastModifiedBy(),
+                        Date.from(financialStatement.getLastModificationInstant()), financialStatement.isTrackChangesEnabled());
+
+        if (financialStatement.getMetadata().isDefined()) {
+            FinancialStatementMetadata metadata = financialStatement.getMetadata().get();
+            financialDocumentVO.setTitle(metadata.getTitle());
+            financialDocumentVO.setRef(financialStatement.getMetadata().get().getRef());
+        }
+        return financialDocumentVO;
     }
 
     // FIXME refine
@@ -643,7 +801,7 @@ class CollectionPresenter extends AbstractLeosPresenter {
                 proposalVO.getMetadata().getLanguage() != null ? proposalVO.getMetadata().getLanguage() : "EN",
                 LeosCategory.COVERPAGE,
                 proposalVO.getUpdatedBy(),
-                proposalVO.getUpdatedOn());
+                proposalVO.getUpdatedOn(), proposalVO.isTrackChangesEnabled());
         coverPageVO.getMetadata().setInternalRef(proposalRef);
         coverPageVO.setSource(documentContentService.getCoverPageContent(proposalVO.getSource()));
         return coverPageVO;
@@ -657,12 +815,12 @@ class CollectionPresenter extends AbstractLeosPresenter {
     @Subscribe
     void saveMetaData(SaveMetaDataRequestEvent event) {
         LOG.trace("Saving proposal metadata...");
-        CollectionContext context = proposalContextProvider.get();
-        context.useProposal(proposalId);
+        CollectionContextService context = proposalContextProvider.get();
+        context.useProposalId(proposalId);
         context.usePurpose(event.getMetaDataVO().getDocPurpose());
         context.useEeaRelevance(event.getMetaDataVO().getEeaRelevance());
         String comment = messageHelper.getMessage("operation.metadata.updated");
-        context.useActionMessage(ContextAction.METADATA_UPDATED, comment);
+        context.useActionMessage(ContextActionService.METADATA_UPDATED, comment);
         context.useActionComment(comment);
         context.executeUpdateProposal();
         eventBus.post(new NotificationEvent(NotificationEvent.Type.INFO, "metadata.edit.saved"));
@@ -675,7 +833,10 @@ class CollectionPresenter extends AbstractLeosPresenter {
         // 1. get Annex
         Annex annex = annexService.findAnnex(event.getAnnex().getId(), true);
         AnnexMetadata metadata = annex.getMetadata().getOrError(() -> "Annex metadata not found!");
-        AnnexMetadata updatedMetadata = metadata.withTitle(event.getAnnex().getTitle());
+        AnnexMetadata updatedMetadata = metadata
+                .builder()
+                .withTitle(event.getAnnex().getTitle())
+                .build();
 
         // 2. save metadata
         annexService.updateAnnex(annex, updatedMetadata, VersionType.MINOR, messageHelper.getMessage("collection.block.annex.metadata.updated"));
@@ -689,6 +850,10 @@ class CollectionPresenter extends AbstractLeosPresenter {
     void createAnnex(CreateAnnexRequest event) {
         try {
             Stopwatch stopwatch = Stopwatch.createStarted();
+            Proposal proposal = proposalService.findProposalByRef(proposalRef);
+            if (proposal != null) {
+                populateTrackChangesContext(proposal);
+            }
             LeosPackage leosPackage = packageService.findPackageByDocumentId(proposalId);
             Bill bill = billService.findBillByPackagePath(leosPackage.getPath());
             BillMetadata metadata = bill.getMetadata().getOrError(() -> "Bill metadata is required!");
@@ -704,6 +869,9 @@ class CollectionPresenter extends AbstractLeosPresenter {
             CatalogItem templateItem = templateService.getTemplateItem(metadata.getDocTemplate());
             String annexTemplate = templateItem.getItems().get(0).getId();
             billContext.useAnnexTemplate(annexTemplate);
+            billContext.useCloneProposal((cloneProposalMetadataVO != null) && (cloneProposalMetadataVO.isClonedProposal()));
+            billContext.useOriginRef(cloneOriginRef);
+            billContext.usePackageRef(proposalRef);
             billContext.executeCreateBillAnnex();
             eventBus.post(new DocumentUpdatedEvent());
             populateData();
@@ -715,6 +883,61 @@ class CollectionPresenter extends AbstractLeosPresenter {
     }
 
     @Subscribe
+    void handleContributionRejectRequest(ContributionAnnexRejectEvent event) {
+        final String docName = event.getDocName();
+        List<String> updatedDocuments = new ArrayList<>();
+        LegDocument legDocument = event.getLegDocument();
+        legDocument.getContainedDocuments().forEach(fileName -> {
+            int versionIndex = fileName.indexOf("_");
+            String name = "", version = "";
+            if (versionIndex != -1) {
+                name = fileName.substring(0, versionIndex);
+                version = fileName.substring(versionIndex);
+            } else {
+                name = fileName;
+            }
+            if (name.equalsIgnoreCase(docName)) {
+                updatedDocuments.add(name.concat("_processed").concat(version));
+            } else {
+                updatedDocuments.add(fileName);
+            }
+        });
+        milestoneService.updateMilestone(legDocument.getMilestoneRef(), legDocument.getId(), updatedDocuments);
+        eventBus.post(new NotificationEvent(NotificationEvent.Type.INFO, "contribution.milestone.annex.reject.confirmation"));
+    }
+
+    @Subscribe
+    void handleContributionAnnexAcceptRequest(ContributionAnnexAcceptEvent event) {
+        String docName = event.getDocName();
+        if (docName.indexOf(XML_DOC_EXT) == -1) {
+            docName = docName.concat(XML_DOC_EXT);
+        }
+
+        DocumentVO annexVO = proposalConverterService.createDocument(docName, event.getDocFile(), true);
+        if (event.isAdded()) {
+            annexVO.getMetadata().setIndex(null);
+            LeosPackage leosPackage = packageService.findPackageByDocumentId(proposalId);
+            Bill bill = billService.findBillByPackagePath(leosPackage.getPath());
+            BillMetadata metadata = bill.getMetadata().getOrError(() -> "Bill metadata is required!");
+            BillContext billContext = billContextProvider.get();
+            billContext.usePackage(leosPackage);
+            billContext.useActionMessage(ContextAction.ANNEX_BLOCK_UPDATED, messageHelper.getMessage("collection.block.annex.metadata.updated"));
+            billContext.useAnnexDocument(annexVO);
+            billContext.usePurpose(metadata.getPurpose());
+            billContext.createRefForAnnex(metadata);
+            annexVO.getMetadata().setIndex(Integer.toString(((AnnexMetadata)annexVO.getMetadataDocument()).getIndex()));
+            billContext.executeImportContributionAnnex();
+            eventBus.post(new DocumentUpdatedEvent());
+            populateData();
+            eventBus.post(new NotificationEvent(NotificationEvent.Type.INFO, "collection.block.annex.added"));
+        } else {
+            // call delete annex
+            eventBus.post(new DeleteAnnexRequest(annexVO));
+        }
+        eventBus.post(new ContributionAnnexProcessedEvent());
+    }
+
+    @Subscribe
     void deleteAnnexRequest(DeleteAnnexRequest event) {
         collectionScreen.confirmAnnexDeletion(event.getAnnex());
     }
@@ -722,7 +945,7 @@ class CollectionPresenter extends AbstractLeosPresenter {
     @Subscribe
     void deleteAnnex(DeleteAnnexEvent event) {
         Stopwatch stopwatch = Stopwatch.createStarted();
-        // 1. delete Annex
+        // 1. delete Annex and archive before deletion
         LeosPackage leosPackage = packageService.findPackageByDocumentId(proposalId);
 
         BillContext billContext = billContextProvider.get();
@@ -730,12 +953,12 @@ class CollectionPresenter extends AbstractLeosPresenter {
         billContext.usePackage(leosPackage);
         billContext.useActionMessage(ContextAction.ANNEX_METADATA_UPDATED, messageHelper.getMessage("collection.block.annex.metadata.updated"));
         billContext.useActionMessage(ContextAction.ANNEX_DELETED, messageHelper.getMessage("collection.block.annex.removed"));
+        archiveService.archiveDocument(event.getAnnex(), Annex.class, leosPackage.getPath());
         billContext.executeRemoveBillAnnex();
-        updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(proposalId, event.getAnnex().getMetadata().getInternalRef(), id));
         eventBus.post(new DocumentUpdatedEvent());
         // 2. update ui
         populateData();
-        eventBus.post(new NotificationEvent(NotificationEvent.Type.INFO, "annex.deleted"));
+        eventBus.post(new NotificationEvent(NotificationEvent.Type.INFO, "collection.block.annex.deleted"));
         LOG.info("Deleted Annex {} id {}, in {} milliseconds ({} sec)", event.getAnnex().getMetadata().getInternalRef(), event.getAnnex().getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
     }
 
@@ -756,11 +979,38 @@ class CollectionPresenter extends AbstractLeosPresenter {
     }
 
     @Subscribe
+    void deleteFinancialStatementRequest(DeleteFinancialStatementRequest event) {
+        collectionScreen.confirmFinancialStatementDeletion(event.getFinancialStatement());
+    }
+
+    @Subscribe
+    void deleteFinancialStatement(DeleteFinancialStatementEvent event) {
+        Stopwatch stopwatch = Stopwatch.createStarted();
+        // 1. delete FinancialStatement
+        LeosPackage leosPackage = packageService.findPackageByDocumentId(proposalId);
+
+        FinancialStatementContextService financialStatementContext = financialStatementContextProvider.get();
+        financialStatementContext.useFinancialStatement(event.getFinancialStatement().getId());
+        financialStatementContext.usePackage(leosPackage);
+        financialStatementContext.useActionMessage(ContextActionService.STAT_FINANC_LEGIS_METADATA_UPDATED, messageHelper.getMessage("collection.block.financial.statement.metadata.updated"));
+        financialStatementContext.useActionMessage(ContextActionService.STAT_FINANC_LEGIS_DELETED, messageHelper.getMessage("collection.block.financial.statement.deleted"));
+        financialStatementContext.executeDeleteFinancialStatement();
+        eventBus.post(new DocumentUpdatedEvent());
+        // 2. update ui
+        populateData();
+        eventBus.post(new NotificationEvent(NotificationEvent.Type.INFO, "collection.block.financial.statement.deleted"));
+        LOG.info("Deleted Financial statement {} id {}, in {} milliseconds ({} sec)", event.getFinancialStatement().getMetadata().getInternalRef(), event.getFinancialStatement().getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+    }
+
+    @Subscribe
     void saveExplanatoryMetaData(SaveExplanatoryMetaDataRequest event) {
         // 1. get explanatory
         Explanatory explanatory = explanatoryService.findExplanatory(event.getExplanatory().getId());
         ExplanatoryMetadata metadata = explanatory.getMetadata().getOrError(() -> "Explanatory metadata not found!");
-        ExplanatoryMetadata updatedMetadata = metadata.withTitle(event.getExplanatory().getTitle());
+        ExplanatoryMetadata updatedMetadata = metadata
+                .builder()
+                .withTitle(event.getExplanatory().getTitle())
+                .build();
 
         // 2. save metadata
         explanatoryService.updateExplanatory(explanatory, updatedMetadata, VersionType.MINOR, messageHelper.getMessage("collection.block.explanatory.metadata.updated"));
@@ -779,20 +1029,30 @@ class CollectionPresenter extends AbstractLeosPresenter {
     }
 
     @Subscribe
+    void showSupportingDocumentsCreateWizard(SupportingDocumentsCreateWizardRequestEvent event) throws IOException {
+        List<CatalogItem> catalogItems = templateService.getTemplatesCatalog();
+        LeosPackage leosPackage = packageService.findPackageByDocumentId(proposalId);
+        List<XmlDocument> documents = packageService.findDocumentsByPackagePath(leosPackage.getPath(), XmlDocument.class, false);
+        Optional<XmlDocument>  xmlDoc = documents.stream().filter(document -> document.getMetadata().get().getDocTemplate().equals("FS-001")).findFirst();
+        List<String> existingTemplates = new ArrayList<>();
+        existingTemplates.add(xmlDoc.isPresent() ? xmlDoc.get().getMetadata().get().getDocTemplate() : null);
+        collectionScreen.showSupportDocumentWizard(catalogItems, existingTemplates);
+    }
+
+    @Subscribe
     void createExplanatory(CreateExplanatoryRequest event) {
         try {
             Stopwatch stopwatch = Stopwatch.createStarted();
-            LeosPackage leosPackage = packageService.findPackageByDocumentId(proposalId);
-            Proposal proposal = proposalService.findProposalByPackagePath(leosPackage.getPath());
+            Proposal proposal = proposalService.findProposal(proposalId);
             ProposalMetadata metadata = proposal.getMetadata().getOrError(() -> "Proposal metadata is required!");
 
-            CollectionContext context = proposalContextProvider.get();
+            CollectionContextService context = proposalContextProvider.get();
             String template = !StringUtils.isEmpty(event.getTemplate()) ? event.getTemplate() : "CE-003";
 
             context.useTemplate(template);
             context.usePurpose(metadata.getPurpose());
-            context.useProposal(proposalId);
-            context.useActionMessage(ContextAction.EXPLANATORY_ADDED, messageHelper.getMessage("collection.block.explanatory.added"));
+            context.useProposalId(proposalId);
+            context.useActionMessage(ContextActionService.EXPLANATORY_ADDED, messageHelper.getMessage("collection.block.explanatory.added"));
             context.executeCreateExplanatory();
 
             eventBus.post(new DocumentUpdatedEvent());
@@ -815,17 +1075,71 @@ class CollectionPresenter extends AbstractLeosPresenter {
     }
 
     @Subscribe
+    void createFinancialStatement(CreateFinancialStatementRequest event) {
+        try {
+            Stopwatch stopwatch = Stopwatch.createStarted();
+            LeosPackage leosPackage = packageService.findPackageByDocumentId(proposalId);
+            Proposal proposal = proposalService.findProposalByPackagePath(leosPackage.getPath());
+            CollectionContextService context = proposalContextProvider.get();
+            String template = "FS-001";
+            context.useTemplate(template);
+            if (proposal != null) {
+                populateTrackChangesContext(proposal);
+                ProposalMetadata metadata = proposal.getMetadata().getOrError(() -> "Proposal metadata is required!");
+                context.usePurpose(metadata.getPurpose());
+            }
+            context.useProposalId(proposalId);
+            context.useCloneProposal((cloneProposalMetadataVO != null) && (cloneProposalMetadataVO.isClonedProposal()));
+            String actionMessage = messageHelper.getMessage("collection.block.financial.statement.added");
+            context.useActionMessage(ContextActionService.STAT_FINANC_LEGIS_ADDED, actionMessage);
+            context.useOriginRef(cloneOriginRef);
+            context.executeCreateFinancialStatement();
+            eventBus.post(new DocumentUpdatedEvent());
+            populateData();
+            LOG.info(actionMessage + ", in {} milliseconds ({} sec)", stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+        } catch (Exception e) {
+            LOG.error("Unexpected error occurred while creating the financial statment", e);
+            eventBus.post(new NotificationEvent(NotificationEvent.Type.ERROR, "collection.block.financial.statement.add.error", e.getMessage()));
+        }
+    }
+
+    @Subscribe
+    void createSupportDocument(CreateSupportDocumentRequest event) {
+        try {
+            Stopwatch stopwatch = Stopwatch.createStarted();
+            LeosPackage leosPackage = packageService.findPackageByDocumentId(proposalId);
+            Proposal proposal = proposalService.findProposalByPackagePath(leosPackage.getPath());
+            ProposalMetadata metadata = proposal.getMetadata().getOrError(() -> "Proposal metadata is required!");
+            CollectionContextService context = proposalContextProvider.get();
+            String template = event.getTemplate();
+            context.useTemplate(template);
+            context.usePurpose(metadata.getPurpose());
+            context.useProposalId(proposalId);
+            String actionMessage;
+            switch (template) {
+                default :
+                    actionMessage = "document creation message";
+            }
+            eventBus.post(new DocumentUpdatedEvent());
+            populateData();
+            LOG.info(actionMessage+", in {} milliseconds ({} sec)", stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+        } catch (Exception e) {
+            LOG.error("Unexpected error occurred while creating the financial statment", e);
+            eventBus.post(new NotificationEvent(NotificationEvent.Type.ERROR, "collection.block.financial.statement.add.error", e.getMessage()));
+        }
+    }
+
+    @Subscribe
     void deleteExplanatory(DeleteExplanatoryEvent event) {
         Stopwatch stopwatch = Stopwatch.createStarted();
         // 1. delete explanatory
         LeosPackage leosPackage = packageService.findPackageByDocumentId(proposalId);
-        CollectionContext collectionContext = proposalContextProvider.get();
-        collectionContext.useExplanatory(event.getExplanatory().getId());
+        CollectionContextService collectionContext = proposalContextProvider.get();
+        collectionContext.useExplanatoryId(event.getExplanatory().getId());
         collectionContext.usePackage(leosPackage);
-        collectionContext.useActionMessage(ContextAction.EXPLANATORY_METADATA_UPDATED, messageHelper.getMessage("collection.block.explanatory.metadata.updated"));
-        collectionContext.useActionMessage(ContextAction.EXPLANATORY_DELETED, messageHelper.getMessage("collection.block.explanatory.removed"));
+        collectionContext.useActionMessage(ContextActionService.EXPLANATORY_METADATA_UPDATED, messageHelper.getMessage("collection.block.explanatory.metadata.updated"));
+        collectionContext.useActionMessage(ContextActionService.EXPLANATORY_DELETED, messageHelper.getMessage("collection.block.explanatory.removed"));
         collectionContext.executeRemoveExplanatory();
-        updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(proposalId, event.getExplanatory().getMetadata().getInternalRef(), id));
         eventBus.post(new DocumentUpdatedEvent());
         // 2. update ui
         populateData();
@@ -834,7 +1148,37 @@ class CollectionPresenter extends AbstractLeosPresenter {
     }
 
     private String getProposalRef() {
-        return (String) httpSession.getAttribute(id + "." + SessionAttribute.PROPOSAL_REF.name());
+        try {
+            return (String) httpSession.getAttribute(id + "." + SessionAttribute.PROPOSAL_REF.name());
+        } catch (Exception e) {
+            return this.proposalRef;
+        }
+    }
+
+    @Subscribe
+    void openAndViewContribution(OpenAndViewContibutionEvent event) {
+        final String documentRef = event.getDocument();
+        final String version = event.getVersion();
+
+        RepositoryContext repositoryContext = repositoryContextProvider.get();
+        XmlDocument document = workspaceService.findDocumentByRef(documentRef, XmlDocument.class);
+        if (document.getCategory().equals(LeosCategory.MEMORANDUM)) {
+            Memorandum originalDocument = workspaceService.findDocumentById(((Memorandum)document).getClonedFrom(), Memorandum.class);
+            repositoryContext.populateVersionsWithoutVersionLabel(Memorandum.class, originalDocument.getMetadata().get().getRef());
+            eventBus.post(new NavigationRequestEvent(Target.MEMORANDUM, originalDocument.getMetadata().get().getRef(), version));
+        } else if (document.getCategory().equals(LeosCategory.BILL)) {
+            Bill originalDocument = workspaceService.findDocumentById(((Bill)document).getClonedFrom(), Bill.class);
+            repositoryContext.populateVersionsWithoutVersionLabel(Bill.class, originalDocument.getMetadata().get().getRef());
+            eventBus.post(new NavigationRequestEvent(Target.LEGALTEXT, originalDocument.getMetadata().get().getRef(), version));
+        } else if (document.getCategory().equals(LeosCategory.ANNEX)) {
+            Annex originalDocument = workspaceService.findDocumentById(((Annex)document).getClonedFrom(), Annex.class);
+            repositoryContext.populateVersionsWithoutVersionLabel(Annex.class, originalDocument.getMetadata().get().getRef());
+            eventBus.post(new NavigationRequestEvent(Target.ANNEX, originalDocument.getMetadata().get().getRef(), version));
+        } else if (document.getCategory().equals(LeosCategory.PROPOSAL)) {
+            Proposal originalDocument = workspaceService.findDocumentById(((Proposal)document).getClonedFrom(), Proposal.class);
+            repositoryContext.populateVersionsWithoutVersionLabel(Proposal.class, originalDocument.getMetadata().get().getRef());
+            eventBus.post(new NavigationRequestEvent(Target.COVERPAGE, originalDocument.getMetadata().get().getRef(), version));
+        }
     }
 
     @Subscribe
@@ -870,6 +1214,14 @@ class CollectionPresenter extends AbstractLeosPresenter {
     }
 
     @Subscribe
+    void openFinancialStatement(OpenFinancialStatementEvent event) {
+        final String documentRef = event.getFinancialStatement().getMetadata().getInternalRef();
+        RepositoryContext repositoryContext = repositoryContextProvider.get();
+        repositoryContext.populateVersionsWithoutVersionLabel(FinancialStatement.class, documentRef);
+        eventBus.post(new NavigationRequestEvent(Target.STAT_FINANC_LEGIS, documentRef));
+    }
+
+    @Subscribe
     void openCoverPage(OpenCoverPageEvent event) {
         final String documentRef = event.getCoverPage().getMetadata().getInternalRef();
         RepositoryContext repositoryContext = repositoryContextProvider.get();
@@ -892,7 +1244,7 @@ class CollectionPresenter extends AbstractLeosPresenter {
             Stopwatch stopwatch = Stopwatch.createStarted();
             final String milestoneComment = event.getMilestoneComment();
             final String versionComment = messageHelper.getMessage("milestone.versionComment");
-            final CollectionContext context = proposalContextProvider.get();
+            final CollectionContextService context = proposalContextProvider.get();
             createMajorVersions(proposalId, milestoneComment, versionComment, context);
             String milestoneProposalId = context.getUpdatedProposalId();
             createMilestone(milestoneProposalId, milestoneComment);
@@ -991,8 +1343,8 @@ class CollectionPresenter extends AbstractLeosPresenter {
      * @param versionComment   the version comment
      * @param context          the proposal context
      */
-    private void createMajorVersions(String proposalId, String milestoneComment, String versionComment, CollectionContext context) {
-        context.useProposal(proposalId);
+    private void createMajorVersions(String proposalId, String milestoneComment, String versionComment, CollectionContextService context) {
+        context.useProposalId(proposalId);
         context.useMilestoneComment(milestoneComment);
         context.useVersionComment(versionComment);
         context.executeCreateMilestone();
@@ -1009,8 +1361,8 @@ class CollectionPresenter extends AbstractLeosPresenter {
     @Subscribe
     void deleteCollection(DeleteCollectionEvent event) {
         Stopwatch stopwatch = Stopwatch.createStarted();
-        CollectionContext context = proposalContextProvider.get();
-        context.useProposal(proposalId);
+        CollectionContextService context = proposalContextProvider.get();
+        context.useProposalId(proposalId);
         context.executeDeleteProposal();
         if (cloneProposalMetadataVO != null && cloneProposalMetadataVO.isClonedProposal()) {
             String originalProposalId = cloneProposalMetadataVO.getClonedFromObjectId();
@@ -1024,7 +1376,6 @@ class CollectionPresenter extends AbstractLeosPresenter {
 
     @Subscribe
     void exportProposal(ExportProposalEvent event) {
-        File downloadFile = null;
         try {
             Stopwatch stopwatch = Stopwatch.createStarted();
             ExportOptions exportOptions = event.getExportOptions();
@@ -1048,10 +1399,6 @@ class CollectionPresenter extends AbstractLeosPresenter {
         } catch (Exception e) {
             LOG.error("Unexpected error occured while sending job to ToolBox: {}", e.getMessage());
             eventBus.post(new NotificationEvent(NotificationEvent.Type.ERROR, "collection.export.error", e.getMessage()));
-        } finally {
-            if (downloadFile != null) {
-                downloadFile.delete();
-            }
         }
     }
 
@@ -1107,7 +1454,9 @@ class CollectionPresenter extends AbstractLeosPresenter {
             eventBus.post(new NotificationEvent(NotificationEvent.Type.ERROR, "collection.downloaded.error", e.getMessage()));
         } finally {
             if (packageFile != null && packageFile.exists()) {
-                packageFile.delete();
+                if(!packageFile.delete()){
+                    LOG.info("File was not deleted {}", packageFile.toPath());
+                }
             }
         }
     }
@@ -1124,7 +1473,9 @@ class CollectionPresenter extends AbstractLeosPresenter {
             eventBus.post(new NotificationEvent(NotificationEvent.Type.ERROR, "collection.downloaded.error", e.getMessage()));
         } finally {
             if (packageFile != null && packageFile.exists()) {
-                packageFile.delete();
+                if(!packageFile.delete()){
+                    LOG.info("File was not deleted {}", packageFile.toPath());
+                }
             }
         }
     }
@@ -1142,160 +1493,73 @@ class CollectionPresenter extends AbstractLeosPresenter {
 
     @Subscribe
     void searchUserInContext(SearchUserInContextEvent event) {
-        List<User> users = userHelper.searchUsersInContextByKeyAndReference(event.getSearchKey(), event.getSearchContext(), getProposalRef());
+        List<UserJSON> users = userHelper.searchUsersInContextByKeyAndReference(event.getSearchKey(), event.getSearchContext(), getProposalRef());
         collectionScreen.proposeUsers(users.stream().map(UserVO::new).collect(Collectors.toList()));
     }
 
     @Subscribe
     void addCollaborator(AddCollaboratorRequest event) {
-        Stopwatch stopwatch = Stopwatch.createStarted();
-        UserVO user = event.getCollaborator().getUser();
-        Role role = event.getCollaborator().getRole();
-
+        final UserVO userVO = event.getCollaborator().getUser();
+        final Role role = event.getCollaborator().getRole();
+        final String selectedEntity = userVO.getEntity();
+        final String proposalUrl = event.getProposalURL();
         try {
-            LOG.trace("Adding collaborator...{}, with authority {}", user.getLogin(), role);
-            getXmlDocuments().forEach(doc -> updateCollaborators(user, role, doc, false));
-            eventBus.post(new NotificationEvent(NotificationEvent.Type.INFO, "collaborator.message.added", user.getName(),
+            Proposal proposal = proposalService.findProposalByRef(proposalRef);
+            collaboratorService.addCollaborator(proposal, userVO.getLogin(), role.getName(), selectedEntity, proposalUrl);
+            eventBus.post(new NotificationEvent(NotificationEvent.Type.INFO, "collaborator.message.user.added", userVO.getName(),
                     messageHelper.getMessage(role.getMessageKey())));
-            leosApplicationEventBus.post(new CollaboratorsUpdatedEvent(id, proposalVersionSeriesId, Operation.ADDED));
+        } catch (SendNotificationException e) {
+            eventBus.post(new NotificationEvent(leosUI, "collection.block.caption.collaborator",
+                    "collaborator.message.send.notification.failed", NotificationEvent.Type.TRAY));
         } catch (Exception e) {
-            LogUtil.logError(LOG, eventBus, "Unexpected error occurred while addCollaborator!", e);
-            return;
+            LogUtil.logError(LOG, eventBus, e.getMessage(), e);
         }
-
-        try {
-            LOG.trace("Sending email to new collaborator user {}", user.getLogin());
-            notificationService.sendNotification(new AddCollaborator(user, user.getEntity(), role.getName(), proposalId, event.getProposalURL()));
-        } catch (Exception e) {
-            LOG.warn("Unexpected error occurred while sending notification to user {}", user.getLogin(), e);
-            eventBus.post(new NotificationEvent(leosUI, "collection.block.caption.collaborator", "collaborator.message.send.notification.failed", NotificationEvent.Type.TRAY));
-        }
-
-        LOG.info("Collaborator '{}' inserted to proposal {} id {}, in {} milliseconds ({} sec)", user.getLogin(), getProposalRef(), proposalId, stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+        leosApplicationEventBus.post(new CollaboratorsUpdatedEvent(id, proposalVersionSeriesId, Operation.ADDED));
     }
 
     @Subscribe
     void removeCollaborator(RemoveCollaboratorRequest event) {
-        Stopwatch stopwatch = Stopwatch.createStarted();
-        UserVO user = event.getCollaborator().getUser();
-        Role role = event.getCollaborator().getRole();
-
+        final UserVO userVO = event.getCollaborator().getUser();
+        final Role role = event.getCollaborator().getRole();
+        final String selectedEntity = userVO.getEntity();
+        final String proposalUrl = event.getProposalURL();
         try {
-            LOG.trace("Removing collaborator...{}, with authority {}", user.getLogin(), role);
-            List<XmlDocument> documents = getXmlDocuments();
-            if (checkCollaboratorIsNotLastOwner(documents, role)) {
-                documents.forEach(doc -> updateCollaborators(user, role, doc, true));
-                eventBus.post(new NotificationEvent(NotificationEvent.Type.INFO, "collaborator.message.removed", user.getName()));
-                leosApplicationEventBus.post(new CollaboratorsUpdatedEvent(id, proposalVersionSeriesId, Operation.REMOVED));
-            } else {
-                eventBus.post(new NotificationEvent(NotificationEvent.Type.ERROR, "collaborator.message.last.owner.removed",
-                        messageHelper.getMessage(role.getMessageKey())));
-                return;
-            }
+            Proposal proposal = proposalService.findProposalByRef(proposalRef);
+            collaboratorService.removeCollaborator(proposal, userVO.getLogin(), role.getName(), selectedEntity, proposalUrl);
+            eventBus.post(new NotificationEvent(NotificationEvent.Type.INFO, "collaborator.message.user.removed", userVO.getName(),
+                    messageHelper.getMessage(role.getMessageKey())));
+        } catch (CollaboratorException e) {
+            eventBus.post(new NotificationEvent(NotificationEvent.Type.ERROR, "collaborator.message.last.owner.removed",
+                    messageHelper.getMessage(role.getMessageKey())));
+        } catch (SendNotificationException e) {
+            eventBus.post(new NotificationEvent(leosUI, "collection.block.caption.collaborator",
+                    "collaborator.message.send.notification.failed", NotificationEvent.Type.TRAY));
         } catch (Exception e) {
-            LogUtil.logError(LOG, eventBus, "Unexpected error occurred while removeCollaborator!", e);
-            return;
+            LogUtil.logError(LOG, eventBus, e.getMessage(), e);
         }
-
-        try {
-            LOG.trace("Sending email to removed collaborator user {}", user.getLogin());
-            notificationService.sendNotification(new RemoveCollaborator(user, user.getEntity(), role.getName(), proposalId, event.getProposalURL()));
-        } catch (Exception e) {
-            LOG.warn("Unexpected error occurred while sending notification to user {}", user.getLogin(), e);
-            eventBus.post(new NotificationEvent(leosUI, "collection.block.caption.collaborator", "collaborator.message.send.notification.failed", NotificationEvent.Type.TRAY));
-        }
-
-        LOG.info("Collaborator '{}' removed from proposal {} id {}, in {} milliseconds ({} sec)", user.getLogin(), getProposalRef(), proposalId, stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+        leosApplicationEventBus.post(new CollaboratorsUpdatedEvent(id, proposalVersionSeriesId, Operation.REMOVED));
     }
 
     @Subscribe
     void editCollaborator(EditCollaboratorRequest event) {
-        Stopwatch stopwatch = Stopwatch.createStarted();
-        UserVO user = event.getCollaborator().getUser();
-        Role role = event.getCollaborator().getRole();
-
+        final UserVO userVO = event.getCollaborator().getUser();
+        final Role role = event.getCollaborator().getRole();
+        final String selectedEntity = userVO.getEntity();
+        final String proposalUrl = event.getProposalURL();
         try {
-            List<XmlDocument> documents = getXmlDocuments();
-            String collaboratorRole = documents.get(0).getCollaborators().stream()
-                    .filter(c -> user.getLogin().equals(c.getLogin()))
-                    .map(Collaborator::getRole)
-                    .findFirst()
-                    .orElse(null);
-            Role oldRole = authorityMapHelper.getRoleFromListOfRoles(collaboratorRole);
-            LOG.trace("Updating collaborator...{}, old authority {}, with new authority {}", user.getLogin(), oldRole, role);
-            if (checkCollaboratorIsNotLastOwner(documents, oldRole)) {
-                documents.forEach(doc -> updateCollaborators(user, role, doc, false));
-                eventBus.post(new NotificationEvent(NotificationEvent.Type.INFO, "collaborator.message.edited", user.getName(),
-                        messageHelper.getMessage(oldRole.getMessageKey()),
-                        messageHelper.getMessage(role.getMessageKey())));
-                leosApplicationEventBus.post(new CollaboratorsUpdatedEvent(id, proposalVersionSeriesId, Operation.EDITED));
-            } else {
-                eventBus.post(new NotificationEvent(NotificationEvent.Type.ERROR, "collaborator.message.last.owner.edited",
-                        messageHelper.getMessage(oldRole.getMessageKey())));
-                return;
-            }
+            Proposal proposal = proposalService.findProposalByRef(proposalRef);
+            collaboratorService.editCollaborator(proposal, userVO.getLogin(), role.getName(), selectedEntity, proposalUrl);
+            eventBus.post(new NotificationEvent(NotificationEvent.Type.INFO, "collaborator.message.edited", userVO.getName(),
+                    messageHelper.getMessage(role.getMessageKey())));
+        } catch (CollaboratorException e) {
+            eventBus.post(new NotificationEvent(NotificationEvent.Type.ERROR, e.getMessage()));
+        } catch (SendNotificationException e) {
+            eventBus.post(new NotificationEvent(leosUI, "collection.block.caption.collaborator",
+                    "collaborator.message.send.notification.failed", NotificationEvent.Type.TRAY));
         } catch (Exception e) {
-            LogUtil.logError(LOG, eventBus, "Unexpected error occurred while editing Collaborator!", e);
-            return;
+            LogUtil.logError(LOG, eventBus, e.getMessage(), e);
         }
-
-        try {
-            LOG.trace("Sending email to updated collaborator user {}", user.getLogin());
-            notificationService.sendNotification(new EditCollaborator(user, user.getEntity(), role.getName(), proposalId, event.getProposalURL()));
-        } catch (Exception e) {
-            LOG.warn("Unexpected error occurred while sending notification to user {}", user.getLogin(), e);
-            eventBus.post(new NotificationEvent(leosUI, "collection.block.caption.collaborator", "collaborator.message.send.notification.failed", NotificationEvent.Type.TRAY));
-        }
-
-        LOG.info("Collaborator '{}' edited from proposal {} id {}, in {} milliseconds ({} sec)", user.getLogin(), getProposalRef(), proposalId, stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
-    }
-
-    //Update document based on action(add/edit/remove)
-    private void updateCollaborators(UserVO user, Role role, XmlDocument doc, boolean isRemoveAction) {
-        Validate.notNull(doc, "The document must not be null!");
-        Validate.notNull(user, "The user must not be null!");
-        List<Collaborator> collaborators = doc.getCollaborators();
-
-        if (collaborators != null) {
-            String entity = (user.getSelectedEntity() != null) ? user.getSelectedEntity().getName() : null;
-            collaborators.removeIf(c -> c == null || c.getLogin() == null || (c.getLogin().equals(user.getLogin()) &&
-                    (c.getEntity() == null || entity == null || c.getEntity().equals(entity))));
-            if (!isRemoveAction) {
-                //pick selectedEntity or first found entity if no selectedEntity defined
-                String newEntity = entity;
-                if (newEntity == null) {
-                    newEntity = user.getEntities().get(0) != null ? user.getEntities().get(0).getName() : null;
-                }
-                collaborators.add(new Collaborator(user.getLogin(), role.getName(), newEntity));
-            }
-            securityService.updateCollaborators(doc.getId(), collaborators, doc.getClass());
-        }
-    }
-
-    //Check if in collaborators there is only one author
-    private boolean checkCollaboratorIsNotLastOwner(List<XmlDocument> documents, Role role) {
-        boolean isLastOwner = false;
-        boolean canAddRemoveCollaborators = false;
-        for (String permission : role.getPermissions().getPermissions()) {
-            if (CAN_ADD_REMOVE_COLLABORATOR.name().equals(permission)) {
-                canAddRemoveCollaborators = true;
-            }
-        }
-        if (role.isCollaborator() && canAddRemoveCollaborators) {
-            List<Collaborator> collaborators = documents.get(0).getCollaborators();
-            long frequency = collaborators.stream()
-                    .filter(collaborator -> role.getName().equals(collaborator.getRole()))
-                    .count();
-            if (frequency == 1) {
-                isLastOwner = true;
-            }
-        }
-        return !isLastOwner;
-    }
-
-    private List<XmlDocument> getXmlDocuments() {
-        LeosPackage leosPackage = packageService.findPackageByDocumentId(proposalId);
-        return packageService.findDocumentsByPackagePath(leosPackage.getPath(), XmlDocument.class, false);
+        leosApplicationEventBus.post(new CollaboratorsUpdatedEvent(id, proposalVersionSeriesId, Operation.EDITED));
     }
 
     @Subscribe
@@ -1311,7 +1575,7 @@ class CollectionPresenter extends AbstractLeosPresenter {
     @Subscribe
     void updateProposalMetadata(DocumentUpdatedEvent event) {
         if (event.isModified()) {
-            CollectionContext context = proposalContextProvider.get();
+            CollectionContextService context = proposalContextProvider.get();
             context.useChildDocument(proposalId);
             context.useActionComment(messageHelper.getMessage("operation.metadata.updated"));
             context.executeUpdateProposalAsync();
@@ -1333,8 +1597,40 @@ class CollectionPresenter extends AbstractLeosPresenter {
     @Subscribe
     public void fetchMilestone(FetchMilestoneEvent event) {
         LeosPackage leosPackage = packageService.findPackageByDocumentId(proposalId);
-        LegDocument legDocument = packageService.findDocumentByPackagePathAndName(leosPackage.getPath(), event.getLegFileName(), LegDocument.class);
+        LegDocument legDocument = getLegDocument(event.getLegFileName(), leosPackage);
         collectionScreen.showMilestoneExplorer(legDocument, event.getMilestoneTitle(), getProposalRef());
+    }
+
+    @Subscribe
+    public void viewContribution(ViewContributionEvent event) {
+        Proposal proposal = proposalService.getProposalByRef(event.getPropsalRef());
+        LeosPackage clonedLeosPackage = packageService.findPackageByDocumentId(proposal.getId());
+        LegDocument clonedLegDocument = getLegDocument(event.getLegFileName(), clonedLeosPackage);
+        LeosPackage originalLeosPackage = packageService.findPackageByDocumentId(proposalId);
+        String originalLegName = proposalService.getOriginalMilestoneName(proposal.getName(), proposal.getContent().get().getSource().getBytes());
+        LegDocument originalLegDocument = getLegDocument(originalLegName, originalLeosPackage);
+        List<Annex> annexes = getAnnexes(originalLeosPackage);
+        collectionScreen.showContributionMilestone(clonedLegDocument, originalLegDocument, event.getContributionTitle(),
+                event.getPropsalRef(), annexes, true);
+    }
+
+    private List<Annex> getAnnexes(LeosPackage leosPackage) {
+        return packageService.findDocumentsByPackagePath(leosPackage.getPath(), Annex.class, false);
+    }
+
+    private LegDocument getLegDocument(String legFileName, LeosPackage leosPackage) {
+        return packageService.findDocumentByPackagePathAndName(leosPackage.getPath(), legFileName, LegDocument.class);
+    }
+
+    @Subscribe
+    public void convertProposal(ConvertAkn4euVersionProposal convertAkn4euVersionProposal) {
+        documentContentService.akn4euVersionDocumentConversion(convertAkn4euVersionProposal.getDocuments(), messageHelper.getMessage("operation.akn4eu.version.conversion"), cfgHelper.getProperty(
+                "akn4eu.first.version.with.intro.in.lists"), cfgHelper.getProperty(
+                "leos.template.first.version.with.intro.in.lists"));
+        NotificationEvent notificationEvent = new NotificationEvent("document.akn4eu.version.converted.caption",
+                "document.akn4eu.version.converted.message",
+                NotificationEvent.Type.TRAY);
+        eventBus.post(notificationEvent);
     }
 
     @Subscribe
@@ -1353,12 +1649,16 @@ class CollectionPresenter extends AbstractLeosPresenter {
                 "clone.proposal.contribution.done.success.notification",
                 NotificationEvent.Type.TRAY) :
                 new NotificationEvent(NotificationEvent.Type.ERROR,
-                        "clone.proposal.contribution.done.error.notification", result.getErrorCode().get(),
+                        "clone.proposal.contribution.done.error.notification", result.getErrorCode().orElse(null),
                         resultFiles.left());
         eventBus.post(notificationEvent);
     }
 
     private boolean isCurrentInfoId(String versionSeriesId) {
         return docVersionSeriesIds.contains(versionSeriesId);
+    }
+
+    private void populateTrackChangesContext(Proposal proposal) {
+        this.trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
     }
 }

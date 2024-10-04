@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,8 +14,8 @@
 
 package eu.europa.ec.leos.ui.model;
 
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -23,20 +23,23 @@ import java.util.Objects;
 public class MilestonesVO {
     private String title;
     private final String legDocumentName;
+    private final String proposalRef;
     private final String createdDate;
     private Date updatedDate;
     private String status;
-    List<MilestonesVO> clonedMilestones;
-    Boolean isClone ;
+    private List<MilestonesVO> clonedMilestones;
+    private Boolean isClone ;
+    private boolean isContributionChanged;
 
-    private static final DateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
-
-    public MilestonesVO(List<String> titles, Date createdDate, Date updatedDate, String status, String legDocumentName) {
+    private static final DateTimeFormatter dateFormat =  DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.systemDefault());
+    public MilestonesVO(List<String> titles, Date createdDate, Date updatedDate, String status, String legDocumentName,
+                        String proposalRef) {
         this.title = String.join(",", titles);
         this.updatedDate = updatedDate;
-        this.createdDate = dateFormat.format(createdDate);
+        this.createdDate = dateFormat.format(createdDate.toInstant());
         this.status = status;
         this.legDocumentName = legDocumentName;
+        this.proposalRef = proposalRef;
     }
 
     public String getTitle() {
@@ -67,6 +70,10 @@ public class MilestonesVO {
         return legDocumentName;
     }
 
+    public String getProposalRef() {
+        return proposalRef;
+    }
+
     public void setTitle(String title){this.title = title;}
 
     public List<MilestonesVO> getClonedMilestones() {
@@ -83,6 +90,14 @@ public class MilestonesVO {
 
     public void setClone(Boolean clone) {
         this.isClone = clone;
+    }
+
+    public boolean isContributionChanged() {
+        return isContributionChanged;
+    }
+
+    public void setContributionChanged(boolean contributionChanged) {
+        isContributionChanged = contributionChanged;
     }
 
     @Override

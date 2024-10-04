@@ -1,0 +1,20 @@
+*
+
+# app sources
+!/src
+!/src/**
+/src/coverage
+
+# mock server
+!/mock
+!/mock/**
+
+# build configurations and scripts
+!/*.js
+!/*.json
+!/*.mjs
+
+# modified by npm / yarn
+package.json
+package-lock.json
+yarn.lock

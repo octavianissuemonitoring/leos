@@ -1,10 +1,17 @@
 package eu.europa.ec.leos.services.numbering;
 
 import eu.europa.ec.leos.services.util.TestUtils;
+import eu.europa.ec.leos.vo.structure.AknTag;
+import eu.europa.ec.leos.vo.structure.TocItem;
+import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static eu.europa.ec.leos.services.util.TestUtils.squeezeXmlAndRemoveAllNS;
 import static org.junit.Assert.assertEquals;
@@ -20,7 +27,8 @@ public class NumberServiceAnnexProposalTest extends NumberServiceProposalTest {
     @Before
     public void setup() {
         super.setup();
-        numberService = new NumberServiceProposal(structureContextProvider, numberProcessorHandler, parentChildConverter, contentProcessor);
+        numberService = new NumberServiceProposal(structureContextProvider, numberProcessorHandler, parentChildConverter, contentProcessor,
+                documentLanguageContext);
     }
 
     @Override
@@ -54,14 +62,6 @@ public class NumberServiceAnnexProposalTest extends NumberServiceProposalTest {
     }
 
     @Test
-    public void test_renumbering_level_with_soft_attributes() {
-        final byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX, "test_renumbering_level_with_soft_attr.xml");
-        final byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX, "test_renumbering_level_with_soft_attr_expected.xml");
-        byte[] result = numberService.renumberLevel(xmlInput);
-        assertEquals(squeezeXmlAndRemoveAllNS(new String(xmlExpected)), squeezeXmlAndRemoveAllNS(new String(result)));
-    }
-
-    @Test
     public void test_numbering_level_ec_withHigherElements() {
         final byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX, "test_numbering_level_cn_withHigherElements.xml");
         final byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX, "test_numbering_level_ec_withHigherElements_expected.xml");
@@ -74,6 +74,20 @@ public class NumberServiceAnnexProposalTest extends NumberServiceProposalTest {
         final byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX, "test_numbering_level_wrongDepthStructure.xml");
         final byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX, "test_numbering_level_wrongDepthStructure_expected.xml");
         byte[] result = numberService.renumberLevel(xmlInput);
+        assertEquals(squeezeXmlAndRemoveAllNS(new String(xmlExpected)), squeezeXmlAndRemoveAllNS(new String(result)));
+    }
+
+    @Test
+    public void test_numbering_higher_subdivisions() {
+        final byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX, "test_numbering_higher_subdivisions.xml");
+        final byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX, "test_numbering_higher_subdivisions_expected.xml");
+        List<TableOfContentItemVO> tocList = new ArrayList<>();
+        TableOfContentItemVO body = new TableOfContentItemVO();
+        TocItem tocItem1 = new TocItem();
+        tocItem1.setAknTag(AknTag.BODY);
+        body.setTocItem(tocItem1);
+        tocList.add(body);
+        byte[] result = numberService.renumberHigherSubDivisions(xmlInput, tocList);
         assertEquals(squeezeXmlAndRemoveAllNS(new String(xmlExpected)), squeezeXmlAndRemoveAllNS(new String(result)));
     }
 

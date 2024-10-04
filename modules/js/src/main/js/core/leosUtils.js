@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -17,6 +17,8 @@ define(function leosUtilsModule(require) {
 
     // load module dependencies
     require("dateFormat");
+    var log = require("logger");
+    //var $ = require("jquery");
     var CKEDITOR = require("promise!ckEditor");
     var REGEX_ORIGIN = new RegExp("[leos:|data-](\\w-?)*origin");
     
@@ -34,7 +36,17 @@ define(function leosUtilsModule(require) {
     var SUB_TEXT_TAG = "SUB";
     var SUP_TEXT_TAG = "SUP";
     var HEADING_TAG = "H2";
+    var HEADING = "heading";
     var NUM = "num";
+    var PARAGRAPH = "paragraph";
+    var ID = "id";
+    var KEYS = {
+        "KEY_DELETE": 8,
+        "KEY_ENTER": 13,
+        "KEY_BACKSPACE": 46,
+        "KEY_V": 86,
+        "KEY_X": 88
+    }
 
     function _getParentElement(connector) {
         var element = null;
@@ -56,55 +68,53 @@ define(function leosUtilsModule(require) {
         return null;
     }
 
-    function _registerEmptyTrimSelector(tocItemsList) {
-        jQuery.extend(jQuery.expr[':'], {
-            emptyTrim: function (el) {
-                var elementsToBeChecked = [PARAGRAPH_POINT_TAG, SUBPARAGRAPH_SUBPOINT_TAG];
-                var childElementsToBeChecked = [LINE_BREAK_TAG, BOLD_TEXT_TAG, EMPHATIZED_TEXT_TAG, SUB_TEXT_TAG, SUP_TEXT_TAG];
-                if (el.tagName === HEADING_TAG) {
-                    var tocItem = _getParentTocItem(el, tocItemsList);
-                    if (tocItem && tocItem.itemHeading === "MANDATORY") {
-                        elementsToBeChecked.push(HEADING_TAG);
-                    }
-                }
-                if (elementsToBeChecked.includes(el.tagName) && !$.trim(el.innerText)) {
-                    if ((el.tagName === PARAGRAPH_POINT_TAG || el.tagName === SUBPARAGRAPH_SUBPOINT_TAG)
-                            && (el.parentElement.tagName === TABLE_CELL_TAG || el.parentElement.tagName === TABLE_CELL_HEADER_TAG)) {
-                        return false;
-                    } else if (el.children.length > 0 && _containsOnlyChildrenOf(el, childElementsToBeChecked)
-                            && ((el.previousElementSibling && el.previousElementSibling.tagName !== TABLE_TAG)
-                                || !el.previousElementSibling)) {
-                        return true;
-                    } else if (el.children.length > 0 && el.children[0].tagName === HEADING_TAG) {
-                        return el.children[0].innerText.trim().length === 0;
-                    } else {
-                        return el.children.length === 0;
-                    }
-                }
-                return false;
-            }
-        });
-    }
-
-    function _getParentTocItem(el, tocItemsList) {
-        var currentElem = el;
-        var parentTocItem;
-        do {
-            parentTocItem = tocItemsList.find(function (elem) {
-                return elem.aknTag.toLowerCase() === currentElem.parentElement.tagName.toLowerCase()
-                // Added title tag special condition in the scope of LEOS-6070
-                || (elem.aknTag.toLowerCase() === 'title' && currentElem.parentElement.tagName.toLowerCase() === 'akntitle');
-            });
-            currentElem = currentElem.parentElement;
-        } while (!parentTocItem && currentElem.parentElement);
-        return parentTocItem;
-    }
-
-    function _containsOnlyChildrenOf(element, tagElements) {
-        for (var j = 0; j < element.children.length; j++) {
-            if (!tagElements.includes(element.children[j].tagName)) { return false; }
+    function _isEmptyElement(el) {
+        function _getParentTocItem(el, tocItemsList) {
+            var currentElem = el;
+            var parentTocItem;
+            do {
+                parentTocItem = tocItemsList.find(function(elem) {
+                    return elem.aknTag.toLowerCase() === currentElem.parentElement.tagName.toLowerCase()
+                        // Added title tag special condition in the scope of LEOS-6070
+                        || (elem.aknTag.toLowerCase() === 'title' && currentElem.parentElement.tagName.toLowerCase() === 'akntitle');
+                });
+                currentElem = currentElem.parentElement;
+            } while (!parentTocItem && currentElem.parentElement);
+            return parentTocItem;
         }
-        return true;
+        function _containsOnlyChildrenOf(element, tagElements) {
+            for (var j = 0; j < element.children.length; j++) {
+                if (!tagElements.includes(element.children[j].tagName)) { return false; }
+            }
+            return true;
+        }
+        var childElementsToBeChecked = [LINE_BREAK_TAG, BOLD_TEXT_TAG, EMPHATIZED_TEXT_TAG, SUB_TEXT_TAG, SUP_TEXT_TAG];
+        var elementsToBeChecked = [PARAGRAPH_POINT_TAG, SUBPARAGRAPH_SUBPOINT_TAG];
+        if (el.tagName === HEADING_TAG && CKEDITOR.currentInstance) {
+            var tocItem = _getParentTocItem(el, CKEDITOR.currentInstance.LEOS.tocItemsList);
+            if (tocItem && tocItem.itemHeading === "MANDATORY") {
+                elementsToBeChecked.push(HEADING_TAG);
+            }
+        }
+        if (elementsToBeChecked.includes(el.tagName)) {
+            if (!$.trim(el.innerText)) {
+                if ((el.tagName === PARAGRAPH_POINT_TAG || el.tagName === SUBPARAGRAPH_SUBPOINT_TAG)
+                    && (el.parentElement.tagName === TABLE_CELL_TAG || el.parentElement.tagName === TABLE_CELL_HEADER_TAG)) {
+                    return false;
+                } else if (el.children.length > 0 && _containsOnlyChildrenOf(el, childElementsToBeChecked)
+                    && (el.previousElementSibling && el.previousElementSibling.tagName === TABLE_TAG)) {
+                    return false;
+                } else if (el.children.length > 0 && el.children[0].tagName === HEADING_TAG) {
+                    return el.children[0].innerText.trim().length === 0;
+                } else {
+                    return el.children.length === 0 || _containsOnlyChildrenOf(el, childElementsToBeChecked);
+                }
+            }
+            if (el.childNodes[0].nodeName === LINE_BREAK_TAG) {
+                return true;
+            }
+        }
+        return false;
     }
 
     function _setItemInStorage(key, value) {
@@ -195,10 +205,141 @@ define(function leosUtilsModule(require) {
         }
     }
 
+    function _generateTrackChangesStyles(currentUserId, proposalRef, isTrackChangesShowed, uidAttr, actionAttr) {
+        var isDocTcStyle = actionAttr.startsWith("leos:");
+        var usersUid = [currentUserId];
+        $("[" + uidAttr.replace("leos:", "leos\\:") + "]").each(function() {
+            var userUid = $(this).attr(uidAttr); // Retrieve user and add it to users array if not exists
+            if (userUid && $.inArray(userUid, usersUid) === -1) {
+                usersUid.push(userUid);
+            }
+        });
+        $("[" + uidAttr.replace("leos:", "leos\\:") + "-number" + "]").each(function() {
+            var userUid = $(this).attr(uidAttr + "-number"); // Retrieve user and add it to users array if not exists
+            if (userUid && $.inArray(userUid, usersUid) === -1) {
+                usersUid.push(userUid);
+            }
+        });
+        var tcShowStyle = "";
+        for (var i = 0; usersUid.length > i; i++) {
+            var userColors = _generateColors(usersUid[i].repeat(5) + proposalRef);
+            if (isDocTcStyle) {
+                tcShowStyle += "paragraph:has(> num) subparagraph[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "'][leos\\:action-enter='insert']:before {" +
+                    "content: '↵'; margin-left: 40px; min-width: 15px; color: " + userColors[0] + "; " +
+                    "float: left; border: 0pt; padding-top: 6pt;" +
+                    "}\n";
+                tcShowStyle += "paragraph:not(:has(> num > ins)) subparagraph[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][leos\\:tc-original-number='NEW']:before, " +
+                    "paragraph[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][leos\\:tc-original-number='NEW']:not(:has(> num > ins)):before, " +
+                    "paragraph:not(:has(> num)) subparagraph[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "']" + "[leos\\:action-enter='insert']:before {" +
+                    "content: '↵'; min-width: 15px; color: " + userColors[0] + "; " +
+                    "float: left; border: 0pt; padding-top: 6pt;" +
+                    "}\n";
+                tcShowStyle += "paragraph:not(:has(> num)) subparagraph[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "'][leos\\:action-enter='delete']:before, " +
+                    "paragraph[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "'][leos\\:action-enter='delete']:not(:has(> num)):before {" +
+                    "content: '↰'; min-width: 15px; color: " + userColors[0] + "; " +
+                    "float: left; border: 0pt; padding-top: 6pt;" +
+                    "}\n";
+            } else {
+                tcShowStyle += "article > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][data-akn-tc-original-number='NEW']:not([data-akn-num]):before, " +
+                    "li > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][data-akn-tc-original-number='NEW']:not([data-akn-num]):before, " +
+                    "p[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='insert']:not([data-akn-num]):before, " +
+                    "li[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='insert']:not([data-akn-num]):before, " +
+                    "p[data-akn-name='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='insert']:not([data-akn-num]):before, " +
+                    "li[data-akn-name='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='insert']:not([data-akn-num]):before {" +
+                    "content: '↵' !important; min-width: 15px !important; color: " + userColors[0] + " !important; " +
+                    "float: left !important; text-decoration: none !important;" +
+                    "}\n";
+                tcShowStyle += "article > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "'][data-akn-action-enter='delete']:not([data-akn-num]):before, " +
+                    "li > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "'][data-akn-action-enter='delete']:not([data-akn-num]):before, " +
+                    "ol > li > p[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "'][data-akn-action-enter='delete']:not([data-akn-num]):before, " +
+                    "p[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='delete']:not([data-akn-num]):before, " +
+                    "li[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='delete']:not([data-akn-num]):before, " +
+                    "p[data-akn-name='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='delete']:not([data-akn-num]):before, " +
+                    "li[data-akn-name='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='delete']:not([data-akn-num]):before {" +
+                    "content: '↰' !important; min-width: 15px !important; color: " + userColors[0] + " !important; " +
+                    "float: left !important; text-decoration: none !important;" +
+                    "}\n";
+                tcShowStyle += "article > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][data-akn-action-number='delete'][data-akn-num]:not([data-akn-action-enter='delete']):before, " +
+                    "li > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][data-akn-action-number='delete'][data-akn-num]:not([data-akn-action-enter='delete']):before {" +
+                    "content: attr(data-akn-num); min-width: 40px; text-decoration: line-through; color: " + userColors[0] + "; " +
+                    "float: left; border: 0pt" +
+                    "}\n";
+                tcShowStyle += "article > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][data-akn-action-number='delete'][data-akn-num][data-akn-action-enter='delete']:before, " +
+                    "li > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][data-akn-action-number='delete'][data-akn-num][data-akn-action-enter='delete']:before {" +
+                    "content: '↰' attr(data-akn-num); min-width: 40px; text-decoration: line-through; color: " + userColors[0] + "; " +
+                    "float: left; border: 0pt" +
+                    "}\n";
+            }
+            tcShowStyle += "[" + uidAttr.replace("leos:", "leos\\:") + "='" + usersUid[i] + "'], " +
+                "[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "']:before { color: " + userColors[0] + " !important; &:hover, span." +
+                (isDocTcStyle ? "MathJax_CHTML" : "cke_widget_mathjax") + ":hover { background-color: " + userColors[1] + "; } " +
+                "  &:has([" + uidAttr.replace("leos:", "leos\\:") + "='" + usersUid[i] + "']:hover):hover:not([id*=revision]) { background-color: white; }" +
+                " &:has([" + uidAttr.replace("leos:", "leos\\:") + "='" + usersUid[i] + "']:hover):not(&:hover):not([id*=revision]) { background-color:" +
+                " white;  }"+
+                " &:not(:has([" + uidAttr.replace("leos:", "leos\\:") + "='" + usersUid[i] + "']:hover)):not(&:hover):not([id*=revision]) { background-color: white;  }" +
+                "}\n";
+            tcShowStyle += "tr[" + uidAttr.replace("leos:", "leos\\:") + "='" + usersUid[i] + "'] { background-color: " + userColors[1] + "; }\n";
+        }
+        var tcHiddenStyle = "";
+        tcHiddenStyle = (isDocTcStyle ? "ins, [" : "[") + actionAttr.replace("leos:", "leos\\:") + "='insert'] { text-decoration: none !important; }\n";
+        tcHiddenStyle += (isDocTcStyle ? "del, [" : "[") + actionAttr.replace("leos:", "leos\\:") + "='delete'] { display: none; }\n";
+        tcHiddenStyle += "tr[" + actionAttr.replace("leos:", "leos\\:") + "='insert'] { box-shadow: none !important; }\n";
+        tcHiddenStyle += (isDocTcStyle ? "ins mref, ins authorialnote, ins span.MathJax_CHTML " :
+                "[" + actionAttr + "='insert'] mref, [" + actionAttr + "='insert'] span.authorialnote, [" + actionAttr + "='insert'] span.cke_widget_mathjax ") +
+            "{ box-shadow: none !important; }\n";
+        if (isTrackChangesShowed) {
+            return tcShowStyle;
+        } else {
+            var tcStyle = tcHiddenStyle;
+            tcStyle += "#contributionViewMainContainer {\n";
+            tcStyle += tcShowStyle;
+            tcStyle += (isDocTcStyle ? "del, [" : "[") + actionAttr.replace("leos:", "leos\\:") + "='delete'] { display: inline-block; }\n";
+            tcStyle += "}\n";
+            return tcStyle;
+        }
+    }
+
+    function _generateColors(str) {
+        for (var i = 0, hashCode = BigInt(0); i < str.length; hashCode = BigInt(str.charCodeAt(i++)) + ((hashCode << BigInt(5)) - hashCode));
+        var hue = (((hashCode === -BigInt(0) || hashCode < BigInt(0)) ? -hashCode : hashCode) % BigInt(360)).toString();
+        return ["hsl(" + hue + ", 100%, 35%)", "hsl(" + hue + ", 100%, 90%)"];
+    }
+
+    function _cleanUpElementFragment(str) {
+        return str.replace(/>\n\s*/g, ">");
+    }
+
+    function _getDocContainer() {
+        var docContainer = document.getElementById("docContainer");
+        return docContainer.parentElement.classList?.contains("main-container") ? docContainer.parentElement : docContainer;
+    }
+
+    function _getElementPosition(element) {
+        /*var x = 0, y = 0;
+        do {
+            x += element.offsetLeft;
+            y += element.offsetTop;
+            element = element.offsetParent
+        } while (element);
+        return [x, y];*/
+        var docContainer = _getDocContainer();
+        var position = element.getBoundingClientRect();
+        return [position.left + docContainer.scrollLeft, position.top + docContainer.scrollTop];
+    }
+
+    function _isMouseOutsideEditor(editor) {
+        var element = editor.container.$;
+        var positionEditor = this.getElementPosition(element);
+        var left = positionEditor[0], right = left + parseInt(window.getComputedStyle(element).width);
+        var top = positionEditor[1], bottom = top + parseInt(window.getComputedStyle(element).height);
+        var mouseX = editor.LEOS.mousePosition[0], mouseY = editor.LEOS.mousePosition[1];
+        return mouseX <= left || mouseX >= right || mouseY <= top || mouseY >= bottom;
+    }
+
     return {
         getParentElement: _getParentElement,
         getElementOrigin : _getElementOrigin,
-        registerEmptyTrimSelector: _registerEmptyTrimSelector,
+        isEmptyElement: _isEmptyElement,
         setItemInStorage : _setItemInStorage,
         getItemStorage : _getItemStorage,
         clearItemStorage : _clearItemStorage,
@@ -206,6 +347,16 @@ define(function leosUtilsModule(require) {
         getElementTagName : _getElementTagName,
         getParentWrapper : _getParentWrapper,
         toIsoString : _toIsoString,
-        COUNCIL_INSTANCE : COUNCIL_INSTANCE
+        generateTrackChangesStyles : _generateTrackChangesStyles,
+        cleanUpElementFragment: _cleanUpElementFragment,
+        getDocContainer: _getDocContainer,
+        getElementPosition: _getElementPosition,
+        isMouseOutsideEditor: _isMouseOutsideEditor,
+        COUNCIL_INSTANCE : COUNCIL_INSTANCE,
+        KEYS: KEYS,
+        PARAGRAPH: PARAGRAPH,
+        NUM: NUM,
+        ID: ID,
+        HEADING: HEADING,
     };
 });

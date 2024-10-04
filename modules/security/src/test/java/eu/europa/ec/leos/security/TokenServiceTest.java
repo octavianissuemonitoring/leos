@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -16,6 +16,7 @@ package eu.europa.ec.leos.security;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTVerifier;
 import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.interfaces.DecodedJWT;
 import eu.europa.ec.leos.test.support.LeosTest;
 import org.junit.Ignore;
 import org.junit.Test;
@@ -61,8 +62,8 @@ public class TokenServiceTest extends LeosTest {
     @Test
     public void Test_getAccessToken() {
         //Given
-        String serverId = "leosApiId";
-        String serverSecret = "leosApiSecret";
+        String serverId = "LeosApiId";
+        String serverSecret = "LeosApiSecret";
         ReflectionTestUtils.setField(tokenService, "leosApiId", serverId);
         ReflectionTestUtils.setField(tokenService, "leosApiSecret", serverSecret);
         ReflectionTestUtils.setField(tokenService, "accessTokenExpirationInMin", 1);
@@ -85,6 +86,7 @@ public class TokenServiceTest extends LeosTest {
         String clientId = "fakeClientName";
         String clientSecret = "clientSecret";
         String clientSubject = "acc:jane@DEMO";
+        String clientUser = "jane";
         List<AuthClient> registeredClients = Arrays.asList(new AuthClient("name1", "id1", "secret1"),
                            new AuthClient("name2", "id2", "secret2"),
                            new AuthClient(clientName, clientId, clientSecret)) ;
@@ -94,7 +96,7 @@ public class TokenServiceTest extends LeosTest {
         ReflectionTestUtils.setField(tokenService, "accessTokenExpirationInMin", 1);
         
         //When
-        String accessToken = generateJwtToken(clientId, clientSecret, clientSubject); //we create token for client "fakeClientName"
+        String accessToken = generateJwtToken(clientId, clientSecret, clientSubject, clientUser); //we create token for client "fakeClientName"
         AuthClient authClient = tokenService.validateClientByJwtToken(accessToken); //the token should have been verified by the secret of the same client. Check the logs!
         
         //Then
@@ -102,33 +104,85 @@ public class TokenServiceTest extends LeosTest {
         assertNotNull(authClient);
         assertTrue(authClient.isVerified());
     }
+
+    @Test
+    public void test_validate_client_context_token() throws Exception {
+        String clientId = "dgtClientId";
+        String clientSecret = "dgtSecret";
+        String clientSubject = "acc:demo@demo";
+        String clientUser = "luke";
+        String clioentRole = "OWNER";
+        String clientSystemName = "DGT_EDIT";
+
+        List<AuthClient> registeredClients = Arrays.asList(new AuthClient("DGT", "dgtClientId", "dgtSecret"));
+        ReflectionTestUtils.setField(tokenService, "registeredClients", registeredClients);
+
+        String token = generateJwtTokenWithLightSecurityContext(clientId, clientSecret, clientSubject, clientUser, clioentRole, clientSystemName);
+
+        boolean result = tokenService.validateClientContextToken(token);
+
+        assertTrue(result);
+    }
     
-    private String generateJwtToken(String issuer, String secret, String subject) throws UnsupportedEncodingException {
+    private String generateJwtToken(String issuer, String secret, String subject, String user) throws UnsupportedEncodingException {
         Date now = Calendar.getInstance().getTime();
         Algorithm algorithm = Algorithm.HMAC256(secret);
         String token = com.auth0.jwt.JWT.create()
                 .withIssuer(issuer)
                 .withSubject(subject)
                 .withIssuedAt(now)
+                .withClaim("user", user)
                 .sign(algorithm);
         return token;
     }
-    
+
+    private String generateJwtTokenWithLightSecurityContext(String issuer, String secret, String subject, String user, String role, String systemName) throws UnsupportedEncodingException {
+        Date now = Calendar.getInstance().getTime();
+        Algorithm algorithm = Algorithm.HMAC256(secret);
+        String token = com.auth0.jwt.JWT.create()
+                .withIssuer(issuer)
+                .withSubject(subject)
+                .withIssuedAt(now)
+                .withClaim("user", user)
+                .withClaim("role", role)
+                .withClaim("systemName", systemName)
+                .sign(algorithm);
+        return token;
+    }
+
+    @Ignore
+    @Test
+    public void test_printTokenWithLightSecurityContext() throws Exception {
+        String clientId = "dgtClientId";
+        String clientSecret = "dgtSecret";
+        String clientSubject = "acc:demo@demo";
+        String clientUser = "luke";
+        String clientRole = "OWNER";
+        String clientSystemName = "DGT_EDIT";
+
+        String token = generateJwtTokenWithLightSecurityContext(clientId, clientSecret, clientSubject, clientUser, clientRole, clientSystemName);
+        System.out.println(token);
+    }
+
     @Ignore
     @Test
     public void test_printToken() throws Exception {
-        //LOCAL
-//        String clientId = "AnnotateIssuedClientId";
-//        String clientSecret = "AnnotateIssuedSecret";
-//        String clientSubject = "acct:jane@LEOS";
-        
-        //DEV
-        String clientId = "4d8ca472-f23d-11e7-9793-376d993d81da";
-        String clientSecret = "NHVOpl8rAzzTOVzIf3_HrL0N_e4QshPEt2__zhBEdHQ";
-        String clientSubject = "acct:insert_your_user@LEOS";
-        
-        String token = generateJwtToken(clientId, clientSecret, clientSubject);
+        //LOCAL/DEV ISC
+        String clientId = "dgtClientId";
+        String clientSecret = "dgtSecret";
+        String clientSubject = "acc:demo@demo";
+        String clientUser = "admin";
+
+        String token = generateJwtToken(clientId, clientSecret, clientSubject, clientUser);
         System.out.println(token);
     }
-    
+
+    @Ignore
+    @Test
+    public void test_printDecodedToken(){
+        String token = "insert_token_here";
+        DecodedJWT decodedToken = JWT.decode(token);
+        System.out.println(decodedToken);
+    }
+
 }

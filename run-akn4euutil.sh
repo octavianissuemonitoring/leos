@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 #
-# Copyright 2020 European Commission
+# Copyright 2024 European Union
 #
 # Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 # You may not use this work except in compliance with the Licence.
@@ -26,6 +26,11 @@ echo "---------------------AKN4EUUtil COMPILING...------------------------------
 mvn clean install
 echo "---------------------AKN4EUUtil COMPILED.-------------------------------------"
 
+cd ./web || {
+  echo "Can't change to ./tools/akn4euutil/web"
+  exit
+}
+
 echo "---------------------AKN4EUUtil STARTING...-----------------------------------"
-mvn spring-boot:run
+mvn spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config
 echo "---------------------AKN4EUUtil STOPPED....-----------------------------------"

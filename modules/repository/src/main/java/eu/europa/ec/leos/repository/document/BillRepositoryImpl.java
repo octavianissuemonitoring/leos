@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,10 +13,12 @@
  */
 package eu.europa.ec.leos.repository.document;
 
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.metadata.BillMetadata;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.LeosDocument;
+import eu.europa.ec.leos.domain.repository.metadata.BillMetadata;
+import eu.europa.ec.leos.domain.vo.CloneDocumentMetadataVO;
 import eu.europa.ec.leos.repository.LeosRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -55,21 +57,33 @@ public class BillRepositoryImpl implements BillRepository {
     }
 
     @Override
+    public Bill createClonedBillFromContent(String path, String name, BillMetadata metadata, CloneDocumentMetadataVO cloneDocumentMetadataVO, byte[] content) {
+        logger.debug("Creating cloned Bill From Content... [path=" + path + ", name=" + name + "]");
+        return leosRepository.createClonedDocumentFromContent(path, name, metadata, cloneDocumentMetadataVO, Bill.class, LeosCategory.BILL.name(), content);
+    }
+
+    @Override
     public Bill updateBill(String id, BillMetadata metadata, byte[] content, VersionType versionType, String comment) {
         logger.debug("Updating Bill metadata and content... [id=" + id + "]");
         return leosRepository.updateDocument(id, metadata, content, versionType, comment, Bill.class);
     }
 
     @Override
-    public Bill updateBill(String id, BillMetadata metadata) {
-        logger.debug("Updating Bill metadata... [id=" + id + "]");
-        return leosRepository.updateDocument(id, metadata, Bill.class);
+    public Bill updateBill(String id, byte[] content) {
+        logger.debug("Updating Bill content... [id=" + id + "]");
+        return leosRepository.updateDocument(id, content, VersionType.MINOR, "Content updated.", Bill.class);
     }
 
     @Override
-    public Bill updateBill(String id, Map<String, Object> properties, boolean latest) {
+    public Bill updateBill(String ref, String id, BillMetadata metadata) {
+        logger.debug("Updating Bill metadata... [id=" + id + "]");
+        return leosRepository.updateDocument(ref, id, metadata, Bill.class);
+    }
+
+    @Override
+    public Bill updateBill(String ref, String id, Map<String, Object> properties, boolean latest) {
         logger.debug("Updating Bill properties... [id=" + id + "]");
-        return leosRepository.updateDocument(id, properties, Bill.class, latest);
+        return leosRepository.updateDocument(ref, id, properties, Bill.class, latest);
     }
 
     @Override
@@ -79,15 +93,15 @@ public class BillRepositoryImpl implements BillRepository {
     }
 
     @Override
-    public Bill updateMilestoneComments(String id, List<String> milestoneComments) {
+    public Bill updateMilestoneComments(String ref, String id, List<String> milestoneComments) {
         logger.debug("Updating Bill milestoneComments... [id=" + id + "]");
-        return leosRepository.updateMilestoneComments(id, milestoneComments, Bill.class);
+        return leosRepository.updateMilestoneComments(ref, id, milestoneComments, Bill.class);
     }
 
     @Override
-    public Bill findBillById(String id, boolean latest) {
+    public Bill findBillById(String id, Class<? extends LeosDocument> type, boolean latest) {
         logger.debug("Finding Bill by ID... [id=" + id + ", latest=" + latest + "]");
-        return leosRepository.findDocumentById(id, Bill.class, latest);
+        return (Bill) leosRepository.findDocumentById(id, type, latest);
     }
 
     @Override
@@ -126,13 +140,13 @@ public class BillRepositoryImpl implements BillRepository {
     
     @Override
     public List<Bill> findRecentMinorVersions(String documentId, String documentRef, int startIndex, int maxResults) {
-        Bill bill = leosRepository.findLatestMajorVersionById(Bill.class, documentId);
+        Bill bill = leosRepository.findLatestMajorVersionById(Bill.class, documentId, documentRef);
         return leosRepository.findRecentMinorVersions(Bill.class, documentRef, bill.getCmisVersionLabel(), startIndex, maxResults);
     }
     
     @Override
     public Integer findRecentMinorVersionsCount(String documentId, String documentRef) {
-        Bill bill = leosRepository.findLatestMajorVersionById(Bill.class, documentId);
+        Bill bill = leosRepository.findLatestMajorVersionById(Bill.class, documentId, documentRef);
         return leosRepository.findRecentMinorVersionsCount(Bill.class, documentRef, bill.getCmisVersionLabel());
     }
 

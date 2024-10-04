@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /**
- * Copyright 2020 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -135,6 +135,69 @@ $BLUE_COLOR: blue;
     content: attr(leos\:indent-origin-num);
     @extend %softRemoved;
     @extend %numRemoved;
+  }
+
+  point.leos-content-soft-removed[leos\:indent-origin-num]::before,
+  paragraph.leos-content-soft-removed[leos\:indent-origin-num]::before {
+    content: attr(leos\:indent-origin-num);
+    @extend %softRemoved;
+    @extend %numRemoved;
+  }
+}
+
+division.leos-content-soft-removed {
+  @extend %softRemoved;
+  * {
+    @extend %softRemoved;
+  }
+}
+
+division.leos-content-soft-new {
+  @extend %softAdded;
+  * {
+    @extend %softAdded;
+  }
+}
+
+level.leos-content-soft-removed {
+  @extend %softRemoved;
+  * {
+    @extend %softRemoved;
+  }
+}
+
+level.leos-content-soft-new {
+  @extend %softAdded;
+  * {
+    @extend %softAdded;
+  }
+}
+
+b.leos-content-soft-removed {
+  @extend %softRemoved;
+  * {
+    @extend %softRemoved;
+  }
+}
+
+b.leos-content-soft-new {
+  @extend %softAdded;
+  * {
+    @extend %softAdded;
+  }
+}
+
+i.leos-content-soft-removed {
+  @extend %softRemoved;
+  * {
+    @extend %softRemoved;
+  }
+}
+
+i.leos-content-soft-new {
+  @extend %softAdded;
+  * {
+    @extend %softAdded;
   }
 }
 

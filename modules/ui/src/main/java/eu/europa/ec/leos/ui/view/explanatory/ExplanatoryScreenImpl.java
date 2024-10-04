@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -24,27 +24,27 @@ import com.vaadin.shared.ui.ContentMode;
 import com.vaadin.shared.ui.dnd.EffectAllowed;
 import com.vaadin.spring.annotation.SpringComponent;
 import com.vaadin.spring.annotation.ViewScope;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.HorizontalSplitPanel;
-import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Accordion;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Component;
-import com.vaadin.ui.TabSheet;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Alignment;
-import com.vaadin.ui.UI;
+import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Button.ClickListener;
+import com.vaadin.ui.Component;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.HorizontalSplitPanel;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.TabSheet;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.declarative.Design;
 import com.vaadin.ui.dnd.DragSourceExtension;
 import com.vaadin.ui.dnd.event.DragStartListener;
 import cool.graph.cuid.Cuid;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.document.Explanatory;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.LeosMetadata;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.document.Explanatory;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.domain.vo.SearchMatchVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
@@ -54,11 +54,11 @@ import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.LeosPermissionAuthorityMapHelper;
 import eu.europa.ec.leos.security.SecurityContext;
-import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
-import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.processor.content.TableOfContentHelper;
 import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
-import eu.europa.ec.leos.services.toc.StructureContext;
+import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
+import eu.europa.ec.leos.services.store.PackageService;
+import eu.europa.ec.leos.services.structure.StructureContext;
 import eu.europa.ec.leos.ui.component.AccordionPane;
 import eu.europa.ec.leos.ui.component.ComparisonComponent;
 import eu.europa.ec.leos.ui.component.LeosDisplayField;
@@ -66,6 +66,7 @@ import eu.europa.ec.leos.ui.component.doubleCompare.DoubleComparisonComponent;
 import eu.europa.ec.leos.ui.component.markedText.MarkedTextComponent;
 import eu.europa.ec.leos.ui.component.toc.TableOfContentComponent;
 import eu.europa.ec.leos.ui.component.toc.TableOfContentItemConverter;
+import eu.europa.ec.leos.ui.component.toc.TocEditor;
 import eu.europa.ec.leos.ui.component.versions.VersionsTab;
 import eu.europa.ec.leos.ui.event.InitLeosEditorEvent;
 import eu.europa.ec.leos.ui.event.StateChangeEvent;
@@ -76,32 +77,40 @@ import eu.europa.ec.leos.ui.event.security.SecurityTokenResponse;
 import eu.europa.ec.leos.ui.event.toc.DisableEditTocEvent;
 import eu.europa.ec.leos.ui.event.toc.ExpandTocSliderPanel;
 import eu.europa.ec.leos.ui.event.toc.InlineTocCloseRequestEvent;
-import eu.europa.ec.leos.ui.extension.LeosEditorExtension;
 import eu.europa.ec.leos.ui.extension.ActionManagerExtension;
-import eu.europa.ec.leos.ui.extension.UserCoEditionExtension;
 import eu.europa.ec.leos.ui.extension.AnnotateExtension;
+import eu.europa.ec.leos.ui.extension.LeosEditorExtension;
 import eu.europa.ec.leos.ui.extension.MathJaxExtension;
 import eu.europa.ec.leos.ui.extension.RefToLinkExtension;
+import eu.europa.ec.leos.ui.extension.UserCoEditionExtension;
+import eu.europa.ec.leos.ui.extension.UserGuidanceExtension;
 import eu.europa.ec.leos.ui.view.ComparisonDisplayMode;
 import eu.europa.ec.leos.ui.view.ScreenLayoutHelper;
 import eu.europa.ec.leos.ui.view.TriFunction;
 import eu.europa.ec.leos.ui.window.milestone.MilestoneExplorer;
-import eu.europa.ec.leos.ui.component.toc.TocEditor;
 import eu.europa.ec.leos.vo.coedition.CoEditionVO;
 import eu.europa.ec.leos.vo.coedition.InfoType;
-import eu.europa.ec.leos.vo.toc.OptionsType;
+import eu.europa.ec.leos.vo.structure.OptionsType;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.web.event.component.ComparisonResponseEvent;
 import eu.europa.ec.leos.web.event.component.LayoutChangeRequestEvent;
-import eu.europa.ec.leos.web.event.view.document.*;
+import eu.europa.ec.leos.web.event.view.document.CancelActionElementRequestEvent;
+import eu.europa.ec.leos.web.event.view.document.CheckDeleteLastEditingTypeEvent;
 import eu.europa.ec.leos.web.event.view.document.CheckElementCoEditionEvent.Action;
+import eu.europa.ec.leos.web.event.view.document.CreateEventParameter;
+import eu.europa.ec.leos.web.event.view.document.DocumentUpdatedEvent;
+import eu.europa.ec.leos.web.event.view.document.FetchUserGuidanceResponse;
+import eu.europa.ec.leos.web.event.view.document.FetchUserPermissionsResponse;
+import eu.europa.ec.leos.web.event.view.document.InstanceTypeResolver;
+import eu.europa.ec.leos.web.event.view.document.RefreshDocumentEvent;
+import eu.europa.ec.leos.web.event.view.document.RefreshElementEvent;
 import eu.europa.ec.leos.web.model.VersionInfoVO;
 import eu.europa.ec.leos.web.support.LeosCacheToken;
 import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
-import eu.europa.ec.leos.web.support.user.UserHelper;
-import eu.europa.ec.leos.web.ui.component.ExplanatoryComponent;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.web.ui.component.ContentPane;
+import eu.europa.ec.leos.web.ui.component.ExplanatoryComponent;
 import eu.europa.ec.leos.web.ui.component.SearchDelegate;
 import eu.europa.ec.leos.web.ui.component.actions.ExplanatoryActionsMenuBar;
 import eu.europa.ec.leos.web.ui.screen.document.ColumnPosition;
@@ -123,11 +132,20 @@ import org.vaadin.sliderpanel.client.SliderTabPosition;
 
 import javax.annotation.PostConstruct;
 import javax.inject.Provider;
-import java.text.SimpleDateFormat;
-import java.util.*;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import static eu.europa.ec.leos.services.support.XmlHelper.CITATION;
 import static eu.europa.ec.leos.services.support.XmlHelper.CROSSHEADING;
@@ -143,7 +161,7 @@ abstract class ExplanatoryScreenImpl extends VerticalLayout implements Explanato
 
     private static final Logger LOG = LoggerFactory.getLogger(ExplanatoryScreenImpl.class);
     
-    public static SimpleDateFormat dataFormat = new SimpleDateFormat("dd-MM-yyyy HH:mm");
+    private final static DateTimeFormatter dataFormat = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm").withZone(ZoneId.systemDefault());
 
     protected final EventBus eventBus;
     protected final UserHelper userHelper;
@@ -176,6 +194,7 @@ abstract class ExplanatoryScreenImpl extends VerticalLayout implements Explanato
     
     protected ExplanatoryActionsMenuBar explanatoryActionsMenuBar;
     protected Label versionInfoLabel;
+    protected Button toggleLiveDiffingButton;
     protected Button refreshNoteButton;
     protected Button refreshButton;
     protected Button searchButton;
@@ -280,7 +299,7 @@ abstract class ExplanatoryScreenImpl extends VerticalLayout implements Explanato
         securityContext.getUser().getLogin();
         User loggedUser = userHelper.getUser(securityContext.getUser().getLogin());
 
-
+        new UserGuidanceExtension<>(explanatoryContent, eventBus);
         new MathJaxExtension<>(explanatoryContent);
         new RefToLinkExtension<>(explanatoryContent);
         userCoEditionExtension = new UserCoEditionExtension<>(explanatoryContent, messageHelper, securityContext, cfgHelper);
@@ -318,9 +337,10 @@ abstract class ExplanatoryScreenImpl extends VerticalLayout implements Explanato
     }
     
     @Override
-    public void showElementEditor(final String elementId, final String elementTagName, final String elementFragment, LevelItemVO levelItemVO) {
+    public void showElementEditor(final String elementId, final String elementTagName, final String elementFragment, LevelItemVO levelItemVO, final List<LeosPermission> permissions) {
         CreateEventParameter eventParameterObject = new CreateEventParameter(elementId, elementTagName, elementFragment, LeosCategory.COUNCIL_EXPLANATORY.name(), securityContext.getUser(),
-                authorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRoles()));
+                Stream.concat(Stream.of(authorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRoles())),
+                        permissions.stream().map(p -> p.name())).distinct().toArray(String[]::new));
         eventParameterObject.setLevelItemVo(levelItemVO);
         eventBus.post(instanceTypeResolver.createEvent(eventParameterObject));
     }
@@ -361,10 +381,22 @@ abstract class ExplanatoryScreenImpl extends VerticalLayout implements Explanato
 
     @Override
     public void setDocumentVersionInfo(VersionInfoVO versionInfoVO) {
-        this.versionInfoLabel.setValue(messageHelper.getMessage("document.version.caption", versionInfoVO.getDocumentVersion(), versionInfoVO.getLastModifiedBy(), versionInfoVO.getEntity(), versionInfoVO.getLastModificationInstant()));
+        String baseVersionStr = "";
+        String revisedBaseVersion = versionInfoVO.getRevisedBaseVersion();
+        if(!StringUtils.isEmpty(revisedBaseVersion) && isLiveDiffingOn()) {
+            baseVersionStr = messageHelper.getMessage("document.base.version.toolbar.info", versionInfoVO.getBaseVersionTitle(),
+                    versionInfoVO.getRevisedBaseVersion());
+        }
+        this.versionInfoLabel.setValue(messageHelper.getMessage("document.version.caption",
+                versionInfoVO.getDocumentVersion(), versionInfoVO.getLastModifiedBy(), versionInfoVO.getEntity(),
+                versionInfoVO.getLastModificationInstant()) + " " + baseVersionStr);
     }
 
-    private void refreshNoteButton() {
+    private boolean isLiveDiffingOn() {
+		return toggleLiveDiffingButton.isVisible() && toggleLiveDiffingButton.getData() != null && StringUtils.equalsIgnoreCase((String)toggleLiveDiffingButton.getData(), "ON");
+	}
+
+	private void refreshNoteButton() {
         refreshNoteButton.setCaptionAsHtml(true);
         refreshNoteButton.setCaption(messageHelper.getMessage("document.request.refresh.msg"));
         refreshNoteButton.setIcon(LeosTheme.LEOS_INFO_YELLOW_16);
@@ -401,7 +433,7 @@ abstract class ExplanatoryScreenImpl extends VerticalLayout implements Explanato
     @Subscribe
     public void handleElementState(StateChangeEvent event) {
         if(event.getState() != null) {
-            explanatoryActionsMenuBar.setSaveVersionEnabled(event.getState().isState());
+            explanatoryActionsMenuBar.setEnabled(event.getState().isState());
             refreshButton.setEnabled(event.getState().isState());
             refreshNoteButton.setEnabled(event.getState().isState());
             searchDelegate.handleElementState(event);
@@ -433,17 +465,13 @@ abstract class ExplanatoryScreenImpl extends VerticalLayout implements Explanato
     public void initLeosEditor(DocumentVO explanatory, List<LeosMetadata> documentsMetadata) {
         leosEditorExtension = new LeosEditorExtension<>(explanatoryContent, eventBus, cfgHelper, structureContextProvider.get().getTocItems(),
                 structureContextProvider.get().getNumberingConfigs(), null,
-                documentsMetadata, explanatory.getMetadata().getInternalRef());
-    }
-
-    private boolean isAnnotateAuthorityEquals(ConfigurationHelper cfgHelper, String instance) {
-        return cfgHelper.getProperty("annotate.authority") != null && cfgHelper.getProperty("annotate.authority").equals(instance);
+                documentsMetadata, explanatory);
     }
 
     @Override
     public void initAnnotations(DocumentVO explanatory, String proposalRef, String connectedEntity) {
         annotateExtension = new AnnotateExtension<>(explanatoryContent, eventBus, cfgHelper, null, AnnotateExtension.OperationMode.NORMAL,
-                isAnnotateAuthorityEquals(cfgHelper, "LEOS"), true, proposalRef,
+                ConfigurationHelper.isAnnotateAuthorityEquals(cfgHelper, "LEOS"), true, proposalRef,
                 connectedEntity);
     }
     
@@ -506,14 +534,14 @@ abstract class ExplanatoryScreenImpl extends VerticalLayout implements Explanato
                         userDescription.append(x.getUserName()).append(" (").append(StringUtils.isEmpty(x.getEntity()) ? "-" : x.getEntity()).append(")");
                     }
                     coEditorsList.append("&nbsp;&nbsp;-&nbsp;")
-                            .append(messageHelper.getMessage("coedition.tooltip.message", userDescription, dataFormat.format(new Date(x.getEditionTime()))))
+                            .append(messageHelper.getMessage("coedition.tooltip.message", userDescription, dataFormat.format(Instant.ofEpochMilli(x.getEditionTime()))))
                             .append("<br>");
                 });
         if (!StringUtils.isEmpty(coEditorsList)) {
             confirmCoEdition(coEditorsList.toString(), elementId, action, actionEvent);
         } else {
             if (action == Action.DELETE) {
-                eventBus.post(new CheckDeleteLastEditingTypeEvent(elementId, actionEvent));
+                eventBus.post(new CheckDeleteLastEditingTypeEvent(elementId, () -> eventBus.post(actionEvent), false));
             } else {
                 eventBus.post(actionEvent);
             }
@@ -532,7 +560,7 @@ abstract class ExplanatoryScreenImpl extends VerticalLayout implements Explanato
         confirmDialog.show(getUI(), dialog -> {
             if (dialog.isConfirmed()) {
                 if (action == Action.DELETE) {
-                    eventBus.post(new CheckDeleteLastEditingTypeEvent(elementId, actionEvent));
+                    eventBus.post(new CheckDeleteLastEditingTypeEvent(elementId, () -> eventBus.post(actionEvent), true));
                 } else {
                     eventBus.post(actionEvent);
                 }
@@ -625,7 +653,7 @@ abstract class ExplanatoryScreenImpl extends VerticalLayout implements Explanato
         String[] elementlist = new String[]{RECITAL, CITATION, CROSSHEADING};
         for (TocItem type : tocItemsList) {
             if (!type.isRoot() && type.isDraggable()) {
-                Label itemLabel = new Label(TableOfContentHelper.getDisplayableTocItem(type, messageHelper));
+                Label itemLabel = new Label(TableOfContentHelper.getDisplayableTocItem(type, null, messageHelper));
                 itemLabel.setStyleName("leos-drag-item");
 
                 DragSourceExtension<Label> dragSourceExtension = new DragSourceExtension<>(itemLabel);
@@ -684,9 +712,10 @@ abstract class ExplanatoryScreenImpl extends VerticalLayout implements Explanato
 
         boolean canRestorePreviousVersion = securityContext.hasPermission(annexVO, LeosPermission.CAN_RESTORE_PREVIOUS_VERSION);
         boolean canDownload = securityContext.hasPermission(annexVO, LeosPermission.CAN_DOWNLOAD_XML_COMPARISON);
+        boolean canEnableLiveDiffing = securityContext.hasPermission(annexVO, LeosPermission.CAN_TOGGLE_LIVE_DIFFING);
 
         versionsTab.setDataFunctions(allVersions, minorVersionsFn, countMinorVersionsFn,
-                recentChangesFn, countRecentChangesFn, true, false,
+                recentChangesFn, countRecentChangesFn, true, canEnableLiveDiffing ? true : false,
                 canRestorePreviousVersion, canDownload);
 
     }
@@ -727,5 +756,10 @@ abstract class ExplanatoryScreenImpl extends VerticalLayout implements Explanato
     @Override
     public boolean isCoverPageVisible() {
         return !coverPageSeparated;
+    }
+
+    @Override
+    public void setUserGuidance(String userGuidance) {
+        eventBus.post(new FetchUserGuidanceResponse(userGuidance));
     }
 }

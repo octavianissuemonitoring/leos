@@ -99,7 +99,7 @@ public class QueryFilter {
         public final String operator;
         public final boolean nullCheck;
 
-        public Filter(String key, String operator, boolean nullCheck,  String... value) {
+        public Filter(String key, String operator, boolean nullCheck, String... value) {
             this.key = key;
             this.value = value;
             this.operator = operator;
@@ -110,8 +110,8 @@ public class QueryFilter {
             return key;
         }
         
-        public String getValue() {
-            return value[0];
+        public String[] getValue() {
+            return value;
         }
     }
 

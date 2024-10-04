@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -17,22 +17,22 @@ import com.google.common.base.Stopwatch;
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
 import com.vaadin.server.VaadinServletService;
-import eu.europa.ec.leos.cmis.domain.ContentImpl;
-import eu.europa.ec.leos.cmis.domain.SourceImpl;
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.LeosExportStatus;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Explanatory;
-import eu.europa.ec.leos.domain.cmis.document.ExportDocument;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.ExplanatoryMetadata;
-import eu.europa.ec.leos.domain.cmis.metadata.LeosMetadata;
+import eu.europa.ec.leos.domain.annotation.AnnotateMetadata;
+import eu.europa.ec.leos.domain.annotation.AnnotationStatus;
 import eu.europa.ec.leos.domain.common.Result;
 import eu.europa.ec.leos.domain.common.TocMode;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosExportStatus;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Explanatory;
+import eu.europa.ec.leos.domain.repository.document.ExportDocument;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.metadata.ExplanatoryMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.domain.vo.SearchMatchVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
@@ -46,36 +46,41 @@ import eu.europa.ec.leos.model.event.DocumentUpdatedByCoEditorEvent;
 import eu.europa.ec.leos.model.event.ExportPackageCreatedEvent;
 import eu.europa.ec.leos.model.event.UpdateUserInfoEvent;
 import eu.europa.ec.leos.model.explanatory.ExplanatoryStructureType;
-import eu.europa.ec.leos.ui.event.InitLeosEditorEvent;
-import eu.europa.ec.leos.web.event.view.document.ResponseFilteredAnnotations;
-import eu.europa.ec.leos.model.messaging.UpdateInternalReferencesMessage;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.model.xml.Element;
+import eu.europa.ec.leos.repository.domain.ContentImpl;
+import eu.europa.ec.leos.repository.domain.SourceImpl;
+import eu.europa.ec.leos.repository.mapping.RepositoryProperties;
+import eu.europa.ec.leos.repository.mapping.RepositoryPropertiesMapper;
 import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.SecurityContext;
-import eu.europa.ec.leos.services.export.ExportService;
-import eu.europa.ec.leos.services.export.ExportOptions;
-import eu.europa.ec.leos.services.export.ExportDW;
-import eu.europa.ec.leos.services.export.ExportVersions;
-import eu.europa.ec.leos.services.export.ZipPackageUtil;
-import eu.europa.ec.leos.services.export.FileHelper;
-import eu.europa.ec.leos.services.label.ReferenceLabelService;
-import eu.europa.ec.leos.services.search.SearchService;
 import eu.europa.ec.leos.services.document.DocumentContentService;
-import eu.europa.ec.leos.services.processor.ElementProcessor;
-import eu.europa.ec.leos.services.processor.ExplanatoryProcessor;
-import eu.europa.ec.leos.services.document.TransformationService;
 import eu.europa.ec.leos.services.document.ExplanatoryService;
 import eu.europa.ec.leos.services.document.ProposalService;
+import eu.europa.ec.leos.services.document.TransformationService;
 import eu.europa.ec.leos.services.document.util.CheckinCommentUtil;
-import eu.europa.ec.leos.services.messaging.UpdateInternalReferencesProducer;
+import eu.europa.ec.leos.services.export.ExportDW;
+import eu.europa.ec.leos.services.export.ExportOptions;
+import eu.europa.ec.leos.services.export.ExportService;
+import eu.europa.ec.leos.services.export.ExportVersions;
+import eu.europa.ec.leos.services.export.FileHelper;
+import eu.europa.ec.leos.services.export.ZipPackageUtil;
+import eu.europa.ec.leos.services.label.ReferenceLabelService;
 import eu.europa.ec.leos.services.notification.NotificationService;
+import eu.europa.ec.leos.services.processor.ElementProcessor;
+import eu.europa.ec.leos.services.processor.ExplanatoryProcessor;
+import eu.europa.ec.leos.services.request.DownloadExportRequest;
+import eu.europa.ec.leos.services.search.SearchService;
 import eu.europa.ec.leos.services.store.ExportPackageService;
 import eu.europa.ec.leos.services.store.LegService;
 import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.store.WorkspaceService;
-import eu.europa.ec.leos.services.toc.StructureContext;
+import eu.europa.ec.leos.services.support.VersionsUtil;
+import eu.europa.ec.leos.services.template.TemplateConfigurationService;
+import eu.europa.ec.leos.services.structure.StructureContext;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.ui.component.ComparisonComponent;
+import eu.europa.ec.leos.ui.event.ChangeBaseVersionEvent;
 import eu.europa.ec.leos.ui.event.CloseBrowserRequestEvent;
 import eu.europa.ec.leos.ui.event.CloseScreenRequestEvent;
 import eu.europa.ec.leos.ui.event.CreateExportPackageCleanVersionRequestEvent;
@@ -83,7 +88,9 @@ import eu.europa.ec.leos.ui.event.DownloadActualVersionRequestEvent;
 import eu.europa.ec.leos.ui.event.DownloadCleanVersion;
 import eu.europa.ec.leos.ui.event.DownloadXmlVersionRequestEvent;
 import eu.europa.ec.leos.ui.event.FetchMilestoneByVersionedReferenceEvent;
+import eu.europa.ec.leos.ui.event.InitLeosEditorEvent;
 import eu.europa.ec.leos.ui.event.MergeElementRequestEvent;
+import eu.europa.ec.leos.ui.event.ToggleLiveDiffingRequiredEvent;
 import eu.europa.ec.leos.ui.event.doubleCompare.DocuWriteExportRequestEvent;
 import eu.europa.ec.leos.ui.event.doubleCompare.DoubleCompareRequestEvent;
 import eu.europa.ec.leos.ui.event.metadata.DocumentMetadataRequest;
@@ -104,10 +111,8 @@ import eu.europa.ec.leos.ui.event.toc.InlineTocEditRequestEvent;
 import eu.europa.ec.leos.ui.event.toc.RefreshTocEvent;
 import eu.europa.ec.leos.ui.event.toc.SaveTocRequestEvent;
 import eu.europa.ec.leos.ui.event.view.DownloadXmlFilesRequestEvent;
-import eu.europa.ec.leos.ui.model.AnnotateMetadata;
-import eu.europa.ec.leos.ui.model.AnnotationStatus;
 import eu.europa.ec.leos.ui.support.CoEditionHelper;
-import eu.europa.ec.leos.ui.support.DownloadExportRequest;
+import eu.europa.ec.leos.ui.support.ConfirmDialogHelper;
 import eu.europa.ec.leos.ui.view.AbstractLeosPresenter;
 import eu.europa.ec.leos.ui.view.CommonDelegate;
 import eu.europa.ec.leos.ui.view.ComparisonDelegate;
@@ -118,7 +123,7 @@ import eu.europa.ec.leos.usecases.document.CollectionContext;
 import eu.europa.ec.leos.usecases.document.ExplanatoryContext;
 import eu.europa.ec.leos.vo.coedition.InfoType;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.web.event.NavigationRequestEvent;
 import eu.europa.ec.leos.web.event.NotificationEvent;
 import eu.europa.ec.leos.web.event.NotificationEvent.Type;
@@ -132,16 +137,20 @@ import eu.europa.ec.leos.web.event.component.VersionListRequestEvent;
 import eu.europa.ec.leos.web.event.component.VersionListResponseEvent;
 import eu.europa.ec.leos.web.event.component.WindowClosedEvent;
 import eu.europa.ec.leos.web.event.view.document.CheckElementCoEditionEvent;
+import eu.europa.ec.leos.web.event.view.document.CloseDocumentConfirmationEvent;
 import eu.europa.ec.leos.web.event.view.document.CloseDocumentEvent;
 import eu.europa.ec.leos.web.event.view.document.CloseElementEvent;
 import eu.europa.ec.leos.web.event.view.document.ComparisonEvent;
+import eu.europa.ec.leos.web.event.view.document.ConvertAkn4euVersionDocument;
 import eu.europa.ec.leos.web.event.view.document.DeleteElementRequestEvent;
+import eu.europa.ec.leos.web.event.view.document.DocumentNavigationRequest;
 import eu.europa.ec.leos.web.event.view.document.DocumentUpdatedEvent;
 import eu.europa.ec.leos.web.event.view.document.EditElementRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.FetchCrossRefTocRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.FetchCrossRefTocResponseEvent;
 import eu.europa.ec.leos.web.event.view.document.FetchElementRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.FetchElementResponseEvent;
+import eu.europa.ec.leos.web.event.view.document.FetchUserGuidanceRequest;
 import eu.europa.ec.leos.web.event.view.document.FetchUserPermissionsRequest;
 import eu.europa.ec.leos.web.event.view.document.InsertElementRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.MergeSuggestionRequest;
@@ -151,6 +160,7 @@ import eu.europa.ec.leos.web.event.view.document.ReferenceLabelRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.ReferenceLabelResponseEvent;
 import eu.europa.ec.leos.web.event.view.document.RefreshDocumentEvent;
 import eu.europa.ec.leos.web.event.view.document.RequestFilteredAnnotations;
+import eu.europa.ec.leos.web.event.view.document.ResponseFilteredAnnotations;
 import eu.europa.ec.leos.web.event.view.document.SaveElementRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.SaveIntermediateVersionEvent;
 import eu.europa.ec.leos.web.event.view.document.ShowIntermediateVersionWindowEvent;
@@ -164,7 +174,6 @@ import eu.europa.ec.leos.web.support.UrlBuilder;
 import eu.europa.ec.leos.web.support.UuidHelper;
 import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
 import eu.europa.ec.leos.web.support.log.LogUtil;
-import eu.europa.ec.leos.web.support.user.UserHelper;
 import eu.europa.ec.leos.web.support.xml.DownloadStreamResource;
 import eu.europa.ec.leos.web.ui.navigation.Target;
 import eu.europa.ec.leos.web.ui.screen.document.ColumnPosition;
@@ -172,7 +181,6 @@ import io.atlassian.fugue.Option;
 import io.atlassian.fugue.Pair;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang3.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -185,7 +193,8 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.text.SimpleDateFormat;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -196,6 +205,7 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
+import static eu.europa.ec.leos.services.support.XmlHelper.BLOCK;
 import static eu.europa.ec.leos.services.support.XmlHelper.CONTENT;
 import static eu.europa.ec.leos.services.support.XmlHelper.INDENT;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEVEL;
@@ -204,6 +214,7 @@ import static eu.europa.ec.leos.services.support.XmlHelper.PARAGRAPH;
 import static eu.europa.ec.leos.services.support.XmlHelper.POINT;
 import static eu.europa.ec.leos.services.support.XmlHelper.SUBPARAGRAPH;
 import static eu.europa.ec.leos.services.support.XmlHelper.SUBPOINT;
+import static eu.europa.ec.leos.util.LeosDomainUtil.CMIS_PROPERTY_SPLITTER;
 
 @Component
 @Scope("prototype")
@@ -226,13 +237,14 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
     private final Provider<BillContext> billContextProvider;
     private final Provider<StructureContext> structureContextProvider;
     private final ReferenceLabelService referenceLabelService;
-    private final UpdateInternalReferencesProducer updateInternalReferencesProducer;
     private final TransformationService transformationService;
     private final LegService legService;
     private final ProposalService proposalService;
     private final SearchService searchService;
     private final ExportPackageService exportPackageService;
     private final NotificationService notificationService;
+    private final ConfigurationHelper cfgHelper;
+    private final RepositoryPropertiesMapper repositoryPropertiesMapper;
     private DownloadExportRequest downloadExportRequest;
 
     private String strDocumentVersionSeriesId;
@@ -244,8 +256,9 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
     private String connectedEntity;
     private final CommonDelegate<Explanatory> commonDelegate;
     private boolean milestoneExplorerOpened = false;
-
-    private final static SimpleDateFormat dateFormatter = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+    private final List<String> openElementEditors;
+    private final TemplateConfigurationService templateConfigurationService;
+    private final static DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.systemDefault());
 
     @Autowired
     ExplanatoryPresenter(SecurityContext securityContext, HttpSession httpSession, EventBus eventBus,
@@ -257,9 +270,10 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
                          MessageHelper messageHelper, ConfigurationHelper cfgHelper, Provider<CollectionContext> proposalContextProvider,
                          CoEditionHelper coEditionHelper, EventBus leosApplicationEventBus, UuidHelper uuidHelper,
                          Provider<StructureContext> structureContextProvider, ReferenceLabelService referenceLabelService, WorkspaceService workspaceService,
-                         UpdateInternalReferencesProducer updateInternalReferencesProducer, TransformationService transformationService, LegService legService,
+                         TransformationService transformationService, LegService legService,
                          ProposalService proposalService, SearchService searchService, ExportPackageService exportPackageService,
-                         NotificationService notificationService, CommonDelegate<Explanatory> commonDelegate) {
+                         NotificationService notificationService, CommonDelegate<Explanatory> commonDelegate,
+                         TemplateConfigurationService templateConfigurationService, RepositoryPropertiesMapper repositoryPropertiesMapper) {
         super(securityContext, httpSession, eventBus, leosApplicationEventBus, uuidHelper, packageService, workspaceService);
         LOG.trace("Initializing explanatory presenter...");
         this.explanatoryScreen = explanatoryScreen;
@@ -277,7 +291,6 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
         this.billContextProvider = billContextProvider;
         this.structureContextProvider = structureContextProvider;
         this.referenceLabelService = referenceLabelService;
-        this.updateInternalReferencesProducer = updateInternalReferencesProducer;
         this.transformationService = transformationService;
         this.legService = legService;
         this.proposalService = proposalService;
@@ -285,6 +298,10 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
         this.exportPackageService = exportPackageService;
         this.notificationService = notificationService;
         this.commonDelegate = commonDelegate;
+        this.openElementEditors = new ArrayList<>();
+        this.templateConfigurationService = templateConfigurationService;
+        this.cfgHelper = cfgHelper;
+        this.repositoryPropertiesMapper = repositoryPropertiesMapper;
     }
 
     @Override
@@ -339,21 +356,19 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
     }
 
     private void populateViewData(TocMode mode) {
-        try{
+        try {
             Explanatory explanatory = getDocument();
             Option<ExplanatoryMetadata> explanatoryMetadata = explanatory.getMetadata();
             if (explanatoryMetadata.isDefined()) {
                 explanatoryScreen.setTitle(messageHelper.getMessage("document.explanatory.title.default"));
             }
-            explanatoryScreen.setDocumentVersionInfo(getVersionInfo(explanatory));
-            explanatoryScreen.setContent(getEditableXml(explanatory));
             explanatoryScreen.setToc(getTableOfContent(explanatory, mode));
             DocumentVO explanatoryVO = createExplanatoryVO(explanatory);
             explanatoryScreen.updateUserCoEditionInfo(coEditionHelper.getCurrentEditInfo(explanatory.getVersionSeriesId()), id);
             explanatoryScreen.setPermissions(explanatoryVO);
+            updateView(explanatory);
             explanatoryScreen.initAnnotations(explanatoryVO, proposalRef, connectedEntity);
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
             LOG.error("Error while processing document", ex);
             eventBus.post(new NotificationEvent(Type.INFO, "error.message", ex.getMessage()));
         }
@@ -361,14 +376,14 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
 
     @Subscribe
     public void initLeosEditor(InitLeosEditorEvent event) {
-        List<LeosMetadata> documentsMetadata = packageService.getDocumentsMetadata(event.getDocument().getId());
+        List<LeosMetadata> documentsMetadata = packageService.getDocumentsMetadata(getDocumentRef());
         explanatoryScreen.initLeosEditor(event.getDocument(), documentsMetadata);
     }
 
     private void populateVersionsData() {
         Explanatory explanatory = getDocument();
         DocumentVO explanatoryVO = createExplanatoryVO(explanatory);
-        final List<VersionVO> allVersions = explanatoryService.getAllVersions(documentId, documentRef);
+        final List<VersionVO> allVersions = explanatoryService.getAllVersions(documentId, documentRef, 0, 9999);
         explanatoryScreen.setDataFunctions(
                 explanatoryVO,
                 allVersions,
@@ -379,7 +394,7 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
 
     @Subscribe
     public void updateVersionsTab(DocumentUpdatedEvent event) {
-        final List<VersionVO> allVersions = explanatoryService.getAllVersions(documentId, documentRef);
+        final List<VersionVO> allVersions = explanatoryService.getAllVersions(documentId, documentRef, 0, 9999);
         explanatoryScreen.refreshVersions(allVersions, comparisonMode);
     }
 
@@ -430,9 +445,15 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
             Stopwatch stopwatch = Stopwatch.createStarted();
             final Explanatory currentDocument = getDocument();
             ExportOptions exportOptions = new ExportDW(ExportOptions.Output.WORD, Explanatory.class, false);
-            exportOptions.setExportVersions(new ExportVersions(currentDocument, currentDocument));
+            boolean isLiveDiffing = getDocument().isLiveDiffingRequired();
+            XmlDocument original = currentDocument; // For NO Diffing
+            if (isLiveDiffing) {
+                original = documentContentService.getOriginalExplanatory(getDocument());
+            }
+            exportOptions.setExportVersions(new ExportVersions(original, currentDocument));
             exportOptions.setWithFilteredAnnotations(isWithAnnotations);
             exportOptions.setFilteredAnnotations(annotations);
+            exportOptions.setWithCoverPage(false);
 
             LeosPackage leosPackage = packageService.findPackageByDocumentId(documentId);
             BillContext context = billContextProvider.get();
@@ -443,7 +464,8 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
             byte[] exportedBytes = exportService.createDocuWritePackage(jobFileName + ".zip", proposalId, exportOptions);
             DownloadStreamResource downloadStreamResource = new DownloadStreamResource(jobFileName + ".docx", new ByteArrayInputStream(exportedBytes));
             explanatoryScreen.setDownloadStreamResourceForMenu(downloadStreamResource);
-            LOG.info("The actual version of Bill {} downloaded in {} milliseconds ({} sec)", currentDocument.getName(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+            LOG.info("The actual version of Bill {} downloaded in {} milliseconds ({} sec)", currentDocument.getName(),
+                    stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
         } catch (Exception e) {
             LOG.error("Unexpected error occurred while using ExportService", e);
             eventBus.post(new NotificationEvent(Type.ERROR, "export.docuwrite.error.message", e.getMessage()));
@@ -467,8 +489,9 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
             final String comparedInfo;
             String language = original.getMetadata().get().getLanguage();
 
-            if(intermediate != null){
-                comparedInfo = messageHelper.getMessage("version.compare.double", original.getVersionLabel(), intermediate.getVersionLabel(), current.getVersionLabel());
+            if (intermediate != null) {
+                comparedInfo = messageHelper.getMessage("version.compare.double", original.getVersionLabel(), intermediate.getVersionLabel(),
+                        current.getVersionLabel());
                 contentToZip.put(intermediate.getMetadata().get().getRef() + "_v" + intermediate.getVersionLabel() + ".xml",
                         intermediate.getContent().get().getSource().getBytes());
                 leosComparedContent = comparisonDelegate.doubleCompareHtmlContents(original, intermediate, current, true);
@@ -480,21 +503,24 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
             }
             final String zipFileName = original.getMetadata().get().getRef() + "_" + comparedInfo + ".zip";
 
-            contentToZip.put(current.getMetadata().get().getRef() + "_v" + current.getVersionLabel() + ".xml", current.getContent().get().getSource().getBytes());
-            contentToZip.put(original.getMetadata().get().getRef() + "_v" + original.getVersionLabel() + ".xml", original.getContent().get().getSource().getBytes());
+            contentToZip.put(current.getMetadata().get().getRef() + "_v" + current.getVersionLabel() + ".xml",
+                    current.getContent().get().getSource().getBytes());
+            contentToZip.put(original.getMetadata().get().getRef() + "_v" + original.getVersionLabel() + ".xml",
+                    original.getContent().get().getSource().getBytes());
             contentToZip.put("comparedContent_export.xml", docuWriteComparedContent);
             zipFile = ZipPackageUtil.zipFiles(zipFileName, contentToZip, language);
 
             final byte[] zipBytes = FileUtils.readFileToByteArray(zipFile);
             DownloadStreamResource downloadStreamResource = new DownloadStreamResource(zipFile.getName(), new ByteArrayInputStream(zipBytes));
             explanatoryScreen.setDownloadStreamResourceForXmlFiles(downloadStreamResource);
-            LOG.info("Xml files for Explanatory {}, downloaded in {} milliseconds ({} sec)", current.getName(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+            LOG.info("Xml files for Explanatory {}, downloaded in {} milliseconds ({} sec)", current.getName(), stopwatch.elapsed(TimeUnit.MILLISECONDS),
+                    stopwatch.elapsed(TimeUnit.SECONDS));
         } catch (Exception e) {
             LOG.error("Unexpected error occurred while downloadXmlFiles", e);
             eventBus.post(new NotificationEvent(Type.ERROR, "error.message", e.getMessage()));
         }  finally {
-            if(zipFile != null) {
-                zipFile.delete();
+            if(zipFile != null && !zipFile.delete()){
+                LOG.info("File was not deleted {}", zipFile.getPath());
             }
         }
     }
@@ -505,7 +531,8 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
             final Explanatory chosenDocument = explanatoryService.findExplanatoryVersion(event.getVersionId());
             final String fileName = chosenDocument.getMetadata().get().getRef() + "_v" + chosenDocument.getVersionLabel() + ".xml";
 
-            DownloadStreamResource downloadStreamResource = new DownloadStreamResource(fileName, new ByteArrayInputStream(chosenDocument.getContent().get().getSource().getBytes()));
+            DownloadStreamResource downloadStreamResource = new DownloadStreamResource(fileName,
+                    new ByteArrayInputStream(chosenDocument.getContent().get().getSource().getBytes()));
             explanatoryScreen.setDownloadStreamResourceForVersion(downloadStreamResource, chosenDocument.getId());
         } catch (Exception e) {
             LOG.error("Unexpected error occurred while downloadXmlVersion", e);
@@ -541,10 +568,11 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
             final String jobFileName = "Proposal_" + proposalId + "_AKN2DW_CLEAN_" + System.currentTimeMillis() + ".docx";
             ExportOptions exportOptions = new ExportDW(ExportOptions.Output.WORD, Explanatory.class, false, true);
             exportOptions.setExportVersions(new ExportVersions<Explanatory>(null, getDocument()));
-            byte[] exportedBytes = exportService.createDocuWritePackage(FileHelper.getReplacedExtensionFilename(jobFileName,"zip"), proposalId, exportOptions);
+            byte[] exportedBytes = exportService.createDocuWritePackage(FileHelper.getReplacedExtensionFilename(jobFileName, "zip"), proposalId, exportOptions);
             DownloadStreamResource downloadStreamResource = new DownloadStreamResource(jobFileName, new ByteArrayInputStream(exportedBytes));
             explanatoryScreen.setDownloadStreamResourceForMenu(downloadStreamResource);
-            LOG.info("The actual version of CLEANED Bill for proposal {}, downloaded in {} milliseconds ({} sec)", proposalId, stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+            LOG.info("The actual version of CLEANED Bill for proposal {}, downloaded in {} milliseconds ({} sec)", proposalId,
+                    stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
         } catch (Exception e) {
             LOG.error("Unexpected error occurred while using ExportService", e);
             eventBus.post(new NotificationEvent(Type.ERROR, "export.docuwrite.error.message", e.getMessage()));
@@ -553,11 +581,22 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
 
     @Subscribe
     void createExportPackageCleanVersion(CreateExportPackageCleanVersionRequestEvent event) {
+
         ExportOptions exportOptions = new ExportDW(ExportOptions.Output.WORD, Explanatory.class, false, true);
+
+        boolean isLiveDiffing = getDocument().isLiveDiffingRequired();
+        final Explanatory currentDocument = getDocument();
+        XmlDocument original = currentDocument; // For NO Diffing
+        if (isLiveDiffing) {
+            original = documentContentService.getOriginalExplanatory(currentDocument);
+        }
+        exportOptions.setExportVersions(new ExportVersions(original, currentDocument));
+
         exportOptions.setRelevantElements(event.getRelevantElements());
         exportOptions.setWithFilteredAnnotations(event.isWithAnnotations());
         exportOptions.setPrintStyle(event.getPrintStyle());
         requestFilteredAnnotationsForExport(event.getTitle(), true, exportOptions);
+
     }
 
     private void requestFilteredAnnotationsForExport(final String title, final Boolean isExportCleanVersion, ExportOptions exportOptions) {
@@ -606,17 +645,19 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
             byte[] exportedBytes = exportService.createExportPackage(jobFileName, proposalId, exportOptions);
             ExportDocument exportDocument = exportPackageService.createExportDocument(proposalId, exportOptions.getComments(), exportedBytes);
             exportDocumentId = exportDocument.getId();
-            exportPackageService.updateExportDocument(exportDocument.getId(), LeosExportStatus.NOTIFIED);
+            exportPackageService.updateExportDocument(null, exportDocument.getId(), LeosExportStatus.NOTIFIED);
             notificationService.sendNotification(proposalRef, exportDocument.getId());
             processedStatus = LeosExportStatus.PROCESSED_OK;
-            eventBus.post(new NotificationEvent("document.export.package.window.title", "document.export.package.creation.success", NotificationEvent.Type.TRAY));
-            LOG.info("Export Package {} for proposal {} created in {} milliseconds ({} sec)", exportDocument.getName(), proposalRef, stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+            eventBus.post(
+                    new NotificationEvent("document.export.package.window.title", "document.export.package.creation.success", NotificationEvent.Type.TRAY));
+            LOG.info("Export Package {} for proposal {} created in {} milliseconds ({} sec)", exportDocument.getName(), proposalRef,
+                    stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
         } catch (Exception e) {
             LogUtil.logError(LOG, eventBus, "Unexpected error occurred while generating Export Package", e);
         } finally {
-            ExportDocument exportDocument = exportPackageService.findExportDocumentById(exportDocumentId, false);
+            ExportDocument exportDocument = exportPackageService.findExportDocumentById(exportDocumentId, true);
             if (exportDocument != null && !exportDocument.getStatus().equals(LeosExportStatus.FILE_READY)) {
-                exportDocument = exportPackageService.updateExportDocument(exportDocument.getId(), processedStatus);
+                exportDocument = exportPackageService.updateExportDocument(null, exportDocument.getId(), processedStatus);
                 leosApplicationEventBus.post(new ExportPackageCreatedEvent(proposalRef, exportDocument));
             }
         }
@@ -625,12 +666,24 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
     private List<String> getCommentsForExportPackage(String title, ExportOptions exportOptions) {
         List<String> comments = new ArrayList<>();
         comments.add(title);
-        comments.add(messageHelper.getMessage("document.export.package.creation.comment.legal.act"));
+
+        Explanatory explanatory = getDocument();
+        String commentCE = messageHelper.getMessage("document.export.package.creation.comment.explanatory");
+        if(StringUtils.isNotBlank(explanatory.getTitle()) && explanatory.getTitle().equals(commentCE)) {
+            comments.add(commentCE);
+        } else {
+            comments.add(commentCE + " - " + explanatory.getTitle());
+        }
         if (exportOptions.isComparisonMode()) {
             StringBuilder versionsComment = new StringBuilder();
-            versionsComment.append(exportOptions.getExportVersions().getOriginal() != null ? getCommentForVersion(exportOptions.getExportVersions().getOriginal()) : "");
-            versionsComment.append(exportOptions.getExportVersions().getIntermediate() != null ? " vs " + getCommentForVersion(exportOptions.getExportVersions().getIntermediate()) : "");
-            versionsComment.append(exportOptions.getExportVersions().getCurrent() != null ? " vs " + getCommentForVersion(exportOptions.getExportVersions().getCurrent()) : "");
+            versionsComment.append(
+                    exportOptions.getExportVersions().getOriginal() != null ? getCommentForVersion(exportOptions.getExportVersions().getOriginal()) : "");
+            versionsComment.append(exportOptions.getExportVersions().getIntermediate() != null ?
+                    " vs " + getCommentForVersion(exportOptions.getExportVersions().getIntermediate()) :
+                    "");
+            versionsComment.append(exportOptions.getExportVersions().getCurrent() != null ?
+                    " vs " + getCommentForVersion(exportOptions.getExportVersions().getCurrent()) :
+                    "");
             comments.add(versionsComment.toString());
         } else {
             comments.add(getCommentForVersion(getDocument()));
@@ -656,7 +709,7 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
     private String getEditableXml(Explanatory document) {
         String editableXml = documentContentService.toEditableContent(document,
                 urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest()), securityContext, new byte[0]);
-        return StringEscapeUtils.unescapeXml(editableXml);
+        return editableXml;
     }
 
     private byte[] getContent(Explanatory explanatory) {
@@ -669,21 +722,50 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
         LOG.trace("Handling close document request...");
 
         //if unsaved changes remain in the session, first ask for confirmation
-        if(isExplanatoryUnsaved()){
-            eventBus.post(new ShowConfirmDialogEvent(event, null));
+        if (isExplanatoryUnsaved() || this.isHasOpenElementEditors()) {
+            eventBus.post(new ShowConfirmDialogEvent(new CloseDocumentConfirmationEvent(), null));
             return;
         }
-
-        coEditionHelper.removeUserEditInfo(id, strDocumentVersionSeriesId, null, InfoType.DOCUMENT_INFO);
-        eventBus.post(new NavigationRequestEvent(Target.PREVIOUS));
+        this.closeDocument();
     }
 
-    private boolean isExplanatoryUnsaved(){
+    @Subscribe
+    void handleNavigationRequest(DocumentNavigationRequest event) {
+        LOG.trace("Handling document navigation request...");
+        if (event.getNavigationEvent() != null)
+            event.getNavigationEvent().setForwardToDocument(false);
+        if (isExplanatoryUnsaved() || this.isHasOpenElementEditors()) {
+            eventBus.post(new ShowConfirmDialogEvent(event.getNavigationEvent(), null));
+            return;
+        }
+        eventBus.post(event.getNavigationEvent());
+    }
+
+    private boolean isExplanatoryUnsaved() {
         return getExplanatoryFromSession() != null;
     }
 
     private Explanatory getExplanatoryFromSession() {
         return (Explanatory) httpSession.getAttribute("explanatory#" + getDocumentRef());
+    }
+
+    private boolean isHasOpenElementEditors() {
+        return this.openElementEditors.size() > 0;
+    }
+
+    @Subscribe
+    void handleCloseDocumentConfirmation(CloseDocumentConfirmationEvent event) {
+        this.closeDocument();
+    }
+
+    private void closeDocument() {
+        coEditionHelper.removeUserEditInfo(id, strDocumentVersionSeriesId, null, InfoType.DOCUMENT_INFO);
+        eventBus.post(new NavigationRequestEvent(Target.PREVIOUS, false));
+    }
+
+    @Subscribe
+    void handleShowConfirmDialog(ShowConfirmDialogEvent event) {
+        ConfirmDialogHelper.showOpenEditorDialog(this.leosUI, event, this.eventBus, this.messageHelper);
     }
 
     @Subscribe
@@ -715,36 +797,34 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
             eventBus.post(new NotificationEvent(Type.INFO, "error.message", ex.getMessage()));
         }
     }
-    
+
     private String generateLabel(String reference, XmlDocument sourceDocument) {
         final byte[] sourceXmlContent = sourceDocument.getContent().get().getSource().getBytes();
-        Result<String> updatedLabel = referenceLabelService.generateLabelStringRef(Arrays.asList(reference), sourceDocument.getMetadata().get().getRef(), sourceXmlContent);
+        Result<String> updatedLabel = referenceLabelService.generateLabelStringRef(Arrays.asList(reference), sourceDocument.getMetadata().get().getRef(),
+                sourceXmlContent);
         return updatedLabel.get();
     }
-    
+
     @Subscribe
-    void deleteElement(DeleteElementRequestEvent event){
+    void deleteElement(DeleteElementRequestEvent event) {
         try {
             Stopwatch stopwatch = Stopwatch.createStarted();
             Explanatory explanatory = getDocument();
             String tagName = event.getElementTagName();
             byte[] updatedXmlContent = explanatoryProcessor.deleteElement(explanatory, event.getElementId(), tagName);
-            
+
             final String updatedLabel = generateLabel(event.getElementId(), explanatory);
-            final String comment =  messageHelper.getMessage("operation.element.deleted", updatedLabel);
-            
+            final String comment = messageHelper.getMessage("operation.element.deleted", updatedLabel);
+
             // save document into repository
             explanatory = explanatoryService.updateExplanatory(explanatory, updatedXmlContent, VersionType.MINOR, comment);
             if (explanatory != null) {
-                eventBus.post(new NotificationEvent(Type.INFO, "document." + tagName + ".deleted"));
                 eventBus.post(new RefreshDocumentEvent());
                 eventBus.post(new DocumentUpdatedEvent());
                 leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
-                updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(explanatory.getId(), explanatory.getMetadata().get().getRef(), id));
+                LOG.info("Element '{}' in Explanatory {} id {}, deleted in {} milliseconds ({} sec)", event.getElementId(), explanatory.getName(), explanatory.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
             }
-            LOG.info("Element '{}' in Explanatory {} id {}, deleted in {} milliseconds ({} sec)", event.getElementId(), explanatory.getName(), explanatory.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
-        }
-        catch (Exception ex){
+        } catch (Exception ex){
             LOG.error("Exception while deleting element operation for ", ex);
             eventBus.post(new NotificationEvent(Type.INFO, "error.message", ex.getMessage()));
         }
@@ -755,23 +835,23 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
         Stopwatch stopwatch = Stopwatch.createStarted();
         String tagName = event.getElementTagName();
         Explanatory explanatory = getDocument();
-        byte[] updatedXmlContent = explanatoryProcessor.insertNewElement(explanatory, event.getElementId(), tagName, InsertElementRequestEvent.POSITION.BEFORE.equals(event.getPosition()));
+        byte[] updatedXmlContent = explanatoryProcessor.insertNewElement(explanatory, event.getElementId(), tagName,
+                InsertElementRequestEvent.POSITION.BEFORE.equals(event.getPosition()));
 
         final String title = messageHelper.getMessage("operation.element.inserted", StringUtils.capitalize(tagName));
         final String description = messageHelper.getMessage("operation.checkin.minor");
         final String elementLabel = "";
-        final CheckinCommentVO checkinComment = new CheckinCommentVO(title, description, new CheckinElement(ActionType.INSERTED, event.getElementId(), tagName, elementLabel));
+        final CheckinCommentVO checkinComment = new CheckinCommentVO(title, description,
+                new CheckinElement(ActionType.INSERTED, event.getElementId(), tagName, elementLabel));
         final String checkinCommentJson = CheckinCommentUtil.getJsonObject(checkinComment);
 
         explanatory = explanatoryService.updateExplanatory(explanatory, updatedXmlContent, VersionType.MINOR, checkinCommentJson);
         if (explanatory != null) {
-            eventBus.post(new NotificationEvent(Type.INFO, "document." + tagName + ".inserted"));
             eventBus.post(new RefreshDocumentEvent());
             eventBus.post(new DocumentUpdatedEvent());
             leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
-            updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(explanatory.getId(), explanatory.getMetadata().get().getRef(), id));
+            LOG.info("New Element of type '{}' inserted in Explanatory {} id {}, in {} milliseconds ({} sec)", tagName, explanatory.getName(), explanatory.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
         }
-        LOG.info("New Element of type '{}' inserted in Explanatory {} id {}, in {} milliseconds ({} sec)", tagName, explanatory.getName(), explanatory.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
     }
 
     @Subscribe
@@ -786,17 +866,18 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
             Element mergeOnElement = explanatoryProcessor.getMergeOnElement(explanatory, elementContent, tagName, elementId);
             if (mergeOnElement != null) {
                 byte[] newXmlContent = explanatoryProcessor.mergeElement(explanatory, elementContent, tagName, elementId);
-                explanatory = explanatoryService.updateExplanatory(explanatory, newXmlContent, VersionType.MINOR, messageHelper.getMessage("operation.element.updated", org.apache.commons.lang3.StringUtils.capitalize(tagName)));
+                explanatory = explanatoryService.updateExplanatory(explanatory, newXmlContent, VersionType.MINOR,
+                        messageHelper.getMessage("operation.element.updated", org.apache.commons.lang3.StringUtils.capitalize(tagName)));
                 if (explanatory != null) {
                     elementToEditAfterClose = mergeOnElement;
                     eventBus.post(new CloseElementEvent());
                     eventBus.post(new DocumentUpdatedEvent());
                     leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
+                    LOG.info("Element '{}' merged into '{}' in Explanatory {} id {}, in {} milliseconds ({} sec)", elementId, mergeOnElement.getElementId(), explanatory.getName(), explanatory.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
                 }
             } else {
                 explanatoryScreen.showAlertDialog("operation.element.not.performed");
             }
-            LOG.info("Element '{}' merged into '{}' in Explanatory {} id {}, in {} milliseconds ({} sec)", elementId, mergeOnElement.getElementId(), explanatory.getName(), explanatory.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
         } catch (Exception e) {
             LOG.error("Unexpected error in mergeElement", e);
             eventBus.post(new NotificationEvent(Type.ERROR, "unknown.error.message"));
@@ -808,7 +889,8 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
         try {
             if (event.getAction().equals(CheckElementCoEditionEvent.Action.MERGE)) {
                 Explanatory explanatory = getDocument();
-                Element mergeOnElement = explanatoryProcessor.getMergeOnElement(explanatory, event.getElementContent(), event.getElementTagName(), event.getElementId());
+                Element mergeOnElement = explanatoryProcessor.getMergeOnElement(explanatory, event.getElementContent(), event.getElementTagName(),
+                        event.getElementId());
                 if (mergeOnElement != null) {
                     explanatoryScreen.checkElementCoEdition(coEditionHelper.getCurrentEditInfo(strDocumentVersionSeriesId), user,
                             mergeOnElement.getElementId(), mergeOnElement.getElementTagName(), event.getAction(), event.getActionEvent());
@@ -834,26 +916,25 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
 
         //load content from session if exists
         Explanatory explanatoryFromSession = getExplanatoryFromSession();
-        if(explanatoryFromSession != null) {
-            explanatoryScreen.setContent(getEditableXml(explanatoryFromSession));
-        }else{
+        if (explanatoryFromSession != null) {
+            updateView(explanatoryFromSession);
+        } else {
             eventBus.post(new RefreshDocumentEvent());
         }
         LOG.debug("User edit information removed");
     }
 
-
     @Subscribe
-    void editElement(EditElementRequestEvent event){
+    void editElement(EditElementRequestEvent event) {
         String elementId = event.getElementId();
         String elementTagName = event.getElementTagName();
         elementToEditAfterClose = null;
-        LOG.trace("Handling edit element request... for {},id={}",elementTagName , elementId );
+        LOG.trace("Handling edit element request... for {},id={}", elementTagName, elementId);
         try {
             //show confirm dialog if there is any unsaved replaced text
             //it can be detected from the session attribute
-            if(isExplanatoryUnsaved()){
-                eventBus.post(new ShowConfirmDialogEvent(event, new CancelElementEditorEvent(event.getElementId(),event.getElementTagName())));
+            if (isExplanatoryUnsaved()) {
+                eventBus.post(new ShowConfirmDialogEvent(event, new CancelElementEditorEvent(event.getElementId(), event.getElementTagName())));
                 return;
             }
 
@@ -865,22 +946,22 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
                 levelItemVO = explanatoryProcessor.getLevelItemVO(explanatory, elementId, elementTagName);
             }
             coEditionHelper.storeUserEditInfo(httpSession.getId(), id, user, strDocumentVersionSeriesId, elementId, InfoType.ELEMENT_INFO);
-            explanatoryScreen.showElementEditor(elementId, elementTagName, element, levelItemVO);
-        }
-        catch (Exception ex){
+            explanatoryScreen.showElementEditor(elementId, elementTagName, element, levelItemVO, securityContext.getPermissions(explanatory));
+            openElementEditors.add(elementId);
+        } catch (Exception ex) {
             LOG.error("Exception while edit element operation for ", ex);
             eventBus.post(new NotificationEvent(Type.INFO, "error.message", ex.getMessage()));
         }
     }
 
     @Subscribe
-    void saveElement(SaveElementRequestEvent event){
+    void saveElement(SaveElementRequestEvent event) {
         Stopwatch stopwatch = Stopwatch.createStarted();
         String elementId = event.getElementId();
         String elementTagName = event.getElementTagName();
         String elementContent = event.getElementContent();
         elementToEditAfterClose = null;
-        LOG.trace("Handling save element request... for {},id={}",elementTagName , elementId );
+        LOG.trace("Handling save element request... for {},id={}", elementTagName, elementId);
 
         try {
             Explanatory explanatory = getDocument();
@@ -889,20 +970,21 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
                 explanatoryScreen.showAlertDialog("operation.element.not.performed");
                 return;
             }
-            
+
             final String title = messageHelper.getMessage("operation.element.updated", StringUtils.capitalize(elementTagName));
             final String description = messageHelper.getMessage("operation.checkin.minor");
             final String updatedLabel = generateLabel(event.getElementId(), explanatory);
-            final CheckinCommentVO checkinComment = new CheckinCommentVO(title, description, new CheckinElement(ActionType.UPDATED, elementId, elementTagName, updatedLabel));
+            final CheckinCommentVO checkinComment = new CheckinCommentVO(title, description,
+                    new CheckinElement(ActionType.UPDATED, elementId, elementTagName, updatedLabel));
             final String checkinCommentJson = CheckinCommentUtil.getJsonObject(checkinComment);
-            
+
             if (explanatory != null) {
                 Pair<byte[], Element> splittedContent = null;
                 if (event.isSplit() && checkIfCloseElementEditor(elementTagName, event.getElementContent())) {
                     splittedContent = explanatoryProcessor.getSplittedElement(updatedXmlContent, event.getElementContent(), elementTagName, elementId);
                     if (splittedContent != null) {
                         elementToEditAfterClose = splittedContent.right();
-                        if(splittedContent.left() != null){
+                        if (splittedContent.left() != null) {
                             updatedXmlContent = splittedContent.left();
                         }
                         eventBus.post(new CloseElementEvent());
@@ -916,7 +998,8 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
                 eventBus.post(new DocumentUpdatedEvent());
                 leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
             }
-            LOG.info("Element '{}' in Explanatory {} id {}, saved in {} milliseconds ({} sec)", elementId, explanatory.getName(), explanatory.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+            LOG.info("Element '{}' in Explanatory {} id {}, saved in {} milliseconds ({} sec)", elementId, explanatory.getName(), explanatory.getId(),
+                    stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
         } catch (Exception ex) {
             LOG.error("Exception while save explanatory operation", ex);
             eventBus.post(new NotificationEvent(Type.INFO, "error.message", ex.getMessage()));
@@ -928,24 +1011,26 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
             case SUBPARAGRAPH:
             case CONTENT:
             case SUBPOINT:
-                return elementContent.contains("<" + elementTagName);
+                return elementContent.contains("<" + elementTagName + ">") || StringUtils.countMatches(elementContent, "<" + elementTagName) > 1;
             case PARAGRAPH:
                 return elementContent.contains("<paragraph") || elementContent.contains("<subparagraph");
             case LEVEL:
                 return elementContent.contains("<level") || elementContent.contains("<subparagraph");
             case POINT:
-                return elementContent.contains("<alinea");
             case INDENT:
-                return elementContent.contains("<alinea");
+                return elementContent.contains("<subparagraph>");
+            case BLOCK:
+            	return elementContent.contains("<block");
             default:
                 return false;
         }
     }
 
     @Subscribe
-    void closeExplanatoryBlock(CloseElementEditorEvent event){
+    void closeExplanatoryBlock(CloseElementEditorEvent event) {
         String elementId = event.getElementId();
         coEditionHelper.removeUserEditInfo(id, strDocumentVersionSeriesId, elementId, InfoType.ELEMENT_INFO);
+        openElementEditors.remove(elementId);
         LOG.debug("User edit information removed");
         eventBus.post(new RefreshDocumentEvent());
         if (elementToEditAfterClose != null) {
@@ -968,7 +1053,8 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
     @Subscribe
     void showVersion(ShowVersionRequestEvent event) {
         final Explanatory version = explanatoryService.findExplanatoryVersion(event.getVersionId());
-        final String versionContent = documentContentService.getDocumentAsHtml(version, urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest()),
+        final String versionContent = documentContentService.getDocumentAsHtml(version,
+                urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest()),
                 securityContext.getPermissions(version));
         final String versionInfo = getVersionInfoAsString(version);
         explanatoryScreen.showVersion(versionContent, versionInfo);
@@ -1006,15 +1092,47 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
         final Explanatory intermediate = explanatoryService.findExplanatoryVersion(event.getIntermediateMajorId());
         final Explanatory current = explanatoryService.findExplanatoryVersion(event.getCurrentId());
         String resultContent = comparisonDelegate.doubleCompareHtmlContents(original, intermediate, current, true);
-        final String comparedInfo = messageHelper.getMessage("version.compare.double", original.getVersionLabel(), intermediate.getVersionLabel(), current.getVersionLabel());
+        final String comparedInfo = messageHelper.getMessage("version.compare.double", original.getVersionLabel(), intermediate.getVersionLabel(),
+                current.getVersionLabel());
         explanatoryScreen.populateDoubleComparisonContent(resultContent, comparedInfo, original, intermediate, current);
     }
 
     @Subscribe
     void versionRestore(RestoreVersionRequestEvent event) {
+        Boolean akn4euConversionDocumentsEnabled = Boolean.valueOf(cfgHelper.getProperty("leos.akn4eu.conversion.documents.enable"));
+
         final Explanatory version = explanatoryService.findExplanatoryVersion(event.getVersionId());
         final byte[] resultXmlContent = getContent(version);
-        explanatoryService.updateExplanatory(getDocument(), resultXmlContent, VersionType.MINOR, messageHelper.getMessage("operation.restore.version", version.getVersionLabel()));
+
+        if (akn4euConversionDocumentsEnabled && documentContentService.isDeprecatedDocument(resultXmlContent, cfgHelper.getProperty(
+                "akn4eu.first.version.with.intro.in.lists"), cfgHelper.getProperty(
+                "leos.template.first.version.with.intro.in.lists"))) {
+            ConfirmDialogHelper.showConvertEditorDialog(this.leosUI, new ShowConfirmDialogEvent(new ConvertAkn4euVersionDocument(resultXmlContent,
+                            version.getVersionLabel()), null),
+                    this.eventBus, messageHelper.getMessage("document.akn4eu.version.convert.title"),
+                    messageHelper.getMessage("document.akn4eu.version.convert.message"),
+                    messageHelper.getMessage("document.akn4eu.version.convert.confirm"));
+        } else {
+            doRestoreVersion(resultXmlContent, version.getVersionLabel());
+        }
+    }
+
+    @Subscribe
+    void doAkn4euConversion(ConvertAkn4euVersionDocument event) {
+        byte[] xmlContent = documentContentService.akn4euVersionDocumentConversion(event.getXmlContent(), cfgHelper.getProperty(
+                "akn4eu.first.version.with.intro.in.lists"), cfgHelper.getProperty(
+                "leos.template.first.version.with.intro.in.lists"));
+        //, messageHelper.getMessage("operation.akn4eu.version.conversion")
+        NotificationEvent notificationEvent = new NotificationEvent("document.akn4eu.version.converted.caption",
+                "document.akn4eu.version.converted.message",
+                NotificationEvent.Type.TRAY);
+        eventBus.post(notificationEvent);
+        doRestoreVersion(xmlContent, event.getVersionLabel() + " - " + messageHelper.getMessage("operation.akn4eu.version.conversion"));
+    }
+
+    private void doRestoreVersion(byte[] xmlContent, String versionLabel) {
+        explanatoryService.updateExplanatory(getDocument(), xmlContent, VersionType.MINOR,
+                messageHelper.getMessage("operation.restore.version", versionLabel));
 
         List<Explanatory> documentVersions = explanatoryService.findVersions(documentId);
         explanatoryScreen.updateTimeLineWindow(documentVersions);
@@ -1023,7 +1141,7 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
         leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
     }
 
-    private String getVersionInfoAsString(XmlDocument document) {
+    private String getVersionInfoAsString(Explanatory document) {
         final VersionInfoVO versionInfo = getVersionInfo(document);
         final String versionInfoString = messageHelper.getMessage(
                 "document.version.caption",
@@ -1071,13 +1189,13 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
         Stopwatch stopwatch = Stopwatch.createStarted();
         Explanatory explanatory = getDocument();
         ExplanatoryStructureType explanatoryStructureType = getStructureType();
-        explanatory = explanatoryService.saveTableOfContent(explanatory, event.getTableOfContentItemVOs(), explanatoryStructureType, messageHelper.getMessage("operation.toc.updated"), user);
+        explanatory = explanatoryService.saveTableOfContent(explanatory, event.getTableOfContentItemVOs(), explanatoryStructureType,
+                messageHelper.getMessage("operation.toc.updated"), user);
 
-        eventBus.post(new NotificationEvent(Type.INFO, "toc.edit.saved"));
         eventBus.post(new DocumentUpdatedEvent());
         leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
-        updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(explanatory.getId(), explanatory.getMetadata().get().getRef(), id));
-        LOG.info("Toc saved in Explanatory {} id {}, in {} milliseconds ({} sec)", explanatory.getName(), explanatory.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+        LOG.info("Toc saved in Explanatory {} id {}, in {} milliseconds ({} sec)", explanatory.getName(), explanatory.getId(),
+                stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
     }
 
     @Subscribe
@@ -1088,7 +1206,14 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
     }
 
     @Subscribe
-    public void fetchSearchMetadata(SearchMetadataRequest event){
+    public void getUserGuidance(FetchUserGuidanceRequest event) {
+        // KLUGE temporary hack for compatibility with new domain model
+        Explanatory explanatory = explanatoryService.findExplanatory(documentId);
+        String jsonGuidance = templateConfigurationService.getTemplateConfiguration(explanatory.getMetadata().get().getDocTemplate(), "guidance");
+        explanatoryScreen.setUserGuidance(jsonGuidance);
+    }
+    @Subscribe
+    public void fetchSearchMetadata(SearchMetadataRequest event) {
         if (!milestoneExplorerOpened) {
             List<AnnotateMetadata> metadataList = new ArrayList<>();
             AnnotateMetadata metadata = new AnnotateMetadata();
@@ -1101,7 +1226,7 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
     }
 
     @Subscribe
-    public void fetchMetadata(DocumentMetadataRequest event){
+    public void fetchMetadata(DocumentMetadataRequest event) {
         AnnotateMetadata metadata = new AnnotateMetadata();
         Explanatory explanatory = getDocument();
         metadata.setVersion(explanatory.getVersionLabel());
@@ -1113,7 +1238,8 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
     @Subscribe
     void mergeSuggestion(MergeSuggestionRequest event) {
         Explanatory document = getDocument();
-        byte[] resultXmlContent = elementProcessor.replaceTextInElement(document, event.getOrigText(), event.getNewText(), event.getElementId(), event.getStartOffset(), event.getEndOffset());
+        byte[] resultXmlContent = elementProcessor.replaceTextInElement(document, event.getOrigText(), event.getNewText(), event.getElementId(),
+                event.getStartOffset(), event.getEndOffset(), false);
         if (resultXmlContent == null) {
             eventBus.post(new MergeSuggestionResponse(messageHelper.getMessage("document.merge.suggestion.failed"), MergeSuggestionResponse.Result.ERROR));
             return;
@@ -1124,8 +1250,7 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
             eventBus.post(new DocumentUpdatedEvent());
             leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
             eventBus.post(new MergeSuggestionResponse(messageHelper.getMessage("document.merge.suggestion.success"), MergeSuggestionResponse.Result.SUCCESS));
-        }
-        else {
+        } else {
             eventBus.post(new MergeSuggestionResponse(messageHelper.getMessage("document.merge.suggestion.failed"), MergeSuggestionResponse.Result.ERROR));
         }
     }
@@ -1136,15 +1261,21 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
         commonDelegate.mergeSuggestions(explanatory, event, elementProcessor, explanatoryService::updateExplanatory);
     }
 
-    private VersionInfoVO getVersionInfo(XmlDocument document) {
+    private VersionInfoVO getVersionInfo(Explanatory document) {
         String userId = document.getLastModifiedBy();
         User user = userHelper.getUser(userId);
-
+        String versionLabel = null;
+        String versionComment = null;
+        String baseRevisionId = document.getBaseRevisionId();
+        if (StringUtils.isNotBlank(baseRevisionId) && baseRevisionId.split(CMIS_PROPERTY_SPLITTER).length >= 3) {
+            versionLabel = baseRevisionId.split(CMIS_PROPERTY_SPLITTER)[1];
+            versionComment = baseRevisionId.split(CMIS_PROPERTY_SPLITTER)[2];
+        }
         return new VersionInfoVO(
                 document.getVersionLabel(),
                 user.getName(), user.getDefaultEntity() != null ? user.getDefaultEntity().getOrganizationName() : "",
-                dateFormatter.format(Date.from(document.getLastModificationInstant())),
-                document.getVersionType());
+                dateFormatter.format(document.getLastModificationInstant()),
+                document.getVersionType(), versionLabel, versionComment);
     }
 
     private DocumentVO createExplanatoryVO(Explanatory explanatory) {
@@ -1153,13 +1284,13 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
                         explanatory.getMetadata().exists(m -> m.getLanguage() != null) ? explanatory.getMetadata().get().getLanguage() : "EN",
                         LeosCategory.COUNCIL_EXPLANATORY,
                         explanatory.getLastModifiedBy(),
-                        Date.from(explanatory.getLastModificationInstant()));
-
+                        Date.from(explanatory.getLastModificationInstant()), explanatory.isTrackChangesEnabled());
+        explanatoryVO.setProposalRef(proposalRef);
         if (explanatory.getMetadata().isDefined()) {
             ExplanatoryMetadata metadata = explanatory.getMetadata().get();
             explanatoryVO.getMetadata().setInternalRef(metadata.getRef());
         }
-        if(!explanatory.getCollaborators().isEmpty()) {
+        if (!explanatory.getCollaborators().isEmpty()) {
             explanatoryVO.addCollaborators(explanatory.getCollaborators());
         }
         return explanatoryVO;
@@ -1176,9 +1307,10 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
 
     @Subscribe
     public void onInfoUpdate(UpdateUserInfoEvent updateUserInfoEvent) {
-        if(isCurrentInfoId(updateUserInfoEvent.getActionInfo().getInfo().getDocumentId())) {
+        if (isCurrentInfoId(updateUserInfoEvent.getActionInfo().getInfo().getDocumentId())) {
             if (!id.equals(updateUserInfoEvent.getActionInfo().getInfo().getPresenterId())) {
-                eventBus.post(new NotificationEvent(leosUI, "coedition.caption", "coedition.operation." + updateUserInfoEvent.getActionInfo().getOperation().getValue(),
+                eventBus.post(new NotificationEvent(leosUI, "coedition.caption",
+                        "coedition.operation." + updateUserInfoEvent.getActionInfo().getOperation().getValue(),
                         Type.TRAY, updateUserInfoEvent.getActionInfo().getInfo().getUserName()));
             }
             LOG.debug("Explanatory Presenter updated the edit info -" + updateUserInfoEvent.getActionInfo().getOperation().name());
@@ -1199,7 +1331,7 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
             explanatoryScreen.displayDocumentUpdatedByCoEditorWarning();
         }
     }
-    
+
     @Subscribe
     void editInlineToc(InlineTocEditRequestEvent event) {
         Explanatory explanatory = getDocument();
@@ -1225,8 +1357,10 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
             }
         }
         // we are combining two operations (get toc + get selected element ancestors)
-        final Map<String, List<TableOfContentItemVO>> tocItemList = packageService.getTableOfContent(explanatory.getId(), TocMode.SIMPLIFIED_CLEAN);
-        eventBus.post(new FetchCrossRefTocResponseEvent(new TocAndAncestorsVO(tocItemList, elementAncestorsIds, messageHelper, structureContextProvider.get().getNumberingConfigs())));
+        final Map<String, List<TableOfContentItemVO>> tocItemList = packageService.getTableOfContent(explanatory.getMetadata().get().getRef(),
+                TocMode.SIMPLIFIED_CLEAN);
+        eventBus.post(new FetchCrossRefTocResponseEvent(
+                new TocAndAncestorsVO(tocItemList, elementAncestorsIds, messageHelper, structureContextProvider.get().getNumberingConfigs())));
     }
 
     @Subscribe
@@ -1251,7 +1385,8 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
         }
 
         final byte[] sourceXmlContent = getDocument().getContent().get().getSource().getBytes();
-        Result<String> updatedLabel = referenceLabelService.generateLabelStringRef(event.getReferences(), getDocumentRef(), event.getCurrentElementID(), sourceXmlContent, event.getDocumentRef(), event.isCapital());
+        Result<String> updatedLabel = referenceLabelService.generateLabelStringRef(event.getReferences(), getDocumentRef(), event.getCurrentElementID(),
+                sourceXmlContent, event.getDocumentRef(), event.isCapital());
         eventBus.post(new ReferenceLabelResponseEvent(updatedLabel.get(), event.getDocumentRef()));
     }
 
@@ -1268,7 +1403,7 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
         }
         List<SearchMatchVO> matches = Collections.emptyList();
         try {
-            matches = searchService.searchText(getContent(explanatory), event.getSearchText(), event.matchCase, event.completeWords);
+            matches = searchService.searchTextForHighlight(getContent(explanatory), event.getSearchText(), event.matchCase, event.completeWords);
         } catch (Exception e) {
             eventBus.post(new NotificationEvent(Type.ERROR, "Error while searching{1}", e.getMessage()));
         }
@@ -1278,7 +1413,7 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
     }
 
     @Subscribe
-    void saveAndCloseAfterReplace(SaveAndCloseAfterReplaceEvent event){
+    void saveAndCloseAfterReplace(SaveAndCloseAfterReplaceEvent event) {
         // save document into repository
         Explanatory explanatory = getDocument();
 
@@ -1306,11 +1441,12 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
                 getContent(explanatoryFromSession),
                 event.getSearchText(),
                 event.getReplaceText(),
-                event.getSearchMatchVOs());
+                event.getSearchMatchVOs(),
+                explanatoryFromSession.isTrackChangesEnabled());
 
         Explanatory explanatoryUpdated = copyIntoNew(explanatoryFromSession, updatedContent);
         httpSession.setAttribute("explanatory#" + getDocumentRef(), explanatoryUpdated);
-        explanatoryScreen.setContent(getEditableXml(explanatoryUpdated));
+        updateView(explanatoryUpdated);
         eventBus.post(new ReplaceAllMatchResponseEvent(true));
     }
 
@@ -1341,12 +1477,14 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
                 source.getCollaborators(),
                 source.getMilestoneComments(),
                 updatedContentOptionObj,
-                source.getMetadata()
-        );
+                source.getBaseRevisionId(),
+                source.isLiveDiffingRequired(),
+                source.getMetadata(),
+                source.isTrackChangesEnabled());
     }
 
     @Subscribe
-    void saveAfterReplace(SaveAfterReplaceEvent event){
+    void saveAfterReplace(SaveAfterReplaceEvent event) {
         // save document into repository
         Explanatory explanatory = getDocument();
 
@@ -1355,7 +1493,7 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
         explanatory = explanatoryService.updateExplanatory(explanatory, explanatoryFromSession.getContent().get().getSource().getBytes(),
                 VersionType.MINOR, messageHelper.getMessage("operation.search.replace.updated"));
         if (explanatory != null) {
-            httpSession.setAttribute("explanatory#"+getDocumentRef(), explanatory);
+            httpSession.setAttribute("explanatory#" + getDocumentRef(), explanatory);
             eventBus.post(new DocumentUpdatedEvent());
             leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
             eventBus.post(new NotificationEvent(Type.INFO, "document.replace.success"));
@@ -1374,11 +1512,12 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
                     getContent(explanatoryFromSession),
                     event.getSearchText(),
                     event.getReplaceText(),
-                    Arrays.asList(event.getSearchMatchVO()));
+                    Arrays.asList(event.getSearchMatchVO()),
+                    explanatoryFromSession.isTrackChangesEnabled());
 
             Explanatory explanatoryUpdated = copyIntoNew(explanatoryFromSession, updatedContent);
             httpSession.setAttribute("explanatory#" + getDocumentRef(), explanatoryUpdated);
-            explanatoryScreen.setContent(getEditableXml(explanatoryUpdated));
+            updateView(explanatoryUpdated);
             explanatoryScreen.refineSearch(event.getSearchId(), event.getMatchIndex(), true);
         } else {
             explanatoryScreen.refineSearch(event.getSearchId(), event.getMatchIndex(), false);
@@ -1386,10 +1525,55 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
     }
 
     @Subscribe
+    void changeBaseVersion(ChangeBaseVersionEvent event) {
+        String documentId = event.getVersionId();
+        String versionLabel = event.getVersionLabel();
+        String versionTitle = event.getBaseVersionTitle();
+
+        Explanatory updatedExplanatory = updateBaseVersion(documentId, versionLabel, versionTitle);
+
+        NotificationEvent notification;
+        if (!updatedExplanatory.isLiveDiffingRequired()) {
+            updatedExplanatory = updateLiveDiffingRequired(true);
+            notification = new NotificationEvent(NotificationEvent.Type.INFO, "document.base.version.changed.warning", versionLabel);
+        } else {
+            notification = new NotificationEvent(NotificationEvent.Type.INFO, "document.base.version.changed.info", versionLabel);
+        }
+
+        updateView(updatedExplanatory);
+        eventBus.post(notification);
+    }
+
+    @Subscribe
+    void toggleLiveDiffingRequired(ToggleLiveDiffingRequiredEvent event) {
+        boolean liveDiffingRequired = event.isLiveDiffingRequired();
+
+        Explanatory updatedExplanatory = updateLiveDiffingRequired(liveDiffingRequired);
+
+        NotificationEvent notification;
+        if (liveDiffingRequired) {
+            String baseRevisionId = updatedExplanatory.getBaseRevisionId();
+            if (StringUtils.isEmpty(baseRevisionId)) {
+                VersionVO versionVO = VersionsUtil.buildVersionVO(Arrays.asList(updatedExplanatory), messageHelper).get(0);
+                updatedExplanatory = updateBaseVersion(versionVO.getDocumentId(), versionVO.getVersionNumber().toString(),
+                        versionVO.getCheckinCommentVO().getTitle());
+                notification = new NotificationEvent(Type.INFO, "document.live.diffing.on.warning", versionVO.getVersionNumber().toString());
+            } else {
+                notification = new NotificationEvent(Type.INFO, "document.live.diffing.on");
+            }
+        } else {
+            notification = new NotificationEvent(Type.INFO, "document.live.diffing.off");
+        }
+
+        updateView(updatedExplanatory);
+        eventBus.post(notification);
+    }
+
+    @Subscribe
     void closeSearchBar(SearchBarClosedEvent event) {
         //Cleanup the session etc
         explanatoryScreen.closeSearchBar();
-        httpSession.removeAttribute("explanatory#"+getDocumentRef());
+        httpSession.removeAttribute("explanatory#" + getDocumentRef());
         eventBus.post(new RefreshDocumentEvent());
     }
 
@@ -1403,4 +1587,25 @@ class ExplanatoryPresenter extends AbstractLeosPresenter {
                 filter(tocItem -> (tocItem.getAknTag().value().equalsIgnoreCase(ExplanatoryStructureType.LEVEL.getType()))).collect(Collectors.toList());
         return tocItems.size() > 0 ? ExplanatoryStructureType.valueOf(tocItems.get(0).getAknTag().value().toUpperCase()) : null;
     }
+
+    private Explanatory updateBaseVersion(String documentId, String versionLabel, String versionTitle) {
+        Map<String, Object> properties = new HashMap<>();
+        properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.BASE_REVISION_ID), documentId + CMIS_PROPERTY_SPLITTER + versionLabel + CMIS_PROPERTY_SPLITTER + versionTitle);
+        Explanatory updatedExplanatory = explanatoryService.updateExplanatory(getDocumentRef(), documentId, properties, true);
+        return updatedExplanatory;
+    }
+
+    private Explanatory updateLiveDiffingRequired(boolean liveDiffingRequired) {
+        Map<String, Object> properties = new HashMap<>();
+        properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.LIVE_DIFFING_REQUIRED), liveDiffingRequired);
+        Explanatory updatedExplanatory = explanatoryService.updateExplanatory(getDocumentRef(), documentId, properties, true);
+        return updatedExplanatory;
+    }
+
+    private void updateView(Explanatory explanatory) {
+        explanatoryScreen.setLiveDiffingRequired(explanatory.isLiveDiffingRequired());
+        explanatoryScreen.setDocumentVersionInfo(getVersionInfo(explanatory));
+        explanatoryScreen.setContent(getEditableXml(explanatory));
+    }
+
 }

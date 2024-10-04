@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,16 +13,16 @@
  */
 package eu.europa.ec.leos.domain.vo;
 
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.document.*;
-import eu.europa.ec.leos.domain.cmis.metadata.AnnexMetadata;
-import eu.europa.ec.leos.domain.cmis.metadata.BillMetadata;
-import eu.europa.ec.leos.domain.cmis.metadata.ExplanatoryMetadata;
-import eu.europa.ec.leos.domain.cmis.metadata.LeosMetadata;
-import eu.europa.ec.leos.domain.cmis.metadata.MemorandumMetadata;
-import eu.europa.ec.leos.domain.cmis.metadata.ProposalMetadata;
-import eu.europa.ec.leos.domain.common.ActType;
-import eu.europa.ec.leos.domain.common.ProcedureType;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.document.*;
+import eu.europa.ec.leos.domain.repository.metadata.AnnexMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.BillMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.ExplanatoryMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.MemorandumMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
 import eu.europa.ec.leos.model.user.Collaborator;
 
 import java.util.*;
@@ -41,17 +41,21 @@ public class DocumentVO {
     private boolean uploaded;
     private String versionSeriesId;
     private String ref;
+    private boolean trackChangesEnabled;
+    private String proposalRef;
 
     private LeosCategory documentType;
-    private ProcedureType procedureType;
-    private ActType actType;
+    private String procedureType;
+    private String actType;
     private List<DocumentVO> childDocuments = new ArrayList<>();
     private List<Collaborator> collaborators = new ArrayList<>();
     private MetadataVO metadata = new MetadataVO();
     private String name;
     private LeosMetadata metadataDocument;
+    private List<DocumentVO> translatedProposals;
 
     private CloneProposalMetadataVO cloneProposalMetadataVO;
+    private Boolean favourite;
 
     public DocumentVO(XmlDocument xmlDocument) {
         if (xmlDocument != null) {
@@ -64,7 +68,7 @@ public class DocumentVO {
             this.documentType = xmlDocument.getCategory();
 
             populateMetadataValues(xmlDocument);
-            // FIXME set remaining properties
+            // FIX ME set remaining properties
         }
     }
 
@@ -72,12 +76,13 @@ public class DocumentVO {
         this.documentType = documentType;
     }
 
-    public DocumentVO(String documentId, String language, LeosCategory docType, String updatedBy, Date updatedOn) {
+    public DocumentVO(String documentId, String language, LeosCategory docType, String updatedBy, Date updatedOn, boolean trackChangesEnabled) {
         this.id = documentId;
         this.language = language;
         this.documentType = docType;
         this.updatedBy = updatedBy;
         this.updatedOn = updatedOn;
+        this.trackChangesEnabled = trackChangesEnabled;
     }
 
     private void populateMetadataValues(XmlDocument xmlDocument) {
@@ -91,7 +96,7 @@ public class DocumentVO {
                 this.getMetadata().setDocTemplate(metadataB.getDocTemplate());
                 this.getMetadata().setTemplateName(metadataB.getTemplate());
                 this.getMetadata().setEeaRelevance(metadataB.getEeaRelevance());
-                
+                this.setRef(metadataB.getRef());
                 break;
             case ANNEX:
                 AnnexMetadata metadataA = ((Annex) xmlDocument).getMetadata()
@@ -111,7 +116,7 @@ public class DocumentVO {
                 this.getMetadata().setDocTemplate(metadataA.getDocTemplate());
                 this.getMetadata().setTemplateName(metadataA.getTemplate());
                 this.getMetadata().setEeaRelevance(metadataA.getEeaRelevance());
-                
+                this.setRef(metadataA.getRef());
                 break;
             case COUNCIL_EXPLANATORY:
                 ExplanatoryMetadata metadataE = ((Explanatory) xmlDocument).getMetadata()
@@ -128,6 +133,7 @@ public class DocumentVO {
                 this.getMetadata().setDocTemplate(metadataE.getDocTemplate());
                 this.getMetadata().setTemplateName(metadataE.getTemplate());
                 this.getMetadata().setEeaRelevance(metadataE.getEeaRelevance());
+                this.setRef(metadataE.getRef());
 
                 break;
             case PROPOSAL:
@@ -135,6 +141,20 @@ public class DocumentVO {
                         .getOrError(() -> "Proposal metadata is required");
                 this.template = metadataP.getTemplate();
                 this.language = metadataP.getLanguage();
+                this.getMetadata().setDocPurpose(metadataP.getPurpose());
+                this.getMetadata().setTemplate(metadataP.getTemplate());
+                this.getMetadata().setDocTemplate(metadataP.getDocTemplate());
+                this.getMetadata().setTemplateName(metadataP.getTemplate());
+                this.getMetadata().setEeaRelevance(metadataP.getEeaRelevance());
+                this.setRef(metadataP.getRef());
+                Proposal proposal = ((Proposal) xmlDocument);
+                if(proposal.isClonedProposal()) {
+                    CloneProposalMetadataVO cloneProposalMetaVO = new CloneProposalMetadataVO();
+                    cloneProposalMetaVO.setClonedProposal(proposal.isClonedProposal());
+                    cloneProposalMetaVO.setOriginRef(proposal.getOriginRef());
+                    cloneProposalMetaVO.setRevisionStatus(proposal.getRevisionStatus());
+                    this.setCloneProposalMetadataVO(cloneProposalMetaVO);
+                }
                 break;
             case MEMORANDUM:
                 MemorandumMetadata metadataM = ((Memorandum) xmlDocument).getMetadata()
@@ -146,7 +166,10 @@ public class DocumentVO {
                 this.getMetadata().setDocTemplate(metadataM.getDocTemplate());
                 this.getMetadata().setTemplateName(metadataM.getTemplate());
                 this.getMetadata().setEeaRelevance(metadataM.getEeaRelevance());
-                
+                this.setRef(metadataM.getRef());
+
+                break;
+            default:
                 break;
         }
     }
@@ -232,12 +255,10 @@ public class DocumentVO {
     }
 
     public LeosCategory getCategory() {
-        return documentType;
+        return getDocumentType();
     }
 
-    public void setCategory(LeosCategory documentType) {
-        this.documentType = documentType;
-    }
+    public void setCategory(LeosCategory documentType) { setDocumentType(documentType); }
 
     public int getDocNumber() {
         return docNumber;
@@ -283,19 +304,19 @@ public class DocumentVO {
         this.metadata = metadataVO;
     }
 
-    public ProcedureType getProcedureType() {
+    public String getProcedureType() {
         return procedureType;
     }
 
-    public void setProcedureType(ProcedureType procedureType) {
+    public void setProcedureType(String procedureType) {
         this.procedureType = procedureType;
     }
 
-    public ActType getActType() {
+    public String getActType() {
         return actType;
     }
 
-    public void setActType(ActType actType) {
+    public void setActType(String actType) {
         this.actType = actType;
     }
 
@@ -305,6 +326,14 @@ public class DocumentVO {
 
     public void addCollaborator(String userLogin, String authority, String userEntity) {
         this.collaborators.add(new Collaborator(userLogin, authority, userEntity));
+    }
+
+    public boolean isTrackChangesEnabled() {
+        return trackChangesEnabled;
+    }
+
+    public void setTrackChangesEnabled(boolean trackChangesEnabled) {
+        this.trackChangesEnabled = trackChangesEnabled;
     }
 
     public List<Collaborator> getCollaborators() {
@@ -364,8 +393,7 @@ public class DocumentVO {
         if (getUpdatedBy() != null ? !getUpdatedBy().equals(that.getUpdatedBy()) : that.getUpdatedBy() != null) return false;
         if (getUpdatedOn() != null ? !getUpdatedOn().equals(that.getUpdatedOn()) : that.getUpdatedOn() != null) return false;
         if (getLanguage() != null ? !getLanguage().equals(that.getLanguage()) : that.getLanguage() != null) return false;
-        if (getTemplate() != null ? !getTemplate().equals(that.getTemplate()) : that.getTemplate() != null) return false;
-        return true;
+        return (getTemplate() != null ? getTemplate().equals(that.getTemplate()) : that.getTemplate() == null);
     }
 
     @Override
@@ -416,5 +444,31 @@ public class DocumentVO {
 
     public LeosMetadata getMetadataDocument() {
         return metadataDocument;
+    }
+
+    public void setProposalRef(String proposalRef) {
+        this.proposalRef = proposalRef;
+    }
+
+    public String getProposalRef() {
+        return proposalRef;
+    }
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonProperty("isFavourite")
+    public Boolean isFavourite() {
+        return favourite;
+    }
+
+    public void setFavourite(Boolean favourite) {
+        this.favourite = favourite;
+    }
+
+    public List<DocumentVO> getTranslatedProposals() {
+        return translatedProposals;
+    }
+
+    public void setTranslatedProposal(List<DocumentVO> translatedProposals) {
+        this.translatedProposals = translatedProposals;
     }
 }

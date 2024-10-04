@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,47 +13,64 @@
  */
 package eu.europa.ec.leos.cmis.mapping;
 
-public enum CmisProperties {
+import eu.europa.ec.leos.domain.common.RepositoryProfileType;
+import eu.europa.ec.leos.repository.RepositoryProfile;
+import eu.europa.ec.leos.repository.mapping.RepositoryProperties;
+import eu.europa.ec.leos.repository.mapping.RepositoryPropertiesMapper;
+import org.springframework.stereotype.Component;
 
-    DOCUMENT_CATEGORY("leos:category"),
-    DOCUMENT_TITLE("leos:title"),               // FIXME maybe move title property to metadata or remove it entirely
-    DOCUMENT_TEMPLATE("leos:template"),
-    DOCUMENT_LANGUAGE("leos:language"),
-    METADATA_REF("metadata:ref"),
-    MILESTONE_COMMENTS("leos:milestoneComments"),
-    INITIAL_CREATED_BY("leos:initialCreatedBy"),
-    INITIAL_CREATION_DATE("leos:initialCreationDate"),
-    JOB_ID("leos:jobId"),
-    JOB_DATE("leos:jobDate"),
-    STATUS("leos:status"),
-    METADATA_STAGE("metadata:docStage"),
-    METADATA_TYPE("metadata:docType"),
-    METADATA_PURPOSE("metadata:docPurpose"),
-    METADATA_DOCTEMPLATE("metadata:docTemplate"),
-    METADATA_EEA_RELEVANCE("metadata:eeaRelevance"),
-    ANNEX_INDEX("annex:docIndex"),
-    ANNEX_NUMBER("annex:docNumber"),
-    ANNEX_TITLE("annex:docTitle"),
-    COLLABORATORS("leos:collaborators"),
-    VERSION_LABEL("leos:versionLabel"),
-    VERSION_TYPE("leos:versionType"),
-    CONTAINED_DOCUMENTS("leos:containedDocuments"),
-    CLONED_PROPOSAL("leos:clonedProposal"),
-    ORIGIN_REF("leos:originRef"),
-    CLONED_FROM("leos:clonedFrom"),
-    REVISION_STATUS("leos:revisionStatus"),
-    CONTRIBUTION_STATUS("leos:contributionStatus"),
-    COMMENTS("leos:comments"),
-    CLONED_MILESTONE_ID("leos:clonedMilestoneId"),
-    BASE_REVISION_ID("leos:baseRevisionId");
+import java.util.HashMap;
+import java.util.Map;
 
-    private String id;
+import static eu.europa.ec.leos.repository.mapping.RepositoryProperties.*;
 
-    CmisProperties(String id) {
-        this.id = id;
+@Component
+@RepositoryProfile(repositoryProfiles = {RepositoryProfileType.DEFAULT, RepositoryProfileType.CMIS})
+public class CmisProperties implements RepositoryPropertiesMapper {
+    private final Map<RepositoryProperties, String> ids = new HashMap();
+
+    public CmisProperties() {
+        ids.put(DOCUMENT_CATEGORY, "leos:category");
+        ids.put(DOCUMENT_TITLE, "leos:title");
+        ids.put(DOCUMENT_TEMPLATE, "leos:template");
+        ids.put(DOCUMENT_LANGUAGE, "leos:language");
+        ids.put(METADATA_REF, "metadata:ref");
+        ids.put(MILESTONE_COMMENTS, "leos:milestoneComments");
+        ids.put(INITIAL_CREATED_BY, "leos:initialCreatedBy");
+        ids.put(INITIAL_CREATION_DATE, "leos:initialCreationDate");
+        ids.put(METADATA_PROCEDURE_TYPE, "metadata:procedureType");
+        ids.put(JOB_ID, "leos:jobId");
+        ids.put(JOB_DATE, "leos:jobDate");
+        ids.put(STATUS, "leos:status");
+        ids.put(METADATA_STAGE, "metadata:docStage");
+        ids.put(METADATA_TYPE, "metadata:docType");
+        ids.put(METADATA_PURPOSE, "metadata:docPurpose");
+        ids.put(METADATA_DOCTEMPLATE, "metadata:docTemplate");
+        ids.put(METADATA_EEA_RELEVANCE, "metadata:eeaRelevance");
+        ids.put(ANNEX_INDEX, "annex:docIndex");
+        ids.put(ANNEX_NUMBER, "annex:docNumber");
+        ids.put(ANNEX_TITLE, "annex:docTitle");
+        ids.put(ANNEX_CLONED_REF, "annex:clonedRef");
+        ids.put(COLLABORATORS, "leos:collaborators");
+        ids.put(VERSION_LABEL, "leos:versionLabel");
+        ids.put(VERSION_TYPE, "leos:versionType");
+        ids.put(CONTAINED_DOCUMENTS, "leos:containedDocuments");
+        ids.put(CLONED_PROPOSAL, "leos:clonedProposal");
+        ids.put(ORIGIN_REF, "leos:originRef");
+        ids.put(CLONED_FROM, "leos:clonedFrom");
+        ids.put(REVISION_STATUS, "leos:revisionStatus");
+        ids.put(CONTRIBUTION_STATUS, "leos:contributionStatus");
+        ids.put(COMMENTS, "leos:comments");
+        ids.put(CLONED_MILESTONE_ID, "leos:clonedMilestoneId");
+        ids.put(BASE_REVISION_ID, "leos:baseRevisionId");
+        ids.put(LIVE_DIFFING_REQUIRED, "leos:liveDiffingRequired");
+        ids.put(TRACK_CHANGES_ENABLED, "leos:trackChangesEnabled");
+        ids.put(CALLBACK_ADDRESS, "leos:callbackAddress");
+        ids.put(IMPORTED, "leos:imported");
     }
 
-    public String getId() {
-        return id;
+    @Override
+    public String getId(RepositoryProperties prop) {
+        return ids.get(prop);
     }
 }

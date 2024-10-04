@@ -10,10 +10,12 @@ import eu.europa.ec.leos.services.numbering.processor.NumberProcessorDepthBasedD
 import eu.europa.ec.leos.services.numbering.processor.NumberProcessorParagraphAndPoint;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessorMandate;
+import eu.europa.ec.leos.services.tracking.TrackChangesContext;
 import eu.europa.ec.leos.services.util.TestUtils;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -37,11 +39,15 @@ public class NumberServiceAnnexMandateTest extends NumberServiceTest {
     protected NumberConfigFactory numberConfigFactory = Mockito.spy(new NumberConfigFactory());
     @InjectMocks
     protected NumberProcessorHandler numberProcessorHandler = new NumberProcessorHandlerMandate();
-    private NumberProcessor numberProcessorArticle = new NumberProcessorArticle(messageHelper, numberProcessorHandler);
-    private NumberProcessor numberProcessorPoint = new NumberProcessorParagraphAndPoint(messageHelper, numberProcessorHandler);
-    private NumberProcessor numberProcessorDefault = new NumberProcessorDefault(messageHelper, numberProcessorHandler);
-    private NumberProcessorDepthBased numberProcessorDepthBasedDefault = new NumberProcessorDepthBasedDefault(messageHelper, numberProcessorHandler);
-    private NumberProcessorDepthBased numberProcessorLevel = new eu.europa.ec.leos.services.numbering.processor.NumberProcessorLevel(messageHelper, numberProcessorHandler);
+    @Mock
+    private eu.europa.ec.leos.security.SecurityContext leosSecurityContext;
+
+    private TrackChangesContext trackChangesContext = new TrackChangesContext();
+    private NumberProcessor numberProcessorArticle = new NumberProcessorArticle(messageHelper, numberProcessorHandler, leosSecurityContext, trackChangesContext);
+    private NumberProcessor numberProcessorPoint = new NumberProcessorParagraphAndPoint(messageHelper, numberProcessorHandler, leosSecurityContext, trackChangesContext);
+    private NumberProcessor numberProcessorDefault = new NumberProcessorDefault(messageHelper, numberProcessorHandler, leosSecurityContext, trackChangesContext);
+    private NumberProcessorDepthBased numberProcessorDepthBasedDefault = new NumberProcessorDepthBasedDefault(messageHelper, numberProcessorHandler, leosSecurityContext, trackChangesContext);
+    private NumberProcessorDepthBased numberProcessorLevel = new eu.europa.ec.leos.services.numbering.processor.NumberProcessorLevel(messageHelper, numberProcessorHandler, leosSecurityContext, trackChangesContext);
     @InjectMocks
     protected List<NumberProcessor> numberProcessors = Mockito.spy(Stream.of(numberProcessorArticle,
             numberProcessorPoint,
@@ -55,7 +61,8 @@ public class NumberServiceAnnexMandateTest extends NumberServiceTest {
     @Before
     public void setup() {
         super.setup();
-        numberService = new NumberServiceMandate(xmlContentProcessor, structureContextProvider, numberProcessorHandler, parentChildConverter);
+        numberService = new NumberServiceMandate(xmlContentProcessor, structureContextProvider, numberProcessorHandler, parentChildConverter,
+                documentLanguageContext);
         ReflectionTestUtils.setField(numberProcessorHandler, "numberConfigFactory", numberConfigFactory);
         ReflectionTestUtils.setField(numberProcessorHandler, "numberProcessorsDepthBased", numberProcessorsDepthBased);
         ReflectionTestUtils.setField(numberProcessorHandler, "numberProcessors", numberProcessors);
@@ -112,6 +119,32 @@ public class NumberServiceAnnexMandateTest extends NumberServiceTest {
         final byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX, "test_numbering_levels_with_deep_numbering_in_annex_cn.xml");
         final byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX, "test_numbering_levels_with_deep_numbering_in_annex_cn_expected.xml");
         byte[] result = numberService.renumberLevel(xmlInput);
+        assertEquals(squeezeXmlAndRemoveAllNS(new String(xmlExpected)), squeezeXmlAndRemoveAllNS(new String(result)));
+    }
+
+    @Test
+    public void test_renumbering_level_with_soft_attributes() {
+        final byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX, "test_renumbering_level_with_soft_attr.xml");
+        final byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX, "test_renumbering_level_with_soft_attr_expected.xml");
+        byte[] result = numberService.renumberLevel(xmlInput);
+        assertEquals(squeezeXmlAndRemoveAllNS(new String(xmlExpected)), squeezeXmlAndRemoveAllNS(new String(result)));
+    }
+
+    @Test
+    public void test_auto_numbering_level_cn_withNegatives() {
+        final byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX, "test_auto_numbering_level_cn_withNegatives.xml");
+        final byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX, "test_auto_numbering_level_cn_withNegatives_expected.xml");
+        byte[] result = xmlContentProcessor.prepareForRenumber(xmlInput);
+        result = numberService.renumberLevel(result);
+        assertEquals(squeezeXmlAndRemoveAllNS(new String(xmlExpected)), squeezeXmlAndRemoveAllNS(new String(result)));
+    }
+
+    @Test
+    public void test_auto_numbering_level_cn_with_soft_attributes() {
+        final byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX, "test_auto_numbering_level_cn_with_soft_attributes.xml");
+        final byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX, "test_auto_numbering_level_cn_with_soft_attributes_expected.xml");
+        byte[] result = xmlContentProcessor.prepareForRenumber(xmlInput);
+        result = numberService.renumberLevel(result);
         assertEquals(squeezeXmlAndRemoveAllNS(new String(xmlExpected)), squeezeXmlAndRemoveAllNS(new String(result)));
     }
 

@@ -1,0 +1,825 @@
+/*
+ * Copyright 2024 European Union
+ *
+ * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+ * You may not use this work except in compliance with the Licence.
+ * You may obtain a copy of the Licence at:
+ *
+ *     https://joinup.ec.europa.eu/software/page/eupl
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the Licence for the specific language governing permissions and limitations under the Licence.
+ */
+; // jshint ignore:line
+define(function leosTrackChangesPluginModule(require) {
+    "use strict";
+
+    // load module dependencies
+    var log = require("logger");
+    var pluginTools = require("plugins/pluginTools");
+    var leosPluginUtils = require("plugins/leosPluginUtils");
+    var trackChanges = require("./leosTrackChanges"), trackChangesStyle = require("./leosTrackChangesStyle"),
+        trackChangesTable = require("./leosTrackChangesTable");
+    var UTILS = require("core/leosUtils");
+    var numberModule = require("plugins/leosNumber/listItemNumberModule");
+
+    var pluginName = "leosTrackChanges";
+
+    var pluginDefinition = {
+        init: function init(editor) {
+            // Plugin not allowed COUNCIL
+            if (editor.LEOS.instanceType === "COUNCIL" || !editor.LEOS.isTrackChangesEnabled) {
+                return;
+            }
+
+            var core = trackChanges.core, actions = trackChanges.actions, style = trackChangesStyle.style, table = trackChangesTable.table;
+            var isTrackChangesShowed = editor.LEOS.isTrackChangesShowed, isTrackChangesEnabled = editor.LEOS.isTrackChangesEnabled;
+            var canUserAcceptChanges = core.canUserAcceptChanges(editor), canUserRejectChanges = core.canUserRejectChanges(editor);
+            var deleteTcStyle = new CKEDITOR.style({ element: core.TRACKCHANGES_ELEMENT, attributes: core.getTrackChangeAttributes(editor, core.DELETE_ACTION) });
+            var originalSelectedElement, selectedElement, handleMutations = false;
+            var handleMutationsDoneBySpellChecker = false, spellCheckerOriginalText, spellCheckerReplacementText;
+
+            // Add toggle display
+            editor.ui.addButton("toggleDisplay", {
+                label: "Toggle track changes display",
+                icon: this.path + "icons/display.png",
+                command: "toggleDisplayCommand",
+                toolbar: "trackChanges",
+                isToggle: isTrackChangesShowed
+            });
+            editor.addCommand("toggleDisplayCommand", {
+                canUndo: false,
+                exec: function(editor) {
+                    isTrackChangesShowed = !isTrackChangesShowed;
+                    this.setState(isTrackChangesShowed ? CKEDITOR.TRISTATE_ON : CKEDITOR.TRISTATE_OFF);
+                    core.updateTrackChangesStyles(core.getUserId(editor), editor.LEOS.proposalRef, isTrackChangesShowed);
+                }
+            });
+
+            // Add context menu accept and reject options
+            if (editor.contextMenu) {
+                editor.addMenuGroup("trackChangesGroup");
+                editor.addMenuItem("acceptOneChangeItem", {
+                    label: "Accept this change",
+                    icon: this.path + "icons/ok.png",
+                    command: "acceptOneChange",
+                    group: "trackChangesGroup"
+                });
+                editor.addMenuItem("rejectOneChangeItem", {
+                    label: "Reject this change",
+                    icon: this.path + "icons/remove.png",
+                    command: "rejectOneChange",
+                    group: "trackChangesGroup"
+                });
+                editor.addMenuItem("acceptSelectedChangesItem", {
+                    label: "Accept selected changes",
+                    icon: this.path + "icons/ok.png",
+                    command: "acceptSelectedChanges",
+                    group: "trackChangesGroup"
+                });
+                editor.addMenuItem("rejectSelectedChangesItem", {
+                    label: "Reject selected changes",
+                    icon: this.path + "icons/remove.png",
+                    command: "rejectSelectedChanges",
+                    group: "trackChangesGroup"
+                });
+                editor.addMenuItem("acceptRowChangeItem", {
+                    label: "Accept this row change",
+                    icon: this.path + "icons/ok.png",
+                    command: "acceptRowChange",
+                    group: "trackChangesGroup"
+                });
+                editor.addMenuItem( "rejectRowChangeItem", {
+                    label: "Reject this row change",
+                    icon: this.path + "icons/remove.png",
+                    command: "rejectRowChange",
+                    group: "trackChangesGroup"
+                });
+                editor.addCommand("acceptOneChange", {
+                    canUndo: true,
+                    exec: function(editor) {
+                        actions.acceptChange(editor, editor.getSelection().getStartElement(), numberModule);
+                    }
+                });
+                editor.addCommand("rejectOneChange", {
+                    canUndo: true,
+                    exec: function(editor) {
+                        actions.rejectChange(editor, editor.getSelection().getStartElement(), numberModule);
+                    }
+                });
+                editor.addCommand("acceptSelectedChanges", {
+                    canUndo: true,
+                    exec: function(editor) {
+                        var tcElements = core.findElementsInSelection(editor.getSelection());
+                        for (var i = tcElements.length - 1; i >= 0; i--) {
+                            actions.acceptChange(editor, tcElements[i], numberModule);
+                        }
+                    }
+                });
+                editor.addCommand("rejectSelectedChanges", {
+                    canUndo: true,
+                    exec: function(editor) {
+                        var tcElements = core.findElementsInSelection(editor.getSelection());
+                        for (var i = tcElements.length - 1; i >= 0; i--) {
+                            actions.rejectChange(editor, tcElements[i], numberModule);
+                        }
+                    }
+                });
+                editor.addCommand("acceptRowChange", {
+                    canUndo: true,
+                    exec: function(editor) {
+                        actions.acceptRowChange(editor, selectedElement);
+                    }
+                });
+                editor.addCommand("rejectRowChange", {
+                    canUndo: true,
+                    exec: function(editor) {
+                        actions.rejectRowChange(editor, selectedElement);
+                    }
+                });
+                editor.contextMenu.addListener(function(element) {
+                    originalSelectedElement = element;
+                    var elementWithPseudoElt = core.getClosestElementWithPseudoElt(element, core.BEFORE);
+                    if (elementWithPseudoElt && (elementWithPseudoElt.getAttribute(core.DATA_AKN_ACTION_NUMBER) || elementWithPseudoElt.getAttribute(core.DATA_AKN_ACTION_ENTER))
+                        && !elementWithPseudoElt.getAttribute(core.ACTION_ATTR) && core.isMouseOverPseudoElt(elementWithPseudoElt, core.BEFORE, editor.LEOS.mousePosition)) {
+                        editor.getSelection().fake(new CKEDITOR.dom.element(elementWithPseudoElt));
+                        if ((elementWithPseudoElt.getAttribute(core.DATA_AKN_ACTION_NUMBER) && !elementWithPseudoElt.getAttribute(leosPluginUtils.DATA_AKN_NUM))
+                            || elementWithPseudoElt.getAttribute(core.DATA_AKN_ACTION_ENTER)) {
+                            return {
+                                acceptOneChangeItem: canUserAcceptChanges ? CKEDITOR.TRISTATE_OFF : CKEDITOR.TRISTATE_DISABLED,
+                                rejectOneChangeItem: canUserRejectChanges ? CKEDITOR.TRISTATE_OFF : CKEDITOR.TRISTATE_DISABLED
+                            };
+                        } else {
+                            return {
+                                acceptOneChangeItem: canUserAcceptChanges ? CKEDITOR.TRISTATE_OFF : CKEDITOR.TRISTATE_DISABLED
+                            };
+                        }
+                    } else {
+                        var tcElement = element.$.closest(core.TRACKCHANGES_TABLE_ROW_ELEMENT_SELECTOR);
+                        if (tcElement) { // Is a track change deleted row
+                            selectedElement = new CKEDITOR.dom.element(tcElement);
+                            return {
+                                acceptRowChangeItem: canUserAcceptChanges ? CKEDITOR.TRISTATE_OFF : CKEDITOR.TRISTATE_DISABLED,
+                                rejectRowChangeItem: canUserRejectChanges ? CKEDITOR.TRISTATE_OFF : CKEDITOR.TRISTATE_DISABLED
+                            };
+                        } else if (editor.getSelection().isCollapsed() && (element.getAttribute(core.ACTION_ATTR) === core.INSERT_ACTION)
+                            && (element.getAttribute(core.DATA_AKN_SOFTACTION) === core.SOFTACTION_MOVE_FROM)) {
+                            return {
+                                acceptOneChangeItem: canUserAcceptChanges ? CKEDITOR.TRISTATE_OFF : CKEDITOR.TRISTATE_DISABLED,
+                                rejectOneChangeItem: canUserRejectChanges ? CKEDITOR.TRISTATE_OFF : CKEDITOR.TRISTATE_DISABLED
+                            };
+                        } else if ((editor.getSelection().isCollapsed() || element.$.classList.contains("cke_widget_inline")) && !core.isInsideTrackedDeletedOrSoftMovedToElement(editor)) {
+                            tcElement = element.$.closest(core.TRACKCHANGES_ELEMENT_SELECTOR);
+                            if (tcElement) {
+                                editor.getSelection().fake(new CKEDITOR.dom.element(tcElement));
+                                return {
+                                    acceptOneChangeItem: canUserAcceptChanges ? CKEDITOR.TRISTATE_OFF : CKEDITOR.TRISTATE_DISABLED,
+                                    rejectOneChangeItem: canUserRejectChanges ? CKEDITOR.TRISTATE_OFF : CKEDITOR.TRISTATE_DISABLED
+                                };
+                            }
+                        } else if (!editor.getSelection().isCollapsed()) {
+                            var tcElements = core.findElementsInSelection(editor.getSelection());
+                            if (tcElements.length > 0) {
+                                return {
+                                    acceptSelectedChangesItem: canUserAcceptChanges ? CKEDITOR.TRISTATE_OFF : CKEDITOR.TRISTATE_DISABLED,
+                                    rejectSelectedChangesItem: canUserRejectChanges ? CKEDITOR.TRISTATE_OFF : CKEDITOR.TRISTATE_DISABLED
+                                };
+                            }
+                        }
+                    }
+                });
+            }
+
+            editor.on("change", function(event) {
+                actions.handleEnterInTrackChanges(event.editor);
+            }, null, null, 100);
+
+            editor.on("handleTcIndent", function (event) {
+                if (isTrackChangesEnabled) {
+                    var element = event.data.data;
+                    core.setOriginalNumber(element, event.data.previousNumber);
+                    if ((element.getAttribute(core.DATA_AKN_TC_ORIGINAL_NUMBER) !== core.UNNUMBERED)
+                        && (element.getAttribute(core.DATA_AKN_TC_ORIGINAL_NUMBER) !== core.NEW)
+                        && element.getAttribute(leosPluginUtils.DATA_AKN_NUM)) {
+                        if (element.getAttribute(core.DATA_AKN_TC_ORIGINAL_NUMBER) !== element.getAttribute(leosPluginUtils.DATA_AKN_NUM)) {
+                            core.addTrackChangesAttributesForNumbering(editor, element, core.INSERT_ACTION);
+                        } else {
+                            core.removeTrackChangesAttributesForNumbering(element);
+                        }
+                    } else if ((element.getAttribute(core.DATA_AKN_TC_ORIGINAL_NUMBER) !== core.UNNUMBERED)
+                        && (element.getAttribute(core.DATA_AKN_TC_ORIGINAL_NUMBER) !== core.NEW)
+                        && !element.getAttribute(leosPluginUtils.DATA_AKN_NUM)) {
+                        core.addTrackChangesAttributesForNumbering(editor, element, core.DELETE_ACTION);
+                    } else if (element.getAttribute(core.DATA_AKN_TC_ORIGINAL_NUMBER) === core.UNNUMBERED) {
+                        if (element.getAttribute(leosPluginUtils.DATA_AKN_NUM)) {
+                            core.addTrackChangesAttributesForNumbering(editor, element, core.INSERT_ACTION);
+                        } else if (element.getAttribute(core.DATA_AKN_ACTION_ENTER) !== core.DELETE_ACTION) {
+                            core.removeTrackChangesAttributesForNumbering(element);
+                        }
+                    } else if (element.getAttribute(core.DATA_AKN_TC_ORIGINAL_NUMBER) === core.NEW) {
+                        core.addTrackChangesAttributesForNumbering(editor, element, core.INSERT_ACTION);
+                    }
+                }
+            });
+
+            editor.on("handleTrackTraceForEnterCreated", function (event) {
+                if (isTrackChangesEnabled) {
+                    var editor = event.editor;
+                    var selection = editor.getSelection();
+                    var ranges = selection && selection.getRanges();
+                    var range = ranges && ranges[0];
+                    var el = range && range.startContainer;
+                    if (el) {
+                        core.addTrackChangesAttributesForEnter(editor, el, core.INSERT_ACTION);
+                    }
+                }
+            });
+
+            editor.on("handleTrackTraceForEnterDeleted", function (event) {
+                function getElementToSetAttributes(element) {
+                    var elementToSetAttribute = element;
+                    if (elementToSetAttribute.type === CKEDITOR.NODE_TEXT) { elementToSetAttribute = elementToSetAttribute.getParent() }
+                    while (elementToSetAttribute.getName() !== 'li' && elementToSetAttribute.getName() !== 'p' && elementToSetAttribute.getParent()) {
+                        elementToSetAttribute = elementToSetAttribute.getParent();
+                    }
+                    if (leosPluginUtils.isListIntroAndFirstSubparaOfPointOrPara(elementToSetAttribute)) {
+                        elementToSetAttribute = getElementToSetAttributes(elementToSetAttribute.getParent());
+                    }
+                    return elementToSetAttribute;
+                }
+                if (isTrackChangesEnabled) {
+                    var element = event.data;
+                    var elementToSetAttribute = getElementToSetAttributes(element.startContainer);
+
+                    // Not add the attributes if the attributes are already there
+                    if (elementToSetAttribute.getAttribute(core.DATA_AKN_ACTION_ENTER) !== core.DELETE_ACTION) {
+                        core.addTrackChangesAttributesForEnter(editor, elementToSetAttribute, core.DELETE_ACTION);
+                        if (elementToSetAttribute.getAttribute(leosPluginUtils.DATA_AKN_NUM)) {
+                            core.addTrackChangesAttributesForNumbering(editor, elementToSetAttribute, core.DELETE_ACTION);
+                        } else {
+                            elementToSetAttribute.setAttribute(core.DATA_AKN_TC_ORIGINAL_NUMBER, core.UNNUMBERED);
+                        }
+                        editor.fire("change");
+                    }
+                }
+            });
+
+            editor.on("setOriginalTcNumber", function (event) {
+                if (isTrackChangesEnabled) {
+                    var element = event.data.data;
+                    var previousNumber = event.data.previousNumber;
+                    core.setOriginalNumber(element, previousNumber);
+                }
+            });
+
+            // Update toggle display state when editor has focus
+            editor.on("focus", function () {
+                editor.getCommand("toggleDisplayCommand")
+                    .setState(isTrackChangesShowed ? CKEDITOR.TRISTATE_ON : CKEDITOR.TRISTATE_OFF);
+            });
+
+            editor.on("toDataFormat", function(event) {
+                event.data.dataValue = event.data.dataValue.replace(/leos:title="([\s\S][^:]+?)"/g, "leos:title=\"$1 : " + core.getDateFormat() + "\"");
+                event.data.dataValue = event.data.dataValue.replace(/leos:title-number="([\s\S][^:]+?)"/g, "leos:title-number=\"$1 : " + core.getDateFormat() + "\"");
+                event.data.dataValue = event.data.dataValue.replace(/leos:title-enter="([\s\S][^:]+?)"/g, "leos:title-enter=\"$1 : " + core.getDateFormat() + "\"");
+                event.data.dataValue = event.data.dataValue.replace(/xml:id="XtempXtcX([\s\S][^:]+?)"/g, "");
+            }, null, null, 15);
+
+            editor.on("toHtml", function() {
+                $(editor.editable().$).find("[data-akn-action='delete']").attr("data-wsc-ignore-checking", "true");
+            }, null, null, 15);
+
+            // Bind events if the Dom is ready!
+            editor.on("contentDom", function() {
+
+                var editable = editor.editable();
+
+                // Initialize styles with selected track changes showed option
+                core.updateTrackChangesStyles(core.getUserId(editor), editor.LEOS.proposalRef, isTrackChangesShowed);
+
+                // Attach key listeners for table
+                table.keyboardIntegration(editor);
+
+                // Used for CTRL-X, to get the content BEFORE been deleted
+                editable.attachListener(editor.document, "keydown", function(e) {
+                    if (!CKEDITOR.dialog?.getCurrent() && isTrackChangesEnabled && !core.isInsideTrackedHigherElement(editor, core.getUserId(editor)) &&
+                        (editor.getSelection().getRanges().length > 0)) {
+                        var event = new EventWrapper(e);
+                        if (e.data.$.ctrlKey && event.getKeyCode() === UTILS.KEYS.KEY_X) {
+                            editor.execCommand("copy");
+                            style.apply(editor, deleteTcStyle);
+                            var range = editor.getSelection().getRanges()[0];
+                            range.collapse(false);
+                            range.select();
+                            event.getInstance().data.preventDefault();
+                            event.getInstance().stop();
+                        }
+                        if (e.data.$.ctrlKey && event.getKeyCode() === UTILS.KEYS.KEY_V) {
+                            style.apply(editor, insertTcStyle);
+                            var range = editor.getSelection().getRanges()[0];
+                            range.collapse(false);
+                            range.select();
+                            event.getInstance().data.preventDefault();
+                            event.getInstance().stop();
+                        }
+                        
+                        if ((event.getKeyCode() === UTILS.KEYS.KEY_DELETE) || (event.getKeyCode() === UTILS.KEYS.KEY_BACKSPACE)) {
+                            editor.element.fire("input", new CKEDITOR.dom.event(new InputEvent("input")));
+                        }
+                    }
+                });
+
+                // Delete functionality - key - catch snapshots
+                editable.attachListener(editor, "key", function(e) {
+                    if (!CKEDITOR.dialog?.getCurrent() && isTrackChangesEnabled && !core.isInsideTrackedHigherElement(editor, core.getUserId(editor)) &&
+                        (editor.getSelection().getRanges().length > 0)) {
+
+                        var event = new EventWrapper(e);
+
+                        // On delete functionality(prevents/backup of text)
+                        if ((event.getKeyCode() === UTILS.KEYS.KEY_DELETE) || (event.getKeyCode() === UTILS.KEYS.KEY_BACKSPACE)) {
+
+                            if (core.isInsideTrackedDeletedOrSoftMovedToElement(editor)) { // Modifications inside a tracked element(no span) is not allowed
+                                event.getInstance().data.domEvent.preventDefault();
+                                event.getInstance().stop();
+                                return;
+                            }
+
+                            editor.getSelection().getRanges()[0].optimize();
+                            var range = editor.getSelection().getRanges()[0];
+                            var deleteKey = (event.getKeyCode() === UTILS.KEYS.KEY_BACKSPACE);
+
+                            if (!deleteKey) {
+                                var elementToDelete = range.getPreviousNode();
+                                if (elementToDelete.type === CKEDITOR.NODE_TEXT && elementToDelete.$.textContent.replace(/\u200B/g,'') === '' && elementToDelete.getParent().getAttribute(core.DATA_AKN_ACTION_ENTER) === 'insert') {
+                                    return;
+                                }
+                            }
+
+                            var originalBackspace = false;
+                            if (range.collapsed && range.startContainer.$.attributes && range.startContainer.$.attributes[leosPluginUtils.DATA_REJECT_INSERTED_ENTER]) {
+                                var previousHtml = range.startContainer.getHtml();
+                                range.startContainer.setText(" ");
+                                range.startContainer.appendHtml(previousHtml);
+                                originalBackspace = true;
+                            }
+                            if (!deleteKey && range.collapsed && range.startOffset === 0 && range.endOffset === 0 && range.startContainer.type === CKEDITOR.NODE_TEXT) {
+                                var originalRange = range;
+                                while (range.startContainer.$.localName !== "p" && range.startContainer.$.localName !== "li") {
+                                    core.setToPosition(editor, range.startContainer, CKEDITOR.POSITION_BEFORE_START);
+                                    range = editor.getSelection().getRanges()[0];
+                                }
+                                if (range.startOffset !== 0 || range.endOffset !== 0) {
+                                    range = originalRange;
+                                }
+                            }
+                            if (!deleteKey && range.collapsed && range.startOffset === 0 && range.endOffset === 0
+                                && range.startContainer.$.attributes && range.startContainer.$.attributes[core.DATA_AKN_ACTION_ENTER]
+                                && range.startContainer.$.attributes[core.DATA_AKN_ACTION_ENTER].value === core.INSERT_ACTION) {
+                                var previousHtml = range.startContainer.getHtml();
+                                range.startContainer.setText(" ");
+                                range.startContainer.appendHtml(previousHtml);
+                                originalBackspace = true;
+                            }
+                            if (!originalBackspace) {
+
+                                if ((range.collapsed && actions.selectElementToDelete(deleteKey, editor)) || !range.collapsed) {
+
+                                    style.apply(editor, deleteTcStyle);
+
+                                    range = editor.getSelection().getRanges()[0];
+                                    range.collapse(!deleteKey);
+                                    range.select();
+
+                                    editor.fire("change");
+                                }
+
+                                event.getInstance().data.domEvent.preventDefault();
+                                event.getInstance().stop();
+
+                            }
+
+                        }
+                    }
+                }, null, null, 9);
+
+                // - Prevent of insert in Delete
+                // - Insert functionality
+                editable.attachListener(editor.document, "keypress", function(e) {
+                    var event = new EventWrapper(e);
+                    var character = event.getChar();
+                    if (!CKEDITOR.dialog?.getCurrent() && character && !e.data.$.ctrlKey && !e.data.$.metaKey
+                        && (event.getKeyCode() != UTILS.KEYS.KEY_DELETE) && (event.getKeyCode() != UTILS.KEYS.KEY_BACKSPACE) && (event.getKeyCode() != 29)) { // Do not capture CTRL hotkeys & escape
+                        if (core.isInsideTrackedDeletedOrSoftMovedToElement(editor)) { // Modifications inside a tracked element(no span) is not allowed
+                            event.getInstance().data.preventDefault();
+                            return;
+                        }
+                        if (isTrackChangesEnabled) {
+                            if (!editor.getSelection().isCollapsed()) {
+                                editor.fire("saveSnapshot");
+                                style.apply(editor, deleteTcStyle);
+                                var endContainer = editor.getSelection().getRanges()[0].endContainer; // Collapse range to write at end
+                                core.setToEditablePosition(editor, endContainer, core.CARET_END);
+                                editor.fire("saveSnapshot");
+                            }
+                            if (actions.insertNewData(editor, character)) { // Inserts the new data
+                                event.getInstance().data.preventDefault(); // Prevent standard insert
+                            }
+                        } else {
+                            var tcElement = core.isInsideTrackChangeElement(editor);
+                            if (tcElement) {
+                                var newTcElement = core.insertTrackChangeElement(editor, core.INSERT_ACTION, character, core.CARET_END);
+                                core.breakParentAndMoveTo(editor, newTcElement, tcElement, core.CARET_END);
+                                newTcElement.remove();
+                                editor.insertHtml(character, "text");
+
+                                event.getInstance().data.preventDefault(); // Prevent standard insert
+                            }
+                        }
+                    }
+                });
+
+                // Prevent dropping and dragging text
+                editable.attachListener(editor.document, "drop", function(e) {
+                    e.data.preventDefault();
+                });
+
+                editable.attachListener(editor.document, "dragstart", function(e) {
+                    e.data.preventDefault();
+                });
+
+                editor.on("paste", function(e) {
+                    if (!CKEDITOR.dialog?.getCurrent() && isTrackChangesEnabled) {
+                        var jElement = $("<div/>").html(e.data.dataValue);
+                        $(jElement).find(core.TRACKCHANGES_ELEMENT + "[data-akn-action='delete']").remove();
+                        var text = jElement.html();
+                        var el = core.buildTrackChangeElement(editor, core.INSERT_ACTION, text, true);
+                        if (editor.getSelection().getSelectedText().length > 0) { // On delete selection
+                            var delEl = core.buildTrackChangeElement(editor, core.DELETE_ACTION, core.getSelectedHtml(editor), true);
+                            e.data.dataValue = delEl.$.outerHTML + el.$.outerHTML;
+                        } else { // Normal paste flow with track changes
+                            e.data.dataValue = el.$.outerHTML;
+                        }
+                        editor.insertHtml(e.data.dataValue, "html");
+                        e.cancel();
+                    }
+                });
+
+            });
+
+            // Catch toolbar buttons commands before execution
+            editor.on("beforeCommandExec", function(event) {
+                switch (event.data.name) {
+                    case "bold":
+                    case "italic":
+                    case "subscript":
+                    case "superscript":
+                        if (isTrackChangesEnabled && editor.LEOS.isTrackChangesStyleFormattingEnabled) {
+                            var formatStyleToBeApplied = style.FORMAT_STYLES.find(s => s.event === event.data.name);
+                            if (event.data.command.state == CKEDITOR.TRISTATE_OFF) {
+                                style.apply(editor, formatStyleToBeApplied.style);
+                                editor.fire("change");
+                                return false;
+                            } else if (event.data.command.state == CKEDITOR.TRISTATE_ON) {
+                                //TODO: Check style definition. Custom or default implementation no works with it.
+                                //style.remove(editor, formatStyleToBeApplied.style);
+                                //editor.removeStyle(formatStyleToBeApplied.style);
+                            }
+                        }
+                        break;
+                    case "authorialNoteWidget":
+                    case "leosCrossReferenceWidget":
+                    case "mathjax":
+                    case "table":
+                        if ((editor.getSelection().isCollapsed() && (core.isInsideTrackChangeElement(editor, core.DELETE_ACTION)
+                                || core.isInsideTrackedDeletedOrSoftMovedToElement(editor))) || !editor.getSelection().isCollapsed()) {
+                            return false;
+                        }
+                        break;
+                    case "specialchar":
+                        if (core.isInsideTrackChangeElement(editor, core.DELETE_ACTION) || core.isInsideTrackedDeletedOrSoftMovedToElement(editor)) {
+                            return false;
+                        }
+                        break;
+                    case "tableDelete":
+                    case "rowDelete":
+                    case "rowInsertBefore":
+                    case "rowInsertAfter":
+                        if (isTrackChangesEnabled) {
+                            if (editor.getSelection().isCollapsed() && originalSelectedElement) {
+                                editor.getSelection().fake(originalSelectedElement);
+                                originalSelectedElement = null;
+                            }
+                            table.execCustomCommand(editor, event.data.name);
+                            editor.getSelection().fake(new CKEDITOR.dom.element(editor.editable().$.firstChild));
+                            editor.fire("change");
+                            return false;
+                        }
+                        break;
+                    case "cut":
+                        style.apply(editor, deleteTcStyle);
+                        var range = editor.getSelection().getRanges()[0];
+                        range.collapse(false);
+                        range.select();
+                        editor.fire("change");
+                        return false;
+                    case "enter":
+                        var trackedDeletedOrMovedToElement = core.isInsideTrackedDeletedOrSoftMovedToElement(editor);
+                        if (trackedDeletedOrMovedToElement) {
+                            core.setToEditablePosition(editor, trackedDeletedOrMovedToElement, core.CARET_END);
+                        }
+                        break;
+                }
+            });
+
+            editor.on("afterCommandExec", function(event) {
+                if (event.data.name === "enter") {
+                    var elementToRemoveAttribute = event.editor.getSelection().getStartElement().$.closest("li");
+                    if (elementToRemoveAttribute) {
+                        elementToRemoveAttribute.removeAttribute(core.DATA_AKN_TC_ORIGINAL_NUMBER);
+                        elementToRemoveAttribute.removeAttribute(core.DATA_AKN_ACTION_ENTER);
+                        event.editor.fire("handleTcIndent", { data: elementToRemoveAttribute, previousNumber: elementToRemoveAttribute.getAttribute(leosPluginUtils.DATA_AKN_NUM) });
+                    }
+                }
+            }, null, null, 15);
+
+            // Implementation for tracking special characters
+            // Handle element added by authorial note, references, mathjax and table
+            CKEDITOR.on("dialogDefinition", function(event) {
+                if (isTrackChangesEnabled) {
+                    switch (event.data.name) {
+                        case "specialchar":
+                            var onChoice = function(event) {
+                                var target, value;
+                                if (event.data)
+                                    target = event.data.getTarget();
+                                else
+                                    target = new CKEDITOR.dom.element(event);
+
+                                if (target.getName() == "a" && (value = target.getChild(0).getHtml())) {
+                                    target.removeClass("cke_light_background");
+                                    dialog.hide();
+
+                                    // We must use "insertText" here to keep text styled.
+                                    var span = editor.document.createElement("span");
+                                    span.setHtml(value);
+
+                                    // Special character tracking
+                                    if (!editor.getSelection().isCollapsed()) {
+                                        style.apply(editor, deleteTcStyle);
+                                        var endContainer = editor.getSelection().getRanges()[0].endContainer;
+                                        core.setToEditablePosition(editor, endContainer, core.CARET_END);
+                                    }
+                                    if (!actions.insertNewData(editor, span.getText())) {
+                                        editor.insertText(span.getText());
+                                    }
+                                }
+                            };
+                            var onClick = CKEDITOR.tools.addFunction(onChoice);
+                            var dialog = event.data.definition.dialog;
+                            dialog.on("show", function() {
+                                var specialCharElements = document.getElementsByClassName("cke_specialchar");
+                                for (var i = 0; i < specialCharElements.length; i++) {
+                                    specialCharElements[i].removeAttribute("onkeydown");
+                                    specialCharElements[i].setAttribute("onclick","CKEDITOR.tools.callFunction(" + onClick + ", this); return false;");
+                                }
+                            });
+                            break;
+                        case "authorialNoteDialog":
+                        case "leosCrossReferenceDialog":
+                        case "mathjax":
+                            var dialog = event.data.definition.dialog;
+                            dialog.on("ok", function(event) {
+                                selectedElement = core.clone(event.sender._.editor.getSelection().getSelectedElement());
+                                handleMutations = true;
+                            });
+                            break;
+                        case "table":
+                            var dialog = event.data.definition.dialog;
+                            dialog.on("ok", function() {
+                                handleMutations = true;
+                            });
+                            break;
+                    }
+                }
+            });
+
+            // Handle widgets deletion
+            editor.widgets.on("instanceCreated", function instanceCreated(event) {
+                if (isTrackChangesEnabled) {
+                    var widget = event.data;
+                    widget.on("key", function(event) {
+                        if ((event.data.keyCode === UTILS.KEYS.KEY_DELETE) || (event.data.keyCode === UTILS.KEYS.KEY_BACKSPACE)) {
+                            var widgetElement = event.sender.element.$.closest(".cke_widget_inline");
+                            editor.getSelection().selectElement(new CKEDITOR.dom.element(widgetElement));
+                            if (!core.isInsideTrackChangeElement(editor, core.DELETE_ACTION)) {
+                                style.apply(editor, deleteTcStyle);
+                            }
+                            // If widget is not removed then set new position
+                            if (editor.getSelection().getRanges()[0].startOffset !== editor.getSelection().getRanges()[0].endOffset) {
+                                core.setToEditablePosition(editor, editor.getSelection().getSelectedElement(),
+                                    event.data.keyCode === UTILS.KEYS.KEY_BACKSPACE ? core.CARET_END : core.CARET_START);
+                            }
+                            event.cancel();
+                        } else if ((event.data.keyCode === UTILS.KEYS.KEY_ENTER) &&
+                                core.isInsideTrackChangeElement(editor, core.DELETE_ACTION)) {
+                            event.cancel(); // Prevent open widget dialog
+                        }
+                    });
+                    widget.on("doubleclick", function(event) {
+                        if (editor.getSelection().getSelectedElement() &&
+                                core.isInsideTrackChangeElement(editor, core.DELETE_ACTION)) {
+                            event.cancel(); // Prevent open widget dialog
+                        }
+                    });
+                }
+            }, null, null, 11);
+
+            // Add observer to CKEditor when data is received
+            editor.on("receiveData", function() {
+                function processModification(target) {
+                    editor.getSelection().selectElement(target);
+                    if (!core.isInsideTrackChangeElement(editor)) {
+                        selectedElement.insertBefore(target);
+                        style.apply(editor, deleteTcStyle);
+                        core.setToEditablePosition(editor, target, core.CARET_END);
+                        if (actions.insertNewData(editor, target.$.outerHTML)) {
+                            target.remove();
+                        }
+                    }
+                }
+                function findFirstDiffPos(original, modified, replacementWord) {
+                    if (original === modified) return -1;
+                    for (var diffPos = 0; original[diffPos] == modified[diffPos]; diffPos++) {}
+                    var maxBackwardPos = diffPos - replacementWord.length;
+                    while ((diffPos >= 0) && !modified.substring(diffPos).startsWith(replacementWord)) {
+                        if (diffPos <= maxBackwardPos) {
+                            return -1;
+                        }
+                        diffPos--;
+                    }
+                    return diffPos;
+                }
+                function processMutations(mutations) {
+                    if (handleMutations) {
+                        handleMutations = false;
+                        for (var mutation of mutations) {
+                            if (mutation.type === "childList") {
+                                for (var node of mutation.addedNodes) {
+                                    if (!(node instanceof HTMLElement)) continue;
+                                    if (node.classList.contains("cke_widget_authorialNoteWidget") || node.classList.contains("cke_widget_mathjax") ||
+                                            node.classList.contains("cke_widget_leosCrossReferenceWidget")) {
+                                        core.setToEditablePosition(editor, new CKEDITOR.dom.element(node), core.CARET_END);
+                                        if (actions.insertNewData(editor, node.outerHTML)) {
+                                            node.remove();
+                                        }
+                                        break;
+                                    } else if ((node.tagName === "TABLE") && !node.id) { // It is a new table
+                                        var rows = node.querySelectorAll("tr");
+                                        rows.forEach(function (row) {
+                                            if (!row.getAttribute(core.UID_ATTR)) {
+                                                core.addTrackChangesAttributes(editor, row, core.INSERT_ACTION);
+                                            }
+                                        });
+                                        break;
+                                    } else if (node.tagName === "REF") {
+                                        var target = node.closest(".cke_widget_inline");
+                                        if (target && target.classList.contains("cke_widget_leosCrossReferenceWidget")) { // Cross-reference modification
+                                            processModification(new CKEDITOR.dom.element(target));
+                                        }
+                                        break;
+                                    }
+                                }
+                            } else if (mutation.type === "attributes") {
+                                var target = mutation.target.closest(".cke_widget_inline");
+                                if (target && (target.classList.contains("cke_widget_authorialNoteWidget") || // Authorial note and Math modification
+                                        target.classList.contains("cke_widget_mathjax"))) {
+                                    processModification(new CKEDITOR.dom.element(target));
+                                }
+                                break;
+                            }
+                        }
+                    } else if (handleMutationsDoneBySpellChecker) {
+                        handleMutationsDoneBySpellChecker = false;
+                        for (var mutation of mutations) {
+                            if ((mutation.type === "characterData") && mutation.target.parentElement) {
+                                var parentElement = mutation.target.parentElement;
+                                var targetTextNode = new CKEDITOR.dom.text(mutation.target);
+                                editor.getSelection().selectElement(targetTextNode);
+                                if (!core.isInsideTrackChangeElement(editor)) {
+                                    if (mutation.oldValue) {
+                                        var diffPos = findFirstDiffPos(mutation.oldValue, mutation.target.data, spellCheckerReplacementText);
+                                        if (diffPos >= 0) {
+                                            var startTextNode = new CKEDITOR.dom.text(mutation.target.data.substring(0, diffPos));
+                                            startTextNode.insertBefore(targetTextNode);
+                                            var finalTextNode = new CKEDITOR.dom.text(mutation.target.data.substring(diffPos + spellCheckerReplacementText.length));
+                                            finalTextNode.insertAfter(targetTextNode);
+                                        }
+                                        var originalTextNode = new CKEDITOR.dom.text(spellCheckerOriginalText);
+                                        originalTextNode.insertBefore(targetTextNode);
+                                        editor.getSelection().selectElement(originalTextNode);
+                                        style.apply(editor, deleteTcStyle);
+                                        if (diffPos >= 0) {
+                                            core.setToEditablePosition(editor, originalTextNode, core.CARET_END);
+                                            if (actions.insertNewData(editor, spellCheckerReplacementText)) {
+                                                targetTextNode.remove();
+                                            }
+                                        }
+                                    } else {
+                                        var originalTextNode = new CKEDITOR.dom.text(spellCheckerOriginalText);
+                                        originalTextNode.insertBefore(targetTextNode);
+                                        editor.getSelection().selectElement(originalTextNode);
+                                        style.apply(editor, deleteTcStyle);
+                                        core.setToEditablePosition(editor, originalTextNode, core.CARET_END);
+                                        if (actions.insertNewData(editor, spellCheckerReplacementText)) {
+                                            targetTextNode.remove();
+                                        }
+                                    }
+                                }
+                                editor.getSelection().fake(new CKEDITOR.dom.element(parentElement));
+                                break;
+                            }
+                        }
+                    }
+                }
+                function processSpellCheckerMutationsOnContextMenu(mutations) {
+                    for (var mutation of mutations) {
+                        if (mutation.type === "childList") {
+                            for (var node of mutation.addedNodes) {
+                                var menuButton = $(node).children("button").first();
+                                if (menuButton) {
+                                    menuButton.on("click", function() {
+                                        handleMutationsDoneBySpellChecker = true;
+                                        spellCheckerReplacementText = this.getAttribute("title");
+                                        editor.fire("change"); // To enable ckeditor save buttons for spellchecker text replacement
+                                    });
+                                    menuButton.on("mouseenter", function() {
+                                        handleMutationsDoneBySpellChecker = false;
+                                        editor.getSelection().getStartElement().$.normalize(); // If user clicks on the text several text nodes are created causing several character data mutations
+                                        var selectedSpellCheckerProblemElement = $("div.wsc-contenteditable-mirror").find(".wsc-problem-text--active:first").get(0);
+                                        spellCheckerOriginalText = selectedSpellCheckerProblemElement.getAttribute("data-spelling-word") ?? selectedSpellCheckerProblemElement.getAttribute("data-grammar-phrase");
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
+                if (editor.LEOS.isSpellCheckerEnabled) {
+                    setTimeout(function() {
+                        var spellCheckerContextMenuRootElement = $("div.wsc-contextmenu").get(0);
+                        if (spellCheckerContextMenuRootElement && !spellCheckerContextMenuRootElement.mutationObserver) {
+                            spellCheckerContextMenuRootElement.mutationObserver = new MutationObserver(processSpellCheckerMutationsOnContextMenu);
+                            spellCheckerContextMenuRootElement.mutationObserver.observe(spellCheckerContextMenuRootElement,
+                                { childList: true, subtree: true });
+                        }
+                    }, 2500);
+                }
+                if (isTrackChangesEnabled) {
+                    var rootElement = editor.editable().$;
+                    if (rootElement && !rootElement.mutationObserver) {
+                        rootElement.mutationObserver = new MutationObserver(processMutations);
+                        rootElement.mutationObserver.observe(rootElement, { childList: true, subtree: true,
+                            attributes: true, attributeFilter: [ "data-cke-widget-data" ], characterData: true, characterDataOldValue: true });
+                    }
+                }
+            });
+        }
+    }
+
+    var EventWrapper = function(_event) {
+        var event = function() {
+            return _event || window.event;
+        }
+        this.getInstance = function() {
+            return event();
+        }
+        this.getChar = function() {
+            var charCode = getCharCode();
+            if (charCode === 0) {
+                return null;
+            }
+            return String.fromCharCode(charCode);
+        }
+        this.getKeyCode = function() {
+            var e = event();
+            var charCode = e.data.domEvent ? e.data.domEvent.$.keyCode : (e.data.$ ? e.data.$.keyCode : e.data.keyCode);
+            return charCode;
+        }
+        var getCharCode = function() {
+            var e = event();
+            var charCode = (CKEDITOR.env.ie ? (e.data.domEvent ? e.data.domEvent.$.keyCode : e.data.$.keyCode) : (e.data.domEvent ? e.data.domEvent.$.charCode : e.data.$.charCode));
+            return charCode;
+        }
+    };
+
+    pluginTools.addPlugin(pluginName, pluginDefinition);
+
+    // return plugin module
+    var pluginModule = {
+        name : pluginName,
+        trackChanges: trackChanges
+    };
+
+    return pluginModule;
+});

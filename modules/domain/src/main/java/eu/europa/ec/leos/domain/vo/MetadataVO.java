@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -19,6 +19,7 @@ public class MetadataVO {
     private String docStage;
     private String docType;
     private String docPurpose;
+    private String docVersion;
     private String packageTitle;
     private String internalRef;
     private SecurityLevel securityLevel = SecurityLevel.STANDARD;
@@ -26,10 +27,13 @@ public class MetadataVO {
     private boolean eeaRelevance;
     private String templateName;
     private String template;
+    private String docTemplateCategory;
     private String docTemplate;
     private String title;
     private String index;
     private String number;
+    private String callbackAddress;
+    private boolean imported;
 
     public MetadataVO() {
     }// added for early binding
@@ -65,6 +69,14 @@ public class MetadataVO {
 
     public void setDocPurpose(String docPurpose) {
         this.docPurpose = docPurpose;
+    }
+
+    public String getDocVersion() {
+        return docVersion;
+    }
+
+    public void setDocVersion(String docVersion) {
+        this.docVersion = docVersion;
     }
 
     public String getPackageTitle() {
@@ -159,6 +171,30 @@ public class MetadataVO {
         this.docTemplate = docTemplate;
     }
 
+    public String getDocTemplateCategory() {
+        return docTemplateCategory;
+    }
+
+    public void setDocTemplateCategory(String docTemplateCategory) {
+        this.docTemplateCategory = docTemplateCategory;
+    }
+
+    public String getCallbackAddress() {
+        return callbackAddress;
+    }
+
+    public void setCallbackAddress(String callbackAddress) {
+        this.callbackAddress = callbackAddress;
+    }
+
+    public boolean isImported() {
+        return imported;
+    }
+
+    public void setImported(boolean imported) {
+        this.imported = imported;
+    }
+
     public void clean() {
         this.setDocStage(null);
         this.setDocType(null);
@@ -170,9 +206,12 @@ public class MetadataVO {
         this.setTemplateName(null);
         this.setTemplate(null);
         this.setDocTemplate(null);
+        this.setDocTemplateCategory(null);
         this.setTitle(null);
         this.setIndex(null);
         this.setNumber(null);
         this.setEeaRelevance(false);
+        this.setCallbackAddress(null);
+        this.setImported(false);
     }
 }

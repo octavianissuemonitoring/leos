@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 
-    Copyright 2017 European Commission
+    Copyright 2024 European Union
 
     Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
     You may not use this work except in compliance with the Licence.
@@ -18,9 +18,9 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>eu.europa.ec.digit.leos.pilot</groupId>
+        <groupId>eu.europa.ec.leos.pilot</groupId>
         <artifactId>leos-modules</artifactId>
-        <version>3.2.0</version>
+        <version>5.1.2</version>
     </parent>
 
     <artifactId>leos-js</artifactId>
@@ -34,6 +34,9 @@
         <project.final.name>leos-js</project.final.name>
         <resourcesOutputDirectory>META-INF/resources</resourcesOutputDirectory>
         <testResourcesOutputDirectory>META-INF/resources</testResourcesOutputDirectory>
+        <sonar.sources>src/main</sonar.sources>
+        <exec.plugin.execution.phase>test</exec.plugin.execution.phase>
+        <frontend.plugin.execution.phase>test</frontend.plugin.execution.phase>
     </properties>
 
     <dependencies>
@@ -121,30 +124,6 @@
                 </configuration>
             </plugin>
             <plugin>
-                <!-- JASMINE -->
-                <!-- JavaScript Behavior Driven Development testing framework -->
-                <groupId>com.github.searls</groupId>
-                <artifactId>jasmine-maven-plugin</artifactId>
-                <configuration>
-                    <specRunnerTemplate>REQUIRE_JS</specRunnerTemplate>
-                    <customRunnerConfiguration>src/etc/jasmine/specRunner.config</customRunnerConfiguration>
-                    <jsSrcDir>src/main/js</jsSrcDir>
-                    <srcDirectoryName>js</srcDirectoryName>
-                    <jsTestSrcDir>src/test/js</jsTestSrcDir>
-                    <specDirectoryName>spec</specDirectoryName>
-                    <additionalContexts>
-                        <context>
-                            <contextRoot>/lib</contextRoot>
-                            <directory>src/main/lib</directory>
-                        </context>
-                    </additionalContexts>
-                    <preloadSources>
-                        <source>lib/requirejs_2.3.3/require.js</source>
-                        <source>js/leosModulesBootstrap.js</source>
-                    </preloadSources>
-                </configuration>
-            </plugin>
-            <plugin>
                 <!-- JETTY -->
                 <groupId>org.eclipse.jetty</groupId>
                 <artifactId>jetty-maven-plugin</artifactId>
@@ -161,6 +140,135 @@
                     </webApp>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>${exec-maven-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>npm-install</id>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <phase>${exec.plugin.execution.phase}</phase>
+                        <configuration>
+                            <executable>npm</executable>
+                            <arguments>
+                                <argument>install</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>karma-tests</id>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <phase>${exec.plugin.execution.phase}</phase>
+                        <configuration>
+                            <workingDirectory>${project.basedir}</workingDirectory>
+                            <executable>node</executable>
+                            <arguments>
+                                <argument>node_modules/karma/bin/karma</argument>
+                                <argument>start</argument>
+                                <argument>karma.conf.ci.js</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>com.github.eirslett</groupId>
+                <artifactId>frontend-maven-plugin</artifactId>
+                <version>${frontend-maven-plugin.version}</version>
+                <configuration>
+                    <installDirectory>target</installDirectory>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>install-node-and-npm</id>
+                        <goals>
+                            <goal>install-node-and-npm</goal>
+                        </goals>
+                        <phase>${frontend.plugin.execution.phase}</phase>
+                        <configuration>
+                            <nodeVersion>v16.17.1</nodeVersion>
+                            <npmVersion>8.15.0</npmVersion>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>npm-install</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>${frontend.plugin.execution.phase}</phase>
+                        <configuration>
+                            <arguments>install</arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>karma-tests</id>
+                        <goals>
+                            <goal>karma</goal>
+                        </goals>
+                        <phase>${frontend.plugin.execution.phase}</phase>
+                        <configuration>
+                            <karmaConfPath>karma.conf.ci.js</karmaConfPath>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <id>skipFrontendPlugin</id>
+            <activation>
+                <property>
+                    <name>skipFrontendPlugin</name>
+                </property>
+            </activation>
+            <properties>
+                <frontend.plugin.execution.phase>none</frontend.plugin.execution.phase>
+            </properties>
+        </profile>
+        <profile>
+            <id>skipExecPlugin</id>
+            <activation>
+                <property>
+                    <name>!skipFrontendPlugin</name>
+                </property>
+            </activation>
+            <properties>
+                <exec.plugin.execution.phase>none</exec.plugin.execution.phase>
+            </properties>
+        </profile>
+        <profile>
+            <id>skipTests</id>
+            <activation>
+                <property>
+                    <name>skipTests</name>
+                </property>
+            </activation>
+            <properties>
+                <frontend.plugin.execution.phase>none</frontend.plugin.execution.phase>
+                <exec.plugin.execution.phase>none</exec.plugin.execution.phase>
+            </properties>
+        </profile>
+        <!-- NO GENERATE CLIENT RESOURCES -->
+        <!-- IN THIS MODULE JS MEANS NOT EXECUTE TESTS USING MAVEN -->
+        <!-- USED nogenres FOR COMPATIBILITY WITH OTHER MODULES -->
+        <profile>
+            <id>no-generate-client-resources</id>
+            <activation>
+                <property>
+                    <name>nogenres</name>
+                </property>
+            </activation>
+            <properties>
+                <frontend.plugin.execution.phase>none</frontend.plugin.execution.phase>
+                <exec.plugin.execution.phase>none</exec.plugin.execution.phase>
+            </properties>
+        </profile>
+    </profiles>
 </project>

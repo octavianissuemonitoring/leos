@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,22 +14,21 @@
 package eu.europa.ec.leos.security;
 
 import eu.europa.ec.leos.model.user.User;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /* This class is just a indirection to not to replicate code to get user at different places
    SecurityContextHolder manages context for different threads. So it would return respective user for the thread*/
 @Component
 public class SecurityContext {
-    private static final Logger LOG = LoggerFactory.getLogger(SecurityContext.class);
 
     private LeosPermissionEvaluator leosPermissionEvaluator;
     private TokenService tokenService;
@@ -39,6 +38,10 @@ public class SecurityContext {
                            TokenService tokenService){
         this.leosPermissionEvaluator = leosPermissionEvaluator;
         this.tokenService = tokenService;
+    }
+
+    public boolean hasAuthenticationInContext() {
+        return SecurityContextHolder.getContext().getAuthentication() != null;
     }
 
     public User getUser() {
@@ -52,6 +55,10 @@ public class SecurityContext {
         } else {
             return principal.toString();
         }
+    }
+
+    public List<String> getAuthorities() {
+        return SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toList());
     }
 
     public boolean isUserAuthenticated() {

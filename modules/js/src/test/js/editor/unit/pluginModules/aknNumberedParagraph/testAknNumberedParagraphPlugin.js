@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -155,7 +155,7 @@ define(function testAknNumberedParagraphPlugin(require) {
         +         '<li id="art_1_hORc3b" data-akn-name="aknNumberedParagraph" data-akn-num-id="art_1_v8ux6I" data-akn-num="5." data-akn-subparagraph-id="art_1_78u4xU" data-akn-wrapped-content-id="art_1_5i2bhZ">'
         +             '<p data-akn-mp-id="art_1_KhpUqt">test</p>'
         +             '<ol id="art_1_aboXLa" data-akn-name="aknOrderedList">'
-        +                 '<li id="art_1_978FnA" data-akn-num-id="art_1_P6sf1C" data-akn-num="a)" data-akn-alinea-id="art_1_jxJO8z" data-akn-wrapped-content-id="art_1_i58XcD">'
+        +                 '<li id="art_1_978FnA" data-akn-num-id="art_1_P6sf1C" data-akn-num="a)" data-akn-subparagraph-id="art_1_jxJO8z" data-akn-wrapped-content-id="art_1_i58XcD">'
         +                     '<p data-akn-mp-id="art_1_MtS3xg">test A</p>'
         +                     '<ol id="art_1_HzdnHy" data-akn-name="aknOrderedList">'
         +                         '<li id="art_1_3u1qlg" data-akn-num-id="art_1_0kcSu9" data-akn-num="(1)" data-akn-content-id="art_1_aHfvTF" data-akn-mp-id="art_1_1wukmk">test B</li>'
@@ -174,7 +174,7 @@ define(function testAknNumberedParagraphPlugin(require) {
         +         '<li id="art_1_hORc3b" data-akn-name="aknNumberedParagraph" data-akn-num-id="art_1_v8ux6I" data-akn-num="5." data-akn-subparagraph-id="art_1_78u4xU" data-akn-wrapped-content-id="art_1_5i2bhZ">'
         +             '<p data-akn-mp-id="art_1_KhpUqt">test</p>'
         +             '<ol id="art_1_aboXLa" data-akn-name="aknOrderedList">'
-        +                 '<li id="art_1_978FnA" data-akn-num-id="art_1_P6sf1C" data-akn-num="a)" data-akn-alinea-id="art_1_jxJO8z" data-akn-wrapped-content-id="art_1_i58XcD">'
+        +                 '<li id="art_1_978FnA" data-akn-num-id="art_1_P6sf1C" data-akn-num="a)" data-akn-subparagraph-id="art_1_jxJO8z" data-akn-wrapped-content-id="art_1_i58XcD">'
         +                     '<p data-akn-mp-id="art_1_MtS3xg">test A</p>'
         +                     '<ol id="art_1_HzdnHy" data-akn-name="aknOrderedList">'
         +                         '<li id="art_1_3u1qlg" data-akn-num-id="art_1_0kcSu9" data-akn-num="(1)" data-akn-content-id="art_1_aHfvTF" data-akn-mp-id="art_1_1wukmk">test B</li>'

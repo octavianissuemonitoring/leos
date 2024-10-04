@@ -34,32 +34,44 @@ import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
+import static eu.europa.ec.leos.services.support.XPathCatalog.NAMESPACE_AKN4EU_NAME;
+import static eu.europa.ec.leos.services.support.XPathCatalog.NAMESPACE_AKN4EU_URI;
 import static eu.europa.ec.leos.services.support.XPathCatalog.NAMESPACE_AKN_NAME;
 import static eu.europa.ec.leos.services.support.XPathCatalog.NAMESPACE_AKN_URI;
 import static eu.europa.ec.leos.services.support.XmlHelper.BLOCK;
 import static eu.europa.ec.leos.services.support.XmlHelper.CLASS_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.CLOSE_END_TAG;
 import static eu.europa.ec.leos.services.support.XmlHelper.CLOSE_TAG;
+import static eu.europa.ec.leos.services.support.XmlHelper.CONTENT_NEW_CLASS;
+import static eu.europa.ec.leos.services.support.XmlHelper.CONTENT_REMOVED_CLASS;
 import static eu.europa.ec.leos.services.support.XmlHelper.CROSSHEADING;
 import static eu.europa.ec.leos.services.support.XmlHelper.EMPTY_STRING;
 import static eu.europa.ec.leos.services.support.XmlHelper.ID;
+import static eu.europa.ec.leos.services.support.XmlHelper.INDENT;
 import static eu.europa.ec.leos.services.support.XmlHelper.INLINE;
 import static eu.europa.ec.leos.services.support.XmlHelper.INLINE_NUM;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_ACTION_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_ACTION_ATTR;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TC_INSERT_ACTION;
+import static eu.europa.ec.leos.services.support.XmlHelper.LIST;
 import static eu.europa.ec.leos.services.support.XmlHelper.NUM;
 import static eu.europa.ec.leos.services.support.XmlHelper.OPEN_END_TAG;
 import static eu.europa.ec.leos.services.support.XmlHelper.OPEN_TAG;
+import static eu.europa.ec.leos.services.support.XmlHelper.PARAGRAPH;
+import static eu.europa.ec.leos.services.support.XmlHelper.POINT;
 import static eu.europa.ec.leos.services.support.XmlHelper.SOFT_ACTIONS_PREFIXES;
 import static eu.europa.ec.leos.services.support.XmlHelper.STYLE;
+import static eu.europa.ec.leos.services.support.XmlHelper.SUBPARAGRAPH;
 import static eu.europa.ec.leos.services.support.XmlHelper.UTF_8;
 import static eu.europa.ec.leos.services.support.XmlHelper.XMLID;
 import static eu.europa.ec.leos.services.support.XmlHelper.XML_NAME;
 import static eu.europa.ec.leos.services.support.XmlHelper.convertStringDateToCalendar;
-import static eu.europa.ec.leos.services.support.XmlHelper.escapeXml;
 import static eu.europa.ec.leos.services.support.XmlHelper.findString;
-import static eu.europa.ec.leos.services.support.XmlHelper.removeSelfClosingElements;
 import static eu.europa.ec.leos.services.support.XmlHelper.isExcludedNode;
+import static eu.europa.ec.leos.services.support.XmlHelper.removeSelfClosingElements;
+import static eu.europa.ec.leos.services.support.XmlHelper.replaceNonBreakingSpace;
 
 public class XercesUtils {
 
@@ -68,6 +80,10 @@ public class XercesUtils {
     public static Document createXercesDocument(byte[] xmlContent, boolean namespaceEnabled) {
         try {
             DocumentBuilderFactory builderFactory = DocumentBuilderFactory.newInstance();
+            builderFactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+            builderFactory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+            builderFactory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+            builderFactory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
             builderFactory.setNamespaceAware(namespaceEnabled);
             DocumentBuilder builder = builderFactory.newDocumentBuilder();
 
@@ -75,7 +91,7 @@ public class XercesUtils {
             doc.getDocumentElement().normalize();
             return doc;
         } catch (Exception e) {
-            throw new IllegalStateException("cannot create createXercesDocument ", e);
+            throw new IllegalStateException("Wrong XML Structure!", e);
         }
     }
 
@@ -108,7 +124,8 @@ public class XercesUtils {
         }
         String nodeAsString = nodeToString(node);
         nodeAsString = removeSelfClosingElements(nodeAsString);
-        String openTagAndActualContent = findString(nodeAsString, "<mref(.|\\S|\\n)*?>");
+        //Regex to match open HTML tags except for self-contained tags
+        String openTagAndActualContent = findString(nodeAsString, "<([a-z]+)(?![^>]*\\/>)[^>]*>");
         String closeTagStr = findString(nodeAsString, "<\\/\\S+?>$");
         String newNodeXml = openTagAndActualContent + newContent + closeTagStr;
         Node newNode = createNodeFromXmlFragment(node.getOwnerDocument(), newNodeXml.getBytes(UTF_8));
@@ -142,7 +159,9 @@ public class XercesUtils {
         StringWriter sw = new StringWriter();
         StreamResult output = new StreamResult(sw);
         saveNodeToOutput(node, output);
-        return sw.toString();
+        String xmlString = sw.getBuffer().toString();
+        xmlString = xmlString.replaceAll("xmlns:leos=\""+NAMESPACE_AKN_URI+"\"", "");
+        return xmlString;
     }
 
     private static void saveNodeToOutput(Node node, StreamResult output) {
@@ -160,12 +179,9 @@ public class XercesUtils {
         }
     }
 
-    public static byte[] nodeToByteArraySimple(Node node) {
-        return nodeToStringSimple(node).getBytes(UTF_8);
-    }
-
     public static String getContentNodeAsXmlFragment(Node node) {
-        String xmlContent = nodeToStringSimple(node);
+        String xmlContent = nodeToString(node);
+        xmlContent = removeXmlNSAttributes(xmlContent);
         return XmlHelper.removeEnclosingTags(xmlContent);
     }
 
@@ -182,10 +198,31 @@ public class XercesUtils {
             }
             buildNodeAsString(node, sb);
             if (sb.toString().length() == 0) {
-                buildNodeAsString(getNextSibling(node), sb);
+
+                Node nextSibling = getNextSibling(node);
+                if(nextSibling != null){
+                    buildNodeAsString(nextSibling, sb);
+                }
             }
         }
         return sb.toString();
+    }
+
+    public static byte[] sanitize(byte[] content) {
+    	Document doc = createXercesDocument(content);
+    	sanitize(doc.getDocumentElement());
+    	return nodeToByteArray(doc);
+    }
+
+    public static void sanitize(Node node) {
+    	if (node.getNodeType() == Node.TEXT_NODE) {
+    		node.setTextContent(replaceNonBreakingSpace(node.getTextContent()));
+    	} else if (node.getNodeType() == Node.ELEMENT_NODE) {
+    		NodeList nodeList = node.getChildNodes();
+            for (int i = 0; i < nodeList.getLength(); i++) {
+            	sanitize(nodeList.item(i));
+            }
+    	}
     }
 
     private static String buildNodeAsString(Node node, StringBuffer sb) {
@@ -204,7 +241,7 @@ public class XercesUtils {
                 sb.append(CLOSE_END_TAG);// sb: <tagName atr="attrVal"/>
             }
         } else if (node.getNodeType() == Node.TEXT_NODE) {
-            sb.append(escapeXml(node.getTextContent()));  // append text content. sb:  <tagName atr="attrVal"> nodeValue
+            sb.append(node.getTextContent());
         }
 
         NodeList nodeList = node.getChildNodes();
@@ -218,6 +255,11 @@ public class XercesUtils {
             } // else is a self closed tag
         }
         return sb.toString();
+    }
+
+    public static Node getElementById(byte[] xmlContent, String elementId) {
+        Document document = createXercesDocument(xmlContent);
+        return getElementById(document, elementId, true);
     }
 
     public static Node getElementById(Node node, String elementId) {
@@ -284,16 +326,17 @@ public class XercesUtils {
         return getElementsByXPath(node, xPath, true);
     }
 
-    public static NodeList getElementsByXPath(Node node, String xPath, boolean namespaceEnabled) {
+    public static NodeList getElementsByXPath(Node node, String xPathExpression, boolean namespaceEnabled) {
         try {
+            xPathExpression = XPathSanitizer.sanitizeXPath(xPathExpression);
             XPath xPathParser = XPathFactory.newInstance().newXPath();
             if (namespaceEnabled) {
                 xPathParser.setNamespaceContext(getSimpleNamespaceContext());
             }
-            NodeList nodes = (NodeList) xPathParser.evaluate(xPath, node, XPathConstants.NODESET);
+            NodeList nodes = (NodeList) xPathParser.evaluate(xPathExpression, node, XPathConstants.NODESET);
             return nodes;
         } catch (XPathExpressionException e) {
-            throw new IllegalArgumentException("Cannot find xpath " + xPath);
+            throw new IllegalArgumentException("Cannot find xpath " + xPathExpression);
         }
     }
 
@@ -337,6 +380,7 @@ public class XercesUtils {
         SimpleNamespaceContext nsc = new SimpleNamespaceContext();
         nsc.bindNamespaceUri("xml", "http://www.w3.org/XML/1998/namespace");
         nsc.bindNamespaceUri("leos", "urn:eu:europa:ec:leos");
+        nsc.bindNamespaceUri(NAMESPACE_AKN4EU_NAME, NAMESPACE_AKN4EU_URI);
         nsc.bindNamespaceUri(NAMESPACE_AKN_NAME, NAMESPACE_AKN_URI); //fake to trick the parser for the default ns
         return nsc;
     }
@@ -382,6 +426,16 @@ public class XercesUtils {
         return deletedNodes;
     }
 
+    public static void removeElementKeepingChildren(Node node) {
+        Validate.notNull(node, "Node cannot be null!");
+        NodeList children = node.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            Node child = children.item(i);
+            node.getParentNode().insertBefore(child, node);
+        }
+        node.getParentNode().removeChild(node);
+    }
+
     public static Node replaceElement(Node newNode, Node oldNode) {
         Validate.notNull(newNode, "New node cannot be null!");
         Validate.notNull(oldNode, "Old node cannot be null!");
@@ -392,14 +446,37 @@ public class XercesUtils {
     public static Node replaceElement(Node node, String newContent) {
         Node fakeNodeWithNewContent = createNodeFromXmlFragment(node.getOwnerDocument(), ("<fake>" + newContent + "</fake>").getBytes(UTF_8), false);
         NodeList fakeNodeChildNodes = fakeNodeWithNewContent.getChildNodes();
-        for (int i = fakeNodeChildNodes.getLength() - 1; i >= 0; i--) {
-            addSibling(fakeNodeChildNodes.item(i), node, false);
+        boolean isInline = false;
+        for (int i = fakeNodeChildNodes.getLength() - 1; i >= 0 ; i--) {
+            Node childNode = fakeNodeChildNodes.item(i);
+            if(childNode != null && childNode.getNodeName().equalsIgnoreCase(INLINE)) {
+                replaceElement(childNode, node);
+                isInline = true;
+            } else {
+                addSibling(childNode, node, false);
+            }
         }
-        deleteElement(node);
+        if(!isInline) {
+            deleteElement(node);
+        }
+        return node.getOwnerDocument();
+    }
+
+    public static Node replaceNodeWithSelfContent(Node node) {
+        String text = node.getTextContent();
+        Node fakeNodeWithNewContent = createNodeFromXmlFragment(node.getOwnerDocument(), ("<fake>" + text + "</fake>").getBytes(UTF_8), false);
+        NodeList fakeNodeChildNodes = fakeNodeWithNewContent.getChildNodes();
+        for (int i = fakeNodeChildNodes.getLength() - 1; i >= 0; i--) {
+            Node childNode = fakeNodeChildNodes.item(i);
+            replaceElement(childNode, node);
+        }
         return node.getOwnerDocument();
     }
 
     public static Node importNodeInDocument(Document document, Node node) {
+        if(node.getNodeType() == Node.DOCUMENT_NODE) {
+            node = node.getFirstChild();
+        }
         return document.importNode(node, true);
     }
 
@@ -458,9 +535,9 @@ public class XercesUtils {
         if (before) {
             newNode = parentNode.insertBefore(newNode, node);
         } else {
-            node = getNextSibling(node);
-            if (node != null) {
-                newNode = parentNode.insertBefore(newNode, node);
+            Node nextSibling = node.getNextSibling();
+            if (nextSibling != null) {
+                newNode = parentNode.insertBefore(newNode, nextSibling);
             } else {
                 newNode = parentNode.appendChild(newNode);
             }
@@ -508,17 +585,14 @@ public class XercesUtils {
         return element;
     }
 
-    public static boolean removeAttribute(Node node, String attName) {
-        boolean flag = false;
+    public static void removeAttribute(Node node, String attName) {
         if (node.getNodeType() != Node.ELEMENT_NODE) {
-            throw new IllegalArgumentException("Node is not of type Element");
+            return;
         }
         Element element = (Element) node;
         if (element.hasAttribute(attName)) {
             element.removeAttribute(attName);
-            flag = true;
         }
-        return flag;
     }
 
     public static Node removeAllAttributes(Node node, String attrName, boolean namespaceEnabled) {
@@ -533,11 +607,13 @@ public class XercesUtils {
 
     public static String getAttributeValueForElementId(Node node, String elementId, String attrName) {
         node = getElementById(node, elementId);
-        NamedNodeMap attributesMap = node.getAttributes();
-        Node nodeAttribute = attributesMap.getNamedItem(attrName);
         String attrVal = null;
-        if (nodeAttribute != null) {
-            attrVal = nodeAttribute.getTextContent();
+        if(node != null) {
+            NamedNodeMap attributesMap = node.getAttributes();
+            Node nodeAttribute = attributesMap.getNamedItem(attrName);
+            if (nodeAttribute != null) {
+                attrVal = nodeAttribute.getTextContent();
+            }
         }
         return attrVal;
     }
@@ -554,6 +630,11 @@ public class XercesUtils {
             }
         }
         return attrVal;
+    }
+
+    public static boolean getAttributeValueAsSimpleBoolean(Node node, String attrName) {
+        Boolean attrVal = getAttributeValueAsBoolean(node, attrName);
+        return Boolean.TRUE.equals(attrVal);
     }
 
     public static boolean containsAttribute(Node node, String attrName) {
@@ -653,6 +734,19 @@ public class XercesUtils {
         return firstChild;
     }
 
+    public static Node getLastChild(Node node) {
+        Node lastChild = null;
+        NodeList nodeList = node.getChildNodes();
+        for (int i = nodeList.getLength()-1; i >= 0; i--) {
+            node = nodeList.item(i);
+            if (node.getNodeType() == Node.ELEMENT_NODE) {
+                lastChild = node;
+                break;
+            }
+        }
+        return lastChild;
+    }
+
     public static Node getFirstChild(Node node, String elementName) {
         Node firstChild = null;
         NodeList nodeList = node.getChildNodes();
@@ -701,11 +795,11 @@ public class XercesUtils {
         List<Node> children = new ArrayList<>();
         NodeList nodeList = node.getChildNodes();
         for (int i = 0; i < nodeList.getLength(); i++) {
-        	Node child = nodeList.item(i);
-			if (child.getNodeType() == Node.ELEMENT_NODE
-					&& (elementsName.contains(child.getNodeName()) || elementsName.isEmpty())) {
-				children.add(child);
-			}
+            Node child = nodeList.item(i);
+            if (child.getNodeType() == Node.ELEMENT_NODE
+                    && (elementsName.contains(child.getNodeName()) || elementsName.isEmpty())) {
+                children.add(child);
+            }
         }
         return children;
     }
@@ -726,6 +820,57 @@ public class XercesUtils {
         return children;
     }
 
+    public static List<Node> getDescendants(Node node, List<String> tagNames) {
+        List<Node> descendants = new ArrayList<>();
+        List<Node> children = getChildren(node);
+        for (Node child : children) {
+            if (tagNames.contains(child.getNodeName())) {
+                descendants.add(child);
+            }
+            descendants.addAll(getDescendants(child, tagNames));
+        }
+        return descendants;
+    }
+
+    public static Node getFirstAscendant(Node node, List<String> tagNames) {
+        Node parent = node.getParentNode();
+        while (parent != null && !tagNames.contains(parent.getNodeName())) {
+            parent = parent.getParentNode();
+        }
+        return parent;
+    }
+
+    public static Node getFirstDescendant(Node node, List<String> tagNames) {
+        List<Node> children = getChildren(node);
+        for (Node child : children) {
+            if (tagNames.contains(child.getNodeName())) {
+                return child;
+            }
+            Node childDescendant = getFirstDescendant(child, tagNames);
+            if (childDescendant != null) {
+                return childDescendant;
+            }
+        }
+        return null;
+    }
+
+    public static int getPointDepth(Node node) {
+        int pointDepth = 0;
+        if (Arrays.asList(POINT, INDENT).contains(node.getNodeName())) {
+            Node parentNode = node.getParentNode();
+            while (parentNode != null) {
+                String parentName = parentNode.getNodeName();
+                if (LIST.equals(parentName)) {
+                    pointDepth++;
+                } else if (PARAGRAPH.equals(parentName)) {
+                    break;
+                }
+                parentNode = parentNode.getParentNode();
+            }
+        }
+        return pointDepth;
+    }
+
     public static boolean checkFirstChildType(Node node, String type) {
         List<Node> children = getChildren(node, type);
         if (children != null && !children.isEmpty()) {
@@ -735,12 +880,30 @@ public class XercesUtils {
     }
 
     public static String getChildContent(Node node, String childTagName) {
-        String number = null;
+        String childContent = null;
         Node child = getFirstChild(node, childTagName);
         if (child != null) {
-            number = child.getTextContent();
+            childContent = getNodeContent(child);
         }
-        return number;
+        return childContent;
+    }
+
+    public static String getNodeContent(Node node) {
+        String nodeContent = null;
+        if(node.hasChildNodes()) {
+            Node insNode = getFirstChild(node, "ins");
+            Node nodeWithInsertAttribute = getChildContainingAttributeValue(node, LEOS_ACTION_ATTR, LEOS_TC_INSERT_ACTION);
+            if (insNode != null) {
+                nodeContent = insNode.getTextContent();
+            } else if(getFirstChild(node, "span") != null && nodeWithInsertAttribute != null) {
+                nodeContent = nodeWithInsertAttribute.getTextContent();
+            } else {
+                nodeContent = node.getTextContent();
+            }
+        } else {
+            nodeContent = node.getTextContent();
+        }
+        return  nodeContent;
     }
 
     public static String getParentTagName(Node node) {
@@ -759,6 +922,14 @@ public class XercesUtils {
             id = getAttributeValue(parentNode, XMLID);
         }
         return id;
+    }
+
+    public static Node getParentWithTagName(Node node, String tagName) {
+        Node parentNode = node.getParentNode();
+        while (parentNode != null && !(parentNode.getNodeName().equalsIgnoreCase(tagName))) {
+            parentNode = parentNode.getParentNode();
+        }
+        return parentNode;
     }
 
     public static String getId(Node node) {
@@ -806,6 +977,12 @@ public class XercesUtils {
         return element;
     }
 
+    public static Element createElement(Document document, String elementName, String attr, String attrValue, String elementContent) {
+        Element element = createElement(document, elementName, elementContent);
+        XercesUtils.addAttribute(element, attr, attrValue);
+        return element;
+    }
+
     public static Element createElement(Document document, String elementName, String elementId, String content) {
         Element element = document.createElement(elementName);
 
@@ -818,22 +995,37 @@ public class XercesUtils {
     }
 
     public static String getNodeNum(Node node) {
-        String nodeNum = null;
-        Node numNode = getFirstChild(node, getNumTag(node.getNodeName()));
-        if (numNode != null) {
-            nodeNum = numNode.getTextContent();
-        }
-        return nodeNum;
+        return getChildContent(node, getNumTag(node.getNodeName()));
     }
 
-    public static Node buildNumElement(Node node, String numLabel) {
+    public static String getNodeNumExcludingContentRemoved(Node node) {
         Node numNode = getFirstChild(node, getNumTag(node.getNodeName()));
         if (numNode != null) {
-            numNode.setTextContent(numLabel);
-        } else {
-            numNode = createElementAsFirstChildOfNode(node, getNumTag(node.getNodeName()), numLabel);
+            if (getFirstChild(numNode, "ins") != null && getFirstChild(numNode, "del") != null) {
+                numNode = getFirstChild(numNode, "ins");
+            }
+            NodeList children = numNode.getChildNodes();
+            StringBuilder content = new StringBuilder();
+            for (int i = 0; i < children.getLength(); i++) {
+                if(content.length() > 0) {
+                    content.append(" ");
+                }
+                Node child = children.item(i);
+                String childContent = null;
+                if(hasAttributeWithValue(child, CLASS_ATTR, CONTENT_REMOVED_CLASS)) {
+                    if(!hasChildContainsAttributeValue(numNode, CLASS_ATTR, CONTENT_NEW_CLASS)) {
+                        childContent = child.getTextContent();
+                    }
+                } else {
+                    childContent = child.getTextContent();
+                }
+                if(StringUtils.isNotBlank(childContent)) {
+                    content.append(childContent);
+                }
+            }
+            return content.length() > 0 ? content.toString() : null;
         }
-        return numNode;
+        return null;
     }
 
     private static String getSoftActionPrefix(String id) {
@@ -857,22 +1049,20 @@ public class XercesUtils {
 
     public static void updateXMLIDAttribute(Node node, String newValuePrefix, boolean replacePrefix) {
         String id = getId(node);
-        if(id == null) {
-            LOG.error("Node does not have ID attribute", XercesUtils.nodeToString(node));
-            throw new IllegalStateException("Node does not have ID");
-        }
-        String newId = id;
         String softActionPrefix = getSoftActionPrefix(id);
+        if(id != null) {
+            String newId = id;
 
-        //Replace YES and SoftAction Exists and (New prefix is empty or different from the actual)
-        if (replacePrefix && softActionPrefix != null && (StringUtils.isEmpty(newValuePrefix) || !newValuePrefix.equals(softActionPrefix))){
-            newId = id.replace(softActionPrefix, newValuePrefix);
+            //Replace YES and SoftAction Exists and (New prefix is empty or different from the actual)
+            if (replacePrefix && softActionPrefix != null && (StringUtils.isEmpty(newValuePrefix) || !newValuePrefix.equals(softActionPrefix))){
+                newId = id.replace(softActionPrefix, newValuePrefix);
+            }
+            //New Value different from Actual (Avoid moved_moved labels) AND Id do not contains already the new Value
+            else if (newValuePrefix != null && !newValuePrefix.equals(softActionPrefix) && !newId.startsWith(newValuePrefix)) {
+                newId = newValuePrefix + id;
+            }
+            addAttribute(node, XMLID, newId);
         }
-        //New Value different from Actual (Avoid moved_moved labels) AND Id do not contains already the new Value
-        else if (newValuePrefix != null && !newValuePrefix.equals(softActionPrefix) && !newId.startsWith(newValuePrefix)) {
-            newId = newValuePrefix + id;
-        }
-        addAttribute(node, XMLID, newId);
     }
 
     public static void insertOrUpdateAttributeValue(Node node, String attrName, String attrValue) {
@@ -981,5 +1171,166 @@ public class XercesUtils {
         }
         return softActionType;
     }
+    
+    public static void insertOrUpdateAttributeValueRecursively(Node node, String attrName, String attrValue) {
+    	insertOrUpdateAttributeValue(node, attrName, attrValue);
+    	if(node.hasChildNodes()) {
+    		for(Node child : getChildren(node)) {
+    			insertOrUpdateAttributeValueRecursively(child, attrName, attrValue);
+    		}
+    	}
+    }
 
+    public static String removeXmlNSAttributes(String input) {
+        if(!StringUtils.isEmpty(input)) {
+            Document document = createXercesDocument(input.getBytes(UTF_8), true);
+            Node node = document.getFirstChild();
+            Map<String, String> attrMap = getAttributes(node);
+            attrMap.keySet().forEach(attrName -> {
+                if (attrName != null && attrName.startsWith("xmlns")) {
+                    removeAttribute(node, attrName);
+                }
+            });
+            return nodeToString(node);
+        }
+        return "";
+    }
+    public static Node getNodeContainingAttributeValue(Node node, String attrName, String attrValue) {
+        if (hasAttributeValue(attrName, attrValue, node)) {
+            return node;
+        } else if (node.hasChildNodes()) {
+            for (Node childNode : getChildren(node)) {
+                if (hasAttributeValue(attrName, attrValue, childNode)) {
+                    return childNode;
+                }
+            }
+        }
+        return null;
+    }
+    public static Node getChildContainingAttributeValue(Node node, String attrName, String attrValue) {
+        if (node.hasChildNodes()) {
+            for (Node childNode : getChildren(node)) {
+                if (hasAttributeValue(attrName, attrValue, childNode)) {
+                    return childNode;
+                }
+            }
+        }
+        return null;
+    }
+
+    public static boolean hasAttributeWithValue(Node node, String attrName, String attrVal) {
+        if (node != null) {
+            String attrValue = getAttributeValue(node, attrName);
+            if (!StringUtils.isEmpty(attrValue) && attrValue.contains(attrVal)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean hasAttribute(Node node, String attrName) {
+        if (node != null) {
+            String attrValue = getAttributeValue(node, attrName);
+            if (!StringUtils.isEmpty(attrValue)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasChildContainsAttributeValue(Node node, String attrName, String attrValue) {
+    	NodeList children = node.getChildNodes();
+    	for (int i = 0; i < children.getLength(); i++) {
+        	if(hasAttributeWithValue(children.item(i), attrName, attrValue)) {
+        		return true;
+        	}
+        }
+    	return false;
+    }
+
+    public static boolean hasNodeContainingAttributeValue(NodeList bodyNodes, String attrName, String attrValue) {
+        for (int i=0; i<bodyNodes.getLength(); i++) {
+            List<Node> children = XercesUtils.getChildren(bodyNodes.item(i));
+            for (Node childNode : children) {
+                if (hasAttributeValue(attrName, attrValue, childNode)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasAttributeValue(String attrName, String attrValue, Node childNode) {
+        String attributeValue;
+        attributeValue = getAttributeValue(childNode, attrName);
+        return (attributeValue != null && attributeValue.equalsIgnoreCase(attrValue));
+    }
+
+    public static boolean is(Node node, String tagName) {
+        if (node != null && node.getNodeType() == Node.ELEMENT_NODE) {
+            return node.getNodeName().equalsIgnoreCase(tagName);
+        }
+        return false;
+    }
+
+    public static boolean is(Node node, List<String> tagNames) {
+        if (node != null && node.getNodeType() == Node.ELEMENT_NODE) {
+            return tagNames.contains(node.getNodeName().toLowerCase());
+        }
+        return false;
+    }
+
+    public static boolean isFirstSubParagraph(Node node) {
+        if (node == null || node.getNodeType() != Node.ELEMENT_NODE) {
+            return false;
+        }
+        if (is(node, SUBPARAGRAPH)) {
+            Node prevSibling = XercesUtils.getPrevSibling(isListIntro(node) ? node.getParentNode(): node);
+            return prevSibling == null || !is(prevSibling, Arrays.asList(SUBPARAGRAPH, LIST));
+        }
+        return false;
+    }
+
+    public static boolean isListIntro(Node node) {
+        if (node != null && node.getNodeType() == Node.ELEMENT_NODE) {
+            boolean isInsideAList = is(node.getParentNode(), LIST);
+            boolean isFirstElement = XercesUtils.getPrevSibling(node) == null;
+            return is(node, SUBPARAGRAPH) && isInsideAList && isFirstElement;
+        }
+        return false;
+    }
+
+    public static boolean isListWrapper(Node node) {
+        if (node != null && node.getNodeType() == Node.ELEMENT_NODE) {
+            boolean isInsideAList = is(node.getParentNode(), LIST);
+            boolean isLastElement = XercesUtils.getNextSibling(node) == null;
+            return is(node, SUBPARAGRAPH) && isInsideAList && isLastElement;
+        }
+        return false;
+    }
+
+    static class XPathSanitizer {
+
+        // Define a pattern for allowed characters in
+        // The following provided is not compiling but gives an hint
+        //private static final Pattern VALID_XPATH_PATTERN = Pattern.compile("\"^(/|(\\.\\./)|(\\./)|\\.\\.//)?([a-zA-Z_][a-zA-Z0-9_\\-]*|\\\\*)(/([a-zA-Z_][a-zA-Z0-9_\\-]*|\\\\*))*((\\\\[@?[a-zA-Z_][a-zA-Z0-9_\\-]*\\\\s*(=|!=|<|>|<=|>=|\\\\s*contains\\\\(|\\\\s*starts-with\\\\()\\\\s*('[^']*'|\\\"[^\\\"]*\\\")\\\\s*\\\\])|\\\\s*::\\\\s*[a-zA-Z_][a-zA-Z0-9_\\-]*\\\\s*)*)*$\"");
+
+        //TODO The current pattern is mundane and needs to be replaced by a more restrictive one since any string is accpted
+        private static String XPATH_PATTERN_STRING = "^(/|(\\.\\./)|(\\./)|\\.\\.//)?.*";
+        private static final Pattern VALID_XPATH_PATTERN = Pattern.compile(XPATH_PATTERN_STRING);
+
+        public static String sanitizeXPath(String xPath) throws IllegalArgumentException {
+            if (xPath == null) {
+                throw new IllegalArgumentException("XPath cannot be null");
+            }
+
+            // Validate against the allowed pattern
+            if (!VALID_XPATH_PATTERN.matcher(xPath).matches()) {
+                throw new IllegalArgumentException("XPath contains invalid characters "+xPath);
+            }
+
+            return xPath;
+        }
+
+    }
 }

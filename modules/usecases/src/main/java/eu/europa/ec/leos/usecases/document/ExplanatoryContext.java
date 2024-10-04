@@ -1,11 +1,11 @@
 package eu.europa.ec.leos.usecases.document;
 
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Explanatory;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.metadata.ExplanatoryMetadata;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Explanatory;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.metadata.ExplanatoryMetadata;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.model.user.Collaborator;
 import eu.europa.ec.leos.services.document.ExplanatoryService;
@@ -48,6 +48,7 @@ public class ExplanatoryContext {
     private final Map<ContextAction, String> actionMsgMap;
     private String versionComment;
     private String milestoneComment;
+    private String packageRef = null;
 
     public ExplanatoryContext(
             TemplateService templateService,
@@ -146,6 +147,10 @@ public class ExplanatoryContext {
         actionMsgMap.put(action, actionMsg);
     }
 
+    public void usePackageRef(String packageRef) {
+        this.packageRef = packageRef;
+    }
+
     public Explanatory executeCreateExplanatory() {
         LOG.trace("Executing 'Create Explanatory' use case...");
 
@@ -157,10 +162,17 @@ public class ExplanatoryContext {
         Validate.isTrue(metadataOption.isDefined(), "Explanatory metadata is required!");
 
         Validate.notNull(purpose, "Explanatory purpose is required!");
-        ExplanatoryMetadata metadata = metadataOption.get().withPurpose(purpose).withType(type).withTemplate(template).withTitle(title);
+        ExplanatoryMetadata metadata = metadataOption.get()
+                .builder()
+                .withPurpose(purpose)
+                .withType(type)
+                .withTemplate(template)
+                .withTitle(title)
+                .withPackageRef(packageRef)
+                .build();
 
         explanatory = explanatoryService.createExplanatory(explanatory.getId(), leosPackage.getPath(), metadata, actionMsgMap.get(ContextAction.ANNEX_METADATA_UPDATED), null);
-        explanatory = securityService.updateCollaborators(explanatory.getId(), collaborators, Explanatory.class);
+        explanatory = securityService.updateCollaborators(explanatory.getMetadata().get().getRef(), explanatory.getId(), collaborators, Explanatory.class);
 
         return explanatoryService.createVersion(explanatory.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextAction.DOCUMENT_CREATED));
     }
@@ -176,7 +188,7 @@ public class ExplanatoryContext {
         final String actionMessage = actionMsgMap.get(ContextAction.ANNEX_BLOCK_UPDATED);
         final ExplanatoryMetadata metadataDocument = (ExplanatoryMetadata) explanatoryDocument.getMetadataDocument();
         explanatory = explanatoryService.createExplanatoryFromContent(leosPackage.getPath(), metadataDocument, actionMessage, explanatoryDocument.getSource(), explanatoryDocument.getName());
-        explanatory = securityService.updateCollaborators(explanatory.getId(), collaborators, Explanatory.class);
+        explanatory = securityService.updateCollaborators(explanatory.getMetadata().get().getRef(), explanatory.getId(), collaborators, Explanatory.class);
 
         return explanatoryService.createVersion(explanatory.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextAction.DOCUMENT_CREATED));
     }
@@ -190,7 +202,10 @@ public class ExplanatoryContext {
         Validate.isTrue(metadataOption.isDefined(), "Explanatory metadata is required!");
 
         // Updating only purpose at this time. other metadata needs to be set, if needed
-        ExplanatoryMetadata explanatoryMetadata = metadataOption.get().withPurpose(purpose);
+        ExplanatoryMetadata explanatoryMetadata = metadataOption.get()
+                .builder()
+                .withPurpose(purpose)
+                .build();
         explanatoryService.updateExplanatory(explanatory, explanatoryMetadata, VersionType.MINOR, actionMsgMap.get(ContextAction.METADATA_UPDATED));
     }
 
@@ -202,11 +217,13 @@ public class ExplanatoryContext {
         Validate.isTrue(metadataOption.isDefined(), "Explanatory metadata is required!");
         ExplanatoryMetadata metadata = metadataOption.get();
         ExplanatoryMetadata explanatoryMetadata = metadata
+                .builder()
                 .withPurpose(metadata.getPurpose())
                 .withType(metadata.getType())
                 .withTemplate(template)
                 .withDocVersion(metadata.getDocVersion())
-                .withDocTemplate(template);
+                .withDocTemplate(template)
+                .build();
 
         explanatory = explanatoryService.updateExplanatory(explanatory, xmlContent, explanatoryMetadata, VersionType.INTERMEDIATE, actionMsgMap.get(ContextAction.ANNEX_STRUCTURE_UPDATED));
     }
@@ -221,7 +238,7 @@ public class ExplanatoryContext {
         List<String> milestoneComments = explanatory.getMilestoneComments();
         milestoneComments.add(milestoneComment);
         if (explanatory.getVersionType().equals(VersionType.MAJOR)) {
-            explanatory = explanatoryService.updateExplanatoryWithMilestoneComments(explanatory.getId(), milestoneComments);
+            explanatory = explanatoryService.updateExplanatoryWithMilestoneComments(explanatory.getMetadata().get().getRef(), explanatory.getId(), milestoneComments);
             LOG.info("Major version {} already present. Updated only milestoneComment for [explanatory={}]", explanatory.getVersionLabel(), explanatory.getId());
         } else {
             explanatory = explanatoryService.updateExplanatoryWithMilestoneComments(explanatory, milestoneComments, VersionType.MAJOR, versionComment);

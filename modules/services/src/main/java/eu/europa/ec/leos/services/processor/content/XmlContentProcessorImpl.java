@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,9 +13,76 @@
  */
 package eu.europa.ec.leos.services.processor.content;
 
+import com.google.common.base.Stopwatch;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.common.Result;
+import eu.europa.ec.leos.i18n.MessageHelper;
+import eu.europa.ec.leos.model.action.SoftActionType;
+import eu.europa.ec.leos.model.annex.LevelItemVO;
+import eu.europa.ec.leos.model.user.User;
+import eu.europa.ec.leos.model.xml.Element;
+import eu.europa.ec.leos.security.SecurityContext;
+import eu.europa.ec.leos.services.clone.CloneContext;
+import eu.europa.ec.leos.services.dto.coedition.CoEditionContext;
+import eu.europa.ec.leos.services.label.ReferenceLabelService;
+import eu.europa.ec.leos.services.label.ref.Ref;
+import eu.europa.ec.leos.services.numbering.depthBased.ClassToDepthType;
+import eu.europa.ec.leos.services.structure.StructureService;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
+import eu.europa.ec.leos.services.support.EditableAttributeValue;
+import eu.europa.ec.leos.services.support.IdGenerator;
+import eu.europa.ec.leos.services.support.XPathCatalog;
+import eu.europa.ec.leos.services.support.XercesUtils;
+import eu.europa.ec.leos.services.support.XmlHelper;
+import eu.europa.ec.leos.services.structure.StructureContext;
+import eu.europa.ec.leos.services.tracking.TrackChangesContext;
+import eu.europa.ec.leos.services.user.UserService;
+import eu.europa.ec.leos.util.LeosDomainUtil;
+import eu.europa.ec.leos.vo.structure.Attribute;
+import eu.europa.ec.leos.vo.structure.NumberingConfig;
+import eu.europa.ec.leos.services.utils.StructureConfigUtils;
+import eu.europa.ec.leos.vo.structure.RefConfig;
+import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
+import eu.europa.ec.leos.vo.structure.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItemTypeName;
+import io.atlassian.fugue.Pair;
+import org.apache.commons.lang3.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Validate;
+import org.apache.commons.lang3.tuple.ImmutableTriple;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.w3c.dom.Document;
+import org.w3c.dom.NamedNodeMap;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+
+import javax.inject.Provider;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+import static eu.europa.ec.leos.services.compare.ContentComparatorService.ATTR_NAME;
+import static eu.europa.ec.leos.services.compare.ContentComparatorService.CONTENT_SOFT_ADDED_CLASS;
 import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.isElementInToc;
+import static eu.europa.ec.leos.services.processor.content.XmlContentProcessorHelper.isSoftAdded;
+import static eu.europa.ec.leos.services.processor.content.XmlContentProcessorHelper.isSoftDeletedOrMovedTo;
+import static eu.europa.ec.leos.services.support.LeosXercesUtils.getTitleValue;
 import static eu.europa.ec.leos.services.support.XercesUtils.addAttribute;
 import static eu.europa.ec.leos.services.support.XercesUtils.addSibling;
+import static eu.europa.ec.leos.services.support.XercesUtils.createElement;
 import static eu.europa.ec.leos.services.support.XercesUtils.createNodeFromXmlFragment;
 import static eu.europa.ec.leos.services.support.XercesUtils.createXercesDocument;
 import static eu.europa.ec.leos.services.support.XercesUtils.getAttributeValue;
@@ -25,144 +92,40 @@ import static eu.europa.ec.leos.services.support.XercesUtils.getContentByTagName
 import static eu.europa.ec.leos.services.support.XercesUtils.getFirstChild;
 import static eu.europa.ec.leos.services.support.XercesUtils.getFirstElementByName;
 import static eu.europa.ec.leos.services.support.XercesUtils.getId;
+import static eu.europa.ec.leos.services.support.XercesUtils.getLastChild;
 import static eu.europa.ec.leos.services.support.XercesUtils.getNextSibling;
 import static eu.europa.ec.leos.services.support.XercesUtils.getParentId;
+import static eu.europa.ec.leos.services.support.XercesUtils.hasAttributeWithValue;
 import static eu.europa.ec.leos.services.support.XercesUtils.importNodeInDocument;
 import static eu.europa.ec.leos.services.support.XercesUtils.insertOrUpdateAttributeValue;
+import static eu.europa.ec.leos.services.support.XercesUtils.insertOrUpdateStylingAttribute;
+import static eu.europa.ec.leos.services.support.XercesUtils.is;
+import static eu.europa.ec.leos.services.support.XercesUtils.isFirstSubParagraph;
 import static eu.europa.ec.leos.services.support.XercesUtils.nodeToByteArray;
 import static eu.europa.ec.leos.services.support.XercesUtils.nodeToString;
-import static eu.europa.ec.leos.services.support.XercesUtils.nodeToStringSimple;
 import static eu.europa.ec.leos.services.support.XercesUtils.removeAttribute;
+import static eu.europa.ec.leos.services.support.XercesUtils.removeXmlNSAttributes;
 import static eu.europa.ec.leos.services.support.XercesUtils.updateXMLIDAttributeFullStructureNode;
-import static eu.europa.ec.leos.services.support.XmlHelper.ANNEX_FILE_PREFIX;
-import static eu.europa.ec.leos.services.support.XmlHelper.AUTHORIAL_NOTE;
-import static eu.europa.ec.leos.services.support.XmlHelper.CLASS_ATTR;
-import static eu.europa.ec.leos.services.support.XmlHelper.CN;
-import static eu.europa.ec.leos.services.support.XmlHelper.CONTENT;
-import static eu.europa.ec.leos.services.support.XmlHelper.COUNCIL_EXPLANATORY;
-import static eu.europa.ec.leos.services.support.XmlHelper.DEC_FILE_PREFIX;
-import static eu.europa.ec.leos.services.support.XmlHelper.DIR_FILE_PREFIX;
-import static eu.europa.ec.leos.services.support.XmlHelper.DOC;
-import static eu.europa.ec.leos.services.support.XmlHelper.EC;
-import static eu.europa.ec.leos.services.support.XmlHelper.ELEMENTS_IN_TOC;
-import static eu.europa.ec.leos.services.support.XmlHelper.HEADING;
-import static eu.europa.ec.leos.services.support.XmlHelper.HREF;
-import static eu.europa.ec.leos.services.support.XmlHelper.INDENT;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_AUTO_NUM_OVERWRITE;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_DELETABLE_ATTR;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_DEPTH_ATTR;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_EDITABLE_ATTR;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_INDENT_ORIGIN_TYPE_ATTR;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_ORIGIN_ATTR;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_REF;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_REF_BROKEN_ATTR;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_ACTION_ATTR;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_ACTION_ROOT_ATTR;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_DATE_ATTR;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_MOVED_LABEL_ATTR;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_MOVE_FROM;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_MOVE_TO;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_TRANS_FROM;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_USER_ATTR;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEVEL;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEVEL_NUM_SEPARATOR;
-import static eu.europa.ec.leos.services.support.XmlHelper.LIST;
-import static eu.europa.ec.leos.services.support.XmlHelper.INDENT;
-import static eu.europa.ec.leos.services.support.XmlHelper.MAIN_BODY;
-import static eu.europa.ec.leos.services.support.XmlHelper.MARKER_ATTRIBUTE;
-import static eu.europa.ec.leos.services.support.XmlHelper.MEMORANDUM_FILE_PREFIX;
-import static eu.europa.ec.leos.services.support.XmlHelper.META;
-import static eu.europa.ec.leos.services.support.XmlHelper.MREF;
-import static eu.europa.ec.leos.services.support.XmlHelper.NON_BREAKING_SPACE;
-import static eu.europa.ec.leos.services.support.XmlHelper.NUM;
-import static eu.europa.ec.leos.services.support.XmlHelper.PARAGRAPH;
-import static eu.europa.ec.leos.services.support.XmlHelper.POINT;
-import static eu.europa.ec.leos.services.support.XmlHelper.PROP_ACT;
-import static eu.europa.ec.leos.services.support.XmlHelper.REF;
-import static eu.europa.ec.leos.services.support.XmlHelper.REG_FILE_PREFIX;
-import static eu.europa.ec.leos.services.support.XmlHelper.SOFT_DELETE_PLACEHOLDER_ID_PREFIX;
-import static eu.europa.ec.leos.services.support.XmlHelper.SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX;
-import static eu.europa.ec.leos.services.support.XmlHelper.STATUS_IGNORED_ATTR;
-import static eu.europa.ec.leos.services.support.XmlHelper.STATUS_IGNORED_ATTR_VALUE;
-import static eu.europa.ec.leos.services.support.XmlHelper.SUBPARAGRAPH;
-import static eu.europa.ec.leos.services.support.XmlHelper.SUBPOINT;
-import static eu.europa.ec.leos.services.support.XmlHelper.UTF_8;
-import static eu.europa.ec.leos.services.support.XmlHelper.WHITESPACE;
-import static eu.europa.ec.leos.services.support.XmlHelper.XMLID;
-import static eu.europa.ec.leos.services.support.XmlHelper.XML_NAME;
-import static eu.europa.ec.leos.services.support.XmlHelper.determinePrefixForChildren;
-import static eu.europa.ec.leos.services.support.XmlHelper.getDateAsXml;
-import static eu.europa.ec.leos.services.support.XmlHelper.getEditableAttribute;
-import static eu.europa.ec.leos.services.support.XmlHelper.getSoftUserAttribute;
-import static eu.europa.ec.leos.services.support.XmlHelper.getSubstringAvoidingTags;
-import static eu.europa.ec.leos.services.support.XmlHelper.isExcludedNode;
-import static eu.europa.ec.leos.services.support.XmlHelper.normalizeNewText;
-import static eu.europa.ec.leos.services.support.XmlHelper.removeAllNameSpaces;
-import static eu.europa.ec.leos.services.support.XmlHelper.removeSelfClosingElements;
-import static eu.europa.ec.leos.services.support.XmlHelper.skipNodeAndChildren;
-import static eu.europa.ec.leos.services.support.XmlHelper.skipNodeOnly;
-import static eu.europa.ec.leos.services.support.XmlHelper.wrapXPathWithQuotes;
+import static eu.europa.ec.leos.services.support.XmlHelper.*;
 import static java.util.Objects.isNull;
 import static org.apache.commons.lang3.StringEscapeUtils.escapeXml10;
 import static org.apache.commons.lang3.StringUtils.normalizeSpace;
-
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.TimeUnit;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-
-import javax.inject.Provider;
-
-import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.Validate;
-import org.apache.commons.lang3.tuple.ImmutableTriple;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.w3c.dom.Document;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
-
-import com.google.common.base.Stopwatch;
-
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.common.Result;
-import eu.europa.ec.leos.i18n.MessageHelper;
-import eu.europa.ec.leos.model.action.SoftActionType;
-import eu.europa.ec.leos.model.annex.LevelItemVO;
-import eu.europa.ec.leos.model.user.User;
-import eu.europa.ec.leos.model.xml.Element;
-import eu.europa.ec.leos.security.SecurityContext;
-import eu.europa.ec.leos.services.label.ReferenceLabelService;
-import eu.europa.ec.leos.services.label.ref.Ref;
-import eu.europa.ec.leos.services.numbering.depthBased.ClassToDepthType;
-import eu.europa.ec.leos.services.support.EditableAttributeValue;
-import eu.europa.ec.leos.services.support.IdGenerator;
-import eu.europa.ec.leos.services.support.XPathCatalog;
-import eu.europa.ec.leos.services.support.XercesUtils;
-import eu.europa.ec.leos.services.support.XmlHelper;
-import eu.europa.ec.leos.services.toc.StructureContext;
-import eu.europa.ec.leos.services.user.UserService;
-import eu.europa.ec.leos.vo.toc.NumberingConfig;
-import eu.europa.ec.leos.vo.toc.StructureConfigUtils;
-import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
-import io.atlassian.fugue.Pair;
 
 public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
 
     private static final Logger LOG = LoggerFactory.getLogger(XmlContentProcessorImpl.class);
 
     public static final String NBSP = "\u00a0";
+    public static final String[] NUMBERED_AND_LEVEL_ITEMS = {PARAGRAPH, POINT, LEVEL, INDENT};
+    private static final String INSERT_TAG = "ins";
+    private static final String LEOS_UID_PREFIX = " leos:uid=\"";
+    private static final String LEOS_TITLE_PREFIX = " leos:title=\"";
+    private static final String INS_END_TAG = "</ins>";
+    private static final String INS_START_TAG = "<ins ";
+    private static final String BACKSLASH_QUOTE = "\"";
 
+    @Autowired
+    private CloneContext cloneContext;
     @Autowired
     protected ReferenceLabelService referenceLabelService;
     @Autowired
@@ -177,6 +140,153 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
     protected XPathCatalog xPathCatalog;
     @Autowired
     protected UserService userService;
+    @Autowired
+    protected TrackChangesContext trackChangesContext;
+    @Autowired
+    protected CoEditionContext coEditionContext;
+    @Autowired
+    protected DocumentLanguageContext documentLanguageContext;
+    @Autowired
+    protected StructureService structureService;
+
+    @Override
+    public byte[] addTrackChangesAttributesForMovedElement(byte[] xmlContent, String elementId, SoftActionType direction, String trackUser, String softUser,
+                                                           String title) {
+        Document document = createXercesDocument(xmlContent);
+        Node node = XercesUtils.getElementById(document, direction.equals(SoftActionType.MOVE_TO) ? SOFT_DELETE_PLACEHOLDER_ID_PREFIX + elementId : elementId);
+        if (node != null) {
+            addAttribute(node, LEOS_UID, trackUser);
+            addAttribute(node, LEOS_TITLE, title);
+            addAttribute(node, LEOS_SOFT_ACTION_ROOT_ATTR, "true");
+            if (direction.equals(SoftActionType.MOVE_FROM)) {
+                if (Arrays.asList(PART, TITLE, CHAPTER, SECTION, ARTICLE).contains(node.getNodeName())) {
+                    removeAttribute(node, LEOS_UID);
+                }
+                removeAttribute(node, LEOS_ACTION_ATTR);
+                addAttribute(node, LEOS_SOFT_ACTION_ATTR, SoftActionType.MOVE_FROM.getSoftAction());
+                addAttribute(node, LEOS_SOFT_MOVE_FROM, SOFT_MOVE_PLACEHOLDER_ID_PREFIX + elementId);
+                addAttribute(node, LEOS_SOFT_USER_ATTR, softUser);
+            } else if (direction.equals(SoftActionType.MOVE_TO)) {
+                addAttribute(node, LEOS_ACTION_ATTR, LEOS_TC_DELETE_ACTION);
+                addAttribute(node, LEOS_SOFT_ACTION_ATTR, SoftActionType.MOVE_TO.getSoftAction());
+                addAttribute(node, LEOS_SOFT_MOVE_TO, elementId);
+                addAttribute(node, XMLID, SOFT_MOVE_PLACEHOLDER_ID_PREFIX + elementId);
+            }
+        }
+        return nodeToByteArray(document);
+    }
+
+    @Override
+    public byte[] addTrackChangesAttributes(byte[] xmlContent) {
+        if(!trackChangesContext.isTrackChangesEnabled()) {
+            return  xmlContent;
+        }
+        Document document = createXercesDocument(xmlContent);
+        List<Node> nodeList = XercesUtils.getDescendants(document, ELEMENTS_IN_TOC);
+        for (int i = 0; i < nodeList.size(); i++) {
+            final Node node = nodeList.get(i);
+            addAttribute(node, LEOS_UID, securityContext.getUser().getLogin());
+            addAttribute(node, LEOS_TITLE, getTitleValue(securityContext));
+            addAttribute(node, LEOS_ACTION_ATTR, LEOS_TC_INSERT_ACTION);
+        }
+        return nodeToByteArray(document);
+    }
+
+    @Override
+    public byte[] addTrackChangesAttributes(byte[] xmlContent, String elementId) {
+        Document document = createXercesDocument(xmlContent);
+        Node node = XercesUtils.getElementById(xmlContent, elementId);
+        if (node != null) {
+            addAttribute(node, LEOS_UID, securityContext.getUser().getLogin());
+            addAttribute(node, LEOS_TITLE, getTitleValue(securityContext));
+            addAttribute(node, LEOS_ACTION_ATTR, LEOS_TC_INSERT_ACTION);
+        }
+        return nodeToByteArray(document);
+    }
+
+    @Override
+    public byte[] anonymizeTrackChanges(byte[] xmlContent) {
+        Document document = createXercesDocument(xmlContent);
+        NodeList elements = XercesUtils.getElementsByXPath(document, xPathCatalog.getXPathTrackChanges());
+        for (int i = 0; i < elements.getLength(); i++) {
+            Node element = elements.item(i);
+            NamedNodeMap attributes = element.getAttributes();
+            Node uid = attributes.getNamedItem(LEOS_UID);
+            uid.setNodeValue(LEOS_ANONYMOUS.toLowerCase());
+            Node title = attributes.getNamedItem(LEOS_TITLE);
+            title.setNodeValue(LEOS_ANONYMOUS + " " + title.getTextContent().substring(title.getTextContent().indexOf(":")));
+        }
+        return nodeToByteArray(document);
+    }
+
+    @Override
+    public byte[] cleanTrackChanges(byte[] xmlContent) {
+        Document document = createXercesDocument(xmlContent);
+        cleanTrackChangesForElement(document);
+        return nodeToByteArray(document);
+    }
+
+    private boolean cleanTrackChangesForElement(Node node) {
+        NodeList nodeList = node.getChildNodes();
+        for (int index = 0; index < nodeList.getLength(); index++) {
+            Node childNode = nodeList.item(index);
+            if (childNode.getNodeType() != Node.TEXT_NODE) {
+                boolean isNodeDeleted = doCleanTrackChanges(childNode);
+                if(isNodeDeleted) {
+                    index--;
+                } else {
+                    isNodeDeleted = cleanTrackChangesForElement(childNode);
+                    if(isNodeDeleted) {
+                        index--;
+                    }
+                }
+            }
+        }
+        if(!node.hasChildNodes()) {
+            XercesUtils.deleteElement(node);
+            return true;
+        }
+        return false;
+    }
+
+    private boolean doCleanTrackChanges(Node node) {
+        boolean isNodeDeleted = false;
+        if(LEOS_TC_DELETE_ELEMENT_NAME.equals(node.getNodeName())) {
+            XercesUtils.deleteElement(node);
+            isNodeDeleted = true;
+        } else if(LEOS_TC_INSERT_ELEMENT_NAME.equals(node.getNodeName())) {
+            XercesUtils.replaceElement(node.getFirstChild(), node);
+            isNodeDeleted = true;
+        } else if(hasAttributeWithValue(node, LEOS_ACTION_ATTR, LEOS_TC_DELETE_ACTION)) {
+            if("span".equals(node.getNodeName())) {
+                XercesUtils.deleteElement(node);
+                isNodeDeleted = true;
+            } else {
+                removeTrackChangesAttributes(node);
+            }
+        } else if(hasAttributeWithValue(node, LEOS_ACTION_ATTR, LEOS_TC_INSERT_ACTION)) {
+            if("span".equals(node.getNodeName())) {
+                XercesUtils.replaceElement(node.getFirstChild(), node);
+                isNodeDeleted = true;
+            } else {
+                removeTrackChangesAttributes(node);
+            }
+        }
+        return isNodeDeleted;
+    }
+
+    private void removeTrackChangesAttributes(Node node) {
+        XercesUtils.removeAttribute(node, LEOS_ACTION_ATTR);
+        XercesUtils.removeAttribute(node, LEOS_ACTION_NUMBER);
+        XercesUtils.removeAttribute(node, LEOS_ACTION_ENTER);
+        XercesUtils.removeAttribute(node, LEOS_TITLE);
+        XercesUtils.removeAttribute(node, LEOS_TITLE_NUMBER);
+        XercesUtils.removeAttribute(node, LEOS_TITLE_ENTER);
+        XercesUtils.removeAttribute(node, LEOS_UID);
+        XercesUtils.removeAttribute(node, LEOS_UID_NUMBER);
+        XercesUtils.removeAttribute(node, LEOS_UID_ENTER);
+        XercesUtils.removeAttribute(node, LEOS_TC_ORIGINAL_NUMBER);
+    }
 
     @Override
     public byte[] cleanSoftActions(byte[] xmlContent) {
@@ -290,7 +400,8 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
     }
 
     @Override
-    public byte[] createDocumentContentWithNewTocList(List<TableOfContentItemVO> tableOfContentItemVOs, byte[] content, User user) {
+    public byte[] createDocumentContentWithNewTocList(List<TableOfContentItemVO> tableOfContentItemVOs, byte[] content, User user,
+            boolean isTrackChangesEnabled) {
         LOG.trace("Start building the document content for the new toc list");
         long startTime = System.currentTimeMillis();
         List<TocItem> tocItems = structureContextProvider.get().getTocItems();
@@ -301,7 +412,7 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         for (TableOfContentItemVO tocVo : tableOfContentItemVOs) {
             Node node = navigateToTocElement(tocVo, document);
             LOG.trace("Build content for parent TOC item '{}', node '{}'", tocVo.getTocItem().getAknTag().value(), node.getNodeName());
-            Node newNode = buildTocItemContent(tocItems, numberingConfigs, tocRules, document, null, tocVo, user);
+            Node newNode = buildTocItemContent(tocItems, numberingConfigs, tocRules, document, null, tocVo, user, isTrackChangesEnabled);
             newNode = importNodeInDocument(document, newNode);
             XercesUtils.replaceElement(newNode, node);
         }
@@ -311,12 +422,11 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
     }
 
     private Node navigateToTocElement(TableOfContentItemVO tocVo, Node document) {
-        Node node = getFirstElementByName(document, tocVo.getTocItem().getAknTag().value());
-        return node;
+        return getFirstElementByName(document, tocVo.getTocItem().getAknTag().value());
     }
 
     protected abstract Node buildTocItemContent(List<TocItem> tocItems, List<NumberingConfig> numberingConfigs, Map<TocItem, List<TocItem>> tocRules,
-            Document document, Node parentNode, TableOfContentItemVO tocVo, User user);
+            Document document, Node parentNode, TableOfContentItemVO tocVo, User user, boolean isTrackChangesEnabled);
 
     @Override
     public String getElementValue(byte[] xmlContent, String xPath, boolean namespaceEnabled) {
@@ -390,23 +500,106 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
     @Override
     public byte[] replaceElementById(byte[] xmlContent, String newContent, String elementId) {
         Document document = createXercesDocument(xmlContent);
-        Node node = XercesUtils.getElementById(document, elementId);
-        if (node != null) {
-            node = XercesUtils.replaceElement(node, newContent);
-            xmlContent = nodeToByteArray(node);
+        Node elementNode = XercesUtils.getElementById(document, elementId);
+
+        if (elementNode != null) {
+            Node documentNode = XercesUtils.replaceElement(elementNode, newContent);
+            xmlContent = nodeToByteArray(documentNode);
             //TODO refactor doXMLPostProcessing to work with Node in input too. To increase performance
             xmlContent = doXMLPostProcessing(xmlContent);
+            xmlContent = processUnnumberedParagraph(xmlContent, newContent, elementId);
+        }
+        return xmlContent;
+    }
+
+    private byte[] processUnnumberedParagraph(byte[] xmlContent, String newContent, String elementId) {
+        if (newContent.startsWith(PARA_OPEN_TAG) && newContent.contains(LIST_CLOSE)) {
+            Document newNode = createXercesDocument(newContent.getBytes(StandardCharsets.UTF_8), false);
+            if (newNode.getDocumentElement().getTagName().equals(PARAGRAPH)
+                    && XercesUtils.getFirstChild(XercesUtils.getFirstChild(newNode), NUM) == null) {
+                Document updatedDocument = createXercesDocument(xmlContent);
+                Node updatedNode = XercesUtils.getElementById(updatedDocument, elementId);
+                if(updatedNode != null) {
+                    String updatedNodeContent = XmlHelper.removeAllNameSpaces(XercesUtils.nodeToString(updatedNode));
+                    NodeList nodeList = updatedNode.getChildNodes();
+                    for (int i = 0; i < nodeList.getLength(); i++) {
+                        String childNodeContent = XmlHelper.removeAllNameSpaces(XercesUtils.nodeToString(nodeList.item(i)));
+                        if (nodeList.item(i).getNodeName().equals(LIST)) {
+                            if (i == 0) {
+                                updatedNodeContent = updatedNodeContent.replace(childNodeContent, childNodeContent + PARA_END);
+                            } else {
+                                updatedNodeContent = updatedNodeContent.replace(childNodeContent, PARA_START + childNodeContent + PARA_END);
+                            }
+                        } else if (nodeList.item(i).getNodeName().equals(SUBPARAGRAPH)) {
+                            if (i == 0) {
+                                updatedNodeContent = updatedNodeContent.replace(childNodeContent, childNodeContent.replaceFirst(SUBPARA_REGEX, "").replace(SUBPARA_END, PARA_END));
+                            } else {
+                                updatedNodeContent = updatedNodeContent.replace(childNodeContent, childNodeContent.replace("<" + SUBPARAGRAPH, "<" + PARAGRAPH).replace(SUBPARA_END, PARA_END));
+                            }
+                        }
+                        updatedNodeContent = updatedNodeContent.replace(PARA_END + PARA_END, PARA_END);
+                    }
+                    Document newDocument = createXercesDocument(xmlContent);
+                    Node newElementNode = XercesUtils.getElementById(newDocument, elementId);
+                    Node updatedDocumentNode = XercesUtils.replaceElement(newElementNode, updatedNodeContent);
+                    xmlContent = nodeToByteArray(updatedDocumentNode);
+                }
+            }
         }
         return xmlContent;
     }
 
     @Override
-    public byte[] insertElementByTagNameAndId(byte[] xmlContent, String elementTemplate, String tagName, String idAttributeValue, boolean before) {
+    public byte[] insertElementByTagNameAndId(byte[] xmlContent, String elementTemplate, String tagName, String idAttributeValue, boolean before, boolean isTrackChangesEnabled) {
+        Document document = createXercesDocument(xmlContent);
+        Node node = XercesUtils.getElementById(document, idAttributeValue);
+        if (node != null) {
+            Node newNode = XercesUtils.createNodeFromXmlFragment(document, elementTemplate.getBytes(UTF_8), false);
+            if (XercesUtils.isListIntro(node) && before) {
+                XercesUtils.addSibling(newNode, node.getParentNode(), before);
+            } else if (XercesUtils.isListIntro(node) && !before) {
+                node.getParentNode().getParentNode().insertBefore(node, node.getParentNode());
+                XercesUtils.removeAttribute(node, REFERS_TO_ATTR);
+                node.getParentNode().insertBefore(newNode, node.getParentNode().getFirstChild());
+                XercesUtils.addAttribute(newNode, REFERS_TO_ATTR, INTRODUCTORY_PART);
+            } else if (XercesUtils.isListWrapper(node) && !before) {
+                XercesUtils.addSibling(newNode, node.getParentNode(), before);
+            } else if (XercesUtils.isListWrapper(node) && before) {
+                Node nextSiblingOfParent = XercesUtils.getNextSibling(node.getParentNode());
+                if (nextSiblingOfParent == null) {
+                    node.getParentNode().getParentNode().appendChild(node);
+                } else {
+                    node.getParentNode().getParentNode().insertBefore(node, nextSiblingOfParent);
+                }
+                XercesUtils.removeAttribute(node, REFERS_TO_ATTR);
+                node.getParentNode().appendChild(newNode);
+                XercesUtils.addAttribute(newNode, REFERS_TO_ATTR, ENDING_PART);
+            }
+            XercesUtils.addSibling(newNode, node, before);
+
+            if (isTrackChangesEnabled) {
+                addAttribute(newNode, LEOS_ACTION_ATTR, "insert");
+                addAttribute(newNode, LEOS_UID, securityContext.getUser().getLogin());
+                addAttribute(newNode, LEOS_TITLE, getTitleValue(securityContext));
+            }
+        }
+        return nodeToByteArray(document);
+    }
+
+    @Override
+    public byte[] insertElementByTagNameAndIdWithoutCheckOnIntro(byte[] xmlContent, String elementTemplate, String idAttributeValue,
+                                                                 boolean before, boolean isTrackChangesEnabled) {
         Document document = createXercesDocument(xmlContent);
         Node node = XercesUtils.getElementById(document, idAttributeValue);
         if (node != null) {
             Node newNode = XercesUtils.createNodeFromXmlFragment(document, elementTemplate.getBytes(UTF_8), false);
             XercesUtils.addSibling(newNode, node, before);
+
+            if (isTrackChangesEnabled) {
+                addAttribute(newNode, LEOS_ACTION_ATTR, "insert");
+                addAttribute(newNode, LEOS_UID, securityContext.getUser().getLogin());
+                addAttribute(newNode, LEOS_TITLE, getTitleValue(securityContext));
+            }
         }
         return nodeToByteArray(document);
     }
@@ -489,6 +682,16 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
     }
 
     @Override
+    public Boolean isListIntro(byte[] xmlContent, String idAttributeValue) {
+        Document document = createXercesDocument(xmlContent);
+        Node node = XercesUtils.getElementById(document, idAttributeValue);
+        if (node != null) {
+            return XercesUtils.isListIntro(node);
+        }
+        return false;
+    }
+
+    @Override
     public Element getSiblingElement(byte[] xmlContent, String tagName, String idAttributeValue, List<String> elementTags, boolean before) {
         Document document = createXercesDocument(xmlContent);
         Node node = XercesUtils.getElementById(document, idAttributeValue);
@@ -502,13 +705,17 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
     protected Element getSiblingElement(Node node, List<String> elementTags, boolean before) {
         Element element = null;
         Node sibling;
-        while ((sibling = XercesUtils.getSibling(node, before)) != null && element == null) {
+        // TODO: Workaround infinite loop in lists with intro
+        boolean foundIntro = false;
+        while ((sibling = XercesUtils.getSibling(node, before)) != null && !foundIntro && element == null) {
             String elementTagName = sibling.getNodeName();
             if (elementTags.contains(elementTagName) || elementTags.isEmpty()) {
                 String elementId = getId(sibling) != null ? getId(sibling) : "";
                 String elementFragment = nodeToString(sibling);
                 element = new Element(elementId, elementTagName, elementFragment);
             }
+            String refersTo = XercesUtils.getAttributeValue(sibling, XmlHelper.REFERS_TO_ATTR);
+            foundIntro = refersTo != null && refersTo.equals(XmlHelper.INTRODUCTORY_PART);
         }
         return element;
     }
@@ -534,6 +741,61 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
                             element = new Element(elementId, elementTagName, elementFragment);
                         }
                     }
+                }
+            }
+        }
+        return element;
+    }
+
+    @Override
+    public Element getFirstChildElement(byte[] xmlContent, String idAttributeValue) {
+        Document document = createXercesDocument(xmlContent);
+        Node node = XercesUtils.getElementById(document, idAttributeValue);
+        Element element = null;
+        if (node != null) {
+            node = getFirstChild(node);
+            if (node != null) {
+                String elementTagName = node.getNodeName();
+                String elementId = getId(node) != null ? getId(node) : "";
+                String elementFragment = nodeToString(node);
+                element = new Element(elementId, elementTagName, elementFragment);
+            }
+        }
+        return element;
+    }
+
+    @Override
+    public Element getLastChildElement(byte[] xmlContent, String idAttributeValue) {
+        Document document = createXercesDocument(xmlContent);
+        Node node = XercesUtils.getElementById(document, idAttributeValue);
+        Element element = null;
+        if (node != null) {
+            node = getLastChild(node);
+            if (node != null) {
+                String elementTagName = node.getNodeName();
+                String elementId = getId(node) != null ? getId(node) : "";
+                String elementFragment = nodeToString(node);
+                element = new Element(elementId, elementTagName, elementFragment);
+            }
+        }
+        return element;
+    }
+
+    @Override
+    public Element getLastChildElement(byte[] xmlContent, String tagName, String idAttributeValue, List<String> elementTags) {
+        Document document = createXercesDocument(xmlContent);
+        Node node = XercesUtils.getElementById(document, idAttributeValue);
+        Element element = null;
+        if (node != null) {
+            List<Node> nodeList = getChildren(node);
+            String elementTagName;
+            for (int i = 0; i < nodeList.size(); i++) {
+                node = nodeList.get(i);
+                elementTagName = node.getNodeName();
+                if (elementTags.contains(elementTagName) || elementTags.isEmpty()) {
+                    String elementId = getId(node) != null ? getId(node) : "";
+                    String elementFragment = nodeToString(node);
+                    element = new Element(elementId, elementTagName, elementFragment);
                 }
             }
         }
@@ -594,6 +856,19 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         return null;
     }
 
+    public byte[] removeAttributeForAllChildren(byte[] xmlContent, String parentTag, List<String> elementTags, String attributeName) {
+        Document document = createXercesDocument(xmlContent);
+        NodeList nodeList = XercesUtils.getElementsByName(document, parentTag);
+        for (int nodeIndex = 0; nodeIndex < nodeList.getLength(); nodeIndex++) {
+            Node node = nodeList.item(nodeIndex);
+            List<Node> children = getChildren(node);
+            for (int childIndex = 0; childIndex < children.size(); childIndex++) {
+                removeAttributeFromNode(children.get(childIndex), elementTags, attributeName);
+            }
+        }
+        return nodeToByteArray(document);
+    }
+
     @Override
     public byte[] setAttributeForAllChildren(byte[] xmlContent, String parentTag, List<String> elementTags, String attributeName, String value) {
         Document document = createXercesDocument(xmlContent);
@@ -606,6 +881,22 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
             }
         }
         return nodeToByteArray(document);
+    }
+
+    private static void removeAttributeFromNode(Node node, List<String> elementTags, String attrName) {
+        String tagName = node.getNodeName();
+        if (tagName.equals(META)) {
+            return;
+        }
+
+        if (elementTags.contains(tagName) || elementTags.isEmpty()) {
+            XercesUtils.removeAttribute(node, attrName);
+        }
+
+        List<Node> children = getChildren(node);
+        for (int i = 0; i < children.size(); i++) {
+            removeAttributeFromNode(children.get(i), elementTags, attrName);
+        }
     }
 
     private static void setAttribute(Node node, List<String> elementTags, String attrName, String attrValue) {
@@ -629,45 +920,53 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
     }
 
     private void updatePointStructure(Node parentNode) {
-    	NodeList points = XercesUtils.getElementsByName(parentNode, POINT);
-    	for (int i = 0; i < points.getLength(); i++) {
-    		Node point = points.item(i);
-			Node list = XercesUtils.getFirstChild(point, LIST);
-			if(list != null) {
-				List<Node> level2Points = XercesUtils.getChildren(list, POINT);
-				List<Node> level2Indents = XercesUtils.getChildren(list, INDENT);
-				if((level2Points == null || level2Points.isEmpty()) && (level2Indents == null || level2Indents.isEmpty())) {
-		    		List<Node> alineas = XercesUtils.getChildren(point, SUBPOINT);
-		    		if(alineas != null && alineas.size() == 1) {
-		    			Node alinea = alineas.get(0);
-						Node content = XercesUtils.getFirstChild(alinea, CONTENT);
-						XercesUtils.replaceElement(content, alinea);
-		    		}
-					point.removeChild(list);
-				}
-			}
-    	}
+        NodeList points = XercesUtils.getElementsByName(parentNode, POINT);
+        for (int i = 0; i < points.getLength(); i++) {
+            Node point = points.item(i);
+            Node list = XercesUtils.getFirstChild(point, LIST);
+            if(list != null) {
+                List<Node> level2Points = XercesUtils.getChildren(list, POINT);
+                List<Node> level2Indents = XercesUtils.getChildren(list, INDENT);
+                if((level2Points == null || level2Points.isEmpty()) && (level2Indents == null || level2Indents.isEmpty())) {
+                    List<Node> alineas = XercesUtils.getChildren(point, Arrays.asList(SUBPOINT, SUBPARAGRAPH));
+                    if(alineas != null && alineas.size() == 1) {
+                        Node alinea = alineas.get(0);
+                        Node content = XercesUtils.getFirstChild(alinea, CONTENT);
+                        XercesUtils.replaceElement(content, alinea);
+                    }
+                    point.removeChild(list);
+                }
+            }
+        }
     }
 
     private void updateParagraphStructure(Node parentNode) {
-    	NodeList paragraphs = XercesUtils.getElementsByName(parentNode, PARAGRAPH);
-    	for (int i = 0; i < paragraphs.getLength(); i++) {
-    		Node paragraph = paragraphs.item(i);
-			Node list = XercesUtils.getFirstChild(paragraph, LIST);
-			if(list != null) {
-				List<Node> level2Points = XercesUtils.getChildren(list, POINT);
-				List<Node> level2Indents = XercesUtils.getChildren(list, INDENT);
-				if((level2Points == null || level2Points.isEmpty()) && (level2Indents == null || level2Indents.isEmpty())) {
-		    		List<Node> subparagraphs = XercesUtils.getChildren(paragraph, SUBPARAGRAPH);
-		    		if(subparagraphs != null && subparagraphs.size() == 1) {
-		    			Node subparagraph = subparagraphs.get(0);
-						Node content = XercesUtils.getFirstChild(subparagraph, CONTENT);
-						XercesUtils.replaceElement(content, subparagraph);
-		    		}
-					paragraph.removeChild(list);
-				}
-			}
-    	}
+        NodeList paragraphs = XercesUtils.getElementsByName(parentNode, PARAGRAPH);
+        for (int i = 0; i < paragraphs.getLength(); i++) {
+            Node paragraph = paragraphs.item(i);
+            Node list = XercesUtils.getFirstChild(paragraph, LIST);
+            if(list != null) {
+                List<Node> level2Points = XercesUtils.getChildren(list, POINT);
+                List<Node> level2Indents = XercesUtils.getChildren(list, INDENT);
+                if((level2Points == null || level2Points.isEmpty()) && (level2Indents == null || level2Indents.isEmpty())) {
+                    List<Node> subparagraphs = XercesUtils.getChildren(paragraph, SUBPARAGRAPH);
+                    if(subparagraphs != null && subparagraphs.size() == 1) {
+                        Node subparagraph = subparagraphs.get(0);
+                        Node content = XercesUtils.getFirstChild(subparagraph, CONTENT);
+                        XercesUtils.replaceElement(content, subparagraph);
+                    }
+                    paragraph.removeChild(list);
+                }
+            }
+        }
+    }
+
+    @Override
+    public void updateIfEmptyOrigin(Node node, boolean isEmptyOrigin){
+    }
+
+    @Override
+    public void updateElementSplit(Node paragraph) {
     }
 
     @Override
@@ -683,6 +982,9 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
 
     public void doXMLPostProcessing(Document document) {
         Node node = document.getFirstChild();  //avoid adding id to <akomantoso> tag
+        if (XML_STYLESHEET.equals(node.getNodeName())) {
+            node = node.getNextSibling();
+        }
         doXmlPostProcessingCommon(node);
         specificInstanceXMLPostProcessing(node);
         updatePointStructure(node);
@@ -690,9 +992,12 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
     }
 
     private void doXmlPostProcessingCommon(Node node) {
-        injectTagIdsInNode(node, IdGenerator.DEFAULT_PREFIX);
+        injectTagIdsInNode(node);
         modifyAuthorialNoteMarkers(node, 1);
         updateReferences(node.getOwnerDocument());
+        convertAlineasToSubparagraphs(node.getOwnerDocument());
+        moveSubparagraphsInList(node.getOwnerDocument());
+        updateMetaReferences(node);
     }
 
     @Override
@@ -716,7 +1021,7 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
 
         // Inject Ids
         Stopwatch stopwatch = Stopwatch.createStarted();
-        injectTagIdsInNode(document.getDocumentElement(), IdGenerator.DEFAULT_PREFIX);
+        injectTagIdsInNode(document.getDocumentElement());
         long injectIdTime = stopwatch.elapsed(TimeUnit.MILLISECONDS);
 
         // modify Authnote markers
@@ -727,8 +1032,20 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         updateReferences(document);
         long mrefUpdateTime = stopwatch.elapsed(TimeUnit.MILLISECONDS);
 
-        LOG.trace("Finished doXMLPostProcessing: Ids Injected at {}ms, authNote Renumbering at {}ms, mref udpated at {}ms, Total time elapsed {}ms",
-                injectIdTime, authNoteTime, mrefUpdateTime, (System.currentTimeMillis() - startTime));
+        // Convert alineas to subparagraphs
+        convertAlineasToSubparagraphs(document);
+        long convertAlineasToSubparagraphsTime = stopwatch.elapsed(TimeUnit.MILLISECONDS);
+
+        // Move subparagraphs as intro and conclusion
+        moveSubparagraphsInList(document);
+        updateMetaReferences(document.getFirstChild());
+        long moveSubparagraphsInListTime = stopwatch.elapsed(TimeUnit.MILLISECONDS);
+
+        LOG.trace("Finished doXMLPostProcessing: Ids Injected at {}ms, authNote Renumbering at {}ms, mref udpated at {}ms, convert alineas to subparagraphs " +
+                        "at {}ms, move subparagraphs as intro and conclusion at {}ms, Total time " +
+                        "elapsed {}ms",
+                injectIdTime, authNoteTime, mrefUpdateTime, convertAlineasToSubparagraphsTime, moveSubparagraphsInListTime,
+                (System.currentTimeMillis() - startTime));
         return document;
     }
 
@@ -739,12 +1056,27 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         for (int i = 0; i < elementsList.getLength(); i++) {
             Node node = elementsList.item(i);
             String elementOrigin = modifySubElement(node, origin);
-            List<Node> subElements = XercesUtils.getChildren(node, subElementTagName);
+            List<Node> subElements = XercesUtils.getChildren(node, Arrays.asList(subElementTagName, LIST));
             for (int j = 0; j < subElements.size(); j++) {
                 Node subElement = subElements.get(j);
                 String subElementOrigin = getAttributeValue(subElement, LEOS_ORIGIN_ATTR);
-                if (j == 0 && elementOrigin.equals(EC) && (subElementOrigin == null)) {
+                if (j == 0 && !is(subElement, LIST) && elementOrigin.equals(EC) && (subElementOrigin == null)) {
                     createTransformationNode(node, subElement);
+                } else if (is(subElement, LIST)) {
+                    List<Node> listSubElements = XercesUtils.getChildren(subElement, subElementTagName);
+                    for (int k = 0; k < listSubElements.size(); k++) {
+                        Node listSubElement = listSubElements.get(k);
+                        String listSubElementOrigin = getAttributeValue(listSubElement, LEOS_ORIGIN_ATTR);
+                        String listSubElementSoftAction = getAttributeValue(listSubElement, LEOS_SOFT_ACTION_ATTR);
+                        if (k==0 && j==0 && is(listSubElement, SUBPARAGRAPH) && elementOrigin.equals(EC) && (listSubElementOrigin == null
+                                || !listSubElementOrigin.equals(EC))
+                                && (listSubElementSoftAction == null
+                                || isSoftAdded(listSubElement))) {
+                            createTransformationNode(node, listSubElement);
+                        } else {
+                            modifySubElement(listSubElement, origin);
+                        }
+                    }
                 } else {
                     modifySubElement(subElement, origin);
                 }
@@ -765,16 +1097,17 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
     }
 
     protected String modifySubElement(Node node, String parentOrigin) {
+
+        String originOfDocument = getOriginOfDocument(node);
         String originAttr = getAttributeValue(node, LEOS_ORIGIN_ATTR);
         if (originAttr == null) {
             originAttr = parentOrigin;
         }
 
-        if (originAttr.equals(parentOrigin)) {
+        if (originAttr.equals(parentOrigin) && !is(node, LIST)) {
             XercesUtils.addAttribute(node, LEOS_ORIGIN_ATTR, originAttr);
-
             String softAction = getAttributeValue(node, LEOS_SOFT_ACTION_ATTR);
-            if (softAction == null) {
+            if (softAction == null && !CN.equals(originOfDocument) && !is(node, MAIN_BODY)) {
                 XercesUtils.addAttribute(node, LEOS_SOFT_ACTION_ATTR, SoftActionType.ADD.getSoftAction());
                 XercesUtils.addAttribute(node, LEOS_SOFT_USER_ATTR, getSoftUserAttribute(securityContext.getUser()));
                 XercesUtils.addAttribute(node, LEOS_SOFT_DATE_ATTR, getDateAsXml());
@@ -783,31 +1116,111 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         return originAttr;
     }
 
-    private void injectTagIdsInNode(Node node, String idPrefix) {
+    public byte[] convertAlineasInDocumentContent(byte[] xmlContent) {
+        long startTime = System.currentTimeMillis();
+        Document document = createXercesDocument(xmlContent);
+
+        // Convert alineas to subparagraphs
+        Stopwatch stopwatch = Stopwatch.createStarted();
+        convertAlineasToSubparagraphs(document);
+        long convertAlineaToSubparagraphsTime = stopwatch.elapsed(TimeUnit.MILLISECONDS);
+
+        // Move subparagraphs as intros
+        moveSubparagraphsInList(document);
+        updateMetaReferences(document.getFirstChild());
+        long moveSubparagraphsInListTime = stopwatch.elapsed(TimeUnit.MILLISECONDS);
+
+
+        LOG.trace("Finished conversion: Convert Alineas to Subparagraphs at {}ms, Move Subparagraphs as Intros at {}ms, Total time " +
+                        "elapsed {}ms",
+                convertAlineaToSubparagraphsTime, moveSubparagraphsInListTime, (System.currentTimeMillis() - startTime));
+        return nodeToByteArray(document);
+    }
+
+    public boolean containsAlineas(Node node) {
+        NodeList nodeList = XercesUtils.getElementsByName(node, SUBPOINT);
+        return nodeList.getLength() > 0;
+    }
+
+    private void convertAlineasToSubparagraphs(Document document) {
+        int nbAlineas = XercesUtils.getElementCountByXpath(document, "//akn:" + SUBPOINT, true);
+        for (int i = 0; i < nbAlineas; i++) {
+            Node alinea = XercesUtils.getFirstElementByName(document, SUBPOINT);
+            XercesUtils.renameNode(document, alinea, SUBPARAGRAPH);
+        }
+    }
+
+    private void moveSubparagraphsInList(Node node) {
+        NodeList nodeList = XercesUtils.getElementsByName(node, SUBPARAGRAPH);
+        for (int i = 0; i < nodeList.getLength(); i++) {
+            Node subpara = nodeList.item(i);
+            Node nextSiblingList = XercesUtils.getNextSibling(subpara);
+            boolean moved = false;
+            if (((!isSoftDeletedOrMovedTo(subpara) && !isSoftDeletedOrMovedTo(nextSiblingList)) || (isSoftDeletedOrMovedTo(subpara) && isSoftDeletedOrMovedTo(nextSiblingList)))
+                    && nextSiblingList != null
+                    && is(nextSiblingList, LIST)) {
+                Node firstChildList = XercesUtils.getFirstChild(nextSiblingList);
+                if (firstChildList != null
+                        && (!is(firstChildList, SUBPARAGRAPH) || isSoftDeletedOrMovedTo(firstChildList)) && (compareSoftAction(subpara,
+                        nextSiblingList) || isSoftAdded(nextSiblingList))) {
+                    nextSiblingList.insertBefore(subpara, nextSiblingList.getFirstChild());
+                    moved = true;
+                }
+            }
+            if (!moved) {
+                Node previousSiblingList = XercesUtils.getPrevSibling(subpara);
+                if (previousSiblingList != null && is(previousSiblingList, LIST)
+                        && ((!isSoftDeletedOrMovedTo(subpara) && !isSoftDeletedOrMovedTo(previousSiblingList))
+                        || (isSoftDeletedOrMovedTo(subpara) && isSoftDeletedOrMovedTo(previousSiblingList)))) {
+                    List<Node> children = XercesUtils.getChildren(previousSiblingList);
+                    Node lastChildList = children.size() > 0 ? children.get(children.size()-1) : null;
+                    if (lastChildList != null && !is(lastChildList, SUBPARAGRAPH)) {
+                        previousSiblingList.appendChild(subpara);
+                    }
+                }
+            }
+            if (is(subpara.getParentNode(), LIST)) {
+                List<Node> children = XercesUtils.getChildren(subpara.getParentNode());
+                int index = children.indexOf(subpara);
+                if (index == 0) {
+                    addAttribute(subpara, XmlHelper.REFERS_TO_ATTR, XmlHelper.INTRODUCTORY_PART);
+                } else if (index == children.size()-1) {
+                    addAttribute(subpara, XmlHelper.REFERS_TO_ATTR, XmlHelper.ENDING_PART);
+                } else if (index == children.size()-2 && is(children.get(index+1), SUBPARAGRAPH)) {
+                    addAttribute(subpara, XmlHelper.REFERS_TO_ATTR, XmlHelper.ENDING_PART);
+                    Node nextSibling = children.get(index+1);
+                    removeAttribute(nextSibling, XmlHelper.REFERS_TO_ATTR);
+                    subpara.getParentNode().getParentNode().insertBefore(nextSibling, subpara.getParentNode().getNextSibling());
+                } else if (index == 1 && is(children.get(0), SUBPARAGRAPH)) {
+                    addAttribute(subpara, XmlHelper.REFERS_TO_ATTR, XmlHelper.INTRODUCTORY_PART);
+                    Node prevSibling = children.get(0);
+                    removeAttribute(prevSibling, XmlHelper.REFERS_TO_ATTR);
+                    subpara.getParentNode().getParentNode().insertBefore(prevSibling, subpara.getParentNode());
+                }
+            } else {
+                removeAttribute(subpara, XmlHelper.REFERS_TO_ATTR);
+            }
+        }
+    }
+
+    private void injectTagIdsInNode(Node node) {
         String tagName = node.getNodeName();
         if (skipNodeAndChildren(tagName)) {// skipping node processing along with children
             return;
         }
 
-        String idAttrValue = null;
         if (!skipNodeOnly(tagName)) {// do not update id for this tag
-            idAttrValue = updateNodeWithId(node, idPrefix);
+            String idAttrValue = getAttributeValue(node, XMLID);
+            if (idAttrValue == null || idAttrValue.isEmpty()) {
+                idAttrValue = IdGenerator.generateId();
+                XercesUtils.addAttribute(node, XMLID, idAttrValue);
+            }
         }
 
-        idPrefix = determinePrefixForChildren(tagName, idAttrValue, idPrefix);
         List<Node> children = getChildren(node);
         for (int i = 0; i < children.size(); i++) {
-            injectTagIdsInNode(children.get(i), idPrefix);
+            injectTagIdsInNode(children.get(i));
         }
-    }
-
-    private String updateNodeWithId(Node node, String idPrefix) {
-        String idAttrValue = getAttributeValue(node, XMLID);
-        if (idAttrValue == null || idAttrValue.isEmpty()) {
-            idAttrValue = IdGenerator.generateId(idPrefix, 7);
-            XercesUtils.addAttribute(node, XMLID, idAttrValue);
-        }
-        return idAttrValue;
     }
 
     private void modifyAuthorialNoteMarkers(Node node, int markerNumber) {
@@ -815,6 +1228,9 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         for (int i = 0; i < nodeList.getLength(); i++) {
             Node child = nodeList.item(i);
             XercesUtils.addAttribute(child, MARKER_ATTRIBUTE, Integer.toString(markerNumber++));
+            if(XercesUtils.getAttributeValue(child, PLACEMENT) == null) {
+                XercesUtils.addAttribute(child, PLACEMENT, BOTTOM);
+            }
         }
     }
 
@@ -828,27 +1244,27 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         }
     }
 
-    boolean updateReferences(Document document) {
+    private boolean updateReferences(Document document) {
         boolean updated = false;
         String sourceRef = getContentByTagName(document, LEOS_REF);
-        NodeList nodeList = XercesUtils.getElementsByName(document, MREF);
+        NodeList mrefList = XercesUtils.getElementsByName(document, MREF);
+        boolean isRefConfigEnabled = isRefConfigEnabled(document, mrefList);
 
         HashMap<String, String> parentStatementsOfReferences = new HashMap<>();
-        for (int i = 0; i < nodeList.getLength(); i++) {
-            Node child = nodeList.item(i);
-            List<Ref> refs = findReferences(child, sourceRef);
+        for (int i = 0; i < mrefList.getLength(); i++) {
+            Node mref = mrefList.item(i);
+            List<Ref> refs = findReferences(mref, sourceRef);
             if (!refs.isEmpty()) {
-
                 boolean capital = false;
-                String id = XercesUtils.getAttributeValue(child.getParentNode(), XMLID);
+                String id = XercesUtils.getAttributeValue(mref.getParentNode(), XMLID);
                 String completeStatement = "";
                 if (parentStatementsOfReferences.get(id) == null) {
-                    completeStatement = child.getParentNode().getTextContent();
+                    completeStatement = mref.getParentNode().getTextContent();
                     parentStatementsOfReferences.put(id, completeStatement);
                 } else {
                     completeStatement = parentStatementsOfReferences.get(id);
                 }
-                String pieceForCrossReference = child.getTextContent();
+                String pieceForCrossReference = mref.getTextContent();
                 int positionOfCrossReference = completeStatement.indexOf(pieceForCrossReference);
                 if (positionOfCrossReference <= 0) {
                     capital = true;
@@ -866,23 +1282,81 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
                 completeStatement = StringUtils.replaceOnce(completeStatement, pieceForCrossReference, StringUtils.repeat("-", pieceForCrossReference.length()));
                 parentStatementsOfReferences.put(id, completeStatement);
 
-                Result<String> labelResult = referenceLabelService.generateLabel(refs, sourceRef, getParentId(child), document, capital);
-                if (labelResult.isOk()) {
-                    String childXml = XercesUtils.getContentNodeAsXmlFragment(child);
-                    String updatedMrefContent = labelResult.get();
-                    if (!updatedMrefContent.replaceAll("\\s+", "").equals(childXml.replaceAll("\\s+", ""))) {
-                        child = XercesUtils.addContentToNode(child, updatedMrefContent);
+                if (isRefConfigEnabled) {
+                    Result<String> labelResult = referenceLabelService.generateLabel(refs, sourceRef, getParentId(mref), document, capital);
+                    if (labelResult.isOk()) {
+                        String childXml = XercesUtils.getContentNodeAsXmlFragment(mref);
+                        String updatedMrefContent = labelResult.get();
+                        if (!updatedMrefContent.replaceAll("\\s+", "").equals(childXml.replaceAll("\\s+", ""))) {
+                            mref = XercesUtils.addContentToNode(mref, updatedMrefContent);
+                            updated = true;
+                        }
+                        XercesUtils.removeAttribute(mref, LEOS_REF_BROKEN_ATTR);
+                    } else {
+                        XercesUtils.addAttribute(mref, LEOS_REF_BROKEN_ATTR, "true");
                         updated = true;
                     }
-                    XercesUtils.removeAttribute(child, LEOS_REF_BROKEN_ATTR);
-                } else {
-                    XercesUtils.addAttribute(child, LEOS_REF_BROKEN_ATTR, "true");
-                    updated = true;
                 }
-
             }
         }
         return updated;
+    }
+
+    public boolean isRefConfigEnabled(Document document, NodeList mrefList) {
+        RefConfig refConfig = null;
+        if (mrefList.getLength() > 0) {
+            String docTemplate = XercesUtils.getElementsByXPath(document, xPathCatalog.getXPathDocTemplate()).item(0).getTextContent();
+            List<RefConfig> refConfigs = structureService.getRefConfigs(docTemplate);
+            if ((refConfigs != null) && !refConfigs.isEmpty()) {
+                String language = XercesUtils.getElementsByXPath(document, xPathCatalog.getXPathDocLanguage()).item(0).getTextContent();
+                refConfig = refConfigs.stream().filter(value -> value.getLanguage().equalsIgnoreCase(language) ||
+                        value.getLanguage().equalsIgnoreCase("default")).findFirst().get();
+            }
+        }
+        return ((refConfig != null) && refConfig.isInternalRef());
+    }
+
+    private void updateMetaReferences(Node node) {
+
+        NodeList metaReferencesNodeList = XercesUtils.getElementsByXPath(node, xPathCatalog.getXPathMetaReferences(), true);
+        Node metaReferences = metaReferencesNodeList.item(0);
+
+        if (metaReferences != null) {
+
+            NodeList subparagraphWithReferToINPAttributeNodeList = XercesUtils.getElementsByXPath(node,
+                    xPathCatalog.getXPathSubparagraphWithReferToINPAttribute(), true);
+            NodeList INPListNodes = XercesUtils.getElementsByXPath(node, xPathCatalog.getXPathMetaReferenceForINP(), true);
+            if (subparagraphWithReferToINPAttributeNodeList.getLength() > 0) {
+                if (INPListNodes.getLength() == 0) {
+                    Node tclNode = createElement(node.getOwnerDocument(), TLC_CONCEPT, TLC_CONCEPT_INP_ID, EMPTY_STRING);
+                    XercesUtils.insertOrUpdateAttributeValue(tclNode, HREF, "http://publications.europa.eu/resource/authority/subdivision/INP");
+                    XercesUtils.insertOrUpdateAttributeValue(tclNode, XML_SHOW_AS, "introductory part");
+                    metaReferences.appendChild(tclNode);
+                }
+            } else {
+                for (int i = 0; i < INPListNodes.getLength(); i++) {
+                    metaReferences.removeChild(INPListNodes.item(i));
+                }
+            }
+
+            NodeList subparagraphWithReferToWRPAttributeNodeList = XercesUtils.getElementsByXPath(node,
+                    xPathCatalog.getXPathSubparagraphWithReferToWRPAttribute(), true);
+            NodeList WRPListNodes = XercesUtils.getElementsByXPath(node, xPathCatalog.getXPathMetaReferenceForWRP(), true);
+            if (subparagraphWithReferToWRPAttributeNodeList.getLength() > 0) {
+                if (WRPListNodes.getLength() == 0) {
+                    Node tclNode = createElement(node.getOwnerDocument(), TLC_CONCEPT, TLC_CONCEPT_WRP_ID, EMPTY_STRING);
+                    XercesUtils.insertOrUpdateAttributeValue(tclNode, HREF, "http://publications.europa.eu/resource/authority/subdivision/WRP");
+                    XercesUtils.insertOrUpdateAttributeValue(tclNode, XML_SHOW_AS, "closing part");
+                    metaReferences.appendChild(tclNode);
+                }
+            } else {
+                for (int i = 0; i < WRPListNodes.getLength(); i++) {
+                    metaReferences.removeChild(WRPListNodes.item(i));
+                }
+            }
+
+        }
+
     }
 
     private List<Ref> findReferences(Node node, String documentRefSource) {
@@ -907,33 +1381,194 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
             } else {
                 href = hrefMixedArr[0];
             }
+            href = href.charAt(0) == '~' ? href.substring(1) : href;
         }
         String refVal = node.getTextContent();
         return new Ref(id, href, documentRef, origin, refVal);
     }
 
     @Override
-    public byte[] replaceTextInElement(byte[] xmlContent, String origText, String newText, String elementId, int startOffset, int endOffset) {
+    public byte[] replaceTextInElement(byte[] xmlContent, String origText, String newText, String elementId, int startOffset, int endOffset, boolean isTrackChangesEnabled) {
         Document document = createXercesDocument(xmlContent);
         Node node = XercesUtils.getElementById(document, elementId);
         byte[] newElement = null;
         if (node != null) {
             String elementContent = nodeToString(node);
+            if(elementContent != null && elementContent.toLowerCase().startsWith("<docpurpose")){
+                elementContent = StringEscapeUtils.unescapeXml(elementContent);
+            }
             StringBuilder eltContent = new StringBuilder(elementContent);
             ImmutableTriple<String, Integer, Integer> result = getSubstringAvoidingTags(elementContent, startOffset, startOffset + origText.length());
             String matchingText = result.left;
             if (matchingText.equals(origText)
                     || matchingText.replace(NON_BREAKING_SPACE, WHITESPACE).equals(escapeXml10(origText.replace(NON_BREAKING_SPACE, WHITESPACE)))
                     || normalizeSpace(matchingText).replace(NON_BREAKING_SPACE, WHITESPACE).equals(escapeXml10(origText.replace(NON_BREAKING_SPACE, WHITESPACE)))) {
-                eltContent.replace(result.middle, result.right, escapeXml10(normalizeNewText(origText, newText)));
-                Node newNode = XercesUtils.createNodeFromXmlFragment(document, eltContent.toString().getBytes(UTF_8), false);
-                XercesUtils.replaceElement(newNode, node);
-                newElement = nodeToByteArray(document);
+                String newElementsForReplacement = null;
+                boolean isTrackChangesInInsertTag = false;
+                if (isTrackChangesEnabled){
+                    if(INSERT_TAG.equalsIgnoreCase(node.getNodeName())){
+                        newElement = generateModifiedTrackChangesDocument(origText, newText, node,result, eltContent, document);
+                        isTrackChangesInInsertTag = true;
+                    }else {
+                        newElementsForReplacement = generateTrackChangesText(origText, newText, node);
+                    }
+                }else{
+                    newElementsForReplacement = escapeXml10(normalizeNewText(origText, newText));
+                }
+                if(!isTrackChangesInInsertTag) {
+                    newElement = getDocumentWithReplacedNewElement(document, node, eltContent, result, newElementsForReplacement);
+                }
             } else {
                 LOG.debug("Text not matching {}, original text:{}, matched text:{}", elementId, origText, matchingText);
             }
         }
         return newElement;
+    }
+
+    private static byte[] getDocumentWithReplacedNewElement(Document document, Node node, StringBuilder eltContent, ImmutableTriple<String, Integer, Integer> result, String newElements) {
+        eltContent.replace(result.middle, result.right, newElements);
+        Node newNode = XercesUtils.createNodeFromXmlFragment(document, eltContent.toString().getBytes(UTF_8), false);
+        XercesUtils.replaceElement(newNode, node);
+        return nodeToByteArray(document);
+    }
+
+    /**
+     * Generate the document for the case when a new suggestion is accepted on an already newly inserted text.
+     *
+     * This method generates additional Nodes (del and ins) appended to the already ins node.
+     *
+     * It splits the original ins node and inserts the new nodes replacing the text for which
+     * the suggestion was accepted
+     *
+     * @param origText
+     * @param newText
+     * @param node
+     * @param result
+     * @param eltContent
+     * @param document
+     * @return
+     */
+    private byte[] generateModifiedTrackChangesDocument(String origText, String newText, Node node, ImmutableTriple<String, Integer, Integer> result, StringBuilder eltContent, Document document) {
+
+        String userLogin = null;
+        String userName = null;
+        User user = securityContext != null && securityContext.hasAuthenticationInContext() ? securityContext.getUser() : null;
+        if (user != null){
+            userLogin = user.getLogin();
+            userName = user.getName();
+        }
+        String oldLogin = XercesUtils.getAttributeValue(node,"leos:uid");
+        if(StringUtils.equals(userLogin, oldLogin)){
+            return getDocumentWithReplacedNewElement(document, node, eltContent, result, escapeXml10(normalizeNewText(origText, newText)));
+        }
+        String prefixId = IdGenerator.getPrefixId(XercesUtils.getId(node.getParentNode()));
+        String uid = "";
+        String title = "";
+        if(userLogin != null && userName!= null) {
+            uid =  new StringBuilder(LEOS_UID_PREFIX).append(userLogin).append(BACKSLASH_QUOTE).toString();
+            title =   new StringBuilder(LEOS_TITLE_PREFIX).append(getTitleValue(securityContext)).append(BACKSLASH_QUOTE).toString();
+        }
+
+        String newNodeContentFromExisting = new  StringBuilder(eltContent.substring(0,result.middle)).append(INS_END_TAG).toString();
+
+        Node newNodeFromExisting = XercesUtils.createNodeFromXmlFragment(document, newNodeContentFromExisting.getBytes(UTF_8), false);
+        XercesUtils.replaceElement(newNodeFromExisting, node);
+
+        String deleteTagContent = new StringBuilder("<del ") //delete tag added
+                .append(XMLID).append("=\"").append(IdGenerator.generateId(prefixId)).append(BACKSLASH_QUOTE) //id
+                .append(uid)
+                .append(title)
+                .append(">")
+                .append(escapeXml10(normalizeSpace(origText)))
+                .append("</del>").toString();
+
+
+        Node deleteTagNode = appendNodeFromContent(document, newNodeFromExisting, deleteTagContent);
+
+        String insertTagContent =  new StringBuilder(INS_START_TAG) // insert tag added
+                .append(XMLID).append("=\"").append(IdGenerator.generateId(prefixId)).append(BACKSLASH_QUOTE) //id
+                .append(uid)
+                .append(title)
+                .append(">")
+                .append(escapeXml10(normalizeSpace(newText)))
+                .append(INS_END_TAG).toString();
+
+
+        Node insertTagNode = appendNodeFromContent(document, deleteTagNode, insertTagContent);
+
+        String oldUid;
+        if(oldLogin == null) {
+            oldUid = uid;
+        }else{
+            oldUid =  new StringBuilder(LEOS_UID_PREFIX).append(oldLogin).append(BACKSLASH_QUOTE).toString();
+        }
+        String oldTitle = XercesUtils.getAttributeValue(node,"leos:title");
+        if(oldTitle == null) {
+            oldTitle = title;
+        }else{
+            oldTitle =  new StringBuilder(LEOS_TITLE_PREFIX).append(oldTitle).append(BACKSLASH_QUOTE).toString();
+        }
+        String lastFragmentOfPreviousNode = new StringBuilder(INS_START_TAG)
+                .append(XMLID).append("=\"").append(IdGenerator.generateId(prefixId)).append(BACKSLASH_QUOTE) //id
+                .append(oldUid)
+                .append(oldTitle)
+                .append(">")
+                .append(eltContent.substring(result.right))
+                .toString();
+
+        appendNodeFromContent(document, insertTagNode, lastFragmentOfPreviousNode);
+
+        return nodeToByteArray(document);
+    }
+
+    private static Node appendNodeFromContent(Document document, Node currentNode, String tagContent) {
+        Node parentNode = currentNode.getParentNode();
+        Node createdNode = XercesUtils.createNodeFromXmlFragment(document, tagContent.getBytes(UTF_8), false);
+        // insert of deleted tag
+        Node nextSibling = currentNode.getNextSibling();
+
+        if(nextSibling != null){
+            parentNode.insertBefore(createdNode, nextSibling);
+        }else{
+            parentNode.appendChild(createdNode);
+        }
+        return createdNode;
+    }
+
+    private String generateTrackChangesText(String origText, String newText, Node node) {
+        String userLogin = null;
+        String userName = null;
+        User user = securityContext != null && securityContext.hasAuthenticationInContext() ? securityContext.getUser() : null;
+        if (user != null){
+            userLogin = user.getLogin();
+            userName = user.getName();
+        }
+
+        String prefixId = IdGenerator.getPrefixId(XercesUtils.getId(node));
+        String uid = "";
+        String title = "";
+        if(userLogin != null && userName!= null) {
+             uid =  new StringBuilder(LEOS_UID_PREFIX).append(userLogin).append(BACKSLASH_QUOTE).toString();
+             title =   new StringBuilder(LEOS_TITLE_PREFIX).append(getTitleValue(securityContext)).append(BACKSLASH_QUOTE).toString();
+        }
+
+        String elementToAdd = new StringBuilder("<del ") //delete tag added
+                .append(XMLID).append("=\"").append(IdGenerator.generateId(prefixId)).append(BACKSLASH_QUOTE) //id
+                .append(uid)
+                .append(title)
+                .append(">")
+                .append(escapeXml10(normalizeSpace(origText)))
+                .append("</del>")
+                // insert tag added
+                .append(INS_START_TAG)
+                .append(XMLID).append("=\"").append(IdGenerator.generateId(prefixId)).append(BACKSLASH_QUOTE) //id
+                .append(uid)
+                .append(title)
+                .append(">")
+                .append(escapeXml10(normalizeSpace(newText)))
+                .append(INS_END_TAG).toString();
+        LOG.info("Element to add {}", elementToAdd);
+        return elementToAdd;
     }
 
     @Override
@@ -975,6 +1610,28 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
     }
 
     @Override
+    public byte[] insertCrossheadingAttributes(byte[] xmlContent, String tagName, String elementId, boolean before) {
+        Document document = createXercesDocument(xmlContent);
+        Node node = XercesUtils.getElementById(document, elementId);
+        String indentLevelStr = getAttributeValue(node, LEOS_INDENT_LEVEL_ATTR);
+        String inlinePropertyStr = getAttributeValue(node, INLINE_NUM_PROPERTY);
+        Node nodeToSetAttributes;
+        if (before) {
+            nodeToSetAttributes = node.getPreviousSibling();
+        } else {
+            nodeToSetAttributes = node.getNextSibling();
+        }
+        insertOrUpdateAttributeValue(nodeToSetAttributes, LEOS_ORIGIN_ATTR, CN);
+        if (tagName.equals(BLOCK)) {
+            insertOrUpdateAttributeValue(nodeToSetAttributes, LEOS_CROSS_HEADING_BLOCK_NAME, CROSSHEADING);
+        }
+        insertOrUpdateAttributeValue(nodeToSetAttributes, LEOS_INDENT_LEVEL_ATTR, indentLevelStr);
+        insertOrUpdateStylingAttribute(nodeToSetAttributes, INDENT_LEVEL_PROPERTY, indentLevelStr);
+        insertOrUpdateStylingAttribute(nodeToSetAttributes, INLINE_NUM_PROPERTY, org.apache.commons.lang.StringUtils.isNotEmpty(inlinePropertyStr) ? inlinePropertyStr : null);
+        return nodeToByteArray(document);
+    }
+
+    @Override
     public byte[] searchAndReplaceText(byte[] xmlContent, String searchText, String replaceText) {
         Document document = createXercesDocument(xmlContent);
         String xPath = String.format("//*[contains(lower-case(text()), %s)]", wrapXPathWithQuotes(searchText.toLowerCase()));
@@ -998,24 +1655,24 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
 
     @Override
     public byte[] getCoverPageContentForRendition(byte[] xmlContent) {
-    	byte[] coverPageContent = StringUtils.EMPTY.getBytes(StandardCharsets.UTF_8);
+        byte[] coverPageContent = StringUtils.EMPTY.getBytes(StandardCharsets.UTF_8);
 
-    	Document document = createXercesDocument(xmlContent, true);
-    	XercesUtils.addLeosNamespace(document);
+        Document document = createXercesDocument(xmlContent, true);
+        XercesUtils.addLeosNamespace(document);
 
-    	Node akomaNtosoNode = XercesUtils.getFirstElementByXPath(document, xPathCatalog.getXPathAkomaNtoso(), true);
-    	Node meta = XercesUtils.getFirstElementByXPath(document, xPathCatalog.getXPathMeta(), true);
-    	Node coverPageNode = XercesUtils.getFirstElementByXPath(document, xPathCatalog.getXPathCoverPage(), true);
+        Node akomaNtosoNode = XercesUtils.getFirstElementByXPath(document, xPathCatalog.getXPathAkomaNtoso(), true);
+        Node meta = XercesUtils.getFirstElementByXPath(document, xPathCatalog.getXPathMeta(), true);
+        Node coverPageNode = XercesUtils.getFirstElementByXPath(document, xPathCatalog.getXPathCoverPage(), true);
         if(akomaNtosoNode != null) {
-        	akomaNtosoNode.setTextContent(StringUtils.EMPTY);
+            akomaNtosoNode.setTextContent(StringUtils.EMPTY);
 
-        	if(meta != null) {
-        		XercesUtils.addChild(meta, akomaNtosoNode);
-        	}
+            if(meta != null) {
+                XercesUtils.addChild(meta, akomaNtosoNode);
+            }
 
-        	if(coverPageNode != null) {
-            	XercesUtils.addChild(coverPageNode, akomaNtosoNode);
-            	coverPageContent = nodeToByteArray(akomaNtosoNode);
+            if(coverPageNode != null) {
+                XercesUtils.addChild(coverPageNode, akomaNtosoNode);
+                coverPageContent = nodeToByteArray(akomaNtosoNode);
             }
         }
 
@@ -1026,19 +1683,25 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         Validate.isTrue(node != null, "Node can not be null");
         Validate.isTrue(node.getParentNode() != null, "Parent Node can not be null");
         EditableAttributeValue editableAttrVal = getEditableAttributeForNode(node);
-        node = node.getParentNode();
-        while (EditableAttributeValue.UNDEFINED.equals(editableAttrVal) && node != null) {
-            editableAttrVal = getEditableAttributeForNode(node);
+        while (EditableAttributeValue.UNDEFINED.equals(editableAttrVal) && node.getParentNode() != null) {
+            editableAttrVal = getEditableAttributeForNode(node.getParentNode());
             node = node.getParentNode();
         }
-        return Boolean.parseBoolean(editableAttrVal.name());
+        return EditableAttributeValue.UNDEFINED.equals(editableAttrVal) ? true : Boolean.parseBoolean(editableAttrVal.name());
     }
 
     private static EditableAttributeValue getEditableAttributeForNode(Node node) {
         Map<String, String> attrs = XercesUtils.getAttributes(node);
         String tagName = node.getNodeName();
         String attrVal = attrs.get(LEOS_EDITABLE_ATTR);
-        return getEditableAttribute(tagName, attrVal);
+
+        if (attrVal != null) {
+        	return attrVal.equalsIgnoreCase("false") ? EditableAttributeValue.FALSE : EditableAttributeValue.TRUE;
+        } else if (isExcludedNode(tagName)) {
+            return EditableAttributeValue.FALSE;
+        }
+
+        return EditableAttributeValue.UNDEFINED;
     }
 
     @Override
@@ -1048,7 +1711,8 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         Element element = null;
         Node node = XercesUtils.getElementById(document, idAttributeValue);
         if (node != null) {
-            String nodeString = nodeToStringSimple(node);
+            String nodeString = nodeToString(node);
+            nodeString = removeXmlNSAttributes(nodeString);
             element = new Element(idAttributeValue, node.getNodeName(), nodeString);
         }
         return element;
@@ -1103,12 +1767,45 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         xmlContent = normalizeSpace(xmlContent);
         Document document = createXercesDocument(xmlContent.getBytes(StandardCharsets.UTF_8));
         Node node = document.getFirstChild();
-        String idPrefix = "imp_" + XercesUtils.getId(node);
-        String newIdAttrValue = IdGenerator.generateId(idPrefix, 7);
+        node = setAttributeForDefinitionArticle(node);
+        String idPrefix = "imp" + IdGenerator.PREFIX_DELIMITER + XercesUtils.getId(node);
+        String newIdAttrValue = IdGenerator.generateId(idPrefix);
         addAttribute(node, XMLID, newIdAttrValue);
         String updatedElement = nodeToString(node);
         updatedElement = removeSelfClosingElements(updatedElement);
         return updatedElement;
+    }
+
+    private Node setAttributeForDefinitionArticle(Node node) {
+        if (is(node, ARTICLE)) {
+            // Will check here if it is a definitions' article.
+            // The checking is done thanks to the points' numbering scheme of the article
+            // That could be done just checking the heading, but I found it not accurate, because:
+            //  1. Heading text can depend on the language
+            //  2. Heading text can be slightly different from exact text "Definitions"
+            //  Example: Article 5 of REGULATION 575 2013.
+            Node pointOrIndent = XercesUtils.getFirstDescendant(node, Arrays.asList(POINT, INDENT));
+            if (pointOrIndent != null) {
+                int depth = XercesUtils.getPointDepth(pointOrIndent);
+                String numValue = XercesUtils.getFirstChild(pointOrIndent, NUM).getTextContent();
+                List<TocItem> tocItems = structureContextProvider.get().getTocItems();
+                List<NumberingConfig> numberingConfigs = structureContextProvider.get().getNumberingConfigs();
+                List<TocItem> foundTocItems = StructureConfigUtils.getTocItemsByName(tocItems, pointOrIndent.getNodeName());
+                TocItem tocItem = StructureConfigUtils.getTocItemByNumValue(numberingConfigs, foundTocItems, numValue, depth,
+                        documentLanguageContext.getDocumentLanguage());
+                // Means it's a definition article
+                if (tocItem != null
+                        && StructureConfigUtils.getNumberingTypeByLanguage(tocItem, documentLanguageContext.getDocumentLanguage()).equals(
+                                StructureConfigUtils.getNumberingTypeByTagNameAndTocItemType(tocItems,
+                                        TocItemTypeName.DEFINITION, pointOrIndent.getNodeName(), documentLanguageContext.getDocumentLanguage()))) {
+                    Attribute attribute =  StructureConfigUtils.getAttributeByTagNameAndTocItemType(tocItems, TocItemTypeName.DEFINITION, ARTICLE);
+                    if (attribute != null) {
+                        XercesUtils.addAttribute(node, attribute.getAttributeName(), attribute.getAttributeValue());
+                    }
+                }
+            }
+        }
+        return node;
     }
 
     @Override
@@ -1200,12 +1897,22 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
                     }
                 }
             } else {
-                String elementNumber = numNode.getTextContent();
+                String elementNumber = XercesUtils.getChildContent(node, NUM);
                 if (elementNumber.contains(".")) {
                     String[] levelArr = StringUtils.split(elementNumber, LEVEL_NUM_SEPARATOR);
                     depth = levelArr.length;
                 } else {
-                    depth = calculateDepthForNewElement(node, elementId);
+                    if (!XercesUtils.getId(node).equals(elementId) && elementNumber.contains("#")) {
+                        depth = calculateDepthForNewElement(node, elementId);
+                    } else {
+                        Node parent = node.getParentNode();
+                        while (parent != null) {
+                            if (is(parent, Arrays.asList(NUMBERED_AND_LEVEL_ITEMS))) {
+                                depth++;
+                            }
+                            parent = parent.getParentNode();
+                        }
+                    }
                 }
             }
         }
@@ -1284,6 +1991,11 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
     }
 
     @Override
+    public byte[] prepareForRenumber(byte[] xmlContent) {
+        return xmlContent;
+    }
+
+    @Override
     public byte[] insertAutoNumOverwriteAttributeIntoParentElements(byte[] xmlContent, String idAttributeValue) {
         return xmlContent;
     }
@@ -1298,7 +2010,7 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
                 Node child = nodeList.item(i);
                 String id = getId(child);
                 if (id != null) {
-                    elements.add(new Element(id, child.getNodeName(), withContent ? nodeToString(document) : null));
+                    elements.add(new Element(id, child.getNodeName(), withContent ? nodeToString(child) : null));
                 }
             }
         }
@@ -1359,7 +2071,34 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
                     XercesUtils.getParentId(node), documentNode, attr, sourceDocumentRef);
             if (labelResult != null && labelResult.isOk()) {
                 XercesUtils.addAttribute(node, LEOS_SOFT_MOVED_LABEL_ATTR, labelResult.get());
+                coEditionContext.addUpdatedElement(getId(node), node.getNodeName(), nodeToString(node));
+                if (!Arrays.asList(PART, TITLE, CHAPTER, SECTION, ARTICLE).contains(node.getNodeName())) {
+                    addTrackChangeAttributes(node, attr);
+                }
+                createMoveInfoTitle(node);
             }
+        }
+    }
+
+    private void addTrackChangeAttributes(Node node, String attr) {
+        if (trackChangesContext != null && trackChangesContext.isTrackChangesEnabled()) {
+            String userLogin = securityContext.getUser().getLogin();
+            String leosAction = null;
+            switch (attr) {
+                case LEOS_SOFT_MOVE_TO:
+                    leosAction = "delete";
+                    break;
+                case LEOS_SOFT_MOVE_FROM:
+                    leosAction = "insert";
+                    break;
+                default:
+                    leosAction = null;
+
+            }
+            if (!XercesUtils.hasAttribute(node, LEOS_UID_ATTR)) {
+                XercesUtils.addAttribute(node, LEOS_UID_ATTR, userLogin);
+            }
+            XercesUtils.addAttribute(node, LEOS_ACTION_ATTR, leosAction);
         }
     }
 
@@ -1389,6 +2128,16 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         Element splitElement;
         if (Arrays.asList(SUBPARAGRAPH, SUBPOINT).contains(tagName) || (PARAGRAPH.equals(tagName) && !content.contains("<" + SUBPARAGRAPH + ">"))) {
             splitElement = getSiblingElement(xmlContent, tagName, idAttributeValue, Collections.emptyList(), false);
+            // Case when subparagraph is a list's wrap up
+            if (splitElement == null) {
+                Element parentElement = getParentElement(xmlContent, idAttributeValue);
+                Element listSibling = parentElement != null ? getSiblingElement(xmlContent, parentElement.getElementTagName(), parentElement.getElementId(),
+                        Collections.emptyList(),
+                        false) : null;
+                splitElement = listSibling != null ? getChildElement(xmlContent, listSibling.getElementTagName(), listSibling.getElementId(),
+                        Arrays.asList(tagName),
+                        1) : null;
+            }
         } else if (LEVEL.equals(tagName)) {
             return null;
         } else if (CONTENT.equals(tagName)) {
@@ -1396,66 +2145,87 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         } else {
             splitElement = getChildElement(xmlContent, tagName, idAttributeValue, Arrays.asList(SUBPARAGRAPH, SUBPOINT), 2);
         }
+        // Case when subparagraph is outside of a list and part of next sibling's list
+        if (splitElement != null && splitElement.getElementTagName().equals(LIST)) {
+            splitElement = getChildElement(xmlContent, tagName, splitElement.getElementId(), Arrays.asList(tagName), 1);
+        }
 
         return buildSplittedElementPair(xmlContent, splitElement);
     }
 
-    protected byte[] removeElement(byte[] xmlContent, Element element, String currentOrigin) {
+    protected byte[] removeElement(byte[] xmlContent, Element element, String currentOrigin, boolean isTrackChangesEnabled) {
         Document document = createXercesDocument(xmlContent);
         String tagName = element.getElementTagName();
         String elementId = element.getElementId();
         Node node = XercesUtils.getElementById(document, elementId);
         boolean isSoftMovedFrom = isSoftMovedFrom(node);
-        boolean isProposalElement = isProposalElement(node);
+        boolean isProposalElement = isProposalElement(node) || (isTrackChangesEnabled && !cloneContext.isClonedProposal());
+        boolean isSoftDeleted = isSoftDeletedOrMovedTo(node);
         Node parentNode = node.getParentNode();
-        List<Node> siblings =  XercesUtils.getChildren(parentNode, node.getNodeName());
+        List<Node> siblings =  XercesUtils.getChildren(parentNode, Arrays.asList(SUBPARAGRAPH, POINT, INDENT, LIST, CROSSHEADING));
         boolean singleChild = siblings.size() <= 1;
         boolean firstChild = siblings.indexOf(node) == 0;
 
-        if ((Arrays.asList(SUBPARAGRAPH, SUBPOINT).contains(tagName) && firstChild)
+        if ((Arrays.asList(SUBPARAGRAPH, SUBPOINT).contains(tagName) && firstChild && !is(parentNode, LIST))
                 || (Arrays.asList(POINT, INDENT, INDENT).contains(tagName) && singleChild)) {
+            // Cases when the deleted element should be the wrapping element
             node = parentNode;
+        } else if (tagName.equals(SUBPARAGRAPH) && is(parentNode, LIST) && firstChild) {
+            // Cases when the deleted element should be the wrapping element (subparagraph is intro of the first list)
+            Node grandParentNode = parentNode.getParentNode();
+            if (grandParentNode != null && !is(grandParentNode,LEVEL)) {
+                List<Node> parentNodeSiblings = XercesUtils.getChildren(grandParentNode, Arrays.asList(SUBPARAGRAPH, LIST));
+                if (parentNodeSiblings.indexOf(parentNode) == 0) {
+                    node = grandParentNode;
+                }
+            }
         }
 
+        Node list = is(node.getParentNode(),LIST) ? node.getParentNode() : null;
         if (isSoftMovedFrom) {
-            softDeleteOriginalNode(node);
+            softDeleteOriginalNode(node, isTrackChangesEnabled);
             restoreTransformedNodeToContent(node);
             XercesUtils.deleteElement(node);
-        } else if (isProposalElement) {
-            removeMovedInElements(node);
-            softDeleteElementForNode(node);
+        } else if (isProposalElement && !isSoftDeleted) {
+            removeMovedInElements(node, isTrackChangesEnabled);
+            softDeleteElementForNode(node, isTrackChangesEnabled);
         } else {
             restoreTransformedNodeToContent(node);
             XercesUtils.deleteElement(node);
+        }
+
+        // Delete empty lists
+        if (list != null && XercesUtils.getChildren(list).isEmpty()) {
+            XercesUtils.deleteElement(list);
         }
 
         doXMLPostProcessing(document);
         return nodeToByteArray(document);
     }
 
-    private void softDeleteOriginalNode(Node node) {
-        doSoftDeleteOriginalNode(node);
+    private void softDeleteOriginalNode(Node node, boolean isTrackChangesEnabled) {
+        doSoftDeleteOriginalNode(node, isTrackChangesEnabled);
         List<Node> children = XercesUtils.getChildren(node);
         for (int i = 0; i < children.size(); i++) {
-            softDeleteOriginalNode(children.get(i));
+            softDeleteOriginalNode(children.get(i), isTrackChangesEnabled);
         }
     }
 
-    private void doSoftDeleteOriginalNode(Node node) {
+    private void doSoftDeleteOriginalNode(Node node, boolean isTrackChangesEnabled) {
         String originalId = XercesUtils.getAttributeValue(node, LEOS_SOFT_MOVE_FROM);
         Boolean originalActionRoot = XercesUtils.getAttributeValueAsBoolean(node, LEOS_SOFT_ACTION_ROOT_ATTR);
         LOG.debug("Setting original node {} as MOVED. Actual node {}", originalId, getId(node));
-        if (originalId != null && Boolean.valueOf(originalActionRoot)) {
+        if (originalId != null && Boolean.TRUE.equals(originalActionRoot)) {
             Node originalNode = XercesUtils.getElementById(node.getOwnerDocument(), originalId);
             if (originalNode != null) {
-                softDeleteElementForNode(originalNode);
+                softDeleteElementForNode(originalNode, isTrackChangesEnabled);
             } else {
                 LOG.warn("Original Node with id {} cannot be set to softdelete" , originalId);
             }
         }
     }
 
-    private void removeMovedInElements(Node node) {
+    private void removeMovedInElements(Node node, boolean isTrackChangesEnabled) {
         List<Node> children = XercesUtils.getChildren(node);
         for (int i = 0; i < children.size(); i++) {
             Node child = children.get(i);
@@ -1464,9 +2234,9 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
                 LOG.debug("Deleting MOVED node {}. The original {} will be set to sofdelete ", getId(child), originalId);
                 XercesUtils.deleteElement(child);
                 Node originNode  = XercesUtils.getElementById(node.getOwnerDocument(), originalId);
-                softDeleteElementForNode(originNode);
+                softDeleteElementForNode(originNode, isTrackChangesEnabled);
             } else {
-                removeMovedInElements(child);
+                removeMovedInElements(child, isTrackChangesEnabled);
                 // If all children of LIST are removed remove LIST also
                 if(LIST.equals(child.getNodeName()) && XercesUtils.getChildren(child).size() == 0) {
                     XercesUtils.deleteElement(child);
@@ -1529,12 +2299,18 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
     /**
      * When deleting "sub2", check if previous node is EC transformed and in that case, restore to content.
      *
-     * Input Node:
+     * Input Node that would be deleted:
      * <subparagraph leos:origin="cn" xml:id="sub2">
      *     <content>
      *         <p>icle 4</p>
      *     </content>
-     * </subparagraph>
+     * </point>
+     * OR
+     * <aubparagraph leos:origin="cn" xml:id="sub2">
+     *     <content>
+     *         <p>icle 4</p>
+     *     </content>
+     * </point>
      *
      * Full structure:
      * <paragraph>
@@ -1549,12 +2325,62 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
      *         </content>
      *     </subparagraph>
      * </paragraph>
+     *
+     * Output structure:
+     * <paragraph>
+     *     <content>
+     *         <p>Art</p>
+     *     </content>
+     *     <subparagraph leos:origin="cn" xml:id="sub2">
+     *         <content>
+     *             <p>icle 4</p>
+     *         </content>
+     *     </subparagraph>
+     * </paragraph>
+     *
+     * Alternative Full structure:
+     * <paragraph>
+     *     <list>
+     *       <subparagraph leos:origin="ec" xml:id="sub1">
+     *          <content>
+     *              <p>Art</p>
+     *          </content>
+     *        </subparagraph>
+     *        <point leos:origin="cn" xml:id="sub2">
+     *          <content>
+     *             <p>icle 4</p>
+     *          </content>
+     *        </point>
+     *     </list>
+     * </paragraph>
+     *
+     * Output structure:
+     * <paragraph>
+     *     <content>
+     *         <p>Art</p>
+     *     </content>
+     *     <list>
+     *          <subparagraph leos:origin="cn" xml:id="sub2">
+     *             <content>
+     *                 <p>icle 4</p>
+     *             </content>
+     *          </subparagraph>
+     *     </list>
+     * </paragraph>
      */
+
     protected void restoreTransformedNodeToContent(Node node) {
         Node prevSibling = XercesUtils.getPrevSibling(node);
-        if (prevSibling != null) {
-            SoftActionType actionType = XercesUtils.getAttributeForSoftAction(prevSibling, LEOS_SOFT_ACTION_ATTR);
-            if (Arrays.asList(SoftActionType.TRANSFORM, SoftActionType.DELETE).contains(actionType)) {
+        Node nextSibling = XercesUtils.getNextSibling(node);
+        boolean isFirstSubParagraph = isFirstSubParagraph(prevSibling);
+        if (nextSibling == null) {
+            if (XercesUtils.isListIntro(prevSibling)) {
+                node.getParentNode().getParentNode().insertBefore(prevSibling, node.getParentNode());
+                if (XercesUtils.getNextSibling(node.getParentNode()) != null) {
+                    return;
+                }
+            }
+            if (isFirstSubParagraph) {
                 Node contentNode = XercesUtils.getFirstChild(prevSibling, CONTENT);
                 XercesUtils.replaceElement(contentNode, prevSibling);
             }
@@ -1600,7 +2426,7 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         return XercesUtils.nodeToString(node);
     }
 
-    protected void softDeleteElementForNode(Node node) {
+    protected void softDeleteElementForNode(Node node, boolean isTrackChangesEnabled) {
         XercesUtils.insertOrUpdateAttributeValue(node, LEOS_EDITABLE_ATTR, Boolean.FALSE.toString());
         XercesUtils.insertOrUpdateAttributeValue(node, LEOS_DELETABLE_ATTR, Boolean.FALSE.toString());
         SoftActionType actionType;
@@ -1614,6 +2440,12 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         cleanMoveFromAttributes(node);
         updateXMLIDAttributeFullStructureNode(node, SOFT_DELETE_PLACEHOLDER_ID_PREFIX, true);
 
+        if (isTrackChangesEnabled) {
+            addAttribute(node, LEOS_ACTION_ATTR, "delete");
+            addAttribute(node, LEOS_UID, securityContext.getUser().getLogin());
+            addAttribute(node, LEOS_TITLE, getTitleValue(securityContext));
+        }
+
         propagateSoftDeleteToChildren(XercesUtils.getChildren(node), actionType);
     }
 
@@ -1621,7 +2453,8 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         for (int i = 0; i < children.size(); i++) {
             Node child = children.get(i);
             String origin = XercesUtils.getAttributeValue(child, LEOS_ORIGIN_ATTR);
-            if (CN.equals(origin) && Arrays.asList(SUBPARAGRAPH, SUBPOINT).contains(child.getNodeName())) { // The CN part of the split should be removed
+            if (CN.equals(origin) && is(child, Arrays.asList(SUBPARAGRAPH, SUBPOINT))) { // The CN part of the split should be
+                // removed
                 restoreTransformedNodeToContent(child);
                 XercesUtils.deleteElement(child);
             } else {
@@ -1635,7 +2468,7 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         cleanMoveFromAttributes(node);
         updateXMLIDAttributeFullStructureNode(node, SOFT_DELETE_PLACEHOLDER_ID_PREFIX, false);
 
-        if(ELEMENTS_IN_TOC.contains(node.getNodeName())) {
+        if(is(node, ELEMENTS_IN_TOC)) {
             updateSoftAttributes(actionType, node, false);
         }
 
@@ -1660,15 +2493,7 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
 
     @Override
     public boolean isAnnexComparisonRequired(byte[] contentBytes) {
-        boolean comparisonRequired = false;
-        Document document = createXercesDocument(contentBytes);
-        NodeList nodes = document.getElementsByTagName(DOC);
-        if(nodes != null && nodes.getLength() > 0) {
-            Node node = XercesUtils.getFirstChild(nodes.item(0), MAIN_BODY);
-            String origin = XercesUtils.getAttributeValue(node, LEOS_ORIGIN_ATTR);
-            comparisonRequired = EC.equals(origin);
-        }
-        return comparisonRequired;
+        return true;
     }
 
     @Override
@@ -1759,7 +2584,10 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
                     category = LeosCategory.COUNCIL_EXPLANATORY;
                     break;
                 case PROP_ACT:
-                    category = null;
+                    category = LeosCategory.PROPOSAL;
+                    break;
+                case STAT_FINANC_LEGIS:
+                    category = LeosCategory.STAT_FINANC_LEGIS;
                     break;
                 default:
                     category = LeosCategory.MEDIA;
@@ -1767,4 +2595,169 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         }
         return category;
     }
+
+    @Override
+    public String getOriginalMilestoneName(String docName, byte[] xmlContent) {
+        if(docName != null && docName.startsWith(PROPOSAL_FILE)) {
+            String xPath = xPathCatalog.getXPathRefOriginForCloneOriginalMilestone();
+            return getElementValue(xmlContent, xPath, true);
+        }
+        return null;
+    }
+
+    @Override
+    public boolean isClonedDocument(byte[] xmlContent) {
+        String xPath = xPathCatalog.getXPathClonedProposal();
+        return evalXPath(xmlContent, xPath, true);
+    }
+
+    @Override
+    public String getOriginalDocRefFromClonedContent(byte[] xmlContent) {
+        return getElementValue(xmlContent, xPathCatalog.getXPathRefOriginForCloneRefAttr(), true);
+    }
+
+    @Override
+    public byte[] updateInitialNumberForArticles(byte[] xmlContent) {
+        Document document = createXercesDocument(xmlContent);
+        NodeList nodes = XercesUtils.getElementsByName(document, ARTICLE);
+        for (int i = 0; i < nodes.getLength(); i++) {
+            Node node = nodes.item(i);
+            String num = XercesUtils.getNodeNum(node);
+            if (num != null) {
+                XercesUtils.addAttribute(node, LEOS_INITIAL_NUM, num);
+            }
+        }
+        return XercesUtils.nodeToByteArray(document);
+    }
+
+    @Override
+    public byte[] insertSoftAddedClassAttribute(byte[] contentBytes) {
+        Document document = createXercesDocument(contentBytes);
+        NodeList nodes = document.getElementsByTagName(DOC);
+        if (nodes != null && nodes.getLength() > 0) {
+            Node bodyNode = XercesUtils.getFirstChild(nodes.item(0), MAIN_BODY);
+            XercesUtils.insertOrUpdateAttributeValueRecursively(bodyNode, ATTR_NAME, CONTENT_SOFT_ADDED_CLASS);
+        }
+        return nodeToByteArray(document);
+    }
+
+    protected boolean compareSoftAction(Node firstNode, Node secondNode) {
+        SoftActionType softActionAttrSecondNode = XercesUtils.getAttributeForSoftAction(secondNode, LEOS_SOFT_ACTION_ATTR);
+        SoftActionType softActionAttrFirstNode = XercesUtils.getAttributeForSoftAction(firstNode, LEOS_SOFT_ACTION_ATTR);
+        if (softActionAttrFirstNode == null) {
+            softActionAttrFirstNode = XercesUtils.getAttributeForSoftAction(firstNode.getParentNode(), LEOS_SOFT_ACTION_ATTR);
+        }
+        return softActionAttrSecondNode == null || softActionAttrSecondNode.equals(softActionAttrFirstNode);
+    }
+
+    @Override
+    public boolean isRevisionAnnex(byte[] contentBytes) {
+    	boolean isRevisionAnnex = false;
+        Document document = createXercesDocument(contentBytes);
+        NodeList nodes = document.getElementsByTagName(DOC);
+        if(nodes != null && nodes.getLength() > 0) {
+            Node node = XercesUtils.getFirstChild(nodes.item(0), MAIN_BODY);
+            String origin = XercesUtils.getAttributeValue(node, LEOS_ORIGIN_ATTR);
+            isRevisionAnnex = CN.equals(origin);
+        }
+        return isRevisionAnnex;
+    }
+
+    @Override
+    public String getOriginOfDocument(Node node) {
+        String origin = "";
+        Document document = null;
+        if (node instanceof Document) {
+            document = (Document) node;
+        } else if (node instanceof Node) {
+            document = node.getOwnerDocument();
+        }
+        if (document != null) {
+            NodeList nodes = document.getElementsByTagName(DOC);
+            if (nodes != null && nodes.getLength() > 0) {
+                Node child = XercesUtils.getFirstChild(nodes.item(0), MAIN_BODY);
+                origin = XercesUtils.getAttributeValue(child, LEOS_ORIGIN_ATTR);
+            }
+        }
+        return origin;
+    }
+
+    protected boolean isPContent(String content, String tagName) {
+        return getElementContentFragmentByPath(content.getBytes(UTF_8), "/" + tagName + "/content/p", false) != null;
+    }
+
+    protected int countChildren(byte[] xmlContent, String elementId, List<String> childrenNames) {
+        Document document = createXercesDocument(xmlContent);
+        Node node = XercesUtils.getElementById(document, elementId);
+        return XercesUtils.countChildren(node, childrenNames);
+    }
+
+    protected Element getMergedOnElement(Element mergeOnElement, byte[] xmlContent) {
+        Element parentElement = getParentElement(xmlContent, mergeOnElement.getElementId());
+        if (Arrays.asList(PARAGRAPH, POINT, INDENT).contains(parentElement.getElementTagName())
+                && getChildElement(xmlContent, parentElement.getElementTagName(), parentElement.getElementId(), Arrays.asList(SUBPARAGRAPH, SUBPOINT, LIST), 3) == null) {
+            return parentElement;
+        } else if (Arrays.asList(LEVEL).contains(parentElement.getElementTagName())
+                && countChildren(xmlContent, parentElement.getElementId(), Arrays.asList(SUBPARAGRAPH)) == 2) {
+            //is the last subparagraph of a Level. Unwrap it and return the <content> tag.
+            String contentXml = mergeOnElement.getElementFragment().replaceAll("<subparagraph.*?>", "").replaceAll("</subparagraph>", "");
+            String wrappedContentXml = LeosDomainUtil.wrapXmlFragment(contentXml);
+
+            Document document = createXercesDocument(wrappedContentXml.getBytes(UTF_8));
+            Node node = XercesUtils.getFirstElementByName(document, CONTENT);
+            String contentId = XercesUtils.getId(node);
+            mergeOnElement = new Element(contentId, CONTENT, contentXml);
+        }
+        return mergeOnElement;
+    }
+
+    @Override
+    public byte[] removeDuplicateIds(byte[] xmlContent, boolean namespaceEnabled) {
+        //overriding of the ID if there is a case
+        Document document = createXercesDocument(xmlContent, namespaceEnabled);
+        Set idsSet = new HashSet();
+        removeDuplicateIdsFromDocument(document.getDocumentElement(), idsSet);
+        idsSet.clear();
+        return nodeToByteArray(document);
+    }
+
+    private void removeDuplicateIdsFromDocument(Node node, Set idsSet) {
+        String tagName = node.getNodeName();
+        if (skipNodeAndChildren(tagName)) {// skipping node processing along with children
+            return;
+        }
+
+        if (!skipNodeOnly(tagName)) {// do not update id for this tag
+            String idAttrValue = getAttributeValue(node, XMLID);
+            if (idAttrValue == null || idAttrValue.isEmpty() || idsSet.contains(idAttrValue)) {
+                for (int i = 0; i < 3 && idsSet.contains(idAttrValue) ; i++) {
+                    //eliminate the risk for infinite loop.  :D
+                    idAttrValue = IdGenerator.generateId();
+                }
+                if(idsSet.contains(idAttrValue)){
+                    LOG.error("After 3 loops, the id '{}' is the same", idAttrValue);
+                    throw new IllegalStateException("Duplicate id attribute generated three times! Try again!");
+                }
+                XercesUtils.addAttribute(node, XMLID, idAttrValue);
+            }
+            idsSet.add(idAttrValue);
+        }
+
+        List<Node> children = getChildren(node);
+        for (int i = 0; i < children.size(); i++) {
+            removeDuplicateIdsFromDocument(children.get(i), idsSet);
+        }
+    }
+
+    private void createMoveInfoTitle(Node node) {
+        if (cloneContext != null && cloneContext.isClonedProposal()) {
+            String title = getTitleValue(securityContext);
+            XercesUtils.addAttribute(node, LEOS_TITLE, title);
+            Node numNode = XercesUtils.getFirstChild(node, NUM);
+            if (numNode != null) {
+                XercesUtils.addAttribute(numNode, LEOS_TITLE, title);
+            }
+        }
+    }
+
 }

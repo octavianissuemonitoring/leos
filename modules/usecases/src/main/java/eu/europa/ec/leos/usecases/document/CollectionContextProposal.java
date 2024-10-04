@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,15 +13,13 @@
  */
 package eu.europa.ec.leos.usecases.document;
 
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.document.Explanatory;
-import eu.europa.ec.leos.domain.cmis.document.Memorandum;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.metadata.ProposalMetadata;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.*;
+import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
 import eu.europa.ec.leos.domain.common.InstanceType;
+import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.services.document.ProposalService;
 import eu.europa.ec.leos.services.store.PackageService;
@@ -37,9 +35,7 @@ import org.springframework.stereotype.Component;
 import javax.inject.Provider;
 import java.util.Map;
 
-import static eu.europa.ec.leos.domain.cmis.LeosCategory.BILL;
-import static eu.europa.ec.leos.domain.cmis.LeosCategory.MEMORANDUM;
-import static eu.europa.ec.leos.domain.cmis.LeosCategory.PROPOSAL;
+import static eu.europa.ec.leos.domain.repository.LeosCategory.*;
 
 @Component
 @Scope("prototype")
@@ -48,13 +44,16 @@ public class CollectionContextProposal extends CollectionContext {
 
     private static final Logger LOG = LoggerFactory.getLogger(CollectionContextProposal.class);
 
+    private final MessageHelper messageHelper;
+
     @Autowired
     CollectionContextProposal(TemplateService templateService,
                               PackageService packageService,
                               ProposalService proposalService,
                               Provider<MemorandumContext> memorandumContextProvider,
-                              Provider<BillContext> billContextProvider) {
+                              Provider<BillContext> billContextProvider, MessageHelper messageHelper) {
         super(templateService, packageService, proposalService, memorandumContextProvider, billContextProvider);
+        this.messageHelper = messageHelper;
     }
     @Override
     protected void createExplanatoryMilestones(LeosPackage leosPackage) {
@@ -78,7 +77,8 @@ public class CollectionContextProposal extends CollectionContext {
 
     public void executeCreateProposal() {
         LOG.trace("Executing 'Create Proposal' use case...");
-
+        this.packageService.useLanguage("EN");
+        this.packageService.useTranslated(false);
         LeosPackage leosPackage = packageService.createPackage();
 
         Proposal proposalTemplate = cast(categoryTemplateMap.get(PROPOSAL));
@@ -86,9 +86,15 @@ public class CollectionContextProposal extends CollectionContext {
 
         Option<ProposalMetadata> metadataOption = proposalTemplate.getMetadata();
         Validate.isTrue(metadataOption.isDefined(), "Proposal metadata is required!");
+        ProposalMetadata metadata = metadataOption.get()
+                    .builder()
+                    .withPurpose(purpose)
+                    .withActType(actType)
+                    .withProcedureType(procedureType)
+                    .withEeaRelevance(eeaRelevance)
+                    .build();
 
         Validate.notNull(purpose, "Proposal purpose is required!");
-        ProposalMetadata metadata = metadataOption.get().withPurpose(purpose).withEeaRelevance(eeaRelevance);
 
         Proposal proposal = proposalService.createProposal(proposalTemplate.getId(), leosPackage.getPath(), metadata, null);
 
@@ -102,6 +108,7 @@ public class CollectionContextProposal extends CollectionContext {
             memorandumContext.useType(metadata.getType());
             memorandumContext.usePackageTemplate(metadata.getTemplate());
             memorandumContext.useEeaRelevance(eeaRelevance);
+            memorandumContext.usePackageRef(proposal.getMetadata().get().getRef());
             Memorandum memorandum = memorandumContext.executeCreateMemorandum();
             proposal = proposalService.addComponentRef(proposal, memorandum.getName(), LeosCategory.MEMORANDUM);
         }
@@ -112,6 +119,7 @@ public class CollectionContextProposal extends CollectionContext {
         billContext.usePurpose(purpose);
         billContext.useActionMessageMap(actionMsgMap);
         billContext.useEeaRelevance(eeaRelevance);
+        billContext.usePackageRef(proposal.getMetadata().get().getRef());
         Bill bill = billContext.executeCreateBill();
         proposalService.addComponentRef(proposal, bill.getName(), LeosCategory.BILL);
         proposalService.createVersion(proposal.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextAction.DOCUMENT_CREATED));

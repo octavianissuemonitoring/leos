@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,12 +13,12 @@
  */
 package eu.europa.ec.leos.ui.view.workspace;
 
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.Content.Source;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.metadata.ProposalMetadata;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.Content.Source;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
 import eu.europa.ec.leos.model.user.Collaborator;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.SecurityContext;
@@ -97,7 +97,7 @@ public class WorkspacePresenterTest extends LeosPresenterTest {
                 "", "", "", "", VersionType.MAJOR, true,
                 "REGULATION for EC", collaborators, Arrays.asList(""), "login", Instant.now(),
                 Option.some(content), Option.some(proposalMetadata), false, "", "",
-                "", null, null);
+                "", null, null, false);
         documents.add(leosProposal);
         when(workspaceService.findDocuments(eq(Proposal.class), eq(false), anyInt(), anyInt(), any()))
                 .thenReturn(documents.stream());

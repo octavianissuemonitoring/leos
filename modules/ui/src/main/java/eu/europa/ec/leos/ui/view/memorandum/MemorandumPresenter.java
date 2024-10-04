@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -17,19 +17,20 @@ import com.google.common.base.Stopwatch;
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
 import com.vaadin.server.VaadinServletService;
-import eu.europa.ec.leos.cmis.domain.ContentImpl;
-import eu.europa.ec.leos.cmis.domain.SourceImpl;
-import eu.europa.ec.leos.cmis.mapping.CmisProperties;
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
-import eu.europa.ec.leos.domain.cmis.document.Memorandum;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.LeosMetadata;
-import eu.europa.ec.leos.domain.cmis.metadata.MemorandumMetadata;
+import eu.europa.ec.leos.repository.domain.ContentImpl;
+import eu.europa.ec.leos.repository.domain.SourceImpl;
+import eu.europa.ec.leos.domain.annotation.AnnotateMetadata;
+import eu.europa.ec.leos.domain.annotation.AnnotationStatus;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.MemorandumMetadata;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.domain.common.TocMode;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
@@ -41,9 +42,13 @@ import eu.europa.ec.leos.model.action.VersionVO;
 import eu.europa.ec.leos.model.event.DocumentUpdatedByCoEditorEvent;
 import eu.europa.ec.leos.model.event.UpdateUserInfoEvent;
 import eu.europa.ec.leos.model.user.User;
+import eu.europa.ec.leos.repository.mapping.RepositoryProperties;
+import eu.europa.ec.leos.repository.mapping.RepositoryPropertiesMapper;
 import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.SecurityContext;
+import eu.europa.ec.leos.services.annotate.AnnotateService;
 import eu.europa.ec.leos.services.clone.CloneContext;
+import eu.europa.ec.leos.services.clone.InternalRefMap;
 import eu.europa.ec.leos.services.document.ContributionService;
 import eu.europa.ec.leos.services.document.DocumentContentService;
 import eu.europa.ec.leos.services.document.MemorandumService;
@@ -52,7 +57,6 @@ import eu.europa.ec.leos.services.export.ExportLW;
 import eu.europa.ec.leos.services.export.ExportOptions;
 import eu.europa.ec.leos.services.export.ExportService;
 import eu.europa.ec.leos.services.export.ExportVersions;
-import eu.europa.ec.leos.services.export.ZipPackageUtil;
 import eu.europa.ec.leos.services.processor.AttachmentProcessor;
 import eu.europa.ec.leos.services.processor.ElementProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
@@ -60,8 +64,10 @@ import eu.europa.ec.leos.services.search.SearchService;
 import eu.europa.ec.leos.services.store.LegService;
 import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.store.WorkspaceService;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
 import eu.europa.ec.leos.services.template.TemplateConfigurationService;
-import eu.europa.ec.leos.services.toc.StructureContext;
+import eu.europa.ec.leos.services.structure.StructureContext;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.ui.component.ComparisonComponent;
 import eu.europa.ec.leos.ui.event.CloseBrowserRequestEvent;
 import eu.europa.ec.leos.ui.event.CloseScreenRequestEvent;
@@ -90,10 +96,8 @@ import eu.europa.ec.leos.ui.event.search.ShowConfirmDialogEvent;
 import eu.europa.ec.leos.ui.event.toc.CloseTocAndDocumentEvent;
 import eu.europa.ec.leos.ui.event.view.DownloadXmlFilesRequestEvent;
 import eu.europa.ec.leos.ui.event.view.ToolBoxExportRequestEvent;
-import eu.europa.ec.leos.ui.model.AnnotateMetadata;
-import eu.europa.ec.leos.ui.model.AnnotationStatus;
-import eu.europa.ec.leos.services.clone.InternalRefMap;
 import eu.europa.ec.leos.ui.support.CoEditionHelper;
+import eu.europa.ec.leos.ui.support.ConfirmDialogHelper;
 import eu.europa.ec.leos.ui.view.AbstractLeosPresenter;
 import eu.europa.ec.leos.ui.view.CommonDelegate;
 import eu.europa.ec.leos.ui.view.ComparisonDelegate;
@@ -104,7 +108,7 @@ import eu.europa.ec.leos.usecases.document.BillContext;
 import eu.europa.ec.leos.usecases.document.CollectionContext;
 import eu.europa.ec.leos.vo.coedition.InfoType;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.web.event.NavigationRequestEvent;
 import eu.europa.ec.leos.web.event.NotificationEvent;
 import eu.europa.ec.leos.web.event.NotificationEvent.Type;
@@ -120,8 +124,11 @@ import eu.europa.ec.leos.web.event.component.VersionListResponseEvent;
 import eu.europa.ec.leos.web.event.component.WindowClosedEvent;
 import eu.europa.ec.leos.web.event.view.AddChangeDetailsMenuEvent;
 import eu.europa.ec.leos.web.event.view.document.CheckElementCoEditionEvent;
+import eu.europa.ec.leos.web.event.view.document.CloseDocumentConfirmationEvent;
 import eu.europa.ec.leos.web.event.view.document.CloseDocumentEvent;
 import eu.europa.ec.leos.web.event.view.document.ComparisonEvent;
+import eu.europa.ec.leos.web.event.view.document.ConvertAkn4euVersionDocument;
+import eu.europa.ec.leos.web.event.view.document.DocumentNavigationRequest;
 import eu.europa.ec.leos.web.event.view.document.DocumentUpdatedEvent;
 import eu.europa.ec.leos.web.event.view.document.EditElementRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.FetchUserGuidanceRequest;
@@ -147,12 +154,11 @@ import eu.europa.ec.leos.web.model.VersionInfoVO;
 import eu.europa.ec.leos.web.support.SessionAttribute;
 import eu.europa.ec.leos.web.support.UrlBuilder;
 import eu.europa.ec.leos.web.support.UuidHelper;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
 import eu.europa.ec.leos.web.support.xml.DownloadStreamResource;
 import eu.europa.ec.leos.web.ui.navigation.Target;
 import eu.europa.ec.leos.web.ui.screen.document.ColumnPosition;
 import io.atlassian.fugue.Option;
-import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
@@ -164,9 +170,9 @@ import org.springframework.stereotype.Component;
 import javax.inject.Provider;
 import javax.servlet.http.HttpSession;
 import java.io.ByteArrayInputStream;
-import java.io.File;
 import java.io.IOException;
-import java.text.SimpleDateFormat;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -174,6 +180,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 @Component
@@ -205,6 +212,10 @@ class MemorandumPresenter extends AbstractLeosPresenter {
     private final ContributionService contributionService;
     private final InstanceTypeResolver instanceTypeResolver;
     private final AttachmentProcessor attachmentProcessor;
+    private final AnnotateService annotateService;
+    private final ConfigurationHelper cfgHelper;
+    private final RepositoryPropertiesMapper repositoryPropertiesMapper;
+    private DocumentLanguageContext documentLanguageContext;
 
     private String strDocumentVersionSeriesId;
     private String documentId;
@@ -215,8 +226,9 @@ class MemorandumPresenter extends AbstractLeosPresenter {
     private boolean milestoneExplorerOpened = false;
     private MergeContributionHelper mergeContributionHelper;
     private XmlContentProcessor xmlContentProcessor;
+    private final List<String> openElementEditors;
 
-    private final static SimpleDateFormat dateFormatter = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+    private final static DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.systemDefault());
 
     @Autowired
     MemorandumPresenter(SecurityContext securityContext, HttpSession httpSession, EventBus eventBus,
@@ -237,13 +249,18 @@ class MemorandumPresenter extends AbstractLeosPresenter {
                         WorkspaceService workspaceService, LegService legService,
                         ProposalService proposalService,
                         SearchService searchService, CommonDelegate<Memorandum> commonDelegate,
-                        CloneContext cloneContext, ContributionService contributionService, InstanceTypeResolver instanceTypeResolver, AttachmentProcessor attachmentProcessor, MergeContributionHelper mergeContributionHelper, XmlContentProcessor xmlContentProcessor) {
+                        AnnotateService annotateService,
+                        CloneContext cloneContext, ContributionService contributionService, InstanceTypeResolver instanceTypeResolver,
+                        AttachmentProcessor attachmentProcessor, ConfigurationHelper cfgHelper,
+                        MergeContributionHelper mergeContributionHelper, XmlContentProcessor xmlContentProcessor,
+                        RepositoryPropertiesMapper repositoryPropertiesMapper, DocumentLanguageContext documentLanguageContext) {
         super(securityContext, httpSession, eventBus, leosApplicationEventBus, uuidHelper, packageService, workspaceService);
+        LOG.trace("Initializing memorandum presenter...");
         this.instanceTypeResolver = instanceTypeResolver;
         this.attachmentProcessor = attachmentProcessor;
+        this.cfgHelper = cfgHelper;
         this.mergeContributionHelper = mergeContributionHelper;
         this.xmlContentProcessor = xmlContentProcessor;
-        LOG.trace("Initializing memorandum presenter...");
         this.contributionService = contributionService;
         this.memorandumScreen = memorandumScreen;
         this.memorandumService = memorandumService;
@@ -266,6 +283,10 @@ class MemorandumPresenter extends AbstractLeosPresenter {
         this.billContextProvider = billContextProvider;
         this.xmlContentProcessor = xmlContentProcessor;
         this.mergeContributionHelper = mergeContributionHelper;
+        this.annotateService = annotateService;
+        this.openElementEditors = new ArrayList<>();
+        this.repositoryPropertiesMapper = repositoryPropertiesMapper;
+        this.documentLanguageContext = documentLanguageContext;
     }
     
     @Override
@@ -287,6 +308,13 @@ class MemorandumPresenter extends AbstractLeosPresenter {
             Memorandum memorandum = getDocument();
             populateViewData(memorandum);
             populateVersionsData(memorandum);
+            String revisionReference = getRevisionRef();
+            if (revisionReference != null) {
+                Optional<ContributionVO> contributionVO = memorandumScreen.findContributionAndShowTab(revisionReference);
+                if (contributionVO.isPresent()) {
+                    eventBus.post(new OpenRevisionDocumentEvent(contributionVO.get()));
+                }
+            }
         } catch (Exception exception) {
             LOG.error("Exception occurred in init(): ", exception);
             eventBus.post(new NotificationEvent(Type.INFO, "unknown.error.message"));
@@ -328,6 +356,10 @@ class MemorandumPresenter extends AbstractLeosPresenter {
         return (String) httpSession.getAttribute(id + "." + SessionAttribute.MEMORANDUM_REF.name());
     }
 
+    private String getRevisionRef() {
+        return (String) httpSession.getAttribute(id + "." + SessionAttribute.REVISION_VERSION.name());
+    }
+
     private Memorandum getDocument() {
         documentRef = getDocumentRef();
         Memorandum memorandum = memorandumService.findMemorandumByRef(documentRef);
@@ -348,7 +380,7 @@ class MemorandumPresenter extends AbstractLeosPresenter {
             memorandumScreen.setTitle(memorandum.getTitle());
             memorandumScreen.setDocumentVersionInfo(getVersionInfo(memorandum));
             String content = getEditableXml(memorandum);
-            memorandumScreen.setContent(content);
+            memorandumScreen.setContent(content, memorandum.isTrackChangesEnabled());
             memorandumScreen.setToc(getTableOfContent(memorandum));
             DocumentVO memorandumVO = createMemorandumVO(memorandum);
             memorandumScreen.setPermissions(memorandumVO, isClonedProposal());
@@ -356,6 +388,7 @@ class MemorandumPresenter extends AbstractLeosPresenter {
             memorandumScreen.updateUserCoEditionInfo(coEditionHelper.getCurrentEditInfo(memorandum.getVersionSeriesId()), id);
             if(isClonedProposal()) {
                 eventBus.post(new AddChangeDetailsMenuEvent());
+                memorandumScreen.initTrackChanges(proposalRef);
             }
         }
         catch (Exception ex) {
@@ -366,14 +399,14 @@ class MemorandumPresenter extends AbstractLeosPresenter {
 
     @Subscribe
     public void initLeosEditor(InitLeosEditorEvent event) {
-        List<LeosMetadata> documentsMetadata = packageService.getDocumentsMetadata(event.getDocument().getId());
+        List<LeosMetadata> documentsMetadata = packageService.getDocumentsMetadata(getDocumentRef());
         memorandumScreen.initLeosEditor(event.getDocument(), documentsMetadata);
     }
     
     private void populateVersionsData(Memorandum memorandum) {
         DocumentVO memorandumVO = createMemorandumVO(memorandum);
         final List<VersionVO> allVersions = getVersionVOS();
-        final List<ContributionVO> allContributions = contributionService.getDocumentContributions(documentId, 0, Memorandum.class);
+        final List<ContributionVO> allContributions = contributionService.getDocumentContributions(documentRef, 0, Memorandum.class);
         memorandumScreen.setDataFunctions(
                 memorandumVO,
                 allVersions,
@@ -385,13 +418,21 @@ class MemorandumPresenter extends AbstractLeosPresenter {
     }
 
     private List<VersionVO> getVersionVOS() {
-        return memorandumService.getAllVersions(documentId, documentRef);
+        return memorandumService.getAllVersions(documentId, documentRef, 0, 9999);
     }
 
     @Subscribe
     public void updateVersionsTab(DocumentUpdatedEvent event) {
         final List<VersionVO> allVersions = getVersionVOS();
         memorandumScreen.refreshVersions(allVersions, comparisonMode);
+        if (memorandumScreen.isCleanVersionShowed()) {
+            showCleanVersion(new ShowCleanVersionRequestEvent());
+        }
+        if (event.isModified()) {
+            CollectionContext context = proposalContextProvider.get();
+            context.useChildDocument(documentId);
+            context.executeUpdateProposalAsync();
+        }
     }
     
     private Integer countMinorVersionsFn(String currIntVersion) {
@@ -447,22 +488,52 @@ class MemorandumPresenter extends AbstractLeosPresenter {
     @Subscribe
     void handleCloseDocument(CloseDocumentEvent event) {
         LOG.trace("Handling close document request...");
-
         //if unsaved changes remain in the session, first ask for confirmation
-        if(isMemorandumUnsaved()){
-            eventBus.post(new ShowConfirmDialogEvent(event, null));
+        if(isMemorandumUnsaved() || this.isHasOpenElementEditors()) {
+            eventBus.post(new ShowConfirmDialogEvent(new CloseDocumentConfirmationEvent(), null));
             return;
         }
-        coEditionHelper.removeUserEditInfo(id, strDocumentVersionSeriesId, null, InfoType.DOCUMENT_INFO);
-        resetCloneProposalMetadataVO();
-        eventBus.post(new NavigationRequestEvent(Target.PREVIOUS));
+        this.closeDocument();
     }
+
+    @Subscribe
+    void handleNavigationRequest(DocumentNavigationRequest event) {
+        LOG.trace("Handling document navigation request...");
+        if (event.getNavigationEvent() != null) event.getNavigationEvent().setForwardToDocument(false);
+        if(isMemorandumUnsaved() || this.isHasOpenElementEditors()) {
+            eventBus.post(new ShowConfirmDialogEvent(event.getNavigationEvent(), null));
+            return;
+        }
+        eventBus.post(event.getNavigationEvent());
+    }
+
 
     private boolean isMemorandumUnsaved(){
         return getMemorandumFromSession() != null;
     }
+
     private Memorandum getMemorandumFromSession() {
         return (Memorandum) httpSession.getAttribute("memorandum#" + getDocumentRef());
+    }
+
+    private boolean isHasOpenElementEditors() {
+        return this.openElementEditors.size() > 0;
+    }
+
+    @Subscribe
+    void handleCloseDocumentConfirmation(CloseDocumentConfirmationEvent event) {
+        this.closeDocument();
+    }
+
+    private void closeDocument() {
+        coEditionHelper.removeUserEditInfo(id, strDocumentVersionSeriesId, null, InfoType.DOCUMENT_INFO);
+        resetCloneProposalMetadataVO();
+        eventBus.post(new NavigationRequestEvent(Target.PREVIOUS, false));
+    }
+
+    @Subscribe
+    void handleShowConfirmDialog(ShowConfirmDialogEvent event) {
+        ConfirmDialogHelper.showOpenEditorDialog(this.leosUI, event, this.eventBus, this.messageHelper);
     }
 
     @Subscribe
@@ -501,7 +572,7 @@ class MemorandumPresenter extends AbstractLeosPresenter {
         //load content from session if exists
         Memorandum memorandumFromSession = getMemorandumFromSession();
         if(memorandumFromSession != null) {
-            memorandumScreen.setContent(getEditableXml(memorandumFromSession));
+            memorandumScreen.setContent(getEditableXml(memorandumFromSession), memorandumFromSession.isTrackChangesEnabled());
         }else{
             eventBus.post(new RefreshDocumentEvent());
         }
@@ -526,7 +597,8 @@ class MemorandumPresenter extends AbstractLeosPresenter {
             Memorandum memorandum = getDocument();
             String element = elementProcessor.getElement(memorandum, elementTagName, elementId);
             coEditionHelper.storeUserEditInfo(httpSession.getId(), id, user, strDocumentVersionSeriesId, elementId, InfoType.ELEMENT_INFO);
-            memorandumScreen.showElementEditor(elementId, elementTagName, element);
+            memorandumScreen.showElementEditor(elementId, elementTagName, element, securityContext.getPermissions(memorandum));
+            openElementEditors.add(elementId);
         }
         catch (Exception ex){
             LOG.error("Exception while edit element operation for memorandum", ex);
@@ -542,7 +614,7 @@ class MemorandumPresenter extends AbstractLeosPresenter {
 
         try {
             Memorandum memorandum = getDocument();
-            byte[] newXmlContent = elementProcessor.updateElement(memorandum, event.getElementContent(), elementTagName, elementId);
+            byte[] newXmlContent = elementProcessor.updateElement(memorandum, event.getElementContent(), elementTagName, elementId, false);
             if (newXmlContent == null) {
                 memorandumScreen.showAlertDialog("operation.element.not.performed");
                 return;
@@ -567,6 +639,7 @@ class MemorandumPresenter extends AbstractLeosPresenter {
     void closeElementEditor(CloseElementEditorEvent event){
         String elementId = event.getElementId();
         coEditionHelper.removeUserEditInfo(id, strDocumentVersionSeriesId, elementId, InfoType.ELEMENT_INFO);
+        openElementEditors.remove(elementId);
         LOG.debug("User edit information removed");
         eventBus.post(new RefreshDocumentEvent());
     }
@@ -582,7 +655,7 @@ class MemorandumPresenter extends AbstractLeosPresenter {
     @Subscribe
     void mergeSuggestion(MergeSuggestionRequest event) {
         Memorandum document = getDocument();
-        byte[] resultXmlContent = elementProcessor.replaceTextInElement(document, event.getOrigText(), event.getNewText(), event.getElementId(), event.getStartOffset(), event.getEndOffset());
+        byte[] resultXmlContent = elementProcessor.replaceTextInElement(document, event.getOrigText(), event.getNewText(), event.getElementId(), event.getStartOffset(), event.getEndOffset(), false);
         if (resultXmlContent == null) {
             eventBus.post(new MergeSuggestionResponse(messageHelper.getMessage("document.merge.suggestion.failed"), MergeSuggestionResponse.Result.ERROR));
             return;
@@ -610,6 +683,7 @@ class MemorandumPresenter extends AbstractLeosPresenter {
         Memorandum memorandum = getDocument();
         List<LeosPermission> userPermissions = securityContext.getPermissions(memorandum);
         memorandumScreen.sendUserPermissions(userPermissions);
+        annotateService.sendUserPermissions(userPermissions);
     }
 
     @Subscribe
@@ -694,6 +768,7 @@ class MemorandumPresenter extends AbstractLeosPresenter {
             final String jobFileName = "Proposal_" + proposalId + "_AKN2LW_CLEAN_" + System.currentTimeMillis() + ".zip";
             ExportOptions exportOptions = new ExportLW(ExportOptions.Output.PDF, Memorandum.class, false, true);
             exportOptions.setExportVersions(new ExportVersions(null, getDocument()));
+            exportOptions.setWithCoverPage(false);
             exportService.createDocumentPackage(jobFileName, proposalId, exportOptions, user);
             eventBus.post(new NotificationEvent("document.export.package.button.send", "document.export.message",
                     NotificationEvent.Type.TRAY, exportOptions.getExportOutputDescription(), user.getEmail()));
@@ -759,10 +834,41 @@ class MemorandumPresenter extends AbstractLeosPresenter {
 
     @Subscribe
     void versionRestore(RestoreVersionRequestEvent event) {
+        Boolean akn4euConversionDocumentsEnabled = Boolean.valueOf(cfgHelper.getProperty("leos.akn4eu.conversion.documents.enable"));
+
         String versionId = event.getVersionId();
         Memorandum version = memorandumService.findMemorandumVersion(versionId);
         byte[] resultXmlContent = getContent(version);
-        memorandumService.updateMemorandum(getDocument(), resultXmlContent, VersionType.MINOR, messageHelper.getMessage("operation.restore.version", version.getVersionLabel()));
+
+        if (akn4euConversionDocumentsEnabled && documentContentService.isDeprecatedDocument(resultXmlContent, cfgHelper.getProperty(
+                "akn4eu.first.version.with.intro.in.lists"), cfgHelper.getProperty(
+                "leos.template.first.version.with.intro.in.lists"))) {
+            ConfirmDialogHelper.showConvertEditorDialog(this.leosUI, new ShowConfirmDialogEvent(new ConvertAkn4euVersionDocument(resultXmlContent, version.getVersionLabel()),
+                            null),
+                    this.eventBus, messageHelper.getMessage("document.akn4eu.version.convert.title"),
+                    messageHelper.getMessage("document.akn4eu.version.convert.message"),
+                    messageHelper.getMessage("document.akn4eu.version.convert.confirm"));
+        } else {
+            doRestoreVersion(resultXmlContent, version.getVersionLabel());
+        }
+    }
+
+    @Subscribe
+    void doAkn4euConversion(ConvertAkn4euVersionDocument event) {
+        byte[] xmlContent = documentContentService.akn4euVersionDocumentConversion(event.getXmlContent(), cfgHelper.getProperty(
+                "akn4eu.first.version.with.intro.in.lists"), cfgHelper.getProperty(
+                "leos.template.first.version.with.intro.in.lists"));
+        //, messageHelper.getMessage("operation.akn4eu.version.conversion")
+        NotificationEvent notificationEvent = new NotificationEvent("document.akn4eu.version.converted.caption",
+                "document.akn4eu.version.converted.message",
+                NotificationEvent.Type.TRAY);
+        eventBus.post(notificationEvent);
+        doRestoreVersion(xmlContent, event.getVersionLabel() + " - " + messageHelper.getMessage("operation.akn4eu.version.conversion"));
+    }
+
+    void doRestoreVersion(byte[] xmlContent, String versionLabel) {
+        memorandumService.updateMemorandum(getDocument(), xmlContent, VersionType.MINOR, messageHelper.getMessage("operation.restore.version",
+                versionLabel));
 
         List documentVersions = memorandumService.findVersions(documentId);
         memorandumScreen.updateTimeLineWindow(documentVersions);
@@ -770,7 +876,7 @@ class MemorandumPresenter extends AbstractLeosPresenter {
         eventBus.post(new DocumentUpdatedEvent()); //Document might be updated.
         leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
     }
-    
+
     @Subscribe
     void cleanComparedContent(CleanComparedContentEvent event) {
         memorandumScreen.cleanComparedContent();
@@ -799,15 +905,39 @@ class MemorandumPresenter extends AbstractLeosPresenter {
     }
 
     private void compareAndShowRevision(ContributionVO contributionVO) {
-        final Memorandum revision = memorandumService.findMemorandum(contributionVO.getDocumentId(), false);
-        final String revisionContent = documentContentService.getDocumentForContributionAsHtml(contributionVO.getXmlContent(),
+        final Memorandum contributionVersion = memorandumService.findMemorandumVersion(contributionVO.getDocumentId());
+        //Get clean document cleaning soft, origin and other irrelevant attributes.
+        List<LeosPermission> permissionsForRevision = securityContext.getPermissions(contributionVersion);
+        String contributionHtml = documentContentService.getCleanDocumentAsHtml(contributionVersion,
                 urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest()),
-                securityContext.getPermissions(revision));
+                permissionsForRevision);
+
+        //Get the original version submitted to LS from the metadata of the document
+        final Memorandum originalVersion = (Memorandum)memorandumService.findFirstVersion(contributionVersion.getMetadata().get().getRef());
+        final List<LeosPermission> permissionsForOriginal = securityContext.getPermissions(originalVersion);
+        final String originalVersionHtml = documentContentService.getCleanDocumentAsHtml(originalVersion,
+                urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest()),
+                permissionsForOriginal);
+
+        //Get the compared content
+        final String comparedContent = comparisonDelegate.getContributionComparedContent(originalVersionHtml, contributionHtml);
+        populateVersionsData(contributionVersion);
+        //Get the merge view xml with wrappers generated using the css and freemarker
+
         cloneContext.setContribution(Boolean.TRUE);
         memorandumScreen.refreshVersions(getVersionVOS(), false);
         Memorandum memorandum = getDocument();
-        List<TocItem>  tocItemList = getTocITems(memorandum);
-        memorandumScreen.showRevision(revisionContent, revision.getContributionStatus(), contributionVO, tocItemList);
+        List<TocItem> tocItemList = getTocITems(memorandum);
+
+        final String temporaryAnnotationsId = this.storeRevisionAnnotationsTemporary(contributionVO.getDocumentId(), contributionVO.getLegFileName(), contributionVO.getVersionedReference());
+        memorandumScreen.showRevisionWithSidebar(comparedContent, contributionVO, tocItemList, temporaryAnnotationsId, permissionsForRevision, permissionsForOriginal);
+    }
+
+    private String storeRevisionAnnotationsTemporary(final String documentId, final String legFileName, final String versionedReference) {
+        final LeosPackage leosPackage = this.packageService.findPackageByDocumentId(documentId);
+        //final LegDocument referenceDocument = this.legService.findLastLegByVersionedReference(leosPackage.getPath(), versionedReference);
+        final LegDocument legDocument = this.packageService.findDocumentByPackagePathAndName(leosPackage.getPath(), legFileName, LegDocument.class);
+        return this.legService.storeLegDocumentTemporary(legDocument);
     }
 
     private List<TocItem> getTocITems(Memorandum memorandum) {
@@ -822,8 +952,8 @@ class MemorandumPresenter extends AbstractLeosPresenter {
         Map<String, Object> properties = new HashMap<>();
         String contributionStatus = event.getContributionVO().getContributionStatus().getValue();
         String versionNumber = event.getContributionVO().getVersionNumber().toString();
-        properties.put(CmisProperties.CONTRIBUTION_STATUS.getId(), contributionStatus);
-        Memorandum updatedMemo = memorandumService.updateMemorandum(revision.getId(), properties, false);
+        properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.CONTRIBUTION_STATUS), contributionStatus);
+        Memorandum updatedMemo = memorandumService.updateMemorandum(revision.getMetadata().get().getRef(), revision.getId(), properties, false);
         if(updatedMemo != null) {
             memorandumScreen.disableMergePane();
             event.getSelectedItem().setVisible(false);
@@ -838,9 +968,9 @@ class MemorandumPresenter extends AbstractLeosPresenter {
 
         memorandumScreen.disableMergePane();
         Map<String, Object> properties = new HashMap<>();
-        properties.put(CmisProperties.CONTRIBUTION_STATUS.getId(), ContributionVO.ContributionStatus.CONTRIBUTION_DONE.getValue());
-        memorandumService.updateMemorandum(revision.getId(), properties, false);
-        final List<ContributionVO> allContributions = contributionService.getDocumentContributions(documentId, 0, Memorandum.class);
+        properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.CONTRIBUTION_STATUS), ContributionVO.ContributionStatus.CONTRIBUTION_DONE.getValue());
+        memorandumService.updateMemorandum(revision.getMetadata().get().getRef(), revision.getId(), properties, false);
+        final List<ContributionVO> allContributions = contributionService.getDocumentContributions(documentRef, 0, Memorandum.class);
         memorandumScreen.populateContributions(allContributions);
         eventBus.post(new RefreshDocumentEvent());
         eventBus.post(new NotificationEvent(Type.INFO, msgKey));
@@ -868,6 +998,7 @@ class MemorandumPresenter extends AbstractLeosPresenter {
         String mergeActionKey = "contribution.merge.action.accepted.notification";
         Memorandum memorandum = getDocument();
         List<TocItem> tocItemList = getTocITems(memorandum);
+        documentLanguageContext.setDocumentLanguage(memorandum.getMetadata().get().getLanguage());
         byte[] xmlClonedContent = event.getMergeActionVOS().get(0).getContributionVO().getXmlContent();
         List<InternalRefMap> intRefMap = getInternalRefMaps(event, memorandum, xmlClonedContent);
         byte[] xmlContent = mergeContributionHelper.updateDocumentWithContributions(event, memorandum, tocItemList, intRefMap);
@@ -899,7 +1030,7 @@ class MemorandumPresenter extends AbstractLeosPresenter {
     }
 
     private void updateMemorandumContent( Memorandum memorandum, byte[] xmlContent, String operationMsg, String notificationMsg) {
-        memorandum = memorandumService.updateMemorandum(memorandum, xmlContent, operationMsg);
+            memorandum = memorandumService.updateMemorandum(memorandum, xmlContent, operationMsg);
         if (memorandum != null) {
             eventBus.post(new NotificationEvent(Type.INFO, notificationMsg));
             eventBus.post(new RefreshDocumentEvent());
@@ -911,19 +1042,12 @@ class MemorandumPresenter extends AbstractLeosPresenter {
     @Subscribe
     void showCleanVersion(ShowCleanVersionRequestEvent event) {
         final Memorandum memorandum = getDocument();
-        final String versionContent = documentContentService.getCleanDocumentAsHtml(memorandum, urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest()),
+        String versionContent = documentContentService.getCleanDocumentAsHtml(memorandum, urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest()),
                 securityContext.getPermissions(memorandum));
         final String versionInfo = getVersionInfoAsString(memorandum);
         memorandumScreen.showCleanVersion(versionContent, versionInfo);
     }
 
-    @Subscribe
-    void refreshCleanVersion(DocumentUpdatedEvent event) {
-        if (memorandumScreen.isCleanVersionShowed()) {
-            showCleanVersion(new ShowCleanVersionRequestEvent());
-        }
-    }
-    
     @Subscribe
     public void fetchMilestoneByVersionedReference(FetchMilestoneByVersionedReferenceEvent event) {
         LeosPackage leosPackage = packageService.findPackageByDocumentId(documentId);
@@ -976,7 +1100,7 @@ class MemorandumPresenter extends AbstractLeosPresenter {
             eventBus.post(layoutEvent);
             eventBus.post(new ResetRevisionComponentEvent());
         }
-        updateVersionsTab(new DocumentUpdatedEvent());
+        updateVersionsTab(new DocumentUpdatedEvent(false));
     }
 
     @Subscribe
@@ -1006,7 +1130,7 @@ class MemorandumPresenter extends AbstractLeosPresenter {
         return new VersionInfoVO(
                 document.getVersionLabel(),
                 user.getName(), user.getDefaultEntity() != null ? user.getDefaultEntity().getOrganizationName(): "",
-                dateFormatter.format(Date.from(document.getLastModificationInstant())),
+                dateFormatter.format(document.getLastModificationInstant()),
                 document.getVersionType());
     }
 
@@ -1015,7 +1139,8 @@ class MemorandumPresenter extends AbstractLeosPresenter {
                 memorandum.getMetadata().exists(m -> m.getLanguage() != null) ? memorandum.getMetadata().get().getLanguage() : "EN",
                 LeosCategory.MEMORANDUM,
                 memorandum.getLastModifiedBy(),
-                Date.from(memorandum.getLastModificationInstant()));
+                Date.from(memorandum.getLastModificationInstant()), memorandum.isTrackChangesEnabled());
+        memorandumVO.setProposalRef(proposalRef);
         if (memorandum.getMetadata().isDefined()) {
             MemorandumMetadata metadata = memorandum.getMetadata().get();
             memorandumVO.getMetadata().setInternalRef(metadata.getRef());
@@ -1025,15 +1150,6 @@ class MemorandumPresenter extends AbstractLeosPresenter {
         }
         
         return memorandumVO;
-    }
-
-    @Subscribe
-    void updateProposalMetadata(DocumentUpdatedEvent event) {
-        if (event.isModified()) {
-            CollectionContext context = proposalContextProvider.get();
-            context.useChildDocument(documentId);
-            context.executeUpdateProposalAsync();
-        }
     }
 
     @Subscribe
@@ -1070,7 +1186,7 @@ class MemorandumPresenter extends AbstractLeosPresenter {
         }
         List<SearchMatchVO> matches = Collections.emptyList();
         try {
-            matches = searchService.searchText(getContent(memorandum), event.getSearchText(), event.matchCase, event.completeWords);
+            matches = searchService.searchTextForHighlight(getContent(memorandum), event.getSearchText(), event.matchCase, event.completeWords);
         } catch (Exception e) {
             eventBus.post(new NotificationEvent(Type.ERROR, "Error while searching{1}", e.getMessage()));
         }
@@ -1089,11 +1205,12 @@ class MemorandumPresenter extends AbstractLeosPresenter {
                 getContent(memorandumFromSession),
                 event.getSearchText(),
                 event.getReplaceText(),
-                event.getSearchMatchVOs());
+                event.getSearchMatchVOs(),
+                memorandumFromSession.isTrackChangesEnabled());
 
         Memorandum memorandumUpdated = copyIntoNew(memorandumFromSession, updatedContent);
         httpSession.setAttribute("memorandum#" + getDocumentRef(), memorandumUpdated);
-        memorandumScreen.setContent(getEditableXml(memorandumUpdated));
+        memorandumScreen.setContent(getEditableXml(memorandumUpdated), memorandumUpdated.isTrackChangesEnabled());
         eventBus.post(new ReplaceAllMatchResponseEvent(true));
     }
 
@@ -1126,8 +1243,8 @@ class MemorandumPresenter extends AbstractLeosPresenter {
                 updatedContentOptionObj,
                 source.getContributionStatus(),
                 source.getClonedFrom(),
-                source.getMetadata()
-        );
+                source.getMetadata(),
+                source.isTrackChangesEnabled());
     }
 
     @Subscribe
@@ -1177,11 +1294,12 @@ class MemorandumPresenter extends AbstractLeosPresenter {
                     getContent(memorandumFromSession),
                     event.getSearchText(),
                     event.getReplaceText(),
-                    Arrays.asList(event.getSearchMatchVO()));
+                    Arrays.asList(event.getSearchMatchVO()),
+                    memorandumFromSession.isTrackChangesEnabled());
 
             Memorandum memorandumUpdated = copyIntoNew(memorandumFromSession, updatedContent);
             httpSession.setAttribute("memorandum#" + getDocumentRef(), memorandumUpdated);
-            memorandumScreen.setContent(getEditableXml(memorandumUpdated));
+            memorandumScreen.setContent(getEditableXml(memorandumUpdated), memorandumUpdated.isTrackChangesEnabled());
             memorandumScreen.refineSearch(event.getSearchId(), event.getMatchIndex(), true);
         } else {
             memorandumScreen.refineSearch(event.getSearchId(), event.getMatchIndex(), false);

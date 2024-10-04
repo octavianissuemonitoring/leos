@@ -1,11 +1,15 @@
 package eu.europa.ec.leos.model.action;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonValue;
 import eu.europa.ec.leos.model.user.Collaborator;
 
-import java.text.SimpleDateFormat;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -24,24 +28,25 @@ public class ContributionVO implements Comparable<ContributionVO> {
     private byte[] xmlContent;
     private String legFileName;
     private String documentName;
+    private String proposalRef;
 
     public enum ContributionStatus {
         RECEIVED("Contribution received"),
         CONTRIBUTION_DONE("Contribution done");
 
-        String contributionStatus;
+        String contribStatus;
 
-        ContributionStatus(String contributionStatus) {
-            this.contributionStatus = contributionStatus;
+        ContributionStatus(String contribStatus) {
+            this.contribStatus = contribStatus;
         }
 
         public String getValue() {
-            return contributionStatus;
+            return contribStatus;
         }
 
         public static ContributionStatus of(String contributionStatus) {
             return Arrays.asList(ContributionStatus.values()).stream()
-                    .filter(x -> x.contributionStatus.equals(contributionStatus)).findFirst().orElse(RECEIVED);
+                    .filter(x -> x.contribStatus.equals(contributionStatus)).findFirst().orElse(RECEIVED);
         }
     }
 
@@ -53,7 +58,7 @@ public class ContributionVO implements Comparable<ContributionVO> {
         this.contributionStatus = ContributionStatus.of(contributionStatus);
     }
 
-    private final static SimpleDateFormat dateFormatter = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+    private static final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.systemDefault());
 
     public ContributionVO.VersionNumber getVersionNumber() {
         return versionNumber;
@@ -64,9 +69,10 @@ public class ContributionVO implements Comparable<ContributionVO> {
     }
 
     public String getUpdatedDate() {
-        return dateFormatter.format(Date.from(updatedDate));
+        return dateFormatter.format(updatedDate);
     }
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy HH:mm", timezone = "CET")
     public void setUpdatedDate(Instant updatedDate) {
         this.updatedDate = updatedDate;
     }
@@ -143,6 +149,18 @@ public class ContributionVO implements Comparable<ContributionVO> {
         this.documentName = documentName;
     }
 
+    public void setContributionStatus(ContributionStatus contributionStatus) {
+        this.contributionStatus = contributionStatus;
+    }
+
+    public String getProposalRef() {
+        return proposalRef;
+    }
+
+    public void setProposalRef(String proposalRef) {
+        this.proposalRef = proposalRef;
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(documentId, versionNumber, updatedDate);
@@ -172,13 +190,29 @@ public class ContributionVO implements Comparable<ContributionVO> {
 
     @Override
     public int compareTo(ContributionVO contributionVO) {
-        return versionNumber.compareTo(contributionVO.versionNumber);
+        int compareTo = versionNumber.compareTo(contributionVO.versionNumber);
+        if (compareTo == 0) {
+            if (ContributionStatus.CONTRIBUTION_DONE.equals(contributionStatus)
+                    && ContributionStatus.RECEIVED.equals(contributionVO.getContributionStatus())) {
+                return -1;
+            } else {
+                return 1;
+            }
+        } else {
+            return compareTo;
+        }
     }
 
     public static class VersionNumber implements Comparable<ContributionVO.VersionNumber> {
         private final int[] versions;
         public VersionNumber(String versionNumber) {
             versions = Stream.of(versionNumber.split("[.]")).mapToInt(Integer::parseInt).toArray();
+        }
+
+        @JsonCreator
+        public VersionNumber(@JsonProperty("major") int major,  @JsonProperty("intermediate") int intermediate,
+                @JsonProperty("minor") int minor) {
+            this(String.format("%d.%d.%d", major, intermediate, minor));
         }
 
         @Override public String toString() {

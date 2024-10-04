@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /**
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -38,6 +38,10 @@ $LEVEL_SPACING: 27px;
   crossHeading[leos\:indent-level]
   , block[leos\:indent-level] {
     padding-left: calc(#{$LIST_SPACING} * var(--indent-level));
+  }
+  crossHeading[leos\:indent-level="0"]
+  , block[leos\:indent-level="0"] {
+    padding-left: 5px;
   }
   crossHeading[leos\:indent-level][style*="--inline-num:1;"]
   , block[leos\:indent-level][style*="--inline-num:1;"] {
@@ -81,7 +85,7 @@ $LEVEL_SPACING: 27px;
   li[data-akn-element="paragraph"] {
     li[data-akn-element="crossheading" i]
     , p[data-akn-element="crossheading" i] {
-      margin-right: 10px;
+      margin-right: 5px;
     }
   }
   li[data-akn-element="point"] li[data-akn-element="crossheading" i]

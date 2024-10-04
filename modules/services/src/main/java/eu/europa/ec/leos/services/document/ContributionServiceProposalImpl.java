@@ -1,23 +1,25 @@
 package eu.europa.ec.leos.services.document;
 
-import eu.europa.ec.leos.cmis.mapping.CmisProperties;
-import eu.europa.ec.leos.domain.cmis.LeosLegStatus;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.document.Annex;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
-import eu.europa.ec.leos.domain.cmis.document.LeosDocument;
-import eu.europa.ec.leos.domain.cmis.document.Memorandum;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
 import eu.europa.ec.leos.domain.common.ErrorCode;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.domain.common.Result;
+import eu.europa.ec.leos.domain.repository.LeosLegStatus;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.document.Annex;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.FinancialStatement;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.document.LeosDocument;
+import eu.europa.ec.leos.domain.repository.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.model.action.ContributionVO;
 import eu.europa.ec.leos.repository.LeosRepository;
+import eu.europa.ec.leos.repository.mapping.RepositoryProperties;
+import eu.europa.ec.leos.repository.mapping.RepositoryPropertiesMapper;
 import eu.europa.ec.leos.services.export.ZipPackageUtil;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.store.LegService;
@@ -43,8 +45,10 @@ import java.util.stream.Stream;
 
 import static eu.europa.ec.leos.services.support.XmlHelper.ANNEX;
 import static eu.europa.ec.leos.services.support.XmlHelper.BILL;
+import static eu.europa.ec.leos.services.support.XmlHelper.FINANCIAL_STATEMENT;
 import static eu.europa.ec.leos.services.support.XmlHelper.MEMORANDUM;
 import static eu.europa.ec.leos.services.support.XmlHelper.PROPOSAL;
+import static eu.europa.ec.leos.services.support.XmlHelper.STAT_FINANC_LEGIS;
 import static eu.europa.ec.leos.util.LeosDomainUtil.CMIS_PROPERTY_SPLITTER;
 
 @Service
@@ -62,17 +66,17 @@ public class ContributionServiceProposalImpl<T> implements ContributionService {
     private final LeosRepository leosRepository;
     private final MessageHelper messageHelper;
     private final XmlContentProcessor xmlContentProcessor;
+    private final RepositoryPropertiesMapper repositoryPropertiesMapper;
 
-    List<String> BILL_DOC_TYPES = new ArrayList(Arrays.asList("REG", "DIR", "DEC"));
+    List<String> BILL_DOC_TYPES = new ArrayList<>(Arrays.asList("REG", "DIR", "DEC"));
     private static final String ANNEX_DOC_TYPE = "ANNEX";
     private static final String MEMORANDUM_DOC_TYPE = "EXPL_MEMORANDUM";
-
 
     @Autowired
     public ContributionServiceProposalImpl(LeosRepository leosRepository, MessageHelper messageHelper,
                                            ProposalService proposalService, PackageService packageService,
                                            BillService billService, AnnexService annexService,
-                                           MemorandumService memorandumService, LegService legService, XmlContentProcessor xmlContentProcessor) {
+                                           MemorandumService memorandumService, LegService legService, XmlContentProcessor xmlContentProcessor, RepositoryPropertiesMapper repositoryPropertiesMapper) {
         this.leosRepository = leosRepository;
         this.messageHelper = messageHelper;
         this.proposalService = proposalService;
@@ -82,9 +86,14 @@ public class ContributionServiceProposalImpl<T> implements ContributionService {
         this.memorandumService = memorandumService;
         this.legService = legService;
         this.xmlContentProcessor = xmlContentProcessor;
+        this.repositoryPropertiesMapper = repositoryPropertiesMapper;
     }
 
-    private <T extends LeosDocument> T findVersionByVersionedReference(String versionedReference, Class<T> filterType) {
+    @Override
+    public <T extends LeosDocument> T findVersionByVersionedReference(String versionedReference, Class<T> filterType) {
+        if (versionedReference.contains("_processed")) {
+            versionedReference = versionedReference.replace("_processed", "");
+        }
         return this.findVersionByVersionedReference(versionedReference, filterType, true);
     }
 
@@ -107,10 +116,13 @@ public class ContributionServiceProposalImpl<T> implements ContributionService {
     }
 
     @Override
-    public <T extends XmlDocument> List<ContributionVO> getDocumentContributions(String documentId, int annexIndex, Class<T> filterType) {
+    public <T extends XmlDocument> List<ContributionVO> getDocumentContributions(String documentRef, int annexIndex, Class<T> filterType) {
         List<ContributionLegDocumentVO<T>> documentVersions = new ArrayList<>();
-        LeosPackage leosPackage = packageService.findPackageByDocumentId(documentId);
+        LeosPackage leosPackage = packageService.findPackageByDocumentRef(documentRef, filterType);
         Proposal proposal = proposalService.findProposalByPackagePath(leosPackage.getPath());
+        if(proposal == null) {
+            return new ArrayList<>();
+        }
         final List<String> clonedMilestoneIds = proposal.getClonedMilestoneIds();
         for (String clonedMilestoneId : clonedMilestoneIds) {
             String proposalRef = clonedMilestoneId.split(LeosDomainUtil.CMIS_PROPERTY_SPLITTER)[0];
@@ -119,10 +131,10 @@ public class ContributionServiceProposalImpl<T> implements ContributionService {
             try {
                 clonedProposal = leosRepository.findDocumentByRef(proposalRef, Proposal.class);
             } catch (Exception e) {
-                LOG.error("Error retrieving cloned proposal with reference " + proposalRef, e);
+                LOG.error("Error retrieving cloned proposal with reference " + proposalRef, e.getMessage());
                 continue;
             }
-            LeosPackage clonedPackage = packageService.findPackageByDocumentId(clonedProposal.getId());
+            LeosPackage clonedPackage = packageService.findPackageByDocumentRef(clonedProposal.getMetadata().get().getRef(), Proposal.class);
             LegDocument legDocument = packageService.findDocumentByPackagePathAndName(clonedPackage.getPath(), legName, LegDocument.class);
             List<String> containedDocuments = legDocument.getContainedDocuments();
             Map<String, Object> legContent;
@@ -140,8 +152,9 @@ public class ContributionServiceProposalImpl<T> implements ContributionService {
                     if (annex != null && annex.getMetadata().get().getIndex() == annexIndex) {
                         String annexName = annex.getName();
                         byte[] annexContent = (byte[]) legContent.get(annexName);
-                        documentVersions.add(new ContributionLegDocumentVO(clonedProposal.getOriginRef(), annex,
-                                annexContent, legName, annexName));
+                        ContributionLegDocumentVO<Annex> annexContributionLegDocumentVO = new ContributionLegDocumentVO<>(clonedProposal.getOriginRef(), annex,
+                                annexContent, legName, annexName, proposalRef);
+                        documentVersions.add((ContributionLegDocumentVO<T>) annexContributionLegDocumentVO);
                     }
                 });
             } else if(filterType.getSimpleName().equalsIgnoreCase(BILL)) {
@@ -155,8 +168,9 @@ public class ContributionServiceProposalImpl<T> implements ContributionService {
                     if (doc != null) {
                         String documentName = doc.getName();
                         byte[] docContent = (byte[])legContent.get(documentName);
-                        documentVersions.add(new ContributionLegDocumentVO(clonedProposal.getOriginRef(), doc,
-                                docContent, legName, documentName));
+                        ContributionLegDocumentVO<Bill> billContributionLegDocumentVO = new ContributionLegDocumentVO<>(clonedProposal.getOriginRef(), doc,
+                                docContent, legName, documentName, proposalRef);
+                        documentVersions.add((ContributionLegDocumentVO<T>) billContributionLegDocumentVO);
                     }
                 }
             } else if(filterType.getSimpleName().equalsIgnoreCase(MEMORANDUM)) {
@@ -168,19 +182,35 @@ public class ContributionServiceProposalImpl<T> implements ContributionService {
                     if (doc != null) {
                         String documentName = doc.getName();
                         byte[] docContent = (byte[])legContent.get(documentName);
-                        documentVersions.add(new ContributionLegDocumentVO(clonedProposal.getOriginRef(), doc,
-                                docContent, legName, documentName));
+                        ContributionLegDocumentVO<Memorandum> contributionLegDocumentVO = new ContributionLegDocumentVO<>(clonedProposal.getOriginRef(), doc,
+                                docContent, legName, documentName, proposalRef);
+                        documentVersions.add((ContributionLegDocumentVO<T>)contributionLegDocumentVO);
                     }
                 }
-            } else if(filterType.getSimpleName().equalsIgnoreCase(PROPOSAL)) {
+            } else if(filterType.getSimpleName().equalsIgnoreCase(FINANCIAL_STATEMENT)) {
+                Optional<String> fileToFind = containedDocuments.stream()
+                        .filter(containedFile -> containedFile.startsWith(STAT_FINANC_LEGIS + "-"))
+                        .findFirst();
+                if (fileToFind.isPresent()) {
+                    FinancialStatement doc = (FinancialStatement) findVersionByVersionedReference(fileToFind.get(), filterType);
+                    if (doc != null) {
+                        String documentName = doc.getName();
+                        byte[] docContent = (byte[])legContent.get(documentName);
+                        ContributionLegDocumentVO<FinancialStatement> financialStatementContributionLegDocumentVO = new ContributionLegDocumentVO<>(clonedProposal.getOriginRef(), doc,
+                                docContent, legName, documentName, proposalRef);
+                        documentVersions.add((ContributionLegDocumentVO<T>) financialStatementContributionLegDocumentVO);
+                    }
+                }
+            }else if(filterType.getSimpleName().equalsIgnoreCase(PROPOSAL)) {
                 Proposal doc = clonedProposal;
                 if (doc != null) {
                     String documentName = doc.getName();
                     byte[] docContent = (byte[]) legContent.get(documentName);
                     XPathCatalog catalog = new XPathCatalog();
                     doc = proposalService.findProposalVersion(xmlContentProcessor.getElementValue(docContent, catalog.getXPathObjectId(), true));
-                    documentVersions.add(new ContributionLegDocumentVO(clonedProposal.getOriginRef(), doc,
-                            docContent, legName, documentName));
+                    ContributionLegDocumentVO<Proposal> proposalContributionLegDocumentVO = new ContributionLegDocumentVO<>(clonedProposal.getOriginRef(), doc,
+                            docContent, legName, documentName, proposalRef);
+                    documentVersions.add((ContributionLegDocumentVO<T>) proposalContributionLegDocumentVO);
                 }
             }
         }
@@ -193,18 +223,17 @@ public class ContributionServiceProposalImpl<T> implements ContributionService {
         Proposal updatedProposal;
         LegDocument updatedLegDocument;
         try {
-            Proposal clonedProposal = leosRepository.findDocumentByRef(cloneProposalRef, Proposal.class);
-            String originalProposalId = clonedProposal.getClonedFrom();
-            Proposal originalProposal = proposalService.findProposal(originalProposalId);
-            LeosPackage clonedPackage = packageService.findPackageByDocumentId(clonedProposal.getId());
+            Proposal clonedProposal = proposalService.findProposalByRef(cloneProposalRef);
+            Proposal originalProposal = proposalService.findProposalByRef(clonedProposal.getClonedFrom());
+            LeosPackage clonedPackage = packageService.findPackageByDocumentRef(clonedProposal.getMetadata().get().getRef(), Proposal.class);
             LegDocument legDocument = packageService.findDocumentByPackagePathAndName(clonedPackage.getPath(), cloneLegFileName,
                     LegDocument.class);
             List<String> containedDocuments = legDocument.getContainedDocuments();
 
             //update cloned proposal properties
             Map<String, Object> clonedProperties = new HashMap<>();
-            clonedProperties.put(CmisProperties.REVISION_STATUS.getId(), cloneProposalMetadataVO.getRevisionStatus());
-            proposalService.updateProposal(clonedProposal.getId(), clonedProperties);
+            clonedProperties.put(repositoryPropertiesMapper.getId(RepositoryProperties.REVISION_STATUS), cloneProposalMetadataVO.getRevisionStatus());
+            proposalService.updateProposal(clonedProposal.getMetadata().get().getRef(), clonedProposal.getId(), clonedProperties);
 
             //update Bill metadata
             clonedProperties = new HashMap<>();
@@ -213,41 +242,43 @@ public class ContributionServiceProposalImpl<T> implements ContributionService {
                         String fileType = containedFile.substring(0, containedFile.indexOf("-"));
                         return BILL_DOC_TYPES.contains(fileType);
                     }).findFirst();
-            Bill clonedBill = findVersionByVersionedReference(billFile.get(), Bill.class);
-            clonedProperties.put(CmisProperties.CONTRIBUTION_STATUS.getId(),
-                    ContributionVO.ContributionStatus.RECEIVED.getValue());
-            billService.updateBill(clonedBill.getId(), clonedProperties, true);
-
+            if(billFile.isPresent()) {
+                Bill clonedBill = findVersionByVersionedReference(billFile.get(), Bill.class);
+                clonedProperties.put(repositoryPropertiesMapper.getId(RepositoryProperties.CONTRIBUTION_STATUS),
+                        ContributionVO.ContributionStatus.RECEIVED.getValue());
+                billService.updateBill(clonedBill.getMetadata().get().getRef(), clonedBill.getId(), clonedProperties, true);
+            }
             //update Memorandum metadata
             clonedProperties = new HashMap<>();
             Optional<String> memorandumFile = containedDocuments.stream()
                     .filter(containedFile-> containedFile.startsWith(MEMORANDUM_DOC_TYPE)).findFirst();
-            Memorandum clonedMemo = findVersionByVersionedReference(memorandumFile.get(), Memorandum.class);
-            clonedProperties.put(CmisProperties.CONTRIBUTION_STATUS.getId(),
-                    ContributionVO.ContributionStatus.RECEIVED.getValue());
-            memorandumService.updateMemorandum(clonedMemo.getId(), clonedProperties, true);
-
+            if(memorandumFile.isPresent()) {
+                Memorandum clonedMemo = findVersionByVersionedReference(memorandumFile.get(), Memorandum.class);
+                clonedProperties.put(repositoryPropertiesMapper.getId(RepositoryProperties.CONTRIBUTION_STATUS),
+                        ContributionVO.ContributionStatus.RECEIVED.getValue());
+                memorandumService.updateMemorandum(clonedMemo.getMetadata().get().getRef(), clonedMemo.getId(), clonedProperties, true);
+            }
             //update Annex metadata
             Stream<String> annexFile = containedDocuments.stream()
                     .filter(containedFile -> containedFile.startsWith(ANNEX_DOC_TYPE));
             annexFile.forEach(annexVersionAndName -> {
                 Annex clonedAnnex = findVersionByVersionedReference(annexVersionAndName, Annex.class);
                 Map<String, Object>  annexProperties = new HashMap<>();
-                annexProperties.put(CmisProperties.CONTRIBUTION_STATUS.getId(),
+                annexProperties.put(repositoryPropertiesMapper.getId(RepositoryProperties.CONTRIBUTION_STATUS),
                         ContributionVO.ContributionStatus.RECEIVED.getValue());
-                annexService.updateAnnex(clonedAnnex.getId(), annexProperties, true);
+                annexService.updateAnnex(clonedAnnex.getMetadata().get().getRef(), clonedAnnex.getId(), annexProperties, true);
             });
 
             // Update cloned proposal
-            proposalService.updateProposal(clonedProposal.getId(), clonedProperties, true);
+            proposalService.updateProposal(clonedProposal.getMetadata().get().getRef(), clonedProposal.getId(), clonedProperties, true);
 
             //update original proposal properties
             Map<String, Object> properties = new HashMap<>();
             List<String> clonedMilestoneIds = originalProposal.getClonedMilestoneIds();
             clonedMilestoneIds.add(getClonedMilestoneId(cloneProposalRef, cloneLegFileName));
-            properties.put(CmisProperties.CLONED_MILESTONE_ID.getId(), clonedMilestoneIds);
-            updatedProposal = proposalService.updateProposal(originalProposal.getId(), properties);
-            updatedLegDocument = legService.updateLegDocument(legDocument.getId(), LeosLegStatus.CONTRIBUTION_SENT);
+            properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.CLONED_MILESTONE_ID), clonedMilestoneIds);
+            updatedProposal = proposalService.updateProposal(originalProposal.getMetadata().get().getRef(), originalProposal.getId(), properties);
+            updatedLegDocument = legService.updateLegDocument(legDocument.getMilestoneRef(), legDocument.getId(), LeosLegStatus.CONTRIBUTION_SENT);
         } catch(Exception e) {
             LOG.error("Unexpected error occurred while updating the proposal after revision", e);
             return new Result<>(e.getMessage(), ErrorCode.EXCEPTION);
@@ -259,14 +290,17 @@ public class ContributionServiceProposalImpl<T> implements ContributionService {
     public void updateContributionMergeActions(String cloneDocumentId, String legFileName, String documentName,
                                                byte[] xmlContent)
             throws IOException {
+        //TODO: change to findPackageByDocumentRef
         LeosPackage clonedPackage = packageService.findPackageByDocumentId(cloneDocumentId);
-        LegDocument legDocument = packageService.findDocumentByPackagePathAndName(clonedPackage.getPath(), legFileName,
-                LegDocument.class);
-        Map<String, Object> legContent = ZipPackageUtil.unzipByteArray(legDocument.getContent().get().
-                getSource().getBytes());
-        legContent.put(documentName, xmlContent);
-        byte[] updatedLegContent = ZipPackageUtil.zipByteArray(legContent);
-        legService.updateLegDocument(legDocument.getId(), updatedLegContent);
+        if (clonedPackage != null) {
+            LegDocument legDocument = packageService.findDocumentByPackagePathAndName(clonedPackage.getPath(), legFileName,
+                    LegDocument.class);
+            Map<String, Object> legContent = ZipPackageUtil.unzipByteArray(legDocument.getContent().get().
+                    getSource().getBytes());
+            legContent.put(documentName, xmlContent);
+            byte[] updatedLegContent = ZipPackageUtil.zipByteArray(legContent);
+            legService.updateLegDocument(legDocument.getId(), updatedLegContent, legDocument.getStatus());
+        }
     }
 
     private String getClonedMilestoneId(String proposalRef, String legDocumentName) {

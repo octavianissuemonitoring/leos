@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -39,8 +39,9 @@ import com.vaadin.ui.NativeSelect;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.declarative.Design;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.document.Annex;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.domain.vo.MetadataVO;
@@ -60,9 +61,12 @@ import eu.europa.ec.leos.ui.component.listener.CtrlHomeListener;
 import eu.europa.ec.leos.ui.component.milestones.MilestonesComponent;
 import eu.europa.ec.leos.ui.event.CloseScreenRequestEvent;
 import eu.europa.ec.leos.ui.event.view.collection.CreateAnnexRequest;
+import eu.europa.ec.leos.ui.event.view.collection.CreateFinancialStatementRequest;
 import eu.europa.ec.leos.ui.event.view.collection.DeleteAnnexEvent;
 import eu.europa.ec.leos.ui.event.view.collection.DeleteCollectionRequest;
 import eu.europa.ec.leos.ui.event.view.collection.DeleteExplanatoryEvent;
+import eu.europa.ec.leos.ui.event.view.collection.DeleteFinancialStatementEvent;
+import eu.europa.ec.leos.ui.event.view.collection.DeleteFinancialStatementRequest;
 import eu.europa.ec.leos.ui.event.view.collection.SearchUserResponse;
 import eu.europa.ec.leos.ui.model.ExportPackageVO;
 import eu.europa.ec.leos.ui.model.MilestonesVO;
@@ -76,16 +80,18 @@ import eu.europa.ec.leos.web.event.NotificationEvent;
 import eu.europa.ec.leos.web.event.view.document.OpenCoverPageEvent;
 import eu.europa.ec.leos.web.event.view.document.OpenLegalTextEvent;
 import eu.europa.ec.leos.web.event.view.memorandum.OpenMemorandumEvent;
+import eu.europa.ec.leos.web.event.view.repository.SupportingDocumentsCreateWizardRequestEvent;
 import eu.europa.ec.leos.web.event.window.SaveMetaDataRequestEvent;
 import eu.europa.ec.leos.web.model.CollaboratorVO;
 import eu.europa.ec.leos.web.model.UserVO;
 import eu.europa.ec.leos.web.support.UrlBuilder;
 import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.web.support.xml.DownloadStreamResource;
 import eu.europa.ec.leos.web.ui.component.AnnexBlockComponent;
 import eu.europa.ec.leos.web.ui.component.EditBoxComponent;
 import eu.europa.ec.leos.web.ui.component.ExplanatoryBlockComponent;
+import eu.europa.ec.leos.web.ui.component.FinancialStatementBlockComponent;
 import eu.europa.ec.leos.web.ui.component.HeadingComponent;
 import eu.europa.ec.leos.web.ui.component.collaborators.CollaboratorsComponent;
 import eu.europa.ec.leos.web.ui.converter.LangCodeToDescriptionV8Converter;
@@ -98,11 +104,12 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.context.WebApplicationContext;
 import org.vaadin.dialogs.ConfirmDialog;
 
-import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
@@ -117,7 +124,7 @@ abstract class CollectionScreenImpl extends VerticalLayout implements Collection
 
     private static final Logger LOG = LoggerFactory.getLogger(CollectionScreenImpl.class);
 
-    public static SimpleDateFormat dataFormat = new SimpleDateFormat("dd-MM-yyyy HH:mm");
+    private final static DateTimeFormatter dataFormat = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm").withZone(ZoneId.systemDefault());
     private static final long serialVersionUID = 1L;
     private static final int TITLE_TEXT_MAX_LENGTH = 2000;
 
@@ -179,10 +186,21 @@ abstract class CollectionScreenImpl extends VerticalLayout implements Collection
     protected Label legalTextLanguage;
     protected Label legalTextLastUpdated;
 
+    //Financial Statement
+    protected VerticalLayout financialStatementBlock;
+    protected Button createFinancialStatementButton = new Button(); // initialized to avoid unmapped field exception from design
+    protected Button deleteFinancialStatementButton = new Button();
+    protected HeadingComponent financialStatementBlockHeading;
+
     // Annexes
     protected Button createAnnexButton = new Button(); // initialized to avoid unmapped field exception from design
     protected HeadingComponent annexesBlockHeading;
     protected VerticalLayout annexesLayout;
+
+    // Supporting documents
+    protected Button createSupportingDocumentsButton = new Button(); // initialized to avoid unmapped field exception from design
+    protected HeadingComponent supportDocumentsBlockHeading;
+    protected VerticalLayout supportDocumentsLayout;
 
     // UserManagement
     protected HeadingComponent collaboratorsBlockHeading;
@@ -205,6 +223,7 @@ abstract class CollectionScreenImpl extends VerticalLayout implements Collection
     protected MessageHelper messageHelper;
     protected EventBus eventBus;
     protected final LanguageHelper langHelper;
+    protected final ConfigurationHelper cfgHelper;
     private LangCodeToDescriptionV8Converter langConverter;
     private WebApplicationContext webApplicationContext;
     protected SecurityContext securityContext;
@@ -212,7 +231,6 @@ abstract class CollectionScreenImpl extends VerticalLayout implements Collection
     private UrlBuilder urlBuilder;
     private XmlContentProcessor xmlContentProcessor;
     private final LeosPermissionAuthorityMapHelper authorityMapHelper;
-    private final ConfigurationHelper cfgHelper;
     private final CloneContext cloneContext;
     private CloneProposalMetadataVO cloneProposalMetadataVO;
 
@@ -227,7 +245,7 @@ abstract class CollectionScreenImpl extends VerticalLayout implements Collection
             ConfigurationHelper cfgHelper, WebApplicationContext webApplicationContext,
             SecurityContext securityContext, UrlBuilder urlBuilder,
             LeosPermissionAuthorityMapHelper authorityMapHelper, CloneContext cloneContext,
-                         XmlContentProcessor xmlContentProcessor) {
+            XmlContentProcessor xmlContentProcessor) {
 
         Design.read(this);
         this.messageHelper = messageHelper;
@@ -291,6 +309,9 @@ abstract class CollectionScreenImpl extends VerticalLayout implements Collection
         annexesBlockHeading.addRightButton(addCreateAnnexButton());
         annexesBlockHeading.setCaption(messageHelper.getMessage("collection.block.caption.annexes"));
 
+        financialStatementBlockHeading.setCaption(messageHelper.getMessage("collection.block.caption.financial.statement"));
+        financialStatementBlockHeading.addRightButton(addCreatFinancialStatementButton());
+
         collaboratorsBlockHeading.addRightButton(addCollaboratorButton());
         collaboratorsBlockHeading.setCaption(messageHelper.getMessage("collection.block.caption.collaborator"));
 
@@ -301,27 +322,53 @@ abstract class CollectionScreenImpl extends VerticalLayout implements Collection
         initDownloader();
         revision.setVisible(false);
         originRef.setVisible(false);
+        financialStatementBlockHeading.setVisible(Boolean.valueOf(cfgHelper.getProperty("leos.financial.statement.enable")));
+        financialStatementBlock.setVisible(Boolean.valueOf(cfgHelper.getProperty("leos.financial.statement.enable")));
+        if (Boolean.valueOf(cfgHelper.getProperty("leos.supporting.documents.enable"))) {
+            supportDocumentsBlockHeading.setCaption(messageHelper.getMessage("collection.block.caption.supporting.documents"));
+            supportDocumentsBlockHeading.addRightButton(addCreatSupportingDocumentButton());
+        }
+    }
+
+    private Button addCreatFinancialStatementButton() {
+        createFinancialStatementButton.setIcon(VaadinIcons.PLUS_CIRCLE);
+        createFinancialStatementButton.setDescription(messageHelper.getMessage("collection.description.button.create.financial.statement"));
+        createFinancialStatementButton.addStyleName("create-finstmnt-button");
+        createFinancialStatementButton.setDisableOnClick(true);
+        createFinancialStatementButton.addClickListener(clickEvent -> eventBus.post(new CreateFinancialStatementRequest()));
+        createFinancialStatementButton.setVisible(true);
+        return createFinancialStatementButton;
+    }
+
+    private Button createDeleteDocumentButton() {
+        deleteFinancialStatementButton.setIcon(VaadinIcons.MINUS_CIRCLE);
+        deleteFinancialStatementButton.setDescription(messageHelper.getMessage("collection.description.button.delete.financial.statement"));
+        deleteFinancialStatementButton.addStyleName("delete-button");
+        deleteFinancialStatementButton.addClickListener(listener -> deleteFinancialStatmentRequest());
+        deleteFinancialStatementButton.setVisible(true);
+        return deleteFinancialStatementButton;
+    }
+
+    private void deleteFinancialStatmentRequest() {
+        FinancialStatementBlockComponent financialStatementBlockComponent = webApplicationContext.getBean(FinancialStatementBlockComponent.class);
+        eventBus.post(new DeleteFinancialStatementRequest((DocumentVO) financialStatementBlockComponent.getData()));
+    }
+
+    private Button addCreatSupportingDocumentButton() {
+        createSupportingDocumentsButton.setIcon(VaadinIcons.PLUS_CIRCLE);
+        createSupportingDocumentsButton.setDescription(messageHelper.getMessage("collection.description.button.create.supporting.documents"));
+        createSupportingDocumentsButton.addStyleName("create-supportdoc-button");
+        createSupportingDocumentsButton.setDisableOnClick(true);
+        createSupportingDocumentsButton.addClickListener(clickEvent -> eventBus.post(new SupportingDocumentsCreateWizardRequestEvent()));
+        createSupportingDocumentsButton.setEnabled(true);
+        return createSupportingDocumentsButton;
     }
 
     private void initListeners() {
         closeButton.addClickListener(event -> eventBus.post(new CloseScreenRequestEvent()));
         deleteCollection.addClickListener(event -> eventBus.post(new DeleteCollectionRequest()));
         createMilestoneButton.addClickListener(event -> {
-            if(isClonedProposal()) {
-                ConfirmDialog.show(getUI(),
-                        messageHelper.getMessage("create.clone.milestone.title"),
-                        messageHelper.getMessage("create.clone.milestone.suggestion.message"),
-                        messageHelper.getMessage("create.clone.milestone.confirm"),
-                        messageHelper.getMessage("create.clone.milestone.cancel"),
-                        (ConfirmDialog.Listener) dialog -> {
-                            if (dialog.isConfirmed()) {
-                                cloneContext.setCloneProposalMetadataVO(cloneProposalMetadataVO);
-                                openCreateMilestoneWindow();
-                            }
-                        });
-            } else {
-                openCreateMilestoneWindow();
-            }
+            openCreateMilestoneWindow();
         });
 
         docPurpose.addValueChangeListener(event -> saveData());
@@ -351,6 +398,7 @@ abstract class CollectionScreenImpl extends VerticalLayout implements Collection
         populateDetailsData(proposalVO.getMetadata());
         populateMemorandumData(proposalVO.getChildDocument(LeosCategory.MEMORANDUM));
         populateLegalTextData(proposalVO.getChildDocument(LeosCategory.BILL));
+        populateFinancialStatementData(proposalVO.getChildDocument(LeosCategory.STAT_FINANC_LEGIS));
         populateExplanatory(proposalVO);
         this.cloneProposalMetadataVO = proposalVO.getCloneProposalMetadataVO();
         populateCloneProposalMetadata(cloneProposalMetadataVO);
@@ -358,6 +406,30 @@ abstract class CollectionScreenImpl extends VerticalLayout implements Collection
         populateCoverPage(proposalVO.getChildDocument(LeosCategory.COVERPAGE));
         setProposalURL();
         docPurpose.setTitleMaxSize(TITLE_TEXT_MAX_LENGTH);
+    }
+
+    private void populateFinancialStatementData(DocumentVO financialStatment) {
+        if (financialStatment == null) {
+            createFinancialStatementButton.setVisible(true);
+            createFinancialStatementButton.setEnabled(true);
+            deleteFinancialStatementButton.setVisible(false);
+            financialStatementBlock.removeAllComponents();
+        } else {
+            financialStatementBlockHeading.addRightButton(createDeleteDocumentButton());
+            financialStatementBlock.setData(financialStatment);
+            createFinancialStatementButton.setVisible(false);
+            addFinancialDocument(financialStatment);
+        }
+    }
+
+    private void populateSupportingDocumentData(DocumentVO financialStatment) {
+        if (financialStatment == null) {
+            supportDocumentsLayout.setVisible(false);
+        } else {
+            supportDocumentsLayout.setVisible(true);
+            supportDocumentsLayout.setData(financialStatment);
+            addFinancialDocument(financialStatment);
+        }
     }
 
     @Override
@@ -368,7 +440,7 @@ abstract class CollectionScreenImpl extends VerticalLayout implements Collection
     abstract protected void initDownloader();
 
     private void populateCloneProposalMetadata(CloneProposalMetadataVO cloneProposalMetadataVO) {
-        if(isClonedProposal()) {
+        if (isClonedProposal()) {
             revision.setValue(messageHelper.getMessage("clone.proposal.contribution.label"));
             revision.addStyleName("cloned-labels");
             revision.setVisible(true);
@@ -420,6 +492,28 @@ abstract class CollectionScreenImpl extends VerticalLayout implements Collection
                     public void onClose(ConfirmDialog dialog) {
                         if (dialog.isConfirmed()) {
                             eventBus.post(new DeleteAnnexEvent(annex));
+                        }
+                    }
+                }, true);
+    }
+
+    @Override
+    public void confirmFinancialStatementDeletion(DocumentVO financialStatement) {
+        // ask confirmation before delete
+        ConfirmDialog confirmDialog = ConfirmDialog.getFactory().create(
+                messageHelper.getMessage("collection.financial.statement.delete.confirmation.title"),
+                messageHelper.getMessage("collection.financial.statement.delete.confirmation.message"),
+                messageHelper.getMessage("collection.financial.statement.delete.confirmation.confirm"),
+                messageHelper.getMessage("collection.financial.statement.delete.confirmation.cancel"), null);
+        confirmDialog.setContentMode(ConfirmDialog.ContentMode.HTML);
+
+        confirmDialog.show(getUI(),
+                new ConfirmDialog.Listener() {
+                    private static final long serialVersionUID = 144198814274639L;
+
+                    public void onClose(ConfirmDialog dialog) {
+                        if (dialog.isConfirmed()) {
+                            eventBus.post(new DeleteFinancialStatementEvent(financialStatement));
                         }
                     }
                 }, true);
@@ -584,7 +678,8 @@ abstract class CollectionScreenImpl extends VerticalLayout implements Collection
     private Optional<CollaboratorVO> createCollaboratorVO(String login, String authority, Function<String, User> converter, String entityName) {
         try {
             User user = converter.apply(login);
-            return Optional.of(new CollaboratorVO(new UserVO(user,pickFromUserEntitiesByName(user,entityName)), authorityMapHelper.getRoleFromListOfRoles(authority)));
+            return Optional.of(
+                    new CollaboratorVO(new UserVO(user, pickFromUserEntitiesByName(user, entityName)), authorityMapHelper.getRoleFromListOfRoles(authority)));
         } catch (Exception e) {
             return Optional.empty();
         }
@@ -624,6 +719,12 @@ abstract class CollectionScreenImpl extends VerticalLayout implements Collection
         annexComponent.populateData(annex);
     }
 
+    private void addFinancialDocument(DocumentVO document) {
+        FinancialStatementBlockComponent financialStatementBlockComponent = webApplicationContext.getBean(FinancialStatementBlockComponent.class);
+        financialStatementBlock.addComponent(financialStatementBlockComponent);
+        financialStatementBlockComponent.populateData(document);
+    }
+
     private void openMemorandum() {
         eventBus.post(new OpenMemorandumEvent((DocumentVO) memorandumBlock.getData()));
     }
@@ -642,7 +743,7 @@ abstract class CollectionScreenImpl extends VerticalLayout implements Collection
 
     private String setLastUpdated(DocumentVO vo) {
         return messageHelper.getMessage("collection.caption.document.lastupdated",
-                vo.getUpdatedOn() != null ? dataFormat.format(vo.getUpdatedOn()) : "",
+                vo.getUpdatedOn() != null ? dataFormat.format(vo.getUpdatedOn().toInstant()) : "",
                 vo.getUpdatedBy() != null ? userHelper.convertToPresentation(vo.getUpdatedBy()) : "");
     }
 
@@ -657,14 +758,19 @@ abstract class CollectionScreenImpl extends VerticalLayout implements Collection
         userCoEditionLabel.setDescription("");
         userCoEditionLabel.removeStyleName("leos-user-coedition-self-user");
         coEditionVos.stream()
-                .filter((x) -> (InfoType.ELEMENT_INFO.equals(x.getInfoType()) || InfoType.TOC_INFO.equals(x.getInfoType())) && x.getDocumentId().equals(documentVO.getVersionSeriesId()))
+                .filter((x) -> (InfoType.ELEMENT_INFO.equals(x.getInfoType()) || InfoType.TOC_INFO.equals(x.getInfoType())) && x.getDocumentId()
+                        .equals(documentVO.getVersionSeriesId()))
                 .sorted(Comparator.comparing(CoEditionVO::getUserName).thenComparingLong(CoEditionVO::getEditionTime))
                 .forEach(x -> {
                     StringBuilder userDescription = new StringBuilder();
                     if (!x.getUserLoginName().equals(user.getLogin())) {
                         userDescription.append("<a class=\"leos-user-coedition-lync\" href=\"")
-                                .append(StringUtils.isEmpty(x.getUserEmail()) ? "" : (coEditionSipEnabled ? new StringBuilder("sip:").append(x.getUserEmail().replaceFirst("@.*", "@" + coEditionSipDomain)).toString()
-                                        : new StringBuilder("mailto:").append(x.getUserEmail()).toString()))
+                                .append(StringUtils.isEmpty(x.getUserEmail()) ?
+                                        "" :
+                                        (coEditionSipEnabled ?
+                                                new StringBuilder("sip:").append(x.getUserEmail().replaceFirst("@.*", "@" + coEditionSipDomain)).toString()
+                                                :
+                                                new StringBuilder("mailto:").append(x.getUserEmail()).toString()))
                                 .append("\">").append(x.getUserName()).append(" (").append(StringUtils.isEmpty(x.getEntity()) ? "-" : x.getEntity())
                                 .append(")</a>");
                     } else {
@@ -672,7 +778,8 @@ abstract class CollectionScreenImpl extends VerticalLayout implements Collection
                     }
                     userCoEditionLabel.setDescription(
                             userCoEditionLabel.getDescription() +
-                                    messageHelper.getMessage("coedition.tooltip.message", userDescription, dataFormat.format(new Date(x.getEditionTime()))) +
+                                    messageHelper.getMessage("coedition.tooltip.message", userDescription,
+                                            dataFormat.format(Instant.ofEpochMilli(x.getEditionTime()))) +
                                     "<br>",
                             ContentMode.HTML);
                 });
@@ -688,26 +795,41 @@ abstract class CollectionScreenImpl extends VerticalLayout implements Collection
     public void updateUserCoEditionInfo(List<CoEditionVO> coEditionVos, User user) {
         this.getUI().access(() -> {
             // Update memorandum user CoEdition information
-            populateUserCoEditionInfo(memorandumUserCoEdition, (DocumentVO) memorandumBlock.getData(), coEditionVos, user);
+            if (memorandumBlock.getData() != null) {
+                populateUserCoEditionInfo(memorandumUserCoEdition, (DocumentVO) memorandumBlock.getData(), coEditionVos, user);
+            }
 
             // Update legal text user CoEdition information
-            populateUserCoEditionInfo(legalTextUserCoEdition, (DocumentVO) legalTextBlock.getData(), coEditionVos, user);
+            if (legalTextBlock.getData() != null) {
+                populateUserCoEditionInfo(legalTextUserCoEdition, (DocumentVO) legalTextBlock.getData(), coEditionVos, user);
+            }
 
             // Update annexes user CoEdition information
             Iterator<Component> annexesIterator = annexesLayout.iterator();
             while (annexesIterator.hasNext()) {
                 Component annexComponent = annexesIterator.next();
                 if (annexComponent instanceof AnnexBlockComponent) {
-                    ((AnnexBlockComponent)annexComponent).updateUserCoEditionInfo(coEditionVos, user);
+                    ((AnnexBlockComponent) annexComponent).updateUserCoEditionInfo(coEditionVos, user);
                 }
             }
         });
     }
 
     @Override
-    public void showMilestoneExplorer(LegDocument legDocument, String milestoneTitle, String proposalRef){
+    public void showMilestoneExplorer(LegDocument legDocument, String milestoneTitle, String proposalRef) {
         MilestoneExplorer milestoneExplorer = new MilestoneExplorer(legDocument, milestoneTitle, proposalRef, messageHelper, eventBus, cfgHelper,
                 securityContext, userHelper, xmlContentProcessor, isCoverPageVisible());
+        UI.getCurrent().addWindow(milestoneExplorer);
+        milestoneExplorer.center();
+        milestoneExplorer.focus();
+    }
+
+    @Override
+    public void showContributionMilestone(LegDocument legDocument, LegDocument originalLegDocument, String milestoneTitle,
+            String proposalRef, List<Annex> annexes, boolean viewContributionMilestone) {
+        MilestoneExplorer milestoneExplorer = new MilestoneExplorer(legDocument, originalLegDocument, annexes,
+                milestoneTitle, proposalRef, messageHelper, eventBus, cfgHelper, securityContext, userHelper,
+                xmlContentProcessor, isCoverPageVisible(), viewContributionMilestone);
         UI.getCurrent().addWindow(milestoneExplorer);
         milestoneExplorer.center();
         milestoneExplorer.focus();
@@ -731,7 +853,17 @@ abstract class CollectionScreenImpl extends VerticalLayout implements Collection
     }
 
     @Override
-    public void showCreateDocumentWizard(List<CatalogItem> templates) {}
+    public void populateSupportDocuments(DocumentVO proposalVO) {
+        supportDocumentsLayout.setVisible(true);
+    }
+
+    @Override
+    public void showCreateDocumentWizard(List<CatalogItem> templates) {
+    }
+
+    @Override
+    public void showSupportDocumentWizard(List<CatalogItem> templates, List<String> templateDocPresent) {
+    }
 
     private boolean isClonedProposal() {
         cloneContext.setCloneProposalMetadataVO(cloneProposalMetadataVO);

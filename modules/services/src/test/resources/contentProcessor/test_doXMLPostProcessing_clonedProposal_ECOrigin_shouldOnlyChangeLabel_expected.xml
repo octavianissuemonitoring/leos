@@ -1,5 +1,4 @@
-<akomaNtoso xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0"
-            xmlns:leos="urn:eu:europa:ec:leos">
+<akomaNtoso xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0" xmlns:leos="urn:eu:europa:ec:leos">
     <bill name="REG">
         <meta>
             <proprietary source="~_leos">
@@ -7,26 +6,13 @@
             </proprietary>
         </meta>
         <body leos:origin="ec" xml:id="body">
-            <article leos:deletable="false"
-                     leos:editable="false"
-                     leos:origin="ec"
-                     xml:id="art_1">
+            <article leos:deletable="false" leos:editable="false" leos:origin="ec" xml:id="art_1">
                 <num leos:editable="false" leos:origin="ec" xml:id="art_1__num">Article 1</num>
                 <heading leos:origin="ec" xml:id="art_1__heading">Scope</heading>
-                <paragraph leos:deletable="false"
-                           leos:depth="1"
-                           leos:editable="false"
-                           leos:origin="ec"
-                           leos:softaction="move_to"
-                           leos:softactionroot="true"
-                           leos:softdate="2020-10-07T16:55:04.311+02:00"
-                           leos:softmove_label="MOVED to art_1__para_1"
-                           leos:softmove_to="art_1__para_1"
-                           leos:softuser="jane"
-                           xml:id="moved_art_1__para_1">
-                    <num leos:origin="ec" xml:id="moved_art_1__para_1__num">1.</num>
-                    <content leos:origin="ec" xml:id="moved_art_1__para_1__content">
-                        <aknp leos:origin="ec" xml:id="moved_art_1__para_1__content__p">Paragraph 1</aknp>
+                <paragraph leos:deletable="false" leos:depth="1" leos:editable="false" leos:origin="ec" leos:softaction="move_to" leos:softactionroot="true" leos:softdate="2020-10-07T16:55:04.311+02:00" leos:softmove_label="MOVED to art_1__para_1" leos:softmove_to="art_1__para_1" leos:softuser="jane" xml:id="movedXart_1__para_1">
+                    <num leos:origin="ec" xml:id="movedXart_1__para_1__num">1.</num>
+                    <content leos:origin="ec" xml:id="movedXart_1__para_1__content">
+                        <aknp leos:origin="ec" xml:id="movedXart_1__para_1__content__p">Paragraph 1</aknp>
                     </content>
                 </paragraph>
             </article>
@@ -36,10 +22,7 @@
                 <chapter leos:depth="2" leos:origin="ec" xml:id="chapter_1">
                     <num leos:origin="ec" xml:id="akn_9Stf16">Chapter 1</num>
                     <heading leos:origin="ec" xml:id="akn_LFvufQ">Chapter heading...</heading>
-                    <article leos:deletable="false"
-                             leos:editable="false"
-                             leos:origin="ec"
-                             xml:id="art_2">
+                    <article leos:deletable="false" leos:editable="false" leos:origin="ec" xml:id="art_2">
                         <num leos:editable="false" leos:origin="ec" xml:id="art_2__num">Article 2</num>
                         <heading leos:origin="ec" xml:id="art_2__heading">Scope</heading>
                         <paragraph leos:depth="1" leos:origin="ec" xml:id="art_2__para_1">
@@ -48,15 +31,7 @@
                                 <aknp leos:origin="ec" xml:id="art_2__para_1__content__p">Paragraph 1 of Article 2</aknp>
                             </content>
                         </paragraph>
-                        <paragraph leos:depth="1"
-                                   leos:origin="ec"
-                                   leos:softaction="move_from"
-                                   leos:softactionroot="true"
-                                   leos:softdate="2020-10-07T16:55:04.317+02:00"
-                                   leos:softmove_from="moved_art_1__para_1"
-                                   leos:softmove_label="MOVED from moved_art_1__para_1"
-                                   leos:softuser="jane"
-                                   xml:id="art_1__para_1">
+                        <paragraph leos:depth="1" leos:origin="ec" leos:softaction="move_from" leos:softactionroot="true" leos:softdate="2020-10-07T16:55:04.317+02:00" leos:softmove_from="movedXart_1__para_1" leos:softmove_label="MOVED from movedXart_1__para_1" leos:softuser="jane" xml:id="art_1__para_1">
                             <num leos:origin="cn" xml:id="art_1__para_1__num">1a.</num>
                             <content leos:origin="ec" xml:id="art_1__para_1__content">
                                 <aknp leos:origin="ec" xml:id="art_1__para_1__content__p">Paragraph 1</aknp>

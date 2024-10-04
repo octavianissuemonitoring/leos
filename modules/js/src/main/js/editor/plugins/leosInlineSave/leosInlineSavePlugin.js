@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -25,6 +25,13 @@ define(function leosInlineSavePluginModule(require) {
     var iconSaveClose =  'icons/leosinlinesaveclose.png';
     var iconSave = 'icons/leosinlinesave.png';
 
+    function blockSaveWithoutClose(event, saveCommand) {
+        if (event.editor.LEOS.profile.name === 'Inline AKN Paragraph'
+            && event.editor.element.find('p[data-akn-element="paragraph"]').count() > 1) {
+            saveCommand.setState(TRISTATE_DISABLED);
+        }
+    }
+
     var pluginDefinition = {
         icons: pluginName.toLowerCase(),
 
@@ -48,9 +55,11 @@ define(function leosInlineSavePluginModule(require) {
             var saveCommand = editor.addCommand(SAVE_CMD_NAME, {
                 exec: function(editor) {
                     if (this.state != TRISTATE_DISABLED) {
-                        editor.fire("save", {
-                            data: editor.getData()
-                        });
+                        if (editor.fire("canBeSaved")) {
+                            editor.fire("save", {
+                                data: editor.getData(),
+                            });
+                        }
                     }
                 }
             });
@@ -58,15 +67,18 @@ define(function leosInlineSavePluginModule(require) {
             var saveCloseCommand = editor.addCommand(SAVE_CLOSE_CMD_NAME, {
                 exec: function(editor) {
                     if (this.state != TRISTATE_DISABLED) {
-                        editor.fire("save", {
-                                data: editor.getData()
-                        });
-                        editor.once("receiveData",_doClose);
+                        if (editor.fire("canBeSaved")) {
+                            editor.fire("save", {
+                                data: editor.getData(),
+                                isSaveAndClose: true
+                            });
+                            editor.once("receiveData", _doClose());
+                        }
                     }
                 }
             });
 
-            function _doClose(event) {
+            function _doClose() {
                 editor.fire("close");
             }
 
@@ -74,6 +86,7 @@ define(function leosInlineSavePluginModule(require) {
                 if (event.editor.checkDirty()) {
                     saveCommand.setState(indented ? TRISTATE_DISABLED : TRISTATE_OFF);
                     saveCloseCommand.setState(TRISTATE_OFF);
+                    blockSaveWithoutClose(event, saveCommand);
                 }
             });
 
@@ -88,12 +101,26 @@ define(function leosInlineSavePluginModule(require) {
             editor.on('focus', function(event) {
                 saveCommand.setState(editor.checkDirty() && !indented ? TRISTATE_OFF : TRISTATE_DISABLED);
                 saveCloseCommand.setState(editor.checkDirty() ? TRISTATE_OFF : TRISTATE_DISABLED);
+                blockSaveWithoutClose(event, saveCommand);
             }, null, null, 100); //listen to the event as late as possible
             
             // dataReady is fired after setData is called.
             editor.on('dataReady', function(event) {
                 saveCommand.setState(editor.checkDirty() ? TRISTATE_OFF : TRISTATE_DISABLED);
                 saveCloseCommand.setState(editor.checkDirty() ? TRISTATE_OFF : TRISTATE_DISABLED);
+                blockSaveWithoutClose(event, saveCommand);
+            }, null, null, 100); //listen to the event as late as possible
+
+            // instanceReady is fired after everything is ready.
+            // This is a workaround to detect actual changes because after
+            // initialization, the last handled event above happens while for
+            // some reason checkDirty() returns true. The selection plugin fixes
+            // this by overriding getSnapshot() in the beginning of
+            // `instanceReady`.
+            editor.once('instanceReady', function(event) {
+                saveCommand.setState(editor.checkDirty() ? TRISTATE_OFF : TRISTATE_DISABLED);
+                saveCloseCommand.setState(editor.checkDirty() ? TRISTATE_OFF : TRISTATE_DISABLED);
+                blockSaveWithoutClose(event, saveCommand);
             }, null, null, 100); //listen to the event as late as possible
         }
     };

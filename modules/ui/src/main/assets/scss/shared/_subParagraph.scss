@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /**
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -33,7 +33,7 @@ $LIST_SPACING: 40px;
 }
 
 %tocSubParagraph {
-  subparagraph > content > aknP, subparagraph > content > p {
+  & > subparagraph > content > aknP, subparagraph > content > p {
     @extend %clearTopText;
   }
   @extend  %padSubParagraph
@@ -41,21 +41,29 @@ $LIST_SPACING: 40px;
 
 %padSubParagraph {
   // pad all subparagraphs of numbered paragraphs, except the first one which is already padded by the number tag
-  num ~ subparagraph > content > p::before, num ~ subparagraph > content > aknp::before {
+  & > num ~ subparagraph:not([leos\:action-enter="insert"]) > content > p::before,
+  & > num ~ subparagraph:not([leos\:action-enter="insert"]) > content > aknp::before {
     @extend %padRight;
   }
-  num + subparagraph > content > p::before, num + subparagraph > content > aknp::before {
+  & > num ~ subparagraph[leos\:action-enter="insert"] > content > p::before,
+  & > num ~ subparagraph[leos\:action-enter="insert"] > content > aknp::before {
+    @extend %padRightForSubparagraphWithNewEnter;
+  }
+  & > num + subparagraph > content > p::before, & > num + subparagraph > content > aknp::before {
     display: none;
   }
 }
 
 //------------------------------- Editor Styles -----------------------------//
 %editorSubParagraph {
-  ol > li {
+  ol > li[data-akn-name="aknNumberedParagraph"]:not([data-akn-num]), ol[data-akn-name="aknAnnexList"] > li:not([data-akn-num]) {
     & > p:first-child {
       padding-top: 0;
     }
-    & > p {
+    & > p:not([data-akn-element="subparagraph"]) {
+      @extend %paddedText;
+    }
+    & > p[data-akn-element="subparagraph"] {
       @extend %paddedText;
     }
     & > p:last-child {
@@ -65,21 +73,42 @@ $LIST_SPACING: 40px;
       @extend %moveSubElement;
     }
   }
+  ol > li[data-akn-name="aknNumberedParagraph"][data-akn-num], ol[data-akn-name="aknAnnexList"] > li[data-akn-num] {
+    & > p:first-child {
+      padding-top: 0;
+    }
+    & > p:not([data-akn-element="subparagraph"]) {
+      @extend %paddedText;
+    }
+    & > p[data-akn-element="subparagraph"] {
+      @extend %paddedText;
+      margin-left: 40px;
+    }
+    & > p:last-child {
+      padding-bottom: 0;
+    }
+    & > p.selectedMovedElement {
+      @extend %moveSubElement;
+    }
+  }
   // pad all subparagraphs of numbered paragraphs, except the first one which is already padded by the number tag
-  ol > li[data-akn-name="aknNumberedParagraph"] {
-    & > p:not(:first-of-type):not([data-akn-element=crossHeading])::before {
+  ol > li[data-akn-num][data-akn-name="aknNumberedParagraph"] {
+    & > p:not(:first-of-type):not([data-akn-element=crossHeading]):not([data-akn-element="subparagraph"])::before {
       @extend %padRight;
+    }
+    & > p[data-akn-element="subparagraph"]:not(:first-of-type):not([data-akn-element=crossHeading])::before {
+      @extend %padRightForSubparagraphWithNewEnter;
     }
   }
 }
 
 %padSubParagraphEditor {
   // pad all subparagraphs of numbered paragraphs, except the first one which is already padded by the number tag
-  num ~ .cke_editable > ol[data-akn-name=aknSubParagraphMandate] > li::before {
+  & > num ~ .cke_editable > ol[data-akn-name=aknSubParagraphMandate] > li::before {
     content: '';
     margin-right: $LIST_SPACING;
   }
-  num + .cke_editable > ol[data-akn-name=aknSubParagraphMandate] > li::before {
+  & > num + .cke_editable > ol[data-akn-name=aknSubParagraphMandate] > li::before {
     display: none;
   }
 }
@@ -100,4 +129,8 @@ $LIST_SPACING: 40px;
 %padRight {
   content: '';
   margin-right: 40px;
+}
+
+%padRightForSubparagraphWithNewEnter {
+  content: '';
 }

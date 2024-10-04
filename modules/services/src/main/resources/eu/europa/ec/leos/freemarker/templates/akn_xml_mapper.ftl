@@ -9,7 +9,7 @@
                     "xml":"http://www.w3.org/XML/1998/namespace"}>
 
 <#--
-    Copyright 2017 European Commission
+    Copyright 2024 European Union
 
     Licensed under the EUPL, Version 1.2 or - as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
     You may not use this work except in compliance with the Licence.
@@ -124,7 +124,7 @@ Cross Reference handler
             <#local noteMarker=authNote.@marker[0]!'*'>
             <#local noteText=authNote.@@text?trim>
             <#local noteId=authNote["@xml:id"][0]!''>
-            <#if (!noteId?contains("deleted_"))>
+            <#if (!noteId?contains("deletedX"))>
                 <#if (noteId?length gt 0)>
                     <span id="endNote_${noteId}" class="leos-authnote" onClick="LEOS.scrollTo('${noteId}')">
                     <marker id="marker_${noteId}">${noteMarker}</marker>

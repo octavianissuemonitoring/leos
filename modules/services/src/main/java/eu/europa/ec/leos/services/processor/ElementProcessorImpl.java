@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,34 +14,28 @@
 package eu.europa.ec.leos.services.processor;
 
 
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.model.xml.Element;
 import eu.europa.ec.leos.services.clone.CloneContext;
-import eu.europa.ec.leos.services.compare.ContentComparatorContext;
 import eu.europa.ec.leos.services.compare.ContentComparatorService;
 import eu.europa.ec.leos.services.document.DocumentContentService;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.support.XPathCatalog;
-import eu.europa.ec.leos.services.support.XercesUtils;
-import eu.europa.ec.leos.services.toc.StructureContext;
-import eu.europa.ec.leos.vo.toc.OptionsType;
-import eu.europa.ec.leos.vo.toc.StructureConfigUtils;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.services.structure.StructureContext;
+import eu.europa.ec.leos.vo.structure.OptionsType;
+import eu.europa.ec.leos.services.utils.StructureConfigUtils;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import io.atlassian.fugue.Pair;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.w3c.dom.Document;
-import org.w3c.dom.Node;
 
 import javax.inject.Provider;
 import java.util.Collections;
 import java.util.List;
 
 import static eu.europa.ec.leos.services.support.XercesUtils.createXercesDocument;
-import static eu.europa.ec.leos.services.support.XercesUtils.nodeToString;
 import static eu.europa.ec.leos.services.support.XmlHelper.HEADING;
 
 @Service
@@ -70,7 +64,7 @@ public class ElementProcessorImpl<T extends XmlDocument> implements ElementProce
     public String getElement(XmlDocument document, String elementName, String elementId) {
         Validate.notNull(document, "Document is required.");
         Validate.notNull(elementId, "Element id is required.");
-    
+
         final byte[] contentBytes = document.getContent().get().getSource().getBytes();
         return xmlContentProcessor.getElementByNameAndId(contentBytes, elementName, elementId);
     }
@@ -115,41 +109,48 @@ public class ElementProcessorImpl<T extends XmlDocument> implements ElementProce
     }
 
     @Override
-    public byte[] updateElement(T document, String elementContent, String elementName, String elementId) {
+    public byte[] updateElement(T document, String elementContent, String elementName, String elementId, boolean manageEntities) {
         Validate.notNull(document, "Document is required.");
         Validate.notNull(elementId, "Element id is required.");
 
         List<TocItem> tocItems = structureContextProvider.get().getTocItems();
-        elementContent = removeEmptyHeading(document.getContent().get().getSource().getBytes(), elementContent, elementName, elementId, tocItems);
+        byte[] byteXmlContent = getContent(document);
+        elementContent = removeEmptyHeading(byteXmlContent, elementContent, elementName, elementId, tocItems);
         // merge the updated content with the actual document and return updated document
         byte[] contentBytes = getContent(document);
-        if(isClonedProposal()) {
+        if (isClonedProposal()) {
             Pair<byte[], String> result = xmlContentProcessor.updateSoftMovedElement(contentBytes, elementContent);
             if(result.left() != null && result.left().length > 0) {
                 contentBytes = result.left();
-            } else if(result.right() != null && result.right().getBytes().length > 0) {
+                elementContent = result.right();
+            }
+            // TODO:
+            // Trackchanges: Comparison removed because of trackchanges. Remove this line when we clean up after finish track changes
+            /*if(result.right() != null && result.right().getBytes().length > 0) {
                 elementContent = result.right();
             }
             byte[] originalContentBytes = documentContentService.getOriginalContentToCompare(document);
             Document doc = createXercesDocument(originalContentBytes);
             Node node = XercesUtils.getElementById(doc, elementId);
             String originalContent = nodeToString(node);
-            if(!StringUtils.isEmpty(originalContent)) {
+            if (!StringUtils.isEmpty(originalContent)) {
                 elementContent = compareService.compareDeletedElements(new ContentComparatorContext.Builder(originalContent, elementContent)
                         .withDisplayRemovedContentAsReadOnly(Boolean.TRUE)
                         .build());
-            }
+            }*/
         }
-        return xmlContentProcessor.replaceElementById(contentBytes, elementContent, elementId);
+        contentBytes = xmlContentProcessor.replaceElementById(contentBytes, elementContent, elementId);
+        return contentBytes;
     }
 
     @Override
-    public byte[] deleteElement(T document, String elementId, String elementType) {
+    public byte[] deleteElement(T document, String elementId, String elementType, boolean manageEntities) {
         Validate.notNull(document, "Document is required.");
         Validate.notNull(elementId, "Element id is required.");
     
-        final byte[] contentBytes = getContent(document);
-        return xmlContentProcessor.removeElementById(contentBytes, elementId);
+        byte[] byteXmlContent = getContent(document);
+        byteXmlContent = xmlContentProcessor.removeElementById(byteXmlContent, elementId, document.isTrackChangesEnabled());
+        return byteXmlContent;
     }
 
     @Override
@@ -159,14 +160,15 @@ public class ElementProcessorImpl<T extends XmlDocument> implements ElementProce
     }
 
     @Override
-    public byte[] replaceTextInElement(T document, String origText, String newText, String elementId, int startOffset, int endOffset) {
+    public byte[] replaceTextInElement(T document, String origText, String newText, String elementId, int startOffset, int endOffset, boolean manageEntities) {
         Validate.notNull(document, "Document is required.");
         Validate.notEmpty(origText, "Orginal Text is required");
         Validate.notNull(elementId, "Element Id is required");
         Validate.notNull(newText, "New Text is required");
         
-        final byte[] byteXmlContent = getContent(document);
-        return xmlContentProcessor.replaceTextInElement(byteXmlContent, origText, newText, elementId, startOffset, endOffset);
+        byte[] byteXmlContent = getContent(document);
+        byteXmlContent = xmlContentProcessor.replaceTextInElement(byteXmlContent, origText, newText, elementId, startOffset, endOffset, document.isTrackChangesEnabled());
+        return byteXmlContent;
     }
 
     @Override

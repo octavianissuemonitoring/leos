@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -47,6 +47,7 @@ define(function aknSubParagraphMandatePluginModule(require) {
                 action : _onCtrlUKey
             });
             editor.on("toDataFormat", _transformSubParagraph, null, null, 15);
+            editor.on("toHtml", _removeContentEditableAttribute, null, null, 15);
             editor.on('selectionChange', function(event) {
                 var tableCommand = event.editor.getCommand('table');
                 if (tableCommand) {
@@ -70,8 +71,13 @@ define(function aknSubParagraphMandatePluginModule(require) {
 
     function _transformSubParagraph(event) {
         if (event.data.dataValue.includes("<subparagraph>")) {
-            event.data.dataValue = (event.data.dataValue + '?').replace("<subparagraph>", "").replace("</subparagraph>?", "");
+            event.data.dataValue = (event.data.dataValue + '?').replace("<subparagraph>", "").
+            replace("</subparagraph>?", "");
         }
+    }
+
+    function _removeContentEditableAttribute(event) {
+        event.data.dataValue = event.data.dataValue.replace("contenteditable=\"true\"", "");
     }
 
     function _isElementInsideUnNumberedPar(editor) {
@@ -89,7 +95,6 @@ define(function aknSubParagraphMandatePluginModule(require) {
         var firstChildElementName = paragraphElement && paragraphElement.getFirst().getName && paragraphElement.getFirst().getName();
         return (firstChildElementName && firstChildElementName !== 'num');
 
-
     }
 
     pluginTools.addPlugin(pluginName, pluginDefinition);
@@ -100,6 +105,12 @@ define(function aknSubParagraphMandatePluginModule(require) {
             html: 'ol[data-akn-name=aknSubParagraphMandate]',
             attr: [{
                 html: "data-akn-name=aknSubParagraphMandate"
+            }, {
+                akn : "leos:deletable",
+                html : "leos:deletable"
+            }, {
+                akn : "leos:allow-soft-enter",
+                html : "data-akn-allow-soft-enter"
             }]
         },
         rootElementsForFrom: ["subparagraph"],

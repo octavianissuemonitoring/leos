@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,13 +14,15 @@
 package eu.europa.ec.leos.services.document;
 
 
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.document.Annex;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.document.Explanatory;
-import eu.europa.ec.leos.domain.cmis.document.Memorandum;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.LeosCategoryClass;
+import eu.europa.ec.leos.domain.repository.document.Annex;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.Explanatory;
+import eu.europa.ec.leos.domain.repository.document.FinancialStatement;
+import eu.europa.ec.leos.domain.repository.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.SecurityContext;
 
@@ -40,16 +42,22 @@ public interface DocumentContentService {
     }
 
     String toEditableContent(XmlDocument xmlDocument, String contextPath, SecurityContext securityContext, byte[] coverPageContent);
-    
+
+    XmlDocument getOriginalDocument(XmlDocument xmlDocument);
+
     XmlDocument getOriginalAnnex(Annex annex);
 
     XmlDocument getOriginalExplanatory(Explanatory explanatory);
-    
+
+    XmlDocument getOriginalFinancialStatement(FinancialStatement  financialStatement);
+
     XmlDocument getOriginalBill(Bill bill);
 
     XmlDocument getOriginalMemorandum(Memorandum memorandum);
 
     XmlDocument getOriginalProposal(Proposal proposal);
+
+    boolean isAnnexComparisonRequired(Annex annex, SecurityContext securityContext);
 
     boolean isAnnexComparisonRequired(byte[] contentBytes);
 
@@ -57,7 +65,7 @@ public interface DocumentContentService {
 
     boolean isProposalComparisonRequired(byte[] contentBytes);
 
-    boolean isCouncilExplanatoryComparisonRequired(byte[] contentBytes);
+    boolean isFinancialStatementComparisonRequired(byte[] contentBytes);
 
     String getDocumentAsHtml(XmlDocument xmlDocument, String contextPath, List<LeosPermission> permissions);
 
@@ -74,10 +82,50 @@ public interface DocumentContentService {
     byte[] getCoverPageContent(byte[] xmlContent);
 
     /**
+     * This method is checking for backward compatibility of old documents containing alineas and old akn4eu version.
+     * @param document
+     * @return is deprecated document
+     */
+    boolean isDeprecatedDocument(XmlDocument document, String akn4euVersionValue, String templateVersionValue);
+
+    /**
+     * This method is checking for backward compatibility of old documents containing alineas and old akn4eu version.
+     * @param xmlContent
+     * @return is deprecated document
+     */
+    boolean isDeprecatedDocument(byte[] xmlContent, String akn4euVersionValue, String templateVersionValue);
+
+    /**
+     * This method is used for backward compatibility of old documents containing alineas and old akn4eu version.
+     * @param documents
+     * @param versionComment
+     * @param akn4euVersionValue
+     */
+    void akn4euVersionDocumentConversion(List<XmlDocument> documents, String versionComment, String akn4euVersionValue, String templateVersionValue);
+
+    /**
+     * This method is used for backward compatibility of old documents containing alineas and old akn4eu version.
+     * @param xmlContent
+     * @param akn4euVersionValue
+     * @return updated xml content
+     */
+    byte[] akn4euVersionDocumentConversion(byte[] xmlContent, String akn4euVersionValue, String templateVersionValue);
+
+    /**
      * This method is used for backward compatibility of old documents containing cover page to remove it.
      * @param xmlContent
      */
     boolean isCoverPageExists(byte[] xmlContent);
 
     byte[] getOriginalContentToCompare(XmlDocument xmlDocument);
+
+    boolean isCouncilExplanatoryComparisonRequired(Explanatory explanatory, SecurityContext securityContext);
+    
+    boolean isRevisionAnnex(XmlDocument xmlDocument);
+
+    XmlDocument getDocumentByRef(String documentRef, LeosCategoryClass category);
+
+    XmlDocument getDocumentById(String documentId, LeosCategoryClass category);
+
+    XmlDocument updateDocument(XmlDocument document, byte[] resultXmlContent, String message);
 }

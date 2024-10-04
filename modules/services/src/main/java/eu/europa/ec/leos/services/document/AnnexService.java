@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,10 +13,11 @@
  */
 package eu.europa.ec.leos.services.document;
 
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Annex;
-import eu.europa.ec.leos.domain.cmis.metadata.AnnexMetadata;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Annex;
+import eu.europa.ec.leos.domain.repository.metadata.AnnexMetadata;
 import eu.europa.ec.leos.domain.common.TocMode;
+import eu.europa.ec.leos.domain.vo.CloneDocumentMetadataVO;
 import eu.europa.ec.leos.model.action.VersionVO;
 import eu.europa.ec.leos.model.annex.AnnexStructureType;
 import eu.europa.ec.leos.model.user.User;
@@ -29,7 +30,11 @@ public interface AnnexService {
 
     Annex createAnnex(String templateId, String path, AnnexMetadata metadata, String actionMessage, byte[] content);
 
+    Annex createClonedAnnex(String templateId, String path, AnnexMetadata metadata, CloneDocumentMetadataVO cloneDocumentMetadataVO, String actionMessage, byte[] content);
+
     Annex createAnnexFromContent(String path, AnnexMetadata metadata, String actionMessage, byte[] content, String name);
+
+    Annex createClonedAnnexFromContent(String path, AnnexMetadata metadata, CloneDocumentMetadataVO cloneDocumentMetadataVO, String actionMessage, byte[] content, String name);
 
     void deleteAnnex(Annex annex);
 
@@ -41,11 +46,13 @@ public interface AnnexService {
 
     Annex updateAnnex(Annex annex, byte[] updatedAnnexContent, String comment);
 
-    Annex updateAnnex(String id, Map<String, Object> properties, boolean latest);
+    Annex updateAnnex(String id, byte[] updatedAnnexContent);
+
+    Annex updateAnnex(String ref, String id, Map<String, Object> properties, boolean latest);
     
     Annex updateAnnexWithMilestoneComments(Annex annex, List<String> milestoneComments, VersionType versionType, String comment);
 
-    Annex updateAnnexWithMilestoneComments(String annexId, List<String> milestoneComments);
+    Annex updateAnnexWithMilestoneComments(String ref, String annexId, List<String> milestoneComments);
     
     Annex findAnnex(String id, boolean latest);
 
@@ -61,7 +68,7 @@ public interface AnnexService {
     
     Annex findAnnexByRef(String ref);
     
-    List<VersionVO> getAllVersions(String id, String documentId);
+    List<VersionVO> getAllVersions(String id, String documentId, int pageIndex, int pageSize);
     
     List<Annex> findAllMinorsForIntermediate(String docRef, String currIntVersion, int startIndex, int maxResults);
     
@@ -80,6 +87,4 @@ public interface AnnexService {
     Annex findFirstVersion(String documentRef);
 
     String generateAnnexReference(byte[] content, String language);
-
-    String generateAnnexReference(String templateId, byte[] content, String language);
 }

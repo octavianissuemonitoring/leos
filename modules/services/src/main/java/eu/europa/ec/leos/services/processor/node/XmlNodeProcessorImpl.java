@@ -2,18 +2,19 @@ package eu.europa.ec.leos.services.processor.node;
 
 import com.google.common.base.Stopwatch;
 import eu.europa.ec.leos.i18n.MessageHelper;
-import eu.europa.ec.leos.services.support.XPathCatalog;
 import eu.europa.ec.leos.services.processor.node.XmlNodeConfig.Attribute;
+import eu.europa.ec.leos.services.support.XPathCatalog;
 import eu.europa.ec.leos.services.support.XercesUtils;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 
 import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,7 +27,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor.getDocEEATagList;
 import static eu.europa.ec.leos.services.support.XercesUtils.createXercesDocument;
+import static eu.europa.ec.leos.services.support.XmlHelper.EMPTY_STRING;
 
 @Service
 public class XmlNodeProcessorImpl implements XmlNodeProcessor {
@@ -59,18 +62,18 @@ public class XmlNodeProcessorImpl implements XmlNodeProcessor {
         Document document = createXercesDocument(xmlContent);
         for (Map.Entry<String, String> entry : keyValue.entrySet()) {
             String key = entry.getKey();
-            String value = (entry.getValue() == null) ? "" : StringEscapeUtils.escapeXml10(entry.getValue());
-
-            // EEA Relevance: Transform boolean to default EEA Relevance message (for now, before accepting custom message)
-            if (key.equals("eeaRelevanceCover") || key.equals("eeaRelevancePreface") || key.equals("eeaRelevanceMeta")) {
-                value = Boolean.parseBoolean(value) ?
-                        messageHelper.getMessage("wizard.document.create.metadata.eeaRelevance.default") : "";
-            }
-
             if (config.get(key) == null) {
-                LOG.warn("Configuration not found for:{}, ignoring and continuing", key);
+                LOG.debug("Configuration not found for:{}, ignoring and continuing", key);
                 continue;
             }
+
+            String value = entry.getValue();
+            // EEA Relevance: Transform boolean to default EEA Relevance message (for now, before accepting custom message)
+            if (getDocEEATagList().contains(key)) {
+                value = Boolean.parseBoolean(value) ?
+                        messageHelper.getMessage("wizard.document.create.metadata.eeaRelevance.default") : EMPTY_STRING;
+            }
+
             String xPath = config.get(key).xPath;
             Node node = XercesUtils.getFirstElementByXPath(document, xPath);
             if (oldConfig != null && oldConfig.get(key) != null) {
@@ -80,7 +83,8 @@ public class XmlNodeProcessorImpl implements XmlNodeProcessor {
                     node = oldNode;
                 }
             }
-            if (xPath.contains("council_explanatory")) {
+
+            if (xPath.contains("council_explanatory") || ((node == null) && xPath.contains("collectionBody"))) {
                 createComponentNode(document, xPath, config.get(key).attributes, value);
             } else if (node != null && config.get(key).delete && value.isEmpty()) {
                 // Delete the XML element
@@ -89,19 +93,42 @@ public class XmlNodeProcessorImpl implements XmlNodeProcessor {
                 XercesUtils.deleteElementsByXPath(parentNode, parentXPath);
             } else if (node != null) {
                 // Update existing node
-                updateNode(node, value);
-            } else if (config.get(key).create && !value.isEmpty()) { //LEOS-5691: Do not add the node if empty
+                if(node.getNodeName().toLowerCase().contains("docpurpose")
+                    && ((value.contains("<del ") && value.contains("</del>"))
+                        || (value.contains("<ins ") && value.contains("</ins>")))){
+                    XercesUtils.addContentToNode(node, value);
+                } else {
+                    updateNode(node, value);
+                }
+            } else if (config.get(key).create && (!getDocEEATagList().contains(key) ||
+                    (getDocEEATagList().contains(key) && !value.isEmpty()))) { //LEOS-5691: Do not add the node if empty
                 // Create the node, if the creation flag for the specific element is true
                 createAndUpdateNode(document, xPath, config.get(key).attributes, value);
             }
         }
         LOG.trace("Values set in xml ({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
-        return XercesUtils.nodeToByteArraySimple(document);
+        return XercesUtils.nodeToByteArray(document);
     }
 
     @Override
     public byte[] setValuesInXml(byte[] xmlContent, Map<String, String> keyValue, Map<String, XmlNodeConfig> config) {
         return this.setValuesInXml(xmlContent, keyValue, config, null);
+    }
+
+    @Override
+    public byte[] setValuesInXml(byte[] xmlContent, String xPath, String value) {
+        Stopwatch stopwatch = Stopwatch.createStarted();
+        Document document = createXercesDocument(xmlContent);
+
+        Node node = XercesUtils.getFirstElementByXPath(document, xPath);
+        if (node != null) {
+            // Update existing node
+            updateNode(node, value);
+        } else if (!value.isEmpty()) {
+            // Create the node
+            createAndUpdateNode(document, xPath, Arrays.asList(), value);
+        }
+        return XercesUtils.nodeToByteArray(document);
     }
 
     private void updateNode(Node node, String value) {
@@ -130,8 +157,14 @@ public class XmlNodeProcessorImpl implements XmlNodeProcessor {
             Deque<String> stack = new ArrayDeque<>();
             for (index = 0; index < nodes.length; index++) {
                 if (!(nodes[index].contains("documentCollection") || nodes[index].contains("collectionBody"))) {
-                    stack.push(nodes[index].replaceAll("//|/", "") // Strip // and /
-                            .replaceAll("@refersTo='#.+' or ", "")); // Strip refersTo first 'or' condition
+                    if (xPath.contains("council_explanatory")) {
+                        stack.push(nodes[index].replaceAll("//|/", "") // Strip // and /
+                                .replaceAll("@refersTo='#.+' or ", "")); // Strip refersTo 'or' conditions
+                    } else {
+                        stack.push(nodes[index].replaceAll("//|/", "") // Strip // and /
+                                .replaceAll("@refersTo='#.+' or ", "") // Strip refersTo 'or' conditions
+                                .replaceAll("@refersTo='.+'", "@refersTo='~" + value.substring(0, value.indexOf("-")) + "'")); // Add doctype based on docRef
+                    }
                 }
             }
 
@@ -166,7 +199,7 @@ public class XmlNodeProcessorImpl implements XmlNodeProcessor {
             for (; index < nodes.length; index++) {
                 if (!(nodes[index].contains("documentCollection") || nodes[index].contains("collectionBody"))) {
                     stack.push(nodes[index].replaceAll("//|/", "") // Strip // and /
-                            .replaceAll("@refersTo='#.+' or ", "")); // Strip refersTo first 'or' condition
+                        .replaceAll("@refersTo='#.+' or ", "")); // Strip refersTo first 'or' condition
                 }
             }
 
@@ -208,7 +241,12 @@ public class XmlNodeProcessorImpl implements XmlNodeProcessor {
                 content = value;
             }
             // 3. Inject newly created node in XML
-            Node newNode = XercesUtils.createElementWithAknNS(document, tagName, content);
+            Node newNode = null;
+            if(XPathCatalog.TAG_AKN4EU_NAME.equalsIgnoreCase(tagName)) {
+            	newNode = XercesUtils.createElement(document, tagName, content);
+            } else {
+            	newNode = XercesUtils.createElementWithAknNS(document, tagName, content);
+            }
             node = XercesUtils.addChild(newNode, node);
             for (Attribute attr : attributes) {
                 XercesUtils.addAttribute(node, attr.name, attr.value);
@@ -224,7 +262,7 @@ public class XmlNodeProcessorImpl implements XmlNodeProcessor {
         returns attribute if there is attribute selector.
      */
     private Attribute parseForAttribute(String xPathFragment) {
-        if (!xPathFragment.contains("[")) {
+        if (xPathFragment == null || !xPathFragment.contains("[")) {
             return null;
         }
         Pattern pattern = Pattern.compile("(?<tagName>[a-zA-Z]+?)\\[@(?<attName>.+?)='(?<attValue>.+?)'\\]");

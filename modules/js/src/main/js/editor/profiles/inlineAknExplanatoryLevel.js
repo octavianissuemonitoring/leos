@@ -1,5 +1,5 @@
 /*
- * Copyright 2020 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -30,7 +30,6 @@ define(function aknExplanatoryLevelProfileModule(require) {
     plugins.push(require("plugins/aknHtmlBold/aknHtmlBoldPlugin"));
     plugins.push(require("plugins/aknHtmlItalic/aknHtmlItalicPlugin"));
     plugins.push(require("plugins/aknHtmlExplanatoryHeadingAlign/aknHtmlExplanatoryHeadingAlignPlugin"));
-    plugins.push(require("plugins/aknExplanatoryLevel/aknExplanatoryLevelPlugin"));
     plugins.push(require("plugins/aknParagraph/aknParagraphPlugin"));
     plugins.push(require("plugins/leosShowblocks/leosShowblocksPlugin"));
     plugins.push(require("plugins/aknAuthorialNote/aknAuthorialNotePlugin"));
@@ -67,6 +66,8 @@ define(function aknExplanatoryLevelProfileModule(require) {
     plugins.push(require("plugins/aknHtmlUnderline/aknHtmlUnderlinePlugin"));
     plugins.push(require("plugins/aknHtmlStrikeThrough/aknHtmlStrikeThroughPlugin"));
     plugins.push(require("plugins/aknHeading/aknHeadingPlugin"));
+    plugins.push(require("plugins/aknExplanatoryLevel/aknExplanatoryLevelPlugin"));
+    plugins.push(require("plugins/leosTextHighlight/leosTextHighlightPlugin"));
 
     var pluginNames=[];
     var specificConfig={
@@ -94,7 +95,7 @@ define(function aknExplanatoryLevelProfileModule(require) {
         // comma-separated list of plugins to be loaded
         plugins: "toolbar,wysiwygarea,elementspath,clipboard,undo,pastefromword,enterkey,button,dialog,dialogui,"
             + "widget,lineutils,basicstyles," + "indent,"
-            + "fakeobjects,specialchar,table,tableresize,tabletools,tableselection,contextmenu,menubutton,mathjax,pastetext",
+            + "fakeobjects,specialchar,table,tableresize,tabletools,tableselection,contextmenu,menubutton,mathjax,pastetext,colorbutton",
         // comma-separated list of plugins that must not be loaded
         removePlugins: "",
         // comma-separated list of additional plugins to be loaded
@@ -139,6 +140,9 @@ define(function aknExplanatoryLevelProfileModule(require) {
         }, {
             name : "mode",
             items: [ "Sourcedialog" ]
+        }, {
+            name : "colors",
+            items: [ "BGColor" ]
         } ],
         //show toolbar on startup
         startupFocus: 'end',
@@ -151,6 +155,7 @@ define(function aknExplanatoryLevelProfileModule(require) {
         height: 515,
         //MathJax plugin configuration - Sets the path to the MathJax library
         mathJaxLib: './webjars/MathJax/2.7.0/MathJax.js?config=default',
+        mathJaxClass: 'mathTex',
         // LEOS-2887 removing tooltip title
         title: false,
         allowedElementsForShiftEnter: {

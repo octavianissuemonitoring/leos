@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -30,7 +30,7 @@ import java.util.List;
 @Service
 public class LeosSecurityUserService extends PreAuthenticatedGrantedAuthoritiesUserDetailsService {
 
-    final private SecurityUserProvider userProvider;
+    private final SecurityUserProvider userProvider;
 
     @Autowired
     public LeosSecurityUserService(SecurityUserProvider userProvider) {
@@ -47,15 +47,12 @@ public class LeosSecurityUserService extends PreAuthenticatedGrantedAuthoritiesU
         try {
             User user = userProvider.getUserByLogin(token.getName());
             AuthenticatedUser authenticatedUser = new AuthenticatedUser(user);
-            List<GrantedAuthority> allRoles = new ArrayList<GrantedAuthority>();
-            /*Add all the authorities {application specific + ecas specific} to the AuthenticatedUser object
-             *as a collection of {GrantedAuthority}
-            */
+            List<GrantedAuthority> allRoles = new ArrayList<>();
+            // Add all the authorities (application specific + ecas specific) to the AuthenticatedUser object
+            // as a collection of  GrantedAuthority
             if(user instanceof SecurityUser) {
                 List<String> leosRoles = ((SecurityUser) user).getRoles();
-                leosRoles.forEach(auth -> {
-                	allRoles.add(new SimpleGrantedAuthority(auth));
-                });
+                leosRoles.forEach(auth -> allRoles.add(new SimpleGrantedAuthority(auth)));
             }
             allRoles.addAll(roles);
             authenticatedUser.setAuthorities(allRoles);

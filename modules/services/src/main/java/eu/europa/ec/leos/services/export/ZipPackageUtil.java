@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -38,6 +38,7 @@ import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 import static eu.europa.ec.leos.services.support.XmlHelper.DOC_FILE_NAME_SEPARATOR;
+import static eu.europa.ec.leos.services.support.XmlHelper.validatePath;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 
@@ -58,7 +59,9 @@ public class ZipPackageUtil {
         } catch (IOException e) {
             LOG.error("Error creating zip package: {}", e.getMessage());
             if (zipFile != null && zipFile.exists()) {
-                zipFile.delete();
+                if(!zipFile.delete()){
+                    LOG.info("File not deleted {}", zipFile.toPath());
+                }
             }
             throw new IOException(e.getMessage());
         } finally {
@@ -94,11 +97,12 @@ public class ZipPackageUtil {
             Object value = entry.getValue();
             if (value instanceof File) {
                 File fileValue = (File) value;
+                validatePath(fileValue.getAbsolutePath());
                 ZipEntry ze = new ZipEntry(key);
                 zipOutputStream.putNextEntry(ze);
-                FileInputStream fileInputStream = new FileInputStream(fileValue);
-                IOUtils.copy(fileInputStream, zipOutputStream);
-                fileInputStream.close();
+                try(FileInputStream fileInputStream = new FileInputStream(FilenameUtils.normalize(fileValue.getAbsolutePath()))){
+                    IOUtils.copy(fileInputStream, zipOutputStream);
+                }
                 zipOutputStream.closeEntry();
             } else if (value instanceof ByteArrayOutputStream) {
                 ByteArrayOutputStream byteArrayOutputStreamValue = (ByteArrayOutputStream) value;
@@ -157,9 +161,9 @@ public class ZipPackageUtil {
                     if (!parent.isDirectory() && !parent.mkdirs()) {
                         throw new IOException("Failed to create directory " + parent);
                     }
-                    final FileOutputStream fos = new FileOutputStream(newFile);
-                    IOUtils.copy(zis, fos);
-                    fos.close();
+                    try(FileOutputStream fos = new FileOutputStream(newFile)) {
+                        IOUtils.copy(zis, fos);
+                    }
                     unzippedFiles.put(newFile.getName(), newFile);
                 }
             }
@@ -189,6 +193,7 @@ public class ZipPackageUtil {
         String fileExtension = "." + FilenameUtils.getExtension(singleZipEntryName);
         String fileName = FilenameUtils.getBaseName(singleZipEntryName);
         File unzippedFile = File.createTempFile(fileName + "_", fileExtension);
+        validatePath(unzippedFile.getAbsolutePath());
         FileOutputStream fos = new FileOutputStream(unzippedFile);
         baos.writeTo(fos);
         return unzippedFile;

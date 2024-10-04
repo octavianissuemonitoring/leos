@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -19,6 +19,7 @@ define(function leosElementSplitHandlerPluginModule(require) {
     var CKEDITOR = require("promise!ckEditor");
     var pluginTools = require("plugins/pluginTools");
     var $ = require("jquery");
+    var UTILS = require("core/leosUtils");
 
     var pluginName = "leosElementSplitHandler";
     var config = {
@@ -72,20 +73,29 @@ define(function leosElementSplitHandlerPluginModule(require) {
             var rootTableElements = rootElement.find("> table");
             var rootNoTableParElements = rootElement.find("> *:not(table,p)");
             var rootElementText = rootElement.clone().children().remove().end().text();
-            if (rootTableElements.length > 1 || rootParElements.length > 1 || (rootElementText !== '' && rootTableElements.length)
+            if ((rootTableElements.length > 1) || (rootParElements.length > 1) || ((rootElementText !== '') && rootTableElements.length)
                     || (rootNoTableParElements.length && rootTableElements.length)) {
-                var emptyParElements = rootElement.find("> p:emptyTrim");
+                var emptyParElements = rootParElements.filter(function() {
+                    return UTILS.isEmptyElement(this);
+                });
                 if (emptyParElements) {
                     emptyParElements.each(function() {
-                        this.innerText = "Text...";
+                        if ((this.getAttribute('data-akn-element') === 'crossHeading') || (this.getAttribute('data-akn-name') === 'crossHeading')) {
+                            this.innerText = "CrossHeading...";
+                        } else {
+                            this.innerText = "Text...";
+                        }
                     });
                 }
                 CKEDITOR.fire("editorInitOngoing");
                 var editor = CKEDITOR.currentInstance;
-                editor.fire("save", {
-                    data: editor.getData(),
-                    origin: "split"
-                });
+                if (editor.fire("canBeSaved")) {
+                    editor.fire("save", {
+                        data: editor.getData(),
+                        origin: "split",
+                        isSaveAndClose: true
+                    });
+                }
             }
         } else if (rootElement != null) { // Element not inserted
             var rootElementTables = rootElement.find("> table");
@@ -102,7 +112,11 @@ define(function leosElementSplitHandlerPluginModule(require) {
         var newEl = jqEditor.find("li")[0];
         if(newEl == null){
             newEl = jqEditor.find("p")[0];
-            newEl = newEl.parentElement; //in case of CONTENT, we apply the observer to div.leos-placeholder
+            if(newEl == null){
+                newEl = editor.editable().$
+            } else {
+                newEl = newEl.parentElement; //in case of CONTENT, we apply the observer to div.leos-placeholder
+            }
         }
         return new CKEDITOR.dom.node(newEl);
     }

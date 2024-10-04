@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,8 +13,8 @@
  */
 package eu.europa.ec.leos.repository.store;
 
-import eu.europa.ec.leos.domain.cmis.document.ConfigDocument;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.document.ConfigDocument;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.repository.LeosRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,6 +47,7 @@ public class ConfigurationRepositoryImpl implements ConfigurationRepository {
     @Override
     public XmlDocument findTemplate(String path, String name) {
         logger.debug("Finding template... [path=" + path + ", name=" + name + "]");
+
         return leosRepository.findDocumentByParentPath(path, name, XmlDocument.class);
     }
 }

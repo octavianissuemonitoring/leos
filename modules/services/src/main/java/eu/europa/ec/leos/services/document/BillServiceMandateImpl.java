@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -15,6 +15,9 @@ package eu.europa.ec.leos.services.document;
 
 import cool.graph.cuid.Cuid;
 import eu.europa.ec.leos.domain.common.InstanceType;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.metadata.BillMetadata;
+import eu.europa.ec.leos.domain.vo.CloneDocumentMetadataVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.repository.document.BillRepository;
@@ -26,10 +29,11 @@ import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeProcessor;
+import eu.europa.ec.leos.services.store.XmlDocumentService;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
 import eu.europa.ec.leos.services.support.XPathCatalog;
+import eu.europa.ec.leos.services.tracking.TrackChangesContext;
 import eu.europa.ec.leos.services.validation.ValidationService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -42,13 +46,13 @@ public class BillServiceMandateImpl extends BillServiceImpl {
     @Autowired
     BillServiceMandateImpl(BillRepository billRepository, PackageRepository packageRepository,
                            XmlNodeProcessor xmlNodeProcessor, XmlContentProcessor xmlContentProcessor,
-                           XmlNodeConfigProcessor xmlNodeConfigProcessor, AttachmentProcessor attachmentProcessor,
+                           XmlDocumentService xmlDocumentService, XmlNodeConfigProcessor xmlNodeConfigProcessor, AttachmentProcessor attachmentProcessor,
                            ValidationService validationService, DocumentVOProvider documentVOProvider, NumberService numberService,
                            MessageHelper messageHelper, TableOfContentProcessor tableOfContentProcessor,
-                           XPathCatalog xPathCatalog) {
-        super(billRepository, packageRepository, xmlNodeProcessor, xmlContentProcessor,xmlNodeConfigProcessor,
+                           XPathCatalog xPathCatalog, TrackChangesContext trackChangesContext, DocumentLanguageContext documentLanguageContext) {
+        super(billRepository, packageRepository, xmlNodeProcessor, xmlContentProcessor, xmlDocumentService, xmlNodeConfigProcessor,
                 attachmentProcessor, validationService, documentVOProvider, numberService, messageHelper, tableOfContentProcessor,
-                xPathCatalog);
+                xPathCatalog, trackChangesContext, documentLanguageContext);
     }
 
     @Override
@@ -57,7 +61,8 @@ public class BillServiceMandateImpl extends BillServiceImpl {
     }
 
     @Override
-    public String generateBillReference(String templateId, byte[] content, String language) {
-        return this.generateBillReference(content, language);
+    public Bill createClonedBillFromContent(String path, BillMetadata metadata, CloneDocumentMetadataVO cloneDocumentMetadataVO,
+                                            String actionMsg, byte[] content, String name) {
+        return null;
     }
 }

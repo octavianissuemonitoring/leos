@@ -1,5 +1,5 @@
 /*
- * Copyright 2020 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,10 +14,10 @@
 package integration.saveToc;
 
 import eu.europa.ec.leos.model.action.SoftActionType;
-import eu.europa.ec.leos.vo.toc.AknTag;
-import eu.europa.ec.leos.vo.toc.NumberingType;
-import eu.europa.ec.leos.vo.toc.OptionsType;
-import eu.europa.ec.leos.vo.toc.StructureConfigUtils;
+import eu.europa.ec.leos.vo.structure.AknTag;
+import eu.europa.ec.leos.vo.structure.NumberingType;
+import eu.europa.ec.leos.vo.structure.OptionsType;
+import eu.europa.ec.leos.services.utils.StructureConfigUtils;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import eu.europa.ec.leos.vo.toc.TocItemBuilder;
 import eu.europa.ec.leos.vo.toc.TocItemVOBuilder;
@@ -220,7 +220,7 @@ public class TocVOCreateUtils {
                 .withTocItem(TocItemBuilder.getBuilder()
                         .withAknTag(AknTag.LEVEL)
                         .withItemNumber(OptionsType.MANDATORY)
-                        .withAutoNumbering(true)
+                        //.withAutoNumbering(true) TODO:verify if we need to set autoNumbering here
                         .withItemHeading(OptionsType.OPTIONAL)
                         .withMaxDepth("7")
                         .withNumberingType(NumberingType.LEVEL_NUM)

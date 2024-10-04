@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,9 +13,11 @@
  */
 package eu.europa.ec.leos.repository.document;
 
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Memorandum;
-import eu.europa.ec.leos.domain.cmis.metadata.MemorandumMetadata;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.LeosDocument;
+import eu.europa.ec.leos.domain.repository.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.metadata.MemorandumMetadata;
+import eu.europa.ec.leos.domain.vo.CloneDocumentMetadataVO;
 import org.springframework.security.access.prepost.PostAuthorize;
 
 import java.util.List;
@@ -52,23 +54,39 @@ public interface MemorandumRepository {
     Memorandum createMemorandumFromContent(String path, String name, MemorandumMetadata metadata, byte[] content);
 
     /**
+     * Creates a [Memorandum] document from a given content and with the specified characteristics.
+     *
+     * @param path     the path where to create the memorandum.
+     * @param name     the name of the memorandum.
+     * @param metadata the metadata of the memorandum.
+     * @param cloneDocumentMetadataVO the metadata of the memorandum.
+     * @param content  the content of the memorandum.
+     * @return the created memorandum document.
+     */
+    Memorandum createClonedMemorandumFromContent(String path, String name, MemorandumMetadata metadata, CloneDocumentMetadataVO cloneDocumentMetadataVO, byte[] content);
+
+    /**
      * Updates a [Memorandum] document with the given metadata.
      *
+     *
+     * @param ref
      * @param id       the ID of the memorandum document to update.
      * @param metadata the metadata of the memorandum.
      * @return the updated memorandum document.
      */
-    Memorandum updateMemorandum(String id, MemorandumMetadata metadata);
+    Memorandum updateMemorandum(String ref, String id, MemorandumMetadata metadata);
 
     /**
      * Updates a [Memorandum] document with the given metadata properties.
      *
+     *
+     * @param ref
      * @param id       the ID of the memorandum document to update.
      * @param properties the metadata properties of the memorandum.
      * @param latest
      * @return the updated memorandum document.
      */
-    Memorandum updateMemorandum(String id, Map<String, Object> properties, boolean latest);
+    Memorandum updateMemorandum(String ref, String id, Map<String, Object> properties, boolean latest);
 
     /**
      * Updates a [Memorandum] document with the given content.
@@ -95,16 +113,18 @@ public interface MemorandumRepository {
 
     Memorandum updateMilestoneComments(String id, List<String> milestoneComments, byte[] content, VersionType versionType, String comment);
 
-    Memorandum updateMilestoneComments(String id, List<String> milestoneComments);
+    Memorandum updateMilestoneComments(String ref, String id, List<String> milestoneComments);
 
     /**
      * Finds a [Memorandum] document with the specified characteristics.
      *
      * @param id     the ID of the memorandum document to retrieve.
+     * @param ref
+     * @param type
      * @param latest retrieves the latest version of the proposal document, when *true*.
      * @return the found memorandum document.
      */
-    Memorandum findMemorandumById(String id, boolean latest);
+    Memorandum findMemorandumById(String id, String ref, Class<? extends LeosDocument> type, boolean latest);
 
     /**
      * Finds all versions of a [Memorandum] document with the specified characteristics.

@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -31,6 +31,8 @@ public interface ExportService {
     byte[] createDocuWritePackage(String jobFileName, String documentId, ExportOptions exportOptions) throws Exception;
 
     void createDocumentPackage(String jobFileName, String documentId, ExportOptions exportOptions, User user) throws Exception;
+
+    byte[] createDocumentPackage(String jobFileName, ExportOptions exportOptions, User user) throws Exception;
 
     byte[] createExportPackage(String jobFileName, String documentId, ExportOptions exportOptions) throws Exception;
 

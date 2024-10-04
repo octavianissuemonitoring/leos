@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -21,9 +21,14 @@ define(function elementEditorModule(require) {
     var log = require("logger");
     var CKEDITOR = require("promise!ckEditor");
     var UTILS = require("core/leosUtils");
-    var pluginTools = require("../plugins/pluginTools");
+
     var dialogDefinition = require("./leosEmptyElementDialog");
+    var leosOneParaArticleDialog = require("./leosOneParaArticleDialog");
+    var pluginTools = require("../plugins/pluginTools");
+    var leosPluginUtils = require("../plugins/leosPluginUtils");
+
     var ZERO_WIDTH_SPACE = "^\u200B{7}$";
+    var WHITE_SPACE = '\u00A0';
     var NUM = "num";
 
     function _setupElementEditor(connector) {
@@ -40,17 +45,17 @@ define(function elementEditorModule(require) {
     }
 
     function _editElement(elementId, elementType, elementFragment, docType, instanceType, alternatives, levelItemVo,
-                            isClonedProposal) {
+                          isClonedProposal, elementCursorId, elementCursorChildPos, elementCursorPos) {
         log.debug("Initializing element editor...");
         let connector = this;
 
         let rootElement = UTILS.getParentElement(connector);
         let element = _createEditorPlaceholder(rootElement, elementId);
         let placeholder = _getEditorPlaceholder(rootElement, elementId);
-        if(NUM === elementType) {
+        if (NUM === elementType) {
             _updatePlaceholderStyleForNumElement(placeholder);
         }
-       
+
         if (!placeholder) {
             throw new Error("Editing element wrapper not found!");
         }
@@ -61,12 +66,15 @@ define(function elementEditorModule(require) {
         var tocItemsList = JSON.parse(connector.getState().tocItemsJsonArray);
         var numberingConfigs = JSON.parse(connector.getState().numberingConfigsJsonArray);
         var listNumberConfig = JSON.parse(connector.getState().listNumberConfigJsonArray);
+        var articleTypesConfigJsonArray = JSON.parse(connector.getState().articleTypesConfigJsonArray);
         var alternateConfigs = JSON.parse(connector.getState().alternateConfigsJsonArray);
         var levelItemObject = JSON.parse(levelItemVo);
+        var langGroup = connector.getState().langGroup;
 
         docType = docType.toLowerCase();
         var isAlternative = (alternatives != null && alternatives != "");
         let profileId = _getEditorProfileId(tocItemsList, elementType, element, isAlternative, alternateConfigs);
+        elementFragment = UTILS.cleanUpElementFragment(elementFragment);
 
         if (profileId) {
             var params = {
@@ -81,7 +89,12 @@ define(function elementEditorModule(require) {
                 tocItemsList: tocItemsList,
                 numberingConfigs: numberingConfigs,
                 listNumberConfig: listNumberConfig,
-                isClonedProposal: isClonedProposal
+                articleTypesConfig: articleTypesConfigJsonArray,
+                isClonedProposal: isClonedProposal,
+                elementCursorId: elementCursorId,
+                elementCursorChildPos: elementCursorChildPos,
+                elementCursorPos: elementCursorPos,
+                langGroup: langGroup
             }
             // load the specific profile and initialize the editor
             require(["profiles/" + profileId],
@@ -93,29 +106,41 @@ define(function elementEditorModule(require) {
 
     function _getEditorProfileId(tocItemsList, elementType, element, isAlternative, alternateConfigs) {
         let selectedProfile = null;
-          if(isAlternative) {
-              selectedProfile = alternateConfigs.find(function(config){return (config.type.toLowerCase() ===
-                elementType.toLowerCase())}).profile;
-          } else {
-              tocItemsList.forEach(function(e) {
-                if(elementType.toLowerCase() === e.aknTag.toLowerCase()) {
-                     e.profiles["profiles"].forEach(function(profile) {
-                         if(!profile.elementSelector || $(element).is(profile.elementSelector)) {
-                             selectedProfile = profile.profileName;
-                             return false;        
-                          }
-                     });
+        if (isAlternative) {
+            selectedProfile = alternateConfigs.find(function (config) {
+                return (config.type.toLowerCase() ===
+                    elementType.toLowerCase())
+            }).profile;
+        } else {
+            tocItemsList.forEach(function (e) {
+                if (elementType.toLowerCase() === e.aknTag.toLowerCase()) {
+                    e.profiles["profiles"].forEach(function (profile) {
+                        if (!profile.elementSelector || $(element).is(profile.elementSelector)) {
+                            selectedProfile = profile.profileName;
+                            return false;
+                        }
+                    });
                 }
-                if(selectedProfile != null) {
+                if (selectedProfile != null) {
                     return false;
                 }
             });
-          }
-          return selectedProfile;
-     }
+        }
+        return selectedProfile;
+    }
 
     function _initEditor(connector, params, profile) {
         log.debug("Initializing element editor with %s profile...", profile.name);
+        if(connector.getState().isAngularUI){
+            const mappingUrl = connector.getState().mappingUrl;
+            if (mappingUrl && profile.config.mathJaxLib !== undefined) {
+                // check if the correct url has been already set. This is needed after the first element edit succeeds
+                if(!profile.config.mathJaxLib.startsWith(mappingUrl)){
+                    profile.config.mathJaxLib = mappingUrl + profile.config.mathJaxLib.substring(1);
+                }
+            }
+        }
+
         // retrieve the current user
         var user = connector.getState().user;
         user['permissions'] = connector.getState().permissions;
@@ -136,6 +161,10 @@ define(function elementEditorModule(require) {
 
         if (editor) {
             // store LEOS data in editor
+            var proposalRef = connector.getState().proposalRef;
+            if (!proposalRef && connector.getState().proposalMetadata) {
+                proposalRef = connector.getState().proposalMetadata.ref;
+            }
             editor.LEOS = {
                 profile: profile,
                 type: params.docType,
@@ -147,12 +176,23 @@ define(function elementEditorModule(require) {
                 spellCheckerServiceUrl: connector.getState().spellCheckerServiceUrl,
                 spellCheckerSourceUrl: connector.getState().spellCheckerSourceUrl,
                 alternatives: params.alternatives,
-                tocItemsList : params.tocItemsList,
-                numberingConfigs : params.numberingConfigs,
-                listNumberConfig : params.listNumberConfig,
+                tocItemsList: params.tocItemsList,
+                numberingConfigs: params.numberingConfigs,
+                listNumberConfig: params.listNumberConfig,
+                refConfigs: connector.getState().refConfigs,
+                articleTypesConfig: params.articleTypesConfig,
                 documentsMetadata: JSON.parse(connector.getState().documentsMetadataJsonArray),
                 documentRef: connector.getState().documentRef,
-                isClonedProposal: params.isClonedProposal
+                isClonedProposal: params.isClonedProposal,
+                proposalRef: proposalRef,
+                isTrackChangesEnabled: connector.getState().isTrackChangesEnabled,
+                isTrackChangesShowed: connector.getState().isTrackChangesShowed,
+                isTrackChangesStyleFormattingEnabled: connector.getState().isTrackChangesStyleFormattingEnabled,
+                mousePosition: [],
+                elementCursorId: params.elementCursorId,
+                elementCursorChildPos: params.elementCursorChildPos,
+                elementCursorPos: params.elementCursorPos,
+                langGroup: params.langGroup
             };
             // register editor event callbacks
             editor.on("close", _destroyEditor.bind(undefined, connector, params.elementId, params.elementType));
@@ -161,15 +201,29 @@ define(function elementEditorModule(require) {
             editor.on("requestToc", _requestToc.bind(undefined, connector));
             editor.on("requestRefLabel", _requestRefLabel.bind(undefined, connector));
             editor.on("merge", _mergeElement.bind(undefined, connector, params.elementId, params.elementType));
-            editor.on('focus', _removeZeroWidthSpacesOnFocus.bind(undefined, connector, params.elementId));
+            editor.on('selectionChange', _removeZeroWidthSpacesOnFocus.bind(undefined, connector, params.elementId));
+            editor.on('canBeSaved', _canBeSaved.bind(undefined, connector, params.elementId));
+
+            editor.on('instanceReady', function(event) {
+                if (connector.getState().isAngularUI) {
+                    _changeScrollPosition(event);
+                    _putCursorInPosition(event);
+                }
+            });
+
+            editor.on('destroy', function(event) {
+                if (connector.getState().isAngularUI) {
+                    _changeScrollPositionToOriginal(event)
+                }
+            });
 
             // load XML fragment in editor
             var options = {
                 internal: true,
-                callback: function() {
+                callback: function () {
                     var editor = this;
                     editor.fire("receiveData", params.elementFragment);
-                    if(params.levelItemObject) {
+                    if (params.levelItemObject) {
                         editor.fire("receiveLevelItemVo", params.levelItemObject);
                     }
                     placeholder.style.height = ''; //reset the height to let editor grow
@@ -177,11 +231,93 @@ define(function elementEditorModule(require) {
             };
             editor.setData(params.elementFragment, options);
 
-            // register EmptyTrimSelector
-            UTILS.registerEmptyTrimSelector(params.tocItemsList);
+            $("button.ui-datepicker-trigger").attr("disabled", true);
+            $("inline[name='checked']").off();
+            $("inline[name='unchecked']").off();
         } else {
             throw new Error("Unable to initialize the element editor!");
         }
+    }
+
+    function _changeScrollPosition(event) {
+        if (event.editor.container.$ && event.editor.container.$.getAttribute("class") && document.querySelector(".main-container")) {
+            if (event.editor.container.$.getAttribute("class").indexOf("leos-editor-focus-double") >= 0
+                || event.editor.container.$.getAttribute("class").indexOf("leos-editor-focus-first-double") >= 0) {
+                document.querySelector(".main-container").scrollTop = document.querySelector(".main-container").scrollTop + 80;
+            } else if (event.editor.container.$.getAttribute("class").indexOf("leos-editor-focus") >= 0
+                || event.editor.container.$.getAttribute("class").indexOf("leos-editor-focus-first") >= 0) {
+                document.querySelector(".main-container").scrollTop = document.querySelector(".main-container").scrollTop + 40;
+            }
+        }
+    }
+
+    function _changeScrollPositionToOriginal(event) {
+        if (event.editor.container.$ && event.editor.container.$.getAttribute("class") && document.querySelector(".main-container")) {
+            if (event.editor.container.$.getAttribute("class").indexOf("leos-editor-focus-double") >= 0
+                || event.editor.container.$.getAttribute("class").indexOf("leos-editor-focus-first-double") >= 0) {
+                document.querySelector(".main-container").scrollTop = document.querySelector(".main-container").scrollTop - 80;
+            } else if (event.editor.container.$.getAttribute("class").indexOf("leos-editor-focus") >= 0
+                || event.editor.container.$.getAttribute("class").indexOf("leos-editor-focus-first") >= 0) {
+                document.querySelector(".main-container").scrollTop = document.querySelector(".main-container").scrollTop - 40;
+            }
+        }
+    }
+
+    function _putCursorInPosition(event) {
+        if (event.editor.LEOS.elementCursorId !== "") {
+            var editor = event.editor;
+            var elementToPutCursor = editor.element.findOne("#" + event.editor.LEOS.elementCursorId);
+            if (!elementToPutCursor) {
+                elementToPutCursor = editor.element.findOne("[data-akn-heading-id='" + event.editor.LEOS.elementCursorId + "']");
+            }
+            if (elementToPutCursor && elementToPutCursor.getAttribute('data-akn-element') && elementToPutCursor.getChild(0).$
+                && elementToPutCursor.getAttribute('data-akn-element') === 'level'
+                && elementToPutCursor.getChildCount() === 1 && elementToPutCursor.getChild(0).$.localName === 'p'
+                && elementToPutCursor.getChild(0).$.nodeType === CKEDITOR.NODE_ELEMENT) {
+                elementToPutCursor = elementToPutCursor.getChild(0);
+            }
+            if (elementToPutCursor && elementToPutCursor.getChild(editor.LEOS.elementCursorChildPos)) {
+                elementToPutCursor = elementToPutCursor.getChild(editor.LEOS.elementCursorChildPos);
+                var range = editor.createRange();
+                range.moveToPosition(elementToPutCursor, CKEDITOR.POSITION_AFTER_START);
+                range.setStart(elementToPutCursor, editor.LEOS.elementCursorPos);
+                range.setEnd(elementToPutCursor, editor.LEOS.elementCursorPos);
+                range.collapse(true);
+                range.select();
+                range.checkEndOfBlock(true);
+            }
+        }
+    }
+
+    function _canBeSaved(connector, elementId, event) {
+        var editor = event.editor;
+        _removeZeroWidthSpaces(elementId);
+        return !_isArticleWithOneNumberedParagraph(elementId, editor) && !_isEmptyElement(elementId, editor);
+    }
+
+    function _removeZeroWidthSpaces(elementId) {
+        $("#" + elementId).find("*").addBack().contents().filter(function () {
+            if (this.nodeType === Node.TEXT_NODE && this.textContent) {
+                return this.textContent.match(ZERO_WIDTH_SPACE);
+            }
+            return false;
+        }).remove();
+        $("#" + elementId).parent().contents().filter(function () {
+            if (this.nodeType === Node.TEXT_NODE && this.textContent) {
+                return this.textContent.match(ZERO_WIDTH_SPACE);
+            }
+            return false;
+        }).remove();
+    }
+
+    function _isEmptyElement(elementId, editor) {
+        if (_isEmptyContentInElement(elementId)) {
+            pluginTools.addDialog(dialogDefinition.dialogName, dialogDefinition.initializeDialog);
+            var dialogCommand = editor.addCommand(dialogDefinition.dialogName, new CKEDITOR.dialogCommand(dialogDefinition.dialogName));
+            dialogCommand.exec();
+            return true;
+        }
+        return false;
     }
 
     function _createEditorPlaceholder(rootElement, elementId) {
@@ -195,7 +331,7 @@ define(function elementEditorModule(require) {
         $(element).wrap(function () {
             return `<div class="leos-placeholder" data-wrapped-id='${elementId}' style='height:${_getEditableAreaHeight(elementId)}px'></div>`;
         });
-        
+
         return element;
     }
 
@@ -213,14 +349,9 @@ define(function elementEditorModule(require) {
         }
         return wrap;
     }
-    
+
     function _updatePlaceholderStyleForNumElement(placeholder) {
-       $(placeholder).css({
-           "width": "fit-content",
-           "grid-column": "1",
-           "float": "left",
-           "margin-right": "50px"
-       });
+        $(placeholder).addClass("num-placeholder");
     }
 
     var _setEventType = function (event) {
@@ -229,8 +360,8 @@ define(function elementEditorModule(require) {
 
     function _scopeEvents(contentWrap) {
         // Scope all events from editor by a specific type
-        for(var key in contentWrap){
-            if(key.search('on') === 0) {
+        for (var key in contentWrap) {
+            if (key.search('on') === 0) {
                 contentWrap.addEventListener(key.slice(2), _setEventType)
             }
         }
@@ -238,8 +369,8 @@ define(function elementEditorModule(require) {
 
     function _unscopeEvents(contentWrap) {
         // Remove scoping on all events by removing listeners
-        for(var key in contentWrap){
-            if(key.search('on') === 0) {
+        for (var key in contentWrap) {
+            if (key.search('on') === 0) {
                 contentWrap.removeEventListener(key.slice(2), _setEventType)
             }
         }
@@ -258,57 +389,81 @@ define(function elementEditorModule(require) {
         return config;
     }
 
+    function _cleanUpElementContent(str) {
+        return str.replaceAll("<p ", "<aknp ")
+            .replaceAll("<p>", "<aknp>")
+            .replaceAll("</p>", "</aknp>")
+            .replaceAll(" xml:id=", " id=")
+            .replaceAll("<title>", "<akntitle>")
+            .replaceAll("<title ", "<akntitle ")
+            .replaceAll("</title>", "</akntitle>");
+    }
 
     function _destroyEditor(connector, elementId, elementType, event) {
         log.debug("Destroying element editor...");
         var editor = event.editor;
         // set read-only to prevent changes
         editor.setReadOnly(true);
-
         var rootElement = UTILS.getParentElement(connector);
         var placeholder = _getEditorPlaceholder(rootElement, elementId);
         _unscopeEvents(placeholder);
         $(placeholder).height(_getEditableAreaHeight(elementId));
         editor.placeholder = placeholder;
-
+        var newContent = _cleanUpElementContent(editor._.data);
+        var storeContent = localStorage.getItem(elementId);
+        if (!!storeContent) {
+            newContent = _cleanUpElementContent(storeContent);
+            localStorage.removeItem(elementId);
+        }
         // release the element being edited
         var data = {
             elementId: elementId,
-            elementType: elementType
+            elementType: elementType,
+            elementFragment: newContent
         };
         connector.releaseElement(data);
         // destroy editor instance, without updating DOM
-        if (placeholder != null) {
-            placeholder.innerHTML = null; //used to avoid flickering text
+        if (connector.getState().isAngularUI) {
+            if (placeholder) {
+                placeholder.outerHTML = newContent;
+            }
+            editor.destroy(false);
+        } else {
+            if (placeholder) {
+                placeholder.innerHTML = null;
+            }
+            editor.destroy(true);
         }
-        editor.destroy(true);
 
         if (connector.editorChannel) {
             connector.editorChannel.publish('editor.close', {elementId: elementId});
         }
+        connector.refreshAnnotate();
         // clear LEOS data from editor
         editor.LEOS = null;
+
+        $("button.ui-datepicker-trigger").attr("disabled", false);
     }
 
     function _saveElement(connector, elementId, elementType, event) {
         log.debug("Saving element...");
         var editor = event.editor;
         // LEOS-3418 : to save modification in the Alternatives clause.
-        if (!editor.readOnly||editor.config.isClause) {
-            _removeZeroWidthSpaces(elementId);
-            if (!_isEmptyElement(elementId, editor)) {
-                // set read-only to prevent changes
-                editor.setReadOnly(true);
-                // save the element being edited
-                var data = {
-                    elementId: elementId,
-                    elementType: elementType,
-                    elementFragment: event.data.data,
-                    isSplit: event.data.origin === "split" ? true : false
-                };
-                connector.saveElement(data);
-                return true;
-            }
+        if (!editor.readOnly || editor.config.isClause) {
+            var eventData = _removeNonBreakingSpaceFromElement(elementId,  event.data.data);
+            // set read-only to prevent changes
+            editor.setReadOnly(true);
+            // save the element being edited
+            var data = {
+                elementId: elementId,
+                elementType: elementType,
+                elementFragment: eventData,
+                isSplit: event.data.origin === "split" ? true : false,
+                isSaveAndClose: !!event.data.isSaveAndClose ? true : false,
+            };
+            editor.LEOS.saveCmdExecuted = true;
+            connector.saveElement(data);
+            return true;
         }
         return false;
     }
@@ -317,21 +472,131 @@ define(function elementEditorModule(require) {
         _removeZeroWidthSpaces(elementId);
     }
 
-    function _removeZeroWidthSpaces(elementId) {
-        $("#" + elementId).find("*").addBack().contents().filter(function() {
-            if (this.nodeType === Node.TEXT_NODE && this.textContent) {
-                return this.textContent.match(ZERO_WIDTH_SPACE);
-            }
-            return false;
-        }).remove();
+    function _removeNonBreakingSpaceFromElement(elementId, eventData){
+        var jqElement = $("#" + elementId);
+        if(jqElement && jqElement.html()){
+            var newVal = jqElement.html()
+                .replace(/&amp;nbsp;/g, WHITE_SPACE)
+                .replace(/&nbsp;/g, WHITE_SPACE)
+                .replace(/&#xa0;/g, WHITE_SPACE)
+                .replace(/&#160;/g, WHITE_SPACE)
+                .replace(/&amp;#xa0;/g, WHITE_SPACE);
+    //            .replace(/\u00A0/g, ' ');
+            $("#" + elementId).html(newVal);
+        }
+        return eventData.replace(/&amp;nbsp;/g, WHITE_SPACE)
+            .replace(/&nbsp;/g, WHITE_SPACE)
+            .replace(/&#xa0;/g, WHITE_SPACE)
+            .replace(/&#160;/g, WHITE_SPACE)
+            .replace(/&amp;#xa0;/g, WHITE_SPACE);
+//            .replace(/\u00A0/g, ' ');
     }
 
-    function _isEmptyElement(elementId, editor) {
-        var emptyElements = $("#" + elementId + ", h2[data-akn-heading-id='" + elementId + "']").find(":emptyTrim").addBack(":emptyTrim");
-        if (emptyElements.length > 0) {
-            pluginTools.addDialog(dialogDefinition.dialogName, dialogDefinition.initializeDialog);
-            var dialogCommand = editor.addCommand(dialogDefinition.dialogName, new CKEDITOR.dialogCommand(dialogDefinition.dialogName));
-            dialogCommand.exec();
+    function _isArticleWithOneNumberedParagraph(elementId, editor) {
+        var element$ = $("#" + elementId);
+        if(element$.attr(leosPluginUtils.DATA_AKN_NAME) === leosPluginUtils.ARTICLE) {
+            var orderedList$ = element$.children(leosPluginUtils.ORDER_LIST_ELEMENT);
+            if(orderedList$.length === 1) {
+                var listItem$ = orderedList$.children(leosPluginUtils.LIST_ELEMENT);
+                if(listItem$.length === 1 && listItem$.attr(leosPluginUtils.DATA_AKN_ELEMENT) === leosPluginUtils.PARAGRAPH && listItem$.attr(leosPluginUtils.DATA_AKN_NUM)) {
+                    pluginTools.addDialog(leosOneParaArticleDialog.dialogName, leosOneParaArticleDialog.initializeDialog);
+                    var dialogCommand = editor.addCommand(leosOneParaArticleDialog.dialogName, new CKEDITOR.dialogCommand(leosOneParaArticleDialog.dialogName));
+                    dialogCommand.exec();
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    function _isEmptyContentInElement(elementId) {
+        var isEmptyElementFound = false;
+
+        var emptyElements = $("#" + elementId + ", p[data-akn-id='" + elementId + "'], h2[data-akn-heading-id='" + elementId + "'], p[data-akn-num-id='" + elementId + "']"
+            + ", li[refersto]").find("*").addBack().filter(function() {
+            return UTILS.isEmptyElement(this);
+        });
+
+        var bogus = $("#" + elementId).find(leosPluginUtils.BOGUS);
+        var sibling;
+        if (bogus && bogus[0]) {
+            sibling = bogus[0].previousSibling;
+            var noTextSibling = !(sibling && (sibling.nodeType === Node.TEXT_NODE || sibling.nodeType === Node.ELEMENT_NODE));
+            if(noTextSibling && isLastEditableElement($(bogus[0]).parent())){
+                isEmptyElementFound = true;
+            }
+        }
+
+        if (emptyElements.length > 0 || (bogus.length > 0 && !(sibling && (sibling.nodeType === Node.TEXT_NODE
+            || sibling.nodeType === Node.ELEMENT_NODE))) && (bogus.parents('table').length === 0)) {
+            emptyElements.each(function(){
+                var isSubparagraph = ($(this).is("p") && $(this).attr("data-akn-element") == "subparagraph");
+                if(!$(this).is("li,br") && !isSubparagraph ){
+                    isEmptyElementFound = true;
+                }
+            })
+        }
+
+
+        var isEmptyList = false;
+        $("#" + elementId).find("li br").each(function(){
+
+        //verify if parent contains empty siblings besides the br
+            var prevSibling = this.previousSibling;
+            var isEmptyPrevSibling = !(prevSibling && ((prevSibling.nodeType === Node.TEXT_NODE && prevSibling.textContent.trim().length > 0)
+                        || prevSibling.nodeType === Node.ELEMENT_NODE));
+            var childNodes = $(this).parent()[0].childNodes;
+            for(var child of childNodes){
+                if(this == child){
+                    break;
+                }
+                if(child.textContent.trim().length > 0 ){
+                    isEmptyPrevSibling = false;
+                }
+            }
+
+            var sibling = this.nextSibling;
+            var isSiblingOL = (sibling && sibling.nodeType === Node.ELEMENT_NODE && sibling.tagName.toLowerCase() == 'ol');
+            var isLastEditable = isLastEditableElement($(this).parent());
+            if ((isLastEditable && isEmptyPrevSibling) || (isEmpty($(this).parent().get(0)) && ($(this).parent().attr("refersto") || (isEmptyPrevSibling && isSiblingOL)))) {
+                isEmptyList = true;
+            }
+        });
+
+
+        var isEmptyRefersToElement = false;
+        $("#" + elementId).find("ol[data-akn-name='aknOrderedList']").each(function() {
+            var refersToElement = this.firstChild, newRefersToElement = this.previousSibling;
+            var containsRefersToElement = refersToElement && refersToElement.hasAttribute("refersto");
+            var containsNewRefersToElement = !containsRefersToElement && newRefersToElement && newRefersToElement.nodeType === Node.ELEMENT_NODE && newRefersToElement.tagName.toLowerCase() == "p";
+            if ((containsRefersToElement && isEmpty(refersToElement)) || (containsNewRefersToElement && isEmpty(newRefersToElement))) {
+                isEmptyRefersToElement = true;
+            }
+        });
+
+
+        return isEmptyElementFound || isEmptyList || isEmptyRefersToElement;
+    }
+
+    function isEmpty(element) {
+        return element && !$(element).children(":not(br)").length &&
+            !$(element).contents().filter(function() { return this.nodeType == Node.TEXT_NODE && CKEDITOR.tools.trim(this.textContent).length > 0; }).length;
+    }
+
+    function isLastEditableElement(elementToTest){
+        var parent = elementToTest.parent();
+        var isNextNullOrDiv = elementToTest.next().length == 0 || elementToTest.next()[0].localName == 'div';
+        var isPreviousDiv = elementToTest.prev().length != 0 && elementToTest.prev()[0].localName == 'div' ;
+        if(isNextNullOrDiv &&
+            (
+                isPreviousDiv
+                ||
+                (elementToTest.prev().length == 0
+                    && (parent.next().length == 0 || parent.next()[0].localName == 'div')
+                    && parent.prev().length != 0
+                    && (parent.prev()[0].localName == 'div' || parent.parent()[0].localName == 'article'))
+            )){
+            // for comprehensible
             return true;
         }
         return false;
@@ -345,12 +610,12 @@ define(function elementEditorModule(require) {
             editor.setReadOnly(false);
             // reload XML fragment in editor
             var options = {
-                    callback: function() {
-                        var editor = this;
-                        editor.fire("receiveData", elementFragment);
-                        // reset dirty state as for unchanged content
-                        editor.resetDirty();
-                    }
+                callback: function () {
+                    var editor = this;
+                    editor.fire("receiveData", elementFragment);
+                    // reset dirty state as for unchanged content
+                    editor.resetDirty();
+                }
             };
             editor.setData(elementFragment, options);
         }
@@ -370,7 +635,7 @@ define(function elementEditorModule(require) {
         log.debug("Received element...");
         var editor = _getEditor();
         var data = {
-            elementId :elementId,
+            elementId: elementId,
             elementType: elementType,
             elementFragment: elementFragment,
             documentRef: documentRef
@@ -389,7 +654,7 @@ define(function elementEditorModule(require) {
     function _receiveToc(tocWrapper) {
         log.debug("Received toc...");
         var editor = _getEditor();
-        editor.fire("receiveToc", tocWrapper );
+        editor.fire("receiveToc", tocWrapper);
     }
 
     function _requestRefLabel(connector, event) {
@@ -451,7 +716,6 @@ define(function elementEditorModule(require) {
             for (var name in CKEDITOR.instances) {
                 if (CKEDITOR.instances.hasOwnProperty(name)) {
                     editor = CKEDITOR.instances[name];
-                    editor.focus();
                     break;
                 }
             }

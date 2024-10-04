@@ -10,14 +10,35 @@ public class CollectionIdsAndUrlsHolder {
     private String billUrl;
     private String memorandumId;
     private String memorandumUrl;
+    private String explanatoryId;
+    private String explanatoryUrl;
+    private String financialStatementId;
+    private String financialStatementUrl;
     private String coverpageId;
     private String coverpageUrl;
     private Map<String,String> annexIdAndUrl;
     private Map<String, String> docCloneAndOriginIdMap;
+    private String packageName;
 
     public CollectionIdsAndUrlsHolder() {
         this.annexIdAndUrl = new HashMap<>();
         this.docCloneAndOriginIdMap = new HashMap<>();
+    }
+
+    public String getExplanatoryId() {
+        return explanatoryId;
+    }
+
+    public void setExplanatoryId(String explanatoryId) {
+        this.explanatoryId = explanatoryId;
+    }
+
+    public String getExplanatoryUrl() {
+        return explanatoryUrl;
+    }
+
+    public void setExplanatoryUrl(String explanatoryUrl) {
+        this.explanatoryUrl = explanatoryUrl;
     }
 
     public String getProposalId() { return proposalId; }
@@ -52,6 +73,22 @@ public class CollectionIdsAndUrlsHolder {
         this.memorandumUrl = memorandumUrl;
     }
 
+    public String getFinancialStatementId() {
+        return financialStatementId;
+    }
+
+    public void setFinancialStatementId(String financialStatementId) {
+        this.financialStatementId = financialStatementId;
+    }
+
+    public String getFinancialStatementUrl() {
+        return financialStatementUrl;
+    }
+
+    public void setFinancialStatementUrl(String financialStatementUrl) {
+        this.financialStatementUrl = financialStatementUrl;
+    }
+
     public String getCoverpageId() { return coverpageId; }
 
     public void setCoverpageId(String coverpageId) { this.coverpageId = coverpageId; }
@@ -76,5 +113,13 @@ public class CollectionIdsAndUrlsHolder {
 
     public void addDocCloneAndOriginIdMap(String cloneId, String originId) {
         this.docCloneAndOriginIdMap.put(cloneId, originId);
+    }
+
+    public String getPackageName() {
+        return packageName;
+    }
+
+    public void setPackageName(String packageName) {
+        this.packageName = packageName;
     }
 }

@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /**
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -15,24 +15,31 @@
 
 //------------------------------- XML Styles --------------------------------//
 %xmlPreface {
-    preface container[name="headerOfAnnex"] {
+    preface:not([leos\:imported]) container[name="headerOfAnnex"] {
         font-weight: bold;
-        text-align: center;
-        & > aknp, & > p {
-            text-decoration: none;
+        @extend %xmlPrefaceBase;
+    }
+    preface[leos\:imported] container[name="headerOfAnnex"] {
+        @extend %xmlPrefaceBase;
+    }
+}
+
+%xmlPrefaceBase {
+    text-align: center;
+    & > aknp, & > p {
+        text-decoration: none;
+        display: block;
+        & > * {
             display: block;
-            & > * {
-                display: block;
-                @extend %paddedText;
-            }
+            @extend %paddedText;
+        }
 
-            & > docstage {
-                font-weight: normal;
-            }
+        & > docstage {
+            font-weight: normal;
+        }
 
-            & > doctype {
-                text-transform: uppercase;
-            }
+        & > doctype {
+            text-transform: uppercase;
         }
     }
 }

@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /**
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -24,6 +24,7 @@ $LIGHT_GREY: #A7A7A7;
 $BLACK_COLOR: #000000;
 $SKY_BLUE: #7bd2f6;
 $DARK_BLUE: #0066a5;
+$BLACK : #000000;
 
 %elementActions {
 
@@ -67,6 +68,9 @@ $DARK_BLUE: #0066a5;
         point {
             @extend %elementEditable;
             padding: 0 5px 0px 45px;
+            & > subparagraph {
+                @extend %elementEditable;
+            }
         }
         indent {
             @extend %elementEditable;
@@ -74,6 +78,7 @@ $DARK_BLUE: #0066a5;
         }
         heading {
             @extend %elementEditable;
+            @extend %paddedText;
         }
 
     }
@@ -85,6 +90,10 @@ $DARK_BLUE: #0066a5;
     }
 
     block {
+        @extend %elementEditable;
+    }
+
+    crossheading {
         @extend %elementEditable;
     }
 
@@ -128,6 +137,9 @@ $DARK_BLUE: #0066a5;
         }
         point {
             @extend %elementEditable;
+            & > subparagraph{
+                @extend %elementEditable;
+            }
             & > list > point{
                 padding-left: 45px;
             }
@@ -135,13 +147,16 @@ $DARK_BLUE: #0066a5;
         indent {
             @extend %elementEditable;
             padding-left: 45px;
-        }
-        alinea{
-            @extend %elementEditable;
+            & > subparagraph{
+                @extend %elementEditable;
+            }
         }
         heading {
             @extend %elementEditable;
             padding: 7px 0 0 5px;
+        }
+        alinea {
+             @extend %elementEditable;
         }
     }
 
@@ -151,7 +166,6 @@ $DARK_BLUE: #0066a5;
         }
         num {
             @extend %elementEditable;
-            padding: 7px 0 0 10px;
             width: 78px;
         }
         heading {
@@ -165,7 +179,7 @@ $DARK_BLUE: #0066a5;
         @extend %elementEditable;
     }
 
-    paragraph[leos\:origin='ec'] {
+    paragraph {
         .leos-editable-content {
             @extend %contentEditable;
         }
@@ -176,10 +190,16 @@ $DARK_BLUE: #0066a5;
         point {
             @extend %elementEditable;
             padding: 0 5px 0px 45px;
+            subparagraph{
+                @extend %elementEditable;
+            }
         }
         indent {
             @extend %elementEditable;
             padding: 0 5px 0px 45px;
+            subparagraph{
+                @extend %elementEditable;
+            }
         }
         alinea, heading {
             @extend %elementEditable;
@@ -209,41 +229,163 @@ $DARK_BLUE: #0066a5;
     }
 
     %contributionAction {
-        color: black;
         padding-right: 2px;
         font-size: small;
+        > img {
+            border: none;
+        }
     }
 
     %mergeContributionWrapper {
         border: medium dotted $GREY_COLOR;
-        margin: 5px;
+        margin-bottom: 5px;
+        margin-left: 1px;
+        margin-right: 7px;
         width: 100%;
-        & {
-            div.merge-actions-wrapper {
-                * {
-                    text-decoration: none !important;
-                    text-decoration-line: none !important;
-                }
-                > .merge-actions {
-                    position: relative;
-                    display: inline-block;
-                    float: right;
-                    cursor: pointer;
-                    > .accept, > .reject, > .undo {
-                        @extend %contributionAction;
-                    }
-                }
-                > .unselect {
-                    @extend %contributionAction;
-                    float: right;
-                    cursor: pointer;
-                }
-                > .accept, > .reject {
-                    @extend %contributionAction;
-                    color: $DARK_BLUE;
-                    float: right;
-                }
+        background-color: white !important;
+    }
+
+    %contributionWrapperAfterMerge {
+        background-color: rgba(166, 166, 166, .8) !important;
+        border: #8c8c8c thin solid;
+        [leos\:mergeAction]:not([leos\:selectedAction]),
+        [leos\:mergeaction]:not([leos\:selectedaction]),
+        ins,
+        del,
+        num {
+            background-color: rgba(166, 166, 166, 0) !important;
+        }
+    }
+
+    %selectedContributionWrapper {
+        background-color: #E1EFFE !important;
+        border-color: #ADB4BB;
+        [leos\:uid] {
+            background-color: #E1EFFE !important;
+        }
+    }
+
+    [leos\:mergeAction]:not([leos\:selectedAction]) {
+        @extend %contributionWrapperAfterMerge;
+    }
+
+    [leos\:selectedAction] {
+        @extend %selectedContributionWrapper;
+    }
+
+    div.merge-actions-wrapper {
+        position: absolute;
+        * {
+            text-decoration: none !important;
+            text-decoration-line: none !important;
+        }
+        > .merge-actions {
+            display: inline-block;
+            float: right;
+            cursor: pointer;
+            > .accepted, > .accepted_tc, > .processed, > .undo {
+                @extend %contributionAction;
             }
+        }
+        > .merge-actions-icon {
+            width: 20px;
+            user-select: none;
+            color: $BLACK;
+            grid-column: 1;
+            cursor: pointer;
+            * {
+                margin-top: 3px;
+                cursor: pointer;
+                display: none;
+                font-weight: normal;
+            }
+        }
+        [data-widget-type="show.all.actions"] {
+            display: inline-block;
+        }
+        [data-widget-type='undo'] {
+            display: none;
+        }
+        [data-widget-type='accepted'] {
+            display: none;
+        }
+        [data-widget-type='accepted_tc'] {
+            display: none;
+        }
+        [data-widget-type='processed'] {
+            display: none;
+        }
+    }
+
+    div.selectedAccept {
+        [data-widget-type="show.all.actions"] {
+            display: none;
+        }
+        [data-widget-type='undo'] {
+            display: inline-block;
+        }
+        [data-widget-type='accepted'] {
+            display: inline-block;
+        }
+        [data-widget-type='accepted_tc'] {
+            display: none;
+        }
+        [data-widget-type='processed'] {
+            display: none;
+        }
+    }
+
+    div.selectedAcceptTc {
+        [data-widget-type="show.all.actions"] {
+            display: none;
+        }
+        [data-widget-type='undo'] {
+            display: inline-block;
+        }
+        [data-widget-type='accepted'] {
+            display: none;
+        }
+        [data-widget-type='accepted_tc'] {
+            display: inline-block;
+        }
+        [data-widget-type='processed'] {
+            display: none;
+        }
+    }
+
+    div.selectedProcessed {
+        [data-widget-type="show.all.actions"] {
+            display: none;
+        }
+        [data-widget-type='undo'] {
+            display: inline-block;
+        }
+        [data-widget-type='accepted'] {
+            display: none;
+        }
+        [data-widget-type='accepted_tc'] {
+            display: none;
+        }
+        [data-widget-type='processed'] {
+            display: inline-block;
+        }
+    }
+
+    div.selectedUndo {
+        [data-widget-type="show.all.actions"] {
+            display: none;
+        }
+        [data-widget-type='undo'] {
+            display: inline-block;
+        }
+        [data-widget-type='accepted'] {
+            display: none;
+        }
+        [data-widget-type='accepted_tc'] {
+            display: none;
+        }
+        [data-widget-type='processed'] {
+            display: none;
         }
     }
 
@@ -251,13 +393,13 @@ $DARK_BLUE: #0066a5;
         @extend %mergeContributionWrapper;
     }
 
+    container.merge-contribution-wrapper {
+        @extend %mergeContributionWrapper;
+        display: inline-block;
+    }
+
     list.merge-contribution-wrapper {
         @extend %mergeContributionWrapper;
         display: inline-grid;
-    }
-
-    .selected-contribution-wrapper {
-        background-color: #E1EFFE;
-        border-color: #ADB4BB;
     }
 }

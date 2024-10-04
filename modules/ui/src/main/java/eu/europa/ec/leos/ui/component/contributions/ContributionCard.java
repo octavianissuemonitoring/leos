@@ -14,7 +14,7 @@ import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.declarative.Design;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.action.ActionType;
 import eu.europa.ec.leos.model.action.ContributionVO;
@@ -23,8 +23,7 @@ import eu.europa.ec.leos.services.support.VersionsUtil;
 import eu.europa.ec.leos.ui.event.revision.DeclineRevisionDocumentEvent;
 import eu.europa.ec.leos.ui.event.revision.OpenRevisionDocumentEvent;
 import eu.europa.ec.leos.web.event.view.document.DocumentUpdatedEvent;
-import eu.europa.ec.leos.web.event.view.document.RefreshDocumentEvent;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.web.ui.component.actions.VersionsActionsMenuBar;
 import eu.europa.ec.leos.web.ui.themes.LeosTheme;
 import org.slf4j.Logger;
@@ -107,7 +106,6 @@ public class ContributionCard<D extends XmlDocument> extends VerticalLayout {
 
     private VersionsActionsMenuBar createActionsMenuBar(ContributionVO contributionVO) {
         VersionsActionsMenuBar actionsMenuBar = new VersionsActionsMenuBar(eventBus, messageHelper);
-
         if(contributionVO.getContributionStatus().equals(ContributionVO.ContributionStatus.CONTRIBUTION_DONE)) {
             actionsMenuBar.createMenuItem(messageHelper.getMessage("document.contribution.actions.processed"),
                     selectedItem -> {
@@ -162,6 +160,8 @@ public class ContributionCard<D extends XmlDocument> extends VerticalLayout {
         setContributionDone(contributionVO);
         eventBus.post(new DeclineRevisionDocumentEvent(contributionVO, selectedItem));
         eventBus.post(new DocumentUpdatedEvent());
+        contributionCardAction.removeAllComponents();
+        initActions();
     }
 
     private void setContributionDone(ContributionVO contributionVO) {
@@ -236,7 +236,6 @@ public class ContributionCard<D extends XmlDocument> extends VerticalLayout {
         } else {
             labelStr = VersionsUtil.buildLabel(contributionVO.getCheckinCommentVO(), messageHelper);
         }
-
         Label label = new Label();
         label.setValue(contributionVO.getVersionNumber() + " " + labelStr);
         label.setDescription(getContributionDescription(contributionVO));

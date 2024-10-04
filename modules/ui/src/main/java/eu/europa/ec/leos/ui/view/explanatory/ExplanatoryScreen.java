@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,10 +14,9 @@
 package eu.europa.ec.leos.ui.view.explanatory;
 
 import com.vaadin.server.StreamResource;
-import eu.europa.ec.leos.domain.cmis.document.Explanatory;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.LeosMetadata;
-import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
+import eu.europa.ec.leos.domain.repository.document.Explanatory;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.domain.vo.SearchMatchVO;
 import eu.europa.ec.leos.model.action.VersionVO;
@@ -46,7 +45,7 @@ interface ExplanatoryScreen {
 
     void refreshElementEditor(String elementId, String elementTagName, String elementContent);
 
-    void showElementEditor(String elementId, String elementTagName, String element, LevelItemVO levelItemVO);
+    void showElementEditor(String elementId, String elementTagName, String element, LevelItemVO levelItemVO, List<LeosPermission> permissions);
 
     void populateComparisonContent(String comparedContent, String comparedInfo, Explanatory original, Explanatory current);
 
@@ -124,4 +123,9 @@ interface ExplanatoryScreen {
     void refineSearch(Long searchId, int matchedIndex, boolean isReplaced);
 
     boolean isCoverPageVisible();
+    
+    void setLiveDiffingRequired(boolean liveDiffingRequired);
+    
+    void toggleLiveDiffingButton();
+    void setUserGuidance(String guidance);
 }

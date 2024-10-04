@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -44,7 +44,10 @@ define(function aknDocPurposeModule(require) {
     plugins.push(require("plugins/leosSpecialChar/leosSpecialCharPlugin"));
     plugins.push(require("plugins/leosSpellChecker/leosSpellCheckerPlugin"));
     plugins.push(require("plugins/leosPreventSelectAll/leosPreventSelectAllPlugin"));
-
+    plugins.push(require("plugins/leosTextHighlight/leosTextHighlightPlugin"));
+    plugins.push(require("plugins/leosTrackChanges/config/leosTrackChangesInsPlugin"));
+    plugins.push(require("plugins/leosTrackChanges/config/leosTrackChangesDelPlugin"));
+    plugins.push(require("plugins/leosTrackChanges/leosTrackChangesPlugin"));
 
     var pluginNames=[];
     var specificConfig={};
@@ -69,7 +72,7 @@ define(function aknDocPurposeModule(require) {
         customConfig: "",
         // comma-separated list of plugins to be loaded
         plugins: "toolbar,wysiwygarea,elementspath,clipboard,undo,enterkey,button,dialog,dialogui,"
-        + "widget,lineutils,basicstyles,fakeobjects,specialchar,contextmenu,menubutton,pastetext",
+        + "widget,lineutils,basicstyles,fakeobjects,specialchar,contextmenu,menubutton,pastetext,colorbutton",
         // comma-separated list of plugins that must not be loaded
         removePlugins: "",
         // comma-separated list of additional plugins to be loaded
@@ -90,7 +93,8 @@ define(function aknDocPurposeModule(require) {
             {name: 'basicstyles', items: ['Subscript', 'Superscript', 'TransformTextSwitcher']},
             {name: 'insert', items: ['Mathjax', 'SpecialChar']},
             {name: 'tools', items: ['LeosShowBlocks']},
-            {name: "mode", items: ['Sourcedialog']}
+            {name: "mode", items: ['Sourcedialog']},
+            {name: 'colors', items: ['BGColor']}
         ],
         //show toolbar on startup
         startupFocus: 'end',
@@ -103,6 +107,7 @@ define(function aknDocPurposeModule(require) {
         height: 515,
         //MathJax plugin configuration - Sets the path to the MathJax library
         mathJaxLib: './webjars/MathJax/2.7.0/MathJax.js?config=default',
+        mathJaxClass: 'mathTex',
         // LEOS-2887 removing tooltip title
         title: false
     };

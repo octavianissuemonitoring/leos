@@ -10,14 +10,19 @@ import eu.europa.ec.leos.ui.event.DownloadActualVersionRequestEvent;
 import eu.europa.ec.leos.ui.event.DownloadCleanVersion;
 import eu.europa.ec.leos.web.event.component.LayoutChangeRequestEvent;
 import eu.europa.ec.leos.web.event.view.AddChangeDetailsMenuEvent;
+import eu.europa.ec.leos.web.event.view.AddTrackChangesMenuEvent;
 import eu.europa.ec.leos.web.event.view.ChangeDetailsRequestEvent;
+import eu.europa.ec.leos.web.event.view.EnableTrackChangesEvent;
 import eu.europa.ec.leos.web.event.view.PaneAddEvent;
 import eu.europa.ec.leos.web.event.view.PaneEnableEvent;
+import eu.europa.ec.leos.web.event.view.ShowTrackChangesEvent;
+import eu.europa.ec.leos.web.event.view.document.ConfirmRenumberingEvent;
 import eu.europa.ec.leos.web.event.view.document.ShowCleanVersionRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.ShowImportWindowEvent;
 import eu.europa.ec.leos.web.event.view.document.ShowIntermediateVersionWindowEvent;
 import eu.europa.ec.leos.web.event.view.document.UserGuidanceRequest;
 import eu.europa.ec.leos.web.event.window.ShowTimeLineWindowEvent;
+import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
 import eu.europa.ec.leos.web.ui.screen.document.ColumnPosition;
 import eu.europa.ec.leos.web.ui.themes.LeosTheme;
 import org.slf4j.Logger;
@@ -37,12 +42,19 @@ public abstract class CommonActionsMenuBar extends ActionsMenuBarComponent{
     protected MenuItem viewSeparator;
     protected MenuItem guidance;
     protected MenuItem changeDetails;
+    protected MenuItem enableTrackChangesItem;
+    protected MenuItem showTrackChangesItem;
     private SimpleFileDownloader fileDownloader;
-    private Class childClass;
+    private Class<?> childClass;
     private MenuItem showCleanVersionItem;
+    private MenuItem renumberingItem;
+    private MenuItem renumberingGroup;
 
-    public CommonActionsMenuBar(MessageHelper messageHelper, EventBus eventBus) {
+    protected transient ConfigurationHelper cfgHelper;
+
+    protected CommonActionsMenuBar(MessageHelper messageHelper, EventBus eventBus, ConfigurationHelper cfgHelper) {
         super(messageHelper, eventBus, LeosTheme.LEOS_HAMBURGUER_16);
+        this.cfgHelper = cfgHelper;
         initDownloader();
     }
     
@@ -81,6 +93,13 @@ public abstract class CommonActionsMenuBar extends ActionsMenuBarComponent{
                 selectedItem -> showCleanVersion());
         showCleanVersionItem.setVisible(false);
     }
+
+    protected void buildRenumberingActions() {
+        LOG.debug("Building Renumbering actions group...");
+        renumberingGroup = addCustomSeparator(messageHelper.getMessage("menu.actions.separator.renumbering"));
+        renumberingItem = createMenuItem(messageHelper.getMessage("menu.actions.renumbering"),
+                selectedItem -> renumbering());
+    }
     
     private void downloadActualVersion() {
         eventBus.post(new DownloadActualVersionRequestEvent());
@@ -98,6 +117,10 @@ public abstract class CommonActionsMenuBar extends ActionsMenuBarComponent{
         eventBus.post(new ShowCleanVersionRequestEvent());
     }
 
+    private void renumbering() {
+        eventBus.post(new ConfirmRenumberingEvent());
+    }
+
     protected void buildViewActions() {
         LOG.debug("Building View actions group...");
         viewSeparator = addCustomSeparator(messageHelper.getMessage("menu.actions.separator.view"));
@@ -110,9 +133,26 @@ public abstract class CommonActionsMenuBar extends ActionsMenuBarComponent{
     @Subscribe
     public void addChangeDetailsActionMenu(AddChangeDetailsMenuEvent event) {
         //Change details
-        if(changeDetails == null) {
+        boolean seeChangeDetailsEnabled = Boolean.valueOf(cfgHelper.getProperty("leos.trackchanges.see.change.details.enabled"));
+        if(changeDetails == null && seeChangeDetailsEnabled) {
             changeDetails = createCheckMenuItemBefore(messageHelper.getMessage("menu.actions.see.change.details"),
                     new ChangeDetailsCommand(), guidance  != null ? guidance : tocOffItem);
+        }
+    }
+
+    @Subscribe
+    public void addTrackChangesActionMenu(AddTrackChangesMenuEvent event) {
+        // Track changes menu items
+        if (showTrackChangesItem == null) {
+            showTrackChangesItem = createCheckMenuItemBefore(messageHelper.getMessage("menu.actions.see.trackchanges"),
+                    new ShowTrackChangesCommand(), changeDetails);
+            showTrackChangesItem.setChecked(true);
+        }
+        if (enableTrackChangesItem == null) {
+            enableTrackChangesItem = createCheckMenuItemBefore(messageHelper.getMessage("menu.actions.enable.trackchanges"),
+                    new EnableTrackChangesCommand(), showTrackChangesItem);
+            enableTrackChangesItem.setEnabled(event.isMenuEnabled());
+            enableTrackChangesItem.setChecked(event.isTrackChangesEnabled());
         }
     }
 
@@ -135,10 +175,6 @@ public abstract class CommonActionsMenuBar extends ActionsMenuBarComponent{
     public void setSaveVersionVisible(boolean visible) {
         saveVersionItem.setVisible(visible);
     }
-    
-    public void setSaveVersionEnabled(boolean enable) {
-        saveVersionItem.setEnabled(enable);
-    }
 
     public void setDownloadCleanVersionVisible(boolean visible) {
         downloadCleanVersionItem.setVisible(visible);
@@ -148,11 +184,19 @@ public abstract class CommonActionsMenuBar extends ActionsMenuBarComponent{
         showCleanVersionItem.setVisible(visible);
     }
 
-    public void setChildComponentClass(Class clazz) {
+    public void setRenumberingVisible(boolean visible) {
+        renumberingItem.setVisible(visible);
+    }
+
+    public void setRenumberingGroupVisible(boolean visible) {
+        renumberingGroup.setVisible(visible);
+    }
+
+    public void setChildComponentClass(Class<?> clazz) {
         this.childClass = clazz;
     }
     
-    public Class getChildComponentClass() {
+    public Class<?> getChildComponentClass() {
         return childClass;
     }
     
@@ -206,12 +250,32 @@ public abstract class CommonActionsMenuBar extends ActionsMenuBarComponent{
         }
     }
 
+    protected class EnableTrackChangesCommand implements Command {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public void menuSelected(MenuItem selectedItem) {
+            LOG.debug("Track changes enable menu item clicked...");
+            eventBus.post(new EnableTrackChangesEvent(selectedItem.isChecked()));
+        }
+    }
+
+    protected class ShowTrackChangesCommand implements Command {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public void menuSelected(MenuItem selectedItem) {
+            LOG.debug("Track changes see menu item clicked...");
+            eventBus.post(new ShowTrackChangesEvent(selectedItem.isChecked()));
+        }
+    }
+
     // Create Layout for selected menu command on panel add event
     class MenuItemCommand implements MenuBar.Command {
         private static final long serialVersionUID = -4455740778411909392L;
 
         private ColumnPosition position;
-        private PaneAddEvent paneAddEvent;
+        private transient PaneAddEvent paneAddEvent;
 
         public MenuItemCommand(ColumnPosition position, PaneAddEvent paneAddEvent) {
             this.position = position;

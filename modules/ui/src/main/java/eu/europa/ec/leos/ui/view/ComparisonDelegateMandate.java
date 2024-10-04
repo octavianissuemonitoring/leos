@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,15 +14,15 @@
 package eu.europa.ec.leos.ui.view;
 
 import com.vaadin.server.VaadinServletService;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.compare.ContentComparatorContext;
 import eu.europa.ec.leos.services.compare.ContentComparatorService;
+import eu.europa.ec.leos.services.compare.processor.LeosPostDiffingProcessor;
 import eu.europa.ec.leos.services.document.DocumentContentService;
 import eu.europa.ec.leos.services.document.TransformationService;
-import eu.europa.ec.leos.services.compare.processor.PostDiffingProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.web.support.UrlBuilder;
 import org.springframework.context.annotation.Scope;
@@ -49,7 +49,7 @@ public class ComparisonDelegateMandate<T extends XmlDocument> extends Comparison
                 includeCoverPage);
         String secondItemHtml = documentContentService.getDocumentAsHtml(newVersion, contextPath, securityContext.getPermissions(newVersion),
                 includeCoverPage);
-        PostDiffingProcessor postDiffingProcessor = new PostDiffingProcessor();
+        LeosPostDiffingProcessor postDiffingProcessor = new LeosPostDiffingProcessor();
         secondItemHtml = postDiffingProcessor.adjustSoftActionDiffing(secondItemHtml);
         String result = compareService.compareContents(new ContentComparatorContext.Builder(firstItemHtml, secondItemHtml)
                 .withAttrName(ATTR_NAME)

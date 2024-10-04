@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,21 +13,27 @@
  */
 package eu.europa.ec.leos.services.document;
 
-import eu.europa.ec.leos.domain.cmis.document.Annex;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.document.Memorandum;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.document.Annex;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.Explanatory;
+import eu.europa.ec.leos.domain.repository.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.security.SecurityContext;
+import eu.europa.ec.leos.services.collection.CollectionContextService;
 import eu.europa.ec.leos.services.compare.ContentComparatorContext;
 import eu.europa.ec.leos.services.compare.ContentComparatorService;
+import eu.europa.ec.leos.services.compare.processor.LeosPostDiffingProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
-import eu.europa.ec.leos.services.compare.processor.PostDiffingProcessor;
+import eu.europa.ec.leos.services.processor.node.XmlNodeProcessor;
+import eu.europa.ec.leos.services.store.XmlDocumentService;
 import eu.europa.ec.leos.services.support.XPathCatalog;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import javax.inject.Provider;
 
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.ATTR_NAME;
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.CONTENT_SOFT_ADDED_CLASS;
@@ -38,42 +44,46 @@ import static eu.europa.ec.leos.util.LeosDomainUtil.CMIS_PROPERTY_SPLITTER;
 @Instance(InstanceType.COUNCIL)
 public class DocumentContentServiceMandateImpl extends DocumentContentServiceImpl {
 
+	private static final String BASE_EC_VERSION = "0.1.0";
+	
     @Autowired
     public DocumentContentServiceMandateImpl(TransformationService transformationService,
                                              ContentComparatorService compareService, AnnexService annexService, BillService billService,
                                              MemorandumService memorandumService, ExplanatoryService explanatoryService,
-                                             ProposalService proposalService, XmlContentProcessor xmlContentProcessor, XPathCatalog xPathCatalog) {
-        super(transformationService, compareService, annexService, billService, memorandumService, explanatoryService, proposalService,
-                xmlContentProcessor, xPathCatalog);
+                                             ProposalService proposalService, FinancialStatementService financialStatementService,
+                                             XmlContentProcessor xmlContentProcessor, XmlDocumentService xmlDocumentService,
+            XmlNodeProcessor xmlNodeProcessor, XPathCatalog xPathCatalog, Provider<CollectionContextService> proposalContextProvider) {
+        super(transformationService, compareService, annexService, billService, memorandumService, explanatoryService, financialStatementService,
+                proposalService, xmlContentProcessor, xmlDocumentService, xmlNodeProcessor, xPathCatalog, proposalContextProvider);
     }
 
     @Override
     public String toEditableContent(XmlDocument xmlDocument, String contextPath, SecurityContext securityContext, byte[] coverPageContent) {
-        String[] contentsToCompare = getContentsToCompare(xmlDocument, contextPath, securityContext, coverPageContent);
-        PostDiffingProcessor postDiffingProcessor = new PostDiffingProcessor();
-        if(contentsToCompare != null) {
-            switch (contentsToCompare.length) {
-                case 2:
-                    String currentDocumentEditableXml = contentsToCompare[0];
-                    String originalDocumentEditableXml = contentsToCompare[1];
-                    currentDocumentEditableXml = postDiffingProcessor.adjustSoftActionDiffing(currentDocumentEditableXml);
-                    String result =  compareService.compareContents(new ContentComparatorContext.Builder(originalDocumentEditableXml, currentDocumentEditableXml)
-                            .withAttrName(ATTR_NAME)
-                            .withRemovedValue(CONTENT_SOFT_REMOVED_CLASS)
-                            .withAddedValue(CONTENT_SOFT_ADDED_CLASS)
-                            .withDisplayRemovedContentAsReadOnly(Boolean.TRUE)
-                            .build());
-                    result = postDiffingProcessor.adjustMarkersAuthorialNotes(result);
-                    result = postDiffingProcessor.adjustSoftRootSubParagraph(result);
-                    return result;
-                case 1:
-                    return contentsToCompare[0];
-                default:
-                    LOG.error("Invalid number of documents returned");
-                    return null;
-            }
+        String currentDocumentEditableXml = getEditableXml(xmlDocument, contextPath, securityContext, coverPageContent);
+    	
+        if(!isComparisonRequired(xmlDocument, securityContext)) {
+            return currentDocumentEditableXml;
         }
-        return null;
+    	
+        XmlDocument originalDocument = getOriginalDocument(xmlDocument);
+        if(originalDocument == null) {
+            return currentDocumentEditableXml;
+        }
+    	
+        String originalDocumentEditableXml = getEditableXml(originalDocument, contextPath, securityContext,
+                coverPageContent != null && coverPageContent.length > 0 ? getCoverPageContent(originalDocument.getContent().get().getSource().getBytes()) : coverPageContent);
+    	
+        LeosPostDiffingProcessor postDiffingProcessor = new LeosPostDiffingProcessor();
+        currentDocumentEditableXml = postDiffingProcessor.adjustSoftActionDiffing(currentDocumentEditableXml);
+        String result =  compareService.compareContents(new ContentComparatorContext.Builder(originalDocumentEditableXml, currentDocumentEditableXml)
+                .withAttrName(ATTR_NAME)
+                .withRemovedValue(CONTENT_SOFT_REMOVED_CLASS)
+                .withAddedValue(CONTENT_SOFT_ADDED_CLASS)
+                .withDisplayRemovedContentAsReadOnly(Boolean.TRUE)
+                .build());
+        result = postDiffingProcessor.adjustMarkersAuthorialNotes(result);
+        result = postDiffingProcessor.adjustSoftRootSubParagraph(result);
+        return result;
     }
 
     @Override
@@ -82,12 +92,12 @@ public class DocumentContentServiceMandateImpl extends DocumentContentServiceImp
     }
 
     @Override
-    public boolean isCouncilExplanatoryComparisonRequired(byte[] contentBytes) {
+    public boolean isProposalComparisonRequired(byte[] contentBytes) {
         return false;
     }
 
     @Override
-    public boolean isProposalComparisonRequired(byte[] contentBytes) {
+    public boolean isFinancialStatementComparisonRequired(byte[] contentBytes) {
         return false;
     }
 
@@ -112,5 +122,20 @@ public class DocumentContentServiceMandateImpl extends DocumentContentServiceImp
         } else {
             return billService.findBill(bill.getBaseRevisionId().split(CMIS_PROPERTY_SPLITTER)[0], false);
         }
+    }
+
+    @Override
+    public XmlDocument getOriginalExplanatory(Explanatory explanatory) {
+    	if(StringUtils.isEmpty(explanatory.getBaseRevisionId())) {
+    		return explanatoryService.findFirstVersion(explanatory.getMetadata().get().getRef());
+    	} else {
+    		return explanatoryService.findExplanatoryVersion(explanatory.getBaseRevisionId().split(CMIS_PROPERTY_SPLITTER)[0]);
+    	}
+    }
+    
+    private boolean isBaseECVersion(Annex document) {
+    	String baseRevisionId = document.getBaseRevisionId();
+    	String baseVersionLabel = baseRevisionId.split(CMIS_PROPERTY_SPLITTER)[1];
+    	return BASE_EC_VERSION.equalsIgnoreCase(baseVersionLabel);
     }
 }

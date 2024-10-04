@@ -1,0 +1,74 @@
+<article leos:deletable="true" leos:editable="true" leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0">
+    <num leos:editable="false" leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_H6lIwo">Article 4</num>
+    <heading leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_b2qxpj">Budget of the Programme</heading>
+    <paragraph leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_NCydSz">
+        <num leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_j98nWK">1.</num>
+        <content leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_1PkJFw">
+            <p leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_UgnOEc">The financial envelope for the implementation of
+                the Programme for the period from 1 January 2021 to 31 December 2027 shall be EUR 466000000 in current
+                prices.
+            </p>
+        </content>
+    </paragraph>
+    <paragraph leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_2h7Pjt">
+        <num leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_IZ9mXO">2.</num>
+        <list leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_PVAPUc">
+            <subparagraph leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_hEc0n5" refersTo="~_INP">
+                <content leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_15wWgM">
+                    <p leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_wUtgXg">The distribution of the amount referred
+                        to in paragraph 1 shall be broken down in the following categories of expenditure:
+                    </p>
+                </content>
+            </subparagraph>
+            <point leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_mlWOFk" leos:softuser="DOE Jane(DGT)"
+                   leos:softdate="2023-02-08T17:11:39+01:00">
+                <num leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_8tDw94">(a)</num>
+                <content leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_wgcar4">
+                    <p leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_2FGAnE">EUR 63000000 for activities under the
+                        Kozloduy programme;
+                    </p>
+                </content>
+            </point>
+            <point leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="true"
+                   leos:softdate="2023-02-08T17:11:13.314+01:00" leos:softuser="DOE Jane(DGT)"
+                   xml:id="deletedX_impXart_d1e616_ZVeqx0_ecLMGU">
+                <num leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_CR6rdP">(c)</num>
+                <content leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_3j7ftG">
+                    <p leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_mGEA5l">EUR 348000000 for activities under the
+                        JRC decommissioning and waste management programme, including activities for accomplishing the
+                        specific objective laid down in point (c) of Article 3(3).
+                    </p>
+                </content>
+            </point>
+        </list>
+    </paragraph>
+    <paragraph leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_sSeEx6">
+        <num leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_F5Dew6">3.</num>
+        <content leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_QsxYzs">
+            <p leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_rviehD">Budgetary flexibility may be obtained by
+                redistributing funds among the activities under the Programme, after the evaluations carried out in
+                accordance with Article 11 and pursuant to the Financial Regulation, while giving priority to the
+                activities contributing to addressing safety challenges in respect of decommissioning and radioactive
+                waste management.
+            </p>
+        </content>
+    </paragraph>
+    <paragraph leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_oz7D2J">
+        <num leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_aAxPHP">4.</num>
+        <content leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_I9JuAA">
+            <p leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_JacntH">The amount referred to in paragraph 1 may cover
+                expenses related to the activities included in the respective decommissioning plans for the
+                implementation of the Programme, such as preparatory, monitoring, control, audit and evaluation
+                activities, including corporate information technology systems.
+            </p>
+        </content>
+    </paragraph>
+    <paragraph leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_oAWcSm">
+        <num leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_VI5XgQ">5.</num>
+        <content leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_ECtXck">
+            <p leos:origin="ec" xml:id="impXart_d1e616_ZVeqx0_trEADk">Budgetary commitments for activities extending
+                over more than one financial year may be broken down over several years into annual instalments.
+            </p>
+        </content>
+    </paragraph>
+</article>

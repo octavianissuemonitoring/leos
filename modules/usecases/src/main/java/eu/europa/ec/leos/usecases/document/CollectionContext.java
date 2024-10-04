@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,15 +13,15 @@
  */
 package eu.europa.ec.leos.usecases.document;
 
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.document.Explanatory;
-import eu.europa.ec.leos.domain.cmis.document.Memorandum;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.ProposalMetadata;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.Explanatory;
+import eu.europa.ec.leos.domain.repository.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.domain.vo.MetadataVO;
 import eu.europa.ec.leos.services.document.ProposalService;
@@ -37,9 +37,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static eu.europa.ec.leos.domain.cmis.LeosCategory.BILL;
-import static eu.europa.ec.leos.domain.cmis.LeosCategory.MEMORANDUM;
-import static eu.europa.ec.leos.domain.cmis.LeosCategory.PROPOSAL;
+import static eu.europa.ec.leos.domain.repository.LeosCategory.BILL;
+import static eu.europa.ec.leos.domain.repository.LeosCategory.MEMORANDUM;
+import static eu.europa.ec.leos.domain.repository.LeosCategory.PROPOSAL;
 
 public abstract class CollectionContext {
 
@@ -59,6 +59,9 @@ public abstract class CollectionContext {
     protected Proposal proposal = null;
     protected String purpose;
     protected boolean eeaRelevance;
+    protected String procedureType;
+    protected String actType;
+    protected String docType;
     protected String versionComment;
     protected String milestoneComment;
 
@@ -112,6 +115,24 @@ public abstract class CollectionContext {
         this.purpose = purpose;
     }
 
+    public void useProcedureType(String procedureType) {
+        Validate.notNull(procedureType, "Proposal procedure type is required!");
+        LOG.trace("Using Proposal procedure type... [procedure type={}]", procedureType);
+        this.procedureType = procedureType;
+    }
+
+    public void useActType(String actType) {
+        Validate.notNull(actType, "Proposal act type is required!");
+        LOG.trace("Using Proposal act type... [act type={}]", actType);
+        this.actType = actType;
+    }
+
+    public void useDocType(String docType) {
+        Validate.notNull(docType, "Proposal doc type is required!");
+        LOG.trace("Using Proposal doc type... [doc type={}]", docType);
+        this.docType = docType;
+    }
+
     public void useEeaRelevance(boolean eeaRelevance) {
         LOG.trace("Using EEA Relevance... [eeaRelevance={}]", eeaRelevance);
         this.eeaRelevance = eeaRelevance;
@@ -148,6 +169,8 @@ public abstract class CollectionContext {
         Validate.notNull(propMeta, "Proposal metadata is required!");
         Validate.notNull(propDocument.getChildDocuments(), "Proposal must contain child documents to import!");
         // create package
+        this.packageService.useLanguage("EN");
+        this.packageService.useTranslated(false);
         LeosPackage leosPackage = packageService.createPackage();
 
         // use template
@@ -160,10 +183,14 @@ public abstract class CollectionContext {
         purpose = propMeta.getDocPurpose();
         Validate.notNull(purpose, "Proposal purpose is required!");
         eeaRelevance = propMeta.getEeaRelevance();
-        ProposalMetadata metadata = metadataOption.get().withPurpose(purpose).withEeaRelevance(eeaRelevance);
+        ProposalMetadata metadata = metadataOption.get()
+                .builder()
+                .withPurpose(purpose)
+                .withEeaRelevance(eeaRelevance)
+                .build();
 
         Validate.notNull(propDocument.getSource(), "Proposal xml is required!");
-        proposal = proposalService.createProposalFromContent(leosPackage.getPath(), metadata, propDocument.getSource());
+        proposal = proposalService.createProposalFromContent(leosPackage.getPath(), metadata, propDocument, false);
 
         // create child element
         for (DocumentVO docChild : propDocument.getChildDocuments()) {
@@ -179,6 +206,7 @@ public abstract class CollectionContext {
                 memorandumContext.useType(metadata.getType());
                 memorandumContext.usePackageTemplate(metadata.getTemplate());
                 memorandumContext.useEeaRelevance(eeaRelevance);
+                memorandumContext.usePackageRef(proposal.getMetadata().get().getRef());
                 Memorandum memorandum = memorandumContext.executeImportMemorandum();
                 proposal = proposalService.addComponentRef(proposal, memorandum.getName(), LeosCategory.MEMORANDUM);
             } else if (docChild.getCategory() == BILL) {
@@ -190,12 +218,13 @@ public abstract class CollectionContext {
                 billContext.useDocument(docChild);
                 billContext.useActionMessageMap(actionMsgMap);
                 billContext.useEeaRelevance(eeaRelevance);
+                billContext.usePackageRef(proposal.getMetadata().get().getRef());
                 Bill bill = billContext.executeImportBill();
                 proposal = proposalService.addComponentRef(proposal, bill.getName(), LeosCategory.BILL);
             }
         }
         proposal = proposalService.createVersion(proposal.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextAction.DOCUMENT_CREATED));
-    };
+    }
 
     public void executeUpdateProposal() {
         LOG.trace("Executing 'Update Proposal' use case...");
@@ -207,7 +236,11 @@ public abstract class CollectionContext {
         Validate.isTrue(metadataOption.isDefined(), "Proposal metadata is required!");
 
         Validate.notNull(purpose, "Proposal purpose is required!");
-        ProposalMetadata metadata = metadataOption.get().withPurpose(purpose).withEeaRelevance(eeaRelevance);
+        ProposalMetadata metadata = metadataOption.get()
+                .builder()
+                .withPurpose(purpose)
+                .withEeaRelevance(eeaRelevance)
+                .build();
 
         proposal = proposalService.updateProposal(proposal, metadata, VersionType.MINOR, proposalComment);
 
@@ -282,7 +315,7 @@ public abstract class CollectionContext {
         List<String> milestoneComments = proposal.getMilestoneComments();
         milestoneComments.add(milestoneComment);
         if (proposal.getVersionType().equals(VersionType.MAJOR)) {
-            proposal = proposalService.updateProposalWithMilestoneComments(proposal.getId(), milestoneComments);
+            proposal = proposalService.updateProposalWithMilestoneComments(proposal.getMetadata().get().getRef(), proposal.getId(), milestoneComments);
             LOG.info("Major version {} already present. Updated only milestoneComment for [proposal={}]", proposal.getVersionLabel(), proposal.getId());
         } else {
             proposal = proposalService.updateProposalWithMilestoneComments(proposal, milestoneComments, VersionType.MAJOR, versionComment);

@@ -1,5 +1,4 @@
-<akomaNtoso xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0" xmlns:leos="urn:eu:europa:ec:leos"
-           >
+<akomaNtoso xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0" xmlns:leos="urn:eu:europa:ec:leos">
     <bill name="REG">
         <meta>
             <identification source="~COM">
@@ -17,9 +16,9 @@
                     <FRBRdate date="9999-01-01" name=""/>
                     <FRBRauthor href=""/>
                     <FRBRlanguage language="en"/>
-                	<preservation xmlns:akn4eu="http://imfc.europa.eu/akn4eu">
-                		<akn4eu:akn4euVersion value="4.0.0.0"/>
-                	</preservation>
+                    <preservation xmlns:akn4eu="http://imfc.europa.eu/akn4eu">
+                        <akn4eu:akn4euVersion value="4.0.0.0"/>
+                    </preservation>
                 </FRBRExpression>
                 <FRBRManifestation>
                     <FRBRthis value=""/>
@@ -126,7 +125,7 @@
             </formula>
         </preamble>
         <body leos:origin="ec" xml:id="body">
-            <section leos:depth="1" leos:origin="ec" leos:softaction="move_from" leos:softactionroot="true" leos:softdate="2020-10-09T12:02:21.955+02:00" leos:softmove_from="moved_akn_section_PeBKFV" leos:softmove_label="MOVED from Part I, Title I, Chapter 1, Section 1" leos:softuser="jane" xml:id="akn_section_PeBKFV">
+            <section leos:depth="1" leos:origin="ec" leos:softaction="move_from" leos:softactionroot="true" leos:softdate="2020-10-09T12:02:21.955+02:00" leos:softmove_from="movedXakn_section_PeBKFV" leos:softmove_label="MOVED from Part I, Title I, Chapter 1, Section 1" leos:softuser="jane" xml:id="akn_section_PeBKFV">
                 <num leos:origin="cn" xml:id="akn_SALxLC">Section #</num>
                 <heading leos:origin="ec" xml:id="akn_7y8SzC">Section heading...</heading>
                 <article leos:depth="1" leos:origin="cn" leos:softaction="add" leos:softactionroot="true" leos:softdate="2020-10-09T12:02:31.680+02:00" leos:softuser="jane" xml:id="akn_article_3ZXKM8">
@@ -149,11 +148,11 @@
                                 <p leos:origin="ec" xml:id="akn_article_7dU0nW_wOTSaw">Article 5 Paragraph 1</p>
                             </content>
                         </subparagraph>
-                        <list leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="true" leos:softdate="2020-10-09T12:21:43.003+02:00" leos:softuser="jane" xml:id="deleted_akn_article_7dU0nW_dsSQoI">
-                            <point leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="false" leos:softdate="2020-10-09T12:21:43.003+02:00" leos:softuser="jane" xml:id="deleted_akn_article_7dU0nW_BCdD2t">
-                                <num leos:origin="ec" xml:id="deleted_akn_article_7dU0nW_s8mV5i">(a)</num>
-                                <content leos:origin="ec" xml:id="deleted_akn_article_7dU0nW_MNx3xY">
-                                    <p leos:origin="ec" xml:id="deleted_akn_article_7dU0nW_Ro3yjI">Point (a)</p>
+                        <list leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="true" leos:softdate="2020-10-09T12:21:43.003+02:00" leos:softuser="jane" xml:id="deletedXakn_article_7dU0nW_dsSQoI">
+                            <point leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="false" leos:softdate="2020-10-09T12:21:43.003+02:00" leos:softuser="jane" xml:id="deletedXakn_article_7dU0nW_BCdD2t">
+                                <num leos:origin="ec" xml:id="deletedXakn_article_7dU0nW_s8mV5i">(a)</num>
+                                <content leos:origin="ec" xml:id="deletedXakn_article_7dU0nW_MNx3xY">
+                                    <p leos:origin="ec" xml:id="deletedXakn_article_7dU0nW_Ro3yjI">Point (a)</p>
                                 </content>
                             </point>
                         </list>
@@ -162,10 +161,10 @@
                 <article leos:deletable="false" leos:editable="false" leos:origin="ec" xml:id="akn_article_c4grpb">
                     <num leos:editable="false" leos:origin="ec" xml:id="akn_article_c4grpb_XPy4V4">Article 6</num>
                     <heading leos:origin="ec" xml:id="akn_article_c4grpb_Zy1UxV">Article heading...</heading>
-                    <paragraph leos:deletable="false" leos:depth="1" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="true" leos:softdate="2020-10-09T12:20:50.258+02:00" leos:softuser="jane" xml:id="deleted_akn_article_c4grpb-par1">
-                        <num leos:origin="ec" xml:id="deleted_akn_article_c4grpb_8nIP4g">1.</num>
-                        <content leos:origin="ec" xml:id="deleted_akn_article_c4grpb_Y7dXSX">
-                            <p leos:origin="ec" xml:id="deleted_akn_article_c4grpb_cb2msT">Article 6 - Paragraph 1</p>
+                    <paragraph leos:deletable="false" leos:depth="1" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="true" leos:softdate="2020-10-09T12:20:50.258+02:00" leos:softuser="jane" xml:id="deletedXakn_article_c4grpb-par1">
+                        <num leos:origin="ec" xml:id="deletedXakn_article_c4grpb_8nIP4g">1.</num>
+                        <content leos:origin="ec" xml:id="deletedXakn_article_c4grpb_Y7dXSX">
+                            <p leos:origin="ec" xml:id="deletedXakn_article_c4grpb_cb2msT">Article 6 - Paragraph 1</p>
                         </content>
                     </paragraph>
                 </article>
@@ -175,12 +174,12 @@
                 <heading leos:origin="ec" xml:id="art_1__heading">Scope</heading>
                 <paragraph leos:depth="1" leos:origin="ec" xml:id="art_1__para_1">
                     <num leos:origin="ec" xml:id="art_1__para_1__num">1.</num>
-                    <subparagraph leos:origin="ec" xml:id="art_1_4vUBUy">
-                        <content leos:origin="ec" xml:id="art_1_Thide8">
-                            <p leos:origin="ec" xml:id="art_1_z2qhqn">Article 1 Par 1</p>
-                        </content>
-                    </subparagraph>
                     <list leos:origin="ec" xml:id="art_1_z0GLE0">
+                        <subparagraph leos:origin="ec" refersTo="~_INP" xml:id="art_1_4vUBUy">
+                            <content leos:origin="ec" xml:id="art_1_Thide8">
+                                <p leos:origin="ec" xml:id="art_1_z2qhqn">Article 1 Par 1</p>
+                            </content>
+                        </subparagraph>
                         <point leos:origin="ec" xml:id="art_1_MLsvBK">
                             <num leos:origin="ec" xml:id="art_1_zq0BhR">(a)</num>
                             <content leos:origin="ec" xml:id="art_1_gZewcy">
@@ -189,12 +188,12 @@
                         </point>
                         <point leos:origin="ec" xml:id="art_1_TWqCUT">
                             <num leos:origin="ec" xml:id="art_1_g18kU4">(b)</num>
-                            <alinea leos:origin="ec" xml:id="art_1_SlgKmp">
-                                <content leos:origin="ec" xml:id="art_1_LXPO9t">
-                                    <p leos:origin="ec" xml:id="art_1_fk8ORa">Point (b)</p>
-                                </content>
-                            </alinea>
                             <list leos:origin="ec" xml:id="art_1_f7fCdM">
+                                <subparagraph leos:origin="ec" refersTo="~_INP" xml:id="art_1_SlgKmp">
+                                    <content leos:origin="ec" xml:id="art_1_LXPO9t">
+                                        <p leos:origin="ec" xml:id="art_1_fk8ORa">Point (b)</p>
+                                    </content>
+                                </subparagraph>
                                 <point leos:origin="ec" xml:id="art_1_TMg4vE">
                                     <num leos:origin="ec" xml:id="art_1_qP3QbH">(i)</num>
                                     <content leos:origin="ec" xml:id="art_1_XlNtaC">
@@ -203,12 +202,12 @@
                                 </point>
                                 <point leos:origin="ec" xml:id="art_1_1gzoJ8">
                                     <num leos:origin="ec" xml:id="art_1_IkPhdc">(ii)</num>
-                                    <alinea leos:origin="ec" xml:id="art_1_9AOtk2">
-                                        <content leos:origin="ec" xml:id="art_1_iH7k6x">
-                                            <p leos:origin="ec" xml:id="art_1_1O0aT6">Point (ii)</p>
-                                        </content>
-                                    </alinea>
                                     <list leos:origin="ec" xml:id="art_1_FWnakB">
+                                        <subparagraph leos:origin="ec" refersTo="~_INP" xml:id="art_1_9AOtk2">
+                                            <content leos:origin="ec" xml:id="art_1_iH7k6x">
+                                                <p leos:origin="ec" xml:id="art_1_1O0aT6">Point (ii)</p>
+                                            </content>
+                                        </subparagraph>
                                         <point leos:origin="ec" xml:id="art_1_UYApck">
                                             <num leos:origin="ec" xml:id="art_1_vTDn18">(1)</num>
                                             <content leos:origin="ec" xml:id="art_1_xWpe5l">
@@ -217,12 +216,12 @@
                                         </point>
                                         <point leos:origin="ec" xml:id="art_1_O8ARkm">
                                             <num leos:origin="ec" xml:id="art_1_I0CLAg">(2)</num>
-                                            <alinea leos:origin="ec" xml:id="art_1_b9kMWz">
-                                                <content leos:origin="ec" xml:id="art_1_jmVcCF">
-                                                    <p leos:origin="ec" xml:id="art_1_VHDLn1">Point (2)</p>
-                                                </content>
-                                            </alinea>
                                             <list leos:origin="ec" xml:id="art_1_hkHZha">
+                                                <subparagraph leos:origin="ec" refersTo="~_INP" xml:id="art_1_b9kMWz">
+                                                    <content leos:origin="ec" xml:id="art_1_jmVcCF">
+                                                        <p leos:origin="ec" xml:id="art_1_VHDLn1">Point (2)</p>
+                                                    </content>
+                                                </subparagraph>
                                                 <indent leos:origin="ec" xml:id="art_1_xTrRRv">
                                                     <num leos:origin="ec" xml:id="art_1_eJHpp1">-</num>
                                                     <content leos:origin="ec" xml:id="art_1_XYIc5o">
@@ -249,13 +248,13 @@
                 <heading leos:origin="ec" xml:id="akn_article_fDbNA5_8rm8Vp">Article heading...</heading>
                 <paragraph leos:depth="1" leos:origin="ec" xml:id="akn_article_fDbNA5_Eyuk15">
                     <num leos:origin="ec" xml:id="akn_article_fDbNA5_cKHvKe">1.</num>
-                    <subparagraph leos:origin="ec" xml:id="akn_article_fDbNA5_wJgVCP">
-                        <content leos:origin="ec" xml:id="akn_article_fDbNA5_i6wGkz">
-                            <p leos:origin="ec" xml:id="akn_article_fDbNA5_qpI40u">Article 2 Paragraph 1</p>
-                        </content>
-                    </subparagraph>
                     <list leos:origin="ec" xml:id="akn_article_fDbNA5_iUA5l4">
-                        <point leos:depth="1" leos:origin="ec" leos:softaction="move_from" leos:softactionroot="true" leos:softdate="2020-10-09T12:03:15.417+02:00" leos:softmove_from="moved_akn_article_fDbNA5_wb91We" leos:softmove_label="MOVED from Article 2(1), point (b)(iii)" leos:softuser="jane" xml:id="akn_article_fDbNA5_wb91We">
+                        <subparagraph leos:origin="ec" refersTo="~_INP" xml:id="akn_article_fDbNA5_wJgVCP">
+                            <content leos:origin="ec" xml:id="akn_article_fDbNA5_i6wGkz">
+                                <p leos:origin="ec" xml:id="akn_article_fDbNA5_qpI40u">Article 2 Paragraph 1</p>
+                            </content>
+                        </subparagraph>
+                        <point leos:depth="1" leos:origin="ec" leos:softaction="move_from" leos:softactionroot="true" leos:softdate="2020-10-09T12:03:15.417+02:00" leos:softmove_from="movedXakn_article_fDbNA5_wb91We" leos:softmove_label="MOVED from Article 2(1), point (b)(iii)" leos:softuser="jane" xml:id="akn_article_fDbNA5_wb91We">
                             <num leos:origin="cn" xml:id="akn_article_fDbNA5_wwVy6v">(-a)</num>
                             <content leos:origin="ec" xml:id="akn_article_fDbNA5_fKoN9x">
                                 <p leos:origin="ec" xml:id="akn_article_fDbNA5_KDIRxr">Point (iii)</p>
@@ -269,28 +268,28 @@
                         </point>
                         <point leos:origin="ec" xml:id="akn_article_fDbNA5_E81Txq">
                             <num leos:origin="ec" xml:id="akn_article_fDbNA5_ZHBzSe">(b)</num>
-                            <alinea leos:origin="ec" xml:id="akn_article_fDbNA5_iXQbvA">
-                                <content leos:origin="ec" xml:id="akn_article_fDbNA5_LJDNqC">
-                                    <p leos:origin="ec" xml:id="akn_article_fDbNA5_P06LiF">Point (b)</p>
-                                </content>
-                            </alinea>
                             <list leos:origin="ec" xml:id="akn_article_fDbNA5_4POUnv">
+                                <subparagraph leos:origin="ec" refersTo="~_INP" xml:id="akn_article_fDbNA5_iXQbvA">
+                                    <content leos:origin="ec" xml:id="akn_article_fDbNA5_LJDNqC">
+                                        <p leos:origin="ec" xml:id="akn_article_fDbNA5_P06LiF">Point (b)</p>
+                                    </content>
+                                </subparagraph>
                                 <point leos:origin="ec" xml:id="akn_article_fDbNA5_ntl7ky">
                                     <num leos:origin="ec" xml:id="akn_article_fDbNA5_ulorpt">(i)</num>
                                     <content leos:origin="ec" xml:id="akn_article_fDbNA5_MJwBZ7">
                                         <p leos:origin="ec" xml:id="akn_article_fDbNA5_dM42ZL">Point (i)</p>
                                     </content>
                                 </point>
-                                <point leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="true" leos:softdate="2020-10-09T12:04:47.101+02:00" leos:softuser="jane" xml:id="deleted_akn_article_fDbNA5_Q4ItKK">
-                                    <num leos:origin="ec" xml:id="deleted_akn_article_fDbNA5_oTvcRb">(ii)</num>
-                                    <content leos:origin="ec" xml:id="deleted_akn_article_fDbNA5_Y27tPz">
-                                        <p leos:origin="ec" xml:id="deleted_akn_article_fDbNA5_GsPqEp">Point (ii)</p>
+                                <point leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="true" leos:softdate="2020-10-09T12:04:47.101+02:00" leos:softuser="jane" xml:id="deletedXakn_article_fDbNA5_Q4ItKK">
+                                    <num leos:origin="ec" xml:id="deletedXakn_article_fDbNA5_oTvcRb">(ii)</num>
+                                    <content leos:origin="ec" xml:id="deletedXakn_article_fDbNA5_Y27tPz">
+                                        <p leos:origin="ec" xml:id="deletedXakn_article_fDbNA5_GsPqEp">Point (ii)</p>
                                     </content>
                                 </point>
-                                <point leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="move_to" leos:softactionroot="true" leos:softdate="2020-10-09T12:03:15.417+02:00" leos:softmove_label="MOVED to Article 2(1), point (-a)" leos:softmove_to="akn_article_fDbNA5_wb91We" leos:softuser="jane" xml:id="moved_akn_article_fDbNA5_wb91We">
-                                    <num leos:origin="ec" xml:id="moved_akn_article_fDbNA5_wwVy6v">(iii)</num>
-                                    <content leos:origin="ec" xml:id="moved_akn_article_fDbNA5_fKoN9x">
-                                        <p leos:origin="ec" xml:id="moved_akn_article_fDbNA5_KDIRxr">Point (iii)</p>
+                                <point leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="move_to" leos:softactionroot="true" leos:softdate="2020-10-09T12:03:15.417+02:00" leos:softmove_label="MOVED to Article 2(1), point (-a)" leos:softmove_to="akn_article_fDbNA5_wb91We" leos:softuser="jane" xml:id="movedXakn_article_fDbNA5_wb91We">
+                                    <num leos:origin="ec" xml:id="movedXakn_article_fDbNA5_wwVy6v">(iii)</num>
+                                    <content leos:origin="ec" xml:id="movedXakn_article_fDbNA5_fKoN9x">
+                                        <p leos:origin="ec" xml:id="movedXakn_article_fDbNA5_KDIRxr">Point (iii)</p>
                                     </content>
                                 </point>
                                 <point leos:depth="1" leos:origin="cn" leos:softaction="add" leos:softdate="2020-10-09T12:05:36.227+02:00" leos:softuser="jane" xml:id="akn_point_cQHOXc">
@@ -304,27 +303,27 @@
                     </list>
                 </paragraph>
             </article>
-            <article leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="true" leos:softdate="2020-10-09T12:06:43.158+02:00" leos:softuser="jane" xml:id="deleted_akn_article_Ovqypt">
-                <num leos:editable="false" leos:origin="ec" xml:id="deleted_akn_article_Ovqypt_T8oQse">Article 3</num>
-                <heading leos:origin="ec" xml:id="deleted_akn_article_Ovqypt_kReV3G">Article heading...</heading>
-                <paragraph leos:deletable="false" leos:depth="1" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="false" leos:softdate="2020-10-09T12:06:43.158+02:00" leos:softuser="jane" xml:id="deleted_akn_article_Ovqypt-par1">
-                    <num leos:origin="ec" xml:id="deleted_akn_article_Ovqypt_ZErOPM">1.</num>
-                    <subparagraph leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="false" leos:softdate="2020-10-09T12:06:43.158+02:00" leos:softuser="jane" xml:id="deleted_akn_article_Ovqypt_doleDR">
-                        <content leos:origin="ec" xml:id="deleted_akn_article_Ovqypt_lhmyUQ">
-                            <p leos:origin="ec" xml:id="deleted_akn_article_Ovqypt_qy1xPa">Article 3 Paragraph 3</p>
-                        </content>
-                    </subparagraph>
-                    <list leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="false" leos:softdate="2020-10-09T12:06:43.158+02:00" leos:softuser="jane" xml:id="deleted_akn_article_Ovqypt_PYchd8">
-                        <point leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="false" leos:softdate="2020-10-09T12:06:43.158+02:00" leos:softuser="jane" xml:id="deleted_akn_article_Ovqypt_ZJ6dVS">
-                            <num leos:origin="ec" xml:id="deleted_akn_article_Ovqypt_y3aRwP">(a)</num>
-                            <content leos:origin="ec" xml:id="deleted_akn_article_Ovqypt_7aenmJ">
-                                <p leos:origin="ec" xml:id="deleted_akn_article_Ovqypt_XplHpa">Point (a)</p>
+            <article leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="true" leos:softdate="2020-10-09T12:06:43.158+02:00" leos:softuser="jane" xml:id="deletedXakn_article_Ovqypt">
+                <num leos:editable="false" leos:origin="ec" xml:id="deletedXakn_article_Ovqypt_T8oQse">Article 3</num>
+                <heading leos:origin="ec" xml:id="deletedXakn_article_Ovqypt_kReV3G">Article heading...</heading>
+                <paragraph leos:deletable="false" leos:depth="1" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="false" leos:softdate="2020-10-09T12:06:43.158+02:00" leos:softuser="jane" xml:id="deletedXakn_article_Ovqypt-par1">
+                    <num leos:origin="ec" xml:id="deletedXakn_article_Ovqypt_ZErOPM">1.</num>
+                    <list leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="false" leos:softdate="2020-10-09T12:06:43.158+02:00" leos:softuser="jane" xml:id="deletedXakn_article_Ovqypt_PYchd8">
+                        <subparagraph leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="false" leos:softdate="2020-10-09T12:06:43.158+02:00" leos:softuser="jane" refersTo="~_INP" xml:id="deletedXakn_article_Ovqypt_doleDR">
+                            <content leos:origin="ec" xml:id="deletedXakn_article_Ovqypt_lhmyUQ">
+                                <p leos:origin="ec" xml:id="deletedXakn_article_Ovqypt_qy1xPa">Article 3 Paragraph 3</p>
+                            </content>
+                        </subparagraph>
+                        <point leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="false" leos:softdate="2020-10-09T12:06:43.158+02:00" leos:softuser="jane" xml:id="deletedXakn_article_Ovqypt_ZJ6dVS">
+                            <num leos:origin="ec" xml:id="deletedXakn_article_Ovqypt_y3aRwP">(a)</num>
+                            <content leos:origin="ec" xml:id="deletedXakn_article_Ovqypt_7aenmJ">
+                                <p leos:origin="ec" xml:id="deletedXakn_article_Ovqypt_XplHpa">Point (a)</p>
                             </content>
                         </point>
-                        <point leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="false" leos:softdate="2020-10-09T12:06:43.158+02:00" leos:softuser="jane" xml:id="deleted_akn_article_Ovqypt_5hJRv8">
-                            <num leos:origin="ec" xml:id="deleted_akn_article_Ovqypt_YrI6TB">(b)</num>
-                            <content leos:origin="ec" xml:id="deleted_akn_article_Ovqypt_rVQo7C">
-                                <p leos:origin="ec" xml:id="deleted_akn_article_Ovqypt_YpAyuQ">Point(b)</p>
+                        <point leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="false" leos:softdate="2020-10-09T12:06:43.158+02:00" leos:softuser="jane" xml:id="deletedXakn_article_Ovqypt_5hJRv8">
+                            <num leos:origin="ec" xml:id="deletedXakn_article_Ovqypt_YrI6TB">(b)</num>
+                            <content leos:origin="ec" xml:id="deletedXakn_article_Ovqypt_rVQo7C">
+                                <p leos:origin="ec" xml:id="deletedXakn_article_Ovqypt_YpAyuQ">Point(b)</p>
                             </content>
                         </point>
                     </list>
@@ -341,12 +340,12 @@
                         <heading leos:origin="ec" xml:id="akn_article_oVJeL8_4SZOR4">Article heading...</heading>
                         <paragraph leos:depth="1" leos:origin="ec" xml:id="akn_article_oVJeL8-par1">
                             <num leos:origin="ec" xml:id="akn_article_oVJeL8_hV4FQL">1.</num>
-                            <subparagraph leos:origin="ec" xml:id="akn_article_oVJeL8_YzfgrA">
-                                <content leos:origin="ec" xml:id="akn_article_oVJeL8_dk1Gge">
-                                    <p leos:origin="ec" xml:id="akn_article_oVJeL8_Ubkw3B">Article 4 - Paragraph 1</p>
-                                </content>
-                            </subparagraph>
                             <list leos:origin="ec" xml:id="akn_article_oVJeL8_ybdDZW">
+                                <subparagraph leos:origin="ec" refersTo="~_INP" xml:id="akn_article_oVJeL8_YzfgrA">
+                                    <content leos:origin="ec" xml:id="akn_article_oVJeL8_dk1Gge">
+                                        <p leos:origin="ec" xml:id="akn_article_oVJeL8_Ubkw3B">Article 4 - Paragraph 1</p>
+                                    </content>
+                                </subparagraph>
                                 <point leos:origin="ec" xml:id="akn_article_oVJeL8_DAQFCJ">
                                     <num leos:origin="ec" xml:id="akn_article_oVJeL8_BTEAd3">(a)</num>
                                     <content leos:origin="ec" xml:id="akn_article_oVJeL8_CT6Tb7">
@@ -355,12 +354,12 @@
                                 </point>
                                 <point leos:origin="ec" xml:id="akn_article_oVJeL8_UYQSos">
                                     <num leos:origin="ec" xml:id="akn_article_oVJeL8_5BSNcf">(b)</num>
-                                    <alinea leos:origin="ec" xml:id="akn_article_oVJeL8_vAbSSv">
-                                        <content leos:origin="ec" xml:id="akn_article_oVJeL8_P61OOe">
-                                            <p leos:origin="ec" xml:id="akn_article_oVJeL8_wnfiQo">Point (b)</p>
-                                        </content>
-                                    </alinea>
                                     <list leos:origin="ec" xml:id="akn_article_oVJeL8_lPdQQB">
+                                        <subparagraph leos:origin="ec" refersTo="~_INP" xml:id="akn_article_oVJeL8_vAbSSv">
+                                            <content leos:origin="ec" xml:id="akn_article_oVJeL8_P61OOe">
+                                                <p leos:origin="ec" xml:id="akn_article_oVJeL8_wnfiQo">Point (b)</p>
+                                            </content>
+                                        </subparagraph>
                                         <point leos:origin="ec" xml:id="akn_article_oVJeL8_oGPPzs">
                                             <num leos:origin="ec" xml:id="akn_article_oVJeL8_FAsXBR">(i)</num>
                                             <content leos:origin="ec" xml:id="akn_article_oVJeL8_t7Fo2O">
@@ -381,8 +380,8 @@
                     <chapter leos:origin="ec" xml:id="cha_q78MwU">
                         <num leos:origin="ec" xml:id="akn_QhsLui">Chapter 1</num>
                         <heading leos:origin="ec" xml:id="akn_4Eg2IC">Chapter heading...</heading>
-                        <section leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="move_to" leos:softactionroot="true" leos:softdate="2020-10-09T12:02:21.956+02:00" leos:softmove_label="MOVED to Section #" leos:softmove_to="akn_section_PeBKFV" leos:softuser="jane" xml:id="moved_akn_section_PeBKFV">
-                            <num leos:origin="ec" xml:id="moved_akn_SALxLC">Section 1</num>
+                        <section leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="move_to" leos:softactionroot="true" leos:softdate="2020-10-09T12:02:21.956+02:00" leos:softmove_label="MOVED to Section #" leos:softmove_to="akn_section_PeBKFV" leos:softuser="jane" xml:id="movedXakn_section_PeBKFV">
+                            <num leos:origin="ec" xml:id="movedXakn_SALxLC">Section 1</num>
                         </section>
                         <article leos:deletable="false" leos:editable="false" leos:origin="ec" xml:id="akn_article_KVwRsO">
                             <num leos:editable="false" leos:origin="ec" xml:id="akn_article_KVwRsO_aBIyaG">Article 7
@@ -390,13 +389,13 @@
                             <heading leos:origin="ec" xml:id="akn_article_KVwRsO_zds3fN">Article heading...</heading>
                             <paragraph leos:depth="1" leos:origin="ec" xml:id="akn_article_KVwRsO-par1">
                                 <num leos:origin="ec" xml:id="akn_article_KVwRsO_HIlOSn">1.</num>
-                                <subparagraph leos:origin="ec" xml:id="akn_article_KVwRsO_kkqCkQ">
-                                    <content leos:origin="ec" xml:id="akn_article_KVwRsO_F1OA9m">
-                                        <p leos:origin="ec" xml:id="akn_article_KVwRsO_WRurGM">Article 7 - Paragraph 1
-                                        </p>
-                                    </content>
-                                </subparagraph>
                                 <list leos:origin="ec" xml:id="akn_article_KVwRsO_qyScGd">
+                                    <subparagraph leos:origin="ec" refersTo="~_INP" xml:id="akn_article_KVwRsO_kkqCkQ">
+                                        <content leos:origin="ec" xml:id="akn_article_KVwRsO_F1OA9m">
+                                            <p leos:origin="ec" xml:id="akn_article_KVwRsO_WRurGM">Article 7 - Paragraph 1
+                                            </p>
+                                        </content>
+                                    </subparagraph>
                                     <point leos:origin="ec" xml:id="akn_article_KVwRsO_vxo1ea">
                                         <num leos:origin="ec" xml:id="akn_article_KVwRsO_YqrGM1">(a)</num>
                                         <content leos:origin="ec" xml:id="akn_article_KVwRsO_qEkfS1">
@@ -412,21 +411,21 @@
                             <heading leos:origin="ec" xml:id="akn_article_z437jN_kH8RqK">Article heading...</heading>
                             <paragraph leos:depth="1" leos:origin="ec" xml:id="akn_article_z437jN-par1">
                                 <num leos:origin="ec" xml:id="akn_article_z437jN_IhSair">1.</num>
-                                <subparagraph leos:origin="ec" leos:softaction="trans" leos:softactionroot="true" leos:softdate="2020-10-09T11:59:34.842+02:00" leos:softuser="jane" xml:id="transformed_akn_article_z437jN-par1">
-                                    <content leos:origin="ec" xml:id="akn_article_z437jN_Bm8Z2k">
-                                        <p leos:origin="ec" xml:id="akn_article_z437jN_nOzbLD">Article 8 - Paragraph 1
-                                        </p>
-                                    </content>
-                                </subparagraph>
                                 <list leos:origin="cn" leos:softaction="add" leos:softactionroot="true" leos:softdate="2020-10-09T11:59:34.841+02:00" leos:softuser="jane" xml:id="lis_gtMYrZ">
+                                    <subparagraph leos:origin="ec" leos:softaction="trans" leos:softactionroot="true" leos:softdate="2020-10-09T11:59:34.842+02:00" leos:softuser="jane" refersTo="~_INP" xml:id="transformedXakn_article_z437jN-par1">
+                                        <content leos:origin="ec" xml:id="akn_article_z437jN_Bm8Z2k">
+                                            <p leos:origin="ec" xml:id="akn_article_z437jN_nOzbLD">Article 8 - Paragraph 1
+                                            </p>
+                                        </content>
+                                    </subparagraph>
                                     <point leos:origin="cn" leos:softaction="add" leos:softactionroot="true" leos:softdate="2020-10-09T11:59:34.841+02:00" leos:softuser="jane" xml:id="ckg22vo8n0005ao24t217hqkb">
                                         <num leos:origin="cn" xml:id="akn_article_z437jN_jmb4mJ">(a)</num>
-                                        <alinea leos:origin="cn" leos:softaction="add" leos:softactionroot="true" leos:softdate="2020-10-09T11:59:34.841+02:00" leos:softuser="jane" xml:id="akn_alinea_3HjFpa">
-                                            <content xml:id="akn_article_z437jN_KbmSWL">
-                                                <p xml:id="akn_article_z437jN_jqz8Fl">Text...</p>
-                                            </content>
-                                        </alinea>
                                         <list leos:depth="3" leos:origin="cn" leos:softaction="add" leos:softactionroot="true" leos:softdate="2020-10-09T11:59:34.841+02:00" leos:softuser="jane" xml:id="lis_gw8frL">
+                                            <subparagraph leos:origin="cn" leos:softaction="add" leos:softactionroot="true" leos:softdate="2020-10-09T11:59:34.841+02:00" leos:softuser="jane" refersTo="~_INP" xml:id="akn_alinea_3HjFpa">
+                                                <content xml:id="akn_article_z437jN_KbmSWL">
+                                                    <p xml:id="akn_article_z437jN_jqz8Fl">Text...</p>
+                                                </content>
+                                            </subparagraph>
                                             <point leos:origin="cn" leos:softaction="add" leos:softdate="2020-10-09T11:59:34.849+02:00" leos:softuser="jane" xml:id="akn_point_XwCTkB">
                                                 <num leos:editable="false" xml:id="akn_article_z437jN_H039Xs">(i)</num>
                                                 <content xml:id="akn_article_z437jN_2xFFi3">
@@ -438,16 +437,16 @@
                                 </list>
                             </paragraph>
                         </article>
-                        <article leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="true" leos:softdate="2020-10-09T11:59:34.842+02:00" leos:softuser="jane" xml:id="deleted_akn_article_3iyYya">
-                            <num leos:editable="false" leos:origin="ec" xml:id="deleted_akn_article_3iyYya_cYAQRW">
+                        <article leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="true" leos:softdate="2020-10-09T11:59:34.842+02:00" leos:softuser="jane" xml:id="deletedXakn_article_3iyYya">
+                            <num leos:editable="false" leos:origin="ec" xml:id="deletedXakn_article_3iyYya_cYAQRW">
                                 Article 9
                             </num>
-                            <heading leos:origin="ec" xml:id="deleted_akn_article_3iyYya_YtZhpP">Article heading...
+                            <heading leos:origin="ec" xml:id="deletedXakn_article_3iyYya_YtZhpP">Article heading...
                             </heading>
-                            <paragraph leos:deletable="false" leos:depth="1" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="false" leos:softdate="2020-10-09T11:59:34.842+02:00" leos:softuser="jane" xml:id="deleted_akn_article_3iyYya-par1">
-                                <num leos:origin="ec" xml:id="deleted_akn_article_3iyYya_xfTvGL">1.</num>
-                                <content leos:origin="ec" xml:id="deleted_akn_article_3iyYya_MGA7Hj">
-                                    <p leos:origin="ec" xml:id="deleted_akn_article_3iyYya_lOCMaM">Article 9 - Paragraph 1</p>
+                            <paragraph leos:deletable="false" leos:depth="1" leos:editable="false" leos:origin="ec" leos:softaction="del" leos:softactionroot="false" leos:softdate="2020-10-09T11:59:34.842+02:00" leos:softuser="jane" xml:id="deletedXakn_article_3iyYya-par1">
+                                <num leos:origin="ec" xml:id="deletedXakn_article_3iyYya_xfTvGL">1.</num>
+                                <content leos:origin="ec" xml:id="deletedXakn_article_3iyYya_MGA7Hj">
+                                    <p leos:origin="ec" xml:id="deletedXakn_article_3iyYya_lOCMaM">Article 9 - Paragraph 1</p>
                                 </content>
                             </paragraph>
                         </article>

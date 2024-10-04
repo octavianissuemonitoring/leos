@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -41,6 +41,7 @@ define(function leosListCrossHeadingHelper(require) {
         }
         if (rootElt && currentConfig.rootEltCrossheadingType == "none") {
             rootElt.setAttribute(leosPluginUtils.DATA_AKN_ELEMENT, leosPluginUtils.POINT);
+            rootElt.setAttribute(leosPluginUtils.DATA_AKN_NAME, leosPluginUtils.POINT);
             rootElt.removeAttribute(leosPluginUtils.CROSSHEADING_LIST_ATTR);
             rootElt.removeAttribute(leosPluginUtils.DATA_AKN_NUM);
             rootElt.removeAttribute(leosPluginUtils.DATA_INDENT_LEVEL_ATTR);
@@ -52,6 +53,7 @@ define(function leosListCrossHeadingHelper(require) {
             leosPluginUtils.setCrossheadingIndentAttribute(rootElt, indentLevel);
             rootElt.setAttribute(leosPluginUtils.CROSSHEADING_LIST_ATTR, currentConfig.rootEltCrossheadingType);
             rootElt.setAttribute(leosPluginUtils.DATA_AKN_ELEMENT, leosPluginUtils.CROSSHEADING);
+            rootElt.setAttribute(leosPluginUtils.DATA_AKN_NAME, leosPluginUtils.CROSSHEADING);
             rootElt.removeAttribute(leosPluginUtils.DATA_AKN_NUM);
             rootElt.removeAttribute(DATA_AKN_NUM_ID);
             rootElt.removeAttribute(DATA_AKN_NUM_ORIGIN);

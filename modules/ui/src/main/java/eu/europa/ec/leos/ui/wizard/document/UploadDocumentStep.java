@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -19,9 +19,11 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.stream.Stream;
 
+import eu.europa.ec.leos.domain.common.Result;
 import eu.europa.ec.leos.domain.vo.ValidationVO;
 import eu.europa.ec.leos.ui.wizard.ErrorResolver;
 import eu.europa.ec.leos.web.event.view.repository.PostProcessingDocumentEvent;
+import eu.europa.ec.leos.web.event.view.repository.ShowPostProcessingResultEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -138,7 +140,10 @@ class UploadDocumentStep extends CustomComponent implements WizardStep, Upload.S
                             file = File.createTempFile(filename,
                                     filename.contains(".") ? filename.substring(filename.lastIndexOf("."), filename.length()) : "");
                             if (!file.exists()) {
-                                file.createNewFile();
+                                boolean isFileCreated = file.createNewFile();
+                                if(!isFileCreated){
+                                    LOG.info("File was not created {}", filename);
+                                }
                             }
                             outputFile = new FileOutputStream(file);
                         } catch (IOException e) {
@@ -246,6 +251,14 @@ class UploadDocumentStep extends CustomComponent implements WizardStep, Upload.S
 
     private void validateProposal(DocumentVO document) {
         eventBus.post(new ValidateProposalEvent(document));
+    }
+
+    @Subscribe
+    void showPostProcessingResult(ShowPostProcessingResultEvent event) {
+        Result<String> postProcessingResult = event.getResult();
+        if (postProcessingResult.isError()) {
+            fileName.setValue(messageHelper.getMessage("wizard.document.upload.error.post.processing"));
+        }
     }
 
     @Subscribe

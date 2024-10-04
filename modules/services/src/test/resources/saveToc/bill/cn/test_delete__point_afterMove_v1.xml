@@ -14,19 +14,19 @@
                     <list leos:origin="ec" xml:id="_art_1_VqBxls">
                         <point leos:deletable="false" leos:editable="false" leos:origin="ec" leos:softaction="move_to" leos:softactionroot="true"
                                leos:softdate="2022-07-18T12:58:05.309+02:00" leos:softmove_label="MOVED to Article 1(1), point (b)(ia)"
-                               leos:softmove_to="_art_1_9Xrkmo" leos:softuser="DOE Jane(DGT)" xml:id="moved__art_1_9Xrkmo">
-                            <num leos:origin="ec" xml:id="moved__art_1_YEYSDb">(a)</num>
-                            <content leos:origin="ec" xml:id="moved__art_1_6vBqoh">
-                                <p leos:origin="ec" xml:id="moved__art_1_jQm45I">Point a of Article 1</p>
+                               leos:softmove_to="_art_1_9Xrkmo" leos:softuser="DOE Jane(DGT)" xml:id="movedX_art_1_9Xrkmo">
+                            <num leos:origin="ec" xml:id="movedX_art_1_YEYSDb">(a)</num>
+                            <content leos:origin="ec" xml:id="movedX_art_1_6vBqoh">
+                                <p leos:origin="ec" xml:id="movedX_art_1_jQm45I">Point a of Article 1</p>
                             </content>
                         </point>
                         <point leos:origin="ec" xml:id="_art_1_d5lxNW">
                             <num leos:origin="ec" xml:id="_art_1_T1FuHf">(b)</num>
-                            <alinea leos:origin="ec" xml:id="_art_1_BmSjxA">
+                            <subparagraph leos:origin="ec" xml:id="_art_1_BmSjxA">
                                 <content leos:origin="ec" xml:id="_art_1_liLUFO">
                                     <p leos:origin="ec" xml:id="_art_1_ckf6MW">Point b of Article 1</p>
                                 </content>
-                            </alinea>
+                            </subparagraph>
                             <list leos:origin="ec" xml:id="_art_1_Avh2dF">
                                 <point leos:origin="ec" xml:id="_art_1_DoFXZB">
                                     <num leos:origin="ec" xml:id="_art_1_QUO4dw">(i)</num>
@@ -35,7 +35,7 @@
                                     </content>
                                 </point>
                                 <point leos:origin="ec" leos:softaction="move_from" leos:softactionroot="true" leos:softdate="2022-07-18T12:58:05.310+02:00"
-                                       leos:softmove_from="moved__art_1_9Xrkmo" leos:softmove_label="MOVED from Article 1(1), point (a)"
+                                       leos:softmove_from="movedX_art_1_9Xrkmo" leos:softmove_label="MOVED from Article 1(1), point (a)"
                                        leos:softuser="DOE Jane(DGT)" xml:id="_art_1_9Xrkmo">
                                     <num leos:origin="cn" xml:id="_art_1_YEYSDb">(ia)</num>
                                     <content leos:origin="ec" xml:id="_art_1_6vBqoh">

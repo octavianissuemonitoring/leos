@@ -53,6 +53,7 @@ public class LeosInMemoryServiceFactory extends InMemoryServiceFactoryImpl {
         PROPS_KEY_MAPPING.put("milestoneComments", "leos:milestoneComments");
         PROPS_KEY_MAPPING.put("initialCreatedBy", "leos:initialCreatedBy");
         PROPS_KEY_MAPPING.put("initialCreationDate", "leos:initialCreationDate");
+        PROPS_KEY_MAPPING.put("liveDiffingRequired", "leos:liveDiffingRequired");
         // leos COMMON metadata properties
         PROPS_KEY_MAPPING.put("metadata.docTemplate", "metadata:docTemplate");
         PROPS_KEY_MAPPING.put("metadata.docStage", "metadata:docStage");
@@ -70,6 +71,7 @@ public class LeosInMemoryServiceFactory extends InMemoryServiceFactoryImpl {
         PROPS_KEY_MAPPING.put("metadata.annex.docIndex", "annex:docIndex");
         PROPS_KEY_MAPPING.put("metadata.annex.docNumber", "annex:docNumber");
         PROPS_KEY_MAPPING.put("metadata.annex.docTitle", "annex:docTitle");
+        PROPS_KEY_MAPPING.put("metadata.annex.clonedRef", "annex:clonedRef");
     }
 
     private static final Map<String, Class> PROPS_TYPE_MAPPING = new HashMap<>();
@@ -80,6 +82,7 @@ public class LeosInMemoryServiceFactory extends InMemoryServiceFactoryImpl {
         PROPS_TYPE_MAPPING.put("leos:milestoneComments", List.class);
         PROPS_TYPE_MAPPING.put("leos:initialCreationDate", GregorianCalendar.class);
         PROPS_TYPE_MAPPING.put("metadata:eeaRelevance", Boolean.class);
+        PROPS_TYPE_MAPPING.put("leos:liveDiffingRequired", Boolean.class);
     }
 
     private static final String ENABLED = ".enabled";

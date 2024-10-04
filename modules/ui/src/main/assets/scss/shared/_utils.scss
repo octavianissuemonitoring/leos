@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /**
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -44,6 +44,10 @@ $EDITOR_MARGIN_OFFSET: 40px;
     }
 }
 
+%editorDeletedElementsTextStyle {
+    text-decoration: line-through;
+}
+
 %editorContentColor {
     //Styles for Non-editable Elements
     *[contenteditable="false"] {
@@ -59,6 +63,14 @@ $EDITOR_MARGIN_OFFSET: 40px;
         text-decoration: line-through;
         color: $GREY_COLOR;
     }
+
+    //strike-through deleted elements [core#147]
+    [contenteditable="false"][data-akn-attr-softaction="del"][id^="deleted_"] {
+       @extend %editorDeletedElementsTextStyle;
+    }
+    ol > li[id^="deleted_"]:before   {
+        @extend %editorDeletedElementsTextStyle;
+    }
 }
 
 %editorFocus {
@@ -67,11 +79,18 @@ $EDITOR_MARGIN_OFFSET: 40px;
         border-color: $BLUE_BORDER_COLOR;
         margin-top: $EDITOR_MARGIN_OFFSET;
     }
-
     &.leos-editor-focus-double {
         background-color: $W_BG_COLOR;
         border-color: $BLUE_BORDER_COLOR;
         margin-top: 2 * $EDITOR_MARGIN_OFFSET;
+    }
+    &.leos-editor-focus-first {
+        background-color: $W_BG_COLOR;
+        border-color: $BLUE_BORDER_COLOR;
+    }
+    &.leos-editor-focus-first-double {
+        background-color: $W_BG_COLOR;
+        border-color: $BLUE_BORDER_COLOR;
     }
 }
 

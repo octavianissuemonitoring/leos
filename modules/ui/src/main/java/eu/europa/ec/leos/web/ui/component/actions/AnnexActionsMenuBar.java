@@ -1,5 +1,6 @@
 package eu.europa.ec.leos.web.ui.component.actions;
 
+import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
 import org.apache.cxf.common.util.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,27 +30,24 @@ public class AnnexActionsMenuBar extends CommonActionsMenuBar {
     private MenuItem switchStructure;
     private MenuItem createExportPackageItem;
 
+    private boolean isSwitchStructureVisible;
     @Autowired
-    public AnnexActionsMenuBar(MessageHelper messageHelper, EventBus eventBus) {
-        super(messageHelper, eventBus);
+    public AnnexActionsMenuBar(MessageHelper messageHelper, EventBus eventBus, ConfigurationHelper cfgHelper) {
+        super(messageHelper, eventBus, cfgHelper);
     }
 
-    @Override
-    protected void buildViewActions() {
-        LOG.debug("Building View actions group...");
-        addCustomSeparator(messageHelper.getMessage("menu.actions.separator.view"));
-    }
-    
     @Subscribe
     public void buildStructureChangeAction(AddStructureChangeMenuEvent event) {
         LOG.debug("Building annex actions menu item...");
         mainMenuItem.removeChild(annexActionSeparator);
         mainMenuItem.removeChild(switchStructure);
-        annexActionSeparator = addCustomSeparator(messageHelper.getMessage("menu.annex.action"));
-        AnnexStructureType switchStructureType = getSwitchStructureType(event.getStructureType());
-        //Structure change
-        switchStructure = createMenuItem(messageHelper.getMessage("menu.actions.separator.structure.change." + switchStructureType.getType()),
-                selectedItem -> switchStructure(switchStructureType));
+        if(isSwitchStructureVisible) {
+            annexActionSeparator = addCustomSeparator(messageHelper.getMessage("menu.annex.action"));
+            AnnexStructureType switchStructureType = getSwitchStructureType(event.getStructureType());
+            //Structure change
+            switchStructure = createMenuItem(messageHelper.getMessage("menu.actions.separator.structure.change." + switchStructureType.getType()),
+                    selectedItem -> switchStructure(switchStructureType));
+        }
     }
     
     private void switchStructure(AnnexStructureType structureType) {
@@ -69,14 +67,14 @@ public class AnnexActionsMenuBar extends CommonActionsMenuBar {
     }
     
     private AnnexStructureType getSwitchStructureType(AnnexStructureType structureType) {
-        return (structureType.getType() == AnnexStructureType.LEVEL.getType()) ? AnnexStructureType.ARTICLE : AnnexStructureType.LEVEL;
+        return AnnexStructureType.LEVEL.getType().equals(structureType.getType())  ? AnnexStructureType.ARTICLE : AnnexStructureType.LEVEL;
     }
     
     @Override
     protected void initDropDownMenu() {
         buildVersionActions();
         buildExportPackageActions();
-        //buildStructureChangeAction();
+        buildRenumberingActions();
         buildViewActions();
     }
 
@@ -94,6 +92,10 @@ public class AnnexActionsMenuBar extends CommonActionsMenuBar {
 
     public void setExportPackageVisible(boolean visible) {
         createExportPackageItem.setVisible(visible);
+    }
+
+    public void setSwitchStructureVisible(boolean visible) {
+        isSwitchStructureVisible = visible;
     }
 
 }

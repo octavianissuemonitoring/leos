@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -37,10 +37,13 @@ define(function leosIndentMandatePluginModule(require) {
     const PARAGRAPH = "paragraph";
     const LEVEL = "level";
     const ITEMS_SELECTOR = leosPluginUtils.LIST + "," + NUMBERED_ITEM + "," + UNUMBERED_ITEM;
+    let LOCAL_MAX_LEVEL_LIST;
+    let LOCAL_MAX_LEVEL_LIST_DEPTH;
 
     let modeRealTimeIndent = true;
 
     let indentationStatus = {
+        indentAllowed: true,
         original: {
             num: undefined,
             level: -1,
@@ -80,7 +83,7 @@ define(function leosIndentMandatePluginModule(require) {
         init: function init(editor) {
             let globalHelpers = CKEDITOR.plugins.indent;
             modeRealTimeIndent = true;
-
+            setMaxListLevel(editor);
             resetIndentStatus();
             
             // Register commands.
@@ -123,6 +126,9 @@ define(function leosIndentMandatePluginModule(require) {
                     refresh: this.isIndent ?
                         function(editor, path) {
                             _initIndentStatus(editor);
+                            if (!indentationStatus.indentAllowed) {
+                                return TRISTATE_DISABLED;
+                            }
                             if (this.getContext(path) == null) {
                                 return;
                             }
@@ -135,6 +141,9 @@ define(function leosIndentMandatePluginModule(require) {
                             }
                         } : function(editor, path) {
                             _initIndentStatus(editor);
+                            if (!indentationStatus.indentAllowed) {
+                                return TRISTATE_DISABLED;
+                            }
                             if (this.getContext(path) == null) {
                                 return;
                             }
@@ -163,10 +172,15 @@ define(function leosIndentMandatePluginModule(require) {
         }
     };
 
+    function setMaxListLevel(editor) {
+        LOCAL_MAX_LEVEL_LIST = leosPluginUtils.getMaxListLevel(editor);
+        LOCAL_MAX_LEVEL_LIST_DEPTH = leosPluginUtils.getMaxListLevelDepth(editor);
+    }
+
     function aknIndent(editor) {
         const prevLevel = indentationStatus.current.level;
         // Do Indent
-        if (this.isIndent && (indentationStatus.current.level < leosPluginUtils.MAX_LIST_LEVEL || !indentationStatus.current.numbered)) {
+        if (this.isIndent && (indentationStatus.current.level < LOCAL_MAX_LEVEL_LIST || !indentationStatus.current.numbered)) {
             if (indentationStatus.current.move < 0) {
                 indentationStatus.current.numbered = indentationStatus.current.prevNumbered.pop();
 
@@ -248,13 +262,34 @@ define(function leosIndentMandatePluginModule(require) {
             if (leosPluginUtils.isSubpoint(editor) && leosPluginUtils.isFirstChild(editor)) {
                 source = $(editor.element.$).parents(NUMBERED_ITEM).first();
             }
+            // means that this element is not included in paragraph, point or indent, indentation should be disabled
+            if (!source || source.length == 0
+                || ($(editor.element.$).parents(NUMBERED_ITEM).length == 0 && leosPluginUtils.isFirstSubParagraph(editor))) {
+                indentationStatus.indentAllowed = false;
+                return;
+            } else {
+                indentationStatus.indentAllowed = true;
+            }
             indentationStatus.original.realPosition = source.index();
-            indentationStatus.original.position = source.prevAll(ITEMS_SELECTOR).length;
             indentationStatus.original.parent = source.parent().attr('id');
             indentationStatus.current.level = indentationStatus.original.level;
             indentationStatus.original.num = leosPluginUtils.getCurrentNumValue(editor);
             indentationStatus.original.numbered = !(leosPluginUtils.isSubpoint(editor) && !leosPluginUtils.isFirstChild(editor));
+            if (leosPluginUtils.isUnumberedHtmlParagraph(editor)) {
+                indentationStatus.original.numbered = false;
+            }
             indentationStatus.current.numbered = indentationStatus.original.numbered;
+            if (indentationStatus.original.numbered) {
+                indentationStatus.original.position = source.prevAll(NUMBERED_ITEM).length;
+            } else {
+                indentationStatus.original.position = source.prevAll(ITEMS_SELECTOR).length;
+            }
+            if (!indentationStatus.original.position
+                && source.parent().prop("tagName").toLowerCase() == leosPluginUtils.LIST
+                && !indentationStatus.current.numbered) {
+                indentationStatus.original.parent = source.parent().parent().attr('id');
+                indentationStatus.original.position = source.parent().prevAll(ITEMS_SELECTOR).length;
+            }
         }
     }
 
@@ -278,7 +313,7 @@ define(function leosIndentMandatePluginModule(require) {
 
         if (!ol.length
             || !(_checkParentAndPosition())
-            || (leosPluginUtils.isListDepthMoreThanThreshold(indentationStatus, leosPluginUtils.MAX_LEVEL_LIST_DEPTH))) {
+            || (leosPluginUtils.isListDepthMoreThanThreshold(indentationStatus, LOCAL_MAX_LEVEL_LIST_DEPTH))) {
             return false;
         } else {
             return true;
@@ -288,7 +323,7 @@ define(function leosIndentMandatePluginModule(require) {
     function _checkParentAndPosition() {
         let prevSibling = undefined;
 
-        const currentParent = $('#' + indentationStatus.original.parent);
+        let currentParent = $('#' + indentationStatus.original.parent);
         if (!indentationStatus.original.position && currentParent.prop("tagName").toLowerCase() != LEVEL) {
             return false;
         }
@@ -298,6 +333,11 @@ define(function leosIndentMandatePluginModule(require) {
             parentChildren = currentParent.children(ITEMS_SELECTOR);
         }
         prevSibling = $(parentChildren[indentationStatus.original.position - 1]);
+        if (!!prevSibling.attr(leosPluginUtils.LEOS_SOFTACTION)
+            && (prevSibling.attr(leosPluginUtils.LEOS_SOFTACTION) == leosPluginUtils.DEL
+                || prevSibling.attr(leosPluginUtils.LEOS_SOFTACTION) == leosPluginUtils.MOVETO)) {
+            return false;
+        }
 
         let currentParentDepth = 0;
         if (!prevSibling.length && currentParent.prop("tagName").toLowerCase() == LEVEL) {

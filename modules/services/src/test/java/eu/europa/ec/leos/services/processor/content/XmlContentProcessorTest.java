@@ -5,18 +5,24 @@ import eu.europa.ec.leos.i18n.MandateMessageHelper;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.user.Entity;
 import eu.europa.ec.leos.model.user.User;
+import eu.europa.ec.leos.repository.store.ConfigurationRepository;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.clone.CloneContext;
 import eu.europa.ec.leos.services.label.ReferenceLabelService;
+import eu.europa.ec.leos.services.structure.StructureService;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
+import eu.europa.ec.leos.services.structure.lang.LanguageGroupService;
+import eu.europa.ec.leos.services.structure.lang.LanguageMapHolder;
 import eu.europa.ec.leos.services.template.TemplateStructureService;
-import eu.europa.ec.leos.services.toc.StructureContext;
-import eu.europa.ec.leos.services.toc.StructureServiceImpl;
+import eu.europa.ec.leos.services.structure.StructureContext;
+import eu.europa.ec.leos.services.structure.StructureServiceImpl;
 import eu.europa.ec.leos.services.util.TestUtils;
 import eu.europa.ec.leos.test.support.LeosTest;
 import eu.europa.ec.leos.test.support.model.ModelHelper;
-import eu.europa.ec.leos.vo.toc.NumberingConfig;
-import eu.europa.ec.leos.vo.toc.StructureConfigUtils;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.NumberingConfig;
+import eu.europa.ec.leos.services.utils.StructureConfigUtils;
+import eu.europa.ec.leos.vo.structure.RefConfig;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import org.junit.Before;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -27,6 +33,8 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import javax.inject.Provider;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -39,7 +47,9 @@ import static eu.europa.ec.leos.services.support.XmlHelper.PREAMBLE;
 import static eu.europa.ec.leos.services.support.XmlHelper.PREFACE;
 import static eu.europa.ec.leos.services.support.XmlHelper.SECTION;
 import static eu.europa.ec.leos.services.support.XmlHelper.TITLE;
+import static org.hamcrest.Matchers.any;
 import static org.mockito.Mockito.when;
+import static org.mockito.hamcrest.MockitoHamcrest.argThat;
 
 public abstract class XmlContentProcessorTest extends LeosTest {
     @InjectMocks
@@ -53,12 +63,19 @@ public abstract class XmlContentProcessorTest extends LeosTest {
     @Mock
     protected StructureContext structureContext;
     @Mock
+    StructureService structureService;
+    @Mock
     protected TemplateStructureService templateStructureService;
     @Mock
     protected CloneContext cloneContext;
     @Mock
     protected SecurityContext securityContext;
-
+    @Mock
+    protected ConfigurationRepository configurationRepository;
+    protected LanguageMapHolder languageMapHolder;
+    protected LanguageGroupService languageGroupService;
+    @InjectMocks
+    protected DocumentLanguageContext documentLanguageContext = Mockito.spy(new DocumentLanguageContext());
     @InjectMocks
     protected StructureServiceImpl structureServiceImpl;
 
@@ -78,7 +95,7 @@ public abstract class XmlContentProcessorTest extends LeosTest {
     protected String docTemplate;
     protected String configFile;
     protected byte[] docContent;
-
+    protected Map<String, List<String>> languageMap = new HashMap<>();
     protected final static String FILE_PREFIX = "/contentProcessor";
 
     @Before
@@ -86,9 +103,19 @@ public abstract class XmlContentProcessorTest extends LeosTest {
         super.setup();
         getStructureFile();
 
+        languageMap.put("greek", Arrays.asList("el"));
+        languageMap.put("latin", Arrays.asList("cs", "da", "de", "en", "es", "et", "fi", "fr", "ga", "hr", "hu", "it", "lt", "lv", "mt", "nl", "pl", "pt", "ro", "sk", "sl", "sv"));
+        languageMap.put("cyrillic", Arrays.asList("bg"));
+        documentLanguageContext.setDocumentLanguage("en");
+        languageMapHolder = Mockito.spy(new LanguageMapHolder());
+        languageGroupService = Mockito.spy(new LanguageGroupService(configurationRepository, languageMapHolder));
+
+        //populate language map
+        languageMapHolder.loadLanguageMap(languageMap);
+
         byte[] bytesFile = TestUtils.getFileContent(configFile);
         when(templateStructureService.getStructure(docTemplate)).thenReturn(bytesFile);
-        ReflectionTestUtils.setField(structureServiceImpl, "structureSchema", "toc/schema/structure_1.xsd");
+        ReflectionTestUtils.setField(structureServiceImpl, "structureSchema", "schema/structure/structure_1.xsd");
         tocItems = structureServiceImpl.getTocItems(docTemplate);
         numberingConfigs = structureServiceImpl.getNumberingConfigs(docTemplate);
         tocRules = structureServiceImpl.getTocRules(docTemplate);
@@ -103,10 +130,17 @@ public abstract class XmlContentProcessorTest extends LeosTest {
         tocItemSection = StructureConfigUtils.getTocItemByName(tocItems, SECTION);
         tocItemTitle = StructureConfigUtils.getTocItemByName(tocItems, TITLE);
 
+        RefConfig refConfig = new RefConfig();
+        refConfig.setLanguage("en");
+        refConfig.setInternalRef(true);
+
         when(structureContextProvider.get()).thenReturn(structureContext);
         when(structureContext.getTocItems()).thenReturn(tocItems);
         when(structureContext.getNumberingConfigs()).thenReturn(numberingConfigs);
         when(structureContext.getTocRules()).thenReturn(tocRules);
+        when(structureContext.getRefConfigs()).thenReturn(Arrays.asList(refConfig));
+
+        when(structureService.getRefConfigs(argThat(any(String.class)))).thenReturn(Arrays.asList(refConfig));
 
         List<Entity> entities = new ArrayList<Entity>();
         entities.add(new Entity("1", "DIGIT.B2", "DIGIT"));

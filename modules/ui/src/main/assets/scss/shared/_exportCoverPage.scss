@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /**
- * Copyright 2022 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or â€“ as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -65,7 +65,7 @@
       margin-left: 8.99cm;
 
       & > block[name=placeAndDate] {
-        display: block;
+        display: inline;
         margin-bottom: -15px;
 
         & > location {
@@ -90,7 +90,7 @@
       display: block;
       margin-left: 8.99cm;
       margin-bottom: 24pt;
-
+      margin-top: 10pt;
       & > p {
         & > docketNumber {
           display: inline;
@@ -106,7 +106,15 @@
         @extend %paddedText;
       }
     }
-
+    container[name=associatedReferences] {
+        display: block;
+        text-align: center;
+        margin-top: 10pt;
+      & > * {
+        text-decoration: none;
+        font-weight: normal;
+      }
+    }
     @extend %xmlLongTitle;
   }
 

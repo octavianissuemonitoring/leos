@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,11 +14,11 @@
 package eu.europa.ec.leos.services.processor;
 
 
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.Content.Source;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.metadata.BillMetadata;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.Content.Source;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.metadata.BillMetadata;
 import eu.europa.ec.leos.model.user.Collaborator;
 import eu.europa.ec.leos.services.clone.CloneContext;
 import eu.europa.ec.leos.services.compare.ContentComparatorService;
@@ -26,10 +26,10 @@ import eu.europa.ec.leos.services.document.DocumentContentService;
 import eu.europa.ec.leos.services.support.XPathCatalog;
 import eu.europa.ec.leos.services.template.TemplateStructureService;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
-import eu.europa.ec.leos.services.toc.StructureContext;
-import eu.europa.ec.leos.services.toc.StructureServiceImpl;
+import eu.europa.ec.leos.services.structure.StructureContext;
+import eu.europa.ec.leos.services.structure.StructureServiceImpl;
 import eu.europa.ec.leos.test.support.LeosTest;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import io.atlassian.fugue.Option;
 import org.junit.Before;
 import org.junit.Test;
@@ -45,11 +45,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static eu.europa.ec.leos.services.support.XmlHelper.ARTICLE;
 import static eu.europa.ec.leos.services.support.XmlHelper.CITATIONS;
 import static eu.europa.ec.leos.services.support.XmlHelper.RECITALS;
 import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertThat;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -97,7 +99,7 @@ public class ElementProcessorImplTest extends LeosTest {
         String docTemplate = "BL-023";
         byte[] bytesFile = getFileContent("/structure-test-bill-EC.xml");
         when(templateStructureService.getStructure(docTemplate)).thenReturn(bytesFile);
-        ReflectionTestUtils.setField(structureServiceImpl, "structureSchema", "toc/schema/structure_1.xsd");
+        ReflectionTestUtils.setField(structureServiceImpl, "structureSchema", "schema/structure/structure_1.xsd");
         tocItems = structureServiceImpl.getTocItems(docTemplate);
 
         when(structureContextProvider.get()).thenReturn(structureContext);
@@ -157,7 +159,7 @@ public class ElementProcessorImplTest extends LeosTest {
         when(xmlContentProcessor.replaceElementById(originalByteContent, newArticleText, articleId)).thenReturn(updatedByteContent);
         when(xmlContentProcessor.removeEmptyHeading(newArticleText)).thenReturn(newArticleText);
 
-        final byte[] result = elementServiceImpl.updateElement(originalDocument, newArticleText, articleTag, articleId);
+        final byte[] result = elementServiceImpl.updateElement(originalDocument, newArticleText, articleTag, articleId, false);
 
         assertThat(result, is(updatedByteContent));
     }
@@ -186,7 +188,7 @@ public class ElementProcessorImplTest extends LeosTest {
 
         when(xmlContentProcessor.replaceElementById(originalByteContent, null, articleId)).thenReturn(updatedByteContent);
 
-        final byte[] result = elementServiceImpl.updateElement(originalDocument, null, articleTag, articleId);
+        final byte[] result = elementServiceImpl.updateElement(originalDocument, null, articleTag, articleId, false);
 
         assertThat(result, is(updatedByteContent));
     }
@@ -248,7 +250,7 @@ public class ElementProcessorImplTest extends LeosTest {
         when(xmlContentProcessor.replaceElementById(originalByteContent, updtedCitations, tagId)).thenReturn(updatedByteContent);
 
         // DO THE ACTUAL CALL
-        final byte[] result = elementServiceImpl.updateElement(originalDocument, updtedCitations, tagName, tagId);
+        final byte[] result = elementServiceImpl.updateElement(originalDocument, updtedCitations, tagName, tagId, false);
 
         assertThat(result, is(updatedByteContent));
         verify(xmlContentProcessor).replaceElementById(originalByteContent, updtedCitations, tagId);
@@ -312,7 +314,7 @@ public class ElementProcessorImplTest extends LeosTest {
         when(xmlContentProcessor.replaceElementById(originalByteContent, updtedRecitals, tagId)).thenReturn(updatedByteContent);
 
         // DO THE ACTUAL CALL
-        byte[] result = elementServiceImpl.updateElement(originalDocument, updtedRecitals, tagName, tagId);
+        byte[] result = elementServiceImpl.updateElement(originalDocument, updtedRecitals, tagName, tagId, false);
 
         assertThat(result, is(updatedByteContent));
         verify(xmlContentProcessor).replaceElementById(originalByteContent, updtedRecitals, tagId);
@@ -342,11 +344,11 @@ public class ElementProcessorImplTest extends LeosTest {
         final String elementTag = ARTICLE;
         final String elementId = "486";
 
-        when(xmlContentProcessor.removeElementById(argThat(is(originalByteContent)), argThat(is(elementId))))
+        when(xmlContentProcessor.removeElementById(argThat(is(originalByteContent)), argThat(is(elementId)), anyBoolean()))
                 .thenReturn(updatedByteContent);
 
         // DO THE ACTUAL CALL
-        final byte[] result = elementServiceImpl.deleteElement(originalDocument, elementId, elementId);
+        final byte[] result = elementServiceImpl.deleteElement(originalDocument, elementId, elementId, false);
 
         assertThat(result, is(updatedByteContent));
     }
@@ -355,7 +357,7 @@ public class ElementProcessorImplTest extends LeosTest {
         return new Bill(docId, "Legaltext", "login", Instant.now(), "login", Instant.now(),
                     "", "", "Version 1.0.0", "", VersionType.MAJOR,
                 true, "title", collaborators, Arrays.asList(""), "", "",
-                "", Option.some(content), Option.some(billMetadata));
+                "", Option.some(content), Option.some(billMetadata), false);
     }
     
     public byte[] getFileContent(String fileName) {

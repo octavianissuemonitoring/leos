@@ -15,12 +15,12 @@
             </level>
             <level leos:depth="1" leos:origin="ec" xml:id="body_level_1">
                 <num leos:origin="ec" xml:id="body_level_1_num">1.</num>
-                <subparagraph leos:origin="ec" xml:id="body_level_1_content_s">
-                    <content leos:origin="ec" xml:id="body_level_1_content">
-                        <p leos:origin="ec" xml:id="akn_q9SPfF">should not change from 1.</p>
-                    </content>
-                </subparagraph>
                 <list leos:origin="cn" xml:id="akn_TkF8FL">
+                    <subparagraph leos:origin="ec" refersTo="~_INP" xml:id="body_level_1_content_s">
+                        <content leos:origin="ec" xml:id="body_level_1_content">
+                            <p leos:origin="ec" xml:id="akn_q9SPfF">should not change from 1.</p>
+                        </content>
+                    </subparagraph>
                     <point leos:origin="cn" xml:id="akn_7WABKB">
                         <num leos:origin="cn" xml:id="akn_qumwto">(a)</num>
                         <content leos:origin="cn" xml:id="akn_x047iP">
@@ -35,26 +35,26 @@
                     </point>
                     <point leos:origin="cn" xml:id="akn_UHfYUM">
                         <num leos:origin="cn" xml:id="akn_DmW8sW">(c)</num>
-                        <alinea leos:origin="cn" xml:id="akn_qe9dVP">
-                            <content leos:origin="cn" xml:id="akn_aPdJei">
-                                <p leos:origin="cn" xml:id="akn_DzUrQq">Point (c)</p>
-                            </content>
-                        </alinea>
                         <list leos:origin="cn" xml:id="akn_Wnr1Vo">
+                            <subparagraph leos:origin="cn" refersTo="~_INP" xml:id="akn_qe9dVP">
+                                <content leos:origin="cn" xml:id="akn_aPdJei">
+                                    <p leos:origin="cn" xml:id="akn_DzUrQq">Point (c)</p>
+                                </content>
+                            </subparagraph>
                             <point leos:origin="cn" xml:id="akn_DrHg7T">
                                 <num leos:origin="cn" xml:id="akn_Lns3oY">(i)</num>
                                 <content leos:origin="cn" xml:id="akn_VoBa8P">
                                     <p leos:origin="cn" xml:id="akn_wDz9Ym">Point (i)</p>
                                 </content>
                             </point>
-                            <point leos:origin="cn" leos:softaction="trans" xml:id="transformed_akn_GN6fhA">
+                            <point leos:origin="cn" leos:softaction="trans" xml:id="transformedXakn_GN6fhA">
                                 <num leos:origin="cn" xml:id="akn_y0LsW5">(ii)</num>
-                                <alinea leos:origin="cn" xml:id="akn_GN6fhA">
-                                    <content leos:origin="cn" xml:id="akn_0Cs9Iz">
-                                        <p leos:origin="cn" xml:id="akn_wBHb5a">Point (ii)</p>
-                                    </content>
-                                </alinea>
                                 <list leos:origin="cn" xml:id="lis_5I28Ka">
+                                    <subparagraph leos:origin="cn" refersTo="~_INP" xml:id="akn_GN6fhA">
+                                        <content leos:origin="cn" xml:id="akn_0Cs9Iz">
+                                            <p leos:origin="cn" xml:id="akn_wBHb5a">Point (ii)</p>
+                                        </content>
+                                    </subparagraph>
                                     <point leos:origin="cn" leos:softaction="trans" xml:id="akn_gBWa3Q">
                                         <num leos:origin="cn" xml:id="akn_wflrpU">(1)</num>
                                         <content leos:origin="cn" xml:id="akn_u3viOm">

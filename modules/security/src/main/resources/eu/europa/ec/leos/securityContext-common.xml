@@ -2,7 +2,6 @@
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:sec="http://www.springframework.org/schema/security"
        xmlns:util="http://www.springframework.org/schema/util"
-       xmlns:context="http://www.springframework.org/schema/context"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.2.xsd
                            http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security.xsd
@@ -11,6 +10,10 @@
     <!-- Secured Leos API services -->
     <sec:http pattern="${leos.api.filter.processor.url}" entry-point-ref="restAuthenticationEntryPoint" create-session="stateless">
         <sec:csrf disabled="true"/>
+        <sec:headers>
+            <sec:xss-protection disabled="true"/><!-- Info: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-XSS-Protection -->
+            <sec:content-security-policy policy-directives="default-src 'none'"/>
+        </sec:headers>
         <sec:cors configuration-source-ref="corsSource"/>
         <sec:custom-filter after="PRE_AUTH_FILTER" ref="leosApiAuthenticationFilter"/>
     </sec:http>
@@ -24,7 +27,7 @@
                         <property name="allowCredentials" value="true"/>
                         <property name="allowedHeaders" value="*"/>
                         <property name="allowedMethods" value="*"/>
-                        <property name="allowedOrigins" value="*"/>
+                        <property name="allowedOriginPatterns" value="*"/>
                         <property name="maxAge" value="1800"/>
                     </bean>
                 </entry>

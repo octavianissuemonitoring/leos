@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -32,13 +32,12 @@ define(function leosInlineEditorPluginModule(require) {
         init : function init(editor) {
 
             var contentHeight = _getContentHeight(editor.element);
-            var _mousePosition = [];
-            var docContainer = document.getElementById("docContainer");
+            var docContainer = UTILS.getDocContainer();
             docContainer.addEventListener('mousedown', _onMouseDown);
 
             editor.on("change", function(event) {
                 var newContentHeight = _getContentHeight(event.editor.element);
-                if(contentHeight != newContentHeight) {
+                if (contentHeight != newContentHeight) {
                     event.editor.fire("contentChange");
                     contentHeight = newContentHeight;
                 }
@@ -67,77 +66,53 @@ define(function leosInlineEditorPluginModule(require) {
             }
 
             function _addSoftAttributeToParent(editor) {
+                editor.fire( 'lockSnapshot' );
                 if (editor.LEOS.isClonedProposal) {
                     const selection = editor.getSelection();
                     if (selection) {
                         let parentElement = selection.getStartElement();
+                        while (parentElement && !parentElement.is(CKEDITOR.dtd.$block)) {
+                            parentElement = parentElement.getParent();
+                        }
                         if (parentElement) {
-                            while (!parentElement.is(CKEDITOR.dtd.$block)) {
-                                parentElement = parentElement.getParent();
-                            }
                             var user = editor.LEOS.user;
                             parentElement.setAttribute(DATA_AKN_SOFTUSER, user.name.concat("(").concat(user.entity).concat(")"));
                             parentElement.setAttribute(DATA_AKN_SOFTDATE, UTILS.toIsoString(new Date()));
                         }
                     }
                 }
+                editor.fire( 'unlockSnapshot' );
             }
 
             editor.on('blur', function (evt) {
-                if (evt.editor.LEOS.implicitSaveEnabled && !evt.editor.LEOS.bookmarkNavigatorClicked) {
-                	if (_isMouseOutsideEditor(evt.editor.container.$) && !_isMouseOnDocumentScrollbar()) {
+                if ((evt.editor.LEOS.implicitSaveEnabled.toString() !== "false") && !evt.editor.LEOS.bookmarkNavigatorClicked &&
+                    !evt.editor.LEOS.saveCmdExecuted) {
+                	if (UTILS.isMouseOutsideEditor(evt.editor) && !_isMouseOnDocumentScrollbar()) {
                         if (evt.editor.checkDirty()) {
-                            var isSaved = editor.fire("save", {
-                                data: editor.getData()
-                            });
-
-                            if (isSaved) {
+                            if (editor.fire("canBeSaved")) {
+                                editor.fire("save", {
+                                    data: editor.getData(),
+                                    isSaveAndClose: true
+                                });
                                 editor.fire("close");
                             }
-                        }
-                        else {
+                        } else {
                             _paddParent(evt.editor.element);
                             editor.fire("close");
                         }
                     }
                 } else {
                     evt.editor.LEOS.bookmarkNavigatorClicked = false;
+                    evt.editor.LEOS.saveCmdExecuted = false;
                 }
             });
 
-            function _isMouseOutsideEditor(element) {
-                var positionEditor = _getElementPosition(element);
-                var top = positionEditor[1];
-                var bottom = top + parseInt(window.getComputedStyle(element, null).height);
-                var left = positionEditor[0];
-                var right = left + parseInt(window.getComputedStyle(element, null).width);
-
-                var mouseX = _mousePosition[0];
-                var mouseY = _mousePosition[1];
-
-    			return mouseX <= left || mouseX >= right || mouseY <= top || mouseY >= bottom;
-			}
-
             function _isMouseOnDocumentScrollbar() {
-                var positionEditor = _getElementPosition(docContainer);
-                var bottom = positionEditor[1] + parseInt(window.getComputedStyle(docContainer, null).height) - 20;
-                var right = positionEditor[0] + parseInt(window.getComputedStyle(docContainer, null).width) - 20;
-
-                var mouseX = _mousePosition[0] - docContainer.scrollLeft;
-                var mouseY = _mousePosition[1] - docContainer.scrollTop;
-
+                var positionEditor = UTILS.getElementPosition(docContainer);
+                var right = positionEditor[0] + parseInt(window.getComputedStyle(docContainer).width) - 20;
+                var bottom = positionEditor[1] + parseInt(window.getComputedStyle(docContainer).height) - 20;
+                var mouseX = editor.LEOS.mousePosition[0] - docContainer.scrollLeft, mouseY = editor.LEOS.mousePosition[1] - docContainer.scrollTop;
                 return mouseX >= right || mouseY >= bottom;
-            }
-
-            function _getElementPosition(element) {
-                var x = 0; 
-                var y = 0;
-                do {
-                    x += element.offsetLeft;
-                    y += element.offsetTop;
-                    element = element.offsetParent
-                } while (element);
-                return [x,y];
             }
 
             function _onMouseDown(event) {
@@ -147,7 +122,7 @@ define(function leosInlineEditorPluginModule(require) {
                     posx = event.pageX + docContainer.scrollLeft;
                     posy = event.pageY + docContainer.scrollTop;
                 }
-                _mousePosition = [posx, posy];
+                editor.LEOS.mousePosition = [posx, posy];
 			}
 
             editor.on('focus', function(evt) {
@@ -183,12 +158,11 @@ define(function leosInlineEditorPluginModule(require) {
 
             function _paddParent(element) {
                 let ICON_COUNT_THRESHOLD_SECOND_LINE = 19;
-                let EDITOR_MARGIN_OFFSET = 40;
                 let iconCount = _getIconsCount(editor);
                 if (iconCount <= ICON_COUNT_THRESHOLD_SECOND_LINE) {
-                    element.getParent().setStyle('padding-top', EDITOR_MARGIN_OFFSET + 'px');
+                    element.addClass("leos-editor-focus-first");
                 } else {
-                    element.getParent().setStyle('padding-top', 2 * EDITOR_MARGIN_OFFSET + 'px');
+                    element.addClass("leos-editor-focus-first-double");
                 }
             }
 
@@ -203,9 +177,17 @@ define(function leosInlineEditorPluginModule(require) {
             }
 
             function _paddNumElement(element) {
-                if (!element.getParent().is("article") && (element.getPrevious() instanceof CKEDITOR.dom.element) &&
-                        element.getPrevious().is("num")) {
+                if (!element.getParent().is("article")
+                    && !!element.getPrevious()
+                    && element.getPrevious() instanceof CKEDITOR.dom.element
+                    && element.getPrevious().is("num")) {
                     element.getPrevious().setStyle("padding-top", "66pt");
+                } else if (!element.getParent().is("article")
+                    && !element.getPrevious()
+                    && element.getParent().is("list")
+                    && !!element.getParent().getPrevious()
+                    && element.getParent().getPrevious().is("num")) {
+                    element.getParent().getPrevious().setStyle("padding-top", "66pt");
                 }
             }
 

@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -16,16 +16,21 @@ package eu.europa.ec.leos.services.support;
 import com.google.common.collect.ImmutableMap;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.user.User;
-import eu.europa.ec.leos.vo.toc.OptionsType;
+import eu.europa.ec.leos.vo.structure.OptionsType;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import io.atlassian.fugue.Pair;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang3.tuple.ImmutableTriple;
+import org.jsoup.Jsoup;
+import org.jsoup.parser.Parser;
+import org.springframework.web.util.UriUtils;
 
 import javax.xml.datatype.DatatypeConfigurationException;
 import javax.xml.datatype.DatatypeFactory;
+import java.io.File;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -46,14 +51,18 @@ public class XmlHelper {
     public static final String XML_DOC_EXT = ".xml";
 
     public static final String MARKER_ATTRIBUTE = "marker";
+    public static final String PLACEMENT = "placement";
+    public static final String BOTTOM = "bottom";
 
     public static final String AKNBODY = "aknbody";
     public static final String DOC = "doc";
     public static final String BILL = "bill";
     public static final String MEMORANDUM = "memorandum";
+    public static final String FINANCIAL_STATEMENT = "FinancialStatement";
     public static final String PROPOSAL = "proposal";
     public static final String AKOMANTOSO = "akomaNtoso";
     public static final String META = "meta";
+    public static final String XML_STYLESHEET = "xml-stylesheet";
     public static final String BLOCKCONTAINER = "blockContainer";
     public static final String AUTHORIAL_NOTE = "authorialNote";
     public static final String MATHJAX = "mathjax";
@@ -72,6 +81,8 @@ public class XmlHelper {
     public static final String NUM = "num";
     public static final String P = "p";
     public static final String COVERPAGE = "coverPage";
+    public static final String ATTACHMENTS = "attachments";
+    public static final String ATTACHMENT = "attachment";
 
     public static final String EC = "ec";
     public static final String CN = "cn";
@@ -105,24 +116,55 @@ public class XmlHelper {
     public static final String CONTENT = "content";
     public static final String CROSSHEADING = "crossHeading";
     public static final String BLOCK = "block";
+    public static final String TLC_CONCEPT = "TLCConcept";
     public static final String EXPL_COUNCIL = "EXPL_COUNCIL";
 
     public static final String ID = "id";
     public static final String XMLID = "xml:id";
+    public static final String LEOS_HTML_OL_ID_ATTR = "leos:listIdAttr";
     public static final String LEOS_REF = "leos:ref";
     public static final String INLINE_NUM = "crossHnum";
     public static final String INDENT_LEVEL_PROPERTY = "--indent-level";
     public static final String INLINE_NUM_PROPERTY = "--inline-num";
     public static final String STYLE = "style";
     public static final String WHITESPACE = " ";
+    public static final String REFERS_TO_ATTR = "refersTo";
+    public static final String TLC_CONCEPT_INP_ID = "_INP";
+    public static final String INTRODUCTORY_PART = "~_INP";
+    public static final String TLC_CONCEPT_WRP_ID = "_WRP";
+    public static final String ENDING_PART = "~_WRP";
 
+    public static final String LEOS_ANONYMOUS = "Anonymous";
+    public static final String LEOS_UID = "leos:uid";
+    public static final String LEOS_TITLE = "leos:title";
     public static final String LEOS_ORIGIN_ATTR = "leos:origin";
+    public static final String LEOS_INITIAL_NUM = "leos:initial-num";
     public static final String LEOS_DELETABLE_ATTR = "leos:deletable";
     public static final String LEOS_EDITABLE_ATTR = "leos:editable";
     public static final String LEOS_AFFECTED_ATTR = "leos:affected";
     public static final String LEOS_CROSS_HEADING_BLOCK_NAME = "leos:name";
     public static final String LEOS_REF_BROKEN_ATTR = "leos:broken";
     public static final String LEOS_DEPTH_ATTR = "leos:depth";
+
+    // Track Changes
+    public static final String LEOS_ACTION_ATTR = "leos:action";
+    public static final String LEOS_TITLE_ATTR = "leos:title";
+    public static final String LEOS_UID_ATTR = "leos:uid";
+    public static final String LEOS_INITIAL_NUM_ATTR = "leos:initial-num";
+    public static final String LEOS_TC_ORIGINAL_NUMBER = "leos:tc-original-number";
+    public static final String LEOS_ACTION_ENTER = "leos:action-enter";
+    public static final String LEOS_UID_ENTER = "leos:uid-enter";
+    public static final String LEOS_TITLE_ENTER = "leos:title-enter";
+    public static final String LEOS_ACTION_NUMBER = "leos:action-number";
+    public static final String LEOS_UID_NUMBER = "leos:uid-number";
+    public static final String LEOS_TITLE_NUMBER = "leos:title-number";
+    public static final String LEOS_TC_INSERT_ACTION = "insert";
+    public static final String LEOS_TC_DELETE_ACTION = "delete";
+    public static final String LEOS_TC_MOVE_ACTION = "move";
+    public static final String LEOS_TC_MOVE_TO_ORIGIN_ACTION = "move-to-origin";
+    public static final String LEOS_TC_DELETE_ELEMENT_NAME = "del";
+    public static final String LEOS_TC_INSERT_ELEMENT_NAME = "ins";
+
     public static final String LEOS_LIST_TYPE_ATTR = "leos:list-type";
     public static final String LEOS_CROSSHEADING_TYPE = "leos:crossheading-type";
 
@@ -131,14 +173,22 @@ public class XmlHelper {
     public static final String LEOS_SOFT_MOVED_LABEL_ATTR = "leos:softmove_label";
     public static final String LEOS_SOFT_USER_ATTR = "leos:softuser";
     public static final String LEOS_SOFT_DATE_ATTR = "leos:softdate";
+    public static final String LEOS_SOFT_ACTION_DELETE = "del";
+    public static final String LEOS_SOFT_ACTION_ADD = "add";
     public static final String MOVE_TO = "move_to";
     public static final String MOVE_FROM = "move_from";
+    public static final String TRANS = "trans";
     public static final String LEOS_SOFT_MOVE_TO = "leos:softmove_to";
     public static final String LEOS_SOFT_MOVE_FROM = "leos:softmove_from";
+    public static final String LEOS_RENUMBER_ORIGIN = "leos:renumber-origin";
+    public static final String LEOS_ID_TO_BE_REMOVED = "leos:id-to-be-removed";
+    public static final String LEOS_ID_TO_BE_RESTORED = "leos:id-to-be-restored";
     public static final String LEOS_SOFT_TRANS_FROM = "leos:softtrans_from";
-    public static final String SOFT_MOVE_PLACEHOLDER_ID_PREFIX = "moved_";
-    public static final String SOFT_DELETE_PLACEHOLDER_ID_PREFIX = "deleted_";
-    public static final String SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX = "transformed_";
+    public static final String SOFT_MOVE_PLACEHOLDER_ID_PREFIX = "moved" + IdGenerator.PREFIX_DELIMITER;
+    public static final String SOFT_DELETE_PLACEHOLDER_ID_PREFIX = "deleted" + IdGenerator.PREFIX_DELIMITER;
+    public static final String SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX = "transformed" + IdGenerator.PREFIX_DELIMITER;
+    public static final String SOFT_SPLITTED_PLACEHOLDER_ID_PREFIX = "splitted" + IdGenerator.PREFIX_DELIMITER;
+    public static final String SOFT_TEMP_PLACEHOLDER_ID_PREFIX = "temp" + IdGenerator.PREFIX_DELIMITER;
     public static final String TOGGLED_TO_NUM = "toggled_to_num";
     public static final String BACK_TO_NUM_FROM_SOFT_DELETED = "back_to_num_from_soft_deleted";
     public static final String STATUS_IGNORED_ATTR = "status";
@@ -159,13 +209,19 @@ public class XmlHelper {
     public static final String LEOS_INDENT_ORIGIN_NUM_ORIGIN_ATTR = "leos:indent-origin-num-origin";
     public static final String LEOS_INDENT_UNUMBERED_PARAGRAPH = "leos:indent-unumbered-paragraph";
     public static final String LEOS_AUTO_NUM_OVERWRITE = "leos:auto-num-overwrite";
+    public static final String LEOS_RENUMBERED = "leos:renumbered";
+
+    public static final String COVERPAGE_EEA_RELEVANCE_ID = "_coverpage__eearelevance";
 
     public static final String EMPTY_STRING = "";
     public static final String NON_BREAKING_SPACE = "\u00A0";
     public static final String CLASS_ATTR = "class";
+    public static final String DIV = "div";
+    public static final String ORIENTATION_LANDSCAPE = "landscape";
+    public static final String ORIENTATION_PORTRAIT = "portrait";
 
-    private static final String ID_PLACEHOLDER = "${id}";
-    private static final String ID_PLACEHOLDER_ESCAPED = "\\Q${id}\\E";
+    public static final String ID_PLACEHOLDER = "${id}";
+    public static final String ID_PLACEHOLDER_ESCAPED = "\\Q${id}\\E";
     private static final String NUM_PLACEHOLDER = "${num}";
     private static final String NUM_PLACEHOLDER_ESCAPED = "\\Q${num}\\E";
     private static final String HEADING_PLACEHOLDER = "${heading}";
@@ -198,9 +254,20 @@ public class XmlHelper {
     public static final String DIR_FILE_PREFIX = "DIR";
     public static final String DEC_FILE_PREFIX = "DEC";
     public static final String MEMORANDUM_FILE_PREFIX = "EXPL_MEMORANDUM";
+    public static final String STAT_FINANC_LEGIS_FILE_PREFIX = "STAT_FINANC_LEGIS";
     public static final String PROPOSAL_FILE = "main";
     public static final String PROP_ACT = "PROP_ACT";
     public static final String COUNCIL_EXPLANATORY = "EXPL_COUNCIL";
+    public static final String STAT_FINANC_LEGIS = "STAT_FINANC_LEGIS";
+
+    public static final String CONTENT_REMOVED_CLASS = "leos-content-removed";
+    public static final String CONTENT_NEW_CLASS = "leos-content-new";
+    public static final String LIST_CLOSE = "</list>";
+    public static final String PARA_START = "<paragraph>";
+    public static final String PARA_END = "</paragraph>";
+    public static final String PARA_OPEN_TAG = "<paragraph";
+    public static final String SUBPARA_END = "</subparagraph>";
+    public static final String SUBPARA_REGEX = "<subparagraph[^>]*(?:>)";
 
     public static String extractContentFromTocItem(TableOfContentItemVO tocItem) {
         if (tocItem.getContent() == null) {
@@ -216,7 +283,7 @@ public class XmlHelper {
     }
 
     public static boolean containsXmlTags(String content) {
-       return content.contains(OPEN_TAG) || content.contains(CLOSE_TAG);
+        return content.contains(OPEN_TAG) || content.contains(CLOSE_TAG);
     }
 
     private static Pair<Integer, Integer> getStartEndIndexesOfContent(TableOfContentItemVO tocItem) {
@@ -261,7 +328,7 @@ public class XmlHelper {
     }
 
     public static String getTemplate(String tagName) {
-        return "<" + tagName + " xml:id=\"" + IdGenerator.generateId(tagName.substring(0, 3), 7) + "\"></" + tagName + ">";
+        return "<" + tagName + " xml:id=\"" + IdGenerator.generateId() + "\"></" + tagName + ">";
     }
 
     public static String getTemplate(TocItem tocItem, MessageHelper messageHelper) {
@@ -275,13 +342,28 @@ public class XmlHelper {
     }
 
     public static String getTemplate(TocItem tocItem, String num, String heading, MessageHelper messageHelper) {
-        return getTemplate(tocItem, ImmutableMap.of(NUM, Collections.singletonMap(NUM_PLACEHOLDER_ESCAPED, StringUtils.isNotEmpty(num) && tocItem.isNumWithType() ? StringUtils.capitalize(tocItem.getAknTag().value()) + " " + num : num),
-                HEADING, Collections.singletonMap(HEADING_PLACEHOLDER_ESCAPED, heading), CONTENT, Collections.singletonMap(CONTENT_TEXT_PLACEHOLDER_ESCAPED, getDefaultContentText(tocItem.getAknTag().value(), messageHelper))));
+        return getTemplate(tocItem, ImmutableMap.of(NUM, Collections.singletonMap(NUM_PLACEHOLDER_ESCAPED, StringUtils.isNotEmpty(num)
+                        && tocItem.isNumWithType()
+                        ? StringUtils.capitalize(messageHelper.getMessage("toc.item.type." + tocItem.getAknTag().value() + ".number"))
+                        + " " + num : num),
+                HEADING, Collections.singletonMap(HEADING_PLACEHOLDER_ESCAPED, heading), CONTENT,
+                Collections.singletonMap(CONTENT_TEXT_PLACEHOLDER_ESCAPED, getDefaultContentText(tocItem.getAknTag().value(), messageHelper))));
+    }
+
+    public static String getTemplateForFinancialStatement(TocItem tocItem, MessageHelper messageHelper) {
+    	Map<String, Map<String, String>> templateItems = ImmutableMap.of(NUM, Collections.emptyMap(), HEADING, Collections.emptyMap(),
+                CONTENT, Collections.singletonMap(CONTENT_TEXT_PLACEHOLDER_ESCAPED, getDefaultContentText(tocItem.getAknTag().value(), messageHelper)));
+        StringBuilder template = tocItem.getTemplate() != null ? new StringBuilder(tocItem.getTemplate()) : getDefaultTemplateForFinancialStatement(tocItem);
+        return replaceContent(tocItem, templateItems, template);
     }
 
     private static String getTemplate(TocItem tocItem, Map<String, Map<String, String>> templateItems) {
         StringBuilder template = tocItem.getTemplate() != null ? new StringBuilder(tocItem.getTemplate()) : getDefaultTemplate(tocItem);
-        replaceAll(template, ID_PLACEHOLDER_ESCAPED, IdGenerator.generateId("akn_" + tocItem.getAknTag().value(), 7));
+        return replaceContent(tocItem, templateItems, template);
+    }
+    
+    private static String replaceContent(TocItem tocItem, Map<String, Map<String, String>> templateItems, StringBuilder template) {
+    	   replaceAll(template, ID_PLACEHOLDER_ESCAPED, IdGenerator.generateId());
 
         replaceTemplateItems(template, NUM, tocItem.getItemNumber(), templateItems.get(NUM));
         replaceTemplateItems(template, HEADING, tocItem.getItemHeading(), templateItems.get(HEADING));
@@ -290,9 +372,19 @@ public class XmlHelper {
         return template.toString();
     }
 
+    private static StringBuilder getDefaultTemplateForFinancialStatement(TocItem tocItem) {
+        StringBuilder defaultTemplate = new StringBuilder("<" + tocItem.getAknTag().value() + " xml:id=\"" + ID_PLACEHOLDER + "\" " +
+                LEOS_EDITABLE_ATTR+"=\"true\">");
+        return appendContent(tocItem, defaultTemplate);
+    }
+
     private static StringBuilder getDefaultTemplate(TocItem tocItem) {
         StringBuilder defaultTemplate = new StringBuilder("<" + tocItem.getAknTag().value() + " xml:id=\"" + ID_PLACEHOLDER + "\">");
-        if (OptionsType.MANDATORY.equals(tocItem.getItemNumber()) || OptionsType.OPTIONAL.equals(tocItem.getItemNumber())) {
+        return appendContent(tocItem, defaultTemplate);
+    }
+    
+    private static StringBuilder appendContent(TocItem tocItem, StringBuilder defaultTemplate) {
+    	if (OptionsType.MANDATORY.equals(tocItem.getItemNumber()) || OptionsType.OPTIONAL.equals(tocItem.getItemNumber())) {
             defaultTemplate.append(tocItem.isNumberEditable() ? "<num>" + NUM_PLACEHOLDER + "</num>" : "<num leos:editable=\"false\">" + NUM_PLACEHOLDER + "</num>");
         }
         if (OptionsType.MANDATORY.equals(tocItem.getItemHeading()) || OptionsType.OPTIONAL.equals(tocItem.getItemHeading())) {
@@ -475,6 +567,11 @@ public class XmlHelper {
                 .replaceFirst(">", " xmlns=\"http://docs\\.oasis-open\\.org/legaldocml/ns/akn/3\\.0\">");
     }
 
+    public static String addDummyNamespace(String str) {
+        return str.replaceFirst(">", " xmlns=\"dummyURL\">");
+
+    }
+
     public static String removeAllNameSpaces(String str) {
         return str.replaceAll(" xmlns=\"http://docs\\.oasis-open\\.org/legaldocml/ns/akn/3\\.0\"", "")
                 .replaceAll(" xmlns:leos=\"urn:eu:europa:ec:leos\"", "")
@@ -482,6 +579,15 @@ public class XmlHelper {
                 .replaceAll(" xmlns:xml=\"http://www.w3.org/XML/1998/namespace\"", "")
                 .replaceAll(" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"", "")
                 .replaceAll("<\\?xml version=\"1\\.0\" encoding=\"UTF-8\"\\?>", "");
+    }
+
+    public static String parseXml(String str) {
+        str = str == null ? "" : str;
+        return Jsoup.parse(str, EMPTY_STRING, Parser.xmlParser()).toString();
+    }
+    
+    public static String replaceNonBreakingSpace(String str) {
+    	return str == null ? str : str.replaceAll("&nbsp;", " ").replaceAll("\u00a0", " ");
     }
 
     /**
@@ -529,14 +635,22 @@ public class XmlHelper {
     // LEOS-2639: replace XML self-closing tags not supported in HTML
     public static String removeSelfClosingElements(String fragment) {
         String removeSelfClosingRegex = "<([^>^\\s]+)([^>]*)/>";
-        return fragment.replaceAll(removeSelfClosingRegex, "<$1$2></$1>");
+        String insOrDelSelfClosingRegex = "<([ins|del][^>^\\s]+)([^>]*)/>";
+
+        // add space to self closing <ins or <del element
+        String result = fragment.replaceAll(insOrDelSelfClosingRegex, "<$1$2> </$1>");
+        result =  result.replaceAll(removeSelfClosingRegex, "<$1$2></$1>");
+        // add space to empty <ins or <del element
+        result =  result.replace("></ins>", "> </ins>");
+        result =  result.replace("></del>", "> </del>");
+        return result;
     }
 
     public static String extractNumber(String numberStr, boolean isNumWithType) {
         if (numberStr != null) {
             if (isNumWithType) {
                 return (numberStr.contains(WHITESPACE)) ?
-                        numberStr.substring(numberStr.indexOf(WHITESPACE) + 1, numberStr.length()) : numberStr;
+                        numberStr.substring(numberStr.indexOf(WHITESPACE) + 1) : numberStr;
             } else {
                 return numberStr;
             }
@@ -618,12 +732,6 @@ public class XmlHelper {
                 .append(origText.endsWith(WHITESPACE) ? WHITESPACE : EMPTY_STRING).toString();
     }
 
-    public static String addDocTypeToXmlId(String template, String docType) {
-        final String regex = String.format("%s=\"", XMLID);
-        final String replaceWith = String.format("%s=\"_%s", XMLID, docType.toLowerCase());
-        return template.replaceAll(regex, replaceWith);
-    }
-
     public static Integer getAttributeValueAsInteger(String content, String attrName) {
         String attrVal = getAttributeValue(content, attrName);
         return attrVal != null ? Integer.valueOf(attrVal) : null;
@@ -634,7 +742,7 @@ public class XmlHelper {
         return attrVal != null ? Boolean.valueOf(attrVal) : null;
     }
 
-    private static String getAttributeValue(String content, String attrName) {
+    public static String getAttributeValue(String content, String attrName) {
         String attr = null;
         String search = " " + attrName + "=\"";
         int startIndex = content.indexOf(search);
@@ -651,5 +759,49 @@ public class XmlHelper {
     public static String getSoftUserAttribute(User user) {
         return user.getName().concat("(").
                 concat(user.getDefaultEntity().getOrganizationName()).concat(")");
+    }
+
+    public static byte[] cleanDiffingClassesForTag(byte[] xmlContent, String tagName, List<String> classValues) {
+        String content = new String(xmlContent, StandardCharsets.UTF_8);
+        Pattern p = Pattern.compile("(<" + tagName + "[^>]*>.*<\\/" + tagName + ">)",Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+        Matcher m = p.matcher(content);
+        while (m.find()) {
+            String tagAndContent = m.group(1);
+            String cleanTagAndContent = tagAndContent;
+            for (String classValue : classValues) {
+                cleanTagAndContent = cleanTagAndContent.replaceAll("\\s" + CLASS_ATTR + "=\"" + classValue + "\"", "");
+            }
+            content = content.replace(tagAndContent, cleanTagAndContent);
+        }
+        return content.getBytes(StandardCharsets.UTF_8);
+    }
+
+    public static String encodeParam(String value) {
+        return UriUtils.encodePath(value, StandardCharsets.UTF_8);
+    }
+
+    public static void validatePath(String path) {
+        if (path != null && path.contains("../")) {
+            path = encodeParam(path);
+            throw new SecurityException("you are not allowed to write in the path:" + path);
+        }
+    }
+
+    public static void validateBasePath(String path, String basePath) {
+        try {
+            if (path != null && path.contains("../")) {
+                path = encodeParam(path);
+                throw new SecurityException("Invalid path manipulation detected:" + path);
+            }
+            File baseDir = new File(basePath);
+            File targetDir = new File(path);
+
+            // Ensure the target directory is within the base directory
+            if (!targetDir.getCanonicalPath().startsWith(baseDir.getCanonicalPath())) {
+                throw new SecurityException("Invalid path manipulation detected: " + path);
+            }
+        } catch(Exception e) {
+            throw new SecurityException("File path IO exception: " + path);
+        }
     }
 }

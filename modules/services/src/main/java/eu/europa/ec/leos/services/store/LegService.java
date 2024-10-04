@@ -1,9 +1,10 @@
 package eu.europa.ec.leos.services.store;
 
-import eu.europa.ec.leos.domain.cmis.LeosLegStatus;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.LeosLegStatus;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.domain.vo.LegDocumentVO;
+import eu.europa.ec.leos.services.exception.XmlValidationException;
 import eu.europa.ec.leos.services.export.ExportOptions;
 import eu.europa.ec.leos.services.export.LegPackage;
 
@@ -20,17 +21,24 @@ public interface LegService {
 
     LegPackage createLegPackageForClone(String proposalId, ExportOptions exportOptions) throws IOException;
 
-    LegPackage createLegPackage(File legFile, ExportOptions exportOptions) throws IOException;
+    LegPackage createLegPackage(File legFile, ExportOptions exportOptions) throws IOException, XmlValidationException;
     
     List<LegDocumentVO> getLegDocumentDetailsByUserId(String userId, String proposalId, String legStatus);
     
     LegDocument createLegDocument(String proposalId, String jobId, LegPackage legPackage, LeosLegStatus status) throws IOException;
 
-    LegDocument updateLegDocument(String id, byte[] content);
+    LegDocument addLegDocument(String packageName, String legFileName, List<String> milestoneComments, byte[] content, LeosLegStatus status,
+            List<String> containedDocuments) throws IOException;
 
-    LegDocument updateLegDocument(String id, LeosLegStatus status);
+    LegDocument updateLegDocument(String id, byte[] content, LeosLegStatus legStatus);
+
+    LegDocument updateLegDocument(String ref, String id, LeosLegStatus status);
+
+    LegDocument updateLegDocument(String ref, String id, List<String> containedDocuments);
     
     LegDocument updateLegDocument(String id, byte[] pdfJobZip, byte[] wordJobZip);
+
+    LegDocument updateLegDocumentFeedbackAnnotations(String proposalRef, String legFileName, String documentRef, String documentName, ExportOptions exportOptions) throws IOException;
     
     LegDocument findLegDocumentById(String id);
     
@@ -53,4 +61,14 @@ public interface LegService {
     byte[] updateLegPackageContentWithComments(byte[] legPackageContent, List<String> comments) throws IOException;
 
     void addFilteredAnnotationsToZipContent(Map<String, Object> contentToZip, String docName, ExportOptions exportOptions);
+
+    String storeLegDocumentTemporary(final LegDocument legDocument);
+
+    String storeLegDocumentTemporary(final byte[] bytes);
+
+    String getFeedbackAnnotationsFromLeg(String legFileName, String documentRef, String proposalRef) throws IOException;
+
+    String removePermissionsStoredAnnotations(String storedFeedbackAnnotations);
+
+    int countFeedbacksToBeSentOnContribution(String ref, String proposalRef, String legFileName);
 }

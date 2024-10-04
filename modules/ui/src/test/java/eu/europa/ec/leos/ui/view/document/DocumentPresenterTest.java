@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,18 +13,18 @@
  */
 package eu.europa.ec.leos.ui.view.document;
 
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.Content.Source;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.BillMetadata;
-import eu.europa.ec.leos.domain.cmis.metadata.ProposalMetadata;
 import eu.europa.ec.leos.domain.common.Result;
 import eu.europa.ec.leos.domain.common.TocMode;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.Content.Source;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.metadata.BillMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.user.Collaborator;
@@ -33,20 +33,21 @@ import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.clone.CloneContext;
-import eu.europa.ec.leos.services.label.ReferenceLabelService;
-import eu.europa.ec.leos.services.template.TemplateStructureService;
-import eu.europa.ec.leos.services.processor.BillProcessor;
-import eu.europa.ec.leos.services.document.DocumentContentService;
-import eu.europa.ec.leos.services.processor.ElementProcessor;
 import eu.europa.ec.leos.services.document.BillService;
 import eu.europa.ec.leos.services.document.ContributionService;
+import eu.europa.ec.leos.services.document.DocumentContentService;
 import eu.europa.ec.leos.services.document.ProposalService;
 import eu.europa.ec.leos.services.importoj.ImportService;
-import eu.europa.ec.leos.services.messaging.UpdateInternalReferencesProducer;
-import eu.europa.ec.leos.services.store.PackageService;
+import eu.europa.ec.leos.services.label.ReferenceLabelService;
 import eu.europa.ec.leos.services.label.ref.Ref;
-import eu.europa.ec.leos.services.toc.StructureContext;
-import eu.europa.ec.leos.services.toc.StructureServiceImpl;
+import eu.europa.ec.leos.services.processor.BillProcessor;
+import eu.europa.ec.leos.services.processor.ElementProcessor;
+import eu.europa.ec.leos.services.store.PackageService;
+import eu.europa.ec.leos.services.template.TemplateStructureService;
+import eu.europa.ec.leos.services.structure.StructureContext;
+import eu.europa.ec.leos.services.structure.StructureServiceImpl;
+import eu.europa.ec.leos.services.tracking.TrackChangesContext;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.test.support.model.ModelHelper;
 import eu.europa.ec.leos.test.support.web.presenter.LeosPresenterTest;
 import eu.europa.ec.leos.ui.event.search.ShowConfirmDialogEvent;
@@ -55,9 +56,9 @@ import eu.europa.ec.leos.ui.support.CoEditionHelper;
 import eu.europa.ec.leos.vo.coedition.CoEditionActionInfo;
 import eu.europa.ec.leos.vo.coedition.CoEditionActionInfo.Operation;
 import eu.europa.ec.leos.vo.coedition.CoEditionVO;
-import eu.europa.ec.leos.vo.toc.NumberingConfig;
+import eu.europa.ec.leos.vo.structure.NumberingConfig;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.web.event.NavigationRequestEvent;
 import eu.europa.ec.leos.web.event.NotificationEvent;
 import eu.europa.ec.leos.web.event.view.document.CloseDocumentEvent;
@@ -74,7 +75,6 @@ import eu.europa.ec.leos.web.model.SearchCriteriaVO;
 import eu.europa.ec.leos.web.support.SessionAttribute;
 import eu.europa.ec.leos.web.support.UrlBuilder;
 import eu.europa.ec.leos.web.support.UuidHelper;
-import eu.europa.ec.leos.web.support.user.UserHelper;
 import eu.europa.ec.leos.web.ui.navigation.Target;
 import io.atlassian.fugue.Option;
 import org.apache.commons.lang3.StringUtils;
@@ -89,7 +89,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.w3c.dom.Document;
 
 import javax.inject.Provider;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.Instant;
@@ -99,8 +98,8 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
-import static eu.europa.ec.leos.services.support.XercesUtils.createXercesDocument;
 import static eu.europa.ec.leos.services.support.XmlHelper.ARTICLE;
 import static eu.europa.ec.leos.services.support.XmlHelper.CITATION;
 import static eu.europa.ec.leos.services.support.XmlHelper.CITATIONS;
@@ -163,6 +162,9 @@ public class DocumentPresenterTest extends LeosPresenterTest {
 
     @Mock
     private DocumentContentService documentContentService;
+
+    @Mock
+    private TrackChangesContext trackChangesContext;
     
     @InjectMocks
     private DocumentPresenter documentPresenter ;
@@ -192,9 +194,6 @@ public class DocumentPresenterTest extends LeosPresenterTest {
     private PackageService packageService;
 
     @Mock
-    private UpdateInternalReferencesProducer updateInternalReferencesProducer;
-
-    @Mock
     private ProposalService proposalService;
 
     @Mock
@@ -218,7 +217,7 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         docTemplate = "BL-023";
         byte[] bytesFile = getFileContent("/structure-test.xml");
         when(templateStructureService.getStructure(docTemplate)).thenReturn(bytesFile);
-        ReflectionTestUtils.setField(structureServiceImpl, "structureSchema", "toc/schema/structure_1.xsd");
+        ReflectionTestUtils.setField(structureServiceImpl, "structureSchema", "schema/structure/structure_1.xsd");
     
         tocItems = structureServiceImpl.getTocItems(docTemplate);
         tocRules = structureServiceImpl.getTocRules(docTemplate);
@@ -257,7 +256,7 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         final Bill document = new Bill(docId, "Proposal", "login", Instant.now(), "login", Instant.now(),
                             documentVersion, "", documentVersion, "", VersionType.MINOR, true,
                             docName, collaborators, Arrays.asList(""), "", "", "",
-                            Option.some(content), Option.some(billMetadata));
+                            Option.some(content), Option.some(billMetadata), false);
     
         String displayableContent = "document displayable content";
         List<TableOfContentItemVO> tableOfContentItemVoList = Collections.emptyList();
@@ -265,7 +264,7 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         entities.add(new Entity("1", "DIGIT.B2", "DIGIT"));
         User user = ModelHelper.buildUser(45L, "login", "name", entities);
 
-        DocumentVO billVO = new DocumentVO(docId,"EN", LeosCategory.BILL, "login",  Date.from(Instant.now()));
+        DocumentVO billVO = new DocumentVO(docId,"EN", LeosCategory.BILL, "login",  Date.from(Instant.now()), document.isTrackChangesEnabled());
         billVO.addCollaborators(collaborators);
         List<LeosPermission> permissions = Collections.emptyList();
         List<CoEditionVO> coEditionVos = Collections.emptyList();
@@ -277,7 +276,7 @@ public class DocumentPresenterTest extends LeosPresenterTest {
                 "", "", "", "", VersionType.MAJOR, true,
                 "REGULATION for EC", collaborators, Arrays.asList(""), "login", Instant.now(),
                 Option.some(content), Option.some(proposalMetadata), false, "", "",
-                "", null, null);
+                "", null, null, false);
         
         when(httpSession.getAttribute(anyString() + "." + SessionAttribute.BILL_REF.name())).thenReturn(docRef);
         when(documentScreen.isCoverPageVisible()).thenReturn(true);
@@ -298,6 +297,7 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         when(proposalService.findProposalByPackagePath(leosPackage.getPath())).thenReturn(leosProposal);
         when(userHelper.getCollaboratorConnectedEntityByLoggedUser(leosProposal.getCollaborators())).thenReturn("SG");
         when(cloneContext.isClonedProposal()).thenReturn(false);
+        when(documentScreen.findContributionAndShowTab(docRef)).thenReturn(Optional.empty());
 
         // DO THE ACTUAL CALL
         documentPresenter.enter();
@@ -308,18 +308,20 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         verify(documentContentService).getCoverPageContent(leosProposal.getContent().get().getSource().getBytes());
         verify(documentContentService).toEditableContent(any(XmlDocument.class), any(), any(), any());
         verify(billService).getTableOfContent(document, TocMode.SIMPLIFIED);
-        verify(billService).getAllVersions(any(), any());
+        verify(billService).getAllVersions(any(), any(), Mockito.eq(0), Mockito.eq(9999));
 
-        verify(documentScreen).refreshContent(displayableContent);
+        verify(documentScreen).refreshContent(displayableContent, false);
         verify(documentScreen).setDocumentTitle(docName);
         verify(documentScreen).setDocumentVersionInfo(any());
         verify(documentScreen).setToc(argThat(sameInstance(tableOfContentItemVoList)));
         verify(documentScreen).setPermissions(argThat(org.hamcrest.Matchers.hasProperty("id")), eq(false));
         verify(documentScreen).initAnnotations(argThat(org.hamcrest.Matchers.hasProperty("id")), any(), any());
+        verify(documentScreen).initTrackChanges(any());
         verify(documentScreen).updateUserCoEditionInfo(coEditionVos, PRESENTER_ID);
-        verify(contributionService).getDocumentContributions(docId, 0, Bill.class);
+        verify(contributionService).getDocumentContributions(docRef, 0, Bill.class);
         verify(documentScreen).setDataFunctions(any(), any(), any(), any(), any(), any(), any(), any(), any());
-        
+        verify(documentScreen).findContributionAndShowTab(docRef);
+
         verify(packageService, Mockito.times(2)).findPackageByDocumentId(document.getId());
         verify(proposalService, Mockito.times(2)).findProposalByPackagePath(leosPackage.getPath());
         verify(userHelper).getCollaboratorConnectedEntityByLoggedUser(leosProposal.getCollaborators());
@@ -349,7 +351,7 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         final Bill document = new Bill(docId, "Proposal", "login", Instant.now(), "login", Instant.now(),
                 documentVersion, "", documentVersion, "", VersionType.MINOR, true,
                 docName, collaborators, Arrays.asList(""), "", "", "",
-                Option.some(content), Option.some(billMetadata));
+                Option.some(content), Option.some(billMetadata), false);
 
         String displayableContent = "document displayable content";
         List<TableOfContentItemVO> tableOfContentItemVoList = Collections.emptyList();
@@ -357,7 +359,7 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         entities.add(new Entity("1", "DIGIT.B2", "DIGIT"));
         User user = ModelHelper.buildUser(45L, "login", "name", entities);
 
-        DocumentVO billVO = new DocumentVO(docId,"EN", LeosCategory.BILL, "login",  Date.from(Instant.now()));
+        DocumentVO billVO = new DocumentVO(docId,"EN", LeosCategory.BILL, "login",  Date.from(Instant.now()), document.isTrackChangesEnabled());
         billVO.addCollaborators(collaborators);
         List<LeosPermission> permissions = Collections.emptyList();
         List<CoEditionVO> coEditionVos = Collections.emptyList();
@@ -369,7 +371,7 @@ public class DocumentPresenterTest extends LeosPresenterTest {
                 "", "", "", "", VersionType.MAJOR, true,
                 "REGULATION for EC", collaborators, Arrays.asList(""), "login", Instant.now(),
                 Option.some(content), Option.some(proposalMetadata), true, "", "",
-                "", null, null);
+                "", null, null, false);
 
         when(httpSession.getAttribute(anyString() + "." + SessionAttribute.BILL_REF.name())).thenReturn(docRef);
         when(documentScreen.isCoverPageVisible()).thenReturn(true);
@@ -391,6 +393,7 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         when(proposalService.findProposalByPackagePath(leosPackage.getPath())).thenReturn(leosProposal);
         when(userHelper.getCollaboratorConnectedEntityByLoggedUser(leosProposal.getCollaborators())).thenReturn("SG");
         when(cloneContext.isClonedProposal()).thenReturn(true);
+        when(documentScreen.findContributionAndShowTab(docRef)).thenReturn(Optional.empty());
 
         // DO THE ACTUAL CALL
         documentPresenter.enter();
@@ -401,16 +404,18 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         verify(documentContentService).getCoverPageContent(leosProposal.getContent().get().getSource().getBytes());
         verify(documentContentService).toEditableContent(any(XmlDocument.class), any(), any(), any());
         verify(billService).getTableOfContent(document, TocMode.SIMPLIFIED);
-        verify(billService).getAllVersions(any(), any());
+        verify(billService).getAllVersions(any(), any(), Mockito.eq(0), Mockito.eq(9999));
 
-        verify(documentScreen).refreshContent(displayableContent);
+        verify(documentScreen).refreshContent(displayableContent, false);
         verify(documentScreen).setDocumentTitle(docName);
         verify(documentScreen).setDocumentVersionInfo(any());
         verify(documentScreen).setToc(argThat(sameInstance(tableOfContentItemVoList)));
         verify(documentScreen).setPermissions(argThat(org.hamcrest.Matchers.hasProperty("id")), eq(true));
         verify(documentScreen).initAnnotations(argThat(org.hamcrest.Matchers.hasProperty("id")), any(), any());
+        verify(documentScreen).initTrackChanges(any());
         verify(documentScreen).updateUserCoEditionInfo(coEditionVos, PRESENTER_ID);
-        verify(contributionService).getDocumentContributions(docId, 0, Bill.class);
+        verify(documentScreen).findContributionAndShowTab(docRef);
+        verify(contributionService).getDocumentContributions(docRef, 0, Bill.class);
         verify(documentScreen).setDataFunctions(any(), any(), any(), any(), any(), any(), any(), any(), any());
 
         verify(packageService, Mockito.times(2)).findPackageByDocumentId(document.getId());
@@ -427,7 +432,7 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         return new Bill(docId, "Proposal", "login", Instant.now(), "login", Instant.now(),
                 documentVersion, "", documentVersion, "", VersionType.MINOR, true,
                 docTitle, collaborators, Arrays.asList(""), "", "","",
-                Option.some(content), Option.some(billMetadata));
+                Option.some(content), Option.some(billMetadata), false);
     }
     
     @Test
@@ -436,7 +441,7 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         Content content = mock(Content.class);
         Source source = mock(Source.class);
 
-        String docRef = "bill_test.xml";
+        String docRef = "bill_test";
         String docId = "555";
         String windowName = "";
         List<String> selectedNodeId = new ArrayList<>();
@@ -445,7 +450,7 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         when(source.getBytes()).thenReturn(new byte[]{1, 2, 3});
         when(content.getSource()).thenReturn(source);
 
-        BillMetadata billMetadata =new BillMetadata("", "REGULATION", "", "BL-000.xml", "EN", "BL-023", "bill-id", "", "0.0.1", false);
+        BillMetadata billMetadata =new BillMetadata("", "REGULATION", "", "BL-000.xml", "EN", "BL-023", "bill_test", "", "0.0.1", false);
         List<Collaborator> collaborators = new ArrayList<>();
         collaborators.add(new Collaborator("login", "OWNER", "SG"));
         final Bill document = getMockedBill(content, docId, "title", "", billMetadata, collaborators);
@@ -456,14 +461,14 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         when(httpSession.getAttribute(anyString() + "." + SessionAttribute.BILL_REF.name())).thenReturn(docRef);
         when(billService.findBillByRef(docRef)).thenReturn(document);
         when(packageService.findPackageByDocumentId(document.getId())).thenReturn(leosPackage);
-        when(packageService.getTableOfContent(docId, TocMode.SIMPLIFIED_CLEAN)).thenReturn(tableOfContentItemVoMap);
+        when(packageService.getTableOfContent(docRef, TocMode.SIMPLIFIED_CLEAN)).thenReturn(tableOfContentItemVoMap);
         when(billService.getAncestorsIdsForElementId(document, selectedNodeId)).thenReturn(ancestorsIds);
 
         // DO THE ACTUAL CALL
         documentPresenter.fetchTocAndAncestors(new FetchCrossRefTocRequestEvent(selectedNodeId));
 
         verify(billService).findBillByRef(docRef);
-        verify(packageService).getTableOfContent(docId, TocMode.SIMPLIFIED_CLEAN);
+        verify(packageService).getTableOfContent(docRef, TocMode.SIMPLIFIED_CLEAN);
         verify(billService).getAncestorsIdsForElementId(document, selectedNodeId);
         verify(documentScreen).setTocAndAncestors(argThat(sameInstance(tableOfContentItemVoMap)), argThat(sameInstance(ancestorsIds)));
         verifyNoMoreInteractions(billService, documentScreen);
@@ -567,7 +572,7 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         List<Entity> entities = new ArrayList<Entity>();
         entities.add(new Entity("1", "DIGIT.B2", "DIGIT"));
         User user = ModelHelper.buildUser(45L, "login", "name", entities);
-        DocumentVO billVO = new DocumentVO(docId,"EN", LeosCategory.BILL, "login",  Date.from(now));
+        DocumentVO billVO = new DocumentVO(docId,"EN", LeosCategory.BILL, "login",  Date.from(now), document.isTrackChangesEnabled());
         billVO.addCollaborators(collaborators);
         List<LeosPermission> permissions = Collections.emptyList();
         List<CoEditionVO> coEditionVos = Collections.emptyList();
@@ -579,7 +584,7 @@ public class DocumentPresenterTest extends LeosPresenterTest {
                 "", "", "", "", VersionType.MAJOR, true,
                 "REGULATION for EC", collaborators, Arrays.asList(""), "login", Instant.now(),
                 Option.some(content), Option.some(proposalMetadata), false, "", "",
-                "", null, null);
+                "", null, null, false);
 
 
         when(httpSession.getAttribute(anyString() + "." + SessionAttribute.BILL_REF.name())).thenReturn(docRef);
@@ -605,12 +610,13 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         verify(documentContentService).toEditableContent(any(XmlDocument.class), any(), any(), any());
         verify(documentContentService).isCoverPageExists(any());
 
-        verify(documentScreen).refreshContent(displayableContent);
+        verify(documentScreen).refreshContent(displayableContent, false);
         verify(documentScreen).setDocumentTitle(docName);
         verify(documentScreen).setDocumentVersionInfo(any());
         verify(documentScreen).setToc(argThat(sameInstance(tableOfContentItemVoList)));
         verify(documentScreen).setPermissions(argThat(org.hamcrest.Matchers.hasProperty("id")), eq(false));
         verify(documentScreen).initAnnotations(argThat(org.hamcrest.Matchers.hasProperty("id")), any(), any());
+        verify(documentScreen).initTrackChanges(any());
         verify(documentScreen).updateUserCoEditionInfo(coEditionVos, PRESENTER_ID);
         verify(packageService).findPackageByDocumentId(document.getId());
         verify(proposalService).findProposalByPackagePath(leosPackage.getPath());
@@ -649,7 +655,7 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         documentPresenter.editElement(new EditElementRequestEvent(articleId, ARTICLE_TAG));
 
         verify(billService).findBillByRef(docRef);
-        verify(documentScreen).showElementEditor(articleId, ARTICLE_TAG, articleContent, "");
+        verify(documentScreen).showElementEditor(articleId, ARTICLE_TAG, articleContent, "", Collections.emptyList());
         verify(elementProcessor).getElementAttributeValueByNameAndId(document, LEOS_ALTERNATIVE_ATTR, ARTICLE_TAG, articleId);
         verifyNoMoreInteractions(billService, documentScreen);
     }
@@ -885,7 +891,7 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         verify(billService).findBillByRef(docRef);
         verify(elementProcessor).getElement(document, CITATIONS_TAG, citationsId);
         verify(elementProcessor).getElementAttributeValueByNameAndId(document, LEOS_ALTERNATIVE_ATTR, CITATIONS_TAG, citationsId);
-        verify(documentScreen).showElementEditor(citationsId, CITATIONS_TAG, citationsContent, "");
+        verify(documentScreen).showElementEditor(citationsId, CITATIONS_TAG, citationsContent, "", Collections.emptyList());
 
         verifyNoMoreInteractions(billService, documentScreen);
     }
@@ -1023,7 +1029,7 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         verify(billService).findBillByRef(docRef);
         verify(elementProcessor).getElement(document, RECITALS_TAG, recitalsId);
         verify(elementProcessor).getElementAttributeValueByNameAndId(document, LEOS_ALTERNATIVE_ATTR, RECITALS_TAG, recitalsId);
-        verify(documentScreen).showElementEditor(recitalsId, RECITALS_TAG, recitalsContent, "");
+        verify(documentScreen).showElementEditor(recitalsId, RECITALS_TAG, recitalsContent, "", Collections.emptyList());
 
         verifyNoMoreInteractions(billService, documentScreen);
     }
@@ -1168,14 +1174,14 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         when(httpSession.getAttribute(anyString() + "." + SessionAttribute.BILL_REF.name())).thenReturn(docRef);
         when(billService.findBillByRef(docRef)).thenReturn(originalDocument);
         when(importService.getAknDocument("reg", 2015, 25)).thenReturn(aknDocument);
-        when(importService.insertSelectedElements(originalDocument, aknDocument.getBytes(), elementIdList, "EN")).thenReturn(updatedDocumentContent);
+        when(importService.insertSelectedElements(originalDocument, aknDocument.getBytes(), elementIdList)).thenReturn(updatedDocumentContent);
         when(billService.updateBill(originalDocument, updatedDocumentContent, messageHelper.getMessage("operation.import.element.inserted"))).thenReturn(savedDocument);
 
         // DO THE ACTUAL CALL
         documentPresenter.importElements(new ImportElementRequestEvent(searchCriteria, elementIdList));
 
         verify(importService).getAknDocument("reg", 2015, 25);
-        verify(importService).insertSelectedElements(originalDocument, aknDocument.getBytes(), elementIdList, "EN");
+        verify(importService).insertSelectedElements(originalDocument, aknDocument.getBytes(), elementIdList);
         verify(billService).findBillByRef(docRef);
         verify(billService).updateBill(originalDocument, updatedDocumentContent, messageHelper.getMessage("operation.import.element.inserted"));
 

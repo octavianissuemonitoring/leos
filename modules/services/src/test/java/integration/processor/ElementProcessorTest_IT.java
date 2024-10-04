@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -19,6 +19,7 @@ import eu.europa.ec.leos.i18n.MandateMessageHelper;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.services.clone.CloneContext;
+import eu.europa.ec.leos.services.dto.coedition.CoEditionContext;
 import eu.europa.ec.leos.services.label.ReferenceLabelService;
 import eu.europa.ec.leos.services.label.ReferenceLabelServiceImplMandate;
 import eu.europa.ec.leos.services.label.ref.*;
@@ -33,14 +34,17 @@ import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
 import eu.europa.ec.leos.services.processor.content.TableOfContentProcessorImpl;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessorMandate;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
+import eu.europa.ec.leos.services.support.XPathCatalog;
 import eu.europa.ec.leos.services.template.TemplateStructureService;
-import eu.europa.ec.leos.services.toc.StructureContext;
-import eu.europa.ec.leos.services.toc.StructureServiceImpl;
+import eu.europa.ec.leos.services.structure.StructureContext;
+import eu.europa.ec.leos.services.structure.StructureServiceImpl;
+import eu.europa.ec.leos.services.tracking.TrackChangesContext;
 import eu.europa.ec.leos.services.util.TestUtils;
 import eu.europa.ec.leos.services.validation.handlers.AkomantosoXsdValidator;
 import eu.europa.ec.leos.test.support.LeosTest;
-import eu.europa.ec.leos.vo.toc.NumberingConfig;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.NumberingConfig;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.InjectMocks;
@@ -65,6 +69,7 @@ import java.util.stream.Stream;
 import static eu.europa.ec.leos.services.TestVOCreatorUtils.getJaneDigitUser;
 import static eu.europa.ec.leos.services.util.TestUtils.squeezeXml;
 import static junit.framework.TestCase.assertEquals;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 public class ElementProcessorTest_IT extends LeosTest {
@@ -87,6 +92,12 @@ public class ElementProcessorTest_IT extends LeosTest {
     protected TemplateStructureService templateStructureService;
     @Mock
     protected CloneContext cloneContext;
+    @Mock
+    protected CoEditionContext coEditionContext;
+    @Mock
+    protected DocumentLanguageContext documentLanguageContext;
+
+    protected TrackChangesContext trackChangesContext = new TrackChangesContext();
 
     protected AkomantosoXsdValidator akomantosoXsdValidator = new AkomantosoXsdValidator();
 
@@ -114,6 +125,8 @@ public class ElementProcessorTest_IT extends LeosTest {
     protected Map<TocItem, List<TocItem>> tocRules;
 
     @InjectMocks
+    protected XPathCatalog xPathCatalog = spy(new XPathCatalog());
+    @InjectMocks
     protected XmlContentProcessor xmlContentProcessor = Mockito.spy(new XmlContentProcessorMandate());
     @InjectMocks
     protected TableOfContentProcessor tableOfContentProcessor = Mockito.spy(new TableOfContentProcessorImpl());
@@ -125,11 +138,11 @@ public class ElementProcessorTest_IT extends LeosTest {
     protected NumberConfigFactory numberConfigFactory = Mockito.spy(new NumberConfigFactory());
     @InjectMocks
     protected NumberProcessorHandler numberProcessorHandler = new NumberProcessorHandlerMandate();
-    private NumberProcessor numberProcessorArticle = new NumberProcessorArticle(messageHelper, numberProcessorHandler);
-    private NumberProcessor numberProcessorPoint = new NumberProcessorParagraphAndPoint(messageHelper, numberProcessorHandler);
-    private NumberProcessor numberProcessorDefault = new NumberProcessorDefault(messageHelper, numberProcessorHandler);
-    private NumberProcessorDepthBased numberProcessorDepthBasedDefault = new NumberProcessorDepthBasedDefault(messageHelper, numberProcessorHandler);
-    private NumberProcessorDepthBased numberProcessorLevel = new eu.europa.ec.leos.services.numbering.processor.NumberProcessorLevel(messageHelper, numberProcessorHandler);
+    private NumberProcessor numberProcessorArticle = new NumberProcessorArticle(messageHelper, numberProcessorHandler, leosSecurityContext, trackChangesContext);
+    private NumberProcessor numberProcessorPoint = new NumberProcessorParagraphAndPoint(messageHelper, numberProcessorHandler, leosSecurityContext, trackChangesContext);
+    private NumberProcessor numberProcessorDefault = new NumberProcessorDefault(messageHelper, numberProcessorHandler, leosSecurityContext, trackChangesContext);
+    private NumberProcessorDepthBased numberProcessorDepthBasedDefault = new NumberProcessorDepthBasedDefault(messageHelper, numberProcessorHandler, leosSecurityContext, trackChangesContext);
+    private NumberProcessorDepthBased numberProcessorLevel = new eu.europa.ec.leos.services.numbering.processor.NumberProcessorLevel(messageHelper, numberProcessorHandler, leosSecurityContext, trackChangesContext);
     @InjectMocks
     protected List<NumberProcessor> numberProcessors = Mockito.spy(Stream.of(numberProcessorArticle,
             numberProcessorPoint,
@@ -148,7 +161,8 @@ public class ElementProcessorTest_IT extends LeosTest {
         ReflectionTestUtils.setField(numberProcessorHandler, "numberConfigFactory", numberConfigFactory);
         ReflectionTestUtils.setField(numberProcessorHandler, "numberProcessorsDepthBased", numberProcessorsDepthBased);
         ReflectionTestUtils.setField(numberProcessorHandler, "numberProcessors", numberProcessors);
-        numberService = new NumberServiceMandate(xmlContentProcessor, structureContextProvider, numberProcessorHandler, parentChildConverter);
+        numberService = new NumberServiceMandate(xmlContentProcessor, structureContextProvider, numberProcessorHandler,
+                parentChildConverter, documentLanguageContext);
 
         User user = getJaneDigitUser();
         when(languageHelper.getCurrentLocale()).thenReturn(new Locale("en"));
@@ -162,7 +176,7 @@ public class ElementProcessorTest_IT extends LeosTest {
 
         getStructureFile();
 
-        ReflectionTestUtils.setField(structureServiceImpl, "structureSchema", "toc/schema/structure_1.xsd");
+        ReflectionTestUtils.setField(structureServiceImpl, "structureSchema", "schema/structure/structure_1.xsd");
         numberingConfigs = structureServiceImpl.getNumberingConfigs(docTemplate);
         tocItems = structureServiceImpl.getTocItems(docTemplate);
         tocRules = structureServiceImpl.getTocRules(docTemplate);
@@ -186,7 +200,7 @@ public class ElementProcessorTest_IT extends LeosTest {
 
         final String elementId = "_rec_1";
 
-        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId);
+        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId, false);
         String result = new String(resultXml);
         String expectedStr = new String(xmlExpected);
         result = squeezeXml(result);
@@ -201,7 +215,7 @@ public class ElementProcessorTest_IT extends LeosTest {
 
         final String elementId = "par3_sub";
 
-        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId);
+        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId, false);
         String result = new String(resultXml);
         String expectedStr = new String(xmlExpected);
         result = squeezeXml(result);
@@ -251,7 +265,7 @@ public class ElementProcessorTest_IT extends LeosTest {
 
         final String elementId = "_art_1_0IxItO";
 
-        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId);
+        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId, false);
         String result = new String(resultXml);
         String expectedStr = new String(xmlExpected);
         result = squeezeXml(result);
@@ -281,7 +295,7 @@ public class ElementProcessorTest_IT extends LeosTest {
 
         final String elementId = "_art_2_RaenZD";
 
-        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId);
+        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId, false);
         String result = new String(resultXml);
         String expectedStr = new String(xmlExpected);
         result = squeezeXml(result);
@@ -296,7 +310,7 @@ public class ElementProcessorTest_IT extends LeosTest {
 
         final String elementId = "_art_1_0IxItO";
 
-        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId);
+        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId, false);
         String result = new String(resultXml);
         String expectedStr = new String(xmlExpected);
         result = squeezeXml(result);
@@ -309,9 +323,9 @@ public class ElementProcessorTest_IT extends LeosTest {
         final byte[] xmlInput = TestUtils.getFileContent(PREFIX_SAVE_TOC_BILL_CN, "test_delete__subParagraph_withList_v1.xml");
         final byte[] xmlExpected = TestUtils.getFileContent(PREFIX_SAVE_TOC_BILL_CN, "test_delete__subParagraph_withList_v2.xml");
 
-        final String elementId = "transformed___akn_article_MSaviI-par1";
+        final String elementId = "transformedX__akn_article_MSaviI-par1";
 
-        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId);
+        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId, false);
         String result = new String(resultXml);
         String expectedStr = new String(xmlExpected);
         result = squeezeXml(result);
@@ -326,7 +340,7 @@ public class ElementProcessorTest_IT extends LeosTest {
 
         final String elementId = "_art_1_9Xrkmo";
 
-        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId);
+        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId, false);
         String result = new String(resultXml);
         String expectedStr = new String(xmlExpected);
         result = squeezeXml(result);
@@ -341,7 +355,7 @@ public class ElementProcessorTest_IT extends LeosTest {
 
         final String elementId = "_art_1_9Xrkmo";
 
-        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId);
+        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId, false);
         String result = new String(resultXml);
         String expectedStr = new String(xmlExpected);
         result = squeezeXml(result);
@@ -356,7 +370,7 @@ public class ElementProcessorTest_IT extends LeosTest {
 
         final String elementId = "_art_1_8YVMWK";
 
-        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId);
+        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId, false);
         String result = new String(resultXml);
         String expectedStr = new String(xmlExpected);
         result = squeezeXml(result);
@@ -371,7 +385,7 @@ public class ElementProcessorTest_IT extends LeosTest {
 
         final String elementId = "_art_2_tmKcQk";
 
-        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId);
+        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId, false);
         String result = new String(resultXml);
         String expectedStr = new String(xmlExpected);
         result = squeezeXml(result);
@@ -384,9 +398,9 @@ public class ElementProcessorTest_IT extends LeosTest {
         final byte[] xmlInput = TestUtils.getFileContent(PREFIX_SAVE_TOC_BILL_CN, "test_delete__transformedPoint_v1.xml");
         final byte[] xmlExpected = TestUtils.getFileContent(PREFIX_SAVE_TOC_BILL_CN, "test_delete__transformedPoint_v2.xml");
 
-        final String elementId = "transformed__art_2_SFQ4X0";
+        final String elementId = "transformedX_art_2_SFQ4X0";
 
-        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId);
+        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId, false);
         String result = new String(resultXml);
         String expectedStr = new String(xmlExpected);
         result = squeezeXml(result);
@@ -401,7 +415,7 @@ public class ElementProcessorTest_IT extends LeosTest {
 
         final String elementId = "_art_2_82v7Fg";
 
-        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId);
+        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId, false);
         String result = new String(resultXml);
         String expectedStr = new String(xmlExpected);
         result = squeezeXml(result);
@@ -416,7 +430,7 @@ public class ElementProcessorTest_IT extends LeosTest {
 
         final String elementId = "_art_2_XZ1wQb";
 
-        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId);
+        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId, false);
         String result = new String(resultXml);
         String expectedStr = new String(xmlExpected);
         result = squeezeXml(result);
@@ -431,7 +445,7 @@ public class ElementProcessorTest_IT extends LeosTest {
 
         final String elementId = "pointNew";
 
-        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId);
+        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId, false);
         String result = new String(resultXml);
         String expectedStr = new String(xmlExpected);
         result = squeezeXml(result);
@@ -444,9 +458,9 @@ public class ElementProcessorTest_IT extends LeosTest {
         final byte[] xmlInput = TestUtils.getFileContent(PREFIX_SAVE_TOC_BILL_CN, "test_delete__transformedSubparagraph_v1.xml");
         final byte[] xmlExpected = TestUtils.getFileContent(PREFIX_SAVE_TOC_BILL_CN, "test_delete__transformedSubparagraph_v2.xml");
 
-        final String elementId = "transformed___akn_article_Vh2NWC-par1";
+        final String elementId = "transformedX__akn_article_Vh2NWC-par1";
 
-        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId);
+        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId, false);
         String result = new String(resultXml);
         String expectedStr = new String(xmlExpected);
         result = squeezeXml(result);
@@ -461,7 +475,7 @@ public class ElementProcessorTest_IT extends LeosTest {
 
         final String elementId = "__akn_article_Vh2NWC_nnPENY";
 
-        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId);
+        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId, false);
         String result = new String(resultXml);
         String expectedStr = new String(xmlExpected);
         result = squeezeXml(result);
@@ -476,7 +490,7 @@ public class ElementProcessorTest_IT extends LeosTest {
 
         final String elementId = "_body_level_2";
 
-        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId);
+        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId, false);
         String result = new String(resultXml);
         String expectedStr = new String(xmlExpected);
         result = squeezeXml(result);
@@ -491,7 +505,7 @@ public class ElementProcessorTest_IT extends LeosTest {
 
         final String elementId = "_akn_level_YuxqgR";
 
-        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId);
+        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId, false);
         String result = new String(resultXml);
         String expectedStr = new String(xmlExpected);
         result = squeezeXml(result);
@@ -506,7 +520,7 @@ public class ElementProcessorTest_IT extends LeosTest {
 
         final String elementId = "akn_paragraph_6y0dox";
 
-        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId);
+        byte[] resultXml = xmlContentProcessor.removeElementById(xmlInput, elementId, false);
         String result = new String(resultXml);
         String expectedStr = new String(xmlExpected);
         result = squeezeXml(result);

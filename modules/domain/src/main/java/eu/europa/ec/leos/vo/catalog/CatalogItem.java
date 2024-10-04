@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -20,7 +20,7 @@ import java.util.Map;
 
 public class CatalogItem {
 
-    public static enum ItemType {
+    public enum ItemType {
         CATEGORY,
         TEMPLATE
     }
@@ -30,12 +30,13 @@ public class CatalogItem {
     private Boolean enabled;
     private Boolean hidden;
     private String key;
+    private String category;
 
     private Map<String, String> nameMap;
     private Map<String, String> descMap;
     private Map<String, String> langMap;
 
-    private List<CatalogItem> itemList = new ArrayList<CatalogItem>();
+    private List<CatalogItem> itemList = new ArrayList<>();
 
     public ItemType getType() {
         return type;
@@ -47,6 +48,10 @@ public class CatalogItem {
 
     public boolean isEnabled() {
         return enabled != null && enabled;
+    }
+
+    public void setEnabled(Boolean enabled) {
+        this.enabled = enabled;
     }
 
     public String getKey() {
@@ -62,11 +67,19 @@ public class CatalogItem {
     }
 
     public Map<String, String> getLanguages() {
-        return (langMap != null) ? langMap : new HashMap<String, String>(0);
+        return (langMap != null) ? langMap : new HashMap<>(0);
+    }
+
+    public Map<String, String> getNames() {
+        return (nameMap != null) ? nameMap : new HashMap<>(0);
+    }
+
+    public Map<String, String> getDescriptions() {
+        return (descMap != null) ? descMap : new HashMap<>(0);
     }
 
     public List<CatalogItem> getItems() {
-        return (itemList != null) ? itemList : new ArrayList<CatalogItem>(0);
+        return (itemList != null) ? itemList : new ArrayList<>(0);
     }
 
     public Boolean isHidden() {
@@ -75,5 +88,13 @@ public class CatalogItem {
 
     public void setHidden(Boolean hidden) {
         this.hidden = hidden;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
     }
 }

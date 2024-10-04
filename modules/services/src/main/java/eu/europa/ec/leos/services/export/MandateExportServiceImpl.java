@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,7 +13,7 @@
  */
 package eu.europa.ec.leos.services.export;
 
-import eu.europa.ec.leos.domain.cmis.document.ExportDocument;
+import eu.europa.ec.leos.domain.repository.document.ExportDocument;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.integration.DocuWriteService;
@@ -75,7 +75,9 @@ public class MandateExportServiceImpl extends ExportServiceImpl {
             LOG.error("An exception occurred while using the Docuwrite service: ", e);
             throw e;
         } finally {
-            FileHelper.deleteFile(legPackage.getFile());
+            if(legPackage != null){
+                FileHelper.deleteFile(legPackage.getFile());
+            }
             FileHelper.deleteFile(zipFile);
             FileHelper.deleteFile(exportedZipFile);
             LOG.trace("createDocuWritePackage() end....");
@@ -104,7 +106,9 @@ public class MandateExportServiceImpl extends ExportServiceImpl {
             }
             throw e;
         } finally {
-            FileHelper.deleteFile(legPackage.getFile());
+            if(legPackage != null) {
+                FileHelper.deleteFile(legPackage.getFile());
+            }
             FileHelper.deleteFile(zipFile);
             FileHelper.deleteFile(exportPackageZipFile);
             LOG.trace("createExportPackage() end....");
@@ -139,7 +143,9 @@ public class MandateExportServiceImpl extends ExportServiceImpl {
             throw e;
         } finally {
             if ((exportPackageZipFile != null) && (exportPackageZipFile.exists())) {
-                exportPackageZipFile.delete();
+                if(!exportPackageZipFile.delete()){
+                    LOG.info("File not deleted {}", exportPackageZipFile.toPath());
+                }
             }
             LOG.trace("updateExportPackageWithComments() end....");
         }

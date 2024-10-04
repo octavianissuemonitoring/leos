@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -36,9 +36,7 @@ public abstract class SaveTocAnnexMandateTest_IT extends SaveTocMandateTest_IT {
     }
 
     protected byte[] processSaveTocAnnex(byte[] xmlInput, List<TableOfContentItemVO> toc) {
-        byte[] xmlResult = xmlContentProcessor.createDocumentContentWithNewTocList(toc, xmlInput, getJaneTestUser());
-        //xmlResult = numberService.renumberLevel(xmlResult);
-        //xmlResult = numberService.renumberParagraph(xmlResult);
+        byte[] xmlResult = xmlContentProcessor.createDocumentContentWithNewTocList(toc, xmlInput, getJaneTestUser(), false);
         return xmlResult;
     }
 

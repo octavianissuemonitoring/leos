@@ -35,7 +35,7 @@ class LeosPropertyDefinition {
 
     static final PropertyDefinition<String> LEOS_STATUS =
             PropertyCreationHelper.createStringDefinition("leos:status", "LEOS status", Updatability.READWRITE);
-    
+
     static final PropertyDefinition<String> LEOS_COLLABORATORS =
             PropertyCreationHelper.createStringMultiDefinition("leos:collaborators", "Document Collaborators", Updatability.READWRITE);
 
@@ -68,6 +68,9 @@ class LeosPropertyDefinition {
 
     static final PropertyDefinition<String> LEOS_ANNEX_DOC_TITLE =
             PropertyCreationHelper.createStringDefinition("annex:docTitle", "Annex Title", Updatability.READWRITE);
+
+    static final PropertyDefinition<String> LEOS_ANNEX_CLONED_REF =
+            PropertyCreationHelper.createStringDefinition("annex:clonedRef", "Annex cloned ref", Updatability.READWRITE);
 
     static final PropertyDefinition<String> LEOS_INITIAL_CREATED_BY =
             PropertyCreationHelper.createStringDefinition("leos:initialCreatedBy", "LEOS Initial Created By", Updatability.READWRITE);
@@ -107,5 +110,17 @@ class LeosPropertyDefinition {
 
     static final PropertyDefinition<String> LEOS_BASE_REVISION_ID =
             PropertyCreationHelper.createStringDefinition("leos:baseRevisionId", "LEOS Base revision document id", Updatability.READWRITE);
+
+    static final PropertyDefinition<Boolean> LEOS_LIVE_DIFFING_REQUIRED =
+            PropertyCreationHelper.createBooleanDefinition("leos:liveDiffingRequired", "Live Diffing Flag", Updatability.READWRITE);
+
+    static final PropertyDefinition<Boolean> LEOS_TRACK_CHANGES_ENABLED =
+            PropertyCreationHelper.createBooleanDefinition("leos:trackChangesEnabled", "LEOS Track Changes Enabled", Updatability.READWRITE);
+
+    static final PropertyDefinition<String> LEOS_CALLBACK_ADDRESS =
+            PropertyCreationHelper.createStringDefinition("leos:callbackAddress", "LEOS document callback address", Updatability.READWRITE);
+
+    static final PropertyDefinition<String> LEOS_IMPORTED =
+            PropertyCreationHelper.createStringDefinition("leos:imported", "LEOS document import status", Updatability.READWRITE);
 
 }

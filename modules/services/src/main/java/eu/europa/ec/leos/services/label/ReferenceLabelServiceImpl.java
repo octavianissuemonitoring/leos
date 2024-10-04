@@ -1,5 +1,5 @@
 /*
- * Copyright 2021 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,10 +13,10 @@
  */
 package eu.europa.ec.leos.services.label;
 
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.document.Annex;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.document.Annex;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.domain.common.ErrorCode;
 import eu.europa.ec.leos.domain.common.Result;
 import eu.europa.ec.leos.i18n.LanguageHelper;
@@ -34,6 +34,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.annotation.Scope;
+import org.springframework.context.annotation.ScopedProxyMode;
 import org.w3c.dom.Node;
 
 import javax.annotation.PostConstruct;
@@ -54,6 +56,7 @@ import static eu.europa.ec.leos.services.label.TreeHelper.findCommonAncestor;
 import static eu.europa.ec.leos.services.label.TreeHelper.getLeaves;
 import static eu.europa.ec.leos.services.support.XmlHelper.XML_SHOW_AS;
 
+@Scope(proxyMode = ScopedProxyMode.TARGET_CLASS)
 abstract class ReferenceLabelServiceImpl implements ReferenceLabelService {
     private static final Logger LOG = LoggerFactory.getLogger(ReferenceLabelServiceImpl.class);
     
@@ -72,8 +75,7 @@ abstract class ReferenceLabelServiceImpl implements ReferenceLabelService {
     @Autowired
     protected PackageService packageService;
 
-    @Autowired
-    protected ReferenceLabelService self;
+    private ReferenceLabelService self;
 
     @Autowired
     protected XPathCatalog xPathCatalog;
@@ -81,6 +83,7 @@ abstract class ReferenceLabelServiceImpl implements ReferenceLabelService {
     @PostConstruct
     public void postConstructInit() {
         labelHandlers.sort(Comparator.comparingInt(LabelHandler::getOrder));
+        this.self = this;
     }
 
     /**
@@ -233,7 +236,7 @@ abstract class ReferenceLabelServiceImpl implements ReferenceLabelService {
         String docType = getDocType(node);
         if (ANNEX.equals(docType)) {
             final XmlDocument targetDocument = workspaceService.findDocumentByRef(targetDocumentRef, XmlDocument.class);
-            final LeosPackage targetPackage = packageService.findPackageByDocumentId(targetDocument.getId());
+            final LeosPackage targetPackage = packageService.findPackageByDocumentRef(targetDocument.getMetadata().get().getRef(), XmlDocument.class);
             final List<XmlDocument> targetSiblings = packageService.findDocumentsByPackagePath(targetPackage.getPath(), XmlDocument.class, true);
             List<Annex> annexes = targetSiblings.stream()
                 .filter(p -> p.getCategory() == LeosCategory.ANNEX)

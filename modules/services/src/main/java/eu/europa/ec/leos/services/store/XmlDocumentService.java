@@ -1,9 +1,7 @@
 package eu.europa.ec.leos.services.store;
 
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.model.messaging.UpdateInternalReferencesMessage;
 
 public interface XmlDocumentService {
-    
-    boolean updateInternalReferences(XmlDocument xmlDocument) throws Exception;
-    
+    void updateInternalReferencesAsync(UpdateInternalReferencesMessage message) throws Exception;
 }

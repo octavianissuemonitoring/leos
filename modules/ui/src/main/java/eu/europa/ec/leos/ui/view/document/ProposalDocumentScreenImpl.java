@@ -6,13 +6,14 @@ import com.vaadin.annotations.StyleSheet;
 import com.vaadin.server.StreamResource;
 import com.vaadin.spring.annotation.SpringComponent;
 import com.vaadin.spring.annotation.ViewScope;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.document.Bill;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.model.action.ContributionVO;
+import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.LeosPermissionAuthorityMapHelper;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.clone.CloneContext;
@@ -22,25 +23,28 @@ import eu.europa.ec.leos.services.export.ExportVersions;
 import eu.europa.ec.leos.services.export.ZipPackageUtil;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
-import eu.europa.ec.leos.services.toc.StructureContext;
+import eu.europa.ec.leos.services.structure.StructureContext;
 import eu.europa.ec.leos.ui.component.ComparisonComponent;
+import eu.europa.ec.leos.ui.component.LeosDisplayField;
 import eu.europa.ec.leos.ui.component.contributions.ContributionsTab;
 import eu.europa.ec.leos.ui.component.markedText.MarkedTextComponent;
 import eu.europa.ec.leos.ui.component.revision.RevisionComponent;
 import eu.europa.ec.leos.ui.component.toc.TocEditor;
 import eu.europa.ec.leos.ui.component.versions.VersionsTab;
+import eu.europa.ec.leos.ui.extension.AnnotateExtension;
 import eu.europa.ec.leos.ui.extension.SoftActionsExtension;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.web.event.NotificationEvent;
 import eu.europa.ec.leos.web.event.component.LayoutChangeRequestEvent;
 import eu.europa.ec.leos.web.event.component.ResetRevisionComponentEvent;
 import eu.europa.ec.leos.web.event.view.AddChangeDetailsMenuEvent;
+import eu.europa.ec.leos.web.event.view.AddTrackChangesMenuEvent;
 import eu.europa.ec.leos.web.event.view.document.CreateEventParameter;
 import eu.europa.ec.leos.web.event.view.document.InstanceTypeResolver;
 import eu.europa.ec.leos.web.support.LeosCacheToken;
 import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.web.support.xml.DownloadStreamResource;
 import eu.europa.ec.leos.web.ui.component.MenuBarComponent;
 import eu.europa.ec.leos.web.ui.component.actions.LegalTextActionsMenuBar;
@@ -53,9 +57,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import javax.inject.Provider;
 import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 @ViewScope
 @SpringComponent
@@ -100,20 +107,22 @@ public class ProposalDocumentScreenImpl extends DocumentScreenImpl {
     }
 
     @Override
-    public void refreshContent(final String documentContent) {
+    public void refreshContent(final String documentContent, boolean trackChangesEnabled) {
         if(isClonedProposal()) {
             eventBus.post(new AddChangeDetailsMenuEvent());
+            eventBus.post(new AddTrackChangesMenuEvent(false, trackChangesEnabled));
         }
-        legalTextPaneComponent.populateContent(documentContent);
+        legalTextPaneComponent.populateContent(documentContent, trackChangesEnabled);
     }
 
     @Override
-    public void showElementEditor(final String elementId, final String elementTagName, final String elementFragment, String alternatives) {
+    public void showElementEditor(final String elementId, final String elementTagName, final String elementFragment, final String alternatives, final List<LeosPermission> permissions) {
         CreateEventParameter eventParameterObjet = new CreateEventParameter(elementId, elementTagName, elementFragment,
                 LeosCategory.BILL.name(), securityContext.getUser(),
-                authorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRoles()));
+                Stream.concat(Stream.of(authorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRoles())),
+                        permissions.stream().map(p -> p.name())).distinct().toArray(String[]::new));
         eventParameterObjet.setAlternative(alternatives);
-        eventParameterObjet.setCloneProposal(cloneContext.isClonedProposal());
+        eventParameterObjet.setCloneProposal(cloneContext.isClonedProposal());;
         eventBus.post(instanceTypeResolver.createEvent(eventParameterObjet));
     }
 
@@ -140,22 +149,33 @@ public class ProposalDocumentScreenImpl extends DocumentScreenImpl {
     }
 
     @Override
-    public void showRevision(String content, String contributionStatus, ContributionVO contributionVO,
-                             List<TocItem> tocItemList) {
-        initRevisionComponent();
-        revisionComponent.populateRevisionContent(content, LeosCategory.BILL, contributionStatus, contributionVO);
+    public void showRevisionWithSidebar(String versionContent, ContributionVO contributionVO, List<TocItem> tocItemList, String temporaryAnnotationsId,
+                                        List<LeosPermission> permissionsForRevision, List<LeosPermission> permissionsForOriginal) {
+        this.showRevision(versionContent, contributionVO, tocItemList, permissionsForRevision, permissionsForOriginal);
+        final LeosDisplayField revisionContent =  revisionComponent.getRevisionContent();
+        final String temporaryDocument = contributionVO.getDocumentName().replace(".xml", "");
+        new AnnotateExtension(revisionContent, eventBus, cfgHelper, "leos-revision-content", AnnotateExtension.OperationMode.READ_ONLY,
+                ConfigurationHelper.isAnnotateAuthorityEquals(cfgHelper, "LEOS"), true, null,
+                null, "revision-01", temporaryAnnotationsId, temporaryDocument);
+    }
+
+    @Override
+    public void showRevision(String content, ContributionVO contributionVO, List<TocItem> tocItemList,
+                             List<LeosPermission> permissionsForRevision, List<LeosPermission> permissionsForOriginal) {
+        initRevisionComponent(permissionsForRevision, permissionsForOriginal);
+        revisionComponent.populateRevisionContent(content, LeosCategory.BILL, contributionVO);
         changePosition(new LayoutChangeRequestEvent(ColumnPosition.DEFAULT, ComparisonComponent.class, revisionComponent));
     }
 
     @Override
     public void disableMergePane() {
-        initRevisionComponent();
+        initRevisionComponent(Collections.emptyList(), Collections.emptyList());
         revisionComponent.disableMergePane();
     }
 
-    private void initRevisionComponent() {
+    private void initRevisionComponent(List<LeosPermission> permissionsForRevision, List<LeosPermission> permissionsForOriginal) {
         if (revisionComponent == null) {
-            revisionComponent = new RevisionComponent<>(eventBus, messageHelper, securityContext);
+            revisionComponent = new RevisionComponent<>(eventBus, messageHelper, securityContext, permissionsForRevision);
         }
     }
 
@@ -178,6 +198,8 @@ public class ProposalDocumentScreenImpl extends DocumentScreenImpl {
         legalTextActionMenuBar.setDownloadVersionWithAnnotationsVisible(true);
         legalTextActionMenuBar.setDownloadCleanVersionVisible(isClonedProposal);
         legalTextActionMenuBar.setShowCleanVersionVisible(isClonedProposal);
+        legalTextActionMenuBar.setRenumberingVisible(false);
+        legalTextActionMenuBar.setRenumberingGroupVisible(false);
     }
 
     @Override
@@ -228,7 +250,9 @@ public class ProposalDocumentScreenImpl extends DocumentScreenImpl {
             eventBus.post(new NotificationEvent(NotificationEvent.Type.ERROR, "error.message", e.getMessage()));
         } finally {
             if (zipFile != null) {
-                zipFile.delete();
+                if(!zipFile.delete()){
+                    LOG.info("File was not deleted {}", zipFile.toPath());
+                }
             }
         }
     }
@@ -243,7 +267,20 @@ public class ProposalDocumentScreenImpl extends DocumentScreenImpl {
         markedTextComponent.setDownloadStreamResourceForExport(streamResource);
     }
 
+    @Override
+    public Optional<ContributionVO> findContributionAndShowTab(String versionedReference) {
+        legalTextPaneComponent.selectTab(contributionsTab);
+        return contributionsTab.findContribution(versionedReference);
+    }
+
     private boolean isClonedProposal() {
         return cloneContext != null && cloneContext.isClonedProposal();
+    }
+
+    @Override
+    public void initTrackChanges(String proposalRef) {
+        if (isClonedProposal()) {
+            legalTextPaneComponent.initTrackChanges(proposalRef);
+        }
     }
 }

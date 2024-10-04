@@ -1,0 +1,107 @@
+{
+  "name": "eui-angular-app",
+  "version": "17.3.2",
+  "license": "EUPL-1.1",
+  "scripts": {
+    "ng": "ng",
+    "start-mock-server": "nodemon --watch ./mock ./mock/server.js",
+    "start-serve": "cross-env NODE_ENV=development eui-scripts serve-app --configuration=proxy-mock",
+    "start": "cross-env NODE_ENV=development npm-run-all --parallel start-mock-server start-serve",
+    "start-proxy": "cross-env NODE_ENV=development eui-scripts serve-app --configuration=proxy",
+    "start-leos-proxy": "cross-env NODE_ENV=development eui-scripts serve-app ",
+    "start-leos-proxy-cn": "cross-env NODE_ENV=development eui-scripts serve-app --configuration=development-cn ",
+    "start-local": "cross-env NODE_ENV=development eui-scripts serve-app",
+    "build": "cross-env NODE_ENV=production eui-scripts build-app",
+    "build-dev": "cross-env NODE_ENV=development eui-scripts build-app --configuration=development --configEnvTarget=dev",
+    "build-prod": "cross-env NODE_ENV=production eui-scripts build-app --configuration=production-optimized --configEnvTarget=prod",
+    "build-prod-skip-test": "cross-env NODE_ENV=production eui-scripts build-app --configuration=production-optimized --configEnvTarget=prod --skipTest --skipLint",
+    "build-prod-stats": "cross-env NODE_ENV=production eui-scripts build-app --configuration=production-optimized --configEnvTarget=prod --statsJson",
+    "app:build": "cross-env NODE_ENV=production eui-scripts build-app",
+    "app:inject-config": "eui-scripts inject-config-app",
+    "generate-changelog": "eui-scripts generate-changelog",
+    "eslint": "eslint --ext .ts --ext .html src/",
+    "eslint:fix": "eslint --fix --ext .ts --ext .html src/",
+    "prettier": "prettier --loglevel warn --check .",
+    "prettier:fix": "prettier --loglevel warn --write .",
+    "stylelint": "stylelint \"src/**/*.{css,scss}\"",
+    "stylelint:fix": "stylelint --fix \"src/**/*.{css,scss}\"",
+    "lint": "yarn run eslint && yarn run stylelint && yarn run prettier",
+    "lint:fix": "yarn run eslint:fix && yarn run stylelint:fix && yarn run prettier:fix",
+    "prepare": "cd ../.. && husky install ./modules/ui-angular/.husky"
+  },
+  "lint-staged": {
+    "src/*.{ts,html}": [
+      "eslint --quiet --cache --fix",
+      "prettier --loglevel warn --write"
+    ],
+    "src/*.{css,scss}": [
+      "stylelint --quiet --cache --fix",
+      "prettier --loglevel warn --write"
+    ],
+    "src/*.{js,json,md}": [
+      "prettier --loglevel warn --write"
+    ],
+    "./*.{js,json,md}": [
+      "prettier --loglevel warn --write"
+    ]
+  },
+  "private": true,
+  "dependencies": {
+    "@babel/runtime": "^7.24.5",
+    "@eui/cli": "^17.3.3",
+    "@eui/deps-base": "17.3.3",
+    "@ngx-env/core": "^15.0.1",
+    "content-disposition-attachment": "0.3.1",
+    "net": "^1.0.2",
+    "ng-for-track-by-property": "^17.0.1",
+    "sockjs-client": "^1.6.1",
+    "stompjs": "^2.3.3",
+    "tslib": "^2.6.2",
+    "zone.js": "^0.14.4"
+  },
+  "peerDependencies": {
+    "@angular/animations": "*",
+    "@angular/cdk": "*",
+    "@angular/common": "*",
+    "@angular/compiler": "*",
+    "@angular/compiler-cli": "*",
+    "@angular/core": "*",
+    "@angular/elements": "*",
+    "@angular/forms": "*",
+    "@angular/language-service": "*",
+    "@angular/material": "*",
+    "@angular/material-moment-adapter": "*",
+    "@angular/platform-browser": "*",
+    "@angular/platform-browser-dynamic": "*",
+    "@angular/router": "*",
+    "@angular/service-worker": "*",
+    "@eui/base": "*",
+    "@eui/components": "*",
+    "@eui/core": "*",
+    "@eui/showcase": "*",
+    "@eui/styles": "*",
+    "@eui/styles-base": "*",
+    "@eui/tools": "*",
+    "@ngx-translate/core": "*",
+    "lodash-es": "*",
+    "rxjs": "*"
+  },
+  "devDependencies": {
+    "@ngx-env/builder": "2.2.0",
+    "@types/ckeditor4": "4.16.4",
+    "@types/lodash-es": "4.17.6",
+    "@types/stompjs": "^2.3.5",
+    "cross-env": "7.0.3",
+    "cypress": "^13.7.0",
+    "eslint-config-prettier": "8.5.0",
+    "eslint-plugin-import": "^2.29.1",
+    "eslint-plugin-simple-import-sort": "8.0.0",
+    "husky": "8.0.1",
+    "lint-staged": "13.0.3",
+    "ngrx-store-freeze": "^0.2.4",
+    "postcss-scss": "4.0.5",
+    "prettier": "^2.7.1",
+    "autoprefixer": "^10.4.2",
+    "stylelint-config-prettier": "9.0.3"
+  }
+}

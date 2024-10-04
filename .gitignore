@@ -93,6 +93,7 @@ tmp/
 *.bak
 *.swp
 *~.nib
+local.properties
 .settings/
 .loadpath
 .recommenders
@@ -219,7 +220,16 @@ hs_err_pid*
 # Visio autosave temporary files
 *.~vsdx
 
+# -- VisualStudioCode.gitignore ------------------------------------------------------------
+.vscode/
+
 # -- LEOS specific.gitignore---------------------------------------------------
 styles.css
 
 # -- .gitignore ---------------------------------------------------------------
+/modules/ui/src/main/assets/css
+/modules/web/activemq-data
+/modules/web/logs
+
+node_modules
+package-lock.json

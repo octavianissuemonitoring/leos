@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -21,12 +21,10 @@ import com.vaadin.annotations.DesignRoot;
 import com.vaadin.data.provider.CallbackDataProvider;
 import com.vaadin.data.provider.ConfigurableFilterDataProvider;
 import com.vaadin.data.provider.DataProvider;
-import com.vaadin.event.ShortcutAction;
-import com.vaadin.event.ShortcutListener;
 import com.vaadin.shared.ui.grid.HeightMode;
 import com.vaadin.ui.*;
 import com.vaadin.ui.declarative.Design;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
 import eu.europa.ec.leos.domain.common.Result;
 import eu.europa.ec.leos.domain.vo.ValidationVO;
 import eu.europa.ec.leos.i18n.LanguageHelper;
@@ -41,9 +39,9 @@ import eu.europa.ec.leos.ui.wizard.document.CreateDocumentWizard;
 import eu.europa.ec.leos.ui.wizard.document.UploadDocumentWizard;
 import eu.europa.ec.leos.vo.catalog.CatalogItem;
 import eu.europa.ec.leos.web.event.view.repository.RefreshDisplayedListEvent;
-import eu.europa.ec.leos.web.event.view.repository.ShowPostProcessingMandateEvent;
+import eu.europa.ec.leos.web.event.view.repository.ShowPostProcessingResultEvent;
 import eu.europa.ec.leos.web.event.view.repository.ShowProposalValidationEvent;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.services.user.UserHelper;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -261,6 +259,6 @@ abstract class WorkspaceScreenImpl extends HorizontalLayout implements Workspace
 
     @Override
     public void showPostProcessingResult(Result result) {
-        eventBus.post(new ShowPostProcessingMandateEvent(result));
+        eventBus.post(new ShowPostProcessingResultEvent(result));
     }
 }

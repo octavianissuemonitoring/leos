@@ -7,7 +7,7 @@
       ns_prefixes={}>
 
 <#--
-    Copyright 2017 European Commission
+    Copyright 2024 European Union
 
     Licensed under the EUPL, Version 1.2 or - as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
     You may not use this work except in compliance with the Licence.
@@ -29,10 +29,15 @@
     <#local billRef = bill.getResourceId()>
     <#local annexes = bill.getChildResources('annex')>
     <#local annexRef = annex.getResourceId()>
+    <#assign proposalCoverpageRef = proposal.getComponentId('coverPage')>
     <importJob filename="${annex.getLeosCategory().name()?capitalize}_${annex.getDocNumber()}"
-               convertAnnotations="${proposal.getExportOptions().isWithAnnotations()?c}">
+               convertAnnotations="${proposal.getExportOptions().isWithAnnotations()?c}"
+               createAutoNumbering="${proposal.getExportOptions().isWithAutoNumbering()?c}">
         <leos>
             <resource ref="${proposalRef}">
+                <includes>
+                    <include ref="${proposalCoverpageRef}"/>
+                </includes>
                 <resource ref="${billRef}">
                     <resource ref="${annexRef}">
                     </resource>

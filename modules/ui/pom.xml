@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!--
 
-    Copyright 2017 European Commission
+    Copyright 2024 European Union
 
     Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
     You may not use this work except in compliance with the Licence.
@@ -18,16 +18,15 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>eu.europa.ec.digit.leos.pilot</groupId>
+        <groupId>eu.europa.ec.leos.pilot</groupId>
         <artifactId>leos-modules</artifactId>
-        <version>3.2.0</version>
+        <version>5.1.2</version>
     </parent>
 
     <artifactId>leos-ui</artifactId>
     <packaging>jar</packaging>
 
     <name>UI</name>
-
     <description>LEOS UI Module</description>
 
     <properties>
@@ -41,37 +40,37 @@
     <dependencies>
         <!-- Leos modules -->
         <dependency>
-            <groupId>eu.europa.ec.digit.leos.pilot</groupId>
+            <groupId>eu.europa.ec.leos.pilot</groupId>
             <artifactId>leos-integration</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>eu.europa.ec.digit.leos.pilot</groupId>
+            <groupId>eu.europa.ec.leos.pilot</groupId>
             <artifactId>leos-js</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>eu.europa.ec.digit.leos.pilot</groupId>
+            <groupId>eu.europa.ec.leos.pilot</groupId>
             <artifactId>leos-domain</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>eu.europa.ec.digit.leos.pilot</groupId>
+            <groupId>eu.europa.ec.leos.pilot</groupId>
             <artifactId>leos-services</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>eu.europa.ec.digit.leos.pilot</groupId>
+            <groupId>eu.europa.ec.leos.pilot</groupId>
             <artifactId>leos-use-cases</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>eu.europa.ec.digit.leos.pilot</groupId>
+            <groupId>eu.europa.ec.leos.pilot</groupId>
             <artifactId>leos-i18n</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>eu.europa.ec.digit.leos.pilot</groupId>
+            <groupId>eu.europa.ec.leos.pilot</groupId>
             <artifactId>leos-test-support</artifactId>
             <version>${project.version}</version>
             <type>test-jar</type>

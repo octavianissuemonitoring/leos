@@ -1,12 +1,11 @@
 package eu.europa.ec.leos.services.label;
 
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.BillMetadata;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.metadata.BillMetadata;
 import eu.europa.ec.leos.i18n.LanguageHelper;
-import eu.europa.ec.leos.services.label.ReferenceLabelServiceImplProposal;
 import eu.europa.ec.leos.services.store.WorkspaceService;
 import eu.europa.ec.leos.services.label.ref.LabelArticleElementsOnly;
 import eu.europa.ec.leos.services.label.ref.LabelArticlesOrRecitalsOnly;
@@ -86,6 +85,6 @@ public class ReferenceLabelServiceTest extends LeosTest {
         return new Bill("1", "Legaltext", "login", Instant.now(), "login", Instant.now(),
                 "", "", "Version 1.0.0", "", VersionType.MAJOR,
                 true, "title", null, Arrays.asList(""), "", "",
-                "", Option.some(content), Option.some(billMetadata));
+                "", Option.some(content), Option.some(billMetadata), false);
     }
 }

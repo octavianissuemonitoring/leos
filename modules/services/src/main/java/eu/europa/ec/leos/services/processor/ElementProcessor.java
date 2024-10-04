@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,7 +14,7 @@
 package eu.europa.ec.leos.services.processor;
 
 
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.model.xml.Element;
 import org.springframework.security.access.prepost.PreAuthorize;
 
@@ -77,7 +77,7 @@ public interface ElementProcessor<T extends XmlDocument> {
      * @return The updated document or throws a LeosDocumentNotLockedByCurrentUserException if the given user doesn't have a lock on the document
      */
     @PreAuthorize("hasPermission(#document, 'CAN_UPDATE')")
-    byte[] updateElement(T document, String elementContent, String elementName, String elementId);
+    byte[] updateElement(T document, String elementContent, String elementName, String elementId, boolean manageEntities);
 
     /**
      * Deletes an element with the given id and saves the document.
@@ -86,7 +86,7 @@ public interface ElementProcessor<T extends XmlDocument> {
      * @return The updated document or throws a LeosDocumentNotLockedByCurrentUserException if the given user doesn't have a lock on the document
      */
     @PreAuthorize("hasPermission(#document, 'CAN_UPDATE')")
-    byte[] deleteElement(T document, String elementId, String elementType) throws Exception;
+    byte[] deleteElement(T document, String elementId, String elementType, boolean manageEntities) throws Exception;
 
     /**
      * Retrieves elements containing soft action
@@ -105,7 +105,7 @@ public interface ElementProcessor<T extends XmlDocument> {
      * @return: On success returns updated content. On failure throws exception.
      */
     @PreAuthorize("hasPermission(#document, 'CAN_MERGE_SUGGESTION')")
-    byte[] replaceTextInElement(T document, String origText, String newText, String elementId, int startOffset, int endOffset);
+    byte[] replaceTextInElement(T document, String origText, String newText, String elementId, int startOffset, int endOffset, boolean manageEntities);
     
     String getElementAttributeValueByNameAndId(T document, String attributeName, String tagName, String idAttributeValue);
 

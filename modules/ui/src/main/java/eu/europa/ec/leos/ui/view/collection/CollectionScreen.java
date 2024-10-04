@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,7 +14,8 @@
 package eu.europa.ec.leos.ui.view.collection;
 
 import com.vaadin.server.Resource;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.document.Annex;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.ui.model.ExportPackageVO;
@@ -36,11 +37,16 @@ interface CollectionScreen {
     
     void showMilestoneExplorer(LegDocument legDocument, String milestoneTitle, String proposalRef);
 
+    void showContributionMilestone(LegDocument clonedLegDocument, LegDocument originalLegDocument, String milestoneTitle,
+                                   String proposalRef, List<Annex> annexes, boolean viewContributionMilestone);
+
     void proposeUsers(List<UserVO> users);
 
     void confirmCollectionDeletion();
 
     void confirmAnnexDeletion(DocumentVO annex);
+
+    void confirmFinancialStatementDeletion(DocumentVO financialStatement);
 
     void confirmExplanatoryDeletion(DocumentVO explanatory);
 
@@ -66,8 +72,12 @@ interface CollectionScreen {
 
     void showCreateDocumentWizard(List<CatalogItem> templates);
 
+    void showSupportDocumentWizard(List<CatalogItem> templates, List<String> templateDocPresent);
+
     void reset();
 
     boolean isCoverPageVisible();
+
+    void populateSupportDocuments(DocumentVO proposalVO);
 
 }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 
-    Copyright 2017 European Commission
+    Copyright 2024 European Union
 
     Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
     You may not use this work except in compliance with the Licence.
@@ -18,9 +18,9 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>eu.europa.ec.digit.leos.pilot</groupId>
+        <groupId>eu.europa.ec.leos.pilot</groupId>
         <artifactId>leos-modules</artifactId>
-        <version>3.2.0</version>
+        <version>5.1.2</version>
     </parent>
 
     <artifactId>leos-domain</artifactId>
@@ -67,8 +67,34 @@
             </exclusions>
         </dependency>
         <dependency>
+            <groupId>javax.xml.bind</groupId>
+            <artifactId>jaxb-api</artifactId>
+        </dependency>
+        <dependency>
             <groupId>commons-collections</groupId>
             <artifactId>commons-collections</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-annotations</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.jena</groupId>
+            <artifactId>jena-tdb</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                    <artifactId>jackson-core</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
     </dependencies>
 
@@ -109,13 +135,36 @@
                 <artifactId>maven-jaxb2-plugin</artifactId>
                 <executions>
                     <execution>
+                        <id>generate-langGroup</id>
                         <goals>
                             <goal>generate</goal>
                         </goals>
                         <configuration>
-                            <schemaDirectory>src/main/resources/toc/schema</schemaDirectory>
-                            <generateDirectory>target/generated-sources</generateDirectory>
-                            <generatePackage>eu.europa.ec.leos.vo.toc</generatePackage>
+                            <schemaDirectory>src/main/resources/schema/lang</schemaDirectory>
+                            <generateDirectory>target/generated-sources/lang</generateDirectory>
+                            <generatePackage>eu.europa.ec.leos.vo.lang</generatePackage>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>generate-structure</id>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <schemaDirectory>src/main/resources/schema/structure</schemaDirectory>
+                            <generateDirectory>target/generated-sources/structure</generateDirectory>
+                            <generatePackage>eu.europa.ec.leos.vo.structure</generatePackage>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>generate-light</id>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <schemaDirectory>src/main/resources/schema/light</schemaDirectory>
+                            <generateDirectory>target/generated-sources/light</generateDirectory>
+                            <generatePackage>eu.europa.ec.leos.vo.light</generatePackage>
                         </configuration>
                     </execution>
                 </executions>

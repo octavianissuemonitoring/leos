@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -15,9 +15,9 @@ package eu.europa.ec.leos.services.store;
 
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.io.xml.StaxDriver;
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.document.ConfigDocument;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.document.ConfigDocument;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.repository.store.ConfigurationRepository;
 import eu.europa.ec.leos.services.support.converter.DescriptionMapConverter;
 import eu.europa.ec.leos.services.support.converter.LanguageMapConverter;
@@ -66,7 +66,7 @@ class TemplateServiceImpl implements TemplateService {
             LOG.trace("Parsing templates catalog XML content...");
             Catalog catalog = loadCatalog(optContent.get().getSource().getInputStream());
             // FIXME handle null catalog!!!
-            return catalog.getItems();
+            return catalog != null ? catalog.getItems() : Collections.emptyList();
         } else {
             LOG.trace("Templates catalog XML content is empty!");
             return Collections.emptyList();
@@ -74,8 +74,6 @@ class TemplateServiceImpl implements TemplateService {
     }
 
     private Catalog loadCatalog(InputStream xmlCatalog) throws IOException {
-
-        // configure XStream
         XStream xstream = new XStream(new StaxDriver());
         xstream.alias("catalog", Catalog.class);
         xstream.useAttributeFor(Catalog.class, "defaultLanguage");
@@ -94,6 +92,7 @@ class TemplateServiceImpl implements TemplateService {
         xstream.aliasField("languages", CatalogItem.class, "langMap");
         xstream.registerLocalConverter(CatalogItem.class, "langMap", new LanguageMapConverter());
         xstream.addImplicitCollection(CatalogItem.class, "itemList", CatalogItem.class);
+        xstream.allowTypesByWildcard(getAllowedTypes());
 
         // parse XML
         Catalog catalog = (Catalog) xstream.fromXML(xmlCatalog);
@@ -101,8 +100,11 @@ class TemplateServiceImpl implements TemplateService {
         if (catalog == null) {
             LOG.warn("Unable to load catalog!");
         }
-
         return catalog;
+    }
+
+    private String[] getAllowedTypes() {
+        return new String[] {"eu.europa.ec.leos.**"};
     }
 
     @Override
@@ -119,7 +121,7 @@ class TemplateServiceImpl implements TemplateService {
                 return item.getName(language);
             } else {
                 templateName = getTemplateName(item.getItems(), name, language);
-                if (!templateName.isEmpty()) {
+                if (templateName != null && !templateName.isEmpty()) {
                     return templateName;
                 }
             }

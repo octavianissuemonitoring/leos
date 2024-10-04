@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -64,6 +64,9 @@ define(function leosKeyHandler(require) {
                             (childElement.getText().trim().replace(REG_EXP_FOR_UNICODE_ZERO_WIDTH_SPACE_IN_HEX, '') !== "")) {
                         return false;
                     } else if ((childElement.type !== CKEDITOR.NODE_TEXT) && (childElement.getName().toLowerCase() !== BOGUS)) {
+if(childElement.getName().toLowerCase() === SPAN && isContentEmptyTextNode(childElement)) {
+                            continue;
+                        }
                         return false;
                     }
                 }

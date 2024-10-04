@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -16,23 +16,24 @@ package eu.europa.ec.leos.web.ui.component;
 import com.google.common.eventbus.EventBus;
 import com.vaadin.shared.ui.ContentMode;
 import com.vaadin.ui.*;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.ui.component.RangeSliderComponent;
 import eu.europa.ec.leos.web.event.component.VersionListRequestEvent;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.services.user.UserHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.lang.ref.WeakReference;
-import java.text.SimpleDateFormat;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 public abstract class VersionSliderPopupImpl<T extends XmlDocument> extends PopupView implements VersionSliderPopup<T> {
     private static final long serialVersionUID = -5435432434L;
 
     protected static final Logger LOG = LoggerFactory.getLogger(VersionSliderPopupImpl.class);
-    protected final static SimpleDateFormat dateFormatter = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+    protected final static DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.systemDefault());
     protected static final String FIRST_VERSION = "1.0";
     
     protected MessageHelper messageHelper;

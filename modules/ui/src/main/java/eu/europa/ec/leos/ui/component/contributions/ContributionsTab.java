@@ -13,10 +13,10 @@ import com.vaadin.ui.FormLayout;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.declarative.Design;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.action.ContributionVO;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.services.user.UserHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @SpringComponent
@@ -125,5 +126,12 @@ public class ContributionsTab<D extends XmlDocument> extends VerticalLayout {
             contributionsCardsHolder.addComponent(card);
             allContributionCards.add(card);
         }
+    }
+
+    public Optional<ContributionVO> findContribution(String versionedReference) {
+        if (allContributions != null) {
+            return allContributions.stream().filter(c -> c.getVersionedReference().equals(versionedReference)).findFirst();
+        }
+        return Optional.empty();
     }
 }

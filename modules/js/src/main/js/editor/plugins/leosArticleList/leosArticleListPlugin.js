@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -32,10 +32,24 @@ define(function leosArticleListPluginModule(require) {
     var CKEDITOR = require("promise!ckEditor");
     var LOG = require("logger");
     var pluginTools = require("plugins/pluginTools");
+    var leosPluginUtils = require("plugins/leosPluginUtils");
+    var numberModule = require("plugins/leosNumber/listItemNumberModule");
+    var aknParagraphNumber = require("plugins/aknNumberedParagraph/aknNumberedParagraphPlugin");
+    var leosTrackChanges = require("plugins/leosTrackChanges/leosTrackChanges");
 
     var pluginName = "leosArticleList";
 
     var listNodeNames = { ol: 1, ul: 1 };
+    var ORDERED_LIST_SELECTOR = "ol[data-akn-name='aknOrderedList']";
+    var DATA_AKN_ELEMENT = "data-akn-element";
+    var DATA_AKN_NAME = "data-akn-name";
+    var DATA_AKN_NUM = "data-akn-num";
+    var DATA_AKN_NUM_ID = "data-akn-num-id";
+    var REFERS_TO = "refersto";
+    var INP = "~_INP";
+    var POINT = "point";
+    var SUBPARAGRAPH = "subparagraph";
+    var PARAGRAPH = "paragraph";
 
     var whitespaces = CKEDITOR.dom.walker.whitespaces(),
         bookmarks = CKEDITOR.dom.walker.bookmark(),
@@ -769,6 +783,7 @@ define(function leosArticleListPluginModule(require) {
 
         // Merge with previous block's content.
         nextCursor.enlarge( CKEDITOR.ENLARGE_LIST_ITEM_CONTENTS );
+        var isINP = nextCursor.startContainer.getAttribute(REFERS_TO) && nextCursor.startContainer.getAttribute(REFERS_TO) === INP;
         var frag = nextCursor.extractContents();
 
         cursor.trim( false, true );
@@ -783,6 +798,12 @@ define(function leosArticleListPluginModule(require) {
                 nextList = nextPath.contains( CKEDITOR.dtd.$list ),
                 last;
 
+        if (leosPluginUtils.isListIntroAndFirstSubparaOfPointOrPara(nextCursor.startContainer)) {
+            nextPath = new CKEDITOR.dom.elementPath( nextCursor.startContainer.getParent().getParent() );
+            nextLi = nextPath.contains( CKEDITOR.dtd.$listItem );
+            nextList = nextPath.contains( CKEDITOR.dtd.$list );
+        }
+
         // Remove bogus node the current block/pseudo block.
         if ( pathBlock ) {
             var bogus = pathBlock.getBogus();
@@ -796,29 +817,51 @@ define(function leosArticleListPluginModule(require) {
 
         // Kill the tail br in extracted.
         last = frag.getLast();
-        if ( last && last.type == CKEDITOR.NODE_ELEMENT && last.is( 'br' ) )
+        // LEOS-6702 add condition !frag.getFirst().equals(last) to avoid removing all fragment
+        if ( last && last.type == CKEDITOR.NODE_ELEMENT && last.is( 'br' ) && !frag.getFirst().equals(last) )
             last.remove();
 
         // Insert fragment at the range position.
-        var nextNode = cursor.startContainer.getChild( cursor.startOffset );
-        if (nextNode){
-            var pElement = new CKEDITOR.dom.element('p');
-            pElement.append(frag);
-            pElement.insertBefore(nextNode);
-            cursor.setStart(pElement, 0);
-            cursor.setEnd(pElement, 0);
+        var listElemP = cursor.startContainer.find('> p');
+        if (listElemP && listElemP.$.length > 0) {
+            var elemP = listElemP.getItem(listElemP.$.length-1);
+            elemP.appendText(" ");
+            elemP.append(frag);
+            cursor.setStart(elemP, elemP.getChildCount() - 1);
+            cursor.setEnd(elemP, elemP.getChildCount() - 1);
             cursor.select();
             bm = cursor.createBookmark2();
-       } else {
-           cursor.startContainer.append( frag );
-       }
+        } else if (isINP) {
+            cursor.enlarge( CKEDITOR.ENLARGE_LIST_ITEM_CONTENTS );
+            var fragToMove = cursor.extractContents();
+            nextCursor.startContainer.append(fragToMove);
+            nextCursor.startContainer.appendText(" ");
+            nextCursor.startContainer.append(frag);
+            cursor.startContainer.remove();
+            nextCursor.startContainer.setAttribute(leosPluginUtils.ID, cursor.startContainer.getAttribute(leosPluginUtils.ID));
+            leosTrackChanges.core.removeTrackChangesAttributes(nextCursor.startContainer);
+            leosTrackChanges.core.removeTrackChangesAttributesForNumbering(nextCursor.startContainer);
+            leosTrackChanges.core.removeTrackChangesAttributesForEnter(nextCursor.startContainer);
+            leosTrackChanges.core.removeSoftAttributes(nextCursor.startContainer);
+            nextCursor.setStart(nextCursor.startContainer, nextCursor.startContainer.getChildCount() - 1);
+            nextCursor.setEnd(nextCursor.endContainer, nextCursor.endContainer.getChildCount() - 1);
+            nextCursor.select();
+            bm = nextCursor.createBookmark2();
+        } else {
+            cursor.startContainer.appendText(" ");
+            cursor.startContainer.append(frag);
+        }
 
         // Move the sub list nested in the next list item.
-        if ( nextLi ) {
+        if ( nextLi && !isINP ) {
             var sublist = getSubList( nextLi );
             if ( sublist ) {
                 // If next line is in the sub list of the current list item.
-                if ( currentBlock.contains( nextLi ) ) {
+                var htmlIsEmpty = nextLi.getChild(0) != null
+                    && nextLi.getChild(0).getChild(0) != null
+                    && nextLi.getChild(0).getChild(0).getHtml() != null
+                    && nextLi.getChild(0).getChild(0).getHtml().trim() == '';
+                if ( currentBlock.contains( nextLi )  || htmlIsEmpty) {
                     mergeChildren( sublist, nextLi.getParent(), nextLi );
                     sublist.remove();
                 }
@@ -827,6 +870,7 @@ define(function leosArticleListPluginModule(require) {
                     currentBlock.append( sublist );
                 }
             }
+
         }
 
         var nextBlock, parent;
@@ -845,12 +889,15 @@ define(function leosArticleListPluginModule(require) {
                 if ( nextBlock.equals( parent.getLast( nonEmpty ) ) && nextBlock.equals( parent.getFirst( nonEmpty ) ) )
                     nextBlock = parent;
             }
-
-            nextCursor.moveToPosition( nextBlock, CKEDITOR.POSITION_BEFORE_START );
+            nextCursor.moveToPosition(nextBlock, CKEDITOR.POSITION_BEFORE_START);
             nextBlock.remove();
         }
 
-		// Check if need to further merge with the list resides after the merged block. (http://dev.ckeditor.com/ticket/9080)
+        if (!!nextLi.getParent() && nextLi.getChildren().count() == 0) {
+            nextLi.remove();
+        }
+
+        // Check if need to further merge with the list resides after the merged block. (http://dev.ckeditor.com/ticket/9080)
         var walkerRng = nextCursor.clone(), editable = editor.editable();
         walkerRng.setEndAt( editable, CKEDITOR.POSITION_BEFORE_END );
         var walker = new CKEDITOR.dom.walker( walkerRng );
@@ -874,13 +921,62 @@ define(function leosArticleListPluginModule(require) {
         return last && last.type == CKEDITOR.NODE_ELEMENT && last.getName() in listNodeNames ? last : null;
     }
 
+    function changedContent(event){
+        var editor = event.editor;
+        var olList = editor.editable().getElementsByTag('ol');
+        for (var i = 0, count =  olList.count(); i < count; i++ ) {
+            var sublist = olList.getItem(i);
+            if(!!sublist
+                && !!sublist.getFirst()
+                && sublist.getFirst().type == CKEDITOR.NODE_ELEMENT
+                && !!sublist.getFirst().getAttribute
+                && sublist.getFirst().getAttribute(DATA_AKN_ELEMENT) == POINT
+                && !!sublist.getParent()
+                && !!sublist.getParent().getChildCount
+                && sublist.getParent().getChildCount() == 1){
+                // decrement the element position, it is removed.
+                i--;
+                var nextLi = sublist.getParent();
+
+                mergeChildren( sublist, nextLi.getParent(), nextLi);
+                sublist.remove();
+                nextLi.remove();
+                leosPluginUtils.manageEmptyLists(editor);
+                leosPluginUtils.managePoints(editor);
+                leosPluginUtils.manageEmptySubparagraphs(editor);
+                leosPluginUtils.manageCrossheadings(editor);
+                leosPluginUtils.manageSiblingLists(editor);
+            }
+        }
+
+        leosPluginUtils.manageSiblingLists(editor);
+    }
+
+    /*
+     * Resets the numbering of the points depending on nesting level. LEOS-1487: Current implementation simply goes through whole document and renumbers all
+     * ordered list items. For above reason this could cause some performance issues if so this implementation should be reconsidered.
+     *
+     */
+    function resetNumbering(event) {
+        event.editor.fire('lockSnapshot');
+        var jqEditor = $(event.editor.editable().$);
+        var elementWithoutAutoNum = jqEditor.find('article[data-akn-attr-autonumbering=false]');
+        var orderedLists = jqEditor.find(ORDERED_LIST_SELECTOR);
+        if (elementWithoutAutoNum && elementWithoutAutoNum.length > 0) {
+            numberModule.updateNumbersByDefault(orderedLists);
+        } else {
+            numberModule.updateNumbers(orderedLists);
+        }
+        event.editor.fire('unlockSnapshot');
+    }
+
     var pluginDefinition = {
         hidpi: true, // %REMOVE_LINE_CORE%
         requires: 'leosArticleIndentlist',
         init: function( editor ) {
             if ( editor.blockless )
                 return;
-
+            numberModule.init(editor);
             // Register commands.
             // DELETED!
 
@@ -920,10 +1016,11 @@ define(function leosArticleListPluginModule(require) {
 
                         // Join a sub list's first line, with the previous visual line in parent.
                         if (
-                            ( previous = path.contains( listNodeNames ) ) &&
+                            ( !leosPluginUtils.isListIntroAndFirstSubparaOfPointOrPara(path.lastElement) ) &&
+                            (( previous = path.contains( listNodeNames ) ) &&
                             range.checkBoundaryOfElement( previous, CKEDITOR.START ) &&
                             ( previous = previous.getParent() ) && previous.is( 'li' ) &&
-                            ( previous = getSubList( previous ) )
+                            ( previous = getSubList( previous ) ))
                         ) {
                             joinWith = previous;
                             previous = previous.getPrevious( nonEmpty );
@@ -961,8 +1058,29 @@ define(function leosArticleListPluginModule(require) {
                         }
 
                         if ( joinWith ) {
+                            if (editor.LEOS.isTrackChangesEnabled) {
+                                var isNewTrackChangeNumber = leosTrackChanges.core.isNewTrackChangeNumber(range);
+                                var isNewTrackChangeEnter = leosTrackChanges.core.isNewTrackChangeEnter(range);
+                                if (!isNewTrackChangeNumber && !isNewTrackChangeEnter && (!range.startContainer.$.attributes || !(range.startContainer.$.attributes['data-akn-empty'] || range.startContainer.$.attributes['data-reject-inserted-enter']))) {
+                                    editor.fire("handleTrackTraceForEnterDeleted", range);
+                                    evt.cancel();
+                                    return;
+                                }
+                            }
                             joinNextLineToCursor( editor, cursor, range );
-                            evt.cancel();
+                            var parentOfPreviousIsParagraph = previous.getParent() && previous.getParent().getAttribute(DATA_AKN_ELEMENT) === leosPluginUtils.PARAGRAPH;
+                            var parentOfPreviousIsNumbered = previous.getParent() && previous.getParent().getAttribute(DATA_AKN_NUM);
+                            /*
+                             * This if was created, because the first level of Point (a)
+                             * cannot become a paragraph in case of unnumbered paragraphs.
+                             * Then if we cancel the event, the listener that is joining
+                             * the lines will not execute.
+                             * Then, !(parentOfPreviousIsParagraph && !parentOfPreviousIsNumbered)
+                             * simplified becomes (!parentOfPreviousIsParagraph || parentOfPreviousIsNumbered)
+                            */
+                            if (!parentOfPreviousIsParagraph || parentOfPreviousIsNumbered) {
+                                evt.cancel();
+                            }
                         }
                         else {
                             var list = path.contains( listNodeNames );
@@ -1023,7 +1141,11 @@ define(function leosArticleListPluginModule(require) {
                                 isAtEnd = 2;
                             }
 
-                            if ( isAtEnd && next ) {
+                            var pathElement = path.lastElement;
+                            if (pathElement.getName() === 'p' && (pathElement.getChildCount() == 0 || (pathElement.getChildCount() == 1 && pathElement.getBogus()))) {
+                                pathElement.remove();
+                                evt.cancel();
+                            } else if ( isAtEnd && next ) {
                                 // Put cursor range there.
                                 nextLine = range.clone();
                                 nextLine.moveToElementEditStart( next );
@@ -1039,7 +1161,7 @@ define(function leosArticleListPluginModule(require) {
                                 //         </ul>
                                 //     </li>
                                 // </ul>
-                                if ( isAtEnd == 1 ) {
+                                if (isAtEnd == 1) {
                                     // Move the cursor to <em> if attached to "x" text node.
                                     cursor.optimize();
 
@@ -1053,12 +1175,12 @@ define(function leosArticleListPluginModule(require) {
                                     //         </ul>
                                     //     </li>
                                     // </ul>
-                                    if ( !cursor.startContainer.equals( li ) ) {
+                                    if (!cursor.startContainer.equals(li)) {
                                         var node = cursor.startContainer,
                                             farthestInlineAscendant;
 
                                         // Find <a>, which is farthest from <em> but still inline element.
-                                        while ( node.is( CKEDITOR.dtd.$inline ) ) {
+                                        while (node.is(CKEDITOR.dtd.$inline)) {
                                             farthestInlineAscendant = node;
                                             node = node.getParent();
                                         }
@@ -1090,23 +1212,101 @@ define(function leosArticleListPluginModule(require) {
                                         //         <p><a href="#one"><em>x</em></a>^<span>y</span></p>
                                         //     </li>
                                         // </ul>
-                                        if ( farthestInlineAscendant ) {
-                                            cursor.moveToPosition( farthestInlineAscendant, CKEDITOR.POSITION_AFTER_END );
+                                        if (farthestInlineAscendant) {
+                                            cursor.moveToPosition(farthestInlineAscendant, CKEDITOR.POSITION_AFTER_END);
                                         }
                                     }
                                 }
 
-								// Moving `cursor` and `next line` only when at the end literally (http://dev.ckeditor.com/ticket/12729).
-                                if ( isAtEnd == 2 ) {
-                                    cursor.moveToPosition( cursor.endPath().block, CKEDITOR.POSITION_BEFORE_END );
+                                // Moving `cursor` and `next line` only when at the end literally (http://dev.ckeditor.com/ticket/12729).
+                                if (isAtEnd == 2) {
+                                    cursor.moveToPosition(cursor.endPath().block, CKEDITOR.POSITION_BEFORE_END);
 
                                     // Next line might be text node not wrapped in block element.
-                                    if ( nextLine.endPath().block ) {
-                                        nextLine.moveToPosition( nextLine.endPath().block, CKEDITOR.POSITION_AFTER_START );
+                                    if (nextLine.endPath().block) {
+                                        nextLine.moveToPosition(nextLine.endPath().block, CKEDITOR.POSITION_AFTER_START);
                                     }
                                 }
 
-                                joinNextLineToCursor( editor, cursor, nextLine );
+                                if (editor.LEOS.isTrackChangesEnabled) {
+                                    var isNewTrackChangeNumber = leosTrackChanges.core.isNewTrackChangeNumber(nextLine);
+                                    var isNewTrackChangeEnter = leosTrackChanges.core.isNewTrackChangeEnter(nextLine);
+                                    if (!isNewTrackChangeNumber && !isNewTrackChangeEnter && (!range.startContainer.$.attributes || !(range.startContainer.$.attributes['data-akn-empty'] || range.startContainer.$.attributes['data-reject-inserted-enter']))) {
+                                        editor.fire("handleTrackTraceForEnterDeleted", nextLine);
+                                        evt.cancel();
+                                        return;
+                                    }
+                                }
+                                if (li.getChildCount() == 0 || (li.getChildCount() == 1 && li.getBogus())) {
+                                    if (li.getAttribute(DATA_AKN_ELEMENT) === PARAGRAPH) {
+                                        li.remove(false);
+                                        aknParagraphNumber.resetNumbering(evt);
+                                    } else if (li.getAttribute(DATA_AKN_ELEMENT) === POINT) {
+                                        li.remove(false);
+                                        resetNumbering(evt);
+                                    } else if (li.getAttribute(DATA_AKN_ELEMENT) === SUBPARAGRAPH
+                                        && (li.getAttribute(REFERS_TO) && li.getAttribute(REFERS_TO) === INP)
+                                        && $(li.$).siblings().length) {
+                                        var refElement = $(li.$).siblings()[0];
+                                        if ($(li.$).siblings()[0].childElementCount > 0) {
+                                            var parentofOrderedList = refElement.parentElement.parentElement;
+                                            refElement.setAttribute(DATA_AKN_ELEMENT, parentofOrderedList.getAttribute(DATA_AKN_ELEMENT));
+                                            refElement.setAttribute(DATA_AKN_NAME, parentofOrderedList.getAttribute(DATA_AKN_NAME));
+                                            refElement.setAttribute(DATA_AKN_NUM, parentofOrderedList.getAttribute(DATA_AKN_NUM));
+                                            $(refElement).insertAfter($(parentofOrderedList));
+                                            var childOrderedList = $(refElement).children('ol');
+                                            var remainingElements = childOrderedList.children();
+                                            if ($(li.$).siblings().length > 0) {
+                                                $(li.$).siblings().insertAfter($(remainingElements[remainingElements.length - 1]));
+                                            }
+                                            parentofOrderedList.remove();
+                                        } else {
+                                            refElement.removeAttribute(DATA_AKN_NUM);
+                                            refElement.removeAttribute(DATA_AKN_NUM_ID);
+                                            refElement.setAttribute(DATA_AKN_ELEMENT, li.getAttribute(DATA_AKN_ELEMENT));
+                                            refElement.setAttribute(DATA_AKN_NAME, li.getAttribute(DATA_AKN_NAME));
+                                            refElement.setAttribute(REFERS_TO, INP);
+                                            li.remove(false);
+                                        }
+                                        resetNumbering(evt);
+                                    }
+                                } else if (leosPluginUtils.isEmpty(li.$)) {
+                                    var childAknOrderedList = $(li.$).children('ol');
+                                    var childListElement = childAknOrderedList && $($(childAknOrderedList).get(0)).children();
+                                    var listChildElementCount = childListElement && childListElement.length;
+                                    var refElement = childListElement[0];
+                                    if (listChildElementCount > 0) {
+                                        if (refElement.childElementCount === 0) {
+                                            var orderedList = refElement.parentElement;
+                                            var parentOrderedList = orderedList && orderedList.parentElement;
+                                            refElement.setAttribute(DATA_AKN_ELEMENT, parentOrderedList.getAttribute(DATA_AKN_ELEMENT));
+                                            refElement.setAttribute(DATA_AKN_NAME, parentOrderedList.getAttribute(DATA_AKN_NAME));
+                                            refElement.setAttribute(DATA_AKN_NUM, parentOrderedList.getAttribute(DATA_AKN_NUM));
+                                            refElement.setAttribute(REFERS_TO, INP);
+                                            $(refElement).insertAfter($(parentOrderedList));
+                                            if (orderedList.childNodes.length > 0) {
+                                                $(refElement).append(orderedList);
+                                            }
+                                            parentOrderedList.remove(false);
+                                        } else {
+                                            refElement.setAttribute(DATA_AKN_ELEMENT, SUBPARAGRAPH);
+                                            refElement.setAttribute(DATA_AKN_NAME, SUBPARAGRAPH);
+                                            refElement.setAttribute(REFERS_TO, INP);
+                                            refElement.removeAttribute(DATA_AKN_NUM);
+                                            var childOrderedList = $(refElement).children('ol');
+                                            var listItemOfChildOrderedList = childOrderedList && childOrderedList.children();
+                                            if (listItemOfChildOrderedList) {
+                                                $(listItemOfChildOrderedList).insertAfter($(refElement));
+                                            }
+                                            childOrderedList.remove();
+                                        }
+                                        resetNumbering(evt);
+                                        //this is bogus element
+                                        $(li.$).children().get(0).remove();
+                                    }
+                                } else {
+                                    joinNextLineToCursor(editor, cursor, nextLine);
+                                }
                                 evt.cancel();
                             }
                         } else {
@@ -1145,14 +1345,20 @@ define(function leosArticleListPluginModule(require) {
                         }
 
                     }
-
+                    leosPluginUtils.manageEmptyLists(editor);
+                    leosPluginUtils.managePoints(editor);
+                    leosPluginUtils.manageEmptySubparagraphs(editor);
+                    leosPluginUtils.manageCrossheadings(editor);
+                    leosPluginUtils.manageSiblingLists(editor);
                     // The backspace/del could potentially put cursor at a bad position,
                     // being it handled or not, check immediately the selection to have it fixed.
                     setTimeout( function() {
                         editor.selectionChange( 1 );
                     } );
                 }
-            } );
+            }, null, null, 8 );
+            editor.on('change', changedContent);
+            editor.on("change", resetNumbering);
         }
     };
 

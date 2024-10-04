@@ -1,9 +1,9 @@
 package eu.europa.ec.leos.services.store;
 
 import cool.graph.cuid.Cuid;
-import eu.europa.ec.leos.domain.cmis.LeosExportStatus;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.ExportDocument;
+import eu.europa.ec.leos.domain.repository.LeosExportStatus;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.ExportDocument;
 import eu.europa.ec.leos.repository.store.PackageRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,15 +54,15 @@ public class ExportPackageServiceImpl implements ExportPackageService {
     }
 
     @Override
-    public ExportDocument updateExportDocument(String id, LeosExportStatus status) {
+    public ExportDocument updateExportDocument(String ref, String id, LeosExportStatus status) {
         LOG.trace("Updating Export document status... [id={}, status={}]", id, status.name());
-        return packageRepository.updateExportDocument(id, status);
+        return packageRepository.updateExportDocument(ref, id, status);
     }
 
     @Override
-    public ExportDocument updateExportDocument(String id, List<String> comments) {
+    public ExportDocument updateExportDocument(String ref, String id, List<String> comments) {
         LOG.trace("Updating Export document comments... [id={}, comments={}]", id, comments);
-        return packageRepository.updateExportDocument(id, comments);
+        return packageRepository.updateExportDocument(ref, id, comments);
     }
 
     @Override

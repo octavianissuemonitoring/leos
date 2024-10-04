@@ -1,7 +1,7 @@
 package eu.europa.ec.leos.services.milestone;
 
-import eu.europa.ec.leos.domain.cmis.LeosLegStatus;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.LeosLegStatus;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.services.clone.CloneContext;
@@ -39,6 +39,7 @@ public class LeosMilestoneServiceImpl extends AbstractMilestoneService {
             ExportLeos exportOptions = new ExportLeos(ExportOptions.Output.PDF);
             exportOptions.setWithSuggestions(false);
             exportOptions.setWithAnonymization(true);
+            exportOptions.setWithAnnotations(true);
             return legService.createLegPackageForClone(proposalId, exportOptions);
         }
         ExportLeos exportOptions = new ExportLeos(ExportOptions.Output.WORD);

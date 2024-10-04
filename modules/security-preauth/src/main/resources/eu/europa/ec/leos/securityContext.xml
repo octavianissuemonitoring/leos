@@ -16,6 +16,11 @@
         <!-- Done to allow download (FileDownloader Vaadin Component is using iframes -->
         <sec:headers>
             <sec:frame-options policy="SAMEORIGIN"/>
+            <sec:xss-protection disabled="true"/><!-- Info: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-XSS-Protection -->
+            <sec:content-security-policy policy-directives="default-src 'self' https://cdn.mathjax.org ${leos.content.script.security.policy};
+                script-src 'self' https://cdn.mathjax.org ${leos.content.script.security.policy} 'unsafe-inline' 'unsafe-eval';
+                style-src 'self' https://cdn.mathjax.org ${leos.content.script.security.policy} 'unsafe-inline';
+                img-src 'self' https://cdn.mathjax.org ${leos.content.script.security.policy} data:;"/>
         </sec:headers>
     </sec:http>
 
@@ -27,6 +32,7 @@
         <property name="continueFilterChainOnUnsuccessfulAuthentication" value="true"/>
         <property name="authenticationDetailsSource" ref="authenticationDetailsSource"/>
         <property name="authenticationFailureHandler" ref="jeePreAuthFailureHandler"/>
+        <property name="authenticationSuccessHandler" ref="jwtAuthenticationSuccessHandler"/>
     </bean>
 
     <!-- Get the web.xml roles and populate the matching roles in Authentication object-->
@@ -58,5 +64,8 @@
     <bean id="jeePreAuthFailureHandler" class="org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler">
         <property name="useForward" value="true"/>
     </bean>
+
+    <!-- Define the JwtAuthenticationSuccessHandler bean -->
+    <bean id="jwtAuthenticationSuccessHandler" class="eu.europa.ec.leos.api.auth.JwtAuthenticationSuccessHandler"/>
 
 </beans>

@@ -1,11 +1,11 @@
 /**
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.1 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
  * You may obtain a copy of the Licence at:
  *
- *     https://joinup.ec.europa.eu/software/page/eupl
+ * https://joinup.ec.europa.eu/software/page/eupl
  *
  * Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -71,7 +71,7 @@ public class CoEditionInfoHandler implements InfoHandler {
     @Override
     public CoEditionActionInfo checkIfInfoExists(String sessionId) {
         Optional<CoEditionVO> existingInfo = editionInfoRepository.getAllEditInfo().stream()
-                .filter((x) -> x.getSessionId().equals(sessionId)).findFirst();
+                .filter(x -> x.getSessionId().equals(sessionId)).findFirst();
         if (existingInfo.isPresent()) {
             return new CoEditionActionInfo(true, Operation.EXISTS, existingInfo.get(),
                     editionInfoRepository.getCurrentEditInfo(existingInfo.get().getDocumentId()));
@@ -87,6 +87,11 @@ public class CoEditionInfoHandler implements InfoHandler {
     @Override
     public List<CoEditionVO> getCurrentEditInfo(String docId) {
         return editionInfoRepository.getCurrentEditInfo(docId);
+    }
+
+    @Override
+    public List<CoEditionVO> getSessionEditInfo(String sessionId) {
+        return editionInfoRepository.getCurrentEditInfo(sessionId);
     }
 
 }

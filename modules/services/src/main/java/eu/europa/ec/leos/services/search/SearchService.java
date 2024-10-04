@@ -6,9 +6,10 @@ import java.util.List;
 
 public interface SearchService {
 
-    byte[] replaceText(byte[] xmlContent, String searchText, String replaceText, List<SearchMatchVO> searchMatchVOs);
+    byte[] replaceText(byte[] xmlContent, String searchText, String replaceText, List<SearchMatchVO> searchMatchVOs, boolean isTrackChangesEnabled);
 
     byte[] searchAndReplaceText(byte[] xmlContent, String searchText, String replaceText);
 
-    List<SearchMatchVO> searchText(byte[] xmlContent, String searchText, boolean caseSensitive, boolean completeWords) throws Exception;
+    List<SearchMatchVO> searchText(byte[] xmlContent, String searchText, boolean caseSensitive, boolean completeWords);
+    List<SearchMatchVO> searchTextForHighlight(byte[] xmlContent, String searchText, boolean caseSensitive, boolean completeWords);
 }

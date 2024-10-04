@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -27,8 +27,8 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.VerticalLayout;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.action.CheckinCommentVO;
 import eu.europa.ec.leos.security.LeosPermission;
@@ -41,17 +41,17 @@ import eu.europa.ec.leos.ui.view.ComparisonDisplayMode;
 import eu.europa.ec.leos.web.event.component.CompareTimeLineRequestEvent;
 import eu.europa.ec.leos.web.event.component.RestoreVersionRequestEvent;
 import eu.europa.ec.leos.web.support.StepValueComparator;
-import eu.europa.ec.leos.web.support.VersionComparator;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.util.VersionComparator;
+import eu.europa.ec.leos.services.user.UserHelper;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.vaadin.dialogs.ConfirmDialog;
 
-import java.text.SimpleDateFormat;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Observable;
@@ -69,7 +69,7 @@ public class TimeLineHeaderComponent<T extends XmlDocument> extends VerticalLayo
     private UserHelper userHelper;
     private SecurityContext securityContext;
 
-    private final static SimpleDateFormat dateFormatter = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+    private final static DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.systemDefault());
     private ComparisonDisplayMode diffMode;
 
     private GridLayout oldVersionInfo;
@@ -432,7 +432,7 @@ public class TimeLineHeaderComponent<T extends XmlDocument> extends VerticalLayo
         versionLabel.setValue(messageHelper.getMessage("document.versions.caption.version", componentCompareItem.getVersionLabel(), getVersionType(componentCompareItem)));
 
         Label dateLabel = (Label)gridLayout.getComponent(0, 1);
-        dateLabel.setValue(messageHelper.getMessage("document.versions.caption.date", dateFormatter.format(Date.from(componentCompareItem.getLastModificationInstant()))));
+        dateLabel.setValue(messageHelper.getMessage("document.versions.caption.date", dateFormatter.format(componentCompareItem.getLastModificationInstant())));
 
         if (hasRestoreVersionPermission()) {
             Button versionRestoreButton = (Button)versionInfoLayout.getComponent(1);

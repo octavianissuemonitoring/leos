@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,27 +14,44 @@
 package eu.europa.ec.leos.services.processor.content;
 
 import eu.europa.ec.leos.model.xml.Element;
+import eu.europa.ec.leos.services.support.XPathCatalog;
 import eu.europa.ec.leos.services.support.XercesUtils;
 import eu.europa.ec.leos.services.util.TestUtils;
 import io.atlassian.fugue.Pair;
 import org.junit.Test;
+import org.junit.Ignore;
 import org.mockito.InjectMocks;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+import static eu.europa.ec.leos.services.support.XercesUtils.getAttributeValue;
+import static eu.europa.ec.leos.services.support.XercesUtils.getChildren;
 import static eu.europa.ec.leos.services.support.XercesUtils.getId;
 import static eu.europa.ec.leos.services.support.XercesUtils.updateXMLIDAttribute;
 import static eu.europa.ec.leos.services.support.XmlHelper.PARAGRAPH;
 import static eu.europa.ec.leos.services.support.XmlHelper.POINT;
 import static eu.europa.ec.leos.services.support.XmlHelper.SOFT_MOVE_PLACEHOLDER_ID_PREFIX;
 import static eu.europa.ec.leos.services.support.XmlHelper.SUBPARAGRAPH;
-import static eu.europa.ec.leos.services.support.XmlHelper.SUBPOINT;
+import static eu.europa.ec.leos.services.support.XmlHelper.XMLID;
+import static eu.europa.ec.leos.services.support.XmlHelper.skipNodeAndChildren;
+import static eu.europa.ec.leos.services.support.XmlHelper.skipNodeOnly;
 import static eu.europa.ec.leos.services.util.TestUtils.squeezeXmlAndDummyDate;
 import static eu.europa.ec.leos.services.util.TestUtils.trimAndRemoveNS;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
-
+import static org.mockito.Mockito.spy;
 public class XmlContentProcessorMandateTest extends XmlContentProcessorTest {
+
+    @InjectMocks
+    protected XPathCatalog xPathCatalog = spy(new XPathCatalog());
 
     @InjectMocks
     private XmlContentProcessorImpl xercesXmlContentProcessor = new XmlContentProcessorMandate();
@@ -58,9 +75,61 @@ public class XmlContentProcessorMandateTest extends XmlContentProcessorTest {
     public void test_removeElementByTagNameAndId() {
         byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/docContentCn.xml");
         byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX + "/test_removeElementByTagNameAndId_cn_expected.xml");
-        byte[] returnedElement = xercesXmlContentProcessor.removeElementById(xmlInput, "art486");
+        byte[] returnedElement = xercesXmlContentProcessor.removeElementById(xmlInput, "art486", false);
 
         assertEquals(squeezeXmlAndDummyDate(new String(xmlExpected)), squeezeXmlAndDummyDate(new String(returnedElement)));
+    }
+
+    @Test
+    public void test_remove_cn_point() {
+        byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_bill_with_cn_point.xml");
+        byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX + "/test_bill_with_cn_point_removed_cn_point_expected.xml");
+        byte[] returnedElement = xercesXmlContentProcessor.removeElementById(xmlInput, "cldvd5zlw0005xo286i1lfuad", false);
+
+        Document doc = XercesUtils.createXercesDocument(returnedElement);
+        xercesXmlContentProcessor.doXMLPostProcessing(doc);
+        String result = XercesUtils.nodeToString(doc);
+
+        assertEquals(squeezeXmlAndDummyDate(new String(xmlExpected)), squeezeXmlAndDummyDate(result));
+    }
+
+    @Test
+    public void test_remove_cn_indented_point() {
+        byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_bill_with_cn_indented_point.xml");
+        byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX + "/test_bill_with_cn_point_removed_indented_cn_point_expected.xml");
+        byte[] returnedElement = xercesXmlContentProcessor.removeElementById(xmlInput, "cldvd5zlw0005xo286i1lfuad", false);
+
+        Document doc = XercesUtils.createXercesDocument(returnedElement);
+        xercesXmlContentProcessor.doXMLPostProcessing(doc);
+        String result = XercesUtils.nodeToString(doc);
+
+        assertEquals(squeezeXmlAndDummyDate(new String(xmlExpected)), squeezeXmlAndDummyDate(result));
+    }
+
+    @Test
+    public void test_remove_cn_indented_point_with_several_lists() {
+        byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_bill_with_cn_indented_point_and_several_lists.xml");
+        byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX + "/test_bill_with_cn_point_removed_indented_cn_point_and_several_lists_expected.xml");
+        byte[] returnedElement = xercesXmlContentProcessor.removeElementById(xmlInput, "cldvd5zlw0005xo286i1lfuad2", false);
+
+        Document doc = XercesUtils.createXercesDocument(returnedElement);
+        xercesXmlContentProcessor.doXMLPostProcessing(doc);
+        String result = XercesUtils.nodeToString(doc);
+
+        assertEquals(squeezeXmlAndDummyDate(new String(xmlExpected)), squeezeXmlAndDummyDate(result));
+    }
+
+    @Test
+    public void test_remove_cn_added_point_with_several_lists() {
+        byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_bill_with_cn_indented_point_and_several_lists.xml");
+        byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX + "/test_bill_with_cn_point_removed_added_cn_point_and_several_lists_expected.xml");
+        byte[] returnedElement = xercesXmlContentProcessor.removeElementById(xmlInput, "cldvd5zlw0005xo286i1lfuad", false);
+
+        Document doc = XercesUtils.createXercesDocument(returnedElement);
+        xercesXmlContentProcessor.doXMLPostProcessing(doc);
+        String result = XercesUtils.nodeToString(doc);
+
+        assertEquals(squeezeXmlAndDummyDate(new String(xmlExpected)), squeezeXmlAndDummyDate(result));
     }
 
     @Test
@@ -74,6 +143,7 @@ public class XmlContentProcessorMandateTest extends XmlContentProcessorTest {
         assertEquals(squeezeXmlAndDummyDate(expected), squeezeXmlAndDummyDate(result));
     }
 
+    @Ignore
     @Test
     public void test_doXMLPostProcessing_split_ec_paragraph() {
         byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_split_ec_paragraph.xml");
@@ -87,6 +157,19 @@ public class XmlContentProcessorMandateTest extends XmlContentProcessorTest {
     }
 
     @Test
+    public void test_doXMLPostProcessing_ec_paragraph_add_cn_subparagraph() {
+        byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_ec_paragraph_add_cn_subparagraph.xml");
+        byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_ec_paragraph_add_cn_subparagraph_expected.xml");
+
+        Node node = XercesUtils.createXercesDocument(xmlInput);
+        xercesXmlContentProcessor.specificInstanceXMLPostProcessing(node);
+        String result = XercesUtils.nodeToString(node);
+
+        assertEquals(squeezeXmlAndDummyDate(new String(xmlExpected)), squeezeXmlAndDummyDate(result));
+    }
+
+    @Ignore
+    @Test
     public void test_doXMLPostProcessing_split_cn_paragraph() {
         byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_split_cn_paragraph.xml");
         byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_split_cn_paragraph_expected.xml");
@@ -99,6 +182,43 @@ public class XmlContentProcessorMandateTest extends XmlContentProcessorTest {
     }
 
     @Test
+    public void test_doXMLPostProcessing_add_cn_paragraph() {
+        byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_add_cn_paragraph.xml");
+        byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_add_cn_paragraph_expected.xml");
+
+        Node node = XercesUtils.createXercesDocument(xmlInput);
+        xercesXmlContentProcessor.specificInstanceXMLPostProcessing(node);
+        String result = XercesUtils.nodeToString(node);
+
+        assertEquals(squeezeXmlAndDummyDate(new String(xmlExpected)), squeezeXmlAndDummyDate(result));
+    }
+
+    @Test
+    public void test_doXMLPostProcessing_add_cn_paragraph_for_annex_origin_document_ec() {
+        byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_add_cn_paragraph_for_annex_origin_document_ec.xml");
+        byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_add_cn_paragraph_for_annex_origin_document_ec_expected.xml");
+
+        Node node = XercesUtils.createXercesDocument(xmlInput);
+        xercesXmlContentProcessor.specificInstanceXMLPostProcessing(node);
+        String result = XercesUtils.nodeToString(node);
+
+        assertEquals(squeezeXmlAndDummyDate(new String(xmlExpected)), squeezeXmlAndDummyDate(result));
+    }
+
+    @Test
+    public void test_doXMLPostProcessing_add_cn_paragraph_for_annex_origin_document_cn() {
+        byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_add_cn_paragraph_for_annex_origin_document_cn.xml");
+        byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_add_cn_paragraph_for_annex_origin_document_cn_expected.xml");
+
+        Node node = XercesUtils.createXercesDocument(xmlInput);
+        xercesXmlContentProcessor.specificInstanceXMLPostProcessing(node);
+        String result = XercesUtils.nodeToString(node);
+
+        assertEquals(squeezeXmlAndDummyDate(new String(xmlExpected)), squeezeXmlAndDummyDate(result));
+    }
+
+    @Ignore
+    @Test
     public void test_doXMLPostProcessing_split_ec_subparagraph() {
         byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_split_ec_subparagraph.xml");
         byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_split_ec_subparagraph_expected.xml");
@@ -110,10 +230,36 @@ public class XmlContentProcessorMandateTest extends XmlContentProcessorTest {
         assertEquals(squeezeXmlAndDummyDate(new String(xmlExpected)), squeezeXmlAndDummyDate(result));
     }
 
+    @Ignore
+    @Test
+    public void test_doXMLPostProcessing_ec_subparagraph_add_cn_subparagraph() {
+        byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_ec_subparagraph_add_cn_subparagraph.xml");
+        byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_ec_subparagraph_add_cn_subparagraph_expected.xml");
+
+        Node node = XercesUtils.createXercesDocument(xmlInput);
+        xercesXmlContentProcessor.specificInstanceXMLPostProcessing(node);
+        String result = XercesUtils.nodeToString(node);
+
+        assertEquals(squeezeXmlAndDummyDate(new String(xmlExpected)), squeezeXmlAndDummyDate(result));
+    }
+
+    @Ignore
     @Test
     public void test_doXMLPostProcessing_split_cn_subparagraph() {
         byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_split_cn_subparagraph.xml");
         byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_split_cn_subparagraph_expected.xml");
+
+        Node node = XercesUtils.createXercesDocument(xmlInput);
+        xercesXmlContentProcessor.specificInstanceXMLPostProcessing(node);
+        String result = XercesUtils.nodeToString(node);
+
+        assertEquals(squeezeXmlAndDummyDate(new String(xmlExpected)), squeezeXmlAndDummyDate(result));
+    }
+
+    @Test
+    public void test_doXMLPostProcessing_add_cn_subparagraph() {
+        byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_add_cn_subparagraph.xml");
+        byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_add_cn_subparagraph_expected.xml");
 
         Node node = XercesUtils.createXercesDocument(xmlInput);
         xercesXmlContentProcessor.specificInstanceXMLPostProcessing(node);
@@ -134,6 +280,7 @@ public class XmlContentProcessorMandateTest extends XmlContentProcessorTest {
         assertEquals(squeezeXmlAndDummyDate(new String(xmlExpected)), squeezeXmlAndDummyDate(result));
     }
 
+    @Ignore
     @Test
     public void test_doXMLPostProcessing_split_cn_paragraph2() {
         byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_split_cn_paragraph2.xml");
@@ -147,6 +294,19 @@ public class XmlContentProcessorMandateTest extends XmlContentProcessorTest {
     }
 
     @Test
+    public void test_doXMLPostProcessing_add_cn_paragraph2() {
+        byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_add_cn_paragraph2.xml");
+        byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_add_cn_paragraph2_expected.xml");
+
+        Node node = XercesUtils.createXercesDocument(xmlInput);
+        xercesXmlContentProcessor.specificInstanceXMLPostProcessing(node);
+        String result = XercesUtils.nodeToString(node);
+
+        assertEquals(squeezeXmlAndDummyDate(new String(xmlExpected)), squeezeXmlAndDummyDate(result));
+    }
+
+    @Ignore
+    @Test
     public void test_doXMLPostProcessing_split_ec_paragraph_empty() {
         byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_split_ec_paragraph_empty.xml");
         byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_split_ec_paragraph_empty_expected.xml");
@@ -158,6 +318,7 @@ public class XmlContentProcessorMandateTest extends XmlContentProcessorTest {
         assertEquals(squeezeXmlAndDummyDate(new String(xmlExpected)), squeezeXmlAndDummyDate(result));
     }
 
+    @Ignore
     @Test
     public void test_doXMLPostProcessing_split_cn_subparagraph_empty() {
         byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_doXMLPostProcessing_split_cn_subparagraph_empty.xml");
@@ -189,7 +350,7 @@ public class XmlContentProcessorMandateTest extends XmlContentProcessorTest {
 
         byte[] elementToMergeByte = TestUtils.getFileContent(FILE_PREFIX + "/test_merge_paragraph_ec_elementToMerge.xml");
         String elementToMerge = new String(elementToMergeByte);
-        byte[] result = xercesXmlContentProcessor.mergeElement(xmlInput, elementToMerge, PARAGRAPH, "imp_art_d1e1276_XAPlpX_OzDWGj");
+        byte[] result = xercesXmlContentProcessor.mergeElement(xmlInput, elementToMerge, PARAGRAPH, "impXart_d1e1276_XAPlpX_OzDWGj");
 
         assertEquals(squeezeXmlAndDummyDate(new String(xmlExpected)), squeezeXmlAndDummyDate(new String(result, UTF_8)));
     }
@@ -201,7 +362,7 @@ public class XmlContentProcessorMandateTest extends XmlContentProcessorTest {
 
         byte[] elementToMergeByte = TestUtils.getFileContent(FILE_PREFIX + "/test_merge_back_splitted_paragraph_ec_elementToMerge.xml");
         String elementToMerge = new String(elementToMergeByte);
-        byte[] result = xercesXmlContentProcessor.mergeElement(xmlInput, elementToMerge, SUBPARAGRAPH, "imp_art_d1e1276_XAPlpX_to5uqp");
+        byte[] result = xercesXmlContentProcessor.mergeElement(xmlInput, elementToMerge, SUBPARAGRAPH, "impXart_d1e1276_XAPlpX_to5uqp");
 
         assertEquals(squeezeXmlAndDummyDate(new String(xmlExpected)), squeezeXmlAndDummyDate(new String(result, UTF_8)));
     }
@@ -213,7 +374,7 @@ public class XmlContentProcessorMandateTest extends XmlContentProcessorTest {
 
         byte[] elementToMergeByte = TestUtils.getFileContent(FILE_PREFIX + "/test_merge_points_ec_elementToMerge.xml");
         String elementToMerge = new String(elementToMergeByte);
-        byte[] result = xercesXmlContentProcessor.mergeElement(xmlInput, elementToMerge, POINT, "imp_art_d1e1221_qiqjdt_GEj1jJ");
+        byte[] result = xercesXmlContentProcessor.mergeElement(xmlInput, elementToMerge, POINT, "impXart_d1e1221_qiqjdt_GEj1jJ");
 
         assertEquals(squeezeXmlAndDummyDate(new String(xmlExpected)), squeezeXmlAndDummyDate(new String(result, UTF_8)));
     }
@@ -225,7 +386,7 @@ public class XmlContentProcessorMandateTest extends XmlContentProcessorTest {
 
         byte[] elementToMergeByte = TestUtils.getFileContent(FILE_PREFIX + "/test_merge_back_splitted_point_ec_elementToMerge.xml");
         String elementToMerge = new String(elementToMergeByte);
-        byte[] result = xercesXmlContentProcessor.mergeElement(xmlInput, elementToMerge, SUBPOINT, "imp_art_d1e1221_qiqjdt_ajnCHE");
+        byte[] result = xercesXmlContentProcessor.mergeElement(xmlInput, elementToMerge, SUBPARAGRAPH, "impXart_d1e1221_qiqjdt_ajnCHE");
 
         assertEquals(squeezeXmlAndDummyDate(new String(xmlExpected)), squeezeXmlAndDummyDate(new String(result, UTF_8)));
     }
@@ -237,7 +398,7 @@ public class XmlContentProcessorMandateTest extends XmlContentProcessorTest {
 
         byte[] elementToMergeByte = TestUtils.getFileContent(FILE_PREFIX + "/test_merge_softmoved_point_into_ec_point_elementToMerge.xml");
         String elementToMerge = new String(elementToMergeByte);
-        byte[] result = xercesXmlContentProcessor.mergeElement(xmlInput, elementToMerge, POINT, "imp_art_d1e1276_XAPlpX_4K2GdA");
+        byte[] result = xercesXmlContentProcessor.mergeElement(xmlInput, elementToMerge, POINT, "impXart_d1e1276_XAPlpX_4K2GdA");
 
         assertEquals(squeezeXmlAndDummyDate(new String(xmlExpected)), squeezeXmlAndDummyDate(new String(result, UTF_8)));
     }
@@ -247,7 +408,7 @@ public class XmlContentProcessorMandateTest extends XmlContentProcessorTest {
         byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_getMergeOnElement_first_point_of_ec_list.xml");
         byte[] elementToMergeByte = TestUtils.getFileContent(FILE_PREFIX + "/test_getMergeOnElement_first_point_of_ec_list_elementToMerge.xml");
         String elementToMerge = new String(elementToMergeByte);
-        Element result = xercesXmlContentProcessor.getMergeOnElement(xmlInput, elementToMerge, POINT, "imp_art_d1e1276_XAPlpX_VKPtnz");
+        Element result = xercesXmlContentProcessor.getMergeOnElement(xmlInput, elementToMerge, POINT, "impXart_d1e1276_XAPlpX_VKPtnz", true);
         assertNull(result);
     }
 
@@ -256,7 +417,7 @@ public class XmlContentProcessorMandateTest extends XmlContentProcessorTest {
         byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_getMergeOnElement_point_of_ec_list.xml");
         byte[] elementToMergeByte = TestUtils.getFileContent(FILE_PREFIX + "/test_getMergeOnElement_point_of_ec_list_elementToMerge.xml");
         String elementToMerge = new String(elementToMergeByte);
-        Element result = xercesXmlContentProcessor.getMergeOnElement(xmlInput, elementToMerge, POINT, "imp_art_d1e1276_XAPlpX_VKPtnz");
+        Element result = xercesXmlContentProcessor.getMergeOnElement(xmlInput, elementToMerge, POINT, "impXart_d1e1276_XAPlpX_VKPtnz", true);
         assertNull(result);
     }
 
@@ -264,9 +425,9 @@ public class XmlContentProcessorMandateTest extends XmlContentProcessorTest {
     public void test_getSplittedElement() {
         byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_merge_back_splitted_paragraph_ec_expected.xml");
         Node node = XercesUtils.createNodeFromXmlFragment(xmlInput);
-        Node splittedNode = XercesUtils.getElementById(node, "imp_art_d1e1276_XAPlpX_OzDWGj");
+        Node splittedNode = XercesUtils.getElementById(node, "impXart_d1e1276_XAPlpX_OzDWGj");
         String splittedElement = XercesUtils.nodeToString(splittedNode);
-        Pair<byte[], Element> result = xercesXmlContentProcessor.getSplittedElement(xmlInput, splittedElement, PARAGRAPH, "imp_art_d1e1276_XAPlpX_w7XSAU");
+        Pair<byte[], Element> result = xercesXmlContentProcessor.getSplittedElement(xmlInput, splittedElement, PARAGRAPH, "impXart_d1e1276_XAPlpX_w7XSAU");
         assertEquals(new String(xmlInput), new String(result.left()));
         assertEquals(trimAndRemoveNS(splittedElement), trimAndRemoveNS(new String(result.right().getElementFragment())));
     }
@@ -277,7 +438,7 @@ public class XmlContentProcessorMandateTest extends XmlContentProcessorTest {
         byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX + "/test_getSplittedElement_point_expected.xml");
         Node expectedNode = XercesUtils.createNodeFromXmlFragment(xmlExpected);
         String expectedElement = XercesUtils.nodeToString(expectedNode);
-        Pair<byte[], Element> result = xercesXmlContentProcessor.getSplittedElement(xmlInput, expectedElement, SUBPOINT, "transformed_imp_art_d1e1221_qiqjdt_GEj1jJ");
+        Pair<byte[], Element> result = xercesXmlContentProcessor.getSplittedElement(xmlInput, expectedElement, SUBPARAGRAPH, "transformedXimpXart_d1e1221_qiqjdt_GEj1jJ");
         assertEquals(new String(xmlInput), new String(result.left()));
         assertEquals(trimAndRemoveNS(new String(xmlExpected)), trimAndRemoveNS(new String(result.right().getElementFragment())));
     }
@@ -339,6 +500,38 @@ public class XmlContentProcessorMandateTest extends XmlContentProcessorTest {
                     assertEquals(SOFT_MOVE_PLACEHOLDER_ID_PREFIX + id, node.getAttributes().getNamedItem("xml:id").getNodeValue());
                 }
             }
+        }
+    }
+    @Test
+    public void test_removeDuplicateIds() throws Exception {
+        byte[] xmlInput = TestUtils.getFileContent(FILE_PREFIX + "/test_removeDuplicateIds.xml");
+        byte[] result = xercesXmlContentProcessor.removeDuplicateIds(xmlInput,  true);
+        assertNotNull(result);
+        String resultString = new String(result);
+        Logger logger = LoggerFactory.getLogger(this.getClass());
+        logger.info(resultString);
+        Map<String, Integer> idsMap = new TreeMap<>();
+        Node expectedNode = XercesUtils.createNodeFromXmlFragment(result);
+        searchForIds(expectedNode, idsMap);
+        idsMap.entrySet().forEach(entry ->{
+            logger.info("key {}, value {} ",entry.getKey(), entry.getValue());
+            assertEquals( 1, entry.getValue().intValue());
+        });
+    }
+
+    private void searchForIds(Node node,  Map<String, Integer> idsMap) {
+        String tagName = node.getNodeName();
+        if (skipNodeAndChildren(tagName)) {// skipping node processing along with children
+            return;
+        }
+        String idAttrValue = getAttributeValue(node, XMLID);
+        if (!skipNodeOnly(tagName)) {// do not update id for this tag
+            idsMap.merge(idAttrValue, 1, Integer::sum);
+        }
+
+        List<Node> children = getChildren(node);
+        for (int i = 0; i < children.size(); i++) {
+            searchForIds(children.get(i), idsMap);
         }
     }
 

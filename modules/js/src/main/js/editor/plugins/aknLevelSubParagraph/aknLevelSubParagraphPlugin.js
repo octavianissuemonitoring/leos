@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -23,6 +23,7 @@ define(function aknLevelSubParagraphPluginModule(require) {
     var leosKeyHandler = require("plugins/leosKeyHandler/leosKeyHandler");
     var renumberModule = require("plugins/leosNumber/listItemNumberModule");
     var leosPluginUtils = require("plugins/leosPluginUtils");
+    var identityHandler = require("plugins/leosAttrHandler/leosIdentityHandlerModule");
 
     var LOG = require("logger");
     var ENTER_KEY = 13;
@@ -77,6 +78,7 @@ define(function aknLevelSubParagraphPluginModule(require) {
     
     function _restoreParagraphStructure(event) {
         if (event.data.name === 'enter') {
+            event.editor.fire('lockSnapshot', {"forceUpdate": true});
             var selectedElement = leosKeyHandler.getSelectedElement(event.editor.getSelection());
             var isSelectedElementSubParagraph = leosPluginUtils.getElementName(selectedElement) === HTML_SUB_PARAGRAPH && isFirstLevelLi(getClosestLiElement(selectedElement));
             var isSelectedElementEmpty = leosKeyHandler.isContentEmptyTextNode(selectedElement);
@@ -86,11 +88,14 @@ define(function aknLevelSubParagraphPluginModule(require) {
             var isParentSubParagraph = leosPluginUtils.getElementName(parent) === HTML_SUB_PARAGRAPH;
 
             if(isSelectedElementSubParagraph && isSelectedElementEmpty && (hasTextNext || isParentSubParagraph)){
+                event.editor.fire('unlockSnapshot');
                 selectedElement.insertBefore(parent);
                 leosPluginUtils.setFocus(selectedElement, event.editor);
                 if(isOnlyChild){
                     parent.appendBogus();
                 }
+            } else {
+                event.editor.fire('unlockSnapshot');
             }
         }
     }
@@ -264,7 +269,7 @@ define(function aknLevelSubParagraphPluginModule(require) {
                 html : "data-akn-attr-softdate"
             }]
         },
-        rootElementsForFrom: ["level"],
+        rootElementsForFrom: ["subparagraph"],
         contentWrapperForFrom: "subparagraph",
         rootElementsForTo: ["li"]
     });

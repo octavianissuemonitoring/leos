@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -18,5 +18,7 @@ public enum SessionAttribute {
     MEMORANDUM_REF,
     EXPLANATORY_REF,
     BILL_REF,
-    ANNEX_REF
+    ANNEX_REF,
+    REVISION_VERSION,
+    STAT_FINANC_LEGIS
 }

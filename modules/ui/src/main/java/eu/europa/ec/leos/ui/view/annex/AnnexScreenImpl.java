@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,51 +13,12 @@
  */
 package eu.europa.ec.leos.ui.view.annex;
 
-import java.text.SimpleDateFormat;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.function.BiFunction;
-import java.util.function.Function;
-import java.util.function.Supplier;
-import java.util.stream.Collectors;
-
-import javax.annotation.PostConstruct;
-import javax.inject.Provider;
-
-import com.vaadin.icons.VaadinIcons;
-import com.vaadin.server.StreamResource;
-import eu.europa.ec.leos.domain.cmis.metadata.LeosMetadata;
-import eu.europa.ec.leos.domain.vo.SearchMatchVO;
-import eu.europa.ec.leos.model.action.ContributionVO;
-import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
-import eu.europa.ec.leos.ui.event.InitLeosEditorEvent;
-import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
-import eu.europa.ec.leos.ui.event.search.ReplaceMatchResponseEvent;
-import eu.europa.ec.leos.ui.event.search.SearchTextResponseEvent;
-import eu.europa.ec.leos.ui.extension.ChangeDetailsExtension;
-import eu.europa.ec.leos.web.ui.component.SearchDelegate;
-import org.apache.commons.lang3.StringEscapeUtils;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.Validate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.vaadin.dialogs.ConfirmDialog;
-import org.vaadin.sliderpanel.SliderPanel;
-import org.vaadin.sliderpanel.SliderPanelBuilder;
-import org.vaadin.sliderpanel.client.SliderMode;
-import org.vaadin.sliderpanel.client.SliderTabPosition;
-
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
 import com.vaadin.annotations.DesignRoot;
 import com.vaadin.data.TreeData;
+import com.vaadin.icons.VaadinIcons;
+import com.vaadin.server.StreamResource;
 import com.vaadin.shared.ui.ContentMode;
 import com.vaadin.shared.ui.dnd.EffectAllowed;
 import com.vaadin.spring.annotation.SpringComponent;
@@ -79,11 +40,14 @@ import com.vaadin.ui.declarative.Design;
 import com.vaadin.ui.dnd.DragSourceExtension;
 import com.vaadin.ui.dnd.event.DragStartListener;
 import cool.graph.cuid.Cuid;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.document.Annex;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.document.Annex;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
+import eu.europa.ec.leos.domain.vo.SearchMatchVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
+import eu.europa.ec.leos.model.action.ContributionVO;
 import eu.europa.ec.leos.model.action.VersionVO;
 import eu.europa.ec.leos.model.annex.AnnexStructureType;
 import eu.europa.ec.leos.model.annex.LevelItemVO;
@@ -91,9 +55,12 @@ import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.LeosPermissionAuthorityMapHelper;
 import eu.europa.ec.leos.security.SecurityContext;
+import eu.europa.ec.leos.services.clone.CloneContext;
 import eu.europa.ec.leos.services.processor.content.TableOfContentHelper;
+import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
+import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.support.XmlHelper;
-import eu.europa.ec.leos.services.toc.StructureContext;
+import eu.europa.ec.leos.services.structure.StructureContext;
 import eu.europa.ec.leos.ui.component.AccordionPane;
 import eu.europa.ec.leos.ui.component.ComparisonComponent;
 import eu.europa.ec.leos.ui.component.LeosDisplayField;
@@ -101,7 +68,10 @@ import eu.europa.ec.leos.ui.component.toc.TableOfContentComponent;
 import eu.europa.ec.leos.ui.component.toc.TableOfContentItemConverter;
 import eu.europa.ec.leos.ui.component.toc.TocEditor;
 import eu.europa.ec.leos.ui.component.versions.VersionsTab;
+import eu.europa.ec.leos.ui.event.InitLeosEditorEvent;
 import eu.europa.ec.leos.ui.event.StateChangeEvent;
+import eu.europa.ec.leos.ui.event.search.ReplaceMatchResponseEvent;
+import eu.europa.ec.leos.ui.event.search.SearchTextResponseEvent;
 import eu.europa.ec.leos.ui.event.security.SecurityTokenRequest;
 import eu.europa.ec.leos.ui.event.security.SecurityTokenResponse;
 import eu.europa.ec.leos.ui.event.toc.DisableEditTocEvent;
@@ -109,40 +79,80 @@ import eu.europa.ec.leos.ui.event.toc.ExpandTocSliderPanel;
 import eu.europa.ec.leos.ui.event.toc.InlineTocCloseRequestEvent;
 import eu.europa.ec.leos.ui.extension.ActionManagerExtension;
 import eu.europa.ec.leos.ui.extension.AnnotateExtension;
+import eu.europa.ec.leos.ui.extension.ChangeDetailsExtension;
 import eu.europa.ec.leos.ui.extension.LeosEditorExtension;
 import eu.europa.ec.leos.ui.extension.MathJaxExtension;
 import eu.europa.ec.leos.ui.extension.RefToLinkExtension;
 import eu.europa.ec.leos.ui.extension.UserCoEditionExtension;
+import eu.europa.ec.leos.ui.extension.UserGuidanceExtension;
+import eu.europa.ec.leos.ui.extension.TrackChangesExtension;
 import eu.europa.ec.leos.ui.view.ComparisonDisplayMode;
 import eu.europa.ec.leos.ui.view.ScreenLayoutHelper;
 import eu.europa.ec.leos.ui.view.TriFunction;
 import eu.europa.ec.leos.ui.window.milestone.MilestoneExplorer;
 import eu.europa.ec.leos.vo.coedition.CoEditionVO;
 import eu.europa.ec.leos.vo.coedition.InfoType;
-import eu.europa.ec.leos.vo.toc.OptionsType;
+import eu.europa.ec.leos.vo.structure.NumberingType;
+import eu.europa.ec.leos.vo.structure.OptionsType;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.web.event.component.ComparisonResponseEvent;
 import eu.europa.ec.leos.web.event.component.LayoutChangeRequestEvent;
+import eu.europa.ec.leos.web.event.view.AddChangeDetailsMenuEvent;
+import eu.europa.ec.leos.web.event.view.AddTrackChangesMenuEvent;
 import eu.europa.ec.leos.web.event.view.document.CancelActionElementRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.CheckDeleteLastEditingTypeEvent;
 import eu.europa.ec.leos.web.event.view.document.CheckElementCoEditionEvent.Action;
 import eu.europa.ec.leos.web.event.view.document.CreateEventParameter;
 import eu.europa.ec.leos.web.event.view.document.DocumentUpdatedEvent;
+import eu.europa.ec.leos.web.event.view.document.FetchUserGuidanceResponse;
 import eu.europa.ec.leos.web.event.view.document.FetchUserPermissionsResponse;
 import eu.europa.ec.leos.web.event.view.document.InstanceTypeResolver;
 import eu.europa.ec.leos.web.event.view.document.RefreshDocumentEvent;
 import eu.europa.ec.leos.web.event.view.document.RefreshElementEvent;
+import eu.europa.ec.leos.web.event.view.document.RenumberingEvent;
 import eu.europa.ec.leos.web.model.VersionInfoVO;
 import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.web.ui.component.AnnexComponent;
 import eu.europa.ec.leos.web.ui.component.ContentPane;
+import eu.europa.ec.leos.web.ui.component.SearchDelegate;
 import eu.europa.ec.leos.web.ui.component.actions.AnnexActionsMenuBar;
 import eu.europa.ec.leos.web.ui.screen.document.ColumnPosition;
 import eu.europa.ec.leos.web.ui.themes.LeosTheme;
 import eu.europa.ec.leos.web.ui.window.IntermediateVersionWindow;
 import eu.europa.ec.leos.web.ui.window.TimeLineWindow;
+import org.apache.commons.lang3.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Validate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.vaadin.dialogs.ConfirmDialog;
+import org.vaadin.sliderpanel.SliderPanel;
+import org.vaadin.sliderpanel.SliderPanelBuilder;
+import org.vaadin.sliderpanel.client.SliderMode;
+import org.vaadin.sliderpanel.client.SliderTabPosition;
+
+import javax.annotation.PostConstruct;
+import javax.inject.Provider;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @SpringComponent
 @ViewScope
@@ -153,7 +163,7 @@ abstract class AnnexScreenImpl extends VerticalLayout implements AnnexScreen {
 
     private static final Logger LOG = LoggerFactory.getLogger(AnnexScreenImpl.class);
     
-    public static SimpleDateFormat dataFormat = new SimpleDateFormat("dd-MM-yyyy HH:mm");
+    public static DateTimeFormatter dataFormat = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm").withZone(ZoneId.systemDefault());
 
     protected final EventBus eventBus;
     protected final UserHelper userHelper;
@@ -190,11 +200,13 @@ abstract class AnnexScreenImpl extends VerticalLayout implements AnnexScreen {
     protected Button refreshNoteButton;
     protected Button refreshButton;
     protected Button searchButton;
+    protected Button toggleLiveDiffingButton;
 
     protected LeosEditorExtension<LeosDisplayField> leosEditorExtension;
     protected ActionManagerExtension<LeosDisplayField> actionManagerExtension;
     protected UserCoEditionExtension<LeosDisplayField, String> userCoEditionExtension;
     private AnnotateExtension<LeosDisplayField, String> annotateExtension;
+    protected TrackChangesExtension<LeosDisplayField, String> trackChangesExtension;
 
     protected Provider<StructureContext> structureContextProvider;
 
@@ -210,8 +222,14 @@ abstract class AnnexScreenImpl extends VerticalLayout implements AnnexScreen {
     @Value("${leos.searchAndReplace.enabled}")
     private boolean searchAndReplaceEnabled;
 
+    @Value("${leos.coverpage.separated}")
+    boolean coverPageSeparated;
+
     @Autowired
     LeosPermissionAuthorityMapHelper authorityMapHelper;
+
+    @Autowired
+    private CloneContext cloneContext;
 
     @Autowired
     AnnexScreenImpl(MessageHelper messageHelper, EventBus eventBus, SecurityContext securityContext, UserHelper userHelper,
@@ -260,15 +278,26 @@ abstract class AnnexScreenImpl extends VerticalLayout implements AnnexScreen {
         annexTitle.setValue(StringEscapeUtils.escapeHtml4(combinedTitle.toString()));
         annexTitle.setWidth("100%");
     }
-    
+
+    private boolean isClonedProposal() {
+        return cloneContext != null && cloneContext.isClonedProposal();
+    }
+
     @Override
-    public void setContent(String content) {
+    public void setContent(String content, boolean trackChangesEnabled) {
+        tableOfContentComponent.setTrackChangesEnabled(trackChangesEnabled);
+        if(isClonedProposal()) {
+            eventBus.post(new AddChangeDetailsMenuEvent());
+            eventBus.post(new AddTrackChangesMenuEvent(false, trackChangesEnabled));
+        }
         annexContent.setValue(addTimestamp(content));
         refreshNoteButton.setVisible(false);
     }
     
     void init() {
-        tableOfContentComponent = new TableOfContentComponent(messageHelper, eventBus, securityContext, cfgHelper, tocEditor, structureContextProvider, tableOfContentProcessor);
+    	List<String> indentListRadioButtonGroupItemsToEnable = Arrays.asList(NumberingType.POINT_NUM.name());
+        tableOfContentComponent = new TableOfContentComponent(messageHelper, eventBus, securityContext, cfgHelper, tocEditor, structureContextProvider,
+                tableOfContentProcessor, indentListRadioButtonGroupItemsToEnable);
         accordion.addTab(tableOfContentComponent, messageHelper.getMessage("toc.title"), VaadinIcons.CHEVRON_DOWN);
         accordion.addTab(versionsTab, messageHelper.getMessage("document.accordion.versions"), VaadinIcons.CHEVRON_RIGHT);
         
@@ -289,7 +318,7 @@ abstract class AnnexScreenImpl extends VerticalLayout implements AnnexScreen {
         screenLayoutHelper = new ScreenLayoutHelper(eventBus, Arrays.asList(contentSplit, annexSplit));
         screenLayoutHelper.addPane(annexDoc, 1, true);
         screenLayoutHelper.addPane(accordionPane, 0, true);
-
+        new UserGuidanceExtension<>(annexContent, eventBus);
         new MathJaxExtension<>(annexContent);
         new RefToLinkExtension<>(annexContent);
         userCoEditionExtension = new UserCoEditionExtension<>(annexContent, messageHelper, securityContext, cfgHelper);
@@ -300,7 +329,7 @@ abstract class AnnexScreenImpl extends VerticalLayout implements AnnexScreen {
 
         markAsDirty();
     }
-    
+
     private void initListeners() {
     	//LEOS-5435: Screen level controls are disabled for now as they are interrupting editor level scrolling.
     	//this.addShortcutListener(new CtrlHomeListener("leos-doc-content"));
@@ -328,9 +357,10 @@ abstract class AnnexScreenImpl extends VerticalLayout implements AnnexScreen {
     }
     
     @Override
-    public void showElementEditor(final String elementId, final String elementTagName, final String elementFragment, LevelItemVO levelItemVO) {
+    public void showElementEditor(final String elementId, final String elementTagName, final String elementFragment, LevelItemVO levelItemVO, final List<LeosPermission> permissions) {
         CreateEventParameter eventParameterObject = new CreateEventParameter(elementId, elementTagName, elementFragment, LeosCategory.ANNEX.name(), securityContext.getUser(),
-                authorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRoles()));
+                Stream.concat(Stream.of(authorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRoles())),
+                        permissions.stream().map(p -> p.name())).distinct().toArray(String[]::new));
         eventParameterObject.setLevelItemVo(levelItemVO);
         eventBus.post(instanceTypeResolver.createEvent(eventParameterObject));
     }
@@ -372,15 +402,19 @@ abstract class AnnexScreenImpl extends VerticalLayout implements AnnexScreen {
     @Override
     public void setDocumentVersionInfo(VersionInfoVO versionInfoVO) {
         String baseVersionStr = "";
-        String baseECVersion = messageHelper.getMessage("document.base.ec.version");
         String revisedBaseVersion = versionInfoVO.getRevisedBaseVersion();
-        if(!StringUtils.isEmpty(revisedBaseVersion) && !baseECVersion.equalsIgnoreCase(revisedBaseVersion)) {
+        if(!StringUtils.isEmpty(revisedBaseVersion) && isLiveDiffingOn()) {
             baseVersionStr = messageHelper.getMessage("document.base.version.toolbar.info", versionInfoVO.getBaseVersionTitle(),
                     versionInfoVO.getRevisedBaseVersion());
         }
         this.versionInfoLabel.setValue(messageHelper.getMessage("document.version.caption",
                 versionInfoVO.getDocumentVersion(), versionInfoVO.getLastModifiedBy(), versionInfoVO.getEntity(),
                 versionInfoVO.getLastModificationInstant()) + " " + baseVersionStr);
+    }
+
+    private boolean isLiveDiffingOn() {
+        return toggleLiveDiffingButton.isVisible() && toggleLiveDiffingButton.getData() != null &&
+                StringUtils.equalsIgnoreCase((String)toggleLiveDiffingButton.getData(), "ON");
     }
 
     private void refreshNoteButton() {
@@ -420,7 +454,7 @@ abstract class AnnexScreenImpl extends VerticalLayout implements AnnexScreen {
     @Subscribe
     public void handleElementState(StateChangeEvent event) {
         if(event.getState() != null) {
-            actionsMenuBar.setSaveVersionEnabled(event.getState().isState());
+            actionsMenuBar.setEnabled(event.getState().isState());
             refreshButton.setEnabled(event.getState().isState());
             refreshNoteButton.setEnabled(event.getState().isState());
             searchDelegate.handleElementState(event);
@@ -428,9 +462,10 @@ abstract class AnnexScreenImpl extends VerticalLayout implements AnnexScreen {
     }
     
     @Override
-    public void setPermissions(DocumentVO annex, boolean isClonedProposal){
+    public void setPermissions(DocumentVO annex, boolean isClonedProposal, boolean isAnnexFromCouncil){
         boolean enableUpdate = securityContext.hasPermission(annex, LeosPermission.CAN_UPDATE);
         actionsMenuBar.setSaveVersionVisible(enableUpdate);
+        actionsMenuBar.setSwitchStructureVisible(enableUpdate);
         tableOfContentComponent.setPermissions(enableUpdate);
         searchButton.setVisible(enableUpdate);
 
@@ -449,17 +484,13 @@ abstract class AnnexScreenImpl extends VerticalLayout implements AnnexScreen {
     public void initLeosEditor(DocumentVO annex, List<LeosMetadata> documentsMetadata) {
         leosEditorExtension = new LeosEditorExtension<>(annexContent, eventBus, cfgHelper,
                 structureContextProvider.get().getTocItems(), structureContextProvider.get().getNumberingConfigs(),
-                null, documentsMetadata, annex.getMetadata().getInternalRef());
-    }
-
-    private boolean isAnnotateAuthorityEquals(ConfigurationHelper cfgHelper, String instance) {
-        return cfgHelper.getProperty("annotate.authority") != null && cfgHelper.getProperty("annotate.authority").equals(instance);
+                null, documentsMetadata, annex);
     }
 
     @Override
     public void initAnnotations(DocumentVO annex, String proposalRef, String connectedEntity) {
         annotateExtension = new AnnotateExtension<>(annexContent, eventBus, cfgHelper, null, AnnotateExtension.OperationMode.NORMAL,
-                isAnnotateAuthorityEquals(cfgHelper, "LEOS"), true, proposalRef,
+                ConfigurationHelper.isAnnotateAuthorityEquals(cfgHelper, "LEOS"), true, proposalRef,
                 connectedEntity);
     }
     
@@ -522,14 +553,14 @@ abstract class AnnexScreenImpl extends VerticalLayout implements AnnexScreen {
                         userDescription.append(x.getUserName()).append(" (").append(StringUtils.isEmpty(x.getEntity()) ? "-" : x.getEntity()).append(")");
                     }
                     coEditorsList.append("&nbsp;&nbsp;-&nbsp;")
-                            .append(messageHelper.getMessage("coedition.tooltip.message", userDescription, dataFormat.format(new Date(x.getEditionTime()))))
+                            .append(messageHelper.getMessage("coedition.tooltip.message", userDescription, dataFormat.format(Instant.ofEpochMilli(x.getEditionTime()))))
                             .append("<br>");
                 });
         if (!StringUtils.isEmpty(coEditorsList)) {
             confirmCoEdition(coEditorsList.toString(), elementId, action, actionEvent);
         } else {
             if (action == Action.DELETE) {
-                eventBus.post(new CheckDeleteLastEditingTypeEvent(elementId, actionEvent));
+                eventBus.post(new CheckDeleteLastEditingTypeEvent(elementId, () -> eventBus.post(actionEvent), false));
             } else {
                 eventBus.post(actionEvent);
             }
@@ -548,7 +579,7 @@ abstract class AnnexScreenImpl extends VerticalLayout implements AnnexScreen {
         confirmDialog.show(getUI(), dialog -> {
             if (dialog.isConfirmed()) {
                 if (action == Action.DELETE) {
-                    eventBus.post(new CheckDeleteLastEditingTypeEvent(elementId, actionEvent));
+                    eventBus.post(new CheckDeleteLastEditingTypeEvent(elementId, () -> eventBus.post(actionEvent), true));
                 } else {
                     eventBus.post(actionEvent);
                 }
@@ -637,7 +668,7 @@ abstract class AnnexScreenImpl extends VerticalLayout implements AnnexScreen {
         List<TocItem> tocItemsList = structureContextProvider.get().getTocItems();
         for (TocItem type : tocItemsList) {
             if (!type.isRoot() && type.isDraggable()) {
-                Label itemLabel = new Label(TableOfContentHelper.getDisplayableTocItem(type, messageHelper));
+                Label itemLabel = new Label(TableOfContentHelper.getDisplayableTocItem(type, null, messageHelper));
                 itemLabel.setStyleName("leos-drag-item");
 
                 DragSourceExtension<Label> dragSourceExtension = new DragSourceExtension<>(itemLabel);
@@ -704,9 +735,10 @@ abstract class AnnexScreenImpl extends VerticalLayout implements AnnexScreen {
 
         boolean canRestorePreviousVersion = securityContext.hasPermission(annexVO, LeosPermission.CAN_RESTORE_PREVIOUS_VERSION);
         boolean canDownload = securityContext.hasPermission(annexVO, LeosPermission.CAN_DOWNLOAD_XML_COMPARISON);
+        boolean canEnableLiveDiffing = securityContext.hasPermission(annexVO, LeosPermission.CAN_TOGGLE_LIVE_DIFFING);
 
         versionsTab.setDataFunctions(allVersions, minorVersionsFn, countMinorVersionsFn,
-                recentChangesFn, countRecentChangesFn, true, false,
+                recentChangesFn, countRecentChangesFn, true, canEnableLiveDiffing ? true : false,
                 canRestorePreviousVersion, canDownload);
         setContributionsData(allContributions);
 
@@ -719,12 +751,30 @@ abstract class AnnexScreenImpl extends VerticalLayout implements AnnexScreen {
     @Override
     public void showMilestoneExplorer(LegDocument legDocument, String milestoneTitle, String proposalRef) {
         MilestoneExplorer milestoneExplorer = new MilestoneExplorer(legDocument, milestoneTitle, proposalRef, messageHelper, eventBus, cfgHelper,
-                securityContext, userHelper, xmlContentProcessor, isCoverPageVisible());
+                securityContext, userHelper, xmlContentProcessor, coverPageSeparated);
         UI.getCurrent().addWindow(milestoneExplorer);
         milestoneExplorer.center();
         milestoneExplorer.focus();
     }
-    
+
+    @Override
+    public void confirmRenumberDocument() {
+        // ask confirmation before auto renumbering
+        ConfirmDialog confirmDialog = ConfirmDialog.getFactory().create(
+                messageHelper.getMessage("document.renumbering.confirmation.title"),
+                messageHelper.getMessage("document.annex.renumbering.confirmation.message"),
+                messageHelper.getMessage("document.renumbering.confirmation.confirm"),
+                messageHelper.getMessage("document.renumbering.confirmation.cancel"), null);
+        confirmDialog.setContentMode(ConfirmDialog.ContentMode.HTML);
+        confirmDialog.getContent().setHeightUndefined();
+        confirmDialog.setHeightUndefined();
+        confirmDialog.show(getUI(), dialog -> {
+            if (dialog.isConfirmed()) {
+                eventBus.post(new RenumberingEvent());
+            }
+        }, true);
+    }
+
     @Override
     public void scrollTo(String elementId) {
         com.vaadin.ui.JavaScript.getCurrent().execute("LEOS.scrollTo('" + elementId + "');");
@@ -743,5 +793,14 @@ abstract class AnnexScreenImpl extends VerticalLayout implements AnnexScreen {
     @Override
     public void closeSearchBar() {
         searchDelegate.closeSearchBarComponent();
+    }
+
+    @Override
+    public Optional<ContributionVO> findContributionAndShowTab(String revisionVersion) {
+        return Optional.empty();
+    }
+    @Override
+    public void setUserGuidance(String userGuidance) {
+        eventBus.post(new FetchUserGuidanceResponse(userGuidance));
     }
 }

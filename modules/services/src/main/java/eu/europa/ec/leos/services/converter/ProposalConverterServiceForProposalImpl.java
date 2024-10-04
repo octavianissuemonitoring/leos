@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,9 +14,10 @@
 
 package eu.europa.ec.leos.services.converter;
 
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
+import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.services.document.DocumentContentService;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
@@ -31,6 +32,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.Charset;
 import java.nio.file.Files;
 
 @Service
@@ -38,21 +40,27 @@ import java.nio.file.Files;
 class ProposalConverterServiceForProposalImpl extends ProposalConverterServiceImpl {
 
     private static final Logger LOG = LoggerFactory.getLogger(ProposalConverterServiceForProposalImpl.class);
+    public static final Charset UTF_8 = Charset.forName("UTF-8");
 
     @Autowired
     ProposalConverterServiceForProposalImpl(
             XmlNodeProcessor xmlNodeProcessor,
             XmlNodeConfigProcessor xmlNodeConfigProcessor,
             XmlContentProcessor xmlContentProcessor,
-            TemplateService templateService, XPathCatalog xPathCatalog, DocumentContentService documentContentService) {
+            TemplateService templateService, XPathCatalog xPathCatalog, DocumentContentService documentContentService,
+            MessageHelper messageHelper) {
         super(xmlNodeProcessor, xmlNodeConfigProcessor, xmlContentProcessor, templateService, xPathCatalog,
-                documentContentService);
+                documentContentService, messageHelper);
     }
 
     @Override
     protected void updateSource(final DocumentVO document, File documentFile, boolean canModifySource) {
         try {
             byte[] xmlBytes = Files.readAllBytes(documentFile.toPath());
+            String xmlContent = new String(xmlBytes, UTF_8);
+            xmlContent = xmlContent.replaceAll("class=\"leos-content-new\"", "").
+                    replaceAll("class=\"leos-content-removed\"", "");
+            xmlBytes = xmlContent.getBytes(UTF_8);
             if (document.getCategory() == LeosCategory.BILL && canModifySource) {
                 // We have to remove the references to the annexes, we will add them when importing
                 xmlBytes = xmlContentProcessor.removeElements(xmlBytes, xPathCatalog.getXPathAttachments(), 0);

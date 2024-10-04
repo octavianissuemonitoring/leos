@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 
-    Copyright 2020 European Commission
+    Copyright 2024 European Union
 
     Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
     You may not use this work except in compliance with the Licence.
@@ -14,17 +14,18 @@
     See the Licence for the specific language governing permissions and limitations under the Licence.
 
 -->
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>eu.europa.ec.digit.leos.pilot</groupId>
+    <groupId>eu.europa.ec.leos.pilot</groupId>
     <artifactId>leos</artifactId>
-    <version>3.2.0</version>
+    <version>5.1.2</version>
     <packaging>pom</packaging>
 
     <name>LEOS Pilot</name>
 
-    <description>Legislation Editing Open Software, developed by the European Commission - DIGIT.B2</description>
+    <description>Legislation Editing Open Software, developed by the European Commission - DIGIT.A3</description>
     <url>https://joinup.ec.europa.eu/software/leos</url>
 
     <licenses>
@@ -87,7 +88,7 @@
         <maven-clean-plugin.version>3.0.0</maven-clean-plugin.version>
         <maven-dependency-plugin.version>2.10</maven-dependency-plugin.version>
         <maven-install-plugin.version>2.5.2</maven-install-plugin.version>
-        <maven-deploy-plugin.version>2.8.2</maven-deploy-plugin.version>
+        <maven-deploy-plugin.version>3.1.1</maven-deploy-plugin.version>
         <maven-site-plugin.version>3.5.1</maven-site-plugin.version>
         <maven-resources-plugin.version>3.0.1</maven-resources-plugin.version>
         <copy-rename-maven-plugin.version>1.0</copy-rename-maven-plugin.version>
@@ -96,10 +97,11 @@
         <maven-war-plugin.version>3.0.0</maven-war-plugin.version>
         <maven-source-plugin.version>3.0.1</maven-source-plugin.version>
         <maven-javadoc-plugin.version>3.0.0</maven-javadoc-plugin.version>
-        <maven-release-plugin.version>2.5.3</maven-release-plugin.version>
-        <jetty-maven-plugin.version>9.4.46.v20220331</jetty-maven-plugin.version>
+        <jetty-maven-plugin.version>9.4.53.v20231009</jetty-maven-plugin.version>
         <tomcat7-maven-plugin.version>2.2</tomcat7-maven-plugin.version>
         <jasmine-maven-plugin.version>2.2</jasmine-maven-plugin.version>
+        <frontend-maven-plugin.version>1.13.4</frontend-maven-plugin.version>
+        <exec-maven-plugin.version>3.1.0</exec-maven-plugin.version>
         <selenium-webdriver.version>2.53.0</selenium-webdriver.version>
         <phantomjs-webdriver.version>1.3.0</phantomjs-webdriver.version>
         <phantomjs.version>2.1.1</phantomjs.version>
@@ -111,6 +113,7 @@
         <copy-maven-plugin.version>0.2.5</copy-maven-plugin.version>
         <sql-maven-plugin.version>1.5</sql-maven-plugin.version>
         <mycila-license-maven-plugin.version>3.0</mycila-license-maven-plugin.version>
+        <codehause-license-maven-plugin.version>2.0.0</codehause-license-maven-plugin.version>
         <!-- Extensions -->
         <wagon-ftp-extension.version>2.2</wagon-ftp-extension.version>
         <!-- Libraries -->
@@ -121,10 +124,11 @@
         <hamcrest.version>1.3</hamcrest.version>
         <mockito.version>2.7.22</mockito.version>
         <mathjax.version>2.7.0</mathjax.version>
-        <spring.version>5.3.19</spring.version>
-        <spring-webmvc.version>5.3.19</spring-webmvc.version>
-        <spring-security.version>4.2.20.RELEASE</spring-security.version>
+        <spring.version>5.3.39</spring.version>
+        <javax.websocket.version>1.1</javax.websocket.version>
+        <spring-security.version>5.8.14</spring-security.version>
         <spring-data.version>Codd-SR3</spring-data.version>
+        <spring-boot.version>2.6.15</spring-boot.version>
         <hibernate-orm.version>4.2.10.Final</hibernate-orm.version><!--UPGRADE PENDING-->
         <auth0.version>3.2.0</auth0.version>
         <jboss-logging.version>3.3.0.Final</jboss-logging.version>
@@ -136,32 +140,29 @@
         <commons-lang3.version>3.5</commons-lang3.version>
         <commons-fileupload.version>1.3.3</commons-fileupload.version>
         <commons-io.version>2.6</commons-io.version>
-        <guava.version>20.0</guava.version>
+        <guava.version>33.0.0-jre</guava.version>
         <jsr305.version>3.0.1</jsr305.version>
         <google-diffutils.version>1.3.0</google-diffutils.version>
         <freemarker.version>2.3.27-incubating</freemarker.version>
-        <xstream.version>1.4.9</xstream.version>
+        <xstream.version>1.4.20</xstream.version>
         <cachefilter.version>2.0</cachefilter.version>
         <cuid.version>0.1.1</cuid.version>
-        <jsoup.version>1.14.3</jsoup.version>
+        <jsoup.version>1.17.2</jsoup.version>
         <sass-maven-plugin.version>2.22</sass-maven-plugin.version>
-        <jackson-databind.version>2.12.5</jackson-databind.version>
+        <jackson-databind.version>2.16.1</jackson-databind.version>
         <cxf-maven-plugin.version>3.1.10</cxf-maven-plugin.version>
         <jaxb2-maven-plugin.version>2.3.1</jaxb2-maven-plugin.version>
+        <jaxb.version>2.3.1</jaxb.version>
         <jaxb2-basics.version>0.11.1</jaxb2-basics.version>
-        <jvnet-jaxb2-plugin.version>0.14.0</jvnet-jaxb2-plugin.version>
+        <jvnet-jaxb2-plugin.version>0.15.3</jvnet-jaxb2-plugin.version>
         <fugue.version>4.4.0</fugue.version>
         <okhttp.version>3.7.0</okhttp.version>
         <saxon.version>9.8.0-3</saxon.version>
         <jena.version>3.3.0</jena.version>
-        <icu4j.version>60.2</icu4j.version>
+        <icu4j.version>74.2</icu4j.version>
         <jaxen-version>1.2.0</jaxen-version>
         <commons-text.version>1.4</commons-text.version>
-        <artemis.version>2.19.1</artemis.version>
         <javax-validation.version>1.1.0.Final</javax-validation.version>
-        <!-- Diffing -->
-        <htmlparser-version>1.6</htmlparser-version>
-        <jtidy-version>r938</jtidy-version>
         <!-- Vaadin -->
         <vaadin.version>8.14.3</vaadin.version>
         <vaadin-sass-compiler.version>0.9.13</vaadin-sass-compiler.version>
@@ -181,12 +182,14 @@
         <junit-platform.version>1.0.2</junit-platform.version>
         <junit-vintage.version>4.12.2</junit-vintage.version>
         <!-- httpclient -->
-        <httpclient.version>4.5.3</httpclient.version>
+       <httpclient.version>4.5.13</httpclient.version> <!--  5.4-alpha1 4.5.3-->
         <!-- Sonar -->
         <sonar-maven-plugin.version>3.9.1.2184</sonar-maven-plugin.version>
         <sonar-jacoco-plugin.version>0.8.7</sonar-jacoco-plugin.version>
         <!-- Ehcache 2.x -->
         <ehcache.version>2.10.9.2</ehcache.version>
+        <!-- Default authentication -->
+        <leos.web.auth.method>BASIC</leos.web.auth.method>
     </properties>
 
     <prerequisites>
@@ -229,13 +232,27 @@
                 <scope>import</scope>
             </dependency>
             <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-websocket</artifactId>
+                <version>${spring.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-messaging</artifactId>
+                <version>${spring.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-aspects</artifactId>
+                <version>${spring.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>org.springframework.data</groupId>
                 <artifactId>spring-data-releasetrain</artifactId>
                 <version>${spring-data.version}</version>
                 <scope>import</scope>
                 <type>pom</type>
             </dependency>
-            <!-- security Frameworks-->
             <dependency>
                 <groupId>org.springframework.security</groupId>
                 <artifactId>spring-security-core</artifactId>
@@ -259,7 +276,7 @@
             <dependency>
                 <groupId>org.springframework</groupId>
                 <artifactId>spring-webmvc</artifactId>
-                <version>${spring-webmvc.version}</version>
+                <version>${spring.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.auth0</groupId>
@@ -322,6 +339,12 @@
                 <scope>provided</scope>
             </dependency>
             <dependency>
+                <groupId>javax.websocket</groupId>
+                <artifactId>javax.websocket-api</artifactId>
+                <version>${javax.websocket.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
                 <groupId>javax.inject</groupId>
                 <artifactId>javax.inject</artifactId>
                 <version>${javax-inject.version}</version>
@@ -365,6 +388,16 @@
             <dependency>
                 <groupId>com.fasterxml.jackson.core</groupId>
                 <artifactId>jackson-databind</artifactId>
+                <version>${jackson-databind.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.datatype</groupId>
+                <artifactId>jackson-datatype-jsr310</artifactId>
+                <version>${jackson-databind.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-annotations</artifactId>
                 <version>${jackson-databind.version}</version>
             </dependency>
             <dependency>
@@ -565,20 +598,15 @@
                 <scope>test</scope>
             </dependency>
             <dependency>
-			    <groupId>org.apache.commons</groupId>
-			    <artifactId>commons-text</artifactId>
-			    <version>${commons-text.version}</version>
-			</dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-text</artifactId>
+                <version>${commons-text.version}</version>
+            </dependency>
             <dependency>
                 <groupId>org.jvnet.jaxb2_commons</groupId>
                 <artifactId>jaxb2-basics</artifactId>
                 <version>${jaxb2-basics.version}</version>
             </dependency>
-        	<dependency>
-	            <groupId>net.sf.jtidy</groupId>
-	            <artifactId>jtidy</artifactId>
-	            <version>${jtidy-version}</version>
-	        </dependency>
             <dependency>
                 <groupId>org.vaadin</groupId>
                 <artifactId>simplefiledownloader</artifactId>
@@ -588,11 +616,6 @@
                 <groupId>jaxen</groupId>
                 <artifactId>jaxen</artifactId>
                 <version>${jaxen-version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.htmlparser</groupId>
-                <artifactId>htmlparser</artifactId>
-                <version>${htmlparser-version}</version>
             </dependency>
             <dependency>
                 <groupId>org.slf4j</groupId>
@@ -614,6 +637,11 @@
                 <groupId>org.apache.logging.log4j</groupId>
                 <artifactId>log4j-core</artifactId>
                 <version>${log4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>javax.xml.bind</groupId>
+                <artifactId>jaxb-api</artifactId>
+                <version>${jaxb.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -637,14 +665,14 @@
                                     <requireMavenVersion>
                                         <version>${project.maven.version}</version>
                                     </requireMavenVersion>
-                                    <requirePluginVersions />
+                                    <requirePluginVersions/>
                                     <requireJavaVersion>
                                         <version>${project.java.version}</version>
                                     </requireJavaVersion>
                                     <DependencyConvergence>
                                         <uniqueVersions>true</uniqueVersions>
                                     </DependencyConvergence>
-                                    <banCircularDependencies />
+                                    <banCircularDependencies/>
                                     <bannedDependencies>
                                         <searchTransitive>true</searchTransitive>
                                         <excludes>
@@ -657,6 +685,7 @@
                                         <searchTransitive>true</searchTransitive>
                                         <failWhenParentIsSnapshot>false</failWhenParentIsSnapshot>
                                         <excludes>
+                                            <exclude>eu.europa.ec.leos.pilot:*</exclude>
                                             <exclude>${project.groupId}:*</exclude>
                                         </excludes>
                                     </requireReleaseDeps>
@@ -667,7 +696,7 @@
                                     <requireProperty>
                                         <property>leos.build.instance</property>
                                         <message>LEOS instance build profile must be specified.</message>
-                                        <regex>(os)</regex>
+                                        <regex>(os)|(ec)|(cn)</regex>
                                         <regexMessage>Instance can have only values os, ec or cn</regexMessage>
                                     </requireProperty>
                                 </rules>
@@ -840,20 +869,6 @@
                     </configuration>
                 </plugin>
                 <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-release-plugin</artifactId>
-                    <version>${maven-release-plugin.version}</version>
-                    <configuration>
-                        <tagNameFormat>@{project.version}</tagNameFormat>
-                        <preparationGoals>clean verify</preparationGoals>
-                        <arguments>-Denv=${leos.build.env} -Dinstance=${leos.build.instance}</arguments>
-                        <checkModificationExcludes>
-                            <checkModificationExclude>release-settings.xml</checkModificationExclude>
-                            <checkModificationExclude>pom.xml</checkModificationExclude>
-                        </checkModificationExcludes>
-                    </configuration>
-                </plugin>
-                <plugin>
                     <groupId>org.eclipse.jetty</groupId>
                     <artifactId>jetty-maven-plugin</artifactId>
                     <version>${jetty-maven-plugin.version}</version>
@@ -955,9 +970,9 @@
                     <version>${sql-maven-plugin.version}</version>
                 </plugin>
                 <plugin>
-                    <groupId>com.mycila</groupId>
+                    <groupId>org.codehaus.mojo</groupId>
                     <artifactId>license-maven-plugin</artifactId>
-                    <version>${mycila-license-maven-plugin.version}</version>
+                    <version>${codehause-license-maven-plugin.version}</version>
                 </plugin>
                 <plugin>
                     <groupId>pl.project13.maven</groupId>
@@ -1042,43 +1057,17 @@
                 </configuration>
             </plugin>
             <plugin>
-                <groupId>com.mycila</groupId>
+                <groupId>org.codehaus.mojo</groupId>
                 <artifactId>license-maven-plugin</artifactId>
+                <version>${codehause-license-maven-plugin.version}</version>
                 <configuration>
-                    <header>NOTICE.txt</header>
-                    <headerDefinitions>
-                        <headerDefinition>tools/license/headers/scss_definition.xml</headerDefinition>
-                    </headerDefinitions>
-                    <mapping>
-                        <java>SLASHSTAR_STYLE</java>
-                        <kt>SLASHSTAR_STYLE</kt>
-                        <scss>DOUBLESLASH_STYLE</scss>
-                    </mapping>
-                    <excludes>
-                        <exclude>**/src/main/filters/**</exclude>
-                        <exclude>**/src/main/resources/**</exclude>
-                        <exclude>**/src/main/assets/css/**</exclude>
-                        <exclude>**/src/test/resources/**</exclude>
-                        <exclude>**/src/test/data/**</exclude>
-                        <exclude>**/src/etc/**</exclude>
-                        <exclude>**/src/test/etc/**</exclude>
-                        <exclude>**/themes/**/layouts/**</exclude>
-                        <exclude>**/themes/**/fonts/**</exclude>
-                        <exclude>**/main/lib/**</exclude>
-                        <exclude>**/layouts/*.html</exclude>
-                        <exclude>**/js/**/*.html</exclude>
-                        <exclude>**/widgetsets/**</exclude>
-                        <exclude>**/freemarker/*.ftl</exclude>
-                        <exclude>tools/cmis/**</exclude>
-                        <exclude>docs/**</exclude>
-                        <exclude>*.txt</exclude>
-                    </excludes>
+                    <skipAggregateAddThirdParty>false</skipAggregateAddThirdParty>
                 </configuration>
                 <executions>
                     <execution>
-                        <phase>none</phase>
+                        <id>download-licenses</id>
                         <goals>
-                            <goal>check</goal>
+                            <goal>aggregate-add-third-party</goal>
                         </goals>
                     </execution>
                 </executions>
@@ -1122,6 +1111,18 @@
                 <skipTests>false</skipTests>
             </properties>
         </profile>
+        <profile>
+            <id>env</id>
+            <activation>
+                <property>
+                    <name>env</name>
+                </property>
+            </activation>
+            <properties>
+                <leos.build.env>${env}</leos.build.env>
+                <project.java.debug>true</project.java.debug><!-- needed for spring security -->
+            </properties>
+        </profile>
 
         <!-- OS Instance -->
         <profile>
@@ -1134,7 +1135,36 @@
             <properties>
                 <leos.build.instance>os</leos.build.instance>
                 <leos.web.context.path>leos-pilot</leos.web.context.path>
-                <leos.web.auth.method>BASIC</leos.web.auth.method>
+            </properties>
+        </profile>
+        <!-- EC Instance -->
+        <profile>
+            <id>instance-ec</id>
+            <activation>
+                <property>
+                    <name>instance</name>
+                    <value>ec</value>
+                </property>
+            </activation>
+            <properties>
+                <leos.build.instance>ec</leos.build.instance>
+                <leos.source.revision>EdiT Drafting</leos.source.revision>
+                <leos.web.context.path>leos-pilot</leos.web.context.path>
+            </properties>
+        </profile>
+        <!-- CN Instance -->
+        <profile>
+            <id>instance-cn</id>
+            <activation>
+                <property>
+                    <name>instance</name>
+                    <value>cn</value>
+                </property>
+            </activation>
+            <properties>
+                <leos.build.instance>cn</leos.build.instance>
+                <leos.source.revision>EdiT Revision</leos.source.revision>
+                <leos.web.context.path>leos-pilot-cn</leos.web.context.path>
             </properties>
         </profile>
     </profiles>

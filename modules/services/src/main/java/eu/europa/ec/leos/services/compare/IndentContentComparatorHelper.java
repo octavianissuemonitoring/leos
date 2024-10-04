@@ -5,6 +5,7 @@ import eu.europa.ec.leos.services.compare.vo.Element;
 import eu.europa.ec.leos.services.support.XmlHelper;
 import eu.europa.ec.leos.services.processor.content.indent.IndentConversionHelper;
 import eu.europa.ec.leos.services.support.XercesUtils;
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang.ArrayUtils;
 import org.w3c.dom.Node;
 
@@ -31,7 +32,10 @@ import static eu.europa.ec.leos.services.support.XmlHelper.SUBPOINT;
 import static eu.europa.ec.leos.services.compare.ComparisonHelper.isSoftAction;
 
 class IndentContentComparatorHelper {
-    public static final List<String> ID_PREFIXES = Arrays.asList(XmlHelper.SOFT_DELETE_PLACEHOLDER_ID_PREFIX,
+
+    private IndentContentComparatorHelper(){
+    }
+    protected static final List<String> ID_PREFIXES = Arrays.asList(XmlHelper.SOFT_DELETE_PLACEHOLDER_ID_PREFIX,
             XmlHelper.SOFT_MOVE_PLACEHOLDER_ID_PREFIX,
             XmlHelper.SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX,
             IndentConversionHelper.INDENT_PLACEHOLDER_ID_PREFIX);
@@ -70,7 +74,7 @@ class IndentContentComparatorHelper {
         return tocTags;
     }
 
-    public static Boolean isElementRemovedInOtherContext(Map<String, Element> otherContentElements, Element element) {
+    public static boolean isElementRemovedInOtherContext(Map<String, Element> otherContentElements, Element element) {
         Element oldElementInNewContent = otherContentElements.get(XmlHelper.SOFT_DELETE_PLACEHOLDER_ID_PREFIX + element.getTagId());
 
         if (oldElementInNewContent != null) {
@@ -90,7 +94,7 @@ class IndentContentComparatorHelper {
         return false;
     }
 
-    private static Boolean isElementSoftMoveToOrSoftDeletedInOtherContext(Map<String, Element> otherContentElements, Element element) {
+    private static boolean isElementSoftMoveToOrSoftDeletedInOtherContext(Map<String, Element> otherContentElements, Element element) {
         Element oldElementInNewContent = otherContentElements.get(XmlHelper.SOFT_DELETE_PLACEHOLDER_ID_PREFIX + element.getTagId());
 
         if (oldElementInNewContent != null) {
@@ -101,8 +105,9 @@ class IndentContentComparatorHelper {
         }
     }
 
-    public static Boolean containsNotDeletedElementsInOtherContext(Map<String, Element> otherContentElements, Element element) {
-        return (!isECOrigin(element) || (element.getTagName().equals(LIST) && !isElementSoftMoveToOrSoftDeletedInOtherContext(otherContentElements, element))) && getNotDeletedElementsFromContent(otherContentElements, element).size() > 0;
+    public static boolean containsNotDeletedElementsInOtherContext(Map<String, Element> otherContentElements, Element element) {
+        return (!isECOrigin(element) || (element.getTagName().equals(LIST) && !isElementSoftMoveToOrSoftDeletedInOtherContext(otherContentElements,
+                element))) && CollectionUtils.isNotEmpty(getNotDeletedElementsFromContent(otherContentElements, element));
     }
 
     public static boolean wasChildOfPreviousSibling(Element newElement, ContentComparatorContext context, int currentIndex) {
@@ -178,7 +183,40 @@ class IndentContentComparatorHelper {
         return false;
     }
 
-    public static Boolean isElementIndentedInOtherContext(Map<String, Element> otherContextElements, Element element) {
+    public static boolean hasIndentedChild(Map<String, Element> otherContextElements, Element element) {
+        List<Element> children = element.getChildren();
+        for (Element child : children) {
+            if (isElementIndentedInOtherContext(otherContextElements, child) || hasIndentedChild(otherContextElements, child)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean hasIndentedParent(Map<String, Element> otherContextElements, Element element) {
+        Element parent = element;
+        while (parent!=null) {
+            if (isElementIndentedInOtherContext(otherContextElements, parent)) {
+                return true;
+            }
+            parent = parent.getParent();
+        }
+        return false;
+    }
+
+    public static boolean elementImpactedByIndentation(ContentComparatorContext context) {
+        if (context.getOldElement() == null) {
+            return isElementIndented(context.getNewElement());
+        } else {
+            return (!context.getNewElement().getTagName().equals(NUM) && (isElementIndentedInOtherContext(context.getNewContentElements(),
+                    context.getOldElement())
+                    || hasIndentedParent(context.getNewContentElements(), context.getOldElement())
+                    || hasIndentedChild(context.getNewContentElements(), context.getOldElement())
+                    || hasIndentedChild(context.getNewContentElements(), context.getOldElement().getParent())));
+        }
+    }
+
+    public static boolean isElementIndentedInOtherContext(Map<String, Element> otherContextElements, Element element) {
         if (element.getTagName().equals(LIST)) {
             return (containsOnlyIndentedElements(otherContextElements, element));
         }
@@ -203,7 +241,7 @@ class IndentContentComparatorHelper {
                 || (!hasIndentedParent(oldElementInOtherContent) && hasIndentedParent(element)))));
     }
 
-    public static Boolean isRemovedElementIndentedInNewContext(ContentComparatorContext context, Element element) {
+    public static boolean isRemovedElementIndentedInNewContext(ContentComparatorContext context, Element element) {
         Element oldElementInNewContent = context.getNewContentElements().get(SOFT_DELETE_PLACEHOLDER_ID_PREFIX + element.getTagId());
 
         if (oldElementInNewContent != null && isIndentAction(oldElementInNewContent.getNode())) {
@@ -275,19 +313,26 @@ class IndentContentComparatorHelper {
                     || element.getTagName().equalsIgnoreCase(SUBPARAGRAPH))
                     && isECOrigin(element)
                     && (!isSoftAction(element.getNode(), SoftActionType.ADD)
-                    && !isSoftAction(element.getNode(), SoftActionType.MOVE_FROM))
-                    && (hasIndentedChild(element.getParent())
-                    || isElementIndented(element.getParent()))) {
+                    && !isSoftAction(element.getNode(), SoftActionType.MOVE_FROM))) {
+                return false;
+            } else if (element.getTagName().equalsIgnoreCase(LIST)
+                    && isECOrigin(element)
+                    && (!isSoftAction(element.getNode(), SoftActionType.ADD)
+                    && !isSoftAction(element.getNode(), SoftActionType.MOVE_FROM))) {
                 return false;
             }
-        } else if (attrValue != null && attrValue.equalsIgnoreCase(CONTENT_ADDED_CLASS)) {
-            if ((Arrays.asList(SUBPOINT, SUBPARAGRAPH).contains(element.getTagName())
-                    && isSoftAction(element.getNode(), SoftActionType.TRANSFORM)) ||
-                    (LIST.equalsIgnoreCase(element.getTagName()) && isElementIndented(element.getChildren().get(0)))) {
-                return false;
-            }
+        } else if (attrValue != null && attrValue.equalsIgnoreCase(CONTENT_ADDED_CLASS) &&
+            ((Arrays.asList(SUBPOINT, SUBPARAGRAPH).contains(element.getTagName())
+                && isSoftAction(element.getNode(), SoftActionType.TRANSFORM)) ||
+                (LIST.equalsIgnoreCase(element.getTagName()) && isElementIndented(element.getChildren().get(0))))) {
+            return false;
         }
         return true;
+    }
+
+    public static boolean isFirstSubElement(Element element) {
+        int index = element.getParent().getChildren().indexOf(element);
+        return (element.getTagName().equalsIgnoreCase(SUBPOINT) || element.getTagName().equalsIgnoreCase(SUBPARAGRAPH)) && index == 0;
     }
 
     private static boolean isIndentAction(Node node) {
@@ -314,12 +359,9 @@ class IndentContentComparatorHelper {
         return true;
     }
 
-    private static Boolean hasIndentedParent(Element element) {
+    private static boolean hasIndentedParent(Element element) {
         Element parent = element.getParent();
-        if (parent != null && (isElementIndented(parent) || hasIndentedParent(parent))) {
-            return true;
-        }
-        return false;
+        return  (parent != null && (isElementIndented(parent) || hasIndentedParent(parent)));
     }
 
     private static boolean isChildOf(Element parent, Element element) {
@@ -348,5 +390,33 @@ class IndentContentComparatorHelper {
             }
         }
         return parentInOtherContext;
+    }
+
+    public static boolean isRemovedSubparagraphPartOfIndentedFirstElement(Element element, Map<String, Element> contentElements) {
+        if (isSoftAction(element.getNode(), SoftActionType.DELETE) || isSoftAction(element.getNode(), SoftActionType.MOVE_TO)) {
+            return false;
+        }
+        boolean isSubparagraph = element.getTagName().equals(SUBPARAGRAPH);
+        if (!isSubparagraph) {
+            return false;
+        }
+        Element parent = element.getParent();
+        boolean isPartOfList = parent != null && parent.getTagName().equals(LIST);
+        if (!isPartOfList) {
+            return false;
+        }
+        Element grandParent = parent.getParent();
+        boolean isFirstElementIndented = grandParent != null
+                && isElementIndentedInOtherContext(contentElements, grandParent);
+        if (!isFirstElementIndented) {
+            return false;
+        }
+        Element grandParentInOtherContext = contentElements.get(grandParent.getTagId());
+        if (grandParentInOtherContext == null) {
+            grandParentInOtherContext = contentElements.get(XmlHelper.SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX + grandParent.getTagId());
+        }
+        String softTransAttr = grandParentInOtherContext != null && grandParentInOtherContext.getNode() != null
+                ? XercesUtils.getAttributeValue(grandParentInOtherContext.getNode(), XmlHelper.LEOS_SOFT_TRANS_FROM) : null;
+        return  softTransAttr != null && softTransAttr.equals(element.getTagId());
     }
 }

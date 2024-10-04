@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,6 +14,7 @@
 ; // jshint ignore:line
 define(function leosIdentityHandler(require) {
     "use strict";
+    var leosPluginUtils = require("plugins/leosPluginUtils");
 
     // load module dependencies
     const CKEDITOR = require("promise!ckEditor");
@@ -69,7 +70,9 @@ define(function leosIdentityHandler(require) {
         if(oldElementsParentIsAListThatCanBeSplit && parentIsSplitInTwo){
             const parentFirstPart = oldElementDetails.ancestors[parentFirstPartIndex];
             const parentSecondPart = newElement.getNext().findOne(getMultipleAttributesQuerySelector(parentFirstPart));
-            removeIdentityFromTSmallestAncestorAndItsChildren(parentFirstPart, newElement.getPrevious(), parentSecondPart, newElement.getNext());
+            if(parentFirstPart && parentSecondPart) {
+                removeIdentityFromTSmallestAncestorAndItsChildren(parentFirstPart, newElement.getPrevious(), parentSecondPart, newElement.getNext());
+            }
         }
     }
 
@@ -121,7 +124,9 @@ define(function leosIdentityHandler(require) {
         let query = getMultipleAttributesQuerySelector(secondElement);
         let [firstElementAncestor, secondElementAncestor] = [firstElement, secondElement];
         // Compute closest un-common ancestors
-        while (firstElementAncestor.getParent() && !commonAncestor.equals(firstElementAncestor.getParent()) && firstElementAncestor.getParent().find(query).count() === 1){
+        while (firstElementAncestor.getParent()
+        && !commonAncestor.equals(firstElementAncestor.getParent())
+        && (firstElementAncestor.getParent().find(query).count() === 1 || secondElementAncestor.getParent().find(query).count() === 1)){
             firstElementAncestor = firstElementAncestor.getParent();
             secondElementAncestor = secondElementAncestor.getParent();
         }
@@ -231,7 +236,12 @@ define(function leosIdentityHandler(require) {
 
     function getWeight(element){
         if(element instanceof CKEDITOR.dom.element){
-            return (element.getText().trim().replace(REG_EXP_FOR_UNICODE_ZERO_WIDTH_SPACE_IN_HEX, '').length);
+            // If element contains a list, take only the content of the first sub para whitout content of the list.
+            if ($(element.$).children(leosPluginUtils.ORDER_LIST_ELEMENT).length > 0) {
+                return getWeight(element.getFirst());
+            } else {
+                return (element.getText().trim().replace(REG_EXP_FOR_UNICODE_ZERO_WIDTH_SPACE_IN_HEX, '').length);
+            }
         } else if (element){
             return element.textContent ? element.textContent.length : ( element.innerText ? element.innerText.length : 0 );
         } else {
@@ -277,6 +287,7 @@ define(function leosIdentityHandler(require) {
         if (element && element.hasAttribute("id")) {
             element.removeAttribute("id");
         }
+        _injectTagIdsInNode(element);
     }
 
     function copyIdentity(sourceElement, destinationElement){
@@ -305,9 +316,52 @@ define(function leosIdentityHandler(require) {
         }
     }
 
+    function _injectTagIdsInNode(element) {
+        if (!element){
+            return;
+        }
+
+        let tagName = element.getName();
+        if ("meta" === tagName) {
+            return;
+        }
+
+        if (!["akomaNtoso", "bill", "documentCollection", "div", "doc", "attachments", "br", "span"].includes(tagName)) {
+            let idAttrValue = element.getAttribute("id");
+            if ((idAttrValue == undefined) || (idAttrValue.trim().length == 0)) {
+                idAttrValue = generateId();
+                element.setAttribute("id", idAttrValue);
+                element.setAttribute("NEW", '');
+            }
+        }
+
+        let children = element.getChildren();
+        for (let i = 0; i < children.count(); i++) {
+            let child = children.getItem(i)
+            if (child.$.nodeType === Node.ELEMENT_NODE) {
+                _injectTagIdsInNode(child);
+            }
+        }
+    }
+
+    const DEFAULT_PREFIX = 'ec';
+    const DEFAULT_POSTFIX_LENGTH = 15;
+    const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWYZabcdefghijklmnopqrstuvwxyz01234567890';
+
+    function generateId() {
+        return DEFAULT_PREFIX + generateRandomString(DEFAULT_POSTFIX_LENGTH);
+    }
+
+    function generateRandomString(length) {
+        let result = '';
+        for (let i = 0; i < length; i++) result += ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+        return result;
+    }
+
     // return module definition
     return {
         handleIdentity: _handleIdentity,
-        getElementDetails: _getElementDetails
+        getElementDetails: _getElementDetails,
+        injectTagIdsInNode: _injectTagIdsInNode
     };
 });

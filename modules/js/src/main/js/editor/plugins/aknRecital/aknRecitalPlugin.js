@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -37,6 +37,8 @@ define(function aknRecitalPluginModule(require) {
                 event.editor.fire( 'unlockSnapshot' );
             });
 
+            $(editor.element.$).on("keyup mouseup", null, [editor], _handleClickEvent);
+
             leosKeyHandler.on({
                 editor : editor,
                 eventType : 'key',
@@ -72,6 +74,15 @@ define(function aknRecitalPluginModule(require) {
         context.event.cancel();
     }
 
+    var _handleClickEvent = function _handleClickEvent(event) {
+        if(event.data[0].getSelection()) {
+            var range = event.data[0].getSelection().getRanges()[0];
+            if(range.collapsed) {
+                range.checkEndOfBlock(true);
+            }
+        }
+    }
+
     pluginTools.addPlugin(pluginName, pluginDefinition);
 
     var RECITAL_NAME = "recital";
@@ -96,6 +107,15 @@ define(function aknRecitalPluginModule(require) {
             html : "data-akn-attr-softdate"
         },{
             html: ["data-akn-name", RECITAL_NAME].join("=")
+        }, {
+            akn : "leos:action",
+            html : "data-akn-action"
+        }, {
+            akn : "leos:uid",
+            html : "data-akn-uid"
+        }, {
+            akn : "leos:title",
+            html : "title"
         }],
         sub: [{
             akn: "num",

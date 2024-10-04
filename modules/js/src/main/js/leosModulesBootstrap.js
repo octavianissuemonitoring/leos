@@ -1,5 +1,5 @@
 /*
- * Copyright 2021 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -50,10 +50,11 @@
             // JavaScript libraries
             logger: "lib/loglevel_1.4.0/loglevel",
             jquery: "lib/jquery_3.2.1/jquery",
+            jqueryUi: "lib/jquery-ui-1.13.2/jquery-ui",
             stampit: "lib/stampit_1.2.0/stampit",
             postal: "lib/postal.js_2.0.0/postal",
             "postal.diagnostics": "lib/postal.diagnostics/postal.diagnostics",
-            mathjax: "webjars/MathJax/2.7.0/MathJax.js?config=default",
+            mathjax: "webjars/MathJax/2.7.0/MathJax.js?config=TeX-MML-AM_CHTML",
             dateFormat: "lib/dateFormat_1.2.3/dateFormat",
             nouislider: "lib/noUiSlider_10.0.0/js/nouislider",
             wnumb: "lib/wNumb_1.1.0/wNumb",
@@ -61,6 +62,7 @@
             cuid: "lib/cuid_1.3.8/client-cuid",
             ckEditor: "lib/ckeditor_4.12.1/ckeditor",
             "ckEditor.jquery": "lib/ckeditor_4.12.1/adapters/jquery",
+            diff_match_patch: "lib/diff-match-patch_1.0.0/diff_match_patch",
             // CKEditor External Plugins
             /*=> start section with external ckEditor plugins,      // FIXME re-evaluate the need to keep this!!!
              * they are not valid requirejs modules so they shouldn't be resolved as one
@@ -100,9 +102,9 @@
         map: {
             "*": {
                 "waypoint.inview": "waypoints/shortcuts/inview",
-                plugins: "js/editor/plugins",           // TODO remove mapping after changing the profiles and plugins
-                profiles: "js/editor/profiles",         // TODO remove mapping after changing the profiles and plugins
-                transformer: "js/editor/transformer"    // TODO remove mapping after changing the profiles and plugins
+                plugins: "js/editor/plugins",
+                profiles: "js/editor/profiles",
+                transformer: "js/editor/transformer",
             }
         },
         // shim configuration for loading non-AMD scripts
@@ -156,7 +158,10 @@
             "ckEditor.jquery": {
                 deps: ["jquery", "promise!ckEditor"],
                 exports: "jQuery.fn.ckeditor"
-            }
+            },
+            diff_match_patch: {
+                exports: "diff_match_patch"
+            },
         },
         // initial modules to load asynchronously asap
         deps: ["npo", "logger", "jquery"]

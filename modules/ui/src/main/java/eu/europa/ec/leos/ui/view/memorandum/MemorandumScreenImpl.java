@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -31,9 +31,9 @@ import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.declarative.Design;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
-import eu.europa.ec.leos.domain.cmis.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.document.Memorandum;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.domain.vo.SearchMatchVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
@@ -43,9 +43,10 @@ import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.LeosPermissionAuthorityMapHelper;
 import eu.europa.ec.leos.security.SecurityContext;
+import eu.europa.ec.leos.services.clone.CloneContext;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
-import eu.europa.ec.leos.services.toc.StructureContext;
+import eu.europa.ec.leos.services.structure.StructureContext;
 import eu.europa.ec.leos.ui.component.AccordionPane;
 import eu.europa.ec.leos.ui.component.ComparisonComponent;
 import eu.europa.ec.leos.ui.component.LeosDisplayField;
@@ -63,6 +64,7 @@ import eu.europa.ec.leos.ui.extension.ChangeDetailsExtension;
 import eu.europa.ec.leos.ui.extension.RefToLinkExtension;
 import eu.europa.ec.leos.ui.extension.UserCoEditionExtension;
 import eu.europa.ec.leos.ui.extension.UserGuidanceExtension;
+import eu.europa.ec.leos.ui.extension.TrackChangesExtension;
 import eu.europa.ec.leos.ui.view.ComparisonDisplayMode;
 import eu.europa.ec.leos.ui.view.ScreenLayoutHelper;
 import eu.europa.ec.leos.ui.view.TriFunction;
@@ -73,6 +75,8 @@ import eu.europa.ec.leos.vo.coedition.InfoType;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import eu.europa.ec.leos.web.event.component.ComparisonResponseEvent;
 import eu.europa.ec.leos.web.event.component.LayoutChangeRequestEvent;
+import eu.europa.ec.leos.web.event.view.AddChangeDetailsMenuEvent;
+import eu.europa.ec.leos.web.event.view.AddTrackChangesMenuEvent;
 import eu.europa.ec.leos.web.event.view.document.CancelActionElementRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.CheckElementCoEditionEvent.Action;
 import eu.europa.ec.leos.web.event.view.document.CreateEventParameter;
@@ -84,7 +88,7 @@ import eu.europa.ec.leos.web.event.view.document.RefreshElementEvent;
 import eu.europa.ec.leos.web.model.VersionInfoVO;
 import eu.europa.ec.leos.web.support.LeosCacheToken;
 import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.web.ui.component.ContentPane;
 import eu.europa.ec.leos.web.ui.component.MemorandumComponent;
 import eu.europa.ec.leos.web.ui.component.SearchDelegate;
@@ -103,15 +107,19 @@ import org.vaadin.dialogs.ConfirmDialog;
 
 import javax.annotation.PostConstruct;
 import javax.inject.Provider;
-import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 @DesignRoot("MemorandumScreenDesign.html")
 @StyleSheet({"vaadin://../assets/css/memorandum.css" + LeosCacheToken.TOKEN})
@@ -121,7 +129,7 @@ abstract class MemorandumScreenImpl extends VerticalLayout implements Memorandum
 
     private static final Logger LOG = LoggerFactory.getLogger(MemorandumScreenImpl.class);
     
-    public static SimpleDateFormat dataFormat = new SimpleDateFormat("dd-MM-yyyy HH:mm");
+    private final static DateTimeFormatter dataFormat = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm").withZone(ZoneId.systemDefault());
 
     protected EventBus eventBus;
     protected UserHelper userHelper;
@@ -162,6 +170,10 @@ abstract class MemorandumScreenImpl extends VerticalLayout implements Memorandum
     private SearchDelegate searchDelegate;
     private TableOfContentProcessor tableOfContentProcessor;
 
+    protected String connectedEntity;
+
+    protected TrackChangesExtension<LeosDisplayField, String> trackChangesExtension;
+
     @Value("${leos.coedition.sip.enabled}")
     private boolean coEditionSipEnabled;
 
@@ -176,6 +188,9 @@ abstract class MemorandumScreenImpl extends VerticalLayout implements Memorandum
 
     @Autowired
     LeosPermissionAuthorityMapHelper authorityMapHelper;
+
+    @Autowired
+    private CloneContext cloneContext;
 
     MemorandumScreenImpl(SecurityContext securityContext, EventBus eventBus, MessageHelper messageHelper, ConfigurationHelper cfgHelper,
                          UserHelper userHelper, TocEditor tocEditor, InstanceTypeResolver instanceTypeResolver, VersionsTab<Memorandum> versionsTab,
@@ -233,8 +248,17 @@ abstract class MemorandumScreenImpl extends VerticalLayout implements Memorandum
         memorandumTitle.setValue(title);
     }
 
+    private boolean isClonedProposal() {
+        return cloneContext != null && cloneContext.isClonedProposal();
+    }
+
     @Override
-    public void setContent(String content) {
+    public void setContent(String content, boolean trackChangesEnabled) {
+        tableOfContentComponent.setTrackChangesEnabled(trackChangesEnabled);
+        if(isClonedProposal()) {
+            eventBus.post(new AddChangeDetailsMenuEvent());
+            eventBus.post(new AddTrackChangesMenuEvent(false, trackChangesEnabled));
+        }
         memorandumContent.setValue(addTimestamp(content));
         refreshNoteButton.setVisible(false);
     }
@@ -273,7 +297,7 @@ abstract class MemorandumScreenImpl extends VerticalLayout implements Memorandum
 
         markAsDirty();
     }
-    
+
     private void initListeners() {
     	//LEOS-5435: Screen level controls are disabled for now as they are interrupting editor level scrolling.
     	//this.addShortcutListener(new CtrlHomeListener("leos-doc-content"));
@@ -345,9 +369,11 @@ abstract class MemorandumScreenImpl extends VerticalLayout implements Memorandum
     }
 
     @Override
-    public void showElementEditor(final String elementId, final String  elementTagName, final String elementFragment) {
+    public void showElementEditor(final String elementId, final String  elementTagName, final String elementFragment, final List<LeosPermission> permissions) {
         eventBus.post(instanceTypeResolver.createEvent(new CreateEventParameter(elementId, elementTagName, elementFragment, LeosCategory.MEMORANDUM.name(),
-                securityContext.getUser(),authorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRoles()))));
+                securityContext.getUser(),
+                Stream.concat(Stream.of(authorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRoles())),
+                        permissions.stream().map(p -> p.name())).distinct().toArray(String[]::new))));
     }
 
     @Override
@@ -392,7 +418,7 @@ abstract class MemorandumScreenImpl extends VerticalLayout implements Memorandum
     @Subscribe
     public void handleElementState(StateChangeEvent event) {
         if(event.getState() != null) {
-            actionsMenuBar.setSaveVersionEnabled(event.getState().isState());
+            actionsMenuBar.setEnabled(event.getState().isState());
             refreshButton.setEnabled(event.getState().isState());
             refreshNoteButton.setEnabled(event.getState().isState());
         }
@@ -444,13 +470,30 @@ abstract class MemorandumScreenImpl extends VerticalLayout implements Memorandum
                         userDescription.append(x.getUserName()).append(" (").append(StringUtils.isEmpty(x.getEntity()) ? "-" : x.getEntity()).append(")");
                     }
                     coEditorsList.append("&nbsp;&nbsp;-&nbsp;")
-                            .append(messageHelper.getMessage("coedition.tooltip.message", userDescription, dataFormat.format(new Date(x.getEditionTime()))))
+                            .append(messageHelper.getMessage("coedition.tooltip.message", userDescription, dataFormat.format(Instant.ofEpochMilli(x.getEditionTime()))))
                             .append("<br>");
                 });
         if (!StringUtils.isEmpty(coEditorsList)) {
             confirmCoEdition(coEditorsList.toString(), elementId, action, actionEvent);
+        } else if (action == Action.DELETE) {
+        	ConfirmDialog confirmDialog = ConfirmDialog.getFactory().create(
+                    messageHelper.getMessage("action.delete.element.confirmation.title"),
+                    messageHelper.getMessage("action.delete.element.confirmation.message"),
+                    messageHelper.getMessage("action.delete.element.confirmation.confirm"),
+                    messageHelper.getMessage("action.delete.element.confirmation.cancel"),
+                    null);
+            confirmDialog.setContentMode(ConfirmDialog.ContentMode.HTML);
+            confirmDialog.getContent().setHeightUndefined();
+            confirmDialog.setHeightUndefined();
+            confirmDialog.show(UI.getCurrent(), dialog -> {
+                if (dialog.isConfirmed()) {
+                	eventBus.post(actionEvent);
+                } else {
+                    eventBus.post(new CancelActionElementRequestEvent(elementId));
+                }
+            }, true);
         } else {
-            eventBus.post(actionEvent);
+        	eventBus.post(actionEvent);
         }
     }
 
@@ -530,14 +573,10 @@ abstract class MemorandumScreenImpl extends VerticalLayout implements Memorandum
         milestoneExplorer.focus();
     }
 
-    private boolean isAnnotateAuthorityEquals(ConfigurationHelper cfgHelper, String instance) {
-        return cfgHelper.getProperty("annotate.authority") != null && cfgHelper.getProperty("annotate.authority").equals(instance);
-    }
-
     @Override
     public void initAnnotations(DocumentVO memorandum, String proposalRef, String connectedEntity) {
         new AnnotateExtension<>(memorandumContent, eventBus, cfgHelper, null, AnnotateExtension.OperationMode.NORMAL,
-                isAnnotateAuthorityEquals(cfgHelper, "LEOS"), true, proposalRef,
+                ConfigurationHelper.isAnnotateAuthorityEquals(cfgHelper, "LEOS"), true, proposalRef,
                 connectedEntity);
     }
     
@@ -564,5 +603,10 @@ abstract class MemorandumScreenImpl extends VerticalLayout implements Memorandum
     @Override
     public boolean isCoverPageVisible() {
         return !coverPageSeparated;
+    }
+
+    @Override
+    public Optional<ContributionVO> findContributionAndShowTab(String revisionVersion) {
+        return Optional.empty();
     }
 }

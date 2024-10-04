@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -19,9 +19,8 @@ import difflib.Delta;
 import difflib.DiffUtils;
 import difflib.InsertDelta;
 import difflib.Patch;
-import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.i18n.MessageHelper;
-import eu.europa.ec.leos.instance.Instance;
+import eu.europa.ec.leos.services.compare.processor.InternalReferenceProcessor;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -41,10 +40,8 @@ import java.util.List;
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.ATTR_NAME;
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.CONTENT_ADDED_CLASS;
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.CONTENT_REMOVED_CLASS;
-import static eu.europa.ec.leos.services.support.XmlHelper.EMPTY_STRING;
 
 @Service
-@Instance(instances = {InstanceType.OS})
 public class LeosTextComparatorImpl implements TextComparator {
 
     private static final Logger LOG = LoggerFactory.getLogger(LeosTextComparatorImpl.class);
@@ -60,15 +57,27 @@ public class LeosTextComparatorImpl implements TextComparator {
 
     @Override
     public String compareTextNodeContents(String firstContent, String secondContent, String intermediateContent, ContentComparatorContext context) {
+
         String result;
         try {
+
+            InternalReferenceProcessor internalReferenceProcessor = new InternalReferenceProcessor();
+            List<String> listOfBrokenInternalReferences = internalReferenceProcessor.getBrokenInternalReferences(secondContent);
+
+            firstContent = internalReferenceProcessor.removeBrokenAttributeFromInternalReferences(firstContent);
+            secondContent = internalReferenceProcessor.removeBrokenAttributeFromInternalReferences(secondContent);
+
             result = compareTextNodeContentsTwoWayDiff(firstContent, secondContent, context);
-            result = Jsoup.parse(result, EMPTY_STRING, Parser.xmlParser()).toString();
+
+            if (listOfBrokenInternalReferences != null) {
+                result = internalReferenceProcessor.addOriginalBrokenAttributeInInternalReferences(listOfBrokenInternalReferences, result);
+            }
         } catch (Exception e) {
             LOG.error("Failure during text comparison. Exception thrown from text diffing library ", e);
             result = messageHelper.getMessage("leos.version.compare.error.message");
         }
         return result;
+
     }
     
     private String compareTextNodeContentsTwoWayDiff(String firstContent, String secondContent, ContentComparatorContext context) {
@@ -91,6 +100,7 @@ public class LeosTextComparatorImpl implements TextComparator {
                 // handle equal lines
                 writeUnchangedLine(diffBuilder, line);
             }
+            boolean doContinue = false;
             // handle Inserted rows
             if (delta.getClass().equals(InsertDelta.class)) {
                 endPos = orig.last() + 1;
@@ -98,16 +108,16 @@ public class LeosTextComparatorImpl implements TextComparator {
                     // handle insert line
                     writeChangedLine(diffBuilder, line, context.getAttrName(), context.getAddedValue());
                 }
-                continue;
-            }
-    
-            // Deleted DiffRow
-            if (delta.getClass().equals(DeleteDelta.class)) {
+                doContinue = true;
+            } else  if (delta.getClass().equals(DeleteDelta.class)) { // Deleted DiffRow
                 endPos = orig.last() + 1;
                 for (String line : (List<String>) orig.getLines()) {
                     // handle delete lines
                     writeChangedLine(diffBuilder, line, context.getAttrName(), context.getRemovedValue());
                 }
+                doContinue = true;
+            }
+            if(doContinue){
                 continue;
             }
     
@@ -139,7 +149,7 @@ public class LeosTextComparatorImpl implements TextComparator {
         List<Node> contentNodes = root.childNodes();
         for (Node node : contentNodes) {
             if (node.getClass().isAssignableFrom(TextNode.class)) {
-                Collections.addAll(listAllElements, splitTextInWords(((TextNode) node).getWholeText()));
+                Collections.addAll(listAllElements, splitTextInWords(node.outerHtml()));
             } else if (node.getClass().isAssignableFrom(Element.class)) {
                 Element nodeEl = (Element) node;
                 if (TAGS_NOT_TO_SPLIT_LIST.contains(node.nodeName().toLowerCase())) {
@@ -192,11 +202,10 @@ public class LeosTextComparatorImpl implements TextComparator {
             // catch the equal prefix for each chunk
             for (String line : originalList.subList(endPos, orig.getPosition())) {
                 // handle equal lines
-                // System.out.println("EQUAL detected..");
                 writeUnchangedLine(trackChangesOriginalBuilder, line);
                 writeUnchangedLine(trackChangesAmendmentBuilder, line);
             }
-
+            boolean doContinue = false;
             // handle Inserted rows
             if (delta.getClass().equals(InsertDelta.class)) {
                 endPos = orig.last() + 1;
@@ -206,13 +215,10 @@ public class LeosTextComparatorImpl implements TextComparator {
                     writeChangedLine(trackChangesAmendmentBuilder, line, ATTR_NAME, CONTENT_ADDED_CLASS);
 
                     // in the left side, write empty spaces corresponding to the content of the previous line
-                    // writeEmptySpacesForLine(trackChangesOriginalBuilder, line);
+                    // writeEmptySpacesForLine(trackChangesOriginalBuilder, line)
                 }
-                continue;
-            }
-
-            // Deleted Diff row
-            if (delta.getClass().equals(DeleteDelta.class)) {
+                doContinue = true;
+            } else if (delta.getClass().equals(DeleteDelta.class)) {  // Deleted Diff row
                 endPos = orig.last() + 1;
                 for (String line : (List<String>) orig.getLines()) {
                     // handle delete lines
@@ -220,11 +226,13 @@ public class LeosTextComparatorImpl implements TextComparator {
                     writeChangedLine(trackChangesOriginalBuilder, line, ATTR_NAME, CONTENT_REMOVED_CLASS);
 
                     // in the right side, write empty spaces corresponding to the content of the previous line
-                    // writeEmptySpacesForLine(trackChangesAmendmentBuilder, line);
+                    // writeEmptySpacesForLine(trackChangesAmendmentBuilder, line)
                 }
+                doContinue = true;
+            }
+            if(doContinue){
                 continue;
             }
-
             // catch now changed line
             catchChangedLine(orig, rev, trackChangesOriginalBuilder, trackChangesAmendmentBuilder, ATTR_NAME, CONTENT_REMOVED_CLASS, CONTENT_ADDED_CLASS);
             endPos = orig.last() + 1;
@@ -338,11 +346,11 @@ public class LeosTextComparatorImpl implements TextComparator {
         // write in the left side the removed line
         writeChangedLine(trackChangesOriginalBuilder, oldLine, attrName, removedValue);
         // in the right side, write empty spaces corresponding to the content of the previous line
-        // writeEmptySpacesForLine(trackChangesAmendmentBuilder, oldLine);
+        // writeEmptySpacesForLine(trackChangesAmendmentBuilder, oldLine)
 
         // write in the right side the new line
         writeChangedLine(trackChangesAmendmentBuilder, newLine, attrName, addedValue);
         // in the left side, write empty spaces corresponding to the content of the previous line
-        // writeEmptySpacesForLine(trackChangesOriginalBuilder, newLine);
+        // writeEmptySpacesForLine(trackChangesOriginalBuilder, newLine)
     }
 }

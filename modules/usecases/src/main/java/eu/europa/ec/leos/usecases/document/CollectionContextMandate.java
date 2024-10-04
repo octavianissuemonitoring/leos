@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,11 +13,11 @@
  */
 package eu.europa.ec.leos.usecases.document;
 
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Explanatory;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.metadata.ProposalMetadata;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Explanatory;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.instance.Instance;
@@ -37,8 +37,7 @@ import javax.inject.Provider;
 import java.util.List;
 import java.util.Map;
 
-import static eu.europa.ec.leos.domain.cmis.LeosCategory.COUNCIL_EXPLANATORY;
-import static eu.europa.ec.leos.domain.cmis.LeosCategory.PROPOSAL;
+import static eu.europa.ec.leos.domain.repository.LeosCategory.*;
 
 @Component
 @Scope("prototype")
@@ -78,7 +77,7 @@ public class CollectionContextMandate extends CollectionContext {
     }
 
     @Override
-    public void executeCreateExplanatory(){
+    public void executeCreateExplanatory() {
         LeosPackage leosPackage = packageService.findPackageByDocumentId(proposal.getId());
         ExplanatoryContext explanatoryContext = explanatoryContextProvider.get();
         explanatoryContext.usePackage(leosPackage);
@@ -92,6 +91,7 @@ public class CollectionContextMandate extends CollectionContext {
         explanatoryContext.useType(metadata.getType());
         explanatoryContext.useActionMessageMap(actionMsgMap);
         explanatoryContext.useCollaborators(proposal.getCollaborators());
+        explanatoryContext.usePackageRef(proposal.getMetadata().get().getRef());
         Explanatory explanatory = explanatoryContext.executeCreateExplanatory();
         proposalService.addComponentRef(proposal, explanatory.getName(), COUNCIL_EXPLANATORY);
         proposalService.createVersion(proposal.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextAction.DOCUMENT_CREATED));
@@ -120,10 +120,13 @@ public class CollectionContextMandate extends CollectionContext {
                                       boolean createProposal) {
         explanatoryContext.useTemplate(template);
         explanatoryContext.usePurpose(purpose);
-        explanatoryContext.useType(metadata.getType());
+        if (metadata.getType() != null) {
+            explanatoryContext.useType(metadata.getType());
+        }
         explanatoryContext.useTitle(messageHelper.getMessage("document.default.explanatory.title.default." + template));
         explanatoryContext.useActionMessageMap(actionMsgMap);
         explanatoryContext.useCollaborators(proposal.getCollaborators());
+        explanatoryContext.usePackageRef(proposal.getMetadata().get().getRef());
         Explanatory explanatory = explanatoryContext.executeCreateExplanatory();
         return explanatory;
     }
@@ -131,6 +134,8 @@ public class CollectionContextMandate extends CollectionContext {
     @Override
     public void executeCreateProposal() {
         LOG.trace("Executing 'Create Proposal' use case...");
+        this.packageService.useLanguage("EN");
+        this.packageService.useTranslated(false);
         LeosPackage leosPackage = packageService.createPackage();
         Proposal proposalTemplate = cast(categoryTemplateMap.get(PROPOSAL));
         proposal = proposal == null ?  proposalTemplate : proposal;
@@ -138,7 +143,13 @@ public class CollectionContextMandate extends CollectionContext {
         Option<ProposalMetadata> metadataOption = proposalTemplate.getMetadata();
         Validate.isTrue(metadataOption.isDefined(), "Proposal metadata is required!");
         Validate.notNull(purpose, "Proposal purpose is required!");
-        ProposalMetadata metadata = metadataOption.get().withPurpose(purpose).withEeaRelevance(eeaRelevance);
+        ProposalMetadata metadata = metadataOption.get()
+                .builder()
+                .withPurpose(purpose)
+                .withActType(this.actType)
+                .withProcedureType(this.procedureType)
+                .withEeaRelevance(eeaRelevance)
+                .build();
 
         String explanatoryTemplate = categoryTemplateMap.get(COUNCIL_EXPLANATORY).getName();
         ExplanatoryContext explanatoryContext = explanatoryContextProvider.get();
@@ -161,6 +172,5 @@ public class CollectionContextMandate extends CollectionContext {
             explanatoryContext.useActionMessageMap(actionMsgMap);
             explanatoryContext.executeUpdateExplanatory();
         });
-
     }
 }

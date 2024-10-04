@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,8 +13,8 @@
  */
 package eu.europa.ec.leos.services.document;
 
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.metadata.ProposalMetadata;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
@@ -25,7 +25,9 @@ import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeProcessor;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
 import eu.europa.ec.leos.services.support.XPathCatalog;
+import eu.europa.ec.leos.services.tracking.TrackChangesContext;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,17 +48,22 @@ public class ProposalServiceProposalImpl extends ProposalServiceImpl {
                                        XmlContentProcessor xmlContentProcessor,
                                        XmlNodeConfigProcessor xmlNodeConfigProcessor, PackageRepository packageRepository,
                                        XPathCatalog xPathCatalog, TableOfContentProcessor tableOfContentProcessor,
-                                       MessageHelper messageHelper) {
+                                       MessageHelper messageHelper, TrackChangesContext trackChangesContext,
+                                       DocumentLanguageContext documentLanguageContext) {
         super(proposalRepository, xmlNodeProcessor, xmlContentProcessor, xmlNodeConfigProcessor, packageRepository,
-                xPathCatalog, tableOfContentProcessor, messageHelper);
+                xPathCatalog, tableOfContentProcessor, messageHelper, trackChangesContext, documentLanguageContext);
     }
 
     @Override
     public Proposal createClonedProposalFromContent(String path, ProposalMetadata metadata,
                                                     CloneProposalMetadataVO cloneProposalMetadataVO, byte[] content) {
         LOG.trace("Creating Proposal From Content... [path={}, metadata={}]", path, metadata);
+        documentLanguageContext.setDocumentLanguage(metadata.getLanguage());
         String ref = generateProposalReference(metadata.getLanguage());
-        metadata = metadata.withRef(ref);
+        metadata = metadata
+                .builder()
+                .withRef(ref)
+                .build();
         return proposalRepository.createClonedProposalFromContent(path, ref + XML_DOC_EXT, metadata, cloneProposalMetadataVO,
                 updateDataInXml(content, metadata));
 

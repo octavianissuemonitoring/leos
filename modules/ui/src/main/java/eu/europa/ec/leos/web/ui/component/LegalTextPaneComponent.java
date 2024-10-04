@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -22,8 +22,8 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalSplitPanel;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.metadata.LeosMetadata;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.action.ContributionVO;
@@ -31,7 +31,7 @@ import eu.europa.ec.leos.model.action.VersionVO;
 import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
-import eu.europa.ec.leos.services.toc.StructureContext;
+import eu.europa.ec.leos.services.structure.StructureContext;
 import eu.europa.ec.leos.ui.component.AccordionPane;
 import eu.europa.ec.leos.ui.component.LeosDisplayField;
 import eu.europa.ec.leos.ui.component.toc.TableOfContentComponent;
@@ -43,12 +43,12 @@ import eu.europa.ec.leos.ui.view.ScreenLayoutHelper;
 import eu.europa.ec.leos.ui.view.TriFunction;
 import eu.europa.ec.leos.ui.component.toc.TocEditor;
 import eu.europa.ec.leos.vo.coedition.CoEditionVO;
-import eu.europa.ec.leos.vo.toc.NumberingType;
+import eu.europa.ec.leos.vo.structure.NumberingType;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import eu.europa.ec.leos.web.event.view.document.InstanceTypeResolver;
 import eu.europa.ec.leos.web.model.VersionInfoVO;
 import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.web.ui.component.actions.LegalTextActionsMenuBar;
 import eu.europa.ec.leos.web.ui.screen.document.ColumnPosition;
 import org.slf4j.Logger;
@@ -162,8 +162,9 @@ public class LegalTextPaneComponent extends CustomComponent {
         legalTextPane.setExpandRatio(tocSplitter, 1.0f);
     }
 
-    public void populateContent(final String docContent) {
+    public void populateContent(final String docContent, boolean isTrackChangesEnabled) {
         legalTextComponent.populateContent(docContent);
+        tableOfContentComponent.setTrackChangesEnabled(isTrackChangesEnabled);
     }
 
     public LeosDisplayField getContent() {
@@ -216,13 +217,17 @@ public class LegalTextPaneComponent extends CustomComponent {
             final Component selected = ((Accordion) event.getSource()).getSelectedTab();
             for (int i = 0; i < accordion.getComponentCount(); i++) {
                 TabSheet.Tab tab = accordion.getTab(i);
-                if(tab.getComponent().getClass().equals(selected.getClass())) {
+                if (tab.getComponent().getClass().equals(selected.getClass())) {
                     tab.setIcon(VaadinIcons.CHEVRON_DOWN);
                 } else {
                     tab.setIcon(VaadinIcons.CHEVRON_RIGHT);
                 }
             }
         });
+    }
+
+    public void selectTab(Component tabToBeShown) {
+        accordion.setSelectedTab(tabToBeShown);
     }
 
     public void addPaneToLayout(ContentPane pane, Integer position, Boolean isEnabled) {
@@ -296,6 +301,10 @@ public class LegalTextPaneComponent extends CustomComponent {
 
     public void initLeosEditor(DocumentVO bill, List<LeosMetadata> documentsMetadata) {
         legalTextComponent.initLeosEditor(bill, documentsMetadata);
+    }
+
+    public void initTrackChanges(String proposalRef) {
+        legalTextComponent.initTrackChanges(proposalRef);
     }
 
 }

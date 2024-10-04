@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -30,21 +30,30 @@ define(function leosAnnexOrderedListPluginModule(require) {
     var TEXT = "text";
     var SPAN = "span";
     var ORDERED_LIST_SELECTOR = "ol[data-akn-name='aknAnnexOrderedList']";
+    var PARA_SELECTOR = "*[data-akn-name='aknNumberedParagraph']";
+    var SUB_PARA_SELECTOR = "*[data-akn-name='subparagraph']";
     var ENTER_KEY = 13;
+    var SHIFT_ENTER = CKEDITOR.SHIFT + ENTER_KEY;
     var TAB_KEY = 9;
     var config = { attributes: false, childList: true, subtree: true };
 
+    var LOCAL_MAX_LEVEL_LIST;
+
+    var CHECKBOXES = ['☐','&#9744;','&#x2610;', '☑', '&#9745;' , '&#x2611;' ];
     var pluginDefinition = {
         lang: 'en',
         init: function init(editor) {
             numberModule.init(editor);
             unumberModule.init(editor);
+            LOCAL_MAX_LEVEL_LIST =  leosPluginUtils.getMaxListLevel(editor);
             editor.on("beforeAknIndentList", _resetDataNumOnIndent);
+            editor.on("toDataFormat", _checkLists, null, null, 0);
             editor.on("change", resetDataAknNameForOrderedList, null, null, 0);
             editor.on("change", resetNumbering, null, null, 1);
             editor.on("change", _startObservingAllLists);
+            editor.on("change", leosPluginUtils.manageSpanInSubparagraphs);
             editor.on("receiveData", _startObservingAllLists);
-            editor.on('afterCommandExec', _restoreListStructure, null, null, 1);
+            editor.on('afterCommandExec', _restoreListStructure, null, null, 100);
             leosKeyHandler.on({
                 editor : editor,
                 eventType : 'key',
@@ -57,8 +66,16 @@ define(function leosAnnexOrderedListPluginModule(require) {
                 key : TAB_KEY,
                 action : _onTabKey
             });
+
         }
     };
+
+    function _checkLists(event) {
+        var newDiv = new CKEDITOR.dom.element('div')
+        newDiv.appendHtml(event.data.dataValue);
+        leosPluginUtils.checkLists(newDiv);
+        event.data.dataValue = newDiv.getHtml();
+    }
 
     function _onEnterKey(context) {
         var selection = context.event.editor.getSelection();
@@ -73,6 +90,15 @@ define(function leosAnnexOrderedListPluginModule(require) {
             && leosPluginUtils.getElementName(selectedElement.getParent()) === leosPluginUtils.HTML_POINT
             && _getAscendantPoint(selectedElement.getParent())) {
             context.event.cancel();
+        } else if((selectedElement.getAscendant('li') && !!selectedElement.getAscendant('li').getAttribute(leosPluginUtils.DATA_AKN_NUM))
+                || (leosPluginUtils.getElementName(selectedElement) === leosPluginUtils.HTML_POINT && !!selectedElement.getAttribute(leosPluginUtils.DATA_AKN_NUM))){
+            var dataAknNumAttr = selectedElement.getAscendant('li').getAttribute(leosPluginUtils.DATA_AKN_NUM);
+            if((!!dataAknNumAttr && CHECKBOXES.includes(dataAknNumAttr))
+                || (!!selectedElement.getAttribute(leosPluginUtils.DATA_AKN_NUM) &&
+                    CHECKBOXES.includes(selectedElement.getAttribute(leosPluginUtils.DATA_AKN_NUM)))){
+                 context.event.cancel();
+                 context.event.editor.fire( 'key', { keyCode: SHIFT_ENTER} );
+            }
         }
     }
 
@@ -81,7 +107,7 @@ define(function leosAnnexOrderedListPluginModule(require) {
         var selectedElement = leosKeyHandler.getSelectedElement(selection);
 
         var actualLevel = leosPluginUtils.calculateListLevel(selectedElement);
-        if (actualLevel > leosPluginUtils.MAX_LIST_LEVEL){
+        if (actualLevel > LOCAL_MAX_LEVEL_LIST){
             context.event.cancel();
         }
     }
@@ -89,31 +115,24 @@ define(function leosAnnexOrderedListPluginModule(require) {
     //Fix ckeditor enterKey plugin's behaviour when enter is pressed at the end of a sub-point and restore the point structure
     function _restoreListStructure(event) {
         if (event.data.name === 'enter') {
+            event.editor.fire('lockSnapshot', {"forceUpdate": true});
             var selectedElement = leosKeyHandler.getSelectedElement(event.editor.getSelection());
-            var isSelectedElementEmpty = leosKeyHandler.isContentEmptyTextNode(selectedElement);
-            var isOnlyChild = !selectedElement.hasNext() && !selectedElement.hasPrevious();
-            var hasTextNext = leosPluginUtils.hasTextOrBogusAsNextSibling(selectedElement);
             var parent = selectedElement.getParent();
-            var isLevelElement = leosPluginUtils.isAnnexList(parent);
-            var isParentSubPoint = leosPluginUtils.getElementName(parent) === leosPluginUtils.HTML_SUB_POINT;
-            var point = isParentSubPoint ? parent.getParent() : parent;
-            var isSelectedElementInsidePoint = (leosPluginUtils.getElementName(point) === leosPluginUtils.HTML_POINT) && _getAscendantPoint(point);
-            var isSelectedElementSubPoint = isSelectedElementInsidePoint && leosPluginUtils.getElementName(selectedElement) === leosPluginUtils.HTML_SUB_POINT;
+            var isSubPoint = leosPluginUtils.isSubparagraph(selectedElement);
+            var isParentPoint = !leosPluginUtils.isSubparagraph(parent);
+            var pointWithoutContent = !selectedElement.getPrevious() && !parent.getPrevious() && leosPluginUtils.isOrderedAnnexList(parent.getParent())
+                && !parent.getParent().getPrevious();
 
-            if(isLevelElement && isSelectedElementEmpty){
-                selectedElement.remove();
-            } else if (isSelectedElementSubPoint && isSelectedElementEmpty && (hasTextNext || isParentSubPoint)) {
-                var listParent = point.getParent();
-                var listParentHasIntro = listParent.getPrevious(); //if not, it means that enter was pressed in the last sub-point before the list
-                selectedElement.insertBefore(listParentHasIntro ? parent : listParent);
+            if(isSubPoint && isParentPoint && pointWithoutContent){
+                event.editor.fire('unlockSnapshot');
+                selectedElement.insertBefore(parent.getParent());
                 leosPluginUtils.setFocus(selectedElement, event.editor);
-                if (isOnlyChild) {
-                    parent.appendBogus();
-                }
+            } else {
+                event.editor.fire('unlockSnapshot');
             }
         }
     }
-    
+
     /**
      * Add an Observer to all ordered lists (OL) present in the editor, considering as a separate list even the nested ones.
      */
@@ -148,6 +167,7 @@ define(function leosAnnexOrderedListPluginModule(require) {
     function _processMutations(mutationsList) {
         var mutations = _getMutations(mutationsList);
         leosPluginUtils.popSingleSubElement(mutations.singleSubPoints);
+        leosPluginUtils.popNotInlineSubElement(mutations.notInlineElements);
     }
     
     /**
@@ -235,11 +255,14 @@ define(function leosAnnexOrderedListPluginModule(require) {
         var isListPushed = {};      // already processed OLs
         var singleSubPoints = [];   // single SubPoints
         var isSubPointPushed = {};  // already processed SubPoints
+        var notInlineElements = [];
+        var isNotInlinePushed = {};
         for(var i = 0; i < mutationsList.length; i++){
-            _pushMutations(mutationsList[i].target, listsWithoutIntro, isListPushed, singleSubPoints, isSubPointPushed);
+            _pushMutations(mutationsList[i].target, listsWithoutIntro, isListPushed, singleSubPoints, isSubPointPushed, notInlineElements, isNotInlinePushed);
         }
         return {listsWithoutIntro: listsWithoutIntro,
-                singleSubPoints: singleSubPoints};
+                singleSubPoints: singleSubPoints,
+                notInlineElements: notInlineElements};
     }
     
     /**
@@ -251,16 +274,18 @@ define(function leosAnnexOrderedListPluginModule(require) {
      * @param singleSubPoints, single SubPoints which will be converted later into Points
      * @param isSubPointPushed, SubPoints already processed
      */
-    function _pushMutations(node, listsWithoutIntro, isListPushed, singleSubPoints, isSubPointPushed){
+    function _pushMutations(node, listsWithoutIntro, isListPushed, singleSubPoints, isSubPointPushed, notInlineElements, isNotInlinePushed){
         for (var i = 0; i < node.childNodes.length; i++){
             var child = node.childNodes[i];
             if(child.childNodes.length > 0){
-                _pushMutations(child, listsWithoutIntro, isListPushed, singleSubPoints, isSubPointPushed);
+                _pushMutations(child, listsWithoutIntro, isListPushed, singleSubPoints, isSubPointPushed, notInlineElements, isNotInlinePushed);
             }
             _pushListsWithoutIntro(child, listsWithoutIntro, isListPushed);
             _pushSingleSubPoints(node, child, singleSubPoints, isSubPointPushed);
+            leosPluginUtils.pushNotInlineElements(child, notInlineElements, isNotInlinePushed);
         }
         _pushListsWithoutIntro(node, listsWithoutIntro, isListPushed);
+        leosPluginUtils.pushNotInlineElements(node, notInlineElements, isNotInlinePushed);
     }
     
     /**
@@ -280,7 +305,8 @@ define(function leosAnnexOrderedListPluginModule(require) {
      */
     function _pushListsWithoutIntro(child, listsWithoutIntro, isListPushed){
         var hasNoIntro = leosPluginUtils.getElementName(child) === leosPluginUtils.ORDER_LIST_ELEMENT
-            && (!child.previousSibling || leosPluginUtils.getElementName(child.previousSibling) !== leosPluginUtils.HTML_SUB_POINT);
+            && (!child.previousSibling || leosPluginUtils.getElementName(child.previousSibling) !== leosPluginUtils.HTML_SUB_POINT)
+            && (!child.firstChild || leosPluginUtils.getElementName(child.firstChild) !== leosPluginUtils.HTML_POINT);
         if(hasNoIntro && isListPushed[child] !== 1){
             isListPushed[child] = 1;
             listsWithoutIntro.push(child);
@@ -309,13 +335,6 @@ define(function leosAnnexOrderedListPluginModule(require) {
                 singleSubPoints.push(subPoint);
             }
         }
-    }
-
-    /*
-     * returns the Ordered List of the element
-     */
-    function getOrderedList(element){
-        return element.getAscendant(leosPluginUtils.ORDER_LIST_ELEMENT, true);
     }
 
     function _getAscendantPoint(element) {
@@ -360,7 +379,7 @@ define(function leosAnnexOrderedListPluginModule(require) {
         if (!node || node.type !== CKEDITOR.NODE_ELEMENT || node.getParent().getAttribute('data-akn-name') === 'aknAnnexList'){
             return;
         }
-        leosPluginUtils.handleIndentAttributes(node, editor.LEOS.isClonedProposal);
+        leosPluginUtils.handleIndentAttributes(node, editor);
         if (!node.getAttribute(leosPluginUtils.DATA_AKN_ELEMENT) || node.getAttribute(leosPluginUtils.DATA_AKN_ELEMENT).
             toLowerCase() != leosPluginUtils.CROSSHEADING.toLowerCase()) {
             node.removeAttribute(leosPluginUtils.DATA_AKN_NUM);
@@ -374,11 +393,36 @@ define(function leosAnnexOrderedListPluginModule(require) {
      *
      */
     function resetNumbering(event) {
-        event.editor.fire('lockSnapshot');
-        var jqEditor = $(event.editor.editable().$);
+        var ckEditor = event.editor;
+        ckEditor.fire('lockSnapshot');
+        var jqEditor = $(ckEditor.editable().$);
         var orderedLists = jqEditor.find(ORDERED_LIST_SELECTOR);
         renumberLists(orderedLists);
-        event.editor.fire('unlockSnapshot');
+        var paragraphs = jqEditor.find(PARA_SELECTOR);
+        if (paragraphs.length > 0) {
+            for (var ii = 0; ii < paragraphs.length; ii++) {
+                var paragraph = paragraphs[ii];
+                if (ckEditor.LEOS.isTrackChangesEnabled) {
+                    var previousNumber = paragraph.hasAttribute(leosPluginUtils.DATA_AKN_TC_ORIGINAL_NUMBER) ? paragraph.getAttribute(leosPluginUtils.DATA_AKN_TC_ORIGINAL_NUMBER) : paragraph.getAttribute(leosPluginUtils.DATA_AKN_NUM);
+                    if(previousNumber && previousNumber != null) {
+                        ckEditor.fire("handleTcIndent", {data: paragraph, previousNumber: previousNumber});
+                    }
+                }
+            }
+        }
+        var subparagraphs = jqEditor.find(SUB_PARA_SELECTOR);
+        if (subparagraphs.length > 0) {
+            for (var jj = 0; jj < subparagraphs.length; jj++) {
+                var subparagraph = subparagraphs[jj];
+                if (ckEditor.LEOS.isTrackChangesEnabled) {
+                    var previousNumber = subparagraph.hasAttribute(leosPluginUtils.DATA_AKN_TC_ORIGINAL_NUMBER) ? subparagraph.getAttribute(leosPluginUtils.DATA_AKN_TC_ORIGINAL_NUMBER) : subparagraph.getAttribute(leosPluginUtils.DATA_AKN_NUM);
+                    if(previousNumber && previousNumber != null) {
+                        ckEditor.fire("handleTcIndent", {data: subparagraph, previousNumber: previousNumber});
+                    }
+                }
+            }
+        }
+        ckEditor.fire('unlockSnapshot');
     }
 
     /* For each list, checks if it is numbered or unumbered */
@@ -420,18 +464,21 @@ define(function leosAnnexOrderedListPluginModule(require) {
                     listItems[jj].removeAttribute("data-akn-name");
                 }
             }
-
+            leosPluginUtils.checkPointsInList(orderedList);
         }
         event.editor.fire('unlockSnapshot');
     }
 
     function elementTagIndexProvider(element) {
         if ((element.name.toLowerCase() == leosPluginUtils.CROSSHEADING.toLowerCase()) || (typeof element.attributes[leosPluginUtils.CROSSHEADING_LIST_ATTR] !== 'undefined' && element.attributes[leosPluginUtils.CROSSHEADING_LIST_ATTR] == leosPluginUtils.LIST)) {
-            return 2;
+            return 3;
         } else if (!!element.attributes[leosPluginUtils.DATA_AKN_ELEMENT] && element.attributes[leosPluginUtils.DATA_AKN_ELEMENT] == leosPluginUtils.INDENT) {
             return 1;
+        } else if ((element.name.toLowerCase() == leosPluginUtils.SUBPARAGRAPH.toLowerCase()) || (!!element.attributes[leosPluginUtils.DATA_AKN_ELEMENT]
+         && element.attributes[leosPluginUtils.DATA_AKN_ELEMENT] == leosPluginUtils.SUBPARAGRAPH)) {
+            return 2;
         } else {
-            return leosPluginUtils.calculateListLevel(element) >= leosPluginUtils.MAX_LIST_LEVEL ? 1 : 0;
+            return leosPluginUtils.calculateListLevel(element) >= LOCAL_MAX_LEVEL_LIST ? 1 : 0;
         }
     }
 
@@ -452,10 +499,14 @@ define(function leosAnnexOrderedListPluginModule(require) {
                 html : "data-origin"
             }, {
                 html : "data-akn-name=aknAnnexOrderedList"
+            }, {
+                akn : "class",
+                html : "data-akn-class"
             } ]
         },
-        rootElementsForFrom : [ "list", { elementTags : ["point", "indent", "crossheading"], elementTagIndexProvider : elementTagIndexProvider }],
-        contentWrapperForFrom : "alinea",
+        rootElementsForFrom : [ "list", { elementTags : ["point", "indent", "subparagraph", "crossheading"], elementTagIndexProvider :
+         elementTagIndexProvider }],
+        contentWrapperForFrom : "subparagraph",
         rootElementsForTo : [ "ol", "li" ]
     });
 
@@ -464,6 +515,7 @@ define(function leosAnnexOrderedListPluginModule(require) {
     // return plugin module
     var pluginModule = {
         name : pluginName,
+        resetNumbering : resetNumbering,
         transformationConfig: transformationConfig
     };
 

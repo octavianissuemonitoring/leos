@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,14 +13,18 @@
  */
 package eu.europa.ec.leos.services.milestone;
 
-import eu.europa.ec.leos.domain.cmis.LeosLegStatus;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.LeosLegStatus;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+
+import java.util.List;
 
 public interface MilestoneService {
 
     LegDocument createMilestone(String proposalId, String milestoneComment) throws Exception;
 
-    LegDocument updateMilestone(String legId, LeosLegStatus status);
+    LegDocument updateMilestone(String ref, String legId, LeosLegStatus status);
+
+    LegDocument updateMilestone(String ref, String legId, List<String> containedDocuments);
 
     LegDocument updateMilestoneRendition(String documentId, String jobId, byte[] pdfJobZip, byte[] wordJobZip);
 }

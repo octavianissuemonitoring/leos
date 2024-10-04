@@ -2,25 +2,29 @@ package eu.europa.ec.leos.services.document;
 
 import com.google.common.base.Stopwatch;
 import cool.graph.cuid.Cuid;
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Explanatory;
-import eu.europa.ec.leos.domain.cmis.metadata.ExplanatoryMetadata;
 import eu.europa.ec.leos.domain.common.TocMode;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Explanatory;
+import eu.europa.ec.leos.domain.repository.metadata.ExplanatoryMetadata;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.action.VersionVO;
 import eu.europa.ec.leos.model.explanatory.ExplanatoryStructureType;
+import eu.europa.ec.leos.model.messaging.UpdateInternalReferencesMessage;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.repository.document.ExplanatoryRepository;
 import eu.europa.ec.leos.repository.store.PackageRepository;
 import eu.europa.ec.leos.services.document.util.DocumentVOProvider;
 import eu.europa.ec.leos.services.numbering.NumberService;
+import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
-import eu.europa.ec.leos.services.support.VersionsUtil;
 import eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeProcessor;
-import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
+import eu.europa.ec.leos.services.store.XmlDocumentService;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
+import eu.europa.ec.leos.services.support.VersionsUtil;
 import eu.europa.ec.leos.services.support.XPathCatalog;
+import eu.europa.ec.leos.services.tracking.TrackChangesContext;
 import eu.europa.ec.leos.services.validation.ValidationService;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import org.apache.commons.lang3.Validate;
@@ -32,13 +36,12 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+import static eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor.createValueMap;
 import static eu.europa.ec.leos.services.support.XmlHelper.DOC;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEVEL;
-import static eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor.createValueMap;
-import static eu.europa.ec.leos.services.support.XmlHelper.XML_DOC_EXT;
-import static eu.europa.ec.leos.services.support.XmlHelper.XML_NAME;
 
 @Service
 public class ExplanatoryServiceImpl implements ExplanatoryService {
@@ -52,26 +55,31 @@ public class ExplanatoryServiceImpl implements ExplanatoryService {
     private final PackageRepository packageRepository;
     private final XmlNodeProcessor xmlNodeProcessor;
     private final XmlContentProcessor xmlContentProcessor;
+    private final XmlDocumentService xmlDocumentService;
     private final NumberService numberService;
     private final XmlNodeConfigProcessor xmlNodeConfigProcessor;
     private final DocumentVOProvider documentVOProvider;
     private final ValidationService validationService;
     private final MessageHelper messageHelper;
     private final XPathCatalog xPathCatalog;
+    private final TrackChangesContext trackChangesContext;
+    private final DocumentLanguageContext documentLanguageContext;
 
     private final TableOfContentProcessor tableOfContentProcessor;
 
     @Autowired
     ExplanatoryServiceImpl(ExplanatoryRepository explanatoryRepository, PackageRepository packageRepository,
                            XmlNodeProcessor xmlNodeProcessor, XmlContentProcessor xmlContentProcessor,
+                            XmlDocumentService xmlDocumentService,
                            NumberService numberService, XmlNodeConfigProcessor xmlNodeConfigProcessor,
                            ValidationService validationService, DocumentVOProvider documentVOProvider,
                            TableOfContentProcessor tableOfContentProcessor, MessageHelper messageHelper,
-                           XPathCatalog xPathCatalog) {
+                           XPathCatalog xPathCatalog, TrackChangesContext trackChangesContext, DocumentLanguageContext documentLanguageContext) {
         this.explanatoryRepository = explanatoryRepository;
         this.packageRepository = packageRepository;
         this.xmlNodeProcessor = xmlNodeProcessor;
         this.xmlContentProcessor = xmlContentProcessor;
+        this.xmlDocumentService = xmlDocumentService;
         this.xmlNodeConfigProcessor = xmlNodeConfigProcessor;
         this.validationService = validationService;
         this.documentVOProvider = documentVOProvider;
@@ -79,6 +87,8 @@ public class ExplanatoryServiceImpl implements ExplanatoryService {
         this.tableOfContentProcessor = tableOfContentProcessor;
         this.numberService = numberService;
         this.xPathCatalog = xPathCatalog;
+        this.trackChangesContext = trackChangesContext;
+        this.documentLanguageContext = documentLanguageContext;
     }
 
     @Override
@@ -87,17 +97,26 @@ public class ExplanatoryServiceImpl implements ExplanatoryService {
         final String explanatoryUid = Cuid.createCuid();
         final String ref = EXPLANATORY_NAME_PREFIX + explanatoryUid;
         final String fileName = ref + EXPLANATORY_DOC_EXTENSION;
-        metadata = metadata.withRef(ref);
+        metadata = metadata
+                .builder()
+                .withRef(ref)
+                .build();
         Explanatory explanatory = explanatoryRepository.createExplanatory(templateId, path, fileName, metadata);
         byte[] updatedBytes = updateDataInXml((content == null) ? getContent(explanatory) : content, metadata);
-        return explanatoryRepository.updateExplanatory(explanatory.getId(), metadata, updatedBytes, VersionType.MINOR, actionMessage);
+        explanatory = explanatoryRepository.updateExplanatory(explanatory.getId(), metadata, updatedBytes, VersionType.MINOR, actionMessage);
+        trackChangesContext.setTrackChangesEnabled(explanatory.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(explanatory.getMetadata().get().getLanguage());
+        return explanatory;
     }
 
     @Override
     public Explanatory createExplanatoryFromContent(String path, ExplanatoryMetadata metadata, String actionMessage, byte[] content, String name) {
         LOG.trace("Creating Explanatory From Content... [path={}, metadata={}]", path, metadata);
         Explanatory explanatory = explanatoryRepository.createExplanatoryFromContent(path, name, metadata, content);
-        return explanatoryRepository.updateExplanatory(explanatory.getId(), metadata, content, VersionType.MINOR, actionMessage);
+        explanatory = explanatoryRepository.updateExplanatory(explanatory.getId(), metadata, content, VersionType.MINOR, actionMessage);
+        trackChangesContext.setTrackChangesEnabled(explanatory.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(explanatory.getMetadata().get().getLanguage());
+        return explanatory;
     }
 
     @Override
@@ -109,22 +128,40 @@ public class ExplanatoryServiceImpl implements ExplanatoryService {
     @Override
     public Explanatory findExplanatory(String id) {
         LOG.trace("Finding Explanatory... [id={}]", id);
-        return explanatoryRepository.findExplanatoryById(id, true);
+        Explanatory explanatory = explanatoryRepository.findExplanatoryById(id, Explanatory.class, true);
+        trackChangesContext.setTrackChangesEnabled(explanatory.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(explanatory.getMetadata().get().getLanguage());
+        return explanatory;
     }
 
     @Override
     @Cacheable(value = "docVersions")
     public Explanatory findExplanatoryVersion(String id) {
         LOG.trace("Finding Explanatory version... [it={}]", id);
-        return explanatoryRepository.findExplanatoryById(id, false);
+        Explanatory explanatory = explanatoryRepository.findExplanatoryById(id, Explanatory.class, false);
+        trackChangesContext.setTrackChangesEnabled(explanatory.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(explanatory.getMetadata().get().getLanguage());
+        return explanatory;
+    }
+
+    private Explanatory updateInternalReferencesAsync(Explanatory explanatory) {
+        try {
+            xmlDocumentService.updateInternalReferencesAsync(new UpdateInternalReferencesMessage(explanatory.getId(),
+                    explanatory.getMetadata().get().getRef()));
+        } catch (Exception e) {
+            LOG.error("Error while updating internal references", e);
+        }
+        LOG.debug("updateInternalReferences processed for {}: ", explanatory.getMetadata().get().getRef());
+        //fetch updated version
+        return findExplanatory(explanatory.getId());
     }
 
     @Override
     public Explanatory updateExplanatory(Explanatory explanatory, byte[] updatedExplanatoryContent, VersionType versionType, String comment) {
         LOG.trace("Updating Explanatory Xml Content... [id={}]", explanatory.getId());
-
+        documentLanguageContext.setDocumentLanguage(explanatory.getMetadata().get().getLanguage());
         explanatory = explanatoryRepository.updateExplanatory(explanatory.getId(), updatedExplanatoryContent, versionType, comment);
-
+        explanatory = updateInternalReferencesAsync(explanatory);
         //call validation on document with updated content
         validationService.validateDocumentAsync(documentVOProvider.createDocumentVO(explanatory, updatedExplanatoryContent));
 
@@ -136,9 +173,9 @@ public class ExplanatoryServiceImpl implements ExplanatoryService {
         LOG.trace("Updating Explanatory... [id={}, updatedMetadata={}, versionType={}, comment={}]", explanatory.getId(), updatedMetadata, versionType, comment);
         Stopwatch stopwatch = Stopwatch.createStarted();
         byte[] updatedBytes = updateDataInXml(getContent(explanatory), updatedMetadata);
-
+        documentLanguageContext.setDocumentLanguage(explanatory.getMetadata().get().getLanguage());
         explanatory = explanatoryRepository.updateExplanatory(explanatory.getId(), updatedMetadata, updatedBytes, versionType, comment);
-
+        explanatory = updateInternalReferencesAsync(explanatory);
         //call validation on document with updated content
         validationService.validateDocumentAsync(documentVOProvider.createDocumentVO(explanatory, updatedBytes));
 
@@ -151,9 +188,9 @@ public class ExplanatoryServiceImpl implements ExplanatoryService {
         LOG.trace("Updating Explanatory... [id={}, updatedMetadata={}, versionType={}, comment={}]", explanatory.getId(), metadata, versionType, comment);
         Stopwatch stopwatch = Stopwatch.createStarted();
         updatedExplanatoryContent = updateDataInXml(updatedExplanatoryContent, metadata);
-
+        documentLanguageContext.setDocumentLanguage(explanatory.getMetadata().get().getLanguage());
         explanatory = explanatoryRepository.updateExplanatory(explanatory.getId(), metadata, updatedExplanatoryContent, versionType, comment);
-
+        explanatory = updateInternalReferencesAsync(explanatory);
         //call validation on document with updated content
         validationService.validateDocumentAsync(documentVOProvider.createDocumentVO(explanatory, updatedExplanatoryContent));
 
@@ -165,7 +202,9 @@ public class ExplanatoryServiceImpl implements ExplanatoryService {
     public Explanatory updateExplanatory(Explanatory explanatory, byte[] updatedExplanatoryContent, String comment) {
         LOG.trace("Updating Explanatory... [id={}, updatedMetadata={} , comment={}]", explanatory.getId(), updatedExplanatoryContent, comment);
         Stopwatch stopwatch = Stopwatch.createStarted();
+        documentLanguageContext.setDocumentLanguage(explanatory.getMetadata().get().getLanguage());
         explanatory = explanatoryRepository.updateExplanatory(explanatory.getId(), updatedExplanatoryContent, VersionType.MINOR, comment);
+        explanatory = updateInternalReferencesAsync(explanatory);
         LOG.trace("Updated Explanatory ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
         return explanatory;
     }
@@ -174,31 +213,37 @@ public class ExplanatoryServiceImpl implements ExplanatoryService {
     public Explanatory updateExplanatoryWithMilestoneComments(Explanatory explanatory, List<String> milestoneComments, VersionType versionType, String comment){
         LOG.trace("Updating Explanatory... [id={}, milestoneComments={}, versionType={}, comment={}]", explanatory.getId(), milestoneComments, versionType, comment);
         final byte[] updatedBytes = getContent(explanatory);
+        documentLanguageContext.setDocumentLanguage(explanatory.getMetadata().get().getLanguage());
         explanatory = explanatoryRepository.updateMilestoneComments(explanatory.getId(), milestoneComments, updatedBytes, versionType, comment);
-        return explanatory;
+        return updateInternalReferencesAsync(explanatory);
     }
 
     @Override
-    public Explanatory updateExplanatoryWithMilestoneComments(String explanatoryId, List<String> milestoneComments){
+    public Explanatory updateExplanatoryWithMilestoneComments(String ref, String explanatoryId, List<String> milestoneComments){
         LOG.trace("Updating Explanatory... [id={}, milestoneComments={}]", explanatoryId, milestoneComments);
-        return explanatoryRepository.updateMilestoneComments(explanatoryId, milestoneComments);
+        Explanatory explanatory = explanatoryRepository.updateMilestoneComments(ref, explanatoryId, milestoneComments);
+        documentLanguageContext.setDocumentLanguage(explanatory.getMetadata().get().getLanguage());
+        return updateInternalReferencesAsync(explanatory);
     }
 
     @Override
     public List<Explanatory> findVersions(String id) {
         LOG.trace("Finding Explanatory versions... [id={}]", id);
-        //LEOS-2813 We have memory issues is we fetch the content of all versions.
+        //LEOS-2813 We have memory issues if we fetch the content of all versions
         return explanatoryRepository.findExplanatoryVersions(id,false);
     }
 
     @Override
     public Explanatory createVersion(String id, VersionType versionType, String comment) {
         LOG.trace("Creating Explanatory version... [id={}, versionType={}, comment={}]", id, versionType, comment);
-        final Explanatory explanatory = findExplanatory(id);
+        Explanatory explanatory = findExplanatory(id);
         final ExplanatoryMetadata metadata = explanatory.getMetadata().getOrError(() -> "Explanatory metadata is required!");
         final Content content = explanatory.getContent().getOrError(() -> "Explanatory content is required!");
         final byte[] contentBytes = content.getSource().getBytes();
-        return explanatoryRepository.updateExplanatory(id, metadata, contentBytes, versionType, comment);
+        explanatory = explanatoryRepository.updateExplanatory(id, metadata, contentBytes, versionType, comment);
+        trackChangesContext.setTrackChangesEnabled(explanatory.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(explanatory.getMetadata().get().getLanguage());
+        return explanatory;
     }
 
     @Override
@@ -214,8 +259,10 @@ public class ExplanatoryServiceImpl implements ExplanatoryService {
         Validate.notNull(explanatory, "Explanatory is required");
         Validate.notNull(tocList, "Table of content list is required");
         byte[] newXmlContent;
-
-        newXmlContent = xmlContentProcessor.createDocumentContentWithNewTocList(tocList, getContent(explanatory), user);
+        String language = explanatory.getMetadata().get().getLanguage();
+        documentLanguageContext.setDocumentLanguage(language);
+        newXmlContent = xmlContentProcessor.createDocumentContentWithNewTocList(tocList, getContent(explanatory), user,
+                explanatory.isTrackChangesEnabled());
         if (explanatoryStructureType != null && LEVEL.equals(explanatoryStructureType.getType())) {
             newXmlContent = numberService.renumberLevel(newXmlContent);
         }
@@ -232,6 +279,7 @@ public class ExplanatoryServiceImpl implements ExplanatoryService {
     }
 
     private byte[] updateDataInXml(final byte[] content, ExplanatoryMetadata dataObject) {
+        documentLanguageContext.setDocumentLanguage(dataObject.getLanguage());
         byte[] updatedBytes = xmlNodeProcessor.setValuesInXml(content, createValueMap(dataObject), xmlNodeConfigProcessor.getConfig(dataObject.getCategory()));
         return xmlContentProcessor.doXMLPostProcessing(updatedBytes);
     }
@@ -239,13 +287,16 @@ public class ExplanatoryServiceImpl implements ExplanatoryService {
     @Override
     public Explanatory findExplanatoryByRef(String ref) {
         LOG.trace("Finding Explanatory by ref... [ref=" + ref + "]");
-        return explanatoryRepository.findExplanatoryByRef(ref);
+        Explanatory explanatory = explanatoryRepository.findExplanatoryByRef(ref);
+        trackChangesContext.setTrackChangesEnabled(explanatory.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(explanatory.getMetadata().get().getLanguage());
+        return explanatory;
     }
 
     @Override
-    public List<VersionVO> getAllVersions(String documentId, String docRef) {
+    public List<VersionVO> getAllVersions(String documentId, String docRef, int pageIndex, int pageSize) {
         // TODO temporary call. paginated loading will be implemented in the future Story
-        List<Explanatory> majorVersions = findAllMajors(docRef, 0, 9999);
+        List<Explanatory> majorVersions = findAllMajors(docRef, pageIndex, pageSize);
         LOG.trace("Found {} majorVersions for [id={}]", majorVersions.size(), documentId);
 
         List<VersionVO> majorVersionsVO = VersionsUtil.buildVersionVO(majorVersions, messageHelper);
@@ -303,4 +354,21 @@ public class ExplanatoryServiceImpl implements ExplanatoryService {
     public List<Explanatory> findCouncilExplanatoryByPackagePath(String path) {
         return packageRepository.findDocumentsByPackagePath(path, Explanatory.class, true);
     }
+    
+    @Override
+    public Explanatory updateExplanatory(String ref, String id, Map<String, Object> properties, boolean latest) {
+        LOG.trace("Updating Explanatory Xml Content... [id={}]", id);
+        Stopwatch stopwatch = Stopwatch.createStarted();
+        Explanatory explanatory = explanatoryRepository.updateExplanatory(ref, id, properties, latest);
+        LOG.trace("Updated Explanatory ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
+        documentLanguageContext.setDocumentLanguage(explanatory.getMetadata().get().getLanguage());
+        trackChangesContext.setTrackChangesEnabled(explanatory.isTrackChangesEnabled());
+        return explanatory;
+    }
+
+    @Override
+    public String generateExplanatoryReference(byte[] content, String language) {
+        return EXPLANATORY_NAME_PREFIX + Cuid.createCuid();
+    }
+
 }

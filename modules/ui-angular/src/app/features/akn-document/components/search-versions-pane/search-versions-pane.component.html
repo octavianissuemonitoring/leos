@@ -1,0 +1,68 @@
+<div
+  class="eui-card-header"
+  class="major-version"
+  *ngIf="this.isMilestone || this.isIntermediate()"
+>
+  <div class="eui-card-header__title-container">
+    <div class="eui-card-header__title-container-title major-version-title">
+      {{ title | async }}
+    </div>
+    <div *ngIf="description">
+      {{ description }}
+    </div>
+    <div
+      class="eui-card-header__title-container-subtitle major-version-subtitle"
+    >
+      {{ subtitle | async }}
+    </div>
+  </div>
+  <div class="eui-card-header__right-content">
+    <eui-chip euiSizeS euiPrimary *ngIf="isMilestone">
+      <span
+        euiLabel
+        translate="page.editor.versions.group-tag.milestone"
+      ></span>
+    </eui-chip>
+    <eui-chip euiSizeS euiSuccess *ngIf="isCreation">
+      <span euiLabel translate="page.editor.versions.group-tag.creation"></span>
+    </eui-chip>
+    <app-version-actions-dropdown
+      [version]="version"
+      [isMilestone]="isMilestone"
+      (exploreMilestone)="exploreMilestone.emit($event)"
+      *ngIf="(versionCompareService.compareModeEnabled$ | async) === false"
+    ></app-version-actions-dropdown>
+    <input
+      id="select-{{ this.version.documentId }}"
+      class="eui-input-checkbox--button-sizing"
+      euiInputCheckBox
+      [checked]="isCompareCheckboxChecked(version)"
+      [disabled]="isCompareCheckboxDisabled(version)"
+      (change)="onSelectVersion(version, $event)"
+      *ngIf="versionCompareService.compareModeEnabled$ | async"
+    />
+  </div>
+</div>
+<div
+  *ngIf="!this.isMilestone && !this.isIntermediate()"
+  class="minor-version"
+  title="{{ version.updatedDate }} {{ version.createdBy }}"
+>
+  <div>{{ formatVersionNumber(version) }}</div>
+  <div class="title">{{ formatTitle(version) }}</div>
+  <div>
+    <app-version-actions-dropdown
+      [version]="version"
+      *ngIf="(versionCompareService.compareModeEnabled$ | async) === false"
+    ></app-version-actions-dropdown>
+    <input
+      id="select-{{ version.documentId }}"
+      class="eui-input-checkbox--button-sizing"
+      euiInputCheckBox
+      [checked]="isCompareCheckboxChecked(version)"
+      [disabled]="isCompareCheckboxDisabled(version)"
+      (change)="onSelectVersion(version, $event)"
+      *ngIf="versionCompareService.compareModeEnabled$ | async"
+    />
+  </div>
+</div>

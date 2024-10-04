@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -18,6 +18,7 @@ define(function aknAuthorialNotePluginModule(require) {
     // load module dependencies
     var CKEDITOR = require("promise!ckEditor");
     var pluginTools = require("plugins/pluginTools");
+    var leosPluginUtils = require("plugins/leosPluginUtils");
     var $ = require('jquery');
 
     var authorialNoteWidgetDefinition = require("./authorialNoteWidget");
@@ -54,6 +55,10 @@ define(function aknAuthorialNotePluginModule(require) {
     
     function _onSelectionChange(event) {
         leosCommandStateHandler.changeCommandState(event, widgetName, changeStateElements, true);
+        var refConfig = leosPluginUtils.getRefConfig(event.editor);
+        if(!refConfig || !refConfig.authorialNote) {
+            event.editor.getCommand(widgetName).setState(CKEDITOR.TRISTATE_DISABLED);
+        }
     }
 
     function _handleAuthNotes(evt) {
@@ -141,6 +146,9 @@ define(function aknAuthorialNotePluginModule(require) {
             html : "data-akn-attr-softdate"
         }, {
             html : ["data-akn-name", "aknAuthorialNote"].join("=")
+        }, {
+            akn : "leos:editable",
+            html : "contenteditable"
         } ],
         sub : {
             akn : 'mp',

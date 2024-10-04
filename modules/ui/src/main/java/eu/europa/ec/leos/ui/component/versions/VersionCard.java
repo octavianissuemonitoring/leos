@@ -17,8 +17,8 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.declarative.Design;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.action.ActionType;
 import eu.europa.ec.leos.model.action.VersionVO;
@@ -35,7 +35,7 @@ import eu.europa.ec.leos.web.event.component.CleanComparedContentEvent;
 import eu.europa.ec.leos.web.event.component.RestoreVersionRequestEvent;
 import eu.europa.ec.leos.web.event.component.ShowVersionRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.DocumentUpdatedEvent;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.web.ui.component.actions.VersionsActionsMenuBar;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -299,21 +299,24 @@ public class VersionCard<D extends XmlDocument> extends VerticalLayout {
         } else {
             versionString = messageHelper.getMessage("document.version.label") + " " + versionVO.getVersionNumber();
             lastUpdateString = versionVO.getUpdatedDate() + "   " + userHelper.convertToPresentation(versionVO.getUsername());
-            switch (versionVO.getVersionType()) {
-                case INTERMEDIATE:
-                    style = "intermediate";
-                    break;
-                case MAJOR:
-                    style = "milestone";
-                    final Label milestoneTag = new Label(messageHelper.getMessage("document.version.milestone"));
-                    milestoneTag.setStyleName("milestone-tag-block");
-                    versionCardHeader.addComponent(milestoneTag);
-                    versionCardHeader.setComponentAlignment(milestoneTag, Alignment.BOTTOM_RIGHT);
-                    break;
-                default:
-                    style = "recent";
+            if(versionVO.getVersionType() == null){
+                style = "recent";
+            }else {
+                switch (versionVO.getVersionType()) {
+                    case INTERMEDIATE:
+                        style = "intermediate";
+                        break;
+                    case MAJOR:
+                        style = "milestone";
+                        final Label milestoneTag = new Label(messageHelper.getMessage("document.version.milestone"));
+                        milestoneTag.setStyleName("milestone-tag-block");
+                        versionCardHeader.addComponent(milestoneTag);
+                        versionCardHeader.setComponentAlignment(milestoneTag, Alignment.BOTTOM_RIGHT);
+                        break;
+                    default:
+                        style = "recent";
+                }
             }
-
             title.setValue(versionVO.getCheckinCommentVO().getTitle());
             if (Strings.isNullOrEmpty(versionVO.getCheckinCommentVO().getDescription())) {
                 description.setVisible(false);
@@ -561,7 +564,7 @@ public class VersionCard<D extends XmlDocument> extends VerticalLayout {
             versionsHolder.removeStyleName("versions-holder-row1 versions-holder-row2 versions-holder-row3 versions-holder-row4");
         } else {
             grid.setHeightByRows(size);
-            versionsHolder.setHeight(size * 23 + 10, Unit.PIXELS);
+            versionsHolder.setHeight((float) (size * 23 + 10), Unit.PIXELS);
             if (size == 1) {
                 versionsHolder.addStyleName("versions-holder-row1");
             } else if (size == 2) {

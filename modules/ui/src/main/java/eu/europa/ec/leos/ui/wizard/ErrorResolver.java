@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -26,7 +26,8 @@ public enum ErrorResolver {
     DOCUMENT_PROPOSAL_TEMPLATE_NOT_FOUND ("wizard.document.upload.error.document.proposal.template"),
     DOCUMENT_ANNEX_INDEX_NOT_FOUND ("wizard.document.upload.error.document.annex.index"),
     DOCUMENT_ANNEX_TITLE_NOT_FOUND ("wizard.document.upload.error.document.annex.title"),
-    DOCUMENT_ANNEX_NUMBER_NOT_FOUND ("wizard.document.upload.error.document.annex.number");
+    DOCUMENT_ANNEX_NUMBER_NOT_FOUND ("wizard.document.upload.error.document.annex.number"),
+    DOCUMENT_EXPLANATORY_TITLE_NOT_FOUND("wizard.document.upload.error.document.explanatory.title");
     
     private String errorMessageKey;
 

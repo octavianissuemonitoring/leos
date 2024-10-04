@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,23 +14,29 @@
 package eu.europa.ec.leos.services.collection;
 
 import cool.graph.cuid.Cuid;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.document.Memorandum;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.ProposalMetadata;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.Explanatory;
+import eu.europa.ec.leos.domain.repository.document.FinancialStatement;
+import eu.europa.ec.leos.domain.repository.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.domain.vo.MetadataVO;
+import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.user.Entity;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.collection.document.BillContextService;
 import eu.europa.ec.leos.services.collection.document.ContextActionService;
+import eu.europa.ec.leos.services.collection.document.ExplanatoryContextService;
+import eu.europa.ec.leos.services.collection.document.FinancialStatementContextService;
 import eu.europa.ec.leos.services.collection.document.MemorandumContextService;
+import eu.europa.ec.leos.services.document.ExplanatoryService;
 import eu.europa.ec.leos.services.document.ProposalService;
 import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.store.TemplateService;
@@ -40,68 +46,76 @@ import io.atlassian.fugue.Option;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.annotation.Scope;
-import org.springframework.stereotype.Component;
 
 import javax.inject.Provider;
-
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import static eu.europa.ec.leos.domain.cmis.LeosCategory.BILL;
-import static eu.europa.ec.leos.domain.cmis.LeosCategory.MEMORANDUM;
-import static eu.europa.ec.leos.domain.cmis.LeosCategory.PROPOSAL;
+import static eu.europa.ec.leos.domain.repository.LeosCategory.BILL;
+import static eu.europa.ec.leos.domain.repository.LeosCategory.COUNCIL_EXPLANATORY;
+import static eu.europa.ec.leos.domain.repository.LeosCategory.MEMORANDUM;
+import static eu.europa.ec.leos.domain.repository.LeosCategory.PROPOSAL;
+import static eu.europa.ec.leos.domain.repository.LeosCategory.STAT_FINANC_LEGIS;
 
-@Component
-@Scope("prototype")
-public class CollectionContextService {
+public abstract class CollectionContextService {
 
     private static final Logger LOG = LoggerFactory.getLogger(CollectionContextService.class);
+    private static final String PROPOSAL_PURPOSE_IS_REQUIRED = "Proposal purpose is required!";
+    private static final String PROPOSAL_PROCEDURE_TYPE_IS_REQUIRED = "Proposal procedure type is required!";
+    private static final String PROPOSAL_ACT_TYPE_IS_REQUIRED = "Proposal act type is required!";
+    private static final String PROPOSAL_METADATA_IS_REQUIRED = "Proposal metadata is required!";
 
-    private final TemplateService templateService;
-    private final PackageService packageService;
-    private final ProposalService proposalService;
+    protected final MessageHelper messageHelper;
+    protected final ExplanatoryService explanatoryService;
+    protected final TemplateService templateService;
+    protected final PackageService packageService;
+    protected final ProposalService proposalService;
     private final CollectionUrlBuilder urlBuilder;
-
-    private final Provider<MemorandumContextService> memorandumContextProvider;
-    private final Provider<BillContextService> billContextProvider;
+    protected final Provider<MemorandumContextService> memorandumContextProvider;
+    protected final Provider<BillContextService> billContextProvider;
+    protected final Provider<ExplanatoryContextService> explanatoryContextProvider;
+    private final Provider<FinancialStatementContextService> financialStatementContextProvider;
     private SecurityContext securityContext;
-
-    private final Map<LeosCategory, XmlDocument> categoryTemplateMap;
-
-    private final Map<ContextActionService, String> actionMsgMap;
-
-    private Proposal proposal = null;
-    private String purpose;
+    protected final Map<LeosCategory, XmlDocument> categoryTemplateMap;
+    protected final Map<ContextActionService, String> actionMsgMap;
+    protected Proposal proposal = null;
+    protected String purpose;
+    protected String procedureType;
+    protected String actType;
     private String versionComment;
     private String milestoneComment;
-    private boolean eeaRelevance;
-
+    protected boolean eeaRelevance;
     private DocumentVO propDocument;
     private String propChildDocument;
     private String proposalComment;
     private CollectionIdsAndUrlsHolder idsAndUrlsHolder;
-    private String iscRef;
+    private String originRef;
     private boolean cloneProposal = false;
     private String connectedEntity;
     private CloneProposalMetadataVO cloneProposalMetadataVO;
+    private String explanatoryId;
+    protected LeosPackage leosPackage = null;
+    protected String language;
+    protected boolean translated = false;
 
-    CollectionContextService(TemplateService templateService,
-                             PackageService packageService,
-                             ProposalService proposalService,
+    CollectionContextService(TemplateService templateService, PackageService packageService, ProposalService proposalService,
                              CollectionUrlBuilder urlBuilder, Provider<MemorandumContextService> memorandumContextProvider,
-                             Provider<BillContextService> billContextProvider,
-                             SecurityContext securityContext) {
+                             Provider<BillContextService> billContextProvider, SecurityContext securityContext,
+                             Provider<ExplanatoryContextService> explanatoryContextProvider, Provider<FinancialStatementContextService> financialStatementContextProvider, ExplanatoryService explanatoryService, MessageHelper messageHelper) {
         this.templateService = templateService;
+        this.explanatoryService = explanatoryService;
         this.packageService = packageService;
         this.proposalService = proposalService;
         this.urlBuilder = urlBuilder;
         this.memorandumContextProvider = memorandumContextProvider;
         this.billContextProvider = billContextProvider;
+        this.explanatoryContextProvider = explanatoryContextProvider;
+        this.financialStatementContextProvider = financialStatementContextProvider;
         this.securityContext = securityContext;
-        this.categoryTemplateMap = new HashMap<>();
-        this.actionMsgMap = new HashMap<>();
+        this.categoryTemplateMap = new EnumMap<>(LeosCategory.class);
+        this.actionMsgMap = new EnumMap<>(ContextActionService.class);
+        this.messageHelper = messageHelper;
     }
 
     public void useTemplate(String name) {
@@ -121,6 +135,10 @@ public class CollectionContextService {
         actionMsgMap.put(action, actionMsg);
     }
 
+    public String getUpdatedProposalId() {
+        return proposal.getId();
+    }
+
     public void useProposal(Proposal proposal) {
         Validate.notNull(proposal, "Proposal is required!");
         LOG.trace("Using Proposal... [proposal={}]", proposal);
@@ -135,9 +153,21 @@ public class CollectionContextService {
     }
 
     public void usePurpose(String purpose) {
-        Validate.notNull(purpose, "Proposal purpose is required!");
+        Validate.notNull(purpose, PROPOSAL_PURPOSE_IS_REQUIRED);
         LOG.trace("Using Proposal purpose... [purpose={}]", purpose);
         this.purpose = purpose;
+    }
+
+    public void useProcedureType(String procedureType) {
+        Validate.notNull(procedureType, PROPOSAL_PROCEDURE_TYPE_IS_REQUIRED);
+        LOG.trace("Using Proposal procedureType... [procedureType={}]", procedureType);
+        this.procedureType = procedureType;
+    }
+
+    public void useActType(String actType) {
+        Validate.notNull(actType, PROPOSAL_ACT_TYPE_IS_REQUIRED);
+        LOG.trace("Using Proposal actType... [actType={}]", actType);
+        this.actType = actType;
     }
 
     public void useEeaRelevance(boolean eeaRelevance) {
@@ -160,12 +190,12 @@ public class CollectionContextService {
         this.milestoneComment = milestoneComment;
     }
 
-    public void useChildDocument(String documentId) {
-        Validate.notNull(documentId, "Proposal child document is required!");
-        propChildDocument = documentId;
+    public void useChildDocument(String documentRef) {
+        Validate.notNull(documentRef, "Proposal child document is required!");
+        propChildDocument = documentRef;
     }
 
-    public void useActionComment(String comment){
+    public void useActionComment(String comment) {
         Validate.notNull(comment, "Proposal comment is required!");
         proposalComment = comment;
     }
@@ -174,14 +204,21 @@ public class CollectionContextService {
         Validate.notNull(idsAndUrlsHolder, "idsAndUrlsHolder is required!");
         this.idsAndUrlsHolder = idsAndUrlsHolder;
     }
-    
-    public void useIscRef(String iscRef) {
-        Validate.notNull(iscRef, "ISC reference is required!");
-        this.iscRef = iscRef;
+
+    public void useOriginRef(String originRef) {
+        this.originRef = originRef;
     }
-    
+
     public void useCloneProposal(boolean cloneProposal) {
         this.cloneProposal = cloneProposal;
+    }
+
+    public void useLanguage(String language) {
+        this.language = language;
+    }
+
+    public void useTranslated(boolean translated) {
+        this.translated = translated;
     }
 
     public void useConnectedEntity(String connectedEntity) {
@@ -193,78 +230,157 @@ public class CollectionContextService {
         Validate.notNull(cloneProposalMetadataVO, "cloned metadata vo is required!");
         this.cloneProposalMetadataVO = cloneProposalMetadataVO;
     }
-    
-    public Proposal executeImportProposal()  {
 
+    public void usePackage(LeosPackage leosPackage) {
+        Validate.notNull(leosPackage, "Bill package is required!");
+        LOG.trace("Using Bill package... [id={}, path={}]", leosPackage.getId(), leosPackage.getPath());
+        this.leosPackage = leosPackage;
+    }
+
+    public void useExplanatoryId(String explanatoryId) {
+        Validate.notNull(explanatoryId, "Proposal 'explId' is required!");
+        LOG.trace("Using Proposal explanatory id [explId={}]", explanatoryId);
+        this.explanatoryId = explanatoryId;
+    }
+
+    public Proposal executeImportProposal() {
         LOG.trace("Executing 'Import Proposal' use case...");
         MetadataVO propMeta = propDocument.getMetadata();
-        Validate.notNull(propMeta, "Proposal metadata is required!");
+        Validate.notNull(propMeta, PROPOSAL_METADATA_IS_REQUIRED);
         Validate.notNull(propDocument.getChildDocuments(), "Proposal must contain child documents to import!");
         // create package
-        LeosPackage leosPackage = packageService.createPackage();
+        this.packageService.useLanguage(this.language);
+        this.packageService.useTranslated(this.translated);
+        this.packageService.useOriginRef(this.originRef);
+        LeosPackage leosPckg = packageService.createPackage();
         // use template
         Proposal proposalTemplate = cast(categoryTemplateMap.get(PROPOSAL));
         Validate.notNull(proposalTemplate, "Proposal template is required!");
 
         // get metadata from template
         Option<ProposalMetadata> metadataOption = proposalTemplate.getMetadata();
-        Validate.isTrue(metadataOption.isDefined(), "Proposal metadata is required!");
+        Validate.isTrue(metadataOption.isDefined(), PROPOSAL_METADATA_IS_REQUIRED);
         purpose = propMeta.getDocPurpose();
-        Validate.notNull(purpose, "Proposal purpose is required!");
+        Validate.notNull(purpose, PROPOSAL_PURPOSE_IS_REQUIRED);
         eeaRelevance = propMeta.getEeaRelevance();
-        ProposalMetadata metadata = metadataOption.get().withPurpose(purpose).withEeaRelevance(eeaRelevance);
-        if(cloneProposal) {
+        ProposalMetadata metadata = metadataOption.get()
+                .builder()
+                .withPurpose(purpose)
+                .withEeaRelevance(eeaRelevance)
+                .withLanguage(language)
+                .build();
+        if (cloneProposal) {
             setConnectedEntity();
-            proposal = proposalService.createClonedProposalFromContent(leosPackage.getPath(), metadata, cloneProposalMetadataVO, propDocument.getSource());
+            proposal = proposalService.createClonedProposalFromContent(leosPckg.getPath(), metadata, cloneProposalMetadataVO, propDocument.getSource());
+            idsAndUrlsHolder.setPackageName(leosPckg.getName());
         } else {
             Validate.notNull(propDocument.getSource(), "Proposal xml is required!");
-            proposal = proposalService.createProposalFromContent(leosPackage.getPath(), metadata, propDocument.getSource());
+            proposal = proposalService.createProposalFromContent(leosPckg.getPath(), metadata, propDocument, translated);
+            idsAndUrlsHolder.setPackageName(leosPckg.getName());
         }
 
         // create child element
         for (DocumentVO docChild : propDocument.getChildDocuments()) {
-            if ((docChild.getCategory() == MEMORANDUM) && (cast(categoryTemplateMap.get(MEMORANDUM)) != null)) {
-                MemorandumContextService memorandumContext = memorandumContextProvider.get();
-                memorandumContext.usePackage(leosPackage);
-                // use template
-                memorandumContext.useTemplate(cast(categoryTemplateMap.get(MEMORANDUM)));
-                // We want to use the same purpose that was set in the wizard for all the documents.
-                memorandumContext.usePurpose(purpose);
-                memorandumContext.useDocument(docChild);
-                memorandumContext.useActionMessageMap(actionMsgMap);
-                memorandumContext.useType(metadata.getType());
-                memorandumContext.usePackageTemplate(metadata.getTemplate());
-                Memorandum memorandum = memorandumContext.executeImportMemorandum();
-                proposal = proposalService.addComponentRef(proposal, memorandum.getName(), LeosCategory.MEMORANDUM);
-                String memorandumRef = memorandum.getMetadata().get().getRef();
-                idsAndUrlsHolder.setMemorandumId(memorandumRef);
-                idsAndUrlsHolder.setMemorandumUrl(urlBuilder.buildMemorandumViewUrl(memorandumRef));
-                if(cloneProposal) {
+            switch (docChild.getCategory()) {
+                case COUNCIL_EXPLANATORY:
+                    ExplanatoryContextService explanatoryContext = explanatoryContextProvider.get();
+                    explanatoryContext.usePackage(leosPckg);
+                    // use template
+                    explanatoryContext.useTemplate(categoryTemplateMap.get(COUNCIL_EXPLANATORY).getName());
+                    // We want to use the same purpose that was set in the wizard for all the documents.
+                    explanatoryContext.usePurpose(purpose);
+                    explanatoryContext.useDocument(docChild);
+                    explanatoryContext.useActionMessageMap(actionMsgMap);
+                    explanatoryContext.useType(metadata.getType());
+                    explanatoryContext.usePackageTemplate(metadata.getTemplate());
+                    explanatoryContext.useEeaRelevance(eeaRelevance);
+                    explanatoryContext.useLanguage(language);
+                    explanatoryContext.useTranslated(translated);
+                    explanatoryContext.useCollaborators(proposal.getCollaborators());
+                    explanatoryContext.usePackageRef(proposal.getMetadata().get().getRef());
+                    Explanatory explanatory = explanatoryContext.executeImportExplanatory();
+                    proposal = proposalService.addComponentRef(proposal, explanatory.getName(), COUNCIL_EXPLANATORY);
+                    String explanatoryRef = explanatory.getMetadata().get().getRef();
+                    idsAndUrlsHolder.setExplanatoryId(explanatoryRef);
+                    idsAndUrlsHolder.setExplanatoryUrl(urlBuilder.buildExplanatoryViewUrl(explanatoryRef));
+                    break;
+                case MEMORANDUM:
+                    MemorandumContextService memorandumContext = memorandumContextProvider.get();
+                    memorandumContext.usePackage(leosPckg);
+                    // use template
+                    memorandumContext.useTemplate(cast(categoryTemplateMap.get(MEMORANDUM)));
+                    // We want to use the same purpose that was set in the wizard for all the documents.
+                    memorandumContext.usePurpose(purpose);
+                    memorandumContext.useDocument(docChild);
+                    memorandumContext.useActionMessageMap(actionMsgMap);
+                    memorandumContext.useType(metadata.getType());
+                    memorandumContext.usePackageTemplate(metadata.getTemplate());
+                    memorandumContext.useEeaRelevance(eeaRelevance);
+                    memorandumContext.useLanguage(language);
+                    memorandumContext.useTranslated(translated);
+                    memorandumContext.useCloneProposal(cloneProposal);
+                    memorandumContext.useOriginRef(originRef);
+                    memorandumContext.usePackageRef(proposal.getMetadata().get().getRef());
+                    Memorandum memorandum = memorandumContext.executeImportMemorandum();
+                    proposal = proposalService.addComponentRef(proposal, memorandum.getName(), LeosCategory.MEMORANDUM);
+                    String memorandumRef = memorandum.getMetadata().get().getRef();
+                    idsAndUrlsHolder.setMemorandumId(memorandumRef);
+                    idsAndUrlsHolder.setMemorandumUrl(urlBuilder.buildMemorandumViewUrl(memorandumRef));
                     idsAndUrlsHolder.addDocCloneAndOriginIdMap(memorandumRef, docChild.getRef());
-                }
-            } else if (docChild.getCategory() == BILL) {
-                BillContextService billContext = billContextProvider.get();
-                billContext.usePackage(leosPackage);
-                // use template
-                billContext.useTemplate(cast(categoryTemplateMap.get(BILL)));
-                billContext.usePurpose(purpose);
-                billContext.useDocument(docChild);
-                billContext.useActionMessageMap(actionMsgMap);
-                billContext.useIdsAndUrlsHolder(idsAndUrlsHolder);
-                billContext.useCloneProposal(cloneProposal);
-                Bill bill = billContext.executeImportBill();
-                proposal = proposalService.addComponentRef(proposal, bill.getName(), LeosCategory.BILL);
-                String billRef = bill.getMetadata().get().getRef();
-                idsAndUrlsHolder.setBillId(billRef);
-                idsAndUrlsHolder.setBillUrl(urlBuilder.buildBillViewUrl(billRef));
-                if(cloneProposal) {
+                    break;
+                case BILL:
+                    BillContextService billContext = billContextProvider.get();
+                    billContext.usePackage(leosPckg);
+                    // use template
+                    billContext.useTemplate(cast(categoryTemplateMap.get(BILL)));
+                    billContext.usePurpose(purpose);
+                    billContext.useDocument(docChild);
+                    billContext.useActionMessageMap(actionMsgMap);
+                    billContext.useIdsAndUrlsHolder(idsAndUrlsHolder);
+                    billContext.useCloneProposal(cloneProposal);
+                    billContext.useEeaRelevance(eeaRelevance);
+                    billContext.useLanguage(language);
+                    billContext.useTranslated(translated);
+                    billContext.useOriginRef(originRef);
+                    billContext.usePackageRef(proposal.getMetadata().get().getRef());
+                    Bill bill = billContext.executeImportBill();
+                    proposal = proposalService.addComponentRef(proposal, bill.getName(), LeosCategory.BILL);
+                    String billRef = bill.getMetadata().get().getRef();
+                    idsAndUrlsHolder.setBillId(billRef);
+                    idsAndUrlsHolder.setBillUrl(urlBuilder.buildBillViewUrl(billRef));
                     idsAndUrlsHolder.addDocCloneAndOriginIdMap(billRef, docChild.getRef());
-                }
+                    break;
+                case STAT_FINANC_LEGIS:
+                    FinancialStatementContextService financialStatementContext = financialStatementContextProvider.get();
+                    financialStatementContext.usePackage(leosPckg);
+                    String docTemplate = categoryTemplateMap.get(STAT_FINANC_LEGIS).getName();
+                    financialStatementContext.useDocTemplate(docTemplate);
+                    financialStatementContext.useTemplate(metadata.getTemplate());
+                    financialStatementContext.usePurpose(purpose);
+                    financialStatementContext.useTitle(messageHelper.getMessage("document.default.financial.statement.title.default." + docTemplate));
+                    financialStatementContext.useDocument(docChild);
+                    financialStatementContext.useEeaRelevance(eeaRelevance);
+                    Validate.isTrue(metadataOption.isDefined(), PROPOSAL_METADATA_IS_REQUIRED);
+                    financialStatementContext.useType(metadata.getType());
+                    financialStatementContext.useActionMessageMap(actionMsgMap);
+                    financialStatementContext.useCollaborators(proposal.getCollaborators());
+                    financialStatementContext.useCloneProposal(cloneProposal);
+                    financialStatementContext.useOriginRef(originRef);
+                    financialStatementContext.useLanguage(language);
+                    financialStatementContext.useTranslated(translated);
+                    financialStatementContext.usePackageRef(proposal.getMetadata().get().getRef());
+                    FinancialStatement financialStatement = financialStatementContext.executeImportFinancialStatement();
+                    String financialStatementRef = financialStatement.getMetadata().get().getRef();
+                    proposal = proposalService.addComponentRef(proposal, financialStatement.getName(), STAT_FINANC_LEGIS);
+                    idsAndUrlsHolder.setFinancialStatementId(financialStatementRef);
+                    idsAndUrlsHolder.setFinancialStatementUrl(urlBuilder.buildFinancialStatementViewUrl(financialStatementRef));
+                    idsAndUrlsHolder.addDocCloneAndOriginIdMap(financialStatementRef, docChild.getRef());
+                    break;
             }
         }
-        String coverpageRef = proposal.getMetadata().get().getRef();
-        idsAndUrlsHolder.setCoverpageId(coverpageRef);
-        idsAndUrlsHolder.setCoverpageUrl(urlBuilder.buildCoverPageViewUrl(coverpageRef));
+        String coverPageRef = proposal.getMetadata().get().getRef();
+        idsAndUrlsHolder.setCoverpageId(coverPageRef);
+        idsAndUrlsHolder.setCoverpageUrl(urlBuilder.buildCoverPageViewUrl(coverPageRef));
         return proposalService.createVersion(proposal.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextActionService.DOCUMENT_CREATED));
     }
 
@@ -274,47 +390,103 @@ public class CollectionContextService {
         user.setConnectedEntity(entity);
     }
 
-    public void executeCreateProposal() {
-        LOG.trace("Executing 'Create Proposal' use case...");
+    public void executeCreateFinancialStatement() {
+        LeosPackage leosPackage = packageService.findPackageByDocumentRef(proposal.getMetadata().get().getRef(), Proposal.class);
+        FinancialStatementContextService financialStatementContext = financialStatementContextProvider.get();
+        financialStatementContext.usePackage(leosPackage);
+        String docTemplate = categoryTemplateMap.get(STAT_FINANC_LEGIS).getName();
+        Option<ProposalMetadata> metadataOption = proposal.getMetadata();
+        Validate.isTrue(metadataOption.isDefined(), PROPOSAL_METADATA_IS_REQUIRED);
+        ProposalMetadata metadata = metadataOption.get();
+        financialStatementContext.useDocTemplate(docTemplate);
+        financialStatementContext.useTemplate(metadata.getTemplate());
+        financialStatementContext.usePurpose(purpose);
+        financialStatementContext.useTitle(messageHelper.getMessage("document.default.financial.statement.title.default." + docTemplate));
+        financialStatementContext.useType(metadata.getType());
+        financialStatementContext.useActionMessageMap(actionMsgMap);
+        financialStatementContext.useCollaborators(proposal.getCollaborators());
+        financialStatementContext.useCloneProposal(cloneProposal);
+        financialStatementContext.useOriginRef(originRef);
+        financialStatementContext.usePackageRef(proposal.getMetadata().get().getRef());
+        FinancialStatement financialStatement = financialStatementContext.executeCreateFinancialStatement();
+        proposalService.addComponentRef(proposal, financialStatement.getName(), STAT_FINANC_LEGIS);
+        proposalService.createVersion(proposal.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextActionService.DOCUMENT_CREATED));
+    }
 
-        LeosPackage leosPackage = packageService.createPackage();
+    public Proposal executeCreateProposal() {
+        LOG.trace("Executing 'Create Proposal' use case...");
+        this.packageService.useLanguage(this.language);
+        this.packageService.useTranslated(this.translated);
+        LeosPackage leosPckg = packageService.createPackage();
 
         Proposal proposalTemplate = cast(categoryTemplateMap.get(PROPOSAL));
         Validate.notNull(proposalTemplate, "Proposal template is required!");
 
         Option<ProposalMetadata> metadataOption = proposalTemplate.getMetadata();
-        Validate.isTrue(metadataOption.isDefined(), "Proposal metadata is required!");
+        Validate.isTrue(metadataOption.isDefined(), PROPOSAL_METADATA_IS_REQUIRED);
 
-        Validate.notNull(purpose, "Proposal purpose is required!");
-        ProposalMetadata metadata = metadataOption.get().withPurpose(purpose).withEeaRelevance(eeaRelevance);
+        Validate.notNull(purpose, PROPOSAL_PURPOSE_IS_REQUIRED);
+        ProposalMetadata metadata = metadataOption.get()
+                .builder()
+                .withPurpose(purpose)
+                .withEeaRelevance(eeaRelevance)
+                .build();
 
-        Proposal proposal = proposalService.createProposal(proposalTemplate.getId(), leosPackage.getPath(), metadata, null);
+        Proposal prpsl = proposalService.createProposal(proposalTemplate.getId(), leosPckg.getPath(), metadata, null);
 
-        // TODO: To have other structure proposal
         if (cast(categoryTemplateMap.get(MEMORANDUM)) != null) {
             MemorandumContextService memorandumContext = memorandumContextProvider.get();
-            memorandumContext.usePackage(leosPackage);
+            memorandumContext.usePackage(leosPckg);
             memorandumContext.useTemplate(cast(categoryTemplateMap.get(MEMORANDUM)));
             memorandumContext.usePurpose(purpose);
             memorandumContext.useActionMessageMap(actionMsgMap);
             memorandumContext.useType(metadata.getType());
             memorandumContext.usePackageTemplate(metadata.getTemplate());
             Memorandum memorandum = memorandumContext.executeCreateMemorandum();
-            proposal = proposalService.addComponentRef(proposal, memorandum.getName(), LeosCategory.MEMORANDUM);
+            prpsl = proposalService.addComponentRef(prpsl, memorandum.getName(), LeosCategory.MEMORANDUM);
         }
 
         BillContextService billContext = billContextProvider.get();
-        billContext.usePackage(leosPackage);
+        billContext.usePackage(leosPckg);
         billContext.useTemplate(cast(categoryTemplateMap.get(BILL)));
         billContext.usePurpose(purpose);
         billContext.useActionMessageMap(actionMsgMap);
         Bill bill = billContext.executeCreateBill();
-        proposalService.addComponentRef(proposal, bill.getName(), LeosCategory.BILL);
-        proposalService.createVersion(proposal.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextActionService.DOCUMENT_CREATED));
+        proposalService.addComponentRef(prpsl, bill.getName(), LeosCategory.BILL);
+        return proposalService.createVersion(prpsl.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextActionService.DOCUMENT_CREATED));
     }
 
-    public void executeUpdateProposal() {
+    public Proposal executeUpdateProposal() {
         LOG.trace("Executing 'Update Proposal' use case...");
+
+        Validate.notNull(proposal, "Proposal is required!");
+        Validate.notNull(proposalComment, "Proposal comment is required!");
+
+        Option<ProposalMetadata> metadataOption = proposal.getMetadata();
+        Validate.isTrue(metadataOption.isDefined(), PROPOSAL_METADATA_IS_REQUIRED);
+
+        Validate.notNull(purpose, PROPOSAL_PURPOSE_IS_REQUIRED);
+        ProposalMetadata metadata = metadataOption.get()
+                .builder()
+                .withPurpose(purpose)
+                .withEeaRelevance(eeaRelevance)
+                .build();
+
+        proposal = proposalService.updateProposal(proposal, metadata, VersionType.MINOR, proposalComment);
+
+        useProposal(proposal);
+        usePurpose(proposal.getMetadata().get().getPurpose());
+        useEeaRelevance(proposal.getMetadata().get().getEeaRelevance());
+        String comment = messageHelper.getMessage("operation.docpurpose.updated");
+        useActionMessage(ContextActionService.METADATA_UPDATED, comment);
+        useActionComment(comment);
+        executeUpdateDocumentsAssociatedToProposal();
+
+        return proposal;
+    }
+
+    public void executeUpdateDocumentsAssociatedToProposal() {
+        LOG.trace("Executing 'Update Documents Associated to Proposal' use case...");
 
         Validate.notNull(proposal, "Proposal is required!");
         Validate.notNull(proposalComment, "Proposal comment is required!");
@@ -323,30 +495,47 @@ public class CollectionContextService {
         Validate.isTrue(metadataOption.isDefined(), "Proposal metadata is required!");
 
         Validate.notNull(purpose, "Proposal purpose is required!");
-        ProposalMetadata metadata = metadataOption.get().withPurpose(purpose).withEeaRelevance(eeaRelevance);
-
-        proposal = proposalService.updateProposal(proposal, metadata, VersionType.MINOR, proposalComment);
 
         LeosPackage leosPackage = packageService.findPackageByDocumentId(proposal.getId());
+        List<XmlDocument> documents = packageService.findDocumentsByPackagePath(leosPackage.getPath(),
+                XmlDocument.class, false);
 
-        MemorandumContextService memorandumContext = memorandumContextProvider.get();
-        memorandumContext.usePackage(leosPackage);
-        memorandumContext.usePurpose(purpose);
-        memorandumContext.useActionMessageMap(actionMsgMap);
-        memorandumContext.executeUpdateMemorandum();
-
-        BillContextService billContext = billContextProvider.get();
-        billContext.usePackage(leosPackage);
-        billContext.usePurpose(purpose);
-        billContext.useActionMessageMap(actionMsgMap);
-        billContext.executeUpdateBill();
+        for (XmlDocument document : documents) {
+            switch (document.getCategory()) {
+                case COUNCIL_EXPLANATORY: {
+                    executeUpdateExplanatory(leosPackage, purpose, actionMsgMap);
+                    break;
+                }
+                case MEMORANDUM: {
+                    MemorandumContextService memorandumContext = memorandumContextProvider.get();
+                    memorandumContext.usePackage(leosPackage);
+                    memorandumContext.usePurpose(purpose);
+                    memorandumContext.useEeaRelevance(eeaRelevance);
+                    memorandumContext.useActionMessageMap(actionMsgMap);
+                    memorandumContext.executeUpdateMemorandum();
+                    break;
+                }
+                case BILL: {
+                    BillContextService billContext = billContextProvider.get();
+                    billContext.usePackage(leosPackage);
+                    billContext.usePurpose(purpose);
+                    billContext.useEeaRelevance(eeaRelevance);
+                    billContext.useActionMessageMap(actionMsgMap);
+                    billContext.executeUpdateBill();
+                    break;
+                }
+                default:
+                    LOG.debug("Do nothing for rest of the categories like MEDIA, CONFIG & LEG");
+                    break;
+            }
+        }
     }
 
     public void executeDeleteProposal() {
         LOG.trace("Executing 'Delete Proposal' use case...");
-        if(proposal != null && proposal.getId() != null) {
-            LeosPackage leosPackage = packageService.findPackageByDocumentId(proposal.getId());
-            packageService.deletePackage(leosPackage);
+        if (proposal != null && proposal.getId() != null) {
+            LeosPackage leosPckg = packageService.findPackageByDocumentRef(proposal.getMetadata().get().getRef(), Proposal.class);
+            packageService.deletePackage(leosPckg);
         }
     }
 
@@ -362,11 +551,11 @@ public class CollectionContextService {
     public void executeCreateMilestone() {
         LOG.info("Creating major versions for all documents of [proposal={}", proposal.getId());
 
-        // 1. Proposal
+        //Proposal
         List<String> milestoneComments = proposal.getMilestoneComments();
         milestoneComments.add(milestoneComment);
         if (proposal.getVersionType().equals(VersionType.MAJOR)) {
-            proposal = proposalService.updateProposalWithMilestoneComments(proposal.getId(), milestoneComments);
+            proposal = proposalService.updateProposalWithMilestoneComments(proposal.getMetadata().get().getRef(), proposal.getId(), milestoneComments);
             LOG.info("Major version {} already present. Updated only milestoneComment for [proposal={}]", proposal.getVersionLabel(), proposal.getId());
         } else {
             proposal = proposalService.updateProposalWithMilestoneComments(proposal, milestoneComments, VersionType.MAJOR, versionComment);
@@ -374,25 +563,68 @@ public class CollectionContextService {
         }
 
         // Update the last structure
-        final LeosPackage leosPackage = packageService.findPackageByDocumentId(proposal.getId());
+        final LeosPackage leosPckg = packageService.findPackageByDocumentRef(proposal.getMetadata().get().getRef(), Proposal.class);
 
-        // 2. Memorandum
+        //Memorandum
         final MemorandumContextService memorandumContext = memorandumContextProvider.get();
-        memorandumContext.usePackage(leosPackage);
+        memorandumContext.usePackage(leosPckg);
         memorandumContext.useVersionComment(versionComment);
         memorandumContext.useMilestoneComment(milestoneComment);
         memorandumContext.executeCreateMilestone();
 
-        // 2. Bill + Annexes
+        //Bill + Annexes
         final BillContextService billContext = billContextProvider.get();
-        billContext.usePackage(leosPackage);
+        billContext.usePackage(leosPckg);
         billContext.useVersionComment(versionComment);
         billContext.useMilestoneComment(milestoneComment);
         billContext.executeCreateMilestone();
+
+        //FS
+        final FinancialStatementContextService financialStatementContext = financialStatementContextProvider.get();
+        financialStatementContext.usePackage(leosPckg);
+        financialStatementContext.useVersionComment(versionComment);
+        financialStatementContext.useMilestoneComment(milestoneComment);
+        financialStatementContext.executeCreateMilestone();
+    }
+
+    public Proposal executeCreateExplanatoryDocument() {
+        throw new UnsupportedOperationException("Method not supported");
+    }
+
+    public void executeCreateExplanatory() {
+        LeosPackage leosPckg = packageService.findPackageByDocumentRef(proposal.getMetadata().get().getRef(), Proposal.class);
+        ExplanatoryContextService explanatoryContext = explanatoryContextProvider.get();
+        explanatoryContext.usePackage(leosPckg);
+        String template = categoryTemplateMap.get(COUNCIL_EXPLANATORY).getName();
+        explanatoryContext.useTemplate(template);
+        explanatoryContext.usePurpose(purpose);
+        explanatoryContext.useTitle(messageHelper.getMessage("document.default.explanatory.title.default." + template));
+        Option<ProposalMetadata> metadataOption = proposal.getMetadata();
+        Validate.isTrue(metadataOption.isDefined(), PROPOSAL_METADATA_IS_REQUIRED);
+        ProposalMetadata metadata = metadataOption.get();
+        explanatoryContext.useType(metadata.getType());
+        explanatoryContext.useActionMessageMap(actionMsgMap);
+        explanatoryContext.useCollaborators(proposal.getCollaborators());
+        explanatoryContext.usePackageRef(proposal.getMetadata().get().getRef());
+        Explanatory explanatory = explanatoryContext.executeCreateExplanatory();
+        proposalService.addComponentRef(proposal, explanatory.getName(), COUNCIL_EXPLANATORY);
+        proposalService.createVersion(proposal.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextActionService.DOCUMENT_CREATED));
+    }
+
+    public void executeRemoveExplanatory() {
+        LOG.trace("Executing 'Remove council explanatory' use case...");
+        Validate.notNull(leosPackage, "Leos package is required!");
+        Explanatory explanatory = explanatoryService.findExplanatory(explanatoryId);
+        explanatoryService.deleteExplanatory(explanatory);
+        Proposal prpsl = proposalService.findProposalByPackagePath(leosPackage.getPath());
+        prpsl = proposalService.removeComponentRef(prpsl, explanatory.getName());
+        proposalService.updateProposal(prpsl.getId(), prpsl.getContent().get().getSource().getBytes());
     }
 
     @SuppressWarnings("unchecked")
-    private static <T> T cast(Object obj) {
+    protected static <T> T cast(Object obj) {
         return (T) obj;
     }
+
+    protected abstract void executeUpdateExplanatory(LeosPackage leosPackage, String purpose, Map<ContextActionService, String> actionMsgMap);
 }

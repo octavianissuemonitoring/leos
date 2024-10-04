@@ -7,6 +7,13 @@ public class XPathCatalog {
 
     public static final String NAMESPACE_AKN_NAME = "akn";
     public static final String NAMESPACE_AKN_URI = "http://docs.oasis-open.org/legaldocml/ns/akn/3.0";
+    public static final String NAMESPACE_AKN4EU_NAME = "akn4eu";
+    public static final String NAMESPACE_AKN4EU_URI = "http://imfc.europa.eu/akn4eu";
+    public static final String TAG_AKN4EU_NAME = "akn4eu:akn4euVersion";
+
+    public static String getXPathElement(String element) {
+        return "//akn:" + element;
+    }
 
     public String getXPathRefOrigin() {
         return "/akn:akomaNtoso//akn:meta/akn:proprietary/leos:refOrigin";
@@ -34,6 +41,10 @@ public class XPathCatalog {
 
     public String getXPathDocumentRefByHrefAttrFromProposal(String elementRef) {
         return String.format("//akn:akomaNtoso/akn:documentCollection/akn:collectionBody/akn:component/akn:documentRef[@href=\"%s\"]", elementRef);
+    }
+
+    public String getXPathTrackChanges() {
+        return "//akn:*[@leos:uid]";
     }
 
     public String getXPathAttachments() {
@@ -68,6 +79,10 @@ public class XPathCatalog {
         return "/akn:akomaNtoso//akn:meta/akn:proprietary/leos:docTemplate";
     }
 
+    public String getXPathDocLanguage() {
+        return "/akn:akomaNtoso//akn:meta/akn:identification/akn:FRBRExpression/akn:FRBRlanguage/@language";
+    }
+
     public String getXPathRelevantElements() {
         return "/akn:akomaNtoso//akn:meta/akn:proprietary/leos:relevantElements";
     }
@@ -88,12 +103,12 @@ public class XPathCatalog {
         return "/akn:akomaNtoso//akn:meta/akn:proprietary/leos:clonedProposals/leos:milestoneRef";
     }
 
-    public String getXPathCPMilestoneRefByNameAttr(String legFileName) {
-        return "/akn:akomaNtoso//akn:meta/akn:proprietary/leos:clonedProposals/leos:milestoneRef[@name=\"" + legFileName + "\"]";
+    public String getXPathCPMilestoneRefByNameAndVersionAttr(String legFileName, String docVersion) {
+        return "/akn:akomaNtoso//akn:meta/akn:proprietary/leos:clonedProposals/leos:milestoneRef[@docVersion=\"" + docVersion + "\" and @name=\"" + legFileName + "\"]";
     }
 
-    public String getXPathCPMilestoneRefClonedProposalRef(String legFileName) {
-        return "/akn:akomaNtoso//akn:meta/akn:proprietary/leos:clonedProposals/leos:milestoneRef[@name=\"" + legFileName + "\"]/akn:clonedProposalRef";
+    public String getXPathCPMilestoneRefClonedProposalRefByNameAndVersionAttr(String legFileName, String docVersion) {
+        return "/akn:akomaNtoso//akn:meta/akn:proprietary/leos:clonedProposals/leos:milestoneRef[@docVersion=\"" + docVersion + "\" and @name=\"" + legFileName + "\"]/akn:clonedProposalRef";
     }
 
     public String getXPathCPMilestoneRefClonedProposalRefByRefAttr(String legFileName, String clonedProposalId) {
@@ -132,10 +147,41 @@ public class XPathCatalog {
         return "//akn:*[@leos:softaction]";
     }
 
+    public String getXPathAkn4euVersion() {
+        return "//akn:meta/akn:identification/akn:FRBRManifestation/akn:preservation/akn4eu:akn4euVersion/@value";
+    }
+
+    public String getXPathAkn4euAttribute() {
+        return "//akn:meta/akn:identification/akn:FRBRManifestation/akn:preservation/@xmlns:akn4eu";
+    }
+
+    public String getLeosTemplateVersion() {
+        return "/akn:akomaNtoso//akn:meta/akn:proprietary/leos:templateVersion";
+    }
+
+    public String getXPathSubparagraphWithReferToINPAttribute() {
+        return "/akn:akomaNtoso//akn:subparagraph[@refersTo=\"~_INP\"]";
+    }
+
+    public String getXPathSubparagraphWithReferToWRPAttribute() {
+        return "/akn:akomaNtoso//akn:subparagraph[@refersTo=\"~_WRP\"]";
+    }
+
+    public String getXPathMetaReferences() {
+        return "/akn:akomaNtoso//akn:meta/akn:references";
+    }
+
+    public String getXPathMetaReferenceForINP() {
+        return "/akn:akomaNtoso//akn:meta/akn:references/akn:TLCConcept[@xml:id=\"_INP\"]";
+    }
+
+    public String getXPathMetaReferenceForWRP() {
+        return "/akn:akomaNtoso//akn:meta/akn:references/akn:TLCConcept[@xml:id=\"_WRP\"]";
+    }
+
     public static String removeNamespaceFromXml(String xml) {
         return xml.replaceAll(NAMESPACE_AKN_NAME + ":", "");
     }
-
 
 
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -17,25 +17,24 @@ import com.google.common.base.Stopwatch;
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
 import com.vaadin.server.VaadinServletService;
-import eu.europa.ec.leos.cmis.domain.ContentImpl;
-import eu.europa.ec.leos.cmis.domain.SourceImpl;
-import eu.europa.ec.leos.cmis.mapping.CmisProperties;
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.Content.Source;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.LeosExportStatus;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.document.ExportDocument;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.BillMetadata;
-import eu.europa.ec.leos.domain.cmis.metadata.LeosMetadata;
+import eu.europa.ec.leos.domain.annotation.AnnotateMetadata;
+import eu.europa.ec.leos.domain.annotation.AnnotationStatus;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.domain.common.Result;
 import eu.europa.ec.leos.domain.common.TocMode;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.Content.Source;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosExportStatus;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.ExportDocument;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.metadata.BillMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.domain.vo.SearchMatchVO;
@@ -48,12 +47,17 @@ import eu.europa.ec.leos.model.action.VersionVO;
 import eu.europa.ec.leos.model.event.DocumentUpdatedByCoEditorEvent;
 import eu.europa.ec.leos.model.event.ExportPackageCreatedEvent;
 import eu.europa.ec.leos.model.event.UpdateUserInfoEvent;
-import eu.europa.ec.leos.model.messaging.UpdateInternalReferencesMessage;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.model.xml.Element;
+import eu.europa.ec.leos.repository.domain.ContentImpl;
+import eu.europa.ec.leos.repository.domain.SourceImpl;
+import eu.europa.ec.leos.repository.mapping.RepositoryProperties;
+import eu.europa.ec.leos.repository.mapping.RepositoryPropertiesMapper;
 import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.SecurityContext;
+import eu.europa.ec.leos.services.annotate.AnnotateService;
 import eu.europa.ec.leos.services.clone.CloneContext;
+import eu.europa.ec.leos.services.clone.InternalRefMap;
 import eu.europa.ec.leos.services.document.BillService;
 import eu.europa.ec.leos.services.document.ContributionService;
 import eu.europa.ec.leos.services.document.DocumentContentService;
@@ -66,23 +70,25 @@ import eu.europa.ec.leos.services.export.ExportOptions;
 import eu.europa.ec.leos.services.export.ExportService;
 import eu.europa.ec.leos.services.export.ExportVersions;
 import eu.europa.ec.leos.services.export.FileHelper;
-import eu.europa.ec.leos.services.export.ZipPackageUtil;
 import eu.europa.ec.leos.services.importoj.ImportService;
 import eu.europa.ec.leos.services.label.ReferenceLabelService;
-import eu.europa.ec.leos.services.messaging.UpdateInternalReferencesProducer;
 import eu.europa.ec.leos.services.notification.NotificationService;
 import eu.europa.ec.leos.services.numbering.NumberService;
 import eu.europa.ec.leos.services.processor.AttachmentProcessor;
 import eu.europa.ec.leos.services.processor.BillProcessor;
 import eu.europa.ec.leos.services.processor.ElementProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
+import eu.europa.ec.leos.services.request.DownloadExportRequest;
 import eu.europa.ec.leos.services.search.SearchService;
 import eu.europa.ec.leos.services.store.ExportPackageService;
 import eu.europa.ec.leos.services.store.LegService;
 import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.store.WorkspaceService;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
 import eu.europa.ec.leos.services.template.TemplateConfigurationService;
-import eu.europa.ec.leos.services.toc.StructureContext;
+import eu.europa.ec.leos.services.structure.StructureContext;
+import eu.europa.ec.leos.services.tracking.TrackChangesContext;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.ui.component.ComparisonComponent;
 import eu.europa.ec.leos.ui.event.ChangeBaseVersionEvent;
 import eu.europa.ec.leos.ui.event.CloseBrowserRequestEvent;
@@ -122,11 +128,8 @@ import eu.europa.ec.leos.ui.event.toc.RefreshTocEvent;
 import eu.europa.ec.leos.ui.event.toc.SaveTocRequestEvent;
 import eu.europa.ec.leos.ui.event.view.DownloadXmlFilesRequestEvent;
 import eu.europa.ec.leos.ui.event.view.ToolBoxExportRequestEvent;
-import eu.europa.ec.leos.ui.model.AnnotateMetadata;
-import eu.europa.ec.leos.ui.model.AnnotationStatus;
-import eu.europa.ec.leos.services.clone.InternalRefMap;
 import eu.europa.ec.leos.ui.support.CoEditionHelper;
-import eu.europa.ec.leos.ui.support.DownloadExportRequest;
+import eu.europa.ec.leos.ui.support.ConfirmDialogHelper;
 import eu.europa.ec.leos.ui.view.AbstractLeosPresenter;
 import eu.europa.ec.leos.ui.view.CommonDelegate;
 import eu.europa.ec.leos.ui.view.ComparisonDelegate;
@@ -137,7 +140,7 @@ import eu.europa.ec.leos.usecases.document.BillContext;
 import eu.europa.ec.leos.usecases.document.CollectionContext;
 import eu.europa.ec.leos.vo.coedition.InfoType;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.web.event.NavigationRequestEvent;
 import eu.europa.ec.leos.web.event.NotificationEvent;
 import eu.europa.ec.leos.web.event.NotificationEvent.Type;
@@ -151,12 +154,17 @@ import eu.europa.ec.leos.web.event.component.ShowVersionRequestEvent;
 import eu.europa.ec.leos.web.event.component.VersionListRequestEvent;
 import eu.europa.ec.leos.web.event.component.VersionListResponseEvent;
 import eu.europa.ec.leos.web.event.component.WindowClosedEvent;
+import eu.europa.ec.leos.web.event.view.EnableTrackChangesEvent;
 import eu.europa.ec.leos.web.event.view.document.CheckElementCoEditionEvent;
 import eu.europa.ec.leos.web.event.view.document.CheckElementCoEditionEvent.Action;
+import eu.europa.ec.leos.web.event.view.document.CloseDocumentConfirmationEvent;
 import eu.europa.ec.leos.web.event.view.document.CloseDocumentEvent;
 import eu.europa.ec.leos.web.event.view.document.CloseElementEvent;
 import eu.europa.ec.leos.web.event.view.document.ComparisonEvent;
+import eu.europa.ec.leos.web.event.view.document.ConfirmRenumberingEvent;
+import eu.europa.ec.leos.web.event.view.document.ConvertAkn4euVersionDocument;
 import eu.europa.ec.leos.web.event.view.document.DeleteElementRequestEvent;
+import eu.europa.ec.leos.web.event.view.document.DocumentNavigationRequest;
 import eu.europa.ec.leos.web.event.view.document.DocumentUpdatedEvent;
 import eu.europa.ec.leos.web.event.view.document.EditElementRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.FetchCrossRefTocRequestEvent;
@@ -171,6 +179,7 @@ import eu.europa.ec.leos.web.event.view.document.MergeSuggestionsRequest;
 import eu.europa.ec.leos.web.event.view.document.ReferenceLabelRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.RefreshContributionEvent;
 import eu.europa.ec.leos.web.event.view.document.RefreshDocumentEvent;
+import eu.europa.ec.leos.web.event.view.document.RenumberingEvent;
 import eu.europa.ec.leos.web.event.view.document.RequestFilteredAnnotations;
 import eu.europa.ec.leos.web.event.view.document.ResponseFilteredAnnotations;
 import eu.europa.ec.leos.web.event.view.document.SaveElementRequestEvent;
@@ -189,15 +198,13 @@ import eu.europa.ec.leos.web.model.VersionInfoVO;
 import eu.europa.ec.leos.web.support.SessionAttribute;
 import eu.europa.ec.leos.web.support.UrlBuilder;
 import eu.europa.ec.leos.web.support.UuidHelper;
+import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
 import eu.europa.ec.leos.web.support.log.LogUtil;
-import eu.europa.ec.leos.web.support.user.UserHelper;
 import eu.europa.ec.leos.web.support.xml.DownloadStreamResource;
 import eu.europa.ec.leos.web.ui.navigation.Target;
 import eu.europa.ec.leos.web.ui.screen.document.ColumnPosition;
 import io.atlassian.fugue.Option;
 import io.atlassian.fugue.Pair;
-import org.apache.commons.io.FileUtils;
-import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
@@ -209,11 +216,11 @@ import org.springframework.stereotype.Component;
 import javax.inject.Provider;
 import javax.servlet.http.HttpSession;
 import java.io.ByteArrayInputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.text.SimpleDateFormat;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -221,6 +228,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
@@ -260,7 +268,6 @@ class DocumentPresenter extends AbstractLeosPresenter {
     private final CoEditionHelper coEditionHelper;
     private final Provider<StructureContext> structureContextProvider;
     private final LegService legService;
-    private final UpdateInternalReferencesProducer updateInternalReferencesProducer;
     private final ProposalService proposalService;
     private final ContributionService contributionService;
     private final SearchService searchService;
@@ -271,6 +278,8 @@ class DocumentPresenter extends AbstractLeosPresenter {
     private final MergeContributionHelper mergeContributionHelper;
     private CloneProposalMetadataVO cloneProposalMetadataVO;
     protected final AttachmentProcessor attachmentProcessor;
+    private final ConfigurationHelper cfgHelper;
+    private final RepositoryPropertiesMapper repositoryPropertiesMapper;
 
     private String strDocumentVersionSeriesId;
     private String documentId;
@@ -280,10 +289,14 @@ class DocumentPresenter extends AbstractLeosPresenter {
     private String proposalRef;
     private String connectedEntity;
 
-    private final static SimpleDateFormat dateFormatter = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+    private final static DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.systemDefault());
     private static final String LEOS_ALTERNATIVE_ATTR = "leos:alternative";
-    private boolean milestoneExplorerOpened = false;
     private InstanceTypeResolver instanceTypeResolver;
+    private final AnnotateService annotateService;
+    private final List<String> openElementEditors;
+
+    private TrackChangesContext trackChangesContext;
+    private DocumentLanguageContext documentLanguageContext;
 
     @Autowired
     DocumentPresenter(SecurityContext securityContext, HttpSession httpSession, EventBus eventBus,
@@ -297,13 +310,17 @@ class DocumentPresenter extends AbstractLeosPresenter {
                       ImportService importService, UserHelper userHelper, MessageHelper messageHelper,
                       Provider<CollectionContext> proposalContextProvider, Provider<BillContext> billContextProvider, CoEditionHelper coEditionHelper,
                       EventBus leosApplicationEventBus, UuidHelper uuidHelper, Provider<StructureContext> structureContextProvider,
-                      WorkspaceService workspaceService, LegService legService, UpdateInternalReferencesProducer updateInternalReferencesProducer,
+                      WorkspaceService workspaceService, LegService legService,
                       ProposalService proposalService, ContributionService contributionService, SearchService searchService, ExportPackageService exportPackageService,
-                      NotificationService notificationService, CloneContext cloneContext, InstanceTypeResolver instanceTypeResolver, XmlContentProcessor xmlContentProcessor, NumberService numberService, MergeContributionHelper mergeContributionHelper, AttachmentProcessor attachmentProcessor) {
+                      NotificationService notificationService, CloneContext cloneContext, InstanceTypeResolver instanceTypeResolver, XmlContentProcessor xmlContentProcessor,
+                      NumberService numberService, MergeContributionHelper mergeContributionHelper, AttachmentProcessor attachmentProcessor,
+                      ConfigurationHelper cfgHelper, AnnotateService annotateService, RepositoryPropertiesMapper repositoryPropertiesMapper,
+                      TrackChangesContext trackChangesContext, DocumentLanguageContext documentLanguageContext) {
 
         super(securityContext, httpSession, eventBus, leosApplicationEventBus, uuidHelper, packageService, workspaceService);
         this.contributionService = contributionService;
         this.attachmentProcessor = attachmentProcessor;
+        this.cfgHelper = cfgHelper;
         LOG.trace("Initializing document presenter...");
         this.documentScreen = documentScreen;
         this.billService = billService;
@@ -325,7 +342,6 @@ class DocumentPresenter extends AbstractLeosPresenter {
         this.coEditionHelper = coEditionHelper;
         this.structureContextProvider = structureContextProvider;
         this.legService = legService;
-        this.updateInternalReferencesProducer = updateInternalReferencesProducer;
         this.proposalService = proposalService;
         this.searchService = searchService;
         this.exportPackageService = exportPackageService;
@@ -335,6 +351,11 @@ class DocumentPresenter extends AbstractLeosPresenter {
         this.xmlContentProcessor = xmlContentProcessor;
         this.numberService = numberService;
         this.mergeContributionHelper = mergeContributionHelper;
+        this.annotateService = annotateService;
+        this.openElementEditors = new ArrayList<>();
+        this.repositoryPropertiesMapper = repositoryPropertiesMapper;
+        this.trackChangesContext = trackChangesContext;
+        this.documentLanguageContext = documentLanguageContext;
     }
 
     private byte[] getContent(Bill bill) {
@@ -354,6 +375,13 @@ class DocumentPresenter extends AbstractLeosPresenter {
             Bill bill = getDocument();
             populateViewWithDocumentDetails(bill, TocMode.SIMPLIFIED);
             populateVersionAndContributionData(bill);
+            String revisionReference = getRevisionRef();
+            if (revisionReference != null) {
+                Optional<ContributionVO> contributionVO = documentScreen.findContributionAndShowTab(revisionReference);
+                if (contributionVO.isPresent()) {
+                    eventBus.post(new OpenRevisionDocumentEvent(contributionVO.get()));
+                }
+            }
         } catch (Exception exception) {
             LOG.error("Exception occurred in init(): ", exception);
             eventBus.post(new NotificationEvent(Type.ERROR, "unknown.error.message"));
@@ -394,7 +422,7 @@ class DocumentPresenter extends AbstractLeosPresenter {
     private void populateVersionAndContributionData(Bill bill) {
         DocumentVO billVO = createLegalTextVO(bill);
         final List<VersionVO> allVersions = getVersionVOS();
-        final List<ContributionVO> allContributions = contributionService.getDocumentContributions(documentId, 0, Bill.class);
+        final List<ContributionVO> allContributions = contributionService.getDocumentContributions(documentRef, 0, Bill.class);
         documentScreen.setDataFunctions(
                 billVO,
                 allVersions,
@@ -405,7 +433,7 @@ class DocumentPresenter extends AbstractLeosPresenter {
     }
 
     private List<VersionVO> getVersionVOS() {
-        return billService.getAllVersions(documentId, documentRef);
+        return billService.getAllVersions(documentId, documentRef, 0, 9999);
     }
 
     private Integer countMinorVersionsFn(String currIntVersion) {
@@ -441,18 +469,46 @@ class DocumentPresenter extends AbstractLeosPresenter {
 
     @Subscribe
     void closeDocument(CloseDocumentEvent event) {
-        if (isBillUnsaved()) {
-            eventBus.post(new ShowConfirmDialogEvent(event, null));
+        if (this.isBillUnsaved() || this.isHasOpenElementEditors()) {
+            eventBus.post(new ShowConfirmDialogEvent(new CloseDocumentConfirmationEvent(), null));
             return;
         }
+        this.closeDocument();
+    }
 
-        coEditionHelper.removeUserEditInfo(id, strDocumentVersionSeriesId, null, InfoType.DOCUMENT_INFO);
-        resetCloneProposalMetadataVO();
-        eventBus.post(new NavigationRequestEvent(Target.PREVIOUS));
+    @Subscribe
+    void handleNavigationRequest(DocumentNavigationRequest event) {
+        LOG.trace("Handling document navigation request...");
+        if (event.getNavigationEvent() != null) event.getNavigationEvent().setForwardToDocument(false);
+        if(isBillUnsaved() || this.isHasOpenElementEditors()) {
+            eventBus.post(new ShowConfirmDialogEvent(event.getNavigationEvent(), null));
+            return;
+        }
+        eventBus.post(event.getNavigationEvent());
     }
 
     private boolean isBillUnsaved() {
         return getBillFromSession() != null;
+    }
+
+    private boolean isHasOpenElementEditors() {
+        return this.openElementEditors.size() > 0;
+    }
+
+    @Subscribe
+    void handleCloseDocumentConfirmation(CloseDocumentConfirmationEvent event) {
+        this.closeDocument();
+    }
+
+    private void closeDocument() {
+        coEditionHelper.removeUserEditInfo(id, strDocumentVersionSeriesId, null, InfoType.DOCUMENT_INFO);
+        resetCloneProposalMetadataVO();
+        eventBus.post(new NavigationRequestEvent(Target.PREVIOUS, false));
+    }
+
+    @Subscribe
+    void handleShowConfirmDialog(ShowConfirmDialogEvent event) {
+        ConfirmDialogHelper.showOpenEditorDialog(this.leosUI, event, this.eventBus, this.messageHelper);
     }
 
     @Subscribe
@@ -531,7 +587,8 @@ class DocumentPresenter extends AbstractLeosPresenter {
         }
 
         coEditionHelper.storeUserEditInfo(httpSession.getId(), id, user, strDocumentVersionSeriesId, elementId, InfoType.ELEMENT_INFO);
-        documentScreen.showElementEditor(event.getElementId(), elementTagName, element, jsonAlternatives);
+        documentScreen.showElementEditor(elementId, elementTagName, element, jsonAlternatives, securityContext.getPermissions(bill));
+        this.openElementEditors.add(elementId);
     }
 
     @Subscribe
@@ -540,10 +597,11 @@ class DocumentPresenter extends AbstractLeosPresenter {
             Stopwatch stopwatch = Stopwatch.createStarted();
             final String elementId = event.getElementId();
             final String elementTagName = event.getElementTagName();
+            final String xmlFragment = event.getElementContent();
             elementToEditAfterClose = null;
 
             Bill bill = getDocument();
-            byte[] newXmlContent = billProcessor.updateElement(bill, elementTagName, elementId, event.getElementContent());
+            byte[] newXmlContent = billProcessor.updateElement(bill, elementTagName, elementId, xmlFragment);
             if (newXmlContent == null) {
                 documentScreen.showAlertDialog("operation.element.not.performed");
                 return;
@@ -587,12 +645,12 @@ class DocumentPresenter extends AbstractLeosPresenter {
         switch (elementTagName) {
             case SUBPARAGRAPH:
             case SUBPOINT:
-                return elementContent.contains("<" + elementTagName);
+                return elementContent.contains("<" + elementTagName + ">") || StringUtils.countMatches(elementContent, "<" + elementTagName) > 1;
             case PARAGRAPH:
                 return elementContent.contains("<paragraph") || elementContent.contains("<subparagraph");
             case POINT:
             case INDENT:
-                return elementContent.contains("<alinea");
+                return elementContent.contains("<subparagraph>");
             default:
                 return false;
         }
@@ -603,6 +661,7 @@ class DocumentPresenter extends AbstractLeosPresenter {
         String elementId = event.getElementId();
         coEditionHelper.removeUserEditInfo(id, strDocumentVersionSeriesId, elementId, InfoType.ELEMENT_INFO);
         LOG.debug("User edit information removed");
+        this.openElementEditors.remove(elementId);
         eventBus.post(new RefreshDocumentEvent());
         if (elementToEditAfterClose != null) {
             documentScreen.scrollTo(elementToEditAfterClose.getElementId());
@@ -618,7 +677,7 @@ class DocumentPresenter extends AbstractLeosPresenter {
         //load content from session if exists
         Bill billFromSession = getBillFromSession();
         if (billFromSession != null) {
-            documentScreen.refreshContent(getEditableXml(billFromSession));
+            documentScreen.refreshContent(getEditableXml(billFromSession), billFromSession.isTrackChangesEnabled());
         } else {
             eventBus.post(new RefreshDocumentEvent());
         }
@@ -640,8 +699,7 @@ class DocumentPresenter extends AbstractLeosPresenter {
             final String updatedLabel = generateLabel(event.getElementId(), bill);
             final String comment = messageHelper.getMessage("operation.element.deleted", updatedLabel);
 
-            updateBillContent(bill, newXmlContent, comment, "document." + tagName + ".deleted");
-            updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(bill.getId(), bill.getMetadata().get().getRef(), id));
+            updateBillContent(bill, newXmlContent, comment);
             LOG.info("Element '{}' in Bill {} id {}, deleted in {} milliseconds ({} sec)", event.getElementId(), bill.getName(), bill.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
         } catch (Exception ex) {
             LOG.error("Exception while deleting element operation for ", ex);
@@ -670,9 +728,31 @@ class DocumentPresenter extends AbstractLeosPresenter {
         final CheckinCommentVO checkinComment = new CheckinCommentVO(title, description, new CheckinElement(ActionType.INSERTED, event.getElementId(), tagName, elementLabel));
         final String checkinCommentJson = CheckinCommentUtil.getJsonObject(checkinComment);
 
-        updateBillContent(bill, newXmlContent, checkinCommentJson, "document." + tagName + ".inserted");
-        updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(bill.getId(), bill.getMetadata().get().getRef(), id));
+        updateBillContent(bill, newXmlContent, checkinCommentJson);
         LOG.info("New Element of type '{}' inserted in Bill {} id {}, in {} milliseconds ({} sec)", tagName, bill.getName(), bill.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+    }
+
+    @Subscribe
+    void confirmRenumberDocument(ConfirmRenumberingEvent event) {
+        documentScreen.confirmRenumberDocument();
+    }
+
+    @Subscribe
+    void renumberDocument(RenumberingEvent event) {
+
+        Stopwatch stopwatch = Stopwatch.createStarted();
+        final Bill bill = getDocument();
+        String language = bill.getMetadata().get().getLanguage();
+        final byte[] newXmlContent = billProcessor.renumberDocument(bill, language);
+
+        final String title = messageHelper.getMessage("operation.element.document_renumbered");
+        final String description = messageHelper.getMessage("operation.checkin.minor");
+        final CheckinCommentVO checkinComment = new CheckinCommentVO(title, description, new CheckinElement(ActionType.DOCUMENT_RENUMBERED));
+        final String checkinCommentJson = CheckinCommentUtil.getJsonObject(checkinComment);
+
+        updateBillContent(bill, newXmlContent, checkinCommentJson, "document.renumbered");
+        LOG.info("Renumbering document executed, in {} milliseconds ({} sec)", stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+
     }
 
     @Subscribe
@@ -686,6 +766,7 @@ class DocumentPresenter extends AbstractLeosPresenter {
             Bill bill = getDocument();
             Element mergeOnElement = billProcessor.getMergeOnElement(bill, elementContent, tagName, elementId);
             if (mergeOnElement != null) {
+                documentLanguageContext.setDocumentLanguage(bill.getMetadata().get().getLanguage());
                 byte[] newXmlContent = billProcessor.mergeElement(bill, elementContent, tagName, elementId);
                 bill = billService.updateBill(bill, newXmlContent, messageHelper.getMessage("operation.element.updated", StringUtils.capitalize(tagName)));
                 if (bill != null) {
@@ -697,7 +778,9 @@ class DocumentPresenter extends AbstractLeosPresenter {
             } else {
                 documentScreen.showAlertDialog("operation.element.not.performed");
             }
-            LOG.info("Element '{}' merged into '{}' in Bill {} id {}, in {} milliseconds ({} sec)", elementId, mergeOnElement.getElementId(), bill.getName(), bill.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+            if(mergeOnElement != null && bill != null){
+                LOG.info("Element '{}' merged into '{}' in Bill {} id {}, in {} milliseconds ({} sec)", elementId, mergeOnElement.getElementId(), bill.getName(), bill.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
+            }
         } catch (Exception e) {
             LOG.error("Unexpected error in mergeElement", e);
             eventBus.post(new NotificationEvent(Type.ERROR, "unknown.error.message"));
@@ -736,10 +819,8 @@ class DocumentPresenter extends AbstractLeosPresenter {
 
         Bill updatedBill = billService.saveTableOfContent(bill, event.getTableOfContentItemVOs(), checkinCommentJson, user);
 
-        eventBus.post(new NotificationEvent(Type.INFO, "toc.edit.saved"));
         eventBus.post(new DocumentUpdatedEvent());
         leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
-        updateInternalReferencesProducer.send(new UpdateInternalReferencesMessage(bill.getId(), bill.getMetadata().get().getRef(), id));
         LOG.info("Toc saved in Bill {} id {}, in {} milliseconds ({} sec)", bill.getName(), bill.getId(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
     }
 
@@ -755,7 +836,7 @@ class DocumentPresenter extends AbstractLeosPresenter {
             }
         }
         // we are combining two operations (get toc + get selected element ancestors)
-        documentScreen.setTocAndAncestors(packageService.getTableOfContent(bill.getId(), TocMode.SIMPLIFIED_CLEAN), elementAncestorsIds);
+        documentScreen.setTocAndAncestors(packageService.getTableOfContent(bill.getMetadata().get().getRef(), TocMode.SIMPLIFIED_CLEAN), elementAncestorsIds);
     }
 
     @Subscribe
@@ -801,10 +882,10 @@ class DocumentPresenter extends AbstractLeosPresenter {
         String versionLabel = event.getVersionLabel();
         String versionComment = event.getBaseVersionTitle();
         Map<String, Object> properties = new HashMap<>();
-        properties.put(CmisProperties.BASE_REVISION_ID.getId(), documentId + CMIS_PROPERTY_SPLITTER + versionLabel +
+        properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.BASE_REVISION_ID), documentId + CMIS_PROPERTY_SPLITTER + versionLabel +
                 CMIS_PROPERTY_SPLITTER + versionComment);
-        Bill updatedBill = billService.updateBill(documentId, properties, true);
-        documentScreen.refreshContent(getEditableXml(updatedBill));
+        Bill updatedBill = billService.updateBill(getDocumentRef(), documentId, properties, true);
+        documentScreen.refreshContent(getEditableXml(updatedBill), updatedBill.isTrackChangesEnabled());
         eventBus.post(new NotificationEvent(NotificationEvent.Type.INFO, "document.base.version.changed.info",
                 versionLabel));
     }
@@ -821,17 +902,15 @@ class DocumentPresenter extends AbstractLeosPresenter {
 
     @Subscribe
     public void fetchSearchMetadata(SearchMetadataRequest event){
-        if (!milestoneExplorerOpened) {
-            List<AnnotateMetadata> metadataList = new ArrayList<>();
-            if (instanceTypeResolver.getInstanceType().equals(InstanceType.COMMISSION.toString()) || instanceTypeResolver.getInstanceType().equals(InstanceType.COUNCIL.toString())) {
-                AnnotateMetadata metadata = new AnnotateMetadata();
-                List<String> statusList = new ArrayList<String>();
-                statusList.add(AnnotationStatus.ALL.name());
-                metadata.setStatus(statusList);
-                metadataList.add(metadata);
-            }
-            eventBus.post(new SearchMetadataResponse(metadataList));
+        List<AnnotateMetadata> metadataList = new ArrayList<>();
+         if (instanceTypeResolver.getInstanceType().equals(InstanceType.COMMISSION.toString()) || instanceTypeResolver.getInstanceType().equals(InstanceType.COUNCIL.toString())) {
+            AnnotateMetadata metadata = new AnnotateMetadata();
+            List<String> statusList = new ArrayList<String>();
+            statusList.add(AnnotationStatus.ALL.name());
+            metadata.setStatus(statusList);
+            metadataList.add(metadata);
         }
+        eventBus.post(new SearchMetadataResponse(metadataList));
     }
 
     private String getEditableXml(Bill document) {
@@ -857,7 +936,7 @@ class DocumentPresenter extends AbstractLeosPresenter {
 
         String editableXml = documentContentService.toEditableContent(document,
                 urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest()), securityContext, coverPageContent);
-        return StringEscapeUtils.unescapeXml(editableXml);
+        return editableXml;
     }
 
     private String getImportXml(String content) {
@@ -887,10 +966,15 @@ class DocumentPresenter extends AbstractLeosPresenter {
         documentId = bill.getId();
         structureContextProvider.get().useDocumentTemplate(bill.getMetadata().getOrError(() -> "Bill metadata is required!").getDocTemplate());
         cloneContext.setCloneProposalMetadataVO(cloneProposalMetadataVO);
+        populateTrackChangesContext(bill);
     }
 
     private String getDocumentRef() {
         return (String) httpSession.getAttribute(id + "." + SessionAttribute.BILL_REF.name());
+    }
+
+    private String getRevisionRef() {
+        return (String) httpSession.getAttribute(id + "." + SessionAttribute.REVISION_VERSION.name());
     }
 
     private List<TableOfContentItemVO> getListOfTableOfContent(Bill bill, TocMode mode) {
@@ -900,18 +984,28 @@ class DocumentPresenter extends AbstractLeosPresenter {
     private Bill populateViewWithDocumentDetails(Bill bill, TocMode mode) {
         Validate.notNull(bill, "Bill document should not be null");
         documentScreen.setDocumentTitle(bill.getTitle());
-        documentScreen.refreshContent(getEditableXml(bill));
+        documentScreen.refreshContent(getEditableXml(bill), bill.isTrackChangesEnabled());
         documentScreen.setToc(getListOfTableOfContent(bill, mode));
         DocumentVO billVO = createLegalTextVO(bill);
         documentScreen.updateUserCoEditionInfo(coEditionHelper.getCurrentEditInfo(bill.getVersionSeriesId()), id);
         documentScreen.setPermissions(billVO, isClonedProposal());
         documentScreen.initAnnotations(billVO, proposalRef, connectedEntity);
+        documentScreen.initTrackChanges(proposalRef);
+        populateTrackChangesContext(bill);
         return bill;
     }
 
     @Subscribe
+    public void enableTrackChanges(EnableTrackChangesEvent event) {
+        Map<String, Object> properties = new HashMap<>();
+        properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.TRACK_CHANGES_ENABLED), event.isEnabled());
+        Bill bill = billService.updateBill(getDocumentRef(), documentId, properties, false);
+        populateTrackChangesContext(bill);
+    }
+
+    @Subscribe
     public void initLeosEditor(InitLeosEditorEvent event) {
-        List<LeosMetadata> documentsMetadata = packageService.getDocumentsMetadata(event.getDocument().getId());
+        List<LeosMetadata> documentsMetadata = packageService.getDocumentsMetadata(getDocumentRef());
         documentScreen.initLeosEditor(event.getDocument(), documentsMetadata);
     }
 
@@ -954,8 +1048,7 @@ class DocumentPresenter extends AbstractLeosPresenter {
             if (aknDocument != null) {
                 Bill bill = getDocument();
                 BillMetadata metadata = bill.getMetadata().getOrError(() -> "Bill metadata is required");
-                byte[] newXmlContent = importService.insertSelectedElements(bill, aknDocument.getBytes(StandardCharsets.UTF_8), elementIds,
-                        metadata.getLanguage());
+                byte[] newXmlContent = importService.insertSelectedElements(bill, aknDocument.getBytes(StandardCharsets.UTF_8), elementIds);
                 String notificationMsg = "document.import.element.inserted" + (elementIds.stream().anyMatch((s) -> s.startsWith("rec_")) ? ".recitals" : "") +
                         (elementIds.stream().anyMatch((s) -> s.startsWith("art_")) ? ".articles" : "");
                 updateBillContent(bill, newXmlContent, messageHelper.getMessage("operation.import.element.inserted"), notificationMsg);
@@ -966,6 +1059,15 @@ class DocumentPresenter extends AbstractLeosPresenter {
         } catch (Exception e) {
             LOG.error("Unable to perform the importElements operation", e);
             eventBus.post(new NotificationEvent(Type.INFO, "document.import.failed"));
+        }
+    }
+
+    private void updateBillContent(Bill bill, byte[] xmlContent, String operationMsg) {
+        bill = billService.updateBill(bill, xmlContent, operationMsg);
+        if (bill != null) {
+            eventBus.post(new RefreshDocumentEvent());
+            eventBus.post(new DocumentUpdatedEvent());
+            leosApplicationEventBus.post(new DocumentUpdatedByCoEditorEvent(user, strDocumentVersionSeriesId, id));
         }
     }
 
@@ -1007,11 +1109,12 @@ class DocumentPresenter extends AbstractLeosPresenter {
         }
 
         byte[] updatedContent = searchService.replaceText(getContent(billFromSession),
-                event.getSearchText(), event.getReplaceText(), event.getSearchMatchVOs());
+                event.getSearchText(), event.getReplaceText(), event.getSearchMatchVOs(),
+                billFromSession.isTrackChangesEnabled());
 
         Bill billUpdated = copyIntoNew(billFromSession, updatedContent);
         httpSession.setAttribute("bill#" + getDocumentRef(), billUpdated);
-        documentScreen.refreshContent(getEditableXml(billUpdated));
+        documentScreen.refreshContent(getEditableXml(billUpdated), billFromSession.isTrackChangesEnabled());
         eventBus.post(new ReplaceAllMatchResponseEvent(true));
     }
 
@@ -1081,8 +1184,8 @@ class DocumentPresenter extends AbstractLeosPresenter {
                 source.getContributionStatus(),
                 source.getClonedFrom(),
                 updatedContentOptionObj,
-                source.getMetadata()
-        );
+                source.getMetadata(),
+                source.isTrackChangesEnabled());
 
         return billUpdated;
     }
@@ -1096,11 +1199,12 @@ class DocumentPresenter extends AbstractLeosPresenter {
             }
 
             byte[] updatedContent = searchService.replaceText(getContent(billFromSession),
-                    event.getSearchText(), event.getReplaceText(), Arrays.asList(event.getSearchMatchVO()));
+                    event.getSearchText(), event.getReplaceText(), Arrays.asList(event.getSearchMatchVO()),
+                    billFromSession.isTrackChangesEnabled());
 
             Bill billUpdated = copyIntoNew(billFromSession, updatedContent);
             httpSession.setAttribute("bill#" + getDocumentRef(), billUpdated);
-            documentScreen.refreshContent(getEditableXml(billUpdated));
+            documentScreen.refreshContent(getEditableXml(billUpdated), billFromSession.isTrackChangesEnabled());
             documentScreen.refineSearch(event.getSearchId(), event.getMatchIndex(), true);
         } else {
             documentScreen.refineSearch(event.getSearchId(), event.getMatchIndex(), false);
@@ -1115,7 +1219,7 @@ class DocumentPresenter extends AbstractLeosPresenter {
         }
         List<SearchMatchVO> matches = Collections.emptyList();
         try {
-            matches = searchService.searchText(getContent(bill), event.getSearchText(), event.matchCase, event.completeWords);
+            matches = searchService.searchTextForHighlight(getContent(bill), event.getSearchText(), event.matchCase, event.completeWords);
         } catch (Exception e) {
             eventBus.post(new NotificationEvent(Type.ERROR, "Error while searching{1}", e.getMessage()));
         }
@@ -1160,18 +1264,44 @@ class DocumentPresenter extends AbstractLeosPresenter {
         cloneContext.setCloneProposalMetadataVO(cloneProposalMetadataVO);
         compareAndShowRevision(event.getContributionVO());
     }
+
     private void compareAndShowRevision(ContributionVO contributionVO) {
         final Bill revision = billService.findBill(contributionVO.getDocumentId(), false);
+        final List<LeosPermission> permissionsForRevision = securityContext.getPermissions(revision);
         final String revisionContent = documentContentService.getDocumentForContributionAsHtml(
                 contributionVO.getXmlContent(), urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest()),
-                securityContext.getPermissions(revision));
+                permissionsForRevision);
+
+        //Get the original version submitted to LS from the metadata of the document
+        final Bill originalVersion = billService.findFirstVersion(revision.getMetadata().get().getRef());
+        final List<LeosPermission> permissionsForOriginal = securityContext.getPermissions(revision);
+        final String originalVersionHtml = documentContentService.getCleanDocumentAsHtml(originalVersion,
+                urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest()),
+                permissionsForOriginal);
+
+        //Get the compared content
+        final String comparedContent = comparisonDelegate.getContributionComparedContent(originalVersionHtml, revisionContent);
+        populateVersionAndContributionData(revision);
+        //Get the merge view xml with wrappers generated using the css and freemarker
 
         cloneContext.setContribution(Boolean.TRUE);
         documentScreen.refreshVersions(getVersionVOS(), false);
         Bill bill = getDocument();
         List<TocItem> tocItemList = getTocITems(bill);
-        documentScreen.showRevision(revisionContent, revision.getContributionStatus(), contributionVO,
-                tocItemList);
+
+        final String temporaryAnnotationsId = this.storeRevisionAnnotationsTemporary(contributionVO.getDocumentId(), contributionVO.getLegFileName(), contributionVO.getVersionedReference());
+        documentScreen.showRevisionWithSidebar(comparedContent, contributionVO, tocItemList, temporaryAnnotationsId, permissionsForRevision, permissionsForOriginal);
+    }
+
+    private String storeRevisionAnnotationsTemporary(final String documentId, final String legFileName, final String versionedReference) {
+        try {
+            final LeosPackage leosPackage = this.packageService.findPackageByDocumentId(documentId);
+            final LegDocument legDocument = this.packageService.findDocumentByPackagePathAndName(leosPackage.getPath(), legFileName, LegDocument.class);
+            return this.legService.storeLegDocumentTemporary(legDocument);
+        } catch(Exception e) {
+            LOG.error("Error fetching temporary annotations ", e);
+        }
+        return null;
     }
 
     private List<TocItem> getTocITems(Bill bill) {
@@ -1185,8 +1315,8 @@ class DocumentPresenter extends AbstractLeosPresenter {
         final Bill revision = billService.findBill(event.getContributionVO().getDocumentId(), false);
         Map<String, Object> properties = new HashMap<>();
         String contributionStatus = event.getContributionVO().getContributionStatus().getValue();
-        properties.put(CmisProperties.CONTRIBUTION_STATUS.getId(), contributionStatus);
-        Bill updatedBill = billService.updateBill(revision.getId(), properties, false);
+        properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.CONTRIBUTION_STATUS), contributionStatus);
+        Bill updatedBill = billService.updateBill(revision.getMetadata().get().getRef(), revision.getId(), properties, false);
         if (updatedBill != null) {
             documentScreen.disableMergePane();
             event.getSelectedItem().setVisible(false);
@@ -1201,9 +1331,9 @@ class DocumentPresenter extends AbstractLeosPresenter {
 
         documentScreen.disableMergePane();
         Map<String, Object> properties = new HashMap<>();
-        properties.put(CmisProperties.CONTRIBUTION_STATUS.getId(), ContributionVO.ContributionStatus.CONTRIBUTION_DONE.getValue());
-        billService.updateBill(revision.getId(), properties, false);
-        final List<ContributionVO> allContributions = contributionService.getDocumentContributions(documentId, 0, Bill.class);
+        properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.CONTRIBUTION_STATUS), ContributionVO.ContributionStatus.CONTRIBUTION_DONE.getValue());
+        billService.updateBill(revision.getMetadata().get().getRef(), revision.getId(), properties, false);
+        final List<ContributionVO> allContributions = contributionService.getDocumentContributions(documentRef, 0, Bill.class);
         documentScreen.populateContributions(allContributions);
         eventBus.post(new RefreshDocumentEvent());
         eventBus.post(new NotificationEvent(Type.INFO, msgKey));
@@ -1233,6 +1363,7 @@ class DocumentPresenter extends AbstractLeosPresenter {
         byte[] xmlClonedContent = event.getMergeActionVOS().get(0).getContributionVO().getXmlContent();
         List<InternalRefMap> intRefMap = getInternalRefMaps(event, bill, xmlClonedContent);
         byte[] xmlContent = mergeContributionHelper.updateDocumentWithContributions(event, bill, tocItemList, intRefMap);
+        documentLanguageContext.setDocumentLanguage(bill.getMetadata().get().getLanguage());
         xmlContent = numberService.renumberArticles(xmlContent, true);
         xmlContent = numberService.renumberRecitals(xmlContent);
         xmlContent = xmlContentProcessor.doXMLPostProcessing(xmlContent);
@@ -1267,7 +1398,7 @@ class DocumentPresenter extends AbstractLeosPresenter {
     @Subscribe
     void showCleanVersion(ShowCleanVersionRequestEvent event) {
         final Bill bill = getDocument();
-        final String versionContent = documentContentService.getCleanDocumentAsHtml(bill,
+        String versionContent = documentContentService.getCleanDocumentAsHtml(bill,
                 urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest()),
                 securityContext.getPermissions(bill));
         final String versionInfo = getVersionInfoAsString(bill);
@@ -1344,6 +1475,7 @@ class DocumentPresenter extends AbstractLeosPresenter {
             }
             exportOptions.setWithFilteredAnnotations(isWithAnnotations);
             exportOptions.setFilteredAnnotations(annotations);
+            exportOptions.setWithCoverPage(false);
             LeosPackage leosPackage = packageService.findPackageByDocumentId(documentId);
             BillContext context = billContextProvider.get();
             context.usePackage(leosPackage);
@@ -1410,17 +1542,14 @@ class DocumentPresenter extends AbstractLeosPresenter {
     @Subscribe
     void downloadXmlFiles(DownloadXmlFilesRequestEvent event) {
         Stopwatch stopwatch = Stopwatch.createStarted();
-        final Map<String, Object> contentToZip = new HashMap<>();
-
+        cloneContext.setCloneProposalMetadataVO(cloneProposalMetadataVO);
         final ExportVersions<Bill> exportVersions = event.getExportOptions().getExportVersions();
         final Bill current = exportVersions.getCurrent();
         final Bill original = exportVersions.getOriginal();
         final Bill intermediate = exportVersions.getIntermediate();
-
         final String leosComparedContent;
         final String docuWriteComparedContent;
         final String comparedInfo;
-        cloneContext.setCloneProposalMetadataVO(cloneProposalMetadataVO);
         String language = original.getMetadata().get().getLanguage();
 
         if (intermediate != null) {
@@ -1593,7 +1722,7 @@ class DocumentPresenter extends AbstractLeosPresenter {
 
             byte[] exportedBytes = exportService.createExportPackage(FileHelper.getReplacedExtensionFilename(jobFileName, "zip"), proposalId, exportOptions);
             exportDocument = exportPackageService.createExportDocument(proposalId, exportOptions.getComments(), exportedBytes);
-            exportPackageService.updateExportDocument(exportDocument.getId(), LeosExportStatus.NOTIFIED);
+            exportPackageService.updateExportDocument(null, exportDocument.getId(), LeosExportStatus.NOTIFIED);
             notificationService.sendNotification(proposalRef, exportDocument.getId());
             processedStatus = LeosExportStatus.PROCESSED_OK;
             eventBus.post(new NotificationEvent("document.export.package.window.title", "document.export.package.creation.success", NotificationEvent.Type.TRAY));
@@ -1601,9 +1730,9 @@ class DocumentPresenter extends AbstractLeosPresenter {
         } catch (Exception e) {
             LogUtil.logError(LOG, eventBus, "Unexpected error occurred while generating Export Package", e);
         } finally {
-            exportDocument = exportPackageService.findExportDocumentById(exportDocument.getId(), false);
+            exportDocument = exportPackageService.findExportDocumentById(exportDocument.getId(), true);
             if ((exportDocument != null) && (!exportDocument.getStatus().equals(LeosExportStatus.FILE_READY))) {
-                exportDocument = exportPackageService.updateExportDocument(exportDocument.getId(), processedStatus);
+                exportDocument = exportPackageService.updateExportDocument(null, exportDocument.getId(), processedStatus);
                 leosApplicationEventBus.post(new ExportPackageCreatedEvent(proposalRef, exportDocument));
             }
         }
@@ -1636,10 +1765,40 @@ class DocumentPresenter extends AbstractLeosPresenter {
 
     @Subscribe
     void versionRestore(RestoreVersionRequestEvent event) {
+        Boolean akn4euConversionDocumentsEnabled = Boolean.valueOf(cfgHelper.getProperty("leos.akn4eu.conversion.documents.enable"));
         String versionId = event.getVersionId();
         Bill version = billService.findBillVersion(versionId);
         byte[] resultXmlContent = getContent(version);
-        billService.updateBill(getDocument(), resultXmlContent, messageHelper.getMessage("operation.restore.version", version.getVersionLabel()));
+
+        if (akn4euConversionDocumentsEnabled && documentContentService.isDeprecatedDocument(resultXmlContent, cfgHelper.getProperty(
+                "akn4eu.first.version.with.intro.in.lists"), cfgHelper.getProperty(
+                "leos.template.first.version.with.intro.in.lists"))) {
+            ConfirmDialogHelper.showConvertEditorDialog(this.leosUI, new ShowConfirmDialogEvent(new ConvertAkn4euVersionDocument(resultXmlContent, version.getVersionLabel()), null),
+                    this.eventBus, messageHelper.getMessage("document.akn4eu.version.convert.title"),
+                    messageHelper.getMessage("document.akn4eu.version.convert.message"),
+                    messageHelper.getMessage("document.akn4eu.version.convert.confirm"));
+        } else {
+            doRestoreVersion(resultXmlContent, version.getVersionLabel());
+        }
+
+    }
+
+    @Subscribe
+    void doAkn4euConversion(ConvertAkn4euVersionDocument event) {
+        byte[] xmlContent = documentContentService.akn4euVersionDocumentConversion(event.getXmlContent(), cfgHelper.getProperty(
+                "akn4eu.first.version.with.intro.in.lists"), cfgHelper.getProperty(
+                "leos.template.first.version.with.intro.in.lists"));
+        //, messageHelper.getMessage("operation.akn4eu.version.conversion")
+        NotificationEvent notificationEvent = new NotificationEvent("document.akn4eu.version.converted.caption",
+                "document.akn4eu.version.converted.message",
+                NotificationEvent.Type.TRAY);
+        eventBus.post(notificationEvent);
+        doRestoreVersion(xmlContent, event.getVersionLabel() + " - " + messageHelper.getMessage("operation.akn4eu.version.conversion"));
+    }
+
+    private void doRestoreVersion(byte[] xmlContent, String versionLabel) {
+        billService.updateBill(getDocument(), xmlContent, messageHelper.getMessage("operation.restore.version"
+                , versionLabel));
 
         List<Bill> documentVersions = billService.findVersions(documentId);
         documentScreen.updateTimeLineWindow(documentVersions);
@@ -1660,6 +1819,7 @@ class DocumentPresenter extends AbstractLeosPresenter {
         Bill bill = getDocument();
         List<LeosPermission> userPermissions = securityContext.getPermissions(bill);
         documentScreen.sendUserPermissions(userPermissions);
+        annotateService.sendUserPermissions(userPermissions);
     }
 
     private VersionInfoVO getVersionInfo(XmlDocument document) {
@@ -1669,7 +1829,7 @@ class DocumentPresenter extends AbstractLeosPresenter {
         return new VersionInfoVO(
                 document.getVersionLabel(),
                 user.getName(), user.getDefaultEntity() != null ? user.getDefaultEntity().getOrganizationName() : "",
-                dateFormatter.format(Date.from(document.getLastModificationInstant())),
+                dateFormatter.format(document.getLastModificationInstant()),
                 document.getVersionType());
     }
 
@@ -1678,7 +1838,9 @@ class DocumentPresenter extends AbstractLeosPresenter {
                 bill.getMetadata().exists(m -> m.getLanguage() != null) ? bill.getMetadata().get().getLanguage() : "EN",
                 LeosCategory.BILL,
                 bill.getLastModifiedBy(),
-                Date.from(bill.getLastModificationInstant()));
+                Date.from(bill.getLastModificationInstant()),
+                bill.isTrackChangesEnabled());
+        billVO.setProposalRef(proposalRef);
         if (bill.getMetadata().isDefined()) {
             BillMetadata metadata = bill.getMetadata().get();
             billVO.getMetadata().setInternalRef(metadata.getRef());
@@ -1691,14 +1853,15 @@ class DocumentPresenter extends AbstractLeosPresenter {
 
     @Subscribe
     void updateDocument(DocumentUpdatedEvent event) {
+        // 1. Refresh versions
+        final List<VersionVO> allVersions = billService.getAllVersions(documentId, documentRef, 0, 9999);
+        documentScreen.refreshVersions(allVersions, comparisonMode);
+
+        // 2. show clean version on right pane
+        if (documentScreen.isCleanVersionShowed()) {
+            showCleanVersion(new ShowCleanVersionRequestEvent());
+        }
         if (event.isModified()) {
-            // 1. Refresh versions
-            final List<VersionVO> allVersions = billService.getAllVersions(documentId, documentRef);
-            documentScreen.refreshVersions(allVersions, comparisonMode);
-            // 2. show clean version on right pane
-            if (documentScreen.isCleanVersionShowed()) {
-                showCleanVersion(new ShowCleanVersionRequestEvent());
-            }
             //3. Update proposalMetadata async
             CollectionContext context = proposalContextProvider.get();
             context.useChildDocument(documentId);
@@ -1737,7 +1900,6 @@ class DocumentPresenter extends AbstractLeosPresenter {
     public void fetchMilestoneByVersionedReference(FetchMilestoneByVersionedReferenceEvent event) {
         LeosPackage leosPackage = packageService.findPackageByDocumentId(documentId);
         LegDocument legDocument = legService.findLastLegByVersionedReference(leosPackage.getPath(), event.getVersionedReference());
-        milestoneExplorerOpened = true;
         documentScreen.showMilestoneExplorer(legDocument, String.join(",", legDocument.getMilestoneComments()), proposalRef);
     }
 
@@ -1755,7 +1917,7 @@ class DocumentPresenter extends AbstractLeosPresenter {
             eventBus.post(layoutEvent);
             eventBus.post(new ResetRevisionComponentEvent());
         }
-        eventBus.post(new DocumentUpdatedEvent());
+        eventBus.post(new DocumentUpdatedEvent(false));
     }
 
     /**
@@ -1766,12 +1928,15 @@ class DocumentPresenter extends AbstractLeosPresenter {
      */
     @Subscribe
     public void afterClosedWindow(WindowClosedEvent<MilestoneExplorer> windowClosedEvent) {
-        milestoneExplorerOpened = false;
         eventBus.post(new NavigationRequestEvent(Target.LEGALTEXT, getDocumentRef()));
     }
 
     private boolean isClonedProposal() {
         cloneContext.setCloneProposalMetadataVO(cloneProposalMetadataVO);
         return cloneContext != null && cloneContext.isClonedProposal();
+    }
+
+    private void populateTrackChangesContext(Bill bill) {
+        this.trackChangesContext.setTrackChangesEnabled(bill.isTrackChangesEnabled());
     }
 }

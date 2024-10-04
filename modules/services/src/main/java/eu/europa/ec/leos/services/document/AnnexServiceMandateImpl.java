@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -24,7 +24,10 @@ import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeProcessor;
+import eu.europa.ec.leos.services.store.XmlDocumentService;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
 import eu.europa.ec.leos.services.support.XPathCatalog;
+import eu.europa.ec.leos.services.tracking.TrackChangesContext;
 import eu.europa.ec.leos.services.validation.ValidationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -37,20 +40,17 @@ public class AnnexServiceMandateImpl extends AnnexServiceImpl {
 
     @Autowired
     AnnexServiceMandateImpl(AnnexRepository annexRepository, XmlNodeProcessor xmlNodeProcessor,
-                            XmlContentProcessor xmlContentProcessor, NumberService numberService, XmlNodeConfigProcessor xmlNodeConfigProcessor,
+                            XmlContentProcessor xmlContentProcessor, XmlDocumentService xmlDocumentService,
+                            NumberService numberService, XmlNodeConfigProcessor xmlNodeConfigProcessor,
                             ValidationService validationService, DocumentVOProvider documentVOProvider, TableOfContentProcessor tableOfContentProcessor,
-                            MessageHelper messageHelper, XPathCatalog xPathCatalog) {
-        super(annexRepository, xmlNodeProcessor, xmlContentProcessor, numberService, xmlNodeConfigProcessor,
-                validationService, documentVOProvider, tableOfContentProcessor, messageHelper, xPathCatalog);
+                            MessageHelper messageHelper, XPathCatalog xPathCatalog, TrackChangesContext trackChangesContext,
+            DocumentLanguageContext documentLanguageContext) {
+        super(annexRepository, xmlNodeProcessor, xmlContentProcessor, xmlDocumentService, numberService, xmlNodeConfigProcessor,
+                validationService, documentVOProvider, tableOfContentProcessor, messageHelper, xPathCatalog, trackChangesContext, documentLanguageContext);
     }
 
     @Override
     public String generateAnnexReference(byte[] content, String language) {
         return ANNEX_NAME_PREFIX + Cuid.createCuid();
-    }
-
-    @Override
-    public String generateAnnexReference(String templateId, byte[] content, String language) {
-        return this.generateAnnexReference(content, language);
     }
 }

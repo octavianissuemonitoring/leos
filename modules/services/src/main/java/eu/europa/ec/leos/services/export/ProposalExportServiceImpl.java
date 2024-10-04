@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -15,20 +15,30 @@ package eu.europa.ec.leos.services.export;
 
 import com.google.common.base.Stopwatch;
 import eu.europa.ec.leos.domain.common.InstanceType;
+import eu.europa.ec.leos.domain.repository.LeosCategoryClass;
+import eu.europa.ec.leos.domain.repository.document.LeosDocument;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.integration.AKN4EUService;
 import eu.europa.ec.leos.integration.ToolBoxService;
 import eu.europa.ec.leos.model.notification.pdfGeneration.PDFGenerationNotification;
 import eu.europa.ec.leos.model.user.User;
+import eu.europa.ec.leos.repository.store.WorkspaceRepository;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.clone.CloneContext;
 import eu.europa.ec.leos.services.document.TransformationService;
 import eu.europa.ec.leos.services.document.AnnexService;
 import eu.europa.ec.leos.services.document.BillService;
+import eu.europa.ec.leos.services.dto.request.ExportDocumentOptions;
+import eu.europa.ec.leos.services.exception.InternalServerException;
+import eu.europa.ec.leos.services.exception.XmlValidationException;
+import eu.europa.ec.leos.services.leoslight.service.LeosLightXmlDocumentService;
 import eu.europa.ec.leos.services.notification.NotificationService;
 import eu.europa.ec.leos.services.store.LegService;
 import eu.europa.ec.leos.services.store.PackageService;
 import io.atlassian.fugue.Pair;
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,10 +46,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import javax.xml.ws.WebServiceException;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
@@ -48,37 +58,42 @@ import java.util.concurrent.TimeUnit;
 @Instance(instances = {InstanceType.COMMISSION, InstanceType.OS})
 public class ProposalExportServiceImpl extends ExportServiceImpl {
     private static final Logger LOG = LoggerFactory.getLogger(ProposalExportServiceImpl.class);
+    private static final String FILE_NOT_DELETED = "File not deleted {}";
 
     protected final AKN4EUService akn4euService;
 
-    @Value("#{integrationProperties['leos.toolBox.converter.jobResultPullingThresholdInSeconds']}")
+    @Value("#{integrationProperties['leos.toolBox.converter.jobResultPullingThresholdInSeconds'] ?: 10}")
     protected int jobResultPullingThresholdInSeconds;
-    @Value("#{integrationProperties['leos.toolBox.converter.jobResultMaxTries']}")
+    @Value("#{integrationProperties['leos.toolBox.converter.jobResultMaxTries'] ?: 50}")
     protected int jobResultMaxTries;
-    @Value("#{integrationProperties['pdf.generation.notification.functional.mailbox']}")
+    @Value("#{integrationProperties['pdf.generation.notification.functional.mailbox'] ?: ''}")
     private String pdfGenerationFunctionalMailBox;
 
     private NotificationService notificationService;
     protected final static String ZIP_PACKAGE_NAME = "AkomaNtoso2LegisWrite";
     protected CloneContext cloneContext;
-
+    protected WorkspaceRepository workspaceRepository;
+    private LeosLightXmlDocumentService leosLightXmlDocumentService;
     @Autowired
-    ProposalExportServiceImpl(LegService legService, PackageService packageService, Optional<ToolBoxService> toolBoxServiceO, 
-            SecurityContext securityContext, ExportHelper exportHelper, BillService billService, 
-            AnnexService annexService, TransformationService transformationService, NotificationService notificationService,
-            AKN4EUService akn4euService, CloneContext cloneContext) {
+    ProposalExportServiceImpl(LegService legService, PackageService packageService, Optional<ToolBoxService> toolBoxServiceO,
+                              SecurityContext securityContext, ExportHelper exportHelper, BillService billService,
+                              AnnexService annexService, TransformationService transformationService, NotificationService notificationService,
+                              AKN4EUService akn4euService, CloneContext cloneContext, WorkspaceRepository workspaceRepository,
+                              LeosLightXmlDocumentService leosLightXmlDocumentService) {
         super(legService, packageService, securityContext, exportHelper, billService, annexService, transformationService);
         toolBoxServiceO.ifPresent(service -> this.toolBoxService = service);
         this.notificationService = notificationService;
         this.akn4euService = akn4euService;
         this.cloneContext = cloneContext;
+        this.workspaceRepository = workspaceRepository;
+        this.leosLightXmlDocumentService = leosLightXmlDocumentService;
     }
 
     /**
      * Asks to Toolbox the generation of PDF/LegisWrite for the given proposalId and return the jobId.
      * The result will be sent to the email of the logged user.
      *
-     * @param proposalId Proposal for which we need to generate the PDF/LegisWrite
+     * @param proposalId    Proposal for which we need to generate the PDF/LegisWrite
      * @param exportOptions
      * @return jobId assigned from Toolbox for this generation.
      */
@@ -93,15 +108,14 @@ public class ProposalExportServiceImpl extends ExportServiceImpl {
             Map<String, File> packages = new HashMap<>();
             packages.put(exportOptions.getFilePrefix() + ZIP_PACKAGE_NAME, legisWritePackage);
             jobId = toolBoxService.createJobWithEmail(proposalId, packages, destinationEmail);
-        } catch (WebServiceException wse) {
-            LOG.error("Webservice error occurred in method exportToToolboxCoDe(): {}", wse.getMessage());
-            throw wse;
         } catch (Exception ex) {
             LOG.error("Unexpected error occurred in method exportToToolboxCoDe(): {}", ex.getMessage());
             throw ex;
         } finally {
             if (legisWritePackage != null && legisWritePackage.exists()) {
-                legisWritePackage.delete();
+                if (!legisWritePackage.delete()) {
+                    LOG.info(FILE_NOT_DELETED, legisWritePackage.toPath());
+                }
             }
         }
         return jobId;
@@ -112,8 +126,8 @@ public class ProposalExportServiceImpl extends ExportServiceImpl {
      * The method first send the request to Toolbox then, with the jobId assigned, keep pulling the reply until
      * it get the answer or until the maximum numbers of tries exceed.
      *
-     * @param legFile Leg file for which we need to generate the PDF/LegisWrite.
-     *                It contains a full structure of a proposal (main.xml, bill, annexes, media, renditions, etc).
+     * @param legFile       Leg file for which we need to generate the PDF/LegisWrite.
+     *                      It contains a full structure of a proposal (main.xml, bill, annexes, media, renditions, etc).
      * @param exportOptions
      * @return New zip/leg file returned from Toolbox containing the generated PDF/LegisWrite files
      */
@@ -132,15 +146,14 @@ public class ProposalExportServiceImpl extends ExportServiceImpl {
                     legFile.getName(), legisWritePackage.getName());
 
             return checkForReply(jobId, exportOptions.getExportOutput(), legFile.getName());
-        } catch (WebServiceException wse) {
-            LOG.error("Webservice error occurred in method exportToToolboxCoDe(): {}", wse.getMessage());
-            throw wse;
         } catch (Exception ex) {
             LOG.error("Unexpected error occurred in method exportToToolboxCoDe(): {}", ex.getMessage());
             throw ex;
         } finally {
             if (legisWritePackage != null && legisWritePackage.exists()) {
-                legisWritePackage.delete();
+                if (!legisWritePackage.delete()) {
+                    LOG.info(FILE_NOT_DELETED, legisWritePackage.toPath());
+                }
             }
         }
     }
@@ -169,18 +182,19 @@ public class ProposalExportServiceImpl extends ExportServiceImpl {
             packages.put(exportOptionsWord.getFilePrefix() + ZIP_PACKAGE_NAME, legisWritePackage);
 
             jobId = toolBoxService.createJobWithCallback(proposalId, packages);
-        } catch (WebServiceException wse) {
-            LOG.error("Webservice error occurred in method exportLegPackage(): {}", wse.getMessage());
-            throw wse;
         } catch (Exception ex) {
             LOG.error("Unexpected error occurred in method exportLegPackage(): {}", ex.getMessage());
             throw ex;
         } finally {
             if (legisWritePackage != null && legisWritePackage.exists()) {
-                legisWritePackage.delete();
+                if (!legisWritePackage.delete()) {
+                    LOG.info(FILE_NOT_DELETED, legisWritePackage.toPath());
+                }
             }
             if (pdfPackage != null && pdfPackage.exists()) {
-                pdfPackage.delete();
+                if (!pdfPackage.delete()) {
+                    LOG.info(FILE_NOT_DELETED, pdfPackage.toPath());
+                }
             }
         }
 
@@ -197,12 +211,12 @@ public class ProposalExportServiceImpl extends ExportServiceImpl {
                 Pair<byte[], byte[]> zipFiles = toolBoxService.getZipFilesFromLegDocumentJobResult(jobId);
                 LOG.debug("Rendition response from Toolbox in {} sec. Nr. tries made {} with a frequency of {} seconds", stopwatch.elapsed(TimeUnit.SECONDS),
                         count, jobResultPullingThresholdInSeconds);
-                
-                switch (exportOutput){
+
+                switch (exportOutput) {
                     case PDF:
                         byte[] outputPdf = zipFiles.left();
-                        if(outputPdf != null && outputPdf.length > 0) {
-                           notificationService.sendNotification(new PDFGenerationNotification(pdfGenerationFunctionalMailBox, "PDF generations", outputPdf, fileName));
+                        if (outputPdf != null && outputPdf.length > 0) {
+                            notificationService.sendNotification(new PDFGenerationNotification(pdfGenerationFunctionalMailBox, "PDF generations", outputPdf, fileName));
                         }
                         return outputPdf;
                     case WORD:
@@ -213,7 +227,7 @@ public class ProposalExportServiceImpl extends ExportServiceImpl {
             }
 
             count++;
-            Thread.sleep(jobResultPullingThresholdInSeconds * 1000);
+            Thread.sleep(jobResultPullingThresholdInSeconds * 1000L);
         }
         LOG.warn("Couldn't generate Rendition for legFile with jobId '{}'. jobResultMaxTries: {}, jobResultPullingThresholdInSeconds: {} . Total time {} secs",
                 jobId, jobResultMaxTries, jobResultPullingThresholdInSeconds, stopwatch.elapsed(TimeUnit.SECONDS));
@@ -228,9 +242,15 @@ public class ProposalExportServiceImpl extends ExportServiceImpl {
             LegPackage legPackage = legService.createLegPackage(legFile, exportOptions);
             legFile = legPackage.getFile();
             return createZipFile(legPackage, jobFileName, exportOptions);
+        } catch (XmlValidationException e) {
+            LOG.error("Xml validation error occurred while creating proposal from leg file: {}", e);
+            throw new Exception(e.getMessage());
         } finally {
             if (legFile != null && legFile.exists()) {
-                legFile.delete();
+                if (!legFile.delete()) {
+                    LOG.info(FILE_NOT_DELETED, legFile.toPath());
+                }
+
             }
         }
     }
@@ -243,21 +263,76 @@ public class ProposalExportServiceImpl extends ExportServiceImpl {
         LegPackage legPackage = null;
         try {
             exportOptions.setDocuwrite(false);
-            if (cloneContext.isClonedProposal()) {
+            Proposal proposal = workspaceRepository.findDocumentById(proposalId, Proposal.class, true);
+            if (proposal.isClonedProposal()) {
                 legPackage = legService.createLegPackageForClone(proposalId, exportOptions);
             } else {
                 legPackage = legService.createLegPackage(proposalId, exportOptions);
             }
-            akn4euService.convert(legPackage.getFile(), user, exportHelper.createJsonOutputDescriptorFile(exportOptions));
-        } catch(Exception e) {
+            akn4euService.convert(legPackage.getFile(), user, exportHelper.createJsonOutputDescriptorFile(exportOptions, cloneContext.isClonedProposal()));
+        } catch (Exception e) {
             LOG.error("An exception occurred while using the Legiswrite service: ", e);
             throw e;
         } finally {
-            if(legPackage.getFile() != null && legPackage.getFile().exists()) {
-                legPackage.getFile().delete();
+            if (legPackage != null && legPackage.getFile() != null && legPackage.getFile().exists()) {
+                if (!legPackage.getFile().delete()) {
+                    LOG.info(FILE_NOT_DELETED, legPackage.getFile().toPath());
+                }
             }
             LOG.debug("createLegisWritePackage() end....");
         }
     }
-    
+    @Override
+    public byte[] createDocumentPackage(String jobFileName, ExportOptions exportOptions, User user) throws Exception {
+        LOG.debug("calling createDocumentPackage()....");
+        Validate.notNull(exportOptions);
+        File exportedFile = null;
+        try {
+            exportOptions.setDocuwrite(false);
+            exportedFile = convertDocument(exportOptions);
+            return FileUtils.readFileToByteArray(exportedFile);
+        } catch (Exception e) {
+            LOG.error("An exception occurred while converting the document: ", e);
+            throw e;
+        } finally {
+            if (exportedFile != null && exportedFile.exists()) {
+                if (!exportedFile.delete()) {
+                    LOG.info(FILE_NOT_DELETED, exportedFile.toPath());
+                }
+            }
+            LOG.debug("createDocumentPackage() end....");
+        }
+    }
+
+    private File convertDocument(ExportOptions exportOptions) {
+        File file = null;
+        try {
+                file = getZipFile(exportOptions);
+        } catch (IOException exception) {
+            if ((file != null) && file.exists()) {
+                file.delete();
+            }
+            LOG.error("An exception occurred while converting the document: ", exception);
+            throw new RuntimeException(exception);
+        }
+
+        return file;
+    }
+
+
+    private File getZipFile(ExportOptions exportOptions) throws IOException {
+        LeosDocument document = exportOptions.getExportVersions().getCurrent();
+        String docName = document.getName();
+        byte[] docContent = document.getContent().get().getSource().getBytes();
+        Map<String, Object> contentToZip = new HashMap<>();
+        //1.add xml doc
+        contentToZip.put(docName, docContent);
+        //2. HTML rendition
+        String cssFileName = document.getCategory().name().toLowerCase(Locale.ROOT) + ".css";
+        leosLightXmlDocumentService.addDocumentHtmlRendition(contentToZip, docName, docContent, cssFileName);
+        //3.process annotation and add document conversion
+        contentToZip.put("exports.zip", leosLightXmlDocumentService.convert(docContent, docName, exportOptions));
+        //4.final packaging
+        return ZipPackageUtil.zipFiles("result.zip", contentToZip, null);
+    }
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -32,7 +32,7 @@ define(function leosAttrHandlerPluginModule(require) {
             });
             
             editor.on('afterCommandExec', function(e) {
-                if (e.data.name === 'enter') {
+                if (!e.editor.LEOS.isTrackChangesEnabled && e.data.name === 'enter' && e.data.cancelIdentityHandler === undefined) {
                     var element = e.editor.getSelection().getStartElement();
                     if (element) {
                         var newSelectedElementDetails = identityHandler.getElementDetails(element);
@@ -41,6 +41,23 @@ define(function leosAttrHandlerPluginModule(require) {
                     }
                 }
             }, null, null, 9);
+
+            editor.on("change", function(event) {
+                if (event.editor.checkDirty()) {
+                    var editor = event.editor;
+                    if(editor.editable && editor.editable().getChildren && editor.editable().getChildren().count() > 0){
+                        event.editor.fire( 'lockSnapshot' );
+                        let children = editor.editable().getChildren();
+                        for (let i = 0; i < children.count(); i++) {
+                            let child = children.getItem(i)
+                            if(child.$.nodeType === Node.ELEMENT_NODE){
+                                identityHandler.injectTagIdsInNode(child);
+                            }
+                        }
+                        event.editor.fire( 'unlockSnapshot' );
+                    }
+                }
+            });
         }
     };
 

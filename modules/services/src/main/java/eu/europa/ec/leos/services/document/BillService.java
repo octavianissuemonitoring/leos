@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,10 +13,11 @@
  */
 package eu.europa.ec.leos.services.document;
 
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.metadata.BillMetadata;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.metadata.BillMetadata;
 import eu.europa.ec.leos.domain.common.TocMode;
+import eu.europa.ec.leos.domain.vo.CloneDocumentMetadataVO;
 import eu.europa.ec.leos.model.action.VersionVO;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
@@ -30,6 +31,8 @@ public interface BillService {
     Bill createBill(String templateId, String path, BillMetadata metadata, String actionMsg, byte[] content);
 
     Bill createBillFromContent(String path, BillMetadata metadata, String actionMsg, byte[] content, String name);
+
+    Bill createClonedBillFromContent(String path, BillMetadata metadata, CloneDocumentMetadataVO cloneDocumentMetadataVO, String actionMsg, byte[] content, String name);
     
     Bill findBill(String id, boolean latest);
 
@@ -38,15 +41,17 @@ public interface BillService {
     // FIXME temporary workaround
     Bill findBillByPackagePath(String path);
 
+    Bill updateBill(String id, byte[] updatedContent);
+
     Bill updateBill(Bill bill, BillMetadata metadata, VersionType versionType, String actionMsg);
 
     Bill updateBill(Bill bill, byte[] updatedBillContent, String comments);
 
-    Bill updateBill(String id, Map<String, Object> properties, boolean latest);
+    Bill updateBill(String ref, String id, Map<String, Object> properties, boolean latest);
 
     Bill updateBillWithMilestoneComments(Bill bill, List<String> milestoneComments, VersionType versionType, String comment);
 
-    Bill updateBillWithMilestoneComments(String billId, List<String> milestoneComments);
+    Bill updateBillWithMilestoneComments(String ref, String billId, List<String> milestoneComments);
 
     Bill addAttachment(Bill bill, String href, String showAs, String actionMsg);
 
@@ -58,7 +63,7 @@ public interface BillService {
 
     List<Bill> findVersions(String id);
     
-    List<VersionVO> getAllVersions(String id, String documentId);
+    List<VersionVO> getAllVersions(String documentId, String docRef, int pageIndex, int pageSize);
 
     List<TableOfContentItemVO> getTableOfContent(Bill bill, TocMode mode);
 
@@ -83,6 +88,4 @@ public interface BillService {
     Bill findFirstVersion(String documentRef);
 
     String generateBillReference(byte[] content, String language);
-
-    String generateBillReference(String templateId, byte[] content, String language);
 }

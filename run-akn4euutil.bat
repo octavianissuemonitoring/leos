@@ -1,5 +1,5 @@
 @REM
-@REM Copyright 2021 European Commission
+@REM Copyright 2024 European Union
 @REM
 @REM Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 @REM You may not use this work except in compliance with the Licence.
@@ -22,6 +22,8 @@ echo "---------------------AKN4EUUtil COMPILING...------------------------------
 call mvn clean install
 echo "---------------------AKN4EUUtil COMPILED.-------------------------------------"
 
+cd ./web
+
 echo "---------------------AKN4EUUtil STARTING...-----------------------------------"
-call mvn spring-boot:run
+call mvn spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config
 echo "---------------------AKN4EUUtil STOPPED....-----------------------------------"

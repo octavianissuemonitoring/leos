@@ -1,7 +1,6 @@
-<?xml version="1.0" encoding="UTF-8" ?>
 <!--
 
-    Copyright 2017 European Commission
+    Copyright 2024 European Union
 
     Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
     You may not use this work except in compliance with the Licence.
@@ -13,9 +12,8 @@
     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
     See the Licence for the specific language governing permissions and limitations under the Licence.
 
--->
-<catalog lang="EN">
-    <item type="CATEGORY" id="c1" enabled="true">
+--><catalog lang="EN">
+    <item enabled="true" id="c1" type="CATEGORY">
         <names>
             <name lang="EN">Interinstitutional proposals - Law Initiative (COM/JOIN)</name>
             <name lang="FR">Propositions interinstitutionnelles - Droit d'initiative (COM/JOIN)</name>
@@ -24,7 +22,7 @@
             <description lang="EN">Interinstitutional proposals - Law Initiative (COM/JOIN)</description>
             <description lang="FR">Propositions interinstitutionnelles - Droit d'initiative (COM/JOIN)</description>
         </descriptions>
-        <item type="CATEGORY" id="c1.1.1" enabled="true">
+        <item enabled="true" id="c1.1.1" type="CATEGORY">
             <names>
                 <name lang="EN">Proposal for a</name>
                 <name lang="FR">Proposition de</name>
@@ -33,7 +31,7 @@
                 <description lang="EN">Proposal for a</description>
                 <description lang="FR">Proposition de</description>
             </descriptions>
-            <item type="TEMPLATE" id="SJ-023" enabled="false">
+            <item enabled="false" id="SJ-023" type="TEMPLATE" category="PROPOSAL;MEMORANDUM;BILL">
                 <names>
                     <name lang="EN">SJ-023 - Proposal for a Regulation of the European Parliament and of the Council</name>
                     <name lang="FR">SJ-023 - Proposition de règlement du Parlement européen et du Conseil</name>
@@ -47,7 +45,7 @@
                     <language lang="FR">Français</language>
                 </languages>
             </item>
-            <item type="TEMPLATE" id="SJ-016" enabled="true">
+            <item enabled="true" id="SJ-016" type="TEMPLATE" category="PROPOSAL;MEMORANDUM;BILL">
                 <names>
                     <name lang="EN">SJ-016 - Proposal for a Council Regulation</name>
                     <name lang="FR">SJ-016 - Proposition de règlement du Conseil</name>

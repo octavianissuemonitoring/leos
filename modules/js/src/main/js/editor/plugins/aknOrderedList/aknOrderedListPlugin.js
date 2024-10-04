@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -25,19 +25,17 @@ define(function aknOrderedListPluginModule(require) {
     var leosKeyHandler = require("plugins/leosKeyHandler/leosKeyHandler");
     var leosPluginUtils = require("plugins/leosPluginUtils");
 
-    var BOGUS = "br";
-    var TEXT = "text";
-    var SPAN = "span";
     var ORDERED_LIST_SELECTOR = "ol[data-akn-name='aknOrderedList']";
     var ENTER_KEY = 13;
     var TAB_KEY = 9;
     var config = { attributes: false, childList: true, subtree: true };
-
+    var LOCAL_MAX_LEVEL_LIST;
     var pluginDefinition = {
         lang: 'en',
         init: function init(editor) {
             numberModule.init(editor);
             editor.on("beforeAknIndentList", _resetDataNumOnIndent);
+            editor.on("toDataFormat", _checkLists, null, null, 0);
             editor.on("change", resetDataAknNameForOrderedList, null, null, 0);
             editor.on("change", resetNumbering, null, null, 1);
             editor.on("change", _startObservingAllLists);
@@ -55,8 +53,16 @@ define(function aknOrderedListPluginModule(require) {
                 key : TAB_KEY,
                 action : _onTabKey
             });
+            LOCAL_MAX_LEVEL_LIST =  leosPluginUtils.getMaxListLevel(editor);
         }
     };
+
+    function _checkLists(event) {
+        var newDiv = new CKEDITOR.dom.element('div')
+        newDiv.appendHtml(event.data.dataValue);
+        leosPluginUtils.checkLists(newDiv);
+        event.data.dataValue = newDiv.getHtml();
+    }
 
     function _onEnterKey(context) {
         var selection = context.event.editor.getSelection();
@@ -76,7 +82,7 @@ define(function aknOrderedListPluginModule(require) {
         var selectedElement = leosKeyHandler.getSelectedElement(selection);
 
         var actualLevel = leosPluginUtils.calculateListLevel(selectedElement);
-        if (actualLevel > leosPluginUtils.MAX_LIST_LEVEL){
+        if (actualLevel > LOCAL_MAX_LEVEL_LIST){
             context.event.cancel();
         }
     }
@@ -84,35 +90,40 @@ define(function aknOrderedListPluginModule(require) {
     //Fix ckeditor enterKey plugin's behaviour when enter is pressed at the end of a sub-point and restore the point structure
     function _restoreListStructure(event) {
         if (event.data.name === 'enter') {
+            event.editor.fire('lockSnapshot', {"forceUpdate": true});
             var selectedElement = leosKeyHandler.getSelectedElement(event.editor.getSelection());
-            var isSelectedElementEmpty = leosKeyHandler.isContentEmptyTextNode(selectedElement);
-            var isOnlyChild = !selectedElement.hasNext() && !selectedElement.hasPrevious();
-            var hasTextNext = leosPluginUtils.hasTextOrBogusAsNextSibling(selectedElement);
             var parent = selectedElement.getParent();
+            var isSubPoint = leosPluginUtils.isSubparagraph(selectedElement);
+            var isParentPoint = !leosPluginUtils.isSubparagraph(parent);
+            var pointWithoutContent = !selectedElement.getPrevious() && !parent.getPrevious() && leosPluginUtils.isOrderedList(parent.getParent())
+                && !parent.getParent().getPrevious();
+
             var isParentSubPoint = leosPluginUtils.getElementName(parent) === leosPluginUtils.HTML_SUB_POINT;
             var point = isParentSubPoint ? parent.getParent() : parent;
             var isSelectedElementInsidePoint = (leosPluginUtils.getElementName(point) === leosPluginUtils.HTML_POINT) && _getAscendantPoint(point);
             var isSelectedElementSubPoint = isSelectedElementInsidePoint && leosPluginUtils.getElementName(selectedElement) === leosPluginUtils.HTML_SUB_POINT;
 
-            if(isSelectedElementSubPoint && isSelectedElementEmpty && (hasTextNext || isParentSubPoint)){
-                var listParent = point.getParent();
-                var listParentHasIntro = listParent.getPrevious(); //if not, it means that enter was pressed in the last sub-point before the list
-                selectedElement.insertBefore(listParentHasIntro ? parent : listParent);
+            if(isSubPoint && isParentPoint && pointWithoutContent){
+                event.editor.fire('unlockSnapshot');
+                selectedElement.insertBefore(parent.getParent());
                 leosPluginUtils.setFocus(selectedElement, event.editor);
-                if(isOnlyChild){
-                    parent.appendBogus();
-                }
+            } else if(isParentSubPoint && isSelectedElementSubPoint){
+                event.editor.fire('unlockSnapshot');
+                selectedElement.insertBefore(parent);
+                leosPluginUtils.setFocus(selectedElement, event.editor);
+            } else {
+                event.editor.fire('unlockSnapshot');
             }
         }
     }
-    
+
     /**
      * Add an Observer to all ordered lists (OL) present in the editor, considering as a separate list even the nested ones.
      */
     function _startObservingAllLists(event){
         var editor = event.editor;
         if(editor.editable && editor.editable().getChildren && editor.editable().getChildren().count() > 0){
-            _addMutationObserverToLists(editor.editable().getChildren().getItem(0).find(ORDERED_LIST_SELECTOR).$)
+            _addMutationObserverToLists(editor.editable().getChildren().getItem(0).find(ORDERED_LIST_SELECTOR).$);
         }
     }
 
@@ -135,8 +146,9 @@ define(function aknOrderedListPluginModule(require) {
      * 2. Transform singe sub-points into single points
      */
     function _processMutations(mutationsList) {
-        var mutations = _getMutations(mutationsList);
+       var mutations = _getMutations(mutationsList);
        leosPluginUtils.popSingleSubElement(mutations.singleSubPoints);
+       leosPluginUtils.popNotInlineSubElement(mutations.notInlineElements);
     }
 
     /**
@@ -152,11 +164,14 @@ define(function aknOrderedListPluginModule(require) {
         var isListPushed = {};      // already processed OLs
         var singleSubPoints = [];   // single SubPoints
         var isSubPointPushed = {};  // already processed SubPoints
+        var notInlineElements = [];
+        var isNotInlinePushed = {};
         for(var i = 0; i < mutationsList.length; i++){
-            _pushMutations(mutationsList[i].target, listsWithoutIntro, isListPushed, singleSubPoints, isSubPointPushed);
+            _pushMutations(mutationsList[i].target, listsWithoutIntro, isListPushed, singleSubPoints, isSubPointPushed, notInlineElements, isNotInlinePushed);
         }
         return {listsWithoutIntro: listsWithoutIntro,
-                singleSubPoints: singleSubPoints};
+                singleSubPoints: singleSubPoints,
+                notInlineElements: notInlineElements};
     }
     
     /**
@@ -168,16 +183,18 @@ define(function aknOrderedListPluginModule(require) {
      * @param singleSubPoints, single SubPoints which will be converted later into Points
      * @param isSubPointPushed, SubPoints already processed
      */
-    function _pushMutations(node, listsWithoutIntro, isListPushed, singleSubPoints, isSubPointPushed){
+    function _pushMutations(node, listsWithoutIntro, isListPushed, singleSubPoints, isSubPointPushed, notInlineElements, isNotInlinePushed){
         for (var i = 0; i < node.childNodes.length; i++){
             var child = node.childNodes[i];
             if(child.childNodes.length > 0){
-                _pushMutations(child, listsWithoutIntro, isListPushed, singleSubPoints, isSubPointPushed);
+                _pushMutations(child, listsWithoutIntro, isListPushed, singleSubPoints, isSubPointPushed, notInlineElements, isNotInlinePushed);
             }
             _pushListsWithoutIntro(child, listsWithoutIntro, isListPushed);
             _pushSingleSubPoints(node, child, singleSubPoints, isSubPointPushed);
+            leosPluginUtils.pushNotInlineElements(child, notInlineElements, isNotInlinePushed);
         }
         _pushListsWithoutIntro(node, listsWithoutIntro, isListPushed);
+        leosPluginUtils.pushNotInlineElements(node, notInlineElements, isNotInlinePushed);
     }
     
     /**
@@ -203,7 +220,7 @@ define(function aknOrderedListPluginModule(require) {
             listsWithoutIntro.push(child);
         }
     }
-    
+
     /**
      * Add "child" element into "singleSubPoints" if is the only element inside a <li> node.
      * Example: Add <p> to "singleSubPoints" if the structure is as below:
@@ -243,8 +260,9 @@ define(function aknOrderedListPluginModule(require) {
     //This is removing num and origin() on indent and outdent also
     function _resetDataNumOnIndent(event) {
         var editor = event.editor, range, node;
-        var selection = editor.getSelection(),
-            ranges = selection && selection.getRanges(),
+        var selection = editor.getSelection();
+        selection = leosPluginUtils.selectCorrectElementForList(selection, true);
+        var ranges = selection && selection.getRanges(),
             iterator = ranges.createIterator();
 
         while ((range = iterator.getNextRange())) {
@@ -272,7 +290,7 @@ define(function aknOrderedListPluginModule(require) {
         if (!node || node.type !== CKEDITOR.NODE_ELEMENT){
             return;
         }
-        leosPluginUtils.handleIndentAttributes(node, editor.LEOS.isClonedProposal);
+        leosPluginUtils.handleIndentAttributes(node, editor);
         node.removeAttribute('data-akn-num');
         node.getChildren().toArray().forEach(_handleNode.bind(this, editor));
     }
@@ -316,12 +334,16 @@ define(function aknOrderedListPluginModule(require) {
             var orderedList = orderedLists[ii];
             var currentNestingLevel = getNestingLevelForOl(orderedList);
             if (currentNestingLevel > 0) {
-                orderedList.setAttribute("data-akn-name", "aknOrderedList");
+                orderedList.setAttribute(leosPluginUtils.DATA_AKN_NAME, "aknOrderedList");
                 var listItems = orderedList.children;
                 for (var jj = 0; jj < listItems.length; jj++) {
-                    listItems[jj].removeAttribute("data-akn-name");
-                    listItems[jj].setAttribute("data-akn-element", "point");
+                    var dataAknElementValue = listItems[jj].getAttribute(leosPluginUtils.DATA_AKN_ELEMENT);
+                    if (!dataAknElementValue || dataAknElementValue != leosPluginUtils.SUBPARAGRAPH) {
+                        listItems[jj].removeAttribute(leosPluginUtils.DATA_AKN_NAME);
+                        listItems[jj].setAttribute(leosPluginUtils.DATA_AKN_ELEMENT, leosPluginUtils.POINT);
+                    }
                 }
+                leosPluginUtils.checkPointsInList(orderedList);
             }
 
         }
@@ -329,7 +351,16 @@ define(function aknOrderedListPluginModule(require) {
     }
 
     function elementTagIndexProvider(element) {
-        return leosPluginUtils.calculateListLevel(element) >= leosPluginUtils.MAX_LIST_LEVEL ? 1 : 0;
+        if ( !!element.attributes[leosPluginUtils.DATA_AKN_ELEMENT] && element.attributes[leosPluginUtils.DATA_AKN_ELEMENT] == leosPluginUtils.INDENT) {
+            return 1;
+        } else if ((element.name.toLowerCase() == leosPluginUtils.SUBPARAGRAPH.toLowerCase()) || (!!element.attributes[leosPluginUtils.DATA_AKN_ELEMENT]
+            && element.attributes[leosPluginUtils.DATA_AKN_ELEMENT] == leosPluginUtils.SUBPARAGRAPH)) {
+            return 2;
+        } else if(leosPluginUtils.isDefinitionArticleElement(element)) {
+            return 0;
+        } else {
+            return leosPluginUtils.calculateListLevel(element) >= LOCAL_MAX_LEVEL_LIST ? 1 : 0;
+        }
     }
 
     pluginTools.addPlugin(pluginName, pluginDefinition);
@@ -355,10 +386,16 @@ define(function aknOrderedListPluginModule(require) {
                 html : "data-akn-attr-softdate"
             }, {
                 html : "data-akn-name=aknOrderedList"
+            },{
+                akn : "leos:action",
+                html : "data-akn-action"
+            }, {
+                akn : "leos:uid",
+                html : "data-akn-uid"
             } ]
         },
-        rootElementsForFrom : [ "list", { elementTags : ["point", "indent"], elementTagIndexProvider : elementTagIndexProvider }],
-        contentWrapperForFrom : "alinea",
+        rootElementsForFrom : [ "list", { elementTags : ["point", "indent", "subparagraph"], elementTagIndexProvider : elementTagIndexProvider }],
+        contentWrapperForFrom : "subparagraph",
         rootElementsForTo : [ "ol", "li" ]
     });
 

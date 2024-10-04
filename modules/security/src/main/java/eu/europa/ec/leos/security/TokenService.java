@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,14 +13,45 @@
  */
 package eu.europa.ec.leos.security;
 
+import java.util.List;
+import java.util.Map;
+
 public interface TokenService {
     String getAnnotateToken(String userLogin, String url);
 
+    String getDgtToken(String user);
+
     String getAccessToken(String user);
-    
+
+    String getNgAccessToken(String user);
+
+    String getClientContextToken(String clientId, String user, String role, String systemName);
+
+    AuthClient getAuthClient(String clientId);
+
     AuthClient validateClientByJwtToken(String token);
     
     boolean validateAccessToken(String token);
 
+    boolean validateClientContextToken(String token);
+
+    boolean validateUserFromClientContext(String contextToken, String accessToken);
+
+    String extractUserRoleFromToken(String token);
+
+    String extractUserSystemNameFromToken(String token);
+
     String extractUserFromToken(String token);
+
+    List<String> getAccessTokenList();
+
+    void setAccessTokenInList(String token);
+
+    void cleanAccessTokenInList();
+
+    Map<String, String> getAccessTokenSessionMap();
+
+    void setAccessTokenMap(String token, String jSessionID);
+
+    void cleanAccessTokenSessionMap();
 }

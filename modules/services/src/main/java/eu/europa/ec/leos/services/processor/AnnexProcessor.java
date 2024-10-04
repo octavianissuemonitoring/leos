@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,7 +13,8 @@
  */
 package eu.europa.ec.leos.services.processor;
 
-import eu.europa.ec.leos.domain.cmis.document.Annex;
+import eu.europa.ec.leos.domain.repository.document.Annex;
+import eu.europa.ec.leos.model.annex.AnnexStructureType;
 import eu.europa.ec.leos.model.annex.LevelItemVO;
 import eu.europa.ec.leos.model.xml.Element;
 
@@ -49,6 +50,9 @@ public interface AnnexProcessor {
     @PreAuthorize("hasPermission(#document, 'CAN_UPDATE')")
     byte[] deleteAnnexBlock(Annex document, String elementId, String tagName) throws Exception;
 
+    @PreAuthorize("hasPermission(#document, 'CAN_RENUMBER')")
+    byte[] renumberDocument(Annex document, AnnexStructureType structureType);
+
     Pair<byte[], Element> getSplittedElement(byte[] docContent, String elementContent, String elementName, String elementId) throws Exception;
 
     Element getMergeOnElement(Annex document, String elementContent, String elementName, String elementId) throws Exception;
@@ -60,4 +64,6 @@ public interface AnnexProcessor {
     byte[] updateAnnexBlock(Annex document, String elementId, String tagName, String elementFragment);
     
     LevelItemVO getLevelItemVO(Annex document, String elementId, String elementTagName) throws Exception;
+
+    byte[] renumberingAndPostProcessing(byte[] xmlContent, String language);
 }

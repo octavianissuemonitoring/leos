@@ -1,7 +1,7 @@
 package eu.europa.ec.leos.services.template;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.repository.store.ConfigurationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,7 +25,8 @@ public class TemplateStructureServiceImpl implements TemplateStructureService {
     @Override
     public byte[] getStructure(String templateID) {
         JsonNode structureJson = templateConfigurationService.getTemplateConfigurationJson(templateID, structure);
-        XmlDocument structureXmlDocument = configurationRepository.findTemplate(templatesStructurePath, structureJson.get(0).get("name").asText());
+        XmlDocument structureXmlDocument = configurationRepository.findTemplate(templatesStructurePath, structureJson.get(0).get("name").asText()
+        );
         return structureXmlDocument.getContent().get().getSource().getBytes();
     }
 }

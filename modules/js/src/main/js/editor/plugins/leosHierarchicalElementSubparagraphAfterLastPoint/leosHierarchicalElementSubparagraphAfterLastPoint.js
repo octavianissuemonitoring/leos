@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -17,6 +17,7 @@ define(function leosHierarchicalElementSubparagraphAfterLastPointModule(require)
 
     // load module dependencies
     var pluginTools = require("plugins/pluginTools");
+    var leosPluginUtils = require("plugins/leosPluginUtils");
     var CKEDITOR = require("promise!ckEditor");
     var leosKeyHandler = require("plugins/leosKeyHandler/leosKeyHandler");
     var LOG = require("logger");
@@ -38,6 +39,8 @@ define(function leosHierarchicalElementSubparagraphAfterLastPointModule(require)
     var AKN_ORDERED_LIST = "aknOrderedList";
     
     var CMD_NAME = "leosHierarchicalElementSubparagraphAfterLastPoint";
+
+    var leosCommandStateHandler = require("plugins/leosCommandStateHandler/leosCommandStateHandler");
 
     var pluginDefinition = {
         icons: pluginName.toLowerCase(),
@@ -72,12 +75,15 @@ define(function leosHierarchicalElementSubparagraphAfterLastPointModule(require)
         var editor = evtDataArray[0];
         var cmd = evtDataArray[1];
         _setCurrentShiftCtrlEnterStatus(editor, cmd);
+        event.editor = editor;
+        leosCommandStateHandler.changeCommandState(event, CMD_NAME, null, true);
     }
 
     var _handleCKEvent = function _handleCKEvent(event) {
         var editor = event.editor;
         var cmd = event.listenerData;
         _setCurrentShiftCtrlEnterStatus(editor, cmd);
+        leosCommandStateHandler.changeCommandState(event, CMD_NAME, null, true);
     }
 
     var _setCurrentShiftCtrlEnterStatus = function _setCurrentShiftCtrlEnterStatus(editor, cmd) {
@@ -118,7 +124,10 @@ define(function leosHierarchicalElementSubparagraphAfterLastPointModule(require)
         }
         
         // make selection at the beginning of the new subparagraph
-        setNewSelection(editor, emptyElement);
+        leosPluginUtils.setFocus(emptyElement, editor);
+
+        editor.fire("handleTrackTraceForEnterCreated");
+
         editor.fire("change");
     }
 
@@ -204,7 +213,7 @@ define(function leosHierarchicalElementSubparagraphAfterLastPointModule(require)
                 return true;
             }
             el = el.getParent();
-        } while (el.getAscendant(elementType, true) != null);
+        } while (el != null && el.getAscendant(elementType, true) != null);
         return false;
     }
     

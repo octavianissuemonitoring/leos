@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -61,7 +61,7 @@ define(function aknInlineClauseProfileModule(require) {
         plugins: "wysiwygarea,elementspath,undo,"
                  + "button,dialog,dialogui",
         // comma-separated list of toolbar button names that must not be rendered
-        removeButtons: "",
+        removeButtons: "TextColor",
         // comma-separated list of additional plugins to be loaded
         extraPlugins: extraPlugins,
         // disable Advanced Content Filter (allow all content)

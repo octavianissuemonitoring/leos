@@ -1,8 +1,8 @@
 package eu.europa.ec.leos.services.document;
 
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Explanatory;
-import eu.europa.ec.leos.domain.cmis.metadata.ExplanatoryMetadata;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Explanatory;
+import eu.europa.ec.leos.domain.repository.metadata.ExplanatoryMetadata;
 import eu.europa.ec.leos.domain.common.TocMode;
 import eu.europa.ec.leos.model.action.VersionVO;
 import eu.europa.ec.leos.model.explanatory.ExplanatoryStructureType;
@@ -10,6 +10,7 @@ import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 
 import java.util.List;
+import java.util.Map;
 
 public interface ExplanatoryService {
 
@@ -29,7 +30,7 @@ public interface ExplanatoryService {
 
     Explanatory updateExplanatoryWithMilestoneComments(Explanatory explanatory, List<String> milestoneComments, VersionType versionType, String comment);
 
-    Explanatory updateExplanatoryWithMilestoneComments(String explanatoryId, List<String> milestoneComments);
+    Explanatory updateExplanatoryWithMilestoneComments(String ref, String explanatoryId, List<String> milestoneComments);
 
     Explanatory findExplanatory(String id);
 
@@ -45,7 +46,7 @@ public interface ExplanatoryService {
 
     Explanatory findExplanatoryByRef(String ref);
 
-    List<VersionVO> getAllVersions(String id, String documentId);
+    List<VersionVO> getAllVersions(String id, String documentId, int pageIndex, int pageSize);
 
     List<Explanatory> findAllMinorsForIntermediate(String docRef, String currIntVersion, int startIndex, int maxResults);
 
@@ -64,4 +65,9 @@ public interface ExplanatoryService {
     Explanatory findFirstVersion(String documentRef);
 
     List<Explanatory> findCouncilExplanatoryByPackagePath(String path);
+    
+    Explanatory updateExplanatory(String ref, String id, Map<String, Object> properties, boolean latest);
+
+    String generateExplanatoryReference(byte[] content, String language);
+
 }

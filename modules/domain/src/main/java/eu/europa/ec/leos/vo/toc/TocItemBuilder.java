@@ -1,5 +1,5 @@
 /*
- * Copyright 2020 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.1 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,6 +13,14 @@
  */
 package eu.europa.ec.leos.vo.toc;
 
+import eu.europa.ec.leos.vo.structure.ActionPositions;
+import eu.europa.ec.leos.vo.structure.AknTag;
+import eu.europa.ec.leos.vo.structure.AutoNumbering;
+import eu.europa.ec.leos.vo.structure.NumberingType;
+import eu.europa.ec.leos.vo.structure.OptionsType;
+import eu.europa.ec.leos.vo.structure.Profiles;
+import eu.europa.ec.leos.vo.structure.TocItem;
+
 public class TocItemBuilder {
     protected AknTag aknTag;
     protected boolean root;
@@ -21,7 +29,7 @@ public class TocItemBuilder {
     protected boolean childrenAllowed;
     protected boolean display;
     protected OptionsType itemNumber;
-    protected Boolean autoNumbering;
+    protected AutoNumbering autoNumbering;
     protected OptionsType itemHeading;
     protected boolean itemDescription;
     protected boolean numberEditable;
@@ -79,7 +87,7 @@ public class TocItemBuilder {
         return this;
     }
 
-    public TocItemBuilder withAutoNumbering(Boolean autoNumbering) {
+    public TocItemBuilder withAutoNumbering(AutoNumbering autoNumbering) {
         this.autoNumbering = autoNumbering;
         return this;
     }
@@ -172,7 +180,6 @@ public class TocItemBuilder {
         tocItem.setNumWithType(numWithType);
         tocItem.setExpandedByDefault(expandedByDefault);
         tocItem.setSameParentAsChild(sameParentAsChild);
-        tocItem.setNumberingType(numberingType);
         tocItem.setProfiles(profiles);
         tocItem.setEditable(editable);
         tocItem.setTemplate(template);

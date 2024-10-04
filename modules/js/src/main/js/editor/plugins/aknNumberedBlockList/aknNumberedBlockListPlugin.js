@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -25,6 +25,7 @@ define(function aknNumberedBlockListPluginModule(require) {
 
     var pluginDefinition = {
         init : function init(editor) {
+            $(editor.element.$).on("keyup mouseup", null, [editor], _handleClickEvent);
 
             //Go through ol elements to set "data-akn-name" attribute and through ascendant li elements to set "data-akn-num" attributes.
             editor.on("change", function(event) {
@@ -37,10 +38,14 @@ define(function aknNumberedBlockListPluginModule(require) {
                         ols[i].setAttribute("data-akn-name","NumberedBlockList");
                         var listItems = ols[i].children;
                         for (var jj = 0; jj < listItems.length; jj++) {
+                            var previousNumber = listItems[jj].getAttribute("data-akn-num");
                             var numericSequence = jj + 1 + "."; //displayed as (1., 2., 3.) etc.
                             listItems[jj].setAttribute("data-akn-num",numericSequence);
                             listItems[jj].removeAttribute("data-akn-name"); //remove copied attribute from the parent
                             listItems[jj].removeAttribute("style");
+                            if (event.editor.LEOS.isTrackChangesEnabled) {
+                                event.editor.fire("handleTcIndent", { data: listItems[jj], previousNumber: previousNumber } );
+                            }
                         }
                     }
                     event.editor.fire( 'unlockSnapshot' );
@@ -48,7 +53,14 @@ define(function aknNumberedBlockListPluginModule(require) {
             });
         }
     };
-    
+
+     var _handleClickEvent = function _handleClickEvent(event) {
+        var range = event.data[0].getSelection().getRanges()[0];
+        if(range.collapsed) {
+            range.checkEndOfBlock(true);
+        }
+    }
+
     pluginTools.addPlugin(pluginName, pluginDefinition);
     var BLOCKLIST = "blockList";
     

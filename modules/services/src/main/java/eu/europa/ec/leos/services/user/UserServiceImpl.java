@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,6 +14,7 @@
 package eu.europa.ec.leos.services.user;
 
 import eu.europa.ec.leos.integration.UsersProvider;
+import eu.europa.ec.leos.integration.rest.UserJSON;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.AuthenticatedUser;
 import eu.europa.ec.leos.security.SecurityUser;
@@ -51,14 +52,13 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<User> searchUsersByKey(String key) {
-        List<User> result = usersClient.searchUsers(key);
-        return result;
+    public List<UserJSON> searchUsersByKey(String key) {
+        return usersClient.searchUsers(key);
     }
 
     @Override
-    public List<User> searchUsersInContextByKeyAndReference(String key, String searchContext, String searchReference) {
-        List<User> result = usersClient.searchUsersInContext(key, searchContext, searchReference);
+    public List<UserJSON> searchUsersInContextByKeyAndReference(String key, String searchContext, String searchReference) {
+        List<UserJSON> result = usersClient.searchUsersInContext(key, searchContext, searchReference);
         return result;
     }
 

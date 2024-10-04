@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -35,7 +35,7 @@ import eu.europa.ec.leos.vo.coedition.InfoType;
 import eu.europa.ec.leos.web.event.view.annex.OpenAnnexEvent;
 import eu.europa.ec.leos.i18n.LanguageHelper;
 import eu.europa.ec.leos.i18n.MessageHelper;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.web.ui.converter.LangCodeToDescriptionV8Converter;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,7 +44,9 @@ import org.springframework.context.annotation.Scope;
 
 import javax.annotation.PostConstruct;
 
-import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
@@ -53,7 +55,7 @@ import java.util.List;
 @Scope("prototype")
 @DesignRoot("AnnexBlockDesign.html")
 public class AnnexBlockComponent extends VerticalLayout {
-    public static SimpleDateFormat dataFormat = new SimpleDateFormat("dd-MM-yyyy HH:mm");
+    private final static DateTimeFormatter dataFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.systemDefault());
     private static final long serialVersionUID = 1133841334809202933L;
     private static final int TITLE_MAX_LEGTH  = 2000;
 
@@ -172,7 +174,7 @@ public class AnnexBlockComponent extends VerticalLayout {
     }
 
     public void setLastUpdated(String lastUpdatedBy, Date lastUpdatedOn) {
-        lastUpdated.setValue(messageHelper.getMessage("collection.caption.document.lastupdated", dataFormat.format(lastUpdatedOn),
+        lastUpdated.setValue(messageHelper.getMessage("collection.caption.document.lastupdated", dataFormat.format(lastUpdatedOn.toInstant()),
                 userHelper.convertToPresentation(lastUpdatedBy)));
     }
 
@@ -198,7 +200,7 @@ public class AnnexBlockComponent extends VerticalLayout {
                     }
                     annexUserCoEdition.setDescription(
                             annexUserCoEdition.getDescription() +
-                                    messageHelper.getMessage("coedition.tooltip.message", userDescription, dataFormat.format(new Date(x.getEditionTime()))) +
+                                    messageHelper.getMessage("coedition.tooltip.message", userDescription, dataFormat.format(Instant.ofEpochMilli(x.getEditionTime()))) +
                                     "<br>",
                             ContentMode.HTML);
                 });

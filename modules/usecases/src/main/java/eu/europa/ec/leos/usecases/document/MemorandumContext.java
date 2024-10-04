@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,13 +13,16 @@
  */
 package eu.europa.ec.leos.usecases.document;
 
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Memorandum;
-import eu.europa.ec.leos.domain.cmis.metadata.MemorandumMetadata;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.metadata.MemorandumMetadata;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.services.document.MemorandumService;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
+import eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor;
+import eu.europa.ec.leos.services.processor.node.XmlNodeProcessor;
 import io.atlassian.fugue.Option;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
@@ -32,6 +35,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor.createValueMap;
 import static eu.europa.ec.leos.services.support.XmlHelper.XML_DOC_EXT;
 
 @Component
@@ -42,6 +46,8 @@ public class MemorandumContext {
 
     private final MemorandumService memorandumService;
     private final XmlContentProcessor xmlContentProcessor;
+    private final XmlNodeProcessor xmlNodeProcessor;
+    private final XmlNodeConfigProcessor xmlNodeConfigProcessor;
 
     private LeosPackage leosPackage = null;
     private Memorandum memorandum = null;
@@ -51,15 +57,18 @@ public class MemorandumContext {
     private String type = null;
     private String template = null;
     private boolean eeaRelevance;
+    private String packageRef = null;
 
     private DocumentVO memoDocument;
 
     private final Map<ContextAction, String> actionMsgMap;
 
     @Autowired
-    MemorandumContext(MemorandumService memorandumService, XmlContentProcessor xmlContentProcessor) {
+    MemorandumContext(MemorandumService memorandumService, XmlContentProcessor xmlContentProcessor, XmlNodeProcessor xmlNodeProcessor, XmlNodeConfigProcessor xmlNodeConfigProcessor) {
         this.memorandumService = memorandumService;
         this.xmlContentProcessor = xmlContentProcessor;
+        this.xmlNodeProcessor = xmlNodeProcessor;
+        this.xmlNodeConfigProcessor = xmlNodeConfigProcessor;
         this.actionMsgMap = new HashMap<>();
     }
 
@@ -118,6 +127,10 @@ public class MemorandumContext {
         LOG.trace("Using EEA Relevance... [eeaRelevance={}]", eeaRelevance);
         this.eeaRelevance = eeaRelevance;
     }
+
+    public void usePackageRef(String packageRef) {
+        this.packageRef = packageRef;
+    }
     
     public Memorandum executeCreateMemorandum() {
         LOG.trace("Executing 'Create Memorandum' use case...");
@@ -128,9 +141,17 @@ public class MemorandumContext {
         Validate.isTrue(metadataOption.isDefined(), "Memorandum metadata is required!");
 
         Validate.notNull(purpose, "Memorandum purpose is required!");
-        MemorandumMetadata metadata = metadataOption.get().withPurpose(purpose).withType(type).withTemplate(template).withEeaRelevance(eeaRelevance);
+        MemorandumMetadata metadata = metadataOption.get()
+                .builder()
+                .withPurpose(purpose)
+                .withType(type)
+                .withTemplate(template)
+                .withEeaRelevance(eeaRelevance)
+                .withPackageRef(packageRef)
+                .build();
 
-        Memorandum memorandumCreated = memorandumService.createMemorandum(memorandum.getId(), leosPackage.getPath(), metadata, actionMsgMap.get(ContextAction.METADATA_UPDATED), null);
+        Memorandum memorandumCreated = memorandumService.createMemorandum(memorandum.getId(), leosPackage.getPath(), metadata, actionMsgMap.get(ContextAction.METADATA_UPDATED),
+                getContent(memorandum));
         return memorandumService.createVersion(memorandumCreated.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextAction.DOCUMENT_CREATED));
     }
 
@@ -144,7 +165,11 @@ public class MemorandumContext {
             Validate.isTrue(metadataOption.isDefined(), "Memorandum metadata is required!");
 
             Validate.notNull(purpose, "Memorandum purpose is required!");
-            MemorandumMetadata metadata = metadataOption.get().withPurpose(purpose).withEeaRelevance(eeaRelevance);
+            MemorandumMetadata metadata = metadataOption.get()
+                    .builder()
+                    .withPurpose(purpose)
+                    .withEeaRelevance(eeaRelevance)
+                    .build();
 
             memorandumService.updateMemorandum(memorandum, metadata, VersionType.MINOR, actionMsgMap.get(ContextAction.METADATA_UPDATED));
         }
@@ -156,9 +181,7 @@ public class MemorandumContext {
         Validate.notNull(memorandum, "Memorandum template is required!");
         Option<MemorandumMetadata> metadataOption = memorandum.getMetadata();
         Validate.isTrue(metadataOption.isDefined(), "Memorandum metadata is required!");
-
         Validate.notNull(purpose, "Memorandum purpose is required!");
-        MemorandumMetadata metadata = metadataOption.get().withPurpose(purpose).withType(type).withTemplate(template).withEeaRelevance(eeaRelevance);
         Validate.notNull(memoDocument.getSource(), "Memorandum xml is required!");
 
         createRefForMemorandum();
@@ -178,11 +201,17 @@ public class MemorandumContext {
 
         final String ref = memorandumService.generateMemorandumReference(memorandum.getContent().get().getSource().getBytes(), memorandum.getMetadata().get().getLanguage());
         final MemorandumMetadata updatedMemorandumMetadata = memorandum.getMetadata().get()
+                .builder()
                 .withPurpose(purpose)
-                .withRef(ref);
+                .withRef(ref)
+                .withPackageRef(packageRef)
+                .build();
+        final byte[] updatedSource = xmlNodeProcessor.setValuesInXml(memoDocument.getSource(), createValueMap(updatedMemorandumMetadata),
+                xmlNodeConfigProcessor.getConfig(updatedMemorandumMetadata.getCategory()));
 
         memoDocument.setName(ref + XML_DOC_EXT);
         memoDocument.setMetadataDocument(updatedMemorandumMetadata);
+        memoDocument.setSource(updatedSource);
 
         return ref;
     }
@@ -193,12 +222,17 @@ public class MemorandumContext {
             List<String> milestoneComments = memorandum.getMilestoneComments();
             milestoneComments.add(milestoneComment);
             if (memorandum.getVersionType().equals(VersionType.MAJOR)) {
-                memorandum = memorandumService.updateMemorandumWithMilestoneComments(memorandum.getId(), milestoneComments);
+                memorandum = memorandumService.updateMemorandumWithMilestoneComments(memorandum.getMetadata().get().getRef(), memorandum.getId(), milestoneComments);
                 LOG.info("Major version {} already present. Updated only milestoneComment for [memorandum={}]", memorandum.getVersionLabel(), memorandum.getId());
             } else {
                 memorandum = memorandumService.updateMemorandumWithMilestoneComments(memorandum, milestoneComments, VersionType.MAJOR, versionComment);
                 LOG.info("Created major version {} for [memorandum={}]", memorandum.getVersionLabel(), memorandum.getId());
             }
         }
+    }
+
+    private byte[] getContent(Memorandum memorandum) {
+        final Content content = memorandum.getContent().getOrError(() -> "Memorandum content is required!");
+        return content.getSource().getBytes();
     }
 }

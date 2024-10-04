@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,11 +14,14 @@
 
 package eu.europa.ec.leos.services.converter;
 
-import java.io.File;
-
 import eu.europa.ec.leos.domain.vo.DocumentVO;
+import eu.europa.ec.leos.services.exception.XmlValidationException;
+
+import java.io.File;
 
 public interface ProposalConverterService {
 
-    DocumentVO createProposalFromLegFile(File file, final DocumentVO document, boolean canUpdateSource);
+    DocumentVO createDocument(String docName, File docFile, boolean canModifySource);
+
+    DocumentVO createProposalFromLegFile(File file, boolean canUpdateSource) throws XmlValidationException;
 }

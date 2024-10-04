@@ -1,7 +1,7 @@
 package eu.europa.ec.leos.ui.view;
 
 import com.google.common.eventbus.EventBus;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.action.ContributionVO;
 import eu.europa.ec.leos.model.xml.Element;
@@ -13,7 +13,7 @@ import eu.europa.ec.leos.ui.event.contribution.CompareAndShowRevisionEvent;
 import eu.europa.ec.leos.ui.event.contribution.MergeActionRequestEvent.MergeAction;
 import eu.europa.ec.leos.services.clone.InternalRefMap;
 import eu.europa.ec.leos.util.LeosDomainUtil;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.web.event.NotificationEvent;
 import eu.europa.ec.leos.web.model.MergeActionVO;
 import org.apache.commons.lang3.StringUtils;
@@ -32,6 +32,7 @@ import java.util.stream.Collectors;
 
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_MERGE_ACTION_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_ACTION_ATTR;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_ACTION_DELETE;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_ACTION_ROOT_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_DATE_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_MOVED_LABEL_ATTR;
@@ -79,11 +80,11 @@ public class MergeContributionHelper {
             if (MergeAction.ACCEPT.equals(mergeActionVO.getAction())) {
                 if (ElementState.MOVE.equals(mergeActionVO.getElementState())) {
                     movedElementIds.add(mergeActionVO.getElementId());
-                    xmlContent = acceptMove(xmlContent, mergeActionVO, tocItemList);
+                    xmlContent = acceptMove(xmlContent, mergeActionVO, tocItemList, xmlDocument.isTrackChangesEnabled());
                 } else if (ElementState.DELETE.equals(mergeActionVO.getElementState())) {
-                    xmlContent = acceptDeletion(xmlContent, mergeActionVO);
+                    xmlContent = acceptDeletion(xmlContent, mergeActionVO, isMovedElementChild);
                 } else {
-                    xmlContent = acceptAddition(xmlContent, mergeActionVO, tocItemList, intRefMap);
+                    xmlContent = acceptAddition(xmlContent, mergeActionVO, tocItemList, intRefMap, xmlDocument.isTrackChangesEnabled());
                 }
             } else if (MergeAction.UNDO.equals(mergeActionVO.getAction())) {
                 String contributionFragment = xmlContentProcessor.getElementById(mergeActionVO.getContributionVO().getXmlContent(), mergeActionVO.getElementId()).getElementFragment();
@@ -91,18 +92,18 @@ public class MergeContributionHelper {
                 if (!isUndoReject) {
                     if (ElementState.MOVE.equals(mergeActionVO.getElementState())) {
                         movedElementIds.add(mergeActionVO.getElementId());
-                        xmlContent = undoMove(xmlContent, mergeActionVO, tocItemList);
+                        xmlContent = undoMove(xmlContent, mergeActionVO, tocItemList, xmlDocument.isTrackChangesEnabled());
                     } else if (ElementState.DELETE.equals(mergeActionVO.getElementState())) {
-                        xmlContent = acceptAddition(xmlContent, mergeActionVO, tocItemList, intRefMap);
+                        xmlContent = acceptAddition(xmlContent, mergeActionVO, tocItemList, intRefMap, xmlDocument.isTrackChangesEnabled());
                     } else if (ElementState.ADD.equals(mergeActionVO.getElementState())) {
-                        xmlContent = xmlContentProcessor.removeElementById(xmlContent, mergeActionVO.getElementId());
+                        xmlContent = xmlContentProcessor.removeElementById(xmlContent, mergeActionVO.getElementId(), xmlDocument.isTrackChangesEnabled());
                     } else if (ElementState.CONTENT_CHANGE.equals(mergeActionVO.getElementState())) {
                         xmlContent = undoContentChange(xmlContent, mergeActionVO, tocItemList, intRefMap);
                     }
                 }
             } else if (MergeAction.REJECT.equals(mergeActionVO.getAction()) && isMovedElementChild) {
                 if (ElementState.ADD.equals(mergeActionVO.getElementState())) {
-                    xmlContent = xmlContentProcessor.removeElementById(xmlContent, mergeActionVO.getElementId());
+                    xmlContent = xmlContentProcessor.removeElementById(xmlContent, mergeActionVO.getElementId(), xmlDocument.isTrackChangesEnabled());
                 } else if (ElementState.CONTENT_CHANGE.equals(mergeActionVO.getElementState())) {
                     xmlContent = undoContentChange(xmlContent, mergeActionVO, tocItemList, intRefMap);
                 }
@@ -142,28 +143,28 @@ public class MergeContributionHelper {
         return xmlContent;
     }
 
-    private byte[] acceptMove(byte[] xmlContent, MergeActionVO mergeActionVO, List<TocItem> tocItemList) {
+    private byte[] acceptMove(byte[] xmlContent, MergeActionVO mergeActionVO, List<TocItem> tocItemList, boolean isTrackChangesEnabled) {
         String elementId = getMovedOrDeletedElementId(mergeActionVO);
         String addedFragment = xmlContentProcessor.getElementById(xmlContent, elementId).getElementFragment();
-        xmlContent = acceptDeletion(xmlContent, mergeActionVO);
-        xmlContent = acceptAddition(xmlContent, mergeActionVO, tocItemList, elementId, addedFragment);
+        xmlContent = acceptDeletion(xmlContent, mergeActionVO, isTrackChangesEnabled);
+        xmlContent = acceptAddition(xmlContent, mergeActionVO, tocItemList, elementId, addedFragment, isTrackChangesEnabled);
         xmlContent = removeSoftMoveAttributes(xmlContent, mergeActionVO.getElementId());
         return xmlContent;
     }
 
-    private byte[] undoMove(byte[] xmlContent, MergeActionVO mergeActionVO, List<TocItem> tocItemList) {
+    private byte[] undoMove(byte[] xmlContent, MergeActionVO mergeActionVO, List<TocItem> tocItemList, boolean isTrackChangesEnabled) {
         String elementId = getMovedOrDeletedElementId(mergeActionVO);
         String addedFragment = xmlContentProcessor.getElementById(xmlContent, mergeActionVO.getElementId()).getElementFragment();
-        xmlContent = acceptDeletion(xmlContent, mergeActionVO);
-        xmlContent = acceptAddition(xmlContent, mergeActionVO, tocItemList,SOFT_MOVE_PLACEHOLDER_ID_PREFIX + mergeActionVO.getElementId(), addedFragment);
+        xmlContent = acceptDeletion(xmlContent, mergeActionVO, isTrackChangesEnabled);
+        xmlContent = acceptAddition(xmlContent, mergeActionVO, tocItemList,SOFT_MOVE_PLACEHOLDER_ID_PREFIX + mergeActionVO.getElementId(), addedFragment, isTrackChangesEnabled);
         xmlContent = removeSoftMoveAttributes(xmlContent, mergeActionVO.getElementId());
         return xmlContent;
     }
 
-    private byte[] acceptAddition(byte[] xmlContent, MergeActionVO mergeActionVO, List<TocItem> tocItemList, List<InternalRefMap> intRefMap) {
+    private byte[] acceptAddition(byte[] xmlContent, MergeActionVO mergeActionVO, List<TocItem> tocItemList, List<InternalRefMap> intRefMap, boolean isTrackChangesEnabled) {
         String addedFragment = xmlContentProcessor.getElementById(mergeActionVO.getContributionVO().getXmlContent(), mergeActionVO.getElementId()).getElementFragment();
         addedFragment = updateInternalReferences(addedFragment, intRefMap);
-        return this.acceptAddition(xmlContent, mergeActionVO, tocItemList, mergeActionVO.getElementId(), addedFragment);
+        return this.acceptAddition(xmlContent, mergeActionVO, tocItemList, mergeActionVO.getElementId(), addedFragment, isTrackChangesEnabled);
     }
 
     private String updateInternalReferences(String xmlContentStr, List<InternalRefMap> map) {
@@ -173,7 +174,7 @@ public class MergeContributionHelper {
         return xmlContentStr;
     }
 
-    private byte[] acceptAddition(byte[] xmlContent, MergeActionVO mergeActionVO, List<TocItem> tocItemList, String contributionElementId, String addedFragment) {
+    private byte[] acceptAddition(byte[] xmlContent, MergeActionVO mergeActionVO, List<TocItem> tocItemList, String contributionElementId, String addedFragment, boolean isTrackChangesEnabled) {
         byte[] contributionXMLContent = mergeActionVO.getContributionVO().getXmlContent();
         String tagName = mergeActionVO.getElementTagName();
         String elementId = mergeActionVO.getElementId();
@@ -191,9 +192,9 @@ public class MergeContributionHelper {
         if (documentElement != null) {
             xmlContent = xmlContentProcessor.replaceElementById(xmlContent, contributionElementFragment, elementId);
         } else if (xmlPreviousSibling != null && xmlPreviousSibling.getElementId() != null) {
-            xmlContent = xmlContentProcessor.insertElementByTagNameAndId(xmlContent,  contributionElementFragment, contributionPreviousSibling.getElementTagName(), contributionPreviousSibling.getElementId(),false);
+            xmlContent = xmlContentProcessor.insertElementByTagNameAndId(xmlContent,  contributionElementFragment, contributionPreviousSibling.getElementTagName(), contributionPreviousSibling.getElementId(),false, isTrackChangesEnabled);
         } else if (xmlNextSibling !=null && xmlNextSibling.getElementId() != null) {
-            xmlContent = xmlContentProcessor.insertElementByTagNameAndId(xmlContent,  contributionElementFragment, contributionNextSibling.getElementTagName(), contributionNextSibling.getElementId(),true);
+            xmlContent = xmlContentProcessor.insertElementByTagNameAndId(xmlContent,  contributionElementFragment, contributionNextSibling.getElementTagName(), contributionNextSibling.getElementId(),true, isTrackChangesEnabled);
         } else if (xmlParentSibling != null && xmlParentSibling.getElementId() != null) {
             xmlContent = xmlContentProcessor.addChildToParent(xmlContent, contributionElementFragment, contributionParentElement.getElementId());
         } else {
@@ -202,20 +203,20 @@ public class MergeContributionHelper {
         return xmlContent;
     }
 
-    private byte[] acceptDeletion(byte[] xmlContent, MergeActionVO mergeActionVO) {
+    private byte[] acceptDeletion(byte[] xmlContent, MergeActionVO mergeActionVO, boolean isTrackChangesEnabled) {
         try {
             String elementId = getMovedOrDeletedElementId(mergeActionVO);
-            xmlContent = xmlContentProcessor.removeElementById(xmlContent, elementId);
+            xmlContent = xmlContentProcessor.removeElementById(xmlContent, elementId, isTrackChangesEnabled);
         } catch (Exception e) {
             LOG.debug("could not accept this action", e);
         }
         return xmlContent;
     }
 
-    private byte[] undoAddition(byte[] xmlContent, MergeActionVO mergeActionVO) {
+    private byte[] undoAddition(byte[] xmlContent, MergeActionVO mergeActionVO, boolean isTrackChangesEnabled) {
         try {
             String elementId = getMovedOrDeletedElementId(mergeActionVO);
-            xmlContent = xmlContentProcessor.removeElementById(xmlContent, elementId);
+            xmlContent = xmlContentProcessor.removeElementById(xmlContent, elementId, isTrackChangesEnabled);
         } catch (Exception e) {
             LOG.debug("could not accept this action", e);
         }
@@ -228,11 +229,14 @@ public class MergeContributionHelper {
         byte[] updatedXmlContent = mergeActionVO.getContributionVO().getXmlContent();
         boolean isMovedElement = checkForMovedElement(updatedXmlContent, mergeActionVO.getElementTagName(),
                 mergeActionVO.getElementId());
+        boolean isDeletedElement = checkForDeletedElement(updatedXmlContent, mergeActionVO.getElementTagName(),
+                SOFT_DELETE_PLACEHOLDER_ID_PREFIX.concat(mergeActionVO.getElementId()));
         if (MergeAction.ACCEPT.equals(mergeActionVO.getAction())) {
             mergeActionMsg = "contribution.merge.accept.action.value";
             mergeActionNotificationKey = "contribution.merge.action.accepted.notification";
+            String elementId = isDeletedElement ? SOFT_DELETE_PLACEHOLDER_ID_PREFIX.concat(mergeActionVO.getElementId()) : mergeActionVO.getElementId();
             updatedXmlContent = xmlContentProcessor.insertAttributeToElement(updatedXmlContent,
-                    mergeActionVO.getElementTagName(), mergeActionVO.getElementId(),
+                    mergeActionVO.getElementTagName(), elementId,
                     LEOS_MERGE_ACTION_ATTR, messageHelper.getMessage(mergeActionMsg));
             
             if (ElementState.MOVE.equals(mergeActionVO.getElementState())) {
@@ -254,8 +258,9 @@ public class MergeContributionHelper {
                             LEOS_MERGE_ACTION_ATTR, messageHelper.getMessage(mergeActionMsg));
                 }
             }
+            String elementId = isDeletedElement ? SOFT_DELETE_PLACEHOLDER_ID_PREFIX.concat(mergeActionVO.getElementId()) : mergeActionVO.getElementId();
             updatedXmlContent = xmlContentProcessor.insertAttributeToElement(updatedXmlContent,
-                    mergeActionVO.getElementTagName(), mergeActionVO.getElementId(),
+                    mergeActionVO.getElementTagName(), elementId,
                     LEOS_MERGE_ACTION_ATTR, messageHelper.getMessage(mergeActionMsg));
             //notification event
 
@@ -270,8 +275,8 @@ public class MergeContributionHelper {
                             SOFT_MOVE_PLACEHOLDER_ID_PREFIX.concat(mergeActionVO.getElementId()), LEOS_MERGE_ACTION_ATTR);
                 }
             }
-            updatedXmlContent = xmlContentProcessor.removeAttributeFromElement(updatedXmlContent,
-                    mergeActionVO.getElementId(), LEOS_MERGE_ACTION_ATTR);
+            String elementId = isDeletedElement ? SOFT_DELETE_PLACEHOLDER_ID_PREFIX.concat(mergeActionVO.getElementId()) : mergeActionVO.getElementId();
+            updatedXmlContent = xmlContentProcessor.removeAttributeFromElement(updatedXmlContent, elementId, LEOS_MERGE_ACTION_ATTR);
         }
         contributionService.updateContributionMergeActions(mergeActionVO.getContributionVO().
                         getDocumentId(), mergeActionVO.getContributionVO().getLegFileName(), mergeActionVO.getContributionVO().getDocumentName(),
@@ -285,6 +290,12 @@ public class MergeContributionHelper {
         String attrVal = xmlContentProcessor.getElementAttributeValueByNameAndId(xmlContent, LEOS_SOFT_ACTION_ATTR,
                 elementName, elementId);
         return (MOVE_TO.equalsIgnoreCase(attrVal) || MOVE_FROM.equalsIgnoreCase(attrVal));
+    }
+
+    private boolean checkForDeletedElement(byte[] xmlContent, String elementName, String elementId) {
+        String attrVal = xmlContentProcessor.getElementAttributeValueByNameAndId(xmlContent, LEOS_SOFT_ACTION_ATTR,
+                elementName, elementId);
+        return (LEOS_SOFT_ACTION_DELETE.equalsIgnoreCase(attrVal) );
     }
 
     private String cleanAcceptedFragment(String contributionFragment, List<TocItem> tocItemList) {

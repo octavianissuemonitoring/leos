@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -17,6 +17,7 @@ public enum LeosPermission {
     CAN_CREATE,
     CAN_READ,
     CAN_UPDATE,
+    CAN_EDIT_ALL_ANNOTATIONS,
     CAN_DELETE,
     CAN_COMMENT,
     CAN_SUGGEST,
@@ -33,5 +34,11 @@ public enum LeosPermission {
     CAN_SEE_SOURCE,
     CAN_SEE_ALL_DOCUMENTS,
     CAN_WORK_WITH_EXPORT_PACKAGE,
-    CAN_CLOSE_PROPOSAL
+    CAN_CLOSE_PROPOSAL,
+    CAN_RENUMBER,
+    CAN_TOGGLE_LIVE_DIFFING,
+    CAN_ACCEPT_CHANGES,
+    CAN_REJECT_CHANGES,
+    CAN_ACTIVATE_TRACK_CHANGES,
+    CAN_VALIDATE
 }

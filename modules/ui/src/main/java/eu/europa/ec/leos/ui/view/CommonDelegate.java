@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -16,9 +16,9 @@ package eu.europa.ec.leos.ui.view;
 import com.google.common.eventbus.EventBus;
 import elemental.json.Json;
 import elemental.json.JsonObject;
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.document.LeosDocument;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.document.LeosDocument;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.services.processor.ElementProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
@@ -60,7 +60,8 @@ public class CommonDelegate<T extends XmlDocument> {
     /*FIXME : this is unfinished refactoring idea to move common code from presenters.
     * It can not be applied to all presenters as updateFn has different interface for annexService and documentService*/
     public void mergeSuggestion(T document, MergeSuggestionRequest event, ElementProcessor<T> elementProcessor, TriFunction<T, byte[], String, T> updateDocumentFn) {
-        byte[] resultXmlContent = elementProcessor.replaceTextInElement(document, event.getOrigText(), event.getNewText(), event.getElementId(), event.getStartOffset(), event.getEndOffset());
+        byte[] resultXmlContent = elementProcessor.replaceTextInElement(document, event.getOrigText(), event.getNewText(), event.getElementId(),
+                event.getStartOffset(), event.getEndOffset(), false);
         if (resultXmlContent == null) {
             eventBus.post(new MergeSuggestionResponse(messageHelper.getMessage("document.merge.suggestion.failed"), MergeSuggestionResponse.Result.ERROR));
             return;
@@ -82,7 +83,12 @@ public class CommonDelegate<T extends XmlDocument> {
         resultXmlContent = getContent(document);
 
         listOfSuggestions.forEach(suggestionMergeEvent -> {
-            byte[] lastEditedContent = xmlContentProcessor.replaceTextInElement(resultXmlContent, suggestionMergeEvent.getOrigText(), suggestionMergeEvent.getNewText(), suggestionMergeEvent.getElementId(), suggestionMergeEvent.getStartOffset(), suggestionMergeEvent.getEndOffset());
+            byte[] lastEditedContent = xmlContentProcessor.replaceTextInElement(resultXmlContent, suggestionMergeEvent.getOrigText(),
+                    suggestionMergeEvent.getNewText(),
+                    suggestionMergeEvent.getElementId(),
+                    suggestionMergeEvent.getStartOffset(),
+                    suggestionMergeEvent.getEndOffset(),
+                    document.isTrackChangesEnabled());
             JsonObject suggestion = Json.createObject();
             suggestion.put("origText", suggestionMergeEvent.getOrigText());
             suggestion.put("newText", suggestionMergeEvent.getNewText());

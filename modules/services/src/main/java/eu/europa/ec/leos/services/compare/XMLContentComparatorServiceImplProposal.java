@@ -1,5 +1,5 @@
 /*
- * Copyright 2021 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -28,13 +28,18 @@ import org.w3c.dom.Node;
 
 import java.util.Map;
 
+import static eu.europa.ec.leos.services.compare.ComparisonHelper.isElementTransformedFrom;
 import static eu.europa.ec.leos.services.compare.ComparisonHelper.isSoftAction;
 import static eu.europa.ec.leos.services.compare.ComparisonHelper.withPlaceholderPrefix;
+import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.elementImpactedByIndentation;
+import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isElementIndentedInOtherContext;
 import static eu.europa.ec.leos.services.support.XmlHelper.EMPTY_STRING;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_TRANS_FROM;
+import static eu.europa.ec.leos.services.support.XmlHelper.NUM;
 import static eu.europa.ec.leos.services.support.XmlHelper.SOFT_DELETE_PLACEHOLDER_ID_PREFIX;
 import static eu.europa.ec.leos.services.support.XmlHelper.SOFT_MOVE_PLACEHOLDER_ID_PREFIX;
 import static eu.europa.ec.leos.services.support.XmlHelper.SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX;
-import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isElementIndented;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_INITIAL_NUM;
 
 @Service
 @Instance(instances = {InstanceType.COMMISSION, InstanceType.OS})
@@ -93,8 +98,7 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
                 && (isSoftAction(element.getNode(), SoftActionType.DELETE)
                 || isSoftAction(element.getNode(), SoftActionType.MOVE_TO)
                 || withPlaceholderPrefix(element.getNode(), SOFT_DELETE_PLACEHOLDER_ID_PREFIX))
-                && !isSoftAction(element.getNode(), SoftActionType.DELETE_TRANSFORM)
-                ;
+                && !isSoftAction(element.getNode(), SoftActionType.DELETE_TRANSFORM);
     }
 
     @Override
@@ -158,35 +162,24 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
 
     private void appendAddedElement(ContentComparatorContext context) {
         String newElementTagId = context.getNewElement().getTagId();
-        if (context.getDisplayRemovedContentAsReadOnly() && !shouldIgnoreElement(context.getNewElement())) {
+        if (Boolean.TRUE.equals(context.getDisplayRemovedContentAsReadOnly()) && !shouldIgnoreElement(context.getNewElement())) {
             if (newElementTagId != null) {
                 if (context.getOldContentElements().containsKey(newElementTagId.replace(
-                        SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX, EMPTY_STRING))  && !isElementIndented(context.getNewElement())) {
+                        SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX, EMPTY_STRING))) {
                     //append the soft movedFrom element content compared to the original content and ignore its renumbering
-                    Element originalMovedElementInOldContent = context.getOldContentElements().get(context.getNewElement().getTagId().replace(SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX, EMPTY_STRING));
+                    Element transformedElementInOldContent = context.getOldContentElements().get(context.getNewElement().
+                            getTagId().replace(SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX, EMPTY_STRING));
                     compareElementContents(new ContentComparatorContext.Builder(context)
-                            .withOldElement(originalMovedElementInOldContent)
+                            .withOldElement(transformedElementInOldContent)
                             .withDisplayRemovedContentAsReadOnly(Boolean.TRUE)
                             .withIgnoreElements(Boolean.TRUE)
                             .withIgnoreRenumbering(Boolean.TRUE)
                             .withStartTagAttrName(context.getAttrName())
                             .withStartTagAttrValue(context.getAddedValue())
                             .build());
-                } else if(isElementIndented(context.getNewElement())) {
-                    //If newElement is indented that means compare the children for text changes
-                    Element originalElementInOldContent = context.getOldContentElements().get(context.getNewElement().getTagId());
-                    compareElementContents(new ContentComparatorContext.Builder(context)
-                            .withOldElement(originalElementInOldContent)
-                            .withDisplayRemovedContentAsReadOnly(Boolean.FALSE)
-                            .withIgnoreElements(Boolean.TRUE)
-                            .withIgnoreRenumbering(Boolean.TRUE)
-                            .withStartTagAttrName(null)
-                            .withStartTagAttrValue(null)
-                            .build());
                 } else if (!newElementTagId.startsWith(SOFT_MOVE_PLACEHOLDER_ID_PREFIX)
                         && !newElementTagId.startsWith(SOFT_DELETE_PLACEHOLDER_ID_PREFIX)
-                        && !newElementTagId.startsWith(SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX)
-                        && !isElementIndented(context.getNewElement())) {
+                        && !newElementTagId.startsWith(SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX)) {
                     compareElementContents(new ContentComparatorContext.Builder(context)
                             .withIndexOfOldElementInNewContent(-1)
                             .withOldElement(null)
@@ -211,7 +204,8 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
     protected void appendRemovedElementContent(ContentComparatorContext context) {
         if (isClonedProposalOrContribution()) {
             appendSoftRemovedElementContent(context);
-        } else {
+        } else if (!isConvertedAlineaToIntro(context.getOldElement(), context.getNewElement())
+                && !isConvertedSubparagraphToIntro(context.getOldElement(), context.getNewElement())) {
             Node node = getChangedElementContent(context.getOldElement().getNode(), context.getOldElement(), context.getAttrName(), context.getRemovedValue());
             addToResultNode(context, node);
         }
@@ -227,17 +221,32 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
                 Node node = getChangedElementContent(context.getOldContentNode(), context.getOldElement(), context.getAttrName(), context.getRemovedValue());
                 addReadOnlyAttributes(node);
                 addToResultNode(context, node);
+            } else if (containsSoftMoveToElement(context.getNewContentElements(), context.getOldElement()) &&
+                    containsSoftDeleteElement(context.getOldElement(), context.getNewContentElements())) {
+                //If element is soft deleted in new content then print the deleted element from new content
+                appendSoftActionPrefix(context, SOFT_MOVE_PLACEHOLDER_ID_PREFIX);
             } else if (containsSoftDeleteElement(context.getOldElement(), context.getNewContentElements())) {
                 //If element is soft deleted in new content then print the deleted element from new content
-                Element softDeletedNewElement = context.getNewContentElements().get(SOFT_DELETE_PLACEHOLDER_ID_PREFIX + context.getOldElement().getTagId());
-                Node node = XercesUtils.getElementById(context.getNewContentNode(), softDeletedNewElement.getTagId());
-                XercesUtils.insertOrUpdateAttributeValue(node, context.getAttrName(), context.getRemovedValue());
-                addReadOnlyAttributes(node);
+                appendSoftActionPrefix(context, SOFT_DELETE_PLACEHOLDER_ID_PREFIX);
+            } else if (context.getOldElement().getTagName().equals(NUM)
+                    && context.getOldElement().getParent().getTagId().equals(context.getNewElement().getParent().getTagId())
+                    && isElementIndentedInOtherContext(context.getNewContentElements(), context.getOldElement().getParent())) {
+                // Removed num on indentation should be marked as "removed"
+                String attrValue = getStartTagValueForRemovedElementFromAncestor(context.getOldElement(), context);
+                Node node = getChangedElementContent(context.getOldContentNode(), context.getOldElement(), context.getAttrName(), attrValue);
                 addToResultNode(context, node);
             }
         } else {
             appendRemovedElementContent(context);
         }
+    }
+
+    private void appendSoftActionPrefix(ContentComparatorContext context, String softActionPrefix) {
+        Element softDeletedNewElement = context.getNewContentElements().get(softActionPrefix + context.getOldElement().getTagId());
+        Node node = softDeletedNewElement.getNode();
+        XercesUtils.insertOrUpdateAttributeValue(node, context.getAttrName(), context.getRemovedValue());
+        addReadOnlyAttributes(node);
+        addToResultNode(context, node);
     }
 
     private String getStartTagValueForRemovedElementFromAncestor(Element element, ContentComparatorContext context) {
@@ -285,7 +294,7 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
             return;
         }
 
-        if (context.getDisplayRemovedContentAsReadOnly() && !shouldIgnoreElement(context.getOldElement())) {
+        if (Boolean.TRUE.equals(context.getDisplayRemovedContentAsReadOnly()) && !shouldIgnoreElement(context.getOldElement())) {
             if (context.getOldElement().getTagId() != null) {
                 if (containsSoftMoveToTransformedElement(context.getNewContentElements(), context.getOldElement())) {
                     //append the soft movedTo element content
@@ -317,6 +326,12 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
                     Element softDeletedNewElement = context.getNewContentElements().get(SOFT_DELETE_PLACEHOLDER_ID_PREFIX + context.getOldElement().getTagId());
                     int indexOfSoftDeletedElementInNewContent = getBestMatchInList(softDeletedNewElement.getParent().getChildren(), softDeletedNewElement);
 
+                    String oldNum = XercesUtils.getAttributeValue(softDeletedNewElement.getNode(), LEOS_INITIAL_NUM);
+                    if (oldNum != null) {
+                        Node newNumNode = XercesUtils.getFirstChild(softDeletedNewElement.getNode(), NUM);
+                        newNumNode.setTextContent(oldNum);
+                    }
+
                     compareElementContents(new ContentComparatorContext.Builder(context)
                             .withIndexOfOldElementInNewContent(indexOfSoftDeletedElementInNewContent)
                             .withNewElement(softDeletedNewElement)
@@ -327,7 +342,8 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
                             .withStartTagAttrValue(getStartTagValueForRemovedElement(softDeletedNewElement, context))
                             .build());
                 } else if (!isSoftAction(context.getNewElement().getNode(), SoftActionType.TRANSFORM) && !isSoftAction(context.getOldElement().getNode(), SoftActionType.TRANSFORM)
-                        && !context.getNewContentElements().containsKey(context.getOldElement().getTagId())) {
+                        && !context.getNewContentElements().containsKey(context.getOldElement().getTagId()) &&
+                        !isElementTransformedFrom(context.getNewContentRoot().getNode(), LEOS_SOFT_TRANS_FROM, context.getOldElement().getTagId())) {
                     //Element is added/present in old content but deleted from new content, so just display the deleted content
                     String attrValue = getStartTagValueForRemovedElementFromAncestor(context.getOldElement(), context);
                     Node node = getChangedElementContent(context.getOldContentNode(), context.getOldElement(), context.getAttrName(), attrValue);
@@ -338,7 +354,7 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
                 appendRemovedContent(context);
             }
         } else if (!context.getNewContentElements().containsKey(SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX + context.getOldElement().getParent().getTagId())
-                || !context.getOldElement().getTagId().equals(SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX + context.getOldElement().getParent().getTagId())
+                && !context.getOldElement().getTagId().equals(SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX + context.getOldElement().getParent().getTagId())
                 && (context.getNewContentElements().containsKey(SOFT_DELETE_PLACEHOLDER_ID_PREFIX + SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX + context.getOldElement().getParent().getTagId())
                 || (context.getNewContentElements().containsKey(SOFT_MOVE_PLACEHOLDER_ID_PREFIX + SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX + context.getOldElement().getParent().getTagId())))) {
             //append the soft movedTo element
@@ -369,7 +385,11 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
         }
     }
 
-    private String getStartTagValueForRemovedElement(Element newElement, ContentComparatorContext context) {
+    @Override
+    protected String getStartTagValueForRemovedElement(Element newElement, ContentComparatorContext context) {
+        if(isClonedProposalOrContribution()) {
+            super.getStartTagValueForRemovedElement(newElement, context);
+        }
         return context.getRemovedValue();
     }
 
@@ -385,6 +405,7 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
 
     @Override
     protected void appendIndentedDeletedOrMovedToContent(ContentComparatorContext context, Element element) {
+        // do nothing
     }
 
     @Override
@@ -394,5 +415,22 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
         } else {
             return super.getRemovedNumContent(context);
         }
+    }
+
+    @Override
+    protected boolean shouldBeMarkedAsAdded(ContentComparatorContext context) {
+        return !isClonedProposalOrContribution() || (!elementImpactedByIndentation(context)
+                && (context.getOldElement() == null
+                || isSoftAction(context.getNewElement().getNode(), SoftActionType.MOVE_FROM)
+                || isSoftAction(context.getNewElement().getNode(), SoftActionType.ADD)
+                || !(context.getOldElement().getTagId().equals(context.getNewElement().getTagId()))));
+    }
+
+    @Override
+    protected boolean isElementImpactedByIndention(Map<String, Element> otherContextElements, Element element) {
+        return (isElementIndentedInOtherContext(otherContextElements, element)
+                || IndentContentComparatorHelper.hasIndentedParent(otherContextElements, element)
+                || IndentContentComparatorHelper.hasIndentedChild(otherContextElements, element)
+                || IndentContentComparatorHelper.hasIndentedChild(otherContextElements, element.getParent()));
     }
 }

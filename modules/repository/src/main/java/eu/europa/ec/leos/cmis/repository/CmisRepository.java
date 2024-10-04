@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -15,15 +15,16 @@ package eu.europa.ec.leos.cmis.repository;
 
 import com.google.common.base.Stopwatch;
 import eu.europa.ec.leos.cmis.extensions.CmisDocumentExtensions;
-import eu.europa.ec.leos.cmis.mapping.CmisProperties;
 import eu.europa.ec.leos.cmis.search.SearchStrategy;
 import eu.europa.ec.leos.cmis.search.SearchStrategyProvider;
 import eu.europa.ec.leos.cmis.support.OperationContextProvider;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.LeosLegStatus;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosLegStatus;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
 import eu.europa.ec.leos.model.filter.QueryFilter;
-import eu.europa.ec.leos.repository.RepositoryContext;
+import eu.europa.ec.leos.cmis.CmisRepositoryContext;
+import eu.europa.ec.leos.repository.mapping.RepositoryProperties;
+import eu.europa.ec.leos.repository.mapping.RepositoryPropertiesMapper;
 import org.apache.chemistry.opencmis.client.api.CmisObject;
 import org.apache.chemistry.opencmis.client.api.Document;
 import org.apache.chemistry.opencmis.client.api.Folder;
@@ -42,6 +43,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.annotation.Scope;
+import org.springframework.context.annotation.ScopedProxyMode;
 import org.springframework.stereotype.Repository;
 
 import javax.inject.Provider;
@@ -58,6 +61,7 @@ import java.util.stream.Stream;
 import static eu.europa.ec.leos.cmis.support.OperationContextProvider.getMinimalContext;
 
 @Repository
+@Scope(proxyMode = ScopedProxyMode.TARGET_CLASS)
 public class CmisRepository {
 
     private static final Logger logger = LoggerFactory.getLogger(CmisRepository.class);
@@ -65,10 +69,16 @@ public class CmisRepository {
     @Autowired
     private Session cmisSession;
     @Autowired
-    private Provider<RepositoryContext> repositoryContextProvider;
+    private RepositoryPropertiesMapper repositoryPropertiesMapper;
     @Autowired
-    private CmisRepository self;
+    private Provider<CmisRepositoryContext> repositoryContextProvider;
     private static final Map<String, Long> synchronizedKeys = new ConcurrentHashMap<>();
+
+    private final CmisRepository self;
+    @Autowired
+    public CmisRepository(CmisRepository cmisRepository) {
+        this.self = cmisRepository;
+    }
 
     private SearchStrategy getSearchStrategy() {
         return SearchStrategyProvider.getSearchStrategy(cmisSession);
@@ -77,7 +87,7 @@ public class CmisRepository {
     Folder createFolder(final String path, final String name) {
         logger.trace("Creating folder... [path=" + path + ", name=" + name + "]");
         OperationContext context = getMinimalContext(cmisSession);
-        Folder parentFolder = findFolderByPath(path, context);
+        Folder parentFolder = findFolderByPath(path);
 
         Map<String, String> properties = new HashMap<>();
         properties.put(PropertyIds.OBJECT_TYPE_ID, BaseTypeId.CMIS_FOLDER.value());
@@ -88,23 +98,21 @@ public class CmisRepository {
 
     void deleteFolder(final String path) {
         logger.trace("Deleting folder... [path=" + path + "]");
-        OperationContext context = getMinimalContext(cmisSession);
-        Folder folder = findFolderByPath(path, context);
+        Folder folder = findFolderByPath(path);
         folder.deleteTree(true, UnfileObject.DELETE, true);
     }
 
     Document createDocumentFromContent(final String path, final String name, Map<String, ?> properties, final String mimeType, byte[] contentBytes) {
         logger.trace("Creating document... [path=" + path + ", name=" + name + ", mimeType=" + mimeType + "]");
-        OperationContext context = getMinimalContext(cmisSession);
 
-        Folder targetFolder = findFolderByPath(path, context);
+        Folder targetFolder = findFolderByPath(path);
         ByteArrayInputStream byteStream = new ByteArrayInputStream(contentBytes);
         ContentStream contentStream = cmisSession.getObjectFactory().createContentStream(name, (long) contentBytes.length, mimeType, byteStream);
 
         Map<String, Object> updatedProperties = new LinkedHashMap<>();
         updatedProperties.putAll(properties);
-        updatedProperties.put(CmisProperties.VERSION_TYPE.getId(), VersionType.MINOR.value());
-        updatedProperties.put(CmisProperties.VERSION_LABEL.getId(), getNextVersionLabel(VersionType.MINOR, null));
+        updatedProperties.put(repositoryPropertiesMapper.getId(RepositoryProperties.VERSION_TYPE), VersionType.MINOR.value());
+        updatedProperties.put(repositoryPropertiesMapper.getId(RepositoryProperties.VERSION_LABEL), getNextVersionLabel(VersionType.MINOR, null));
 
         return targetFolder.createDocument(updatedProperties, contentStream, VersioningState.MINOR);
     }
@@ -113,13 +121,13 @@ public class CmisRepository {
         logger.trace("Creating document from source... [sourceId=" + sourceId + "]");
         OperationContext context = getMinimalContext(cmisSession);
 
-        Folder targetFolder = findFolderByPath(path, context);
+        Folder targetFolder = findFolderByPath(path);
         Document sourceDoc = findDocumentById(sourceId, false, context);
 
         Map<String, Object> updatedProperties = new LinkedHashMap<>();
         updatedProperties.putAll(properties);
-        updatedProperties.put(CmisProperties.VERSION_TYPE.getId(), VersionType.MINOR.value());
-        updatedProperties.put(CmisProperties.VERSION_LABEL.getId(), getNextVersionLabel(VersionType.MINOR, null));
+        updatedProperties.put(repositoryPropertiesMapper.getId(RepositoryProperties.VERSION_TYPE), VersionType.MINOR.value());
+        updatedProperties.put(repositoryPropertiesMapper.getId(RepositoryProperties.VERSION_LABEL), getNextVersionLabel(VersionType.MINOR, null));
 
         return sourceDoc.copy(targetFolder, updatedProperties, VersioningState.MINOR, null, null, null, context);
     }
@@ -189,8 +197,8 @@ public class CmisRepository {
             }
         });
         updatedProperties.putAll(properties);
-        updatedProperties.put(CmisProperties.VERSION_TYPE.getId(), versionType.value());
-        updatedProperties.put(CmisProperties.VERSION_LABEL.getId(), nextVersionLabel);
+        updatedProperties.put(repositoryPropertiesMapper.getId(RepositoryProperties.VERSION_TYPE), versionType.value());
+        updatedProperties.put(repositoryPropertiesMapper.getId(RepositoryProperties.VERSION_LABEL), nextVersionLabel);
         final boolean isMajor = versionType.equals(VersionType.MAJOR) || versionType.equals(VersionType.INTERMEDIATE);
         
         try (ByteArrayInputStream byteStream = new ByteArrayInputStream(updatedDocumentBytes)) {
@@ -220,7 +228,7 @@ public class CmisRepository {
     List<Document> findDocumentsByParentPath(final String path, final String primaryType, final Set<LeosCategory> categories, final boolean descendants) {
         logger.trace("Finding documents by parent path... [path=" + path + ", primaryType=" + primaryType + ", categories=" + categories + ", descendants=" + descendants + ']');
         OperationContext context = OperationContextProvider.getOperationContext(cmisSession, "cmis:lastModificationDate DESC");
-        Folder folder = findFolderByPath(path, context);
+        Folder folder = findFolderByPath(path);
         List<Document> documents = getSearchStrategy().findDocuments(folder, primaryType, categories, descendants, false, context);
         logger.trace("Found " + documents.size() + " CMIS document(s).");
         return documents;
@@ -244,7 +252,7 @@ public class CmisRepository {
     Stream<Document> findDocumentByParentPath(final String path, final String name, final String primaryType) {
         logger.trace("Finding document by parent path... [path=" + path + ", name=" + name + ']');
         OperationContext context = getMinimalContext(cmisSession);
-        String folderId = self.findFolderIdByPath(path, context);
+        String folderId = self.findFolderIdByPath(path);
         return getSearchStrategy().findDocumentByNameAndFolder(folderId, name, primaryType, context);
     }
 
@@ -264,7 +272,7 @@ public class CmisRepository {
         return getSearchStrategy().findDocumentsByStatus(status, primaryType, context);
     }
 
-    @Deprecated //shouldn't be used. Check time difference between document.getAllVersions() VS queryFindAllVersions()
+    @Deprecated
     List<Document> findAllVersions(final String id) {
         logger.trace("Finding all document versions... [id=" + id + ']');
         OperationContext context = getMinimalContext(cmisSession);
@@ -273,7 +281,7 @@ public class CmisRepository {
         logger.trace("Found " + versions.size() + " CMIS version(s).");
         return versions;
     }
-    
+
     public List<Document> findVersionsWithoutVersionLabel(String primaryType, String docRef){
         OperationContext context = getMinimalContext(cmisSession);
         return getSearchStrategy().findVersionsWithoutVersionLabel(primaryType, docRef, context);
@@ -293,12 +301,13 @@ public class CmisRepository {
     }
 
     @Cacheable(value = "cmisRepositoryFolderCache", key = "#path")
-    public String findFolderIdByPath(String path, OperationContext context) {
-        return findFolderByPath(path, context).getId();
+    public String findFolderIdByPath(String path) {
+        return findFolderByPath(path).getId();
     }
 
-    private Folder findFolderByPath(String path, OperationContext context) {
-        CmisObject cmisObject = cmisSession.getObjectByPath(path, context);
+    Folder findFolderByPath(String path) {
+        OperationContext context = getMinimalContext(cmisSession);
+        CmisObject cmisObject = cmisSession.getObjectByPath(path);
         require(cmisObject instanceof Folder, "CMIS object referenced by path [" + path + "] is not a Folder!");
         return (Folder) cmisObject;
     }
@@ -357,7 +366,7 @@ public class CmisRepository {
         logger.trace("Finding documents by parent path... [path=$path, primaryType=$primaryType, categories=$categories, descendants=$descendants]");
         OperationContext context = OperationContextProvider.getOperationContext(cmisSession, maxResults);
 
-        String folderId = self.findFolderIdByPath(path, context);
+        String folderId = self.findFolderIdByPath(path);
         Stream<Document> documents = getSearchStrategy().findDocumentPage(folderId, primaryType, categories, descendants, false, context, startIndex, workspaceFilter);
 
         logger.trace("Found ${documents.count()} CMIS document(s).");
@@ -368,7 +377,7 @@ public class CmisRepository {
         logger.trace("Finding documents by parent path... [path=$path, primaryType=$primaryType, categories=$categories, descendants=$descendants]");
         OperationContext context = OperationContextProvider.getMinimalContext(cmisSession);
 
-        String folderId = self.findFolderIdByPath(path, context);
+        String folderId = self.findFolderIdByPath(path);
         int documentCount = getSearchStrategy().findDocumentCount(folderId, primaryType, categories, descendants, false, context, workspaceFilter);
 
         logger.trace("Found ${documentCount} CMIS document(s).");

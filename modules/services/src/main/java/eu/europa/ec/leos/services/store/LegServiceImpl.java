@@ -6,25 +6,27 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import cool.graph.cuid.Cuid;
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.LeosLegStatus;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Annex;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
-import eu.europa.ec.leos.domain.cmis.document.MediaDocument;
-import eu.europa.ec.leos.domain.cmis.document.Memorandum;
-import eu.europa.ec.leos.domain.cmis.document.Explanatory;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.AnnexMetadata;
-import eu.europa.ec.leos.domain.cmis.metadata.BillMetadata;
-import eu.europa.ec.leos.domain.cmis.metadata.MemorandumMetadata;
-import eu.europa.ec.leos.domain.cmis.metadata.ProposalMetadata;
-import eu.europa.ec.leos.domain.cmis.metadata.ExplanatoryMetadata;
 import eu.europa.ec.leos.domain.common.TocMode;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosLegStatus;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Annex;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.Explanatory;
+import eu.europa.ec.leos.domain.repository.document.FinancialStatement;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.document.MediaDocument;
+import eu.europa.ec.leos.domain.repository.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.metadata.AnnexMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.BillMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.ExplanatoryMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.FinancialStatementMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.MemorandumMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.domain.vo.LegDocumentVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
@@ -34,33 +36,38 @@ import eu.europa.ec.leos.model.xml.Element;
 import eu.europa.ec.leos.repository.store.PackageRepository;
 import eu.europa.ec.leos.repository.store.WorkspaceRepository;
 import eu.europa.ec.leos.security.LeosPermissionAuthorityMapHelper;
-import eu.europa.ec.leos.services.Annotate.AnnotateService;
+import eu.europa.ec.leos.services.annotate.AnnotateService;
 import eu.europa.ec.leos.services.compare.ContentComparatorContext;
 import eu.europa.ec.leos.services.compare.ContentComparatorService;
-import eu.europa.ec.leos.services.processor.AttachmentProcessor;
-import eu.europa.ec.leos.services.document.DocumentContentService;
+import eu.europa.ec.leos.services.compare.processor.LeosPostDiffingProcessor;
 import eu.europa.ec.leos.services.converter.ProposalConverterService;
 import eu.europa.ec.leos.services.document.AnnexService;
 import eu.europa.ec.leos.services.document.BillService;
+import eu.europa.ec.leos.services.document.DocumentContentService;
+import eu.europa.ec.leos.services.document.ExplanatoryService;
+import eu.europa.ec.leos.services.document.FinancialStatementService;
 import eu.europa.ec.leos.services.document.MemorandumService;
 import eu.europa.ec.leos.services.document.ProposalService;
-import eu.europa.ec.leos.services.document.ExplanatoryService;
+import eu.europa.ec.leos.services.exception.XmlValidationException;
 import eu.europa.ec.leos.services.export.ExportOptions;
 import eu.europa.ec.leos.services.export.ExportResource;
 import eu.europa.ec.leos.services.export.ExportVersions;
 import eu.europa.ec.leos.services.export.LegPackage;
 import eu.europa.ec.leos.services.export.RelevantElements;
 import eu.europa.ec.leos.services.export.ZipPackageUtil;
-import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
-import eu.europa.ec.leos.services.processor.rendition.HtmlRenditionProcessor;
-import eu.europa.ec.leos.services.compare.processor.PostDiffingProcessor;
+import eu.europa.ec.leos.services.processor.AttachmentProcessor;
 import eu.europa.ec.leos.services.processor.content.TableOfContentHelper;
-import eu.europa.ec.leos.services.support.XPathCatalog;
-import eu.europa.ec.leos.services.support.XmlHelper;
+import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeConfig;
 import eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeProcessor;
-import eu.europa.ec.leos.services.toc.StructureContext;
+import eu.europa.ec.leos.services.processor.rendition.HtmlRenditionProcessor;
+import eu.europa.ec.leos.services.structure.StructureContext;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
+import eu.europa.ec.leos.services.support.LeosXercesUtils;
+import eu.europa.ec.leos.services.support.XPathCatalog;
+import eu.europa.ec.leos.services.support.XercesUtils;
+import eu.europa.ec.leos.services.support.XmlHelper;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemHtmlVO;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import org.apache.commons.io.FileUtils;
@@ -72,6 +79,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
+import org.w3c.dom.Document;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 
 import javax.inject.Provider;
 import java.io.ByteArrayInputStream;
@@ -80,7 +90,8 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.UnsupportedEncodingException;
+import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -102,13 +113,22 @@ import static eu.europa.ec.leos.services.compare.ContentComparatorService.DOUBLE
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.DOUBLE_COMPARE_ORIGINAL_STYLE;
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.DOUBLE_COMPARE_REMOVED_CLASS;
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.DOUBLE_COMPARE_RETAIN_CLASS;
+import static eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor.createCoverpageEEARelevanceValueMap;
+import static eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor.createPrefaceValueMap;
 import static eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor.createValueMap;
+import static eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor.createValueMapWithoutCoverpageEEARelevance;
+import static eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor.createValueMapWithoutPreface;
+import static eu.europa.ec.leos.services.support.XercesUtils.createXercesDocument;
+import static eu.europa.ec.leos.services.support.XmlHelper.CLASS_ATTR;
+import static eu.europa.ec.leos.services.support.XmlHelper.DOC;
+import static eu.europa.ec.leos.services.support.XmlHelper.MAIN_BODY;
+import static eu.europa.ec.leos.services.support.XmlHelper.PREFACE;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 @Service
 public class LegServiceImpl implements LegService {
     private static final Logger LOG = LoggerFactory.getLogger(LegServiceImpl.class);
-    
+
     private final PackageRepository packageRepository;
     private final WorkspaceRepository workspaceRepository;
     private final AttachmentProcessor attachmentProcessor;
@@ -128,7 +148,9 @@ public class LegServiceImpl implements LegService {
     private final ExplanatoryService explanatoryService;
     private final XmlContentProcessor xmlContentProcessor;
     private final ProposalService proposalService;
+    private final FinancialStatementService financialStatementService;
     private final XPathCatalog xPathCatalog;
+    private final DocumentLanguageContext documentLanguageContext;
 
     private static final String MEDIA_DIR = "media/";
     private static final String ANNOT_FILE_EXT = ".json";
@@ -151,30 +173,33 @@ public class LegServiceImpl implements LegService {
     private static final String memoStyleSheet = LeosCategory.MEMORANDUM.name().toLowerCase() + STYLE_SHEET_EXT;
     private static final String billStyleSheet = LeosCategory.BILL.name().toLowerCase() + STYLE_SHEET_EXT;
     private static final String coverPageStyleSheet = LeosCategory.COVERPAGE.name().toLowerCase() + STYLE_SHEET_EXT;
+    private static final String financialStatementStyleSheet = LeosCategory.STAT_FINANC_LEGIS.name().toLowerCase() + STYLE_SHEET_EXT;
     private static final String explanatoryStyleSheet = "explanatory" + STYLE_SHEET_EXT;
+    private static final String RESOURCE_NOT_FOUND_MSG = "404 NOT_FOUND";
 
     public static final String FORMAT_DATE_TIME_ISO_8601 = "yyyy-MM-dd'T'HH:mm:ss.SSSXXX";
     public static final String SUGGESTION = "suggestion";
 
     @Autowired
     public LegServiceImpl(PackageRepository packageRepository,
-                   WorkspaceRepository workspaceRepository,
-                   AttachmentProcessor attachmentProcessor,
-                   XmlNodeProcessor xmlNodeProcessor,
-                   XmlNodeConfigProcessor xmlNodeConfigProcessor,
-                   AnnotateService annotateService,
-                   HtmlRenditionProcessor htmlRenditionProcessor,
-                   ProposalConverterService proposalConverterService,
-                   LeosPermissionAuthorityMapHelper authorityMapHelper,
-                   ContentComparatorService compareService,
-                   MessageHelper messageHelper,
-                   Provider<StructureContext> structureContextProvider,
-                   DocumentContentService documentContentService, BillService billService,
-                   MemorandumService memorandumService,
-                   AnnexService annexService, XmlContentProcessor xmlContentProcessor,
-                   ProposalService proposalService,
-                   XPathCatalog xPathCatalog,
-                   ExplanatoryService explanatoryService) {
+                          WorkspaceRepository workspaceRepository,
+                          AttachmentProcessor attachmentProcessor,
+                          XmlNodeProcessor xmlNodeProcessor,
+                          XmlNodeConfigProcessor xmlNodeConfigProcessor,
+                          AnnotateService annotateService,
+                          HtmlRenditionProcessor htmlRenditionProcessor,
+                          ProposalConverterService proposalConverterService,
+                          LeosPermissionAuthorityMapHelper authorityMapHelper,
+                          ContentComparatorService compareService,
+                          MessageHelper messageHelper,
+                          Provider<StructureContext> structureContextProvider,
+                          DocumentContentService documentContentService, BillService billService,
+                          MemorandumService memorandumService,
+                          AnnexService annexService, XmlContentProcessor xmlContentProcessor,
+                          ProposalService proposalService,
+                          XPathCatalog xPathCatalog,
+                          ExplanatoryService explanatoryService, FinancialStatementService financialStatementService,
+                          DocumentLanguageContext documentLanguageContext) {
         this.packageRepository = packageRepository;
         this.workspaceRepository = workspaceRepository;
         this.attachmentProcessor = attachmentProcessor;
@@ -195,13 +220,15 @@ public class LegServiceImpl implements LegService {
         this.proposalService = proposalService;
         this.xPathCatalog = xPathCatalog;
         this.explanatoryService = explanatoryService;
+        this.financialStatementService = financialStatementService;
+        this.documentLanguageContext = documentLanguageContext;
     }
 
     @Override
     public LegDocument findLastLegByVersionedReference(String path, String versionedReference) {
         return packageRepository.findLastLegByVersionedReference(path, versionedReference);
     }
-    
+
     @Override
     public List<LegDocumentVO> getLegDocumentDetailsByUserId(String userId, String proposalId, String legStatus) {
         List<LegDocumentVO> legDocumentVOs = new ArrayList<>();
@@ -268,45 +295,122 @@ public class LegServiceImpl implements LegService {
         byte[] xmlContent = content.getSource().getBytes();
         String language = proposal.getMetadata().get().getLanguage().toLowerCase();
         String docCollectionName = xmlContentProcessor.getElementValue(xmlContent, docCollectionXPath, true);
-        return docCollectionName.concat("-").concat(Cuid.createCuid()).concat("-").concat(language).concat(LEG_FILE_EXTENSION);
+        return docCollectionName.concat("-").concat(proposal.getName().substring(proposal.getName().indexOf("-") + 1, proposal.getName().lastIndexOf("."))).concat(LEG_FILE_EXTENSION);
     }
     
     private byte[] addMetadataToProposal(Proposal proposal, byte[] xmlContent) {
         ProposalMetadata metadata = proposal.getMetadata().get();
-        metadata = metadata.withObjectId(proposal.getId()).withDocVersion(proposal.getVersionLabel());
-        xmlContent = xmlNodeProcessor.setValuesInXml(xmlContent, createValueMap(metadata), xmlNodeConfigProcessor.getConfig(metadata.getCategory()));
+        metadata = metadata
+                .builder()
+                .withObjectId(proposal.getId())
+                .withDocVersion(proposal.getVersionLabel())
+                .build();
+        xmlContent = xmlNodeProcessor.setValuesInXml(xmlContent, createValueMap(metadata)
+                , xmlNodeConfigProcessor.getConfig(metadata.getCategory()));
         return xmlContent;
     }
-    
+
+    private byte[] addMetadataToProposalWithoutEEARelevanceMetadata(Proposal proposal, byte[] xmlContent) {
+        ProposalMetadata metadata = proposal.getMetadata().get();
+        metadata = metadata
+                .builder()
+                .withObjectId(proposal.getId())
+                .withDocVersion(proposal.getVersionLabel())
+                .build();
+        xmlContent = xmlNodeProcessor.setValuesInXml(xmlContent, createValueMapWithoutCoverpageEEARelevance(metadata), xmlNodeConfigProcessor.getConfig(metadata.getCategory()),
+                xmlNodeConfigProcessor.getConfig(metadata.getCategory()));
+        return xmlContent;
+    }
+
+    private byte[] addEEARelevanceMetadataToOriginalProposal(Proposal originalProposal) {
+        byte[] xmlContent = originalProposal.getContent().get().getSource().getBytes();
+        ProposalMetadata metadata = originalProposal.getMetadata().get();
+        xmlContent = xmlNodeProcessor.setValuesInXml(xmlContent, createCoverpageEEARelevanceValueMap(metadata), xmlNodeConfigProcessor.getConfig(metadata.getCategory()),
+                xmlNodeConfigProcessor.getConfig(metadata.getCategory()));
+        return xmlContent;
+    }
+
     private byte[] addMetadataToMemorandum(Memorandum memorandum, byte[] xmlContent) {
         MemorandumMetadata metadata = memorandum.getMetadata().get();
-        metadata = metadata.withObjectId(memorandum.getId()).withDocVersion(memorandum.getVersionLabel());
+        metadata = metadata
+                .builder()
+                .withObjectId(memorandum.getId())
+                .withDocVersion(memorandum.getVersionLabel())
+                .build();
         xmlContent = xmlNodeProcessor.setValuesInXml(xmlContent, createValueMap(metadata), xmlNodeConfigProcessor.getConfig(metadata.getCategory()));
         return xmlContent;
     }
     
     private byte[] addMetadataToBill(Bill bill, byte[] xmlContent) {
         BillMetadata metadata = bill.getMetadata().get();
-        metadata = metadata.withObjectId(bill.getId()).withDocVersion(bill.getVersionLabel());
+        metadata = metadata
+                .builder()
+                .withObjectId(bill.getId())
+                .withDocVersion(bill.getVersionLabel())
+                .build();
         xmlContent = xmlNodeProcessor.setValuesInXml(xmlContent, createValueMap(metadata), xmlNodeConfigProcessor.getConfig(metadata.getCategory()));
         return xmlContent;
     }
-    
+
     private byte[] addMetadataToAnnex(Annex annex, byte[] xmlContent) {
         AnnexMetadata metadata = annex.getMetadata().get();
-        metadata = metadata.withObjectId(annex.getId()).withDocVersion(annex.getVersionLabel());
+        metadata = metadata
+                .builder()
+                .withObjectId(annex.getId())
+                .withDocVersion(annex.getVersionLabel())
+                .build();
         xmlContent = xmlNodeProcessor.setValuesInXml(xmlContent, createValueMap(metadata), xmlNodeConfigProcessor.getConfig(metadata.getCategory()),
+                xmlNodeConfigProcessor.getOldPrefaceOfAnnexConfig());
+        return xmlContent;
+    }
+
+    private byte[] addMetadataToFinancialStatement(FinancialStatement financialStatement, byte[] xmlContent) {
+        FinancialStatementMetadata metadata = financialStatement.getMetadata().get();
+        metadata = metadata
+                .builder()
+                .withObjectId(financialStatement.getId())
+                .withDocVersion(financialStatement.getVersionLabel())
+                .build();
+        xmlContent = xmlNodeProcessor.setValuesInXml(xmlContent, createValueMap(metadata), xmlNodeConfigProcessor.getConfig(metadata.getCategory()),
+                xmlNodeConfigProcessor.getOldPrefaceOfAnnexConfig());
+        return xmlContent;
+    }
+
+    private byte[] addPrefaceMetadataToAnnex(Annex annex, byte[] xmlContent) {
+        AnnexMetadata metadata = annex.getMetadata().get();
+        metadata = metadata
+                .builder()
+                .withObjectId(annex.getId())
+                .withDocVersion(annex.getVersionLabel())
+                .build();
+        xmlContent = xmlNodeProcessor.setValuesInXml(xmlContent, createPrefaceValueMap(metadata), xmlNodeConfigProcessor.getConfig(metadata.getCategory()),
+                xmlNodeConfigProcessor.getOldPrefaceOfAnnexConfig());
+        return xmlContent;
+    }
+
+    private byte[] addMetadataToAnnexWithoutPreface(Annex annex, byte[] xmlContent) {
+        AnnexMetadata metadata = annex.getMetadata().get();
+        metadata = metadata
+                .builder()
+                .withObjectId(annex.getId())
+                .withDocVersion(annex.getVersionLabel())
+                .build();
+        xmlContent = xmlNodeProcessor.setValuesInXml(xmlContent, createValueMapWithoutPreface(metadata), xmlNodeConfigProcessor.getConfig(metadata.getCategory()),
                 xmlNodeConfigProcessor.getOldPrefaceOfAnnexConfig());
         return xmlContent;
     }
 
     private byte[] addMetadataToExplanatory(Explanatory explanatory, byte[] xmlContent) {
         ExplanatoryMetadata metadata = explanatory.getMetadata().get();
-        metadata = metadata.withObjectId(explanatory.getId()).withDocVersion(explanatory.getVersionLabel());
+        metadata = metadata
+                .builder()
+                .withObjectId(explanatory.getId())
+                .withDocVersion(explanatory.getVersionLabel())
+                .build();
         xmlContent = xmlNodeProcessor.setValuesInXml(xmlContent, createValueMap(metadata), xmlNodeConfigProcessor.getConfig(metadata.getCategory()));
         return xmlContent;
     }
-    
+
     /**
      * Creates the LegPackage for the given leg file.
      *
@@ -315,12 +419,13 @@ public class LegServiceImpl implements LegService {
      * @return LegPackage used to be sent to Toolbox for PDF/LegisWrite generation.
      */
     @Override
-    public LegPackage createLegPackage(File legFile, ExportOptions exportOptions) throws IOException {
+    public LegPackage createLegPackage(File legFile, ExportOptions exportOptions) throws IOException, XmlValidationException {
         // legFile will be deleted after createProposalFromLegFile(), so we save the bytes in a temporary file
         File legFileTemp = File.createTempFile("RENDITION_", ".leg");
         FileUtils.copyFile(legFile, legFileTemp);
-        
-        final DocumentVO proposalVO = proposalConverterService.createProposalFromLegFile(legFile, new DocumentVO(LeosCategory.PROPOSAL), false);
+
+        DocumentVO proposalVO = proposalConverterService.createProposalFromLegFile(legFile, false);
+
         final byte[] proposalXmlContent = proposalVO.getSource();
         ExportResource proposalExportResource = new ExportResource(LeosCategory.PROPOSAL);
         final Map<String, String> proposalRefsMap = buildProposalExportResource(proposalExportResource, proposalXmlContent);
@@ -329,11 +434,11 @@ public class LegServiceImpl implements LegService {
         final byte[] memorandumXmlContent = memorandumVO.getSource();
         final ExportResource memorandumExportResource = buildExportResourceMemorandum(proposalRefsMap, memorandumXmlContent);
         proposalExportResource.addChildResource(memorandumExportResource);
-        
+
         final DocumentVO billVO = proposalVO.getChildDocument(LeosCategory.BILL);
         final byte[] billXmlContent = billVO.getSource();
         final ExportResource billExportResource = buildExportResourceBill(proposalRefsMap, billXmlContent);
-        
+
         // add annexes to billExportResource
         final Map<String, String> attachmentIds = attachmentProcessor.getAttachmentsIdFromBill(billXmlContent);
         final List<DocumentVO> annexesVO = billVO.getChildDocuments(LeosCategory.ANNEX);
@@ -392,6 +497,7 @@ public class LegServiceImpl implements LegService {
         legPackage.addContainedFile(proposal.getVersionedReference());
         byte[] proposalContent = proposal.getContent().get().getSource().getBytes();
         String language = proposal.getMetadata().get().getLanguage();
+        documentLanguageContext.setDocumentLanguage(language);
 
         // 2. Depending on ExportOptions FileType add documents to package
         if (exportOptions.isComparisonMode() || exportOptions.isCleanVersion()) {
@@ -403,8 +509,10 @@ public class LegServiceImpl implements LegService {
                     xmlContent = getComparedContent(exportOptions);
                 } else {
                     xmlContent = xmlContentProcessor.cleanSoftActions(memorandum.getContent().get().getSource().getBytes());
+                    xmlContent = xmlContentProcessor.cleanTrackChanges(xmlContent);
                 }
-                enrichZipWithMemorandum(contentToZip, exportProposalResource, proposalRefsMap, memorandum, proposal.getMetadata().getOrNull().getRef(), xmlContent);                                
+                enrichZipWithMemorandum(contentToZip, exportProposalResource, proposalRefsMap, memorandum, proposal.getMetadata().getOrNull().getRef(), xmlContent);
+                legPackage.addContainedFile(memorandum.getVersionedReference());
             } else if (Bill.class.equals(exportOptions.getFileType())) {
                 final Bill bill = packageRepository.findDocumentByPackagePathAndName(leosPackage.getPath(),
                         proposalRefsMap.get(LeosCategory.BILL.name() + "_href"), Bill.class);
@@ -413,6 +521,7 @@ public class LegServiceImpl implements LegService {
                     xmlContent = getComparedContent(exportOptions);
                 } else {
                     xmlContent = xmlContentProcessor.cleanSoftActions(bill.getContent().get().getSource().getBytes());
+                    xmlContent = xmlContentProcessor.cleanTrackChanges(xmlContent);
                 }
                 if (exportOptions.isWithRelevantElements()) {
                     structureContextProvider.get().useDocumentTemplate(bill.getMetadata().get().getDocTemplate());
@@ -430,6 +539,19 @@ public class LegServiceImpl implements LegService {
                 exportProposalResource.addChildResource(exportBillResource);
                 addAnnexToPackage(leosPackage, contentToZip, exportOptions, exportBillResource, legPackage, proposal.getMetadata().getOrNull().getRef(), billXmlContent);
                 legPackage.addContainedFile(bill.getVersionedReference());
+            } else if (FinancialStatement.class.equals(exportOptions.getFileType())) {
+                FinancialStatement financialStatement = packageRepository.findDocumentByPackagePathAndName(leosPackage.getPath(),
+                        proposalRefsMap.get(LeosCategory.STAT_FINANC_LEGIS.name() + "_href"), FinancialStatement.class);
+                byte[] xmlContent;
+                if (exportOptions.isComparisonMode()) {
+                    xmlContent = getComparedContent(exportOptions);
+                } else {
+                    xmlContent = xmlContentProcessor.cleanSoftActions(financialStatement.getContent().get().getSource().getBytes());
+                    xmlContent = xmlContentProcessor.cleanTrackChanges(xmlContent);
+                }
+                enrichZipWithFinancialStatement(contentToZip, exportProposalResource, proposalRefsMap, financialStatement,
+                        proposal.getMetadata().getOrNull().getRef(), xmlContent);
+                legPackage.addContainedFile(financialStatement.getVersionedReference());
             } else if (Explanatory.class.equals(exportOptions.getFileType())) {
             	addExplanatoryToPackage(leosPackage, contentToZip, exportOptions, exportProposalResource, legPackage, proposal);
             } else if (Proposal.class.equals(exportOptions.getFileType())) {
@@ -441,9 +563,13 @@ public class LegServiceImpl implements LegService {
             addMemorandumToPackage(leosPackage, contentToZip, exportProposalResource, proposalRefsMap, legPackage, proposal.getMetadata().getOrNull().getRef());
             addExplanatoryToPackage(leosPackage, contentToZip, exportOptions, exportProposalResource, legPackage, proposal);
             addBillToPackage(leosPackage, contentToZip, exportOptions, exportProposalResource, proposalRefsMap, legPackage, proposal.getMetadata().getOrNull().getRef());
-            addCoverPageHtmlRendition(contentToZip, proposalContent, coverPageStyleSheet, proposal);
-            enrichZipWithToc(contentToZip);
-            enrichZipWithMedia(contentToZip, leosPackage);
+            addFinancialStatementToPackage(leosPackage, contentToZip, exportProposalResource, proposalRefsMap, legPackage, proposal.getMetadata().getOrNull().getRef());
+
+            if (exportOptions.isWithRenditions()) {
+                addCoverPageHtmlRendition(contentToZip, proposalContent, coverPageStyleSheet, proposal);
+                enrichZipWithToc(contentToZip);
+                enrichZipWithMedia(contentToZip, leosPackage);
+            }
         }
         String legPackageName = proposalRefsMap.get(XmlNodeConfigProcessor.PROPOSAL_DOC_COLLECTION).concat(LEG_FILE_EXTENSION);
         legPackage.setFile(ZipPackageUtil.zipFiles(legPackageName, contentToZip, language));
@@ -451,44 +577,131 @@ public class LegServiceImpl implements LegService {
         return legPackage;
     }
 
+    private void enrichZipWithFinancialStatement(final Map<String, Object> contentToZip, ExportResource exportProposalResource,
+                                         Map<String, String> proposalRefsMap, FinancialStatement financialStatement,
+                                         String proposalRef) {
+        ExportOptions exportOptions = exportProposalResource.getExportOptions();
+
+        byte[] xmlContent = financialStatement.getContent().get().getSource().getBytes();
+        xmlContent = addMetadataToFinancialStatement(financialStatement, xmlContent);
+        contentToZip.put(financialStatement.getName(), xmlContent);
+
+        addAnnotateToZipContent(contentToZip, financialStatement.getMetadata().get().getRef(), financialStatement.getName(), exportOptions, proposalRef);
+        addFilteredAnnotationsToZipContent(contentToZip, financialStatement.getName(), exportOptions);
+
+        if (exportOptions.isWithRenditions()) {
+            addResourceToZipContent(contentToZip, financialStatementStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
+            structureContextProvider.get().useDocumentTemplate(financialStatement.getMetadata().get().getDocTemplate());
+            final String fsTocJson = getTocAsJson(financialStatementService.getTableOfContent(financialStatement, TocMode.SIMPLIFIED_CLEAN));
+            addHtmlRendition(contentToZip, financialStatement.getName(), xmlContent, financialStatementStyleSheet, fsTocJson, proposalRef);
+        }
+
+        final ExportResource financialStatementExportResource = buildExportResourceFinancialStatement(proposalRefsMap, xmlContent);
+        exportProposalResource.addChildResource(financialStatementExportResource);
+    }
+
+    private ExportResource enrichZipWithFinancialStatement(final Map<String, Object> contentToZip, ExportResource exportProposalResource, Map<String, String> proposalRefsMap,
+                                                           FinancialStatement financialStatement, String proposalRef, byte[] xmlContent) {
+        ExportOptions exportOptions = exportProposalResource.getExportOptions();
+        contentToZip.put(financialStatement.getName(), xmlContent);
+
+        addAnnotateToZipContent(contentToZip, financialStatement.getMetadata().get().getRef(), financialStatement.getName(), exportOptions, proposalRef);
+        if (exportOptions.getFileType().equals(FinancialStatement.class)) {
+            addFilteredAnnotationsToZipContent(contentToZip, financialStatement.getName(), exportOptions);
+        }
+
+        if (!exportOptions.isComparisonMode() && exportOptions.isWithRenditions()) {
+            addResourceToZipContent(contentToZip, financialStatementStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
+            structureContextProvider.get().useDocumentTemplate(financialStatement.getMetadata().get().getDocTemplate());
+            final String fsTocJson = getTocAsJson(financialStatementService.getTableOfContent(financialStatement, TocMode.SIMPLIFIED_CLEAN));
+            addHtmlRendition(contentToZip, financialStatement.getName(), xmlContent, financialStatementStyleSheet, fsTocJson, proposalRef);
+        }
+
+        final ExportResource exportfinStmntResource = buildExportResourceFinancialStatement(proposalRefsMap, xmlContent);
+        exportfinStmntResource.setExportOptions(exportOptions);
+        exportProposalResource.addChildResource(exportfinStmntResource);
+        return exportfinStmntResource;
+    }
+
     private void addMemorandumToPackage(final LeosPackage leosPackage, final Map<String, Object> contentToZip,
                                         ExportResource exportProposalResource, final Map<String, String> proposalRefsMap,
                                         LegPackage legPackage, String proposalRef) {
         final String memorandumRef = proposalRefsMap.get(LeosCategory.MEMORANDUM.name() + "_href");
         if (!StringUtils.isEmpty(memorandumRef) && !memorandumRef.equals("#")) {
-            final Memorandum memorandum = packageRepository.findDocumentByPackagePathAndName(leosPackage.getPath(), memorandumRef, Memorandum.class);
-            enrichZipWithMemorandum(contentToZip, exportProposalResource, proposalRefsMap, memorandum, proposalRef);
-            legPackage.addContainedFile(memorandum.getVersionedReference());
+            Memorandum memorandum = null;
+            try {
+                memorandum = packageRepository.findDocumentByPackagePathAndName(leosPackage.getPath(), memorandumRef, Memorandum.class);
+            } catch (Exception ex) {
+                if(!ex.getMessage().contains(RESOURCE_NOT_FOUND_MSG)) {
+                    throw ex;
+                }
+            }
+            if(memorandum != null) {
+                enrichZipWithMemorandum(contentToZip, exportProposalResource, proposalRefsMap, memorandum, proposalRef);
+                legPackage.addContainedFile(memorandum.getVersionedReference());
+            }
         }
     }
-    
+
+    private void addFinancialStatementToPackage(final LeosPackage leosPackage, final Map<String, Object> contentToZip,
+                                        ExportResource exportProposalResource, final Map<String, String> proposalRefsMap,
+                                        LegPackage legPackage, String proposalRef) {
+        final String financialStatementRef = proposalRefsMap.get(LeosCategory.STAT_FINANC_LEGIS.name() + "_href");
+        if (!StringUtils.isEmpty(financialStatementRef) && !financialStatementRef.equals("#")) {
+            FinancialStatement financialStatement = null;
+            try {
+                financialStatement = packageRepository.findDocumentByPackagePathAndName(leosPackage.getPath(), financialStatementRef, FinancialStatement.class);
+            } catch (Exception ex) {
+                if(!ex.getMessage().contains(RESOURCE_NOT_FOUND_MSG)) {
+                    throw ex;
+                }
+            }
+            if(financialStatement != null) {
+                enrichZipWithFinancialStatement(contentToZip, exportProposalResource, proposalRefsMap, financialStatement, proposalRef);
+                legPackage.addContainedFile(financialStatement.getVersionedReference());
+            }
+        }
+    }
+
+
+
     private void addExplanatoryToPackage(final LeosPackage leosPackage, final Map<String, Object> contentToZip,
-                                   ExportOptions exportOptions, ExportResource exportProposalResource, LegPackage legPackage,
-                                   Proposal proposal) {
-    	// if we are in comparison mode, we don't need to fetch the document from CMIS, is already present in exportVersions
-        final String explanatoryId = exportOptions.isComparisonMode() || exportOptions.isCleanVersion() ? exportOptions.getExportVersions().getCurrent().getMetadata().get().getRef() : null;
-        
+                                         ExportOptions exportOptions, ExportResource exportProposalResource, LegPackage legPackage,
+                                         Proposal proposal) {
+        // if we are in comparison mode, we don't need to fetch the document from CMIS, is already present in exportVersions
+        final String explanatoryId = exportOptions.isComparisonMode() ||
+                exportOptions.isCleanVersion() &&
+                exportOptions.getExportVersions() != null ? exportOptions.getExportVersions().getCurrent().getMetadata().get().getRef() : null;
+
         byte[] proposalContent = proposal.getContent().get().getSource().getBytes();
         final Map<String, String> documentRefMap = proposalService.getExplanatoryDocumentRef(proposalContent);
-                
+
         if (!documentRefMap.isEmpty()){
             for (Map.Entry<String, String> entry : documentRefMap.entrySet()) {
                 String href = entry.getKey();
                 String id = entry.getValue();
-                Explanatory explanatory;
+                Explanatory explanatory = null;
                 if (explanatoryId == null) {
-                	explanatory = packageRepository.findDocumentByPackagePathAndName(leosPackage.getPath(), href, Explanatory.class);
+                    try {
+                        explanatory = packageRepository.findDocumentByPackagePathAndName(leosPackage.getPath(), href, Explanatory.class);
+                    } catch (Exception ex) {
+                        if(!ex.getMessage().contains(RESOURCE_NOT_FOUND_MSG)) {
+                            throw ex;
+                        }
+                    }
                 } else if(href.contains(explanatoryId)){
-                	explanatory = (Explanatory) exportOptions.getExportVersions().getCurrent();
+                    explanatory = (Explanatory) exportOptions.getExportVersions().getCurrent();
                 } else {
                     continue;
                 }
-    
-                String proposalRef = proposal.getMetadata().getOrNull().getRef();
-            	enrichZipWithExplanatory(contentToZip, exportProposalResource, explanatory, exportOptions, id, href, proposalRef);
-                legPackage.addContainedFile(explanatory.getVersionedReference());
+
+                if(explanatory != null) {
+                    String proposalRef = proposal.getMetadata().getOrNull().getRef();
+                    enrichZipWithExplanatory(contentToZip, exportProposalResource, explanatory, exportOptions, id, href, proposalRef);
+                    legPackage.addContainedFile(explanatory.getVersionedReference());
+                }
             }
-            
+
             if (explanatoryId != null) { // only if we are not in comparison mode
                 addResourceToZipContent(contentToZip, explanatoryStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
             }
@@ -496,51 +709,68 @@ public class LegServiceImpl implements LegService {
     }
 
     private void addBillToPackage(final LeosPackage leosPackage, final Map<String, Object> contentToZip,
-                                    ExportOptions exportOptions, ExportResource exportProposalResource, final Map<String, String> proposalRefsMap,
-                                    LegPackage legPackage, String proposalRef) {
+                                  ExportOptions exportOptions, ExportResource exportProposalResource, final Map<String, String> proposalRefsMap,
+                                  LegPackage legPackage, String proposalRef) {
         final String billRef = proposalRefsMap.get(LeosCategory.BILL.name() + "_href");
         if (!StringUtils.isEmpty(billRef) && !billRef.equals("#")) {
-            final Bill bill = packageRepository.findDocumentByPackagePathAndName(leosPackage.getPath(), billRef, Bill.class);
-            byte[] billXmlContent;
-            if (exportOptions.isComparisonMode()) {
-                billXmlContent = getComparedContent(exportOptions);
-            } else {
-                billXmlContent = bill.getContent().get().getSource().getBytes();
-                billXmlContent = addMetadataToBill(bill, billXmlContent);
+            Bill bill = null;
+            try {
+                bill = packageRepository.findDocumentByPackagePathAndName(leosPackage.getPath(), billRef, Bill.class);
+            } catch (Exception ex) {
+                if(!ex.getMessage().contains(RESOURCE_NOT_FOUND_MSG)) {
+                    throw ex;
+                }
             }
-            ExportResource exportBillResource = enrichZipWithBill(contentToZip, exportProposalResource, proposalRefsMap, bill, proposalRef, billXmlContent);
-            legPackage.addContainedFile(bill.getVersionedReference());
+            if(bill != null) {
+                byte[] billXmlContent;
+                if (exportOptions.isComparisonMode()) {
+                    billXmlContent = getComparedContent(exportOptions);
+                } else {
+                    billXmlContent = bill.getContent().get().getSource().getBytes();
+                    billXmlContent = addMetadataToBill(bill, billXmlContent);
+                }
+                ExportResource exportBillResource = enrichZipWithBill(contentToZip, exportProposalResource, proposalRefsMap, bill, proposalRef, billXmlContent);
+                legPackage.addContainedFile(bill.getVersionedReference());
 
-            addAnnexToPackage(leosPackage, contentToZip, exportOptions, exportBillResource, legPackage, proposalRef, billXmlContent);
+                addAnnexToPackage(leosPackage, contentToZip, exportOptions, exportBillResource, legPackage, proposalRef, billXmlContent);
+            }
         }
     }
-    
+
     private void addAnnexToPackage(final LeosPackage leosPackage, final Map<String, Object> contentToZip,
                                    ExportOptions exportOptions, ExportResource exportProposalResource, LegPackage legPackage,
                                    String proposalRef, byte[] xmlContent) {
         // if we are in comparison mode, we don't need to fetch the document from CMIS, is already present in exportVersions
-        final String annexId = exportOptions.isComparisonMode() || exportOptions.isCleanVersion() ?
-                exportOptions.getExportVersions().getCurrent().getMetadata().get().getRef()
-                : null;
-        
+        final String annexId = exportOptions.isComparisonMode() ||
+                exportOptions.isCleanVersion() &&
+                exportOptions.getExportVersions() != null ? exportOptions.getExportVersions().getCurrent().getMetadata().get().getRef() : null;
+
         final Map<String, String> attachmentIds = attachmentProcessor.getAttachmentsIdFromBill(xmlContent);
         if (!attachmentIds.isEmpty()){
             for (Map.Entry<String, String> entry : attachmentIds.entrySet()) {
                 String href = entry.getKey();
                 String id = entry.getValue();
-                Annex annex;
+                Annex annex = null;
                 if (annexId == null) {
-                    annex = packageRepository.findDocumentByPackagePathAndName(leosPackage.getPath(), href, Annex.class);
+                    try {
+                        annex = packageRepository.findDocumentByPackagePathAndName(leosPackage.getPath(), href, Annex.class);
+                    } catch (Exception ex) {
+                        if(!ex.getMessage().contains(RESOURCE_NOT_FOUND_MSG)) {
+                            throw ex;
+                        }
+                    }
                 } else if(href.contains(annexId)){
                     annex = (Annex) exportOptions.getExportVersions().getCurrent();
                 } else {
                     continue;
                 }
-    
-                enrichZipWithAnnex(contentToZip, exportProposalResource, annex, exportOptions, id, href, proposalRef);
-                legPackage.addContainedFile(annex.getVersionedReference());
+
+                if(annex != null) {
+                    enrichZipWithAnnex(contentToZip, exportProposalResource, annex, exportOptions, id, href, proposalRef);
+                    legPackage.addContainedFile(annex.getVersionedReference());
+                }
             }
-            
+
             if (annexId != null) { // only if we are not in comparison mode
                 addResourceToZipContent(contentToZip, annexStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
             }
@@ -566,13 +796,18 @@ public class LegServiceImpl implements LegService {
         byte[] xmlContent = proposal.getContent().get().getSource().getBytes();
         if(exportOptions.isComparisonMode()) {
             XmlDocument originalProposal = documentContentService.getOriginalProposal(proposal);
-            xmlContent = simpleCompareXmlContentsForClone(originalProposal, proposal).getBytes(UTF_8);
+            byte[] originalContent = addEEARelevanceMetadataToOriginalProposal((Proposal) originalProposal);
+            xmlContent = simpleCompareXmlContentsForClone(originalContent, xmlContent).getBytes(UTF_8);
         }
         List<Element> docPurposeElements = xmlContentProcessor.getElementsByTagName(xmlContent, Arrays.asList("docPurpose"), true);
         String title = !docPurposeElements.isEmpty() ?
                 xmlContentProcessor.getElementByNameAndId(xmlContent, docPurposeElements.get(0).getElementTagName(), docPurposeElements.get(0).getElementId()) :
                 null;
-        xmlContent = addMetadataToProposal(proposal, xmlContent);
+        if (exportOptions.isComparisonMode()) {
+            xmlContent = addMetadataToProposalWithoutEEARelevanceMetadata(proposal, xmlContent);
+        } else {
+            xmlContent = addMetadataToProposal(proposal, xmlContent);
+        }
         if (title != null) {
             xmlContent = xmlContentProcessor.replaceElementById(xmlContent, title, docPurposeElements.get(0).getElementId());
         }
@@ -595,7 +830,7 @@ public class LegServiceImpl implements LegService {
         addResourceToZipContent(contentToZip, "leos-toc-rendition" + JS_EXT, JS_SOURCE_PATH + "rendition/", JS_DEST_DIR);
         addResourceToZipContent(contentToZip, "leos-toc-rendition" + STYLE_SHEET_EXT, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
     }
-    
+
     private void enrichZipWithMemorandum(final Map<String, Object> contentToZip, ExportResource exportProposalResource,
                                          Map<String, String> proposalRefsMap, Memorandum memorandum,
                                          String proposalRef) {
@@ -604,21 +839,23 @@ public class LegServiceImpl implements LegService {
         byte[] xmlContent = memorandum.getContent().get().getSource().getBytes();
         xmlContent = addMetadataToMemorandum(memorandum, xmlContent);
         contentToZip.put(memorandum.getName(), xmlContent);
-        
+
         addAnnotateToZipContent(contentToZip, memorandum.getMetadata().get().getRef(), memorandum.getName(), exportOptions, proposalRef);
         addFilteredAnnotationsToZipContent(contentToZip, memorandum.getName(), exportOptions);
 
-        addResourceToZipContent(contentToZip, memoStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
-        structureContextProvider.get().useDocumentTemplate(memorandum.getMetadata().get().getDocTemplate());
-        final String memoTocJson = getTocAsJson(memorandumService.getTableOfContent(memorandum, TocMode.SIMPLIFIED_CLEAN));
-        addHtmlRendition(contentToZip, memorandum.getName(), xmlContent, memoStyleSheet, memoTocJson);
-        
+        if (exportOptions.isWithRenditions()) {
+            addResourceToZipContent(contentToZip, memoStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
+            structureContextProvider.get().useDocumentTemplate(memorandum.getMetadata().get().getDocTemplate());
+            final String memoTocJson = getTocAsJson(memorandumService.getTableOfContent(memorandum, TocMode.SIMPLIFIED_CLEAN));
+            addHtmlRendition(contentToZip, memorandum.getName(), xmlContent, memoStyleSheet, memoTocJson, proposalRef);
+        }
+
         final ExportResource memorandumExportResource = buildExportResourceMemorandum(proposalRefsMap, xmlContent);
         exportProposalResource.addChildResource(memorandumExportResource);
     }
 
     private ExportResource enrichZipWithMemorandum(final Map<String, Object> contentToZip, ExportResource exportProposalResource, Map<String, String> proposalRefsMap,
-            Memorandum memorandum, String proposalRef, byte[] xmlContent) {
+                                                   Memorandum memorandum, String proposalRef, byte[] xmlContent) {
         ExportOptions exportOptions = exportProposalResource.getExportOptions();
         contentToZip.put(memorandum.getName(), xmlContent);
 
@@ -627,11 +864,11 @@ public class LegServiceImpl implements LegService {
             addFilteredAnnotationsToZipContent(contentToZip, memorandum.getName(), exportOptions);
         }
 
-        if (!exportOptions.isComparisonMode()) {
+        if (!exportOptions.isComparisonMode() && exportOptions.isWithRenditions()) {
             addResourceToZipContent(contentToZip, memoStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
             structureContextProvider.get().useDocumentTemplate(memorandum.getMetadata().get().getDocTemplate());
             final String memorandumTocJson = getTocAsJson(memorandumService.getTableOfContent(memorandum, TocMode.SIMPLIFIED_CLEAN));
-            addHtmlRendition(contentToZip, memorandum.getName(), xmlContent, memoStyleSheet, memorandumTocJson);
+            addHtmlRendition(contentToZip, memorandum.getName(), xmlContent, memoStyleSheet, memorandumTocJson, proposalRef);
         }
 
         final ExportResource exportMemorandumResource = buildExportResourceMemorandum(proposalRefsMap, xmlContent);
@@ -650,14 +887,14 @@ public class LegServiceImpl implements LegService {
             addFilteredAnnotationsToZipContent(contentToZip, bill.getName(), exportOptions);
         }
 
-        if(!exportOptions.isComparisonMode()) {
+        if (!exportOptions.isComparisonMode() && exportOptions.isWithRenditions()) {
             addResourceToZipContent(contentToZip, billStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
             structureContextProvider.get().useDocumentTemplate(bill.getMetadata().get().getDocTemplate());
             final String billTocJson = getTocAsJson(billService.getTableOfContent(bill, TocMode.SIMPLIFIED_CLEAN));
             final String coverPage = exportProposalResource.getComponentId(XmlNodeConfigProcessor.DOC_REF_COVER);
-            addHtmlRendition(contentToZip, bill.getName(), xmlContent, billStyleSheet, billTocJson);
+            addHtmlRendition(contentToZip, bill.getName(), xmlContent, billStyleSheet, billTocJson, proposalRef);
         }
-        
+
         final ExportResource exportBillResource = buildExportResourceBill(proposalRefsMap, xmlContent);
         exportBillResource.setExportOptions(exportOptions);
         exportProposalResource.addChildResource(exportBillResource);
@@ -702,9 +939,11 @@ public class LegServiceImpl implements LegService {
                 .withDocuwriteExport(isDocuwrite)
                 .build());
 
-        PostDiffingProcessor postDiffingProcessor = new PostDiffingProcessor();
+        LeosPostDiffingProcessor postDiffingProcessor = new LeosPostDiffingProcessor();
         diffResult = postDiffingProcessor.adjustSoftActionDoubleDiffing(diffResult);
         diffResult = postDiffingProcessor.adjustTagsDiffing(diffResult);
+        diffResult = postDiffingProcessor.adjustDeletedElements(diffResult, DOUBLE_COMPARE_REMOVED_CLASS + DOUBLE_COMPARE_ORIGINAL_STYLE, DOUBLE_COMPARE_ADDED_CLASS + DOUBLE_COMPARE_ORIGINAL_STYLE);
+        diffResult = postDiffingProcessor.adjustDeletedElements(diffResult, DOUBLE_COMPARE_REMOVED_CLASS + DOUBLE_COMPARE_INTERMEDIATE_STYLE, DOUBLE_COMPARE_ADDED_CLASS + DOUBLE_COMPARE_INTERMEDIATE_STYLE);
         return diffResult;
     }
 
@@ -720,10 +959,11 @@ public class LegServiceImpl implements LegService {
                 .withThreeWayDiff(false)
                 .withDocuwriteExport(isDocuwrite)
                 .build());
-        PostDiffingProcessor postDiffingProcessor = new PostDiffingProcessor();
+        LeosPostDiffingProcessor postDiffingProcessor = new LeosPostDiffingProcessor();
         diffResult = postDiffingProcessor.adjustSoftActionDiffing(diffResult);
         diffResult = postDiffingProcessor.adjustTagsDiffing(diffResult);
         diffResult = postDiffingProcessor.adjustSoftRootSubParagraph(diffResult);
+        diffResult = postDiffingProcessor.adjustDeletedElements(diffResult, DOUBLE_COMPARE_REMOVED_CLASS, DOUBLE_COMPARE_ADDED_CLASS);
         return diffResult;
     }
 
@@ -735,6 +975,7 @@ public class LegServiceImpl implements LegService {
             xmlContent = getComparedContent(exportOptions);
         } else if(exportOptions.isCleanVersion()){
             xmlContent = xmlContentProcessor.cleanSoftActions(annex.getContent().get().getSource().getBytes());
+            xmlContent = xmlContentProcessor.cleanTrackChanges(xmlContent);
         } else {
             xmlContent = annex.getContent().get().getSource().getBytes();
             xmlContent = addMetadataToAnnex(annex, xmlContent);
@@ -745,32 +986,33 @@ public class LegServiceImpl implements LegService {
             xmlContent = addCommentsMetadata(exportOptions.getComments(), xmlContent);
         }
         contentToZip.put(annex.getName(), xmlContent);
-        
+
         addAnnotateToZipContent(contentToZip, annex.getMetadata().get().getRef(), annex.getName(), exportOptions, proposalRef);
         if (exportOptions.getFileType().equals(Annex.class)) {
             addFilteredAnnotationsToZipContent(contentToZip, annex.getName(), exportOptions);
         }
 
-        if (!exportOptions.isComparisonMode()) {
+        if (!exportOptions.isComparisonMode() && exportOptions.isWithRenditions()) {
             addResourceToZipContent(contentToZip, annexStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
             structureContextProvider.get().useDocumentTemplate(annex.getMetadata().get().getDocTemplate());
             final String annexTocJson = getTocAsJson(annexService.getTableOfContent(annex, TocMode.SIMPLIFIED_CLEAN));
-            addHtmlRendition(contentToZip, annex.getName(), xmlContent, annexStyleSheet, annexTocJson);
+            addHtmlRendition(contentToZip, annex.getName(), xmlContent, annexStyleSheet, annexTocJson, proposalRef);
         }
-        
+
         int docNumber = annex.getMetadata().get().getIndex();
         final ExportResource annexExportResource = buildExportResourceAnnex(docNumber, resourceId, href, xmlContent);
         exportBillResource.addChildResource(annexExportResource);
     }
 
     private void enrichZipWithExplanatory(final Map<String, Object> contentToZip, ExportResource exportBillResource,
-                                    Explanatory explanatory, ExportOptions exportOptions, String resourceId, String href,
-                                    String proposalRef) {
+                                          Explanatory explanatory, ExportOptions exportOptions, String resourceId, String href,
+                                          String proposalRef) {
         byte[] xmlContent;
         if(exportOptions.isComparisonMode()){
             xmlContent = getComparedContent(exportOptions);
         } else if(exportOptions.isCleanVersion()){
             xmlContent = xmlContentProcessor.cleanSoftActions(explanatory.getContent().get().getSource().getBytes());
+            xmlContent = xmlContentProcessor.cleanTrackChanges(xmlContent);
         } else {
             xmlContent = explanatory.getContent().get().getSource().getBytes();
             xmlContent = addMetadataToExplanatory(explanatory, xmlContent);
@@ -787,22 +1029,23 @@ public class LegServiceImpl implements LegService {
             addFilteredAnnotationsToZipContent(contentToZip, explanatory.getName(), exportOptions);
         }
 
-        if (!exportOptions.isComparisonMode()) {
+        if (!exportOptions.isComparisonMode() && exportOptions.isWithRenditions()) {
             addResourceToZipContent(contentToZip, explanatoryStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
             structureContextProvider.get().useDocumentTemplate(explanatory.getMetadata().get().getDocTemplate());
             final String explanatoryTocJson = getTocAsJson(explanatoryService.getTableOfContent(explanatory, TocMode.SIMPLIFIED_CLEAN));
-            addHtmlRendition(contentToZip, explanatory.getName(), xmlContent, explanatoryStyleSheet, explanatoryTocJson);
+            addHtmlRendition(contentToZip, explanatory.getName(), xmlContent, explanatoryStyleSheet, explanatoryTocJson, proposalRef);
         }
 
         int docNumber = 0;
         final ExportResource explanatoryExportResource = buildExportResourceExplanatory(docNumber, resourceId, href, xmlContent);
         exportBillResource.addChildResource(explanatoryExportResource);
     }
-    
+
     private List<TableOfContentItemHtmlVO> buildTocHtml(List<TableOfContentItemVO> tableOfContents) {
         List<TableOfContentItemHtmlVO> tocHtml = new ArrayList<>();
         for (TableOfContentItemVO item : tableOfContents) {
-            String name = TableOfContentHelper.buildItemCaption(item, TableOfContentHelper.DEFAULT_CAPTION_MAX_SIZE, messageHelper);
+            String name = TableOfContentHelper.buildItemCaption(item, TableOfContentHelper.DEFAULT_CAPTION_MAX_SIZE, messageHelper,
+                    documentLanguageContext.getDocumentLanguage());
             TableOfContentItemHtmlVO itemHtml = new TableOfContentItemHtmlVO(name, "#" + item.getId());
             if (item.getChildItems().size() > 0) {
                 itemHtml.setChildren(buildTocHtml(item.getChildItems()));
@@ -811,7 +1054,7 @@ public class LegServiceImpl implements LegService {
         }
         return tocHtml;
     }
-    
+
     private String getTocAsJson(List<TableOfContentItemVO> tableOfContent) {
         final String json;
         try {
@@ -831,23 +1074,29 @@ public class LegServiceImpl implements LegService {
         config.putAll(xmlNodeConfigProcessor.getProposalComponentsConfig(LeosCategory.BILL, "href"));
         config.putAll(xmlNodeConfigProcessor.getProposalComponentsConfig(LeosCategory.COUNCIL_EXPLANATORY, "xml:id"));
         config.putAll(xmlNodeConfigProcessor.getProposalComponentsConfig(LeosCategory.COUNCIL_EXPLANATORY, "href"));
+        config.putAll(xmlNodeConfigProcessor.getProposalComponentsConfig(LeosCategory.STAT_FINANC_LEGIS, "xml:id"));
+        config.putAll(xmlNodeConfigProcessor.getProposalComponentsConfig(LeosCategory.STAT_FINANC_LEGIS, "href"));
         config.putAll(xmlNodeConfigProcessor.getConfig(LeosCategory.PROPOSAL));
 
         Map<String, String> proposalRefsMap = xmlNodeProcessor.getValuesFromXml(xmlContent,
                 new String[]{XmlNodeConfigProcessor.PROPOSAL_DOC_COLLECTION, XmlNodeConfigProcessor.DOC_REF_COVER,
+                        LeosCategory.COUNCIL_EXPLANATORY.name() + "_xml:id",
+                        LeosCategory.COUNCIL_EXPLANATORY.name() + "_href",
                         LeosCategory.MEMORANDUM.name() + "_xml:id",
                         LeosCategory.MEMORANDUM.name() + "_href",
                         LeosCategory.BILL.name() + "_xml:id",
-                        LeosCategory.BILL.name() + "_href"
+                        LeosCategory.BILL.name() + "_href",
+                        LeosCategory.STAT_FINANC_LEGIS.name() + "_xml:id",
+                        LeosCategory.STAT_FINANC_LEGIS.name() + "_href"
                 },
                 config);
-        
+
         exportResource.setResourceId(proposalRefsMap.get(XmlNodeConfigProcessor.PROPOSAL_DOC_COLLECTION));
         exportResource.setComponentsIdsMap(Collections.singletonMap(XmlNodeConfigProcessor.DOC_REF_COVER,
                 proposalRefsMap.get(XmlNodeConfigProcessor.DOC_REF_COVER)));
         return proposalRefsMap;
     }
-    
+
     private ExportResource buildExportResourceMemorandum(Map<String, String> proposalRefsMap, byte[] xmlContent) {
         ExportResource memorandumExportResource = new ExportResource(LeosCategory.MEMORANDUM);
         memorandumExportResource.setResourceId(proposalRefsMap.get(LeosCategory.MEMORANDUM.name() + "_xml:id"));
@@ -867,7 +1116,7 @@ public class LegServiceImpl implements LegService {
     private ExportResource buildExportResourceExplanatory(int docNumber, String resourceId, byte[] xmlContent) {
         return buildExportResourceExplanatory(docNumber, resourceId, null, xmlContent);
     }
-    
+
     private ExportResource buildExportResourceBill(Map<String, String> proposalRefsMap, byte[] xmlContent) {
         ExportResource billExportResource = new ExportResource(LeosCategory.BILL);
         billExportResource.setResourceId(proposalRefsMap.get(LeosCategory.BILL.name() + "_xml:id"));
@@ -875,7 +1124,7 @@ public class LegServiceImpl implements LegService {
         billExportResource.setComponentsIdsMap(getCoverPage(LeosCategory.BILL, xmlContent));
         return billExportResource;
     }
-    
+
     private ExportResource buildExportResourceAnnex(int docNumber, String resourceId, String href, byte[] xmlContent) {
         ExportResource annexExportResource = new ExportResource(LeosCategory.ANNEX);
         annexExportResource.setResourceId(resourceId);
@@ -883,6 +1132,14 @@ public class LegServiceImpl implements LegService {
         annexExportResource.setDocNumber(docNumber);
         annexExportResource.setComponentsIdsMap(getCoverPage(LeosCategory.ANNEX, xmlContent));
         return annexExportResource;
+    }
+
+    private ExportResource buildExportResourceFinancialStatement(Map<String, String> proposalRefsMap, byte[] xmlContent) {
+        ExportResource finStmntExportResource = new ExportResource(LeosCategory.STAT_FINANC_LEGIS);
+        finStmntExportResource.setResourceId(proposalRefsMap.get(LeosCategory.STAT_FINANC_LEGIS.name() + "_xml:id"));
+        finStmntExportResource.setHref(proposalRefsMap.get(LeosCategory.STAT_FINANC_LEGIS.name() + "_href"));
+        finStmntExportResource.setComponentsIdsMap(getCoverPage(LeosCategory.STAT_FINANC_LEGIS, xmlContent));
+        return finStmntExportResource;
     }
 
     private ExportResource buildExportResourceAnnex(int docNumber, String resourceId, byte[] xmlContent) {
@@ -900,7 +1157,7 @@ public class LegServiceImpl implements LegService {
         return Collections.singletonMap(XmlNodeConfigProcessor.DOC_REF_COVER,
                 refsMap.get(XmlNodeConfigProcessor.DOC_REF_COVER));
     }
-    
+
     private void enrichZipWithMedia(final Map<String, Object> contentToZip, LeosPackage leosPackage) {
         final List<MediaDocument> mediaDocs = packageRepository.findDocumentsByPackagePath(leosPackage.getPath(), MediaDocument.class, true);
         for (MediaDocument mediaDoc : mediaDocs) {
@@ -908,7 +1165,7 @@ public class LegServiceImpl implements LegService {
             contentToZip.put(MEDIA_DIR + mediaDoc.getName(), byteContent);
         }
     }
-    
+
     @Override
     public LegDocument createLegDocument(String proposalId, String jobId, LegPackage legPackage, LeosLegStatus status) throws IOException {
         LOG.trace("Creating Leg Document for Package... [documentId={}]", proposalId);
@@ -917,17 +1174,30 @@ public class LegServiceImpl implements LegService {
     }
 
     @Override
-    public LegDocument updateLegDocument(String id, byte[] content) {
-        return packageRepository.updateLegDocument(id, LeosLegStatus.FILE_READY, content, VersionType.INTERMEDIATE,
+    public LegDocument addLegDocument(String packageName, String legFileName, List<String> milestoneComments, byte[] content, LeosLegStatus status,
+            List<String> containedDocuments) throws IOException {
+        LOG.trace("Adding Leg Document for Package... [packageName ={}]", packageName);
+        return packageRepository.createLegDocumentFromContent(packageName, legFileName,"", milestoneComments, content, status, containedDocuments);
+    }
+
+    @Override
+    public LegDocument updateLegDocument(String id, byte[] content, LeosLegStatus legStatus) {
+        return packageRepository.updateLegDocument(id, legStatus, content, VersionType.INTERMEDIATE,
                 "Milestone is updated");
     }
 
     @Override
-    public LegDocument updateLegDocument(String id, LeosLegStatus status) {
+    public LegDocument updateLegDocument(String ref, String id, LeosLegStatus status) {
         LOG.trace("Updating Leg document status... [id={}, status={}]", id, status.name());
-        return packageRepository.updateLegDocument(id, status);
+        return packageRepository.updateLegDocument(ref, id, status);
     }
-    
+
+    @Override
+    public LegDocument updateLegDocument(String ref, String id, List<String> containedDocuments) {
+        LOG.trace("Updating Leg document contained documents... [id={}]", id);
+        return packageRepository.updateLegDocument(ref, id, containedDocuments);
+    }
+
     @Override
     public LegDocument updateLegDocument(String id, byte[] pdfJobZip, byte[] wordJobZip) {
         LOG.trace("Updating Leg document with id={} status to {} and content with pdf and word renditions", id, LeosLegStatus.FILE_READY.name());
@@ -937,53 +1207,62 @@ public class LegServiceImpl implements LegService {
             return packageRepository.updateLegDocument(document.getId(), LeosLegStatus.FILE_READY, content, VersionType.INTERMEDIATE, "Milestone is now validated");
         } catch (Exception e) {
             LOG.error("Error while updating the content of the Leg Document with id=" + id, e);
-            return packageRepository.updateLegDocument(document.getId(), LeosLegStatus.FILE_ERROR);
+            return packageRepository.updateLegDocument(document.getMilestoneRef(), document.getId(), LeosLegStatus.FILE_ERROR);
         }
     }
-    
+
+    @Override
+    public LegDocument updateLegDocumentFeedbackAnnotations(String proposalRef, String legFileName, String documentRef, String documentName, ExportOptions exportOptions) throws IOException {
+        LeosPackage clonedPackage = packageRepository.findPackageByDocumentRef(proposalRef, Proposal.class);
+        LegDocument legDocument = packageRepository.findDocumentByPackagePathAndName(clonedPackage.getPath(), legFileName, LegDocument.class);
+        Map<String, Object> legContent = ZipPackageUtil.unzipByteArray(legDocument.getContent().get().getSource().getBytes());
+
+        addFeedbackAnnotateToZipContent(legContent, documentRef, documentName, exportOptions, proposalRef, legFileName);
+
+        return this.updateLegDocument(legDocument.getId(), ZipPackageUtil.zipByteArray(legContent), legDocument.getStatus());
+    }
+
     @Override
     public LegDocument findLegDocumentById(String id) {
         LOG.trace("Finding Leg Document by id... [documentId={}]", id);
         return packageRepository.findLegDocumentById(id, true);
     }
-    
+
     @Override
     public LegDocument findLegDocumentByAnyDocumentIdAndJobId(String documentId, String jobId) {
         LOG.trace("Finding Leg Document by proposal id and job id... [proposalId={}, jobId={}]", documentId, jobId);
-        LeosPackage leosPackage = packageRepository.findPackageByDocumentId(documentId);
-        List<LegDocument> legDocuments = packageRepository.findDocumentsByPackageId(leosPackage.getId(), LegDocument.class, false, false);
-        return legDocuments.stream()
-                .filter(legDocument -> jobId.equals(legDocument.getJobId()))
-                .findAny()
-                .orElse(null);
+        LegDocument legDocument = packageRepository.findLegDocumentById(documentId, true);
+        return legDocument;
     }
-    
+
     @Override
     public List<LegDocument> findLegDocumentByStatus(LeosLegStatus leosLegStatus) {
         return packageRepository.findDocumentsByStatus(leosLegStatus, LegDocument.class);
     }
-    
+
     @Override
     public List<LegDocument> findLegDocumentByProposal(String proposalId) {
         LeosPackage leosPackage = packageRepository.findPackageByDocumentId(proposalId);
         return packageRepository.findDocumentsByPackageId(leosPackage.getId(), LegDocument.class, false, false);
     }
-    
+
     private byte[] updateContentWithPdfAndWordRenditions(byte[] pdfJobZip, byte[] wordJobZip, Content content) throws IOException {
         Map<String, Object> legContent = ZipPackageUtil.unzipByteArray(content.getSource().getBytes());
         addPdfRendition(pdfJobZip, legContent);
         addWordRenditions(wordJobZip, legContent);
         return ZipPackageUtil.zipByteArray(legContent);
     }
-    
+
     private void addPdfRendition(byte[] pdfJobZip, Map<String, Object> legContent) throws IOException {
         Map.Entry<String, Object> neededEntry = unzipJobResult(pdfJobZip).entrySet().stream()
-                .filter(pdfEntry -> !pdfEntry.getKey().endsWith("_pdfa.pdf"))
+                .filter(pdfEntry -> pdfEntry.getKey().endsWith("_pdfa.pdf"))
                 .findAny()
-                .orElseThrow(() -> new FileNotFoundException("Pdf rendition not found in the pdf document job file"));
-        legContent.put(PDF_RENDITION + neededEntry.getKey(), neededEntry.getValue());
+                .orElseThrow(() -> new FileNotFoundException("Pdfa rendition not found in the pdf document job file"));
+
+        String fileName = neededEntry.getKey().replace("_pdfa", "");
+        legContent.put(PDF_RENDITION + fileName, neededEntry.getValue());
     }
-    
+
     private void addWordRenditions(byte[] wordJobZip, Map<String, Object> legContent) throws IOException {
         List<String> wordEntries = new ArrayList<>();
         unzipJobResult(wordJobZip).entrySet().stream()
@@ -996,7 +1275,7 @@ public class LegServiceImpl implements LegService {
             throw new FileNotFoundException("No word rendition found in the word document job file");
         }
     }
-    
+
     private Map<String, Object> unzipJobResult(byte[] jobZip) throws IOException {
         Map<String, Object> jobContent = ZipPackageUtil.unzipByteArray(jobZip);
         for (Map.Entry<String, Object> entry : jobContent.entrySet()) {
@@ -1006,11 +1285,14 @@ public class LegServiceImpl implements LegService {
         }
         throw new FileNotFoundException("The job result zip file is not present in the job file");
     }
-    
+
     private byte[] getFileContent(File file) throws IOException {
         try (InputStream is = new FileInputStream(file)) {
             byte[] content = new byte[(int) file.length()];
-            is.read(content);
+            int bytesRead = is.read(content);
+            if(bytesRead == 0){
+                LOG.debug("Zero bytes read!");
+            }
             return content;
         }
     }
@@ -1022,76 +1304,104 @@ public class LegServiceImpl implements LegService {
         }
         byte[] coverPageContent = xmlContentProcessor.getCoverPageContentForRendition(proposalContent);
         addResourceToZipContent(contentToZip, coverPageStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
-        try {
-            RenderedDocument htmlDocument = new RenderedDocument();
-            htmlDocument.setContent(new ByteArrayInputStream(coverPageContent));
-            htmlDocument.setStyleSheetName(styleSheetName);
-            String htmlName = HTML_RENDITION + XmlNodeConfigProcessor.DOC_REF_COVER + ".html";
-            contentToZip.put(htmlName, htmlRenditionProcessor.processCoverPage(htmlDocument).getBytes("UTF-8"));
+        RenderedDocument htmlDocument = new RenderedDocument();
+        htmlDocument.setContent(new ByteArrayInputStream(coverPageContent));
+        htmlDocument.setStyleSheetName(styleSheetName);
+        String htmlName = HTML_RENDITION + XmlNodeConfigProcessor.DOC_REF_COVER + ".html";
+        contentToZip.put(htmlName, htmlRenditionProcessor.processCoverPage(htmlDocument).getBytes(UTF_8));
 
-            structureContextProvider.get().useDocumentTemplate(proposal.getMetadata().get().getDocTemplate());
-            final String coverPageTocJson = getTocAsJson(proposalService.getCoverPageTableOfContent(proposal, TocMode.SIMPLIFIED_CLEAN));
-            String xmlDocumentName = XmlNodeConfigProcessor.DOC_REF_COVER + ".xml";
-            addCoverPageTocHtmlRendition(contentToZip, styleSheetName, coverPageContent, coverPageTocJson, xmlDocumentName);
-        } catch (UnsupportedEncodingException exception) {
-            throw new IllegalStateException("UnsupportedEncodingException while processing cover page ", exception);
-        }
+        structureContextProvider.get().useDocumentTemplate(proposal.getMetadata().get().getDocTemplate());
+        final String coverPageTocJson = getTocAsJson(proposalService.getCoverPageTableOfContent(proposal, TocMode.SIMPLIFIED_CLEAN));
+        String xmlDocumentName = XmlNodeConfigProcessor.DOC_REF_COVER + ".xml";
+        addCoverPageTocHtmlRendition(contentToZip, styleSheetName, coverPageContent, coverPageTocJson, xmlDocumentName);
     }
 
     private void addCoverPageTocHtmlRendition(Map<String, Object> contentToZip, String styleSheetName, byte[] coverPageContent, String coverPageTocJson, String xmlDocumentName) {
-        try {
-            // Build toc_docName.js file
-            RenderedDocument tocHtmlDocument = new RenderedDocument();
-            tocHtmlDocument.setContent(new ByteArrayInputStream(coverPageContent));
-            tocHtmlDocument.setStyleSheetName(styleSheetName);
-            final String tocJsName = xmlDocumentName.substring(0, xmlDocumentName.indexOf(".xml")) + "_toc" + ".js";
-            final String tocJsFile = JS_DEST_DIR + tocJsName;
-            contentToZip.put(tocJsFile, htmlRenditionProcessor.processJsTemplate(coverPageTocJson).getBytes("UTF-8"));
+        // Build toc_docName.js file
+        RenderedDocument tocHtmlDocument = new RenderedDocument();
+        tocHtmlDocument.setContent(new ByteArrayInputStream(coverPageContent));
+        tocHtmlDocument.setStyleSheetName(styleSheetName);
+        final String tocJsName = xmlDocumentName.substring(0, xmlDocumentName.indexOf(".xml")) + "_toc" + ".js";
+        final String tocJsFile = JS_DEST_DIR + tocJsName;
+        contentToZip.put(tocJsFile, htmlRenditionProcessor.processJsTemplate(coverPageTocJson).getBytes(UTF_8));
 
-            //build html_docName_toc.html
-            tocHtmlDocument = new RenderedDocument();
-            tocHtmlDocument.setContent(new ByteArrayInputStream(coverPageContent));
-            tocHtmlDocument.setStyleSheetName(styleSheetName);
-            String tocHtmlFile = HTML_RENDITION + xmlDocumentName;
-            tocHtmlFile = tocHtmlFile.substring(0, tocHtmlFile.indexOf(".xml")) + "_toc" + ".html";
-            contentToZip.put(tocHtmlFile, htmlRenditionProcessor.processCoverPageTocTemplate(tocHtmlDocument, tocJsName).getBytes("UTF-8"));
-        } catch (UnsupportedEncodingException exception) {
-            throw new IllegalStateException("UnsupportedEncodingException while processing document " + xmlDocumentName, exception);
-        }
+        //build html_docName_toc.html
+        tocHtmlDocument = new RenderedDocument();
+        tocHtmlDocument.setContent(new ByteArrayInputStream(coverPageContent));
+        tocHtmlDocument.setStyleSheetName(styleSheetName);
+        String tocHtmlFile = HTML_RENDITION + xmlDocumentName;
+        tocHtmlFile = tocHtmlFile.substring(0, tocHtmlFile.indexOf(".xml")) + "_toc" + ".html";
+        contentToZip.put(tocHtmlFile, htmlRenditionProcessor.processCoverPageTocTemplate(tocHtmlDocument, tocJsName).getBytes(UTF_8));
     }
 
-    private void addHtmlRendition(Map<String, Object> contentToZip, String xmlDocumentName, byte[] xmlContent, String styleSheetName, String tocJson) {
-        try {
-            RenderedDocument htmlDocument = new RenderedDocument();
+    private void addHtmlRendition(Map<String, Object> contentToZip, String xmlDocumentName, byte[] xmlContent, String styleSheetName, String tocJson, String proposalRef) {
+        RenderedDocument htmlDocument = new RenderedDocument();
+        htmlDocument.setStyleSheetName(styleSheetName);
+        String htmlName = HTML_RENDITION + xmlDocumentName.replaceAll(".xml", ".html");
+        String trackChangesCss = this.createTrackChangesCss(xmlContent, proposalRef);
+
+        //build html_docName_toc.html
+        RenderedDocument tocHtmlDocument = new RenderedDocument();
+
+        // Build toc_docName.js file
+        RenderedDocument tocHtmlDocumentJS = new RenderedDocument();
+
+        if (xmlDocumentName.startsWith(XmlHelper.STAT_FINANC_LEGIS)) {
+            Document document = XercesUtils.createXercesDocument(xmlContent);
+            byte[] htmlRenditionContent = LeosXercesUtils.wrapWithPageOrientationDivs(document);
+            htmlDocument.setContent(new ByteArrayInputStream(htmlRenditionContent));
+            tocHtmlDocument.setContent(new ByteArrayInputStream(htmlRenditionContent));
+            tocHtmlDocumentJS.setContent(new ByteArrayInputStream(htmlRenditionContent));
+        } else {
             htmlDocument.setContent(new ByteArrayInputStream(xmlContent));
-            htmlDocument.setStyleSheetName(styleSheetName);
-            String htmlName = HTML_RENDITION + xmlDocumentName.replaceAll(".xml", ".html");
-            contentToZip.put(htmlName, htmlRenditionProcessor.processTemplate(htmlDocument).getBytes("UTF-8"));
-        } catch (UnsupportedEncodingException exception) {
-            throw new IllegalStateException("UnsupportedEncodingException while processing document " + xmlDocumentName, exception);
-        }
-        
-        try {
-            // Build toc_docName.js file
-            RenderedDocument tocHtmlDocument = new RenderedDocument();
             tocHtmlDocument.setContent(new ByteArrayInputStream(xmlContent));
-            tocHtmlDocument.setStyleSheetName(styleSheetName);
-            final String tocJsName = xmlDocumentName.substring(0, xmlDocumentName.indexOf(".xml")) + "_toc" + ".js";
-            final String tocJsFile = JS_DEST_DIR + tocJsName;
-            contentToZip.put(tocJsFile, htmlRenditionProcessor.processJsTemplate(tocJson).getBytes("UTF-8"));
-            
-            //build html_docName_toc.html
-            tocHtmlDocument = new RenderedDocument();
-            tocHtmlDocument.setContent(new ByteArrayInputStream(xmlContent));
-            tocHtmlDocument.setStyleSheetName(styleSheetName);
-            String tocHtmlFile = HTML_RENDITION + xmlDocumentName;
-            tocHtmlFile = tocHtmlFile.substring(0, tocHtmlFile.indexOf(".xml")) + "_toc" + ".html";
-            contentToZip.put(tocHtmlFile, htmlRenditionProcessor.processTocTemplate(tocHtmlDocument, tocJsName).getBytes("UTF-8"));
-        } catch (UnsupportedEncodingException exception) {
-            throw new IllegalStateException("UnsupportedEncodingException while processing document " + xmlDocumentName, exception);
+            tocHtmlDocumentJS.setContent(new ByteArrayInputStream(xmlContent));
         }
+        contentToZip.put(htmlName, htmlRenditionProcessor.processTemplate(htmlDocument, trackChangesCss).getBytes(UTF_8));
+
+        tocHtmlDocumentJS.setStyleSheetName(styleSheetName);
+        final String tocJsName = xmlDocumentName.substring(0, xmlDocumentName.indexOf(".xml")) + "_toc" + ".js";
+        final String tocJsFile = JS_DEST_DIR + tocJsName;
+        contentToZip.put(tocJsFile, htmlRenditionProcessor.processJsTemplate(tocJson).getBytes(UTF_8));
+
+        tocHtmlDocument.setStyleSheetName(styleSheetName);
+        String tocHtmlFile = HTML_RENDITION + xmlDocumentName;
+        tocHtmlFile = tocHtmlFile.substring(0, tocHtmlFile.indexOf(".xml")) + "_toc" + ".html";
+        contentToZip.put(tocHtmlFile, htmlRenditionProcessor.processTocTemplate(tocHtmlDocument, tocJsName, trackChangesCss).getBytes(UTF_8));
     }
-    
+
+    private String createTrackChangesCss(byte[] xmlContent, String proposalRef) {
+        Document document = createXercesDocument(xmlContent);
+        NodeList elements = XercesUtils.getElementsByXPath(document, xPathCatalog.getXPathTrackChanges());
+        List<String> usersId = new ArrayList();
+        for (int i = 0; i < elements.getLength(); i++) {
+            Node element = elements.item(i);
+            String userId = element.getAttributes().getNamedItem("leos:uid").getNodeValue();
+            if (userId != null && !usersId.contains(userId)) {
+                usersId.add(userId);
+            }
+        }
+        String trackChangesCss = "<style id=\"docTcStyle\">\n";
+        for (int i = 0; i < usersId.size(); i++) {
+            String userId = usersId.get(i);
+            String userIdColor[] = this.generateColors(String.join("", Collections.nCopies(5, userId)) + proposalRef);
+            trackChangesCss += "akomantoso [leos\\:uid='" + userId + "'] { color: " + userIdColor[0] + "; }\n";
+            trackChangesCss += "akomantoso [leos\\:uid='" + userId + "']:hover { background-color: " + userIdColor[1] + "; }\n";
+            trackChangesCss += "akomantoso tr[leos\\:uid='" + userId + "'] { background-color: " + userIdColor[1] + "; }\n";
+        }
+        trackChangesCss += "</style>";
+        return trackChangesCss;
+    }
+
+    private String[] generateColors(String valueToHash) {
+        BigInteger hashCode = BigInteger.valueOf(0);
+        for (int i = 0; i < valueToHash.length(); i++) {
+            hashCode = BigInteger.valueOf(valueToHash.charAt(i)).add(hashCode.shiftLeft(5).subtract(hashCode));
+        }
+        int hue = hashCode.abs().remainder(BigInteger.valueOf(360)).intValue();
+        return new String[]{"hsl(" + hue + ", 100%, 35%)", "hsl(" + hue + ", 100%, 90%)"};
+    }
+
     /**
      * Add resource to exported .leg file in renditions/html/css or js folder
      */
@@ -1103,7 +1413,7 @@ public class LegServiceImpl implements LegService {
             LOG.error("Error occurred while getting styles ", io);
         }
     }
-    
+
     /**
      * Calls service to get Annotations per document
      */
@@ -1120,6 +1430,83 @@ public class LegServiceImpl implements LegService {
         }
     }
 
+    private void addFeedbackAnnotateToZipContent(Map<String, Object> contentToZip, String ref, String docName, ExportOptions exportOptions, String proposalRef, String legFileName) {
+        try {
+            if (exportOptions.isWithFeedbackAnnotations()) {
+                String annotations = getAnnotationsFromZipContent(contentToZip, docName);
+                String feedbackAnnotations = annotateService.getFeedbackAnnotations(ref, legFileName, proposalRef);
+                feedbackAnnotations = processAnnotations(feedbackAnnotations, exportOptions);
+                annotations = addFeedbackAnnotations(annotations, feedbackAnnotations);
+                final byte[] xmlAnnotationContent = annotations.getBytes(UTF_8);
+                String annotFilename = creatAnnotationFileName(docName);
+                contentToZip.remove(annotFilename);
+                contentToZip.put(annotFilename, xmlAnnotationContent);
+            }
+        } catch(Exception e) {
+            LOG.error("Exception occurred while adding annotations in LEG ", e);
+        }
+    }
+
+    @Override
+    public String removePermissionsStoredAnnotations(String storedFeedbackAnnotations) {
+        if (storedFeedbackAnnotations == null || storedFeedbackAnnotations.equals("")) {
+            return storedFeedbackAnnotations;
+        }
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode storedJson = mapper.readTree(storedFeedbackAnnotations);
+            JsonNode storedAnnots = storedJson.get("rows");
+            for (final JsonNode storedAnnot : storedAnnots) {
+                JsonNode permissions = storedAnnot.get("permissions");
+                ((ObjectNode) permissions).putArray("update").removeAll();
+                ((ObjectNode) permissions).putArray("delete").removeAll();
+                ((ObjectNode) permissions).putArray("admin").removeAll();
+            }
+            return mapper.writeValueAsString(storedJson);
+        } catch (Exception e) {
+            LOG.debug("Could not remove permissions on stored annotations", e);
+        }
+        return storedFeedbackAnnotations;
+    }
+
+    private int countFeedbacksToBeSent(String feedbackAnnotations, String storedFeedbackAnnotations) throws JsonProcessingException {
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode json = mapper.readTree(feedbackAnnotations);
+        JsonNode annots = json.get("rows");
+        JsonNode storedAnnots;
+        if (storedFeedbackAnnotations == null || storedFeedbackAnnotations.equals("")) {
+            storedAnnots = mapper.readTree("[]");
+        } else {
+            JsonNode storedJson = mapper.readTree(storedFeedbackAnnotations);
+            storedAnnots = storedJson.get("rows");
+        }
+        int count = 0;
+        for (final JsonNode annot : annots) {
+            String annotId = annot.get("id").textValue();
+            boolean added = false;
+            for (final JsonNode storedAnnot : storedAnnots) {
+                if (annotId.equals(storedAnnot.get("id").textValue())) {
+                    added = true;
+                    break;
+                }
+            }
+            if (!added) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private String getAnnotationsFromZipContent(Map<String, Object> contentToZip, String docName) throws JsonProcessingException {
+        String fileName = creatAnnotationFileName(docName);
+        byte[] annotationsExisting = (byte[]) contentToZip.get(fileName);
+        if(annotationsExisting != null) {
+            return new String(annotationsExisting, UTF_8);
+        }
+        return StringUtils.EMPTY;
+    }
+
+
     public void addFilteredAnnotationsToZipContent(Map<String, Object> contentToZip, String docName, ExportOptions exportOptions) {
         if (exportOptions.isWithFilteredAnnotations()) {
             try {
@@ -1135,18 +1522,6 @@ public class LegServiceImpl implements LegService {
 
     private String creatAnnotationFileName(String docName) {
         return MEDIA_DIR + ANNOT_FILE_PREFIX + docName + ANNOT_FILE_EXT;
-    }
-    
-    private void setComponentsRefs(LeosCategory leosCategory, final ExportResource exportResource, byte[] xmlContent) {
-        Map<String, String> componentMap = xmlNodeProcessor.getValuesFromXml(xmlContent,
-                new String[]{XmlNodeConfigProcessor.DOC_REF_COVER},
-                xmlNodeConfigProcessor.getConfig(leosCategory));
-        exportResource.setComponentsIdsMap(componentMap);
-    }
-    
-    private byte[] getContent(XmlDocument xmlDocument) {
-        final Content content = xmlDocument.getContent().getOrError(() -> "xml content is required!");
-        return content.getSource().getBytes();
     }
 
     private byte[] addRelevantElements(ExportOptions exportOptions, String currentVersion, byte[] xmlContent) {
@@ -1208,8 +1583,10 @@ public class LegServiceImpl implements LegService {
             legPackageZipFile = ZipPackageUtil.zipFiles(System.currentTimeMillis() + ".zip", legPackageZipContent, "");
             return FileUtils.readFileToByteArray(legPackageZipFile);
         } finally {
-            if ((legPackageZipFile != null) && (legPackageZipFile.exists())) {
-                legPackageZipFile.delete();
+            if (legPackageZipFile != null && legPackageZipFile.exists()) {
+                if(!legPackageZipFile.delete()){
+                    LOG.info("File not deleted {}", legPackageZipFile.toPath());
+                }
             }
         }
     }
@@ -1240,22 +1617,27 @@ public class LegServiceImpl implements LegService {
         //1. Add Proposal to package
         final Proposal proposal = workspaceRepository.findDocumentById(proposalId, Proposal.class, true);
         final Map<String, String> proposalRefsMap = enrichZipWithProposalForClone(contentToZip, exportProposalResource, proposal);
+        legPackage.addContainedFile(proposal.getVersionedReference());
         byte[] proposalContent = proposal.getContent().get().getSource().getBytes();
         String language = proposal.getMetadata().get().getLanguage();
-        //2. Add Bill to pacakge
-
         //2. Add Bill to package
         Bill bill = packageRepository.findDocumentByPackagePathAndName(leosPackage.getPath(),
                 proposalRefsMap.get(LeosCategory.BILL.name() + "_href"), Bill.class);
 
         byte[] xmlContent = bill.getContent().get().getSource().getBytes();
+        if (exportOptions.isWithTrackChangesAnonymization()) {
+            xmlContent = xmlContentProcessor.anonymizeTrackChanges(xmlContent);
+        }
         if(exportOptions.isComparisonMode()) {
             XmlDocument originalBill = documentContentService.getOriginalBill(bill);
             xmlContent = simpleCompareXmlContentsForClone(originalBill, bill).getBytes(UTF_8);
+            // LEOS-6022: Cleaning attachments' diffing classes in contents after comparison
+            xmlContent = XmlHelper.cleanDiffingClassesForTag(xmlContent, XmlHelper.ATTACHMENTS, Arrays.asList(CONTENT_ADDED_CLASS, CONTENT_REMOVED_CLASS));
+            xmlContent = XmlHelper.cleanDiffingClassesForTag(xmlContent, XmlHelper.PREFACE, Arrays.asList(CONTENT_ADDED_CLASS, CONTENT_REMOVED_CLASS));
         } else if (exportOptions.isCleanVersion()) {
             xmlContent = xmlContentProcessor.cleanSoftActions(xmlContent);
+            xmlContent = xmlContentProcessor.cleanTrackChanges(xmlContent);
         }
-
         xmlContent = addMetadataToBill(bill, xmlContent);
 
         ExportResource exportBillResource = enrichZipWithBillForClone(contentToZip, exportProposalResource,
@@ -1270,12 +1652,22 @@ public class LegServiceImpl implements LegService {
         addMemorandumToPackageForClone(leosPackage, contentToZip, exportProposalResource, proposalRefsMap, legPackage,
                 proposal.getMetadata().getOrNull().getRef());
 
-        //5. Add toc and media
-        enrichZipWithToc(contentToZip);
-        enrichZipWithMedia(contentToZip, leosPackage);
+        //5. Add financial statement to package
+        addFinancialStatementToPackage(leosPackage, contentToZip, exportProposalResource, proposalRefsMap, legPackage,
+                proposal.getMetadata().getOrNull().getRef());
 
-        //6. Add Cover page rendition
-        addCoverPageHtmlRendition(contentToZip, proposalContent, coverPageStyleSheet, proposal);
+        if (exportOptions.isWithRenditions()) {
+            //6. Add toc and media
+            enrichZipWithToc(contentToZip);
+            enrichZipWithMedia(contentToZip, leosPackage);
+
+            //6. Add Cover page rendition
+            if (exportOptions.isComparisonMode()) {
+                XmlDocument originalProposal = documentContentService.getOriginalProposal(proposal);
+                proposalContent = simpleCompareXmlContentsForClone(originalProposal, proposal).getBytes(UTF_8);
+            }
+            addCoverPageHtmlRendition(contentToZip, proposalContent, coverPageStyleSheet, proposal);
+        }
 
         legPackage.setFile(ZipPackageUtil.zipFiles(proposalRefsMap.get(XmlNodeConfigProcessor.PROPOSAL_DOC_COLLECTION) + ".leg",
                 contentToZip, language));
@@ -1287,6 +1679,18 @@ public class LegServiceImpl implements LegService {
     private String simpleCompareXmlContentsForClone(XmlDocument originalContent, XmlDocument currentContent) {
         String originalCompareXml = originalContent.getContent().get().getSource().toString();
         String currentCompareXml = currentContent.getContent().get().getSource().toString();
+
+        return compareService.compareContents(new ContentComparatorContext.Builder(originalCompareXml, currentCompareXml)
+                .withAttrName(ATTR_NAME)
+                .withRemovedValue(CONTENT_REMOVED_CLASS)
+                .withAddedValue(CONTENT_ADDED_CLASS)
+                .withDisplayRemovedContentAsReadOnly(Boolean.TRUE)
+                .build());
+    }
+
+    private String simpleCompareXmlContentsForClone(byte[] originalContent, byte[] currentContent) {
+        String originalCompareXml = new String(originalContent, UTF_8);
+        String currentCompareXml = new String(currentContent, UTF_8);
 
         return compareService.compareContents(new ContentComparatorContext.Builder(originalCompareXml, currentCompareXml)
                 .withAttrName(ATTR_NAME)
@@ -1308,10 +1712,13 @@ public class LegServiceImpl implements LegService {
             }
         }
 
-        addResourceToZipContent(contentToZip, billStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
-        structureContextProvider.get().useDocumentTemplate(bill.getMetadata().get().getDocTemplate());
-        final String billTocJson = getTocAsJson(billService.getTableOfContent(bill, TocMode.SIMPLIFIED_CLEAN));
-        addHtmlRendition(contentToZip, bill.getName(), xmlContent, billStyleSheet, billTocJson);
+        if (exportOptions.isWithRenditions()) {
+            addResourceToZipContent(contentToZip, billStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
+            structureContextProvider.get().useDocumentTemplate(bill.getMetadata().get().getDocTemplate());
+            final String billTocJson = getTocAsJson(billService.getTableOfContent(bill, TocMode.SIMPLIFIED_CLEAN));
+
+            addHtmlRendition(contentToZip, bill.getName(), xmlContent, billStyleSheet, billTocJson, proposalRef);
+        }
 
         final ExportResource exportBillResource = buildExportResourceBill(proposalRefsMap, xmlContent);
         exportBillResource.setExportOptions(exportOptions);
@@ -1320,8 +1727,8 @@ public class LegServiceImpl implements LegService {
     }
 
     private void addAnnexToPackageForClone(final LeosPackage leosPackage, final Map<String, Object> contentToZip,
-                                   ExportOptions exportOptions, ExportResource exportProposalResource, LegPackage legPackage,
-                                   String proposalRef, byte[] xmlContent) {
+                                           ExportOptions exportOptions, ExportResource exportProposalResource, LegPackage legPackage,
+                                           String proposalRef, byte[] xmlContent) {
 
         final Map<String, String> attachmentIds = attachmentProcessor.getAttachmentsIdFromBill(xmlContent);
         if (!attachmentIds.isEmpty()) {
@@ -1338,16 +1745,19 @@ public class LegServiceImpl implements LegService {
     }
 
     private void enrichZipWithAnnexForClone(final Map<String, Object> contentToZip, ExportResource exportBillResource,
-                                    Annex annex, ExportOptions exportOptions, String resourceId, String href,
-                                    String proposalRef) {
+                                            Annex annex, ExportOptions exportOptions, String resourceId, String href,
+                                            String proposalRef) {
         byte[] xmlContent = annex.getContent().get().getSource().getBytes();
-        if(exportOptions.isComparisonMode()) {
+        xmlContent = addPrefaceMetadataToAnnex(annex, xmlContent);
+        if(exportOptions.isComparisonMode() && !annex.getClonedFrom().isEmpty()) {
             XmlDocument originalAnnex = documentContentService.getOriginalAnnex(annex);
             xmlContent = simpleCompareXmlContentsForClone(originalAnnex, annex).getBytes(UTF_8);
         } else if (exportOptions.isCleanVersion()) {
             xmlContent = xmlContentProcessor.cleanSoftActions(xmlContent);
+            xmlContent = xmlContentProcessor.cleanTrackChanges(xmlContent);
         }
-        xmlContent = addMetadataToAnnex(annex, xmlContent);
+        xmlContent = addMetadataToAnnexWithoutPreface(annex, xmlContent);
+
         contentToZip.put(annex.getName(), xmlContent);
         if(exportOptions.isWithAnnotations()) {
             addAnnotateToZipContentForClone(contentToZip, annex.getMetadata().get().getRef(), annex.getName(), proposalRef, exportOptions);
@@ -1356,10 +1766,20 @@ public class LegServiceImpl implements LegService {
             }
         }
 
-        addResourceToZipContent(contentToZip, annexStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
-        structureContextProvider.get().useDocumentTemplate(annex.getMetadata().get().getDocTemplate());
-        final String annexTocJson = getTocAsJson(annexService.getTableOfContent(annex, TocMode.SIMPLIFIED_CLEAN));
-        addHtmlRendition(contentToZip, annex.getName(), xmlContent, annexStyleSheet, annexTocJson);
+        if (exportOptions.isWithRenditions()) {
+            addResourceToZipContent(contentToZip, annexStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
+            structureContextProvider.get().useDocumentTemplate(annex.getMetadata().get().getDocTemplate());
+            final String annexTocJson = getTocAsJson(annexService.getTableOfContent(annex, TocMode.SIMPLIFIED_CLEAN));
+            if (annex.getClonedFrom().isEmpty() && exportOptions.isComparisonMode()) {
+                try {
+                    xmlContent = xmlContentProcessor.setAttributeForAllChildren(xmlContent, DOC, Arrays.asList(MAIN_BODY, PREFACE), CLASS_ATTR, CONTENT_ADDED_CLASS);
+                } catch (Exception e) {
+                    LOG.debug("Error while setting class attribute on new annex");
+                }
+                contentToZip.put(annex.getName(), xmlContent);
+            }
+            addHtmlRendition(contentToZip, annex.getName(), xmlContent, annexStyleSheet, annexTocJson, proposalRef);
+        }
 
         int docNumber = annex.getMetadata().get().getIndex();
         final ExportResource annexExportResource = buildExportResourceAnnex(docNumber, resourceId, href, xmlContent);
@@ -1367,27 +1787,28 @@ public class LegServiceImpl implements LegService {
     }
 
     private void addMemorandumToPackageForClone(final LeosPackage leosPackage, final Map<String, Object> contentToZip,
-                                        ExportResource exportProposalResource, final Map<String, String> proposalRefsMap,
-                                        LegPackage legPackage, String proposalRef) {
+                                                ExportResource exportProposalResource, final Map<String, String> proposalRefsMap,
+                                                LegPackage legPackage, String proposalRef) {
         final Memorandum memorandum = packageRepository.findDocumentByPackagePathAndName(leosPackage.getPath(), proposalRefsMap.get(LeosCategory.MEMORANDUM.name() + "_href"), Memorandum.class);
         enrichZipWithMemorandumForClone(contentToZip, exportProposalResource, proposalRefsMap, memorandum, proposalRef);
         legPackage.addContainedFile(memorandum.getVersionedReference());
     }
 
     private void enrichZipWithMemorandumForClone(final Map<String, Object> contentToZip, ExportResource exportProposalResource,
-                                         Map<String, String> proposalRefsMap, Memorandum memorandum,
-                                         String proposalRef) {
+                                                 Map<String, String> proposalRefsMap, Memorandum memorandum,
+                                                 String proposalRef) {
         ExportOptions exportOptions = exportProposalResource.getExportOptions();
 
         byte[] xmlContent = memorandum.getContent().get().getSource().getBytes();
         if(exportOptions.isComparisonMode()) {
-            XmlDocument originalMemorandum= documentContentService.getOriginalMemorandum(memorandum);
+            XmlDocument originalMemorandum = documentContentService.getOriginalMemorandum(memorandum);
             xmlContent = simpleCompareXmlContentsForClone(originalMemorandum, memorandum).getBytes(UTF_8);
         } else if (exportOptions.isCleanVersion()) {
             xmlContent = xmlContentProcessor.cleanSoftActions(xmlContent);
+            xmlContent = xmlContentProcessor.cleanTrackChanges(xmlContent);
         }
-
         xmlContent = addMetadataToMemorandum(memorandum, xmlContent);
+
         contentToZip.put(memorandum.getName(), xmlContent);
         if (exportOptions.isWithAnnotations()) {
             addAnnotateToZipContentForClone(contentToZip, memorandum.getMetadata().get().getRef(), memorandum.getName(), proposalRef, exportOptions);
@@ -1396,10 +1817,12 @@ public class LegServiceImpl implements LegService {
             }
         }
 
-        addResourceToZipContent(contentToZip, memoStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
-        structureContextProvider.get().useDocumentTemplate(memorandum.getMetadata().get().getDocTemplate());
-        final String memoTocJson = getTocAsJson(memorandumService.getTableOfContent(memorandum, TocMode.SIMPLIFIED_CLEAN));
-        addHtmlRendition(contentToZip, memorandum.getName(), xmlContent, memoStyleSheet, memoTocJson);
+        if (exportOptions.isWithRenditions()) {
+            addResourceToZipContent(contentToZip, memoStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
+            structureContextProvider.get().useDocumentTemplate(memorandum.getMetadata().get().getDocTemplate());
+            final String memoTocJson = getTocAsJson(memorandumService.getTableOfContent(memorandum, TocMode.SIMPLIFIED_CLEAN));
+            addHtmlRendition(contentToZip, memorandum.getName(), xmlContent, memoStyleSheet, memoTocJson, proposalRef);
+        }
 
         final ExportResource memorandumExportResource = buildExportResourceMemorandum(proposalRefsMap, xmlContent);
         exportProposalResource.addChildResource(memorandumExportResource);
@@ -1421,6 +1844,7 @@ public class LegServiceImpl implements LegService {
         JsonNode json = mapper.readTree(annotations);
         JsonNode rootNode = json.get("rows");
         Iterator<JsonNode> itr = rootNode.elements();
+        LOG.debug("Processing " + rootNode.size() + " annotations");
         List<JsonNode> modifiedList = new ArrayList<JsonNode>();
         itr.forEachRemaining(node -> {
             if (!exportOptions.isWithSuggestions() && node.findValue("tags").get(0).textValue().equalsIgnoreCase(SUGGESTION)) {
@@ -1453,6 +1877,55 @@ public class LegServiceImpl implements LegService {
         return mapper.writeValueAsString(json);
     }
 
+    private String addFeedbackAnnotations(String annotations, String feedbackAnnotations) throws JsonProcessingException {
+        if (StringUtils.isBlank(feedbackAnnotations)) {
+            LOG.debug("Didn't find any feedback annotations in DB");
+            return annotations;
+        }
+
+        if (StringUtils.isBlank(annotations)) {
+            LOG.debug("Didn't find any feedback annotations in LEG");
+            return feedbackAnnotations;
+        }
+
+        ObjectMapper mapper = new ObjectMapper();
+
+        JsonNode json = mapper.readTree(annotations);
+        ArrayNode rowsNode = (ArrayNode) json.get("rows");
+        LOG.debug("Found " + rowsNode.size() + " feedback annotations in LEG");
+
+        JsonNode jsonFeedback = mapper.readTree(feedbackAnnotations);
+        ArrayNode rowsNodeFeedback = (ArrayNode) jsonFeedback.get("rows");
+        LOG.debug("Found " + rowsNodeFeedback.size() + " feedback annotations in DB");
+
+        Iterator<JsonNode> itrFeedback = rowsNodeFeedback.elements();
+        List<JsonNode> filteredList = new ArrayList<JsonNode>();
+        itrFeedback.forEachRemaining((node) -> {
+            if(!isPresent(rowsNode, node)) {
+                filteredList.add(node);
+            }
+        });
+
+        LOG.debug("Added " + filteredList.size() + " feedback annotations from DB");
+        rowsNode.addAll(filteredList);
+
+        ((ObjectNode) json).put("rows", rowsNode);
+        ((ObjectNode) json).put("total", rowsNode.size());
+        LOG.debug("New list of feedbacks now contains " + rowsNode.size() + " feedback annotations");
+
+        return mapper.writeValueAsString(json);
+    }
+
+    private boolean isPresent(ArrayNode arrayNode, JsonNode node) {
+        for(int i = 0; i < arrayNode.size(); i++) {
+            if(node.get("id") != null && arrayNode.get(i).get("id") != null &&
+                    node.get("id").textValue().equals(arrayNode.get(i).get("id").textValue())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void anonymizePermission(JsonNode permissions, String permissionName, String entityText) {
         try {
             ArrayNode arrayNode = ((ArrayNode) (permissions.get(permissionName)));
@@ -1463,5 +1936,48 @@ public class LegServiceImpl implements LegService {
         } catch (Exception e) {
             LOG.error("Error while anonymize a permission with name" + permissionName, e);
         }
+    }
+
+    @Override
+    public String storeLegDocumentTemporary(final LegDocument legDocument) {
+        final byte[] legBytes = legDocument.getContent().getOrNull().getSource().getBytes();
+        return this.annotateService.createTemporaryAnnotations(legBytes, "");
+    }
+
+    @Override
+    public String storeLegDocumentTemporary(final byte[] bytes) {
+        return this.annotateService.createTemporaryAnnotations(bytes, "");
+    }
+
+    @Override
+    public String getFeedbackAnnotationsFromLeg(String legFileName, String documentRef, String proposalRef) throws IOException {
+        String annotFileName = "media/annot_" + documentRef + ".xml.json";
+        try {
+            LeosPackage leosPackage = packageRepository.findPackageByDocumentRef(proposalRef, Proposal.class);
+            LegDocument legDocument = packageRepository.findDocumentByPackagePathAndName(leosPackage.getPath(), legFileName,
+                    LegDocument.class);
+
+            Map<String, Object> legContent = ZipPackageUtil.unzipByteArray(legDocument.getContent().getOrNull().getSource().getBytes());
+            if (legContent.containsKey(annotFileName)) {
+                byte[] annotFileContent = (byte[]) legContent.get(annotFileName);
+                return new String(annotFileContent, StandardCharsets.UTF_8);
+            }
+        } catch (Exception e) {
+            LOG.info("Error while getting annotations in LEG file {}", legFileName);
+            throw new IOException("Error while getting annotations in LEG file", e);
+        }
+        return "";
+    }
+
+    @Override
+    public int countFeedbacksToBeSentOnContribution(String ref, String proposalRef, String legFileName) {
+        try {
+            String feedbackLegAnnotations = getFeedbackAnnotationsFromLeg(legFileName, ref, proposalRef);
+            String feedbackAnnotations = annotateService.getFeedbackAnnotations(ref, legFileName, proposalRef);
+            return countFeedbacksToBeSent(feedbackAnnotations, feedbackLegAnnotations);
+        } catch(Exception e) {
+            LOG.error("Exception occurred", e);
+        }
+        return 0;
     }
 }

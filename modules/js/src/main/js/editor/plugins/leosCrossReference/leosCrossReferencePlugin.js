@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -18,12 +18,13 @@ define(function leosCrossReferencePluginModule(require) {
     // load module dependencies
     var CKEDITOR = require("promise!ckEditor");
     var pluginTools = require("plugins/pluginTools");
+    var leosPluginUtils = require("plugins/leosPluginUtils");
     var jsTree = require("jsTree");
     var dialogDefinition = require("./leosCrossReferenceDialog");
-    var leosCrossReferenceWidget = require("./leosCrossReferenceWidget");
     var leosCommandStateHandler = require("plugins/leosCommandStateHandler/leosCommandStateHandler");
     
     var pluginName = "leosCrossReference";
+    var widgetName = "leosCrossReferenceWidget";
 
     var pluginDefinition = {
         icons : 'leoscrossreference',
@@ -35,13 +36,27 @@ define(function leosCrossReferencePluginModule(require) {
             pluginTools.addDialog(dialogDefinition.dialogName, dialogDefinition.initializeDialog);
             
             // adds widget
-            editor.widgets.add(leosCrossReferenceWidget.name, leosCrossReferenceWidget.config);
+            editor.widgets.add(widgetName, {
+                inline: true,
+                requires: "leosWidgetPlugin",
+                allowedContent: "mref[id,data-akn-name],ref[id,data-akn-name,href]",
+                template: '<mref id="" data-akn-name="mref"></mref>',
+                dialog: "leosCrossReferenceDialog",
+
+                upcast: function upcast(element, data) {
+                    var refConfig = leosPluginUtils.getRefConfig(editor);
+                    if(!refConfig || !refConfig.internalRef) {
+                        return false;
+                    }
+                    return (element.attributes["data-akn-name"] === "mref");
+                },
+            });
             
             editor.ui.add('LeosCrossReference', CKEDITOR.UI_BUTTON, {
                 label : 'Internal-reference',
                 title : 'Internal reference',
                 toolbar : 'ref,20',
-                command : leosCrossReferenceWidget.name
+                command : widgetName
             });
             
             editor.on('selectionChange', _onSelectionChange);
@@ -50,7 +65,11 @@ define(function leosCrossReferencePluginModule(require) {
     };
     
     function _onSelectionChange(event) {
-        leosCommandStateHandler.changeCommandState(event, leosCrossReferenceWidget.name, null, true);
+        leosCommandStateHandler.changeCommandState(event, widgetName, null, true);
+        var refConfig = leosPluginUtils.getRefConfig(event.editor);
+        if(!refConfig || !refConfig.internalRef) {
+            event.editor.getCommand(widgetName).setState(CKEDITOR.TRISTATE_DISABLED);
+        }
     }
 
     var transformationConfig = {

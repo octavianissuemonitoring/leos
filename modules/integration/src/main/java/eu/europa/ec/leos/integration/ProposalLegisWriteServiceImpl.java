@@ -48,25 +48,28 @@ public class ProposalLegisWriteServiceImpl implements LegisWriteService {
             HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(map, headers);
             ResponseEntity<ByteArrayResource> response = restTemplate.exchange(uri, HttpMethod.POST, requestEntity, ByteArrayResource.class);
 
-            if (response.getBody() != null) {
-                return response.getBody().getByteArray();
+            ByteArrayResource body = response.getBody();
+            if (body != null) {
+                return body.getByteArray();
             }
 
             LOG.error("Empty response from the external service LegisWrite");
             throw new IllegalStateException("Empty response from the external service LegisWrite");
 
         } catch(Exception e){
-            LOG.error("Exception while calling external service LegisWrite", e);
-            throw e;
+            throw new Exception("Exception while calling external service LegisWrite", e);
         }
     }
 
     private ByteArrayResource convertFileToByteArray(File legFile) throws IOException {
         byte[] bytesArray = new byte[(int) legFile.length()];
 
-        FileInputStream fis = new FileInputStream(legFile);
-        fis.read(bytesArray); //read file into bytes[]
-        fis.close();
+        try(FileInputStream fis = new FileInputStream(legFile)) {
+            int bytesRead = fis.read(bytesArray); //read file into bytes[]
+            if(bytesRead == 0 && LOG.isWarnEnabled()){
+                LOG.warn("No bytes were red from the file");
+            }
+        }
 
         return new ByteArrayResource(bytesArray);
     }

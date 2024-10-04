@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,21 +14,25 @@
 package eu.europa.ec.leos.ui.view;
 
 import com.vaadin.server.VaadinServletService;
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.compare.ContentComparatorContext;
 import eu.europa.ec.leos.services.compare.ContentComparatorService;
 import eu.europa.ec.leos.services.document.DocumentContentService;
 import eu.europa.ec.leos.services.document.TransformationService;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
-import eu.europa.ec.leos.services.compare.processor.PostDiffingProcessor;
+import eu.europa.ec.leos.services.compare.processor.LeosPostDiffingProcessor;
+import eu.europa.ec.leos.services.support.LeosXercesUtils;
+import eu.europa.ec.leos.services.support.XercesUtils;
+import eu.europa.ec.leos.services.support.XmlHelper;
 import eu.europa.ec.leos.web.support.UrlBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.w3c.dom.Document;
 
 import java.util.HashMap;
 
@@ -40,6 +44,7 @@ import static eu.europa.ec.leos.services.compare.ContentComparatorService.DOUBLE
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.DOUBLE_COMPARE_ORIGINAL_STYLE;
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.DOUBLE_COMPARE_REMOVED_CLASS;
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.DOUBLE_COMPARE_RETAIN_CLASS;
+import static eu.europa.ec.leos.services.support.XmlHelper.UTF_8;
 
 @Component
 @Scope("prototype")
@@ -70,7 +75,11 @@ public abstract class ComparisonDelegate<T extends XmlDocument> {
     }
     
     public String getMarkedContent(T oldVersion, T newVersion) {
-        return getComparedContent(oldVersion, newVersion);
+        String markedContent = getComparedContent(oldVersion, newVersion);
+        final Document document = XercesUtils.createXercesDocument(markedContent.getBytes(XmlHelper.UTF_8));
+        markedContent = new String(LeosXercesUtils.wrapWithPageOrientationDivs(document), UTF_8);
+        markedContent = new String(LeosXercesUtils.removeHighlights(document), UTF_8);
+        return markedContent;
     }
 
     public String getContributionComparedContent(String oldVersion, String newVersion) {
@@ -120,7 +129,7 @@ public abstract class ComparisonDelegate<T extends XmlDocument> {
         final String contextPath = urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest());
         final String currentHtml = documentContentService.getDocumentAsHtml(current, contextPath, securityContext.getPermissions(current), includeCoverPage);
 
-        PostDiffingProcessor postDiffingProcessor = new PostDiffingProcessor();
+        LeosPostDiffingProcessor postDiffingProcessor = new LeosPostDiffingProcessor();
         if(threeWayEnabled) {
             final String proposalHtml = documentContentService.getDocumentAsHtml(originalProposal, contextPath, securityContext.getPermissions(originalProposal),
                     includeCoverPage);

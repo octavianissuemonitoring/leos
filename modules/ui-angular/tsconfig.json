@@ -1,0 +1,31 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "baseUrl": "./",
+    "outDir": "./dist/out-tsc",
+    "module": "ESNext",
+    "target": "ES2022",
+    "lib": ["es2020", "dom", "ES2021.String", "dom.iterable"],
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "node",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true,
+    "importHelpers": true,
+    "typeRoots": ["node_modules/@types", "./typings"],
+    "types": ["ngrx-store-freeze"],
+    "paths": {
+      "@/*": ["src/app/*"],
+      "@leos/shared": ["src/app/shared"],
+      "@leos/api": ["src/app/core"]
+    }
+  }
+}
+
+// "paths": {
+//   "primeng/*": ["node_modules/primeng-lts/*"],
+//   "@cmm/core": ["src/app/core"],
+//   "@cmm/shared": ["src/app/shared"],
+//   "@cmm/api": ["src/app/api"]
+// }

@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,48 +13,26 @@
  */
 package eu.europa.ec.leos.services.processor.content;
 
-import eu.europa.ec.leos.domain.common.InstanceType;
-import eu.europa.ec.leos.instance.Instance;
-import eu.europa.ec.leos.model.action.SoftActionType;
-import eu.europa.ec.leos.model.user.User;
-import eu.europa.ec.leos.model.xml.Element;
-import eu.europa.ec.leos.services.processor.content.indent.IndentConversionHelper;
-import eu.europa.ec.leos.services.support.IdGenerator;
-import eu.europa.ec.leos.services.support.XmlHelper;
-import eu.europa.ec.leos.services.processor.content.indent.IndentHelper;
-import eu.europa.ec.leos.services.support.XercesUtils;
-import eu.europa.ec.leos.vo.toc.AknTag;
-import eu.europa.ec.leos.vo.toc.NumberingConfig;
-import eu.europa.ec.leos.vo.toc.NumberingType;
-import eu.europa.ec.leos.vo.toc.StructureConfigUtils;
-import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
-import eu.europa.ec.leos.vo.toc.indent.IndentedItemType;
-import io.atlassian.fugue.Pair;
-import org.apache.commons.lang.ArrayUtils;
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.Validate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Service;
-import org.w3c.dom.Document;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.regex.Pattern;
-
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.CONTENT_SOFT_REMOVED_CLASS;
 import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.getItemFromTocById;
 import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.hasTocItemSoftAction;
+import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.hasTocItemSoftOrigin;
+import static eu.europa.ec.leos.services.processor.content.XmlContentProcessorHelper.createNumContent;
+import static eu.europa.ec.leos.services.processor.content.XmlContentProcessorHelper.getTagValueFromTocItemVo;
+import static eu.europa.ec.leos.services.processor.content.XmlContentProcessorHelper.updateSoftInfo;
+import static eu.europa.ec.leos.services.processor.content.XmlContentProcessorHelper.updateTocItemTypeAttributes;
+import static eu.europa.ec.leos.services.processor.content.indent.IndentConversionHelper.NUMBERED_ITEMS;
+import static eu.europa.ec.leos.services.processor.content.indent.IndentConversionHelper.PARAGRAPH_LEVEL_ITEMS;
+import static eu.europa.ec.leos.services.support.LeosXercesUtils.formatHeadingNodeForDivision;
+import static eu.europa.ec.leos.services.support.XercesUtils.addAttribute;
+import static eu.europa.ec.leos.services.support.XercesUtils.createElement;
+import static eu.europa.ec.leos.services.support.XercesUtils.createNodeFromXmlFragment;
+import static eu.europa.ec.leos.services.support.XercesUtils.createXercesDocument;
 import static eu.europa.ec.leos.services.support.XercesUtils.getFirstChild;
+import static eu.europa.ec.leos.services.support.XercesUtils.getId;
+import static eu.europa.ec.leos.services.support.XercesUtils.updateXMLIDAttribute;
+import static eu.europa.ec.leos.services.support.XercesUtils.updateXMLIDAttributeFullStructureNode;
+import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.manageListContainingOnlySubpoints;
 import static eu.europa.ec.leos.services.support.XmlHelper.ARTICLE;
 import static eu.europa.ec.leos.services.support.XmlHelper.AUTHORIAL_NOTE;
 import static eu.europa.ec.leos.services.support.XmlHelper.BACK_TO_NUM_FROM_SOFT_DELETED;
@@ -92,6 +70,7 @@ import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_INDENT_ORIGIN_TY
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_INDENT_UNUMBERED_PARAGRAPH;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_LIST_TYPE_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_ORIGIN_ATTR;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_RENUMBERED;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_ACTION_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_ACTION_ROOT_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_DATE_ATTR;
@@ -110,6 +89,8 @@ import static eu.europa.ec.leos.services.support.XmlHelper.RECITAL;
 import static eu.europa.ec.leos.services.support.XmlHelper.SOFT_DELETE_PLACEHOLDER_ID_PREFIX;
 import static eu.europa.ec.leos.services.support.XmlHelper.SOFT_MOVE_PLACEHOLDER_ID_PREFIX;
 import static eu.europa.ec.leos.services.support.XmlHelper.SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX;
+import static eu.europa.ec.leos.services.support.XmlHelper.SOFT_SPLITTED_PLACEHOLDER_ID_PREFIX;
+import static eu.europa.ec.leos.services.support.XmlHelper.P;
 import static eu.europa.ec.leos.services.support.XmlHelper.SUBPARAGRAPH;
 import static eu.europa.ec.leos.services.support.XmlHelper.SUBPOINT;
 import static eu.europa.ec.leos.services.support.XmlHelper.TOGGLED_TO_NUM;
@@ -119,16 +100,51 @@ import static eu.europa.ec.leos.services.support.XmlHelper.getAttributeValueAsBo
 import static eu.europa.ec.leos.services.support.XmlHelper.getAttributeValueAsInteger;
 import static eu.europa.ec.leos.services.support.XmlHelper.removeAttribute;
 import static eu.europa.ec.leos.services.support.XmlHelper.updateSoftTransFromAttribute;
-import static eu.europa.ec.leos.services.processor.content.indent.IndentConversionHelper.PARAGRAPH_LEVEL_ITEMS;
-import static eu.europa.ec.leos.services.support.XercesUtils.addAttribute;
-import static eu.europa.ec.leos.services.support.XercesUtils.createElement;
-import static eu.europa.ec.leos.services.support.XercesUtils.createNodeFromXmlFragment;
-import static eu.europa.ec.leos.services.support.XercesUtils.createXercesDocument;
-import static eu.europa.ec.leos.services.support.XercesUtils.getId;
-import static eu.europa.ec.leos.services.support.XercesUtils.updateXMLIDAttributeFullStructureNode;
-import static eu.europa.ec.leos.services.processor.content.XmlContentProcessorHelper.createNumContent;
-import static eu.europa.ec.leos.services.processor.content.XmlContentProcessorHelper.getTagValueFromTocItemVo;
-import static eu.europa.ec.leos.services.processor.content.XmlContentProcessorHelper.updateSoftInfo;
+import static eu.europa.ec.leos.services.utils.StructureConfigUtils.HASH_NUM_VALUE;
+import static eu.europa.ec.leos.services.utils.StructureConfigUtils.getNumberingTypeByTagNameAndTocItemType;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
+import eu.europa.ec.leos.vo.structure.TocItemTypeName;
+import org.apache.commons.lang.ArrayUtils;
+import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.Validate;
+import org.jsoup.Jsoup;
+import org.jsoup.parser.Parser;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.w3c.dom.Document;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+
+import eu.europa.ec.leos.domain.common.InstanceType;
+import eu.europa.ec.leos.instance.Instance;
+import eu.europa.ec.leos.model.action.SoftActionType;
+import eu.europa.ec.leos.model.user.User;
+import eu.europa.ec.leos.model.xml.Element;
+import eu.europa.ec.leos.services.processor.content.indent.IndentConversionHelper;
+import eu.europa.ec.leos.services.processor.content.indent.IndentHelper;
+import eu.europa.ec.leos.services.support.IdGenerator;
+import eu.europa.ec.leos.services.support.XercesUtils;
+import eu.europa.ec.leos.services.support.XmlHelper;
+import eu.europa.ec.leos.vo.structure.AknTag;
+import eu.europa.ec.leos.vo.structure.NumberingConfig;
+import eu.europa.ec.leos.vo.structure.NumberingType;
+import eu.europa.ec.leos.services.utils.StructureConfigUtils;
+import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
+import eu.europa.ec.leos.vo.structure.TocItem;
+import eu.europa.ec.leos.vo.toc.indent.IndentedItemType;
+import io.atlassian.fugue.Pair;
 
 @Service
 @Instance(instances = {InstanceType.COUNCIL})
@@ -138,44 +154,93 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
 
     @Autowired
     private IndentHelper indentHelper;
-
     @Autowired
     private IndentConversionHelper indentConversionHelper;
+    @Autowired
+    private DocumentLanguageContext documentLanguageContext;
 
     protected Node buildTocItemContent(List<TocItem> tocItems, List<NumberingConfig> numberingConfigs, Map<TocItem, List<TocItem>> tocRules,
-                                       Document document, Node parentNode, TableOfContentItemVO tocVo, User user) {
+            Document document, Node parentNode, TableOfContentItemVO tocVo, User user, boolean isTrackChangesEnabled) {
+        String tagName = tocVo.getTocItem().getAknTag().value();
+        String language = documentLanguageContext.getDocumentLanguage();
+        if (tagName.equals(LIST) && !tocVo.getChildItemsView().isEmpty() && TableOfContentHelper.containsOnlySubpoints(tocVo)) {
+            int index = tocVo.getParentItem().getChildItemsView().indexOf(tocVo);
+            manageListContainingOnlySubpoints(tocVo);
+            tocVo = tocVo.getParentItem().getChildItemsView().get(index);
+            tagName = tocVo.getTocItem().getAknTag().value();
+        }
         Node node = getNode(document, tocVo);
+        TocItemTypeName tocItemType = StructureConfigUtils.getTocItemTypeFromTagNameAndAttributes(tocItems, getTagValueFromTocItemVo(tocVo),
+                XercesUtils.getAttributes(node));
         Node newNode = node.cloneNode(false);
         LOG.debug("buildTocItemContent for tocItemName '{}', tocItemId '{}', nodeName '{}', nodeId '{}', children {}", tocVo.getTocItem().getAknTag().value(), tocVo.getId(), node.getNodeName(), getId(node), tocVo.getChildItemsView().size());
 
         appendChildIfNotNull(buildNumNode(node, tocVo), newNode);
-        appendChildIfNotNull(buildHeadingNode(node, tocVo, user), newNode);
+        appendChildIfNotNull(buildHeadingNode(node, tocVo, user, newNode), newNode);
         appendChildIfNotNull(getFirstChild(node, INTRO), newNode); //recitals intro
 
-        for (TableOfContentItemVO child : tocVo.getChildItemsView()) {
-            Node newChild = buildTocItemContent(tocItems, numberingConfigs, tocRules, document, newNode, child, user);
-            appendChildIfNotNull(newChild, newNode);
+        if (!tocVo.getTocItemType().equals(tocItemType) && hasTocItemSoftOrigin(tocVo, EC)) {
+            NumberingType newNumberingType = getNumberingTypeByTagNameAndTocItemType(tocItems, tocVo.getTocItemType(), POINT, language);
+            updateOriginOfPointsInArticle(tocVo, newNumberingType);
         }
-        String tagName = tocVo.getTocItem().getAknTag().value();
+
         if (Arrays.asList(PARAGRAPH, LEVEL).contains(tagName) && skipParagraphContent(tocVo)) {
+            buildTocItemContentForChildren(tocItems, numberingConfigs, tocRules, document, tocVo, user, newNode, isTrackChangesEnabled);
             buildParagraphOrLevelContent(tocItems, node, newNode, tocVo, user);
         } else if (Arrays.asList(POINT, INDENT).contains(tagName) && shouldWrapWithList(tocVo.getParentItem())) {
-            newNode = buildPointContentAndWrapWithPoint(tocItems, numberingConfigs, node, newNode, tocVo, user);
-            return constructListStructure(newNode, parentNode, tocVo, user);
+            buildTocItemContentForChildren(tocItems, numberingConfigs, tocRules, document, tocVo, user, newNode, isTrackChangesEnabled);
+            newNode = buildPointContentAndWrapWithPoint(tocItems, numberingConfigs, node, newNode, tocVo, user, language);
+            return constructListStructure(newNode, parentNode, tocVo, user, language);
         } else if (Arrays.asList(POINT, INDENT).contains(tagName) && skipPointContent(tocVo)) {
+            buildTocItemContentForChildren(tocItems, numberingConfigs, tocRules, document, tocVo, user, newNode, isTrackChangesEnabled);
             buildPointContent(tocItems, node, newNode, tocVo, user);
         } else if (Arrays.asList(SUBPARAGRAPH, SUBPOINT).contains(tagName) && isSingleSubElement(tocVo) && !isSoftDeletedOrMoved(tocVo)) {
+            buildTocItemContentForChildren(tocItems, numberingConfigs, tocRules, document, tocVo, user, newNode, isTrackChangesEnabled);
             return getFirstChild(node, CONTENT).cloneNode(true);
         } else if (tagName.equals(LIST) && isEmptyElement(tocVo)) {
+            buildTocItemContentForChildren(tocItems, numberingConfigs, tocRules, document, tocVo, user, newNode, isTrackChangesEnabled);
             return null; // remove list content if there is no child
         } else {
-            newNode = buildExistingNode(tocItems, numberingConfigs, tocRules, document, node, newNode, tocVo);
+            if (!Arrays.asList(POINT, INDENT).contains(tagName)) {
+                buildTocItemContentForChildren(tocItems, numberingConfigs, tocRules, document, tocVo, user, newNode, isTrackChangesEnabled);
+            }
+            newNode = buildExistingNode(tocItems, numberingConfigs, tocRules, document, node, newNode, tocVo, user, language);
+            if (Arrays.asList(POINT, INDENT).contains(tagName)) {
+                buildTocItemContentForChildren(tocItems, numberingConfigs, tocRules, document, tocVo, user, newNode, isTrackChangesEnabled);
+            }
         }
-        buildNodeAttributes(newNode, tocVo, user);
+        buildNodeAttributes(newNode, tocVo, user, language);
         if (tocVo.isIndentedOrRestored()) {
             setIndentAttributes(newNode, tocVo);
         }
+        if (tagName.equals(LIST) && tocVo.getParentItem().isAffected()) {
+            TableOfContentItemVO firstChild = TableOfContentHelper.getFirstChildWithTagName(tocVo, Arrays.asList(NUMBERED_ITEMS));
+            NumberingType numberingType  = StructureConfigUtils.getNumberingTypeByLanguage(firstChild.getTocItem(), documentLanguageContext.getDocumentLanguage());
+            XercesUtils.insertOrUpdateAttributeValue(newNode, LEOS_LIST_TYPE_ATTR, numberingType.toString().toLowerCase());
+        }
+        updateTocItemTypeAttributes(tocItems, newNode, tocVo);
         return newNode;
+    }
+
+    private void buildTocItemContentForChildren(List<TocItem> tocItems, List<NumberingConfig> numberingConfigs, Map<TocItem,
+            List<TocItem>> tocRules, Document document, TableOfContentItemVO tocVo, User user, Node newNode, boolean isTrackChangesEnabled) {
+        for (TableOfContentItemVO child : tocVo.getChildItemsView()) {
+            Node newChild = buildTocItemContent(tocItems, numberingConfigs, tocRules, document, newNode, child, user, isTrackChangesEnabled);
+            appendChildIfNotNull(newChild, newNode);
+        }
+    }
+
+    private void updateOriginOfPointsInArticle(TableOfContentItemVO item, NumberingType toNumberingType) {
+        for (TableOfContentItemVO child : item.getChildItems()) {
+            if (getTagValueFromTocItemVo(child).equals(PARAGRAPH)) {
+                child.setAffected(true);
+            }
+            if (StructureConfigUtils.getNumberingTypeByLanguage(child.getTocItem(), documentLanguageContext.getDocumentLanguage()).equals(toNumberingType)) {
+                child.setOriginNumAttr(CN);
+                child.setAffected(true);
+            }
+            updateOriginOfPointsInArticle(child, toNumberingType);
+        }
     }
 
     private Node buildNumNode(Node node, TableOfContentItemVO tocVo) {
@@ -185,7 +250,7 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
                 && !(Arrays.asList(PARAGRAPH, LEVEL).contains(tagName) && skipParagraphContent(tocVo))
                 && !(Arrays.asList(POINT, INDENT).contains(tagName) && skipPointContent(tocVo))
                 && !Arrays.asList(SUBPARAGRAPH, CITATION).contains(tagName)
-                ) {
+        ) {
             numNode = extractOrBuildNumElement(node, tocVo);
             //this method does the num toggle processing
             numNode = numberElementToggleProcessing(numNode, tocVo);
@@ -201,12 +266,19 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
     private boolean skipParagraphContent(TableOfContentItemVO tocVo) {
         boolean skipParagraphContent = false;
         List<TableOfContentItemVO> childList = tocVo.getChildItems();
-        if (!childList.isEmpty()) {
+        List<Node> content = tocVo.getNode() != null ? XercesUtils.getChildren(tocVo.getNode(), CONTENT) : new ArrayList<>();
+        if (childList != null && !childList.isEmpty()) {
             skipParagraphContent = true;
             for (TableOfContentItemVO child : childList) {
                 // if is not a new SUBPARAGRAPH
                 if (child.getNode() != null && child.getTocItem().getAknTag().value().equals(SUBPARAGRAPH) && !child.isMovedOnEmptyParent()) {
-                    skipParagraphContent = false;
+                    return false;
+                }
+                if ((child.getNode() != null) && !child.isMovedOnEmptyParent()
+                        && ((getTagValueFromTocItemVo(child).equals(LIST) && child.getChildItemsView().size() > 0
+                        && (!content.isEmpty() || getTagValueFromTocItemVo(tocVo).equals(LEVEL) || getTagValueFromTocItemVo(child.getChildItemsView().get(0)).equals(SUBPARAGRAPH)))
+                        || getTagValueFromTocItemVo(child).equals(SUBPARAGRAPH))) {
+                    return false;
                 }
             }
         }
@@ -216,12 +288,32 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
     private boolean skipPointContent(TableOfContentItemVO tocVo) {
         boolean skipPointContent = false;
         List<TableOfContentItemVO> childList = tocVo.getChildItems();
+        List<Node> content = tocVo.getNode() != null ? XercesUtils.getChildren(tocVo.getNode(), CONTENT) : new ArrayList<>();
         if (childList != null && !childList.isEmpty()) {
             TableOfContentItemVO child = childList.get(0);
-            String tagValue = child.getTocItem().getAknTag().value();
-            skipPointContent = Arrays.asList(LIST, POINT, INDENT, CROSSHEADING).contains(tagValue);
+            String tagValue = getTagValueFromTocItemVo(child);
+            skipPointContent = tagValue.equals(POINT)
+                    || tagValue.equals(INDENT)
+                    || tagValue.equalsIgnoreCase(CROSSHEADING)
+                    || child.isMovedOnEmptyParent()
+                    || (tagValue.equals(LIST)
+                    && (!content.isEmpty()  && child.getChildItemsView().size() > 0
+                    && getTagValueFromTocItemVo(child.getChildItemsView().get(0)).equals(SUBPARAGRAPH)));
         }
         return skipPointContent;
+    }
+    
+    private boolean shouldConvertToSubparagraph(TableOfContentItemVO tocVo) {
+    	boolean shouldConvertToSubparagraph = false;
+    	List<TableOfContentItemVO> childList = tocVo.getChildItems();
+    	if (childList != null && !childList.isEmpty()) {
+            TableOfContentItemVO child = childList.get(0);
+            String tagValue = getTagValueFromTocItemVo(child);
+            shouldConvertToSubparagraph = child.isMovedOnEmptyParent() 
+            		|| tagValue.equals(POINT) || tagValue.equals(INDENT) || tagValue.equalsIgnoreCase(CROSSHEADING) || tagValue.equalsIgnoreCase(SUBPARAGRAPH)
+                    || (tagValue.equals(LIST) && (child.getChildItemsView().size() > 0 && getTagValueFromTocItemVo(child.getChildItemsView().get(0)).equals(SUBPARAGRAPH)));
+        }
+        return shouldConvertToSubparagraph;
     }
 
     private Node extractOrBuildNumElement(Node node, TableOfContentItemVO tocVo) {
@@ -236,8 +328,10 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
         if (tocVo.getTocItem().getAknTag().value().equals(PARAGRAPH)) {
             if (tocVo.getParentItem().isNumberingToggled() != null) {
                 if (tocVo.getParentItem().isNumberingToggled()) {
-                    if (isNumberSoftDeleted(tocVo)) {// if a para is soft deleted and numbering is toggled
+                    if (isNumberSoftDeleted(tocVo)) {// if a para num is soft deleted and numbering is toggled
                         updateSoftActionOnNumElement(node, null, BACK_TO_NUM_FROM_SOFT_DELETED);
+                        // Remove soft delete action on number
+                        tocVo.setNumSoftActionAttr(null);
                     } else {
                         updateSoftActionOnNumElement(node, SoftActionType.ADD, TOGGLED_TO_NUM);
                     }
@@ -293,7 +387,7 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
         XercesUtils.removeAttribute(node, LEOS_SOFT_ACTION_ROOT_ATTR);
         XercesUtils.removeAttribute(node, LEOS_SOFT_USER_ATTR);
         XercesUtils.removeAttribute(node, LEOS_SOFT_DATE_ATTR);
-        XercesUtils.updateXMLIDAttribute(node, EMPTY_STRING, true);
+        updateXMLIDAttribute(node, EMPTY_STRING, true);
     }
 
     private Node convertToElement(List<TocItem> tocItems, Node node, String elementName) {
@@ -306,7 +400,7 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
 
     private Node convertToSubParagraph(List<TocItem> tocItems, Node node, TableOfContentItemVO tocVo, User user) {
         Node subParNode = convertToElement(tocItems, node, SUBPARAGRAPH);
-        updateSoftInfo(subParNode, SoftActionType.ADD, Boolean.TRUE, user, CN, null, tocVo.getTocItem().getAknTag().value(), null);
+        updateSoftInfo(subParNode, SoftActionType.ADD, Boolean.TRUE, user, CN, null, null, getOriginOfDocument(subParNode));
         return subParNode;
     }
 
@@ -314,7 +408,7 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
         Node numNode = null;
         if (StringUtils.isNotEmpty(tocVo.getNumber())) {
             String newId = tocVo.getElementNumberId() != null ? tocVo.getElementNumberId()
-                    : IdGenerator.generateId(NUM.substring(0, 3), 7);
+                    : IdGenerator.generateId();
             if (newId.startsWith(SOFT_DELETE_PLACEHOLDER_ID_PREFIX) && (tocVo.getNumSoftActionAttr() == null
                     || !tocVo.getNumSoftActionAttr().equals(SoftActionType.DELETE)
                     || !getTagValueFromTocItemVo(tocVo).equals(PARAGRAPH))) {
@@ -335,10 +429,14 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
         return numNode;
     }
 
-    private Node buildHeadingNode(Node node, TableOfContentItemVO tocVo, User user) {
+    private Node buildHeadingNode(Node node, TableOfContentItemVO tocVo, User user, Node newNode) {
         Node headingNode = null;
         if (!LEVEL.equals(tocVo.getTocItem().getAknTag().value()) || !skipParagraphContent(tocVo)) {
             headingNode = XmlContentProcessorHelper.extractOrBuildHeaderElement(node, tocVo, user);
+            Node numNode = getFirstChild(node, XercesUtils.getNumTag(newNode.getNodeName()));
+            if (node.getNodeName().equals(DIVISION) && numNode.getTextContent().equals(HASH_NUM_VALUE)) {
+                formatHeadingNodeForDivision(node, tocVo, headingNode);
+            }
             XmlContentProcessorHelper.addUserInfoIfContentHasChanged(getFirstChild(node, HEADING), headingNode, user);
         }
         return headingNode;
@@ -348,9 +446,13 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
         TableOfContentItemVO parentItemVO = tocVo;
         while (true) {
             parentItemVO = parentItemVO.getParentItem();
-            if (getTagValueFromTocItemVo(parentItemVO).equals(POINT) || getTagValueFromTocItemVo(parentItemVO).equals(INDENT)) {
-                pointDepth++;
-            } else if (getTagValueFromTocItemVo(parentItemVO).equals(PARAGRAPH) || getTagValueFromTocItemVo(parentItemVO).equals(LEVEL)) {
+            if(parentItemVO != null) {
+                if (getTagValueFromTocItemVo(parentItemVO).equals(POINT) || getTagValueFromTocItemVo(parentItemVO).equals(INDENT)) {
+                    pointDepth++;
+                } else if (getTagValueFromTocItemVo(parentItemVO).equals(PARAGRAPH) || getTagValueFromTocItemVo(parentItemVO).equals(LEVEL)) {
+                    break;
+                }
+            } else {
                 break;
             }
         }
@@ -409,16 +511,28 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
     private void buildPointContent(List<TocItem> tocItems, Node node, Node newNode, TableOfContentItemVO tocVo, User user) {
         if  (!hasTocItemSoftAction(tocVo, SoftActionType.TRANSFORM)) {
             List<Node> pointChildrenNode = new ArrayList<>();
-            if (!skipPointContent(tocVo)) {
+            List<Node> content = node != null ? XercesUtils.getChildren(node, CONTENT) : new ArrayList<>();
+            if (!content.isEmpty() && !shouldConvertToSubparagraph(tocVo)) {
                 pointChildrenNode.addAll(XercesUtils.getChildren(node));
             } else {
-                pointChildrenNode.add(extractOrBuildNumElement(node, tocVo));
-                pointChildrenNode.add(convertToSubPoint(tocItems, node, tocVo, user));
-                if (newNode.getChildNodes().getLength() > 0 && !newNode.getChildNodes().item(0).getNodeName().equalsIgnoreCase(LIST)
-                        && !newNode.getChildNodes().item(0).getNodeName().equalsIgnoreCase(CROSSHEADING)) {
-                    pointChildrenNode.add(wrapWithList(newNode, tocVo, user));
-                } else {
-                    pointChildrenNode.addAll(XercesUtils.getChildren(newNode));
+            	pointChildrenNode.add(extractOrBuildNumElement(node, tocVo));
+                if(!content.isEmpty()) {
+                	pointChildrenNode.add(convertToSubPoint(tocItems, node, tocVo, user));
+                }
+                if (newNode.getChildNodes().getLength() > 0) {
+                	if(!newNode.getChildNodes().item(0).getNodeName().equalsIgnoreCase(LIST)
+                        && !newNode.getChildNodes().item(0).getNodeName().equalsIgnoreCase(CROSSHEADING)
+                        && !newNode.getChildNodes().item(0).getNodeName().equalsIgnoreCase(SUBPARAGRAPH)
+                        && !newNode.getChildNodes().item(0).getNodeName().equalsIgnoreCase(CONTENT)
+                        && !newNode.getChildNodes().item(0).getNodeName().equalsIgnoreCase(NUM)) {
+                		pointChildrenNode.add(wrapWithList(newNode, tocVo, user));
+                	} else {
+                        for(Node child : XercesUtils.getChildren(newNode)) {
+                        	if(!child.getNodeName().equalsIgnoreCase(NUM)) {
+                        		pointChildrenNode.add(child);
+                        	}
+                        }
+                    }
                 }
             }
             newNode.setTextContent(EMPTY_STRING);
@@ -428,16 +542,16 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
     }
 
     private Node convertToSubPoint(List<TocItem> tocItems, Node node, TableOfContentItemVO tocVo, User user) {
-        Node subPointNode = convertToElement(tocItems, node, SUBPOINT);
-        updateSoftInfo(subPointNode, SoftActionType.ADD, Boolean.TRUE, user, CN, null, tocVo.getTocItem().getAknTag().value(), null);
+        Node subPointNode = convertToElement(tocItems, node, SUBPARAGRAPH);
+        updateSoftInfo(subPointNode, SoftActionType.ADD, Boolean.TRUE, user, CN, null, null, getOriginOfDocument(subPointNode));
         XercesUtils.insertOrUpdateAttributeValue(subPointNode, LEOS_ORIGIN_ATTR, CN);
         return subPointNode;
     }
 
     private Node wrapWithList(Node node, TableOfContentItemVO tocVo, User user) {
-        Node listNode = createElement(node.getOwnerDocument(), LIST, IdGenerator.generateId(LIST.substring(0, 3), 7), EMPTY_STRING);
+        Node listNode = createElement(node.getOwnerDocument(), LIST, IdGenerator.generateId(), EMPTY_STRING);
         SoftActionType softActionType = isParentListSoftMoved(tocVo) ? tocVo.getSoftActionAttr() : SoftActionType.ADD;
-        updateSoftInfo(listNode, softActionType, Boolean.TRUE, user, CN, null, tocVo.getTocItem().getAknTag().value(), null);
+        updateSoftInfo(listNode, softActionType, Boolean.TRUE, user, CN, null, null, getOriginOfDocument(listNode));
         XercesUtils.insertOrUpdateAttributeValue(listNode, LEOS_ORIGIN_ATTR, CN);
         appendChildIfNotNull(node, listNode);
         return listNode;
@@ -466,27 +580,38 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
         return wrapWithList;
     }
 
-    private Node buildPointContentAndWrapWithPoint(List<TocItem> tocItems, List<NumberingConfig> numberingConfigs, Node node, Node newNode, TableOfContentItemVO tocVo, User user) {
+    private Node buildPointContentAndWrapWithPoint(List<TocItem> tocItems, List<NumberingConfig> numberingConfigs, Node node, Node newNode,
+            TableOfContentItemVO tocVo, User user, String language) {
         buildPointContent(tocItems, node, newNode, tocVo, user);
-        return wrapWithPoint(numberingConfigs, newNode, tocVo, user);
+        return wrapWithPoint(numberingConfigs, newNode, tocVo, user, language);
     }
 
-    private Node wrapWithPoint(List<NumberingConfig> numberingConfigs, Node node, TableOfContentItemVO tocVo, User user) {
-        Node pointNode = createElement(node.getOwnerDocument(), isIndent(numberingConfigs, tocVo) ? INDENT : POINT, tocVo.getId(), EMPTY_STRING);
-        updateSoftInfo(pointNode, tocVo.getSoftActionAttr(), tocVo.isSoftActionRoot(), user, tocVo.getOriginAttr(), getMoveId(tocVo), tocVo.getTocItem().getAknTag().value(), null);
+    private Node wrapWithPoint(List<NumberingConfig> numberingConfigs, Node node, TableOfContentItemVO tocVo, User user, String language) {
+        Node pointNode = createElement(node.getOwnerDocument(), isIndent(numberingConfigs, tocVo, language) ? INDENT : POINT, tocVo.getId(), EMPTY_STRING);
+        updateSoftInfo(pointNode, tocVo.getSoftActionAttr(), tocVo.isSoftActionRoot(), user, tocVo.getOriginAttr(), getMoveId(tocVo), null, getOriginOfDocument(pointNode));
         XercesUtils.insertOrUpdateAttributeValue(pointNode, LEOS_AFFECTED_ATTR, tocVo.isAffected() ? Boolean.TRUE.toString() : null);
         XercesUtils.insertOrUpdateAttributeValue(pointNode, LEOS_ORIGIN_ATTR, tocVo.getOriginAttr());
         appendChildrenIfNotNull(XercesUtils.getChildren(node), pointNode);
         return pointNode;
     }
 
-    private Node constructListStructure(Node node, Node parentNode, TableOfContentItemVO tocVo, User user) {
+    private Node wrapWithSubparagraph(Node node, TableOfContentItemVO tocVo, User user) {
+        Node subparagraphNode = createElement(node.getOwnerDocument(), SUBPARAGRAPH, IdGenerator.generateId(), EMPTY_STRING);
+        updateSoftInfo(subparagraphNode, tocVo.getSoftActionAttr(), tocVo.isSoftActionRoot(), user, tocVo.getOriginAttr(), getMoveId(tocVo), null, getOriginOfDocument(subparagraphNode));
+        XercesUtils.insertOrUpdateAttributeValue(subparagraphNode, LEOS_ORIGIN_ATTR, tocVo.getOriginAttr());
+        List<Node> listNode = new ArrayList<>();
+        listNode.add(node);
+        appendChildrenIfNotNull(listNode, subparagraphNode);
+        return subparagraphNode;
+    }
+
+    private Node constructListStructure(Node node, Node parentNode, TableOfContentItemVO tocVo, User user, String language) {
         Node listNode = null;
         TableOfContentItemVO parentItem = tocVo.getParentItem();
         List<TableOfContentItemVO> childItemsOfType = constructChildListWithType(parentItem.getChildItems(), tocVo.getTocItem().getAknTag().value());
         if (tocVo.getId().equals(childItemsOfType.get(0).getId())) {
             listNode = wrapWithList(node, tocVo, user);
-            updateListTypeAttributeForIndent(listNode, tocVo);
+            updateListTypeAttributeForIndent(listNode, tocVo, language);
         } else {
             Node lastParentChildrenNode = parentNode.getLastChild();
             if (lastParentChildrenNode.getNodeName().equals(LIST)) {
@@ -509,11 +634,12 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
         return childItemsOfType;
     }
 
-    private Node buildExistingNode(List<TocItem> tocItems, List<NumberingConfig> numberingConfigs, Map<TocItem, List<TocItem>> tocRules, Document document, Node node, Node newNode, TableOfContentItemVO tocVo) {
+    private Node buildExistingNode(List<TocItem> tocItems, List<NumberingConfig> numberingConfigs, Map<TocItem, List<TocItem>> tocRules, Document document,
+            Node node, Node newNode, TableOfContentItemVO tocVo, User user, String language) {
         Node existingNode = newNode;
         String tagName = tocVo.getTocItem().getAknTag().value();
         if (tagName.equals(POINT) || tagName.equals(INDENT)) {
-            boolean isIndent = isIndent(numberingConfigs, tocVo);
+            boolean isIndent = isIndent(numberingConfigs, tocVo, language);
             if (tagName.equals(POINT) && isIndent) {
                 existingNode = XercesUtils.renameNode(document, newNode, INDENT);
             } else if (tagName.equals(INDENT) && !isIndent) {
@@ -545,11 +671,21 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
                 existingNode.setTextContent(EMPTY_STRING);
                 appendChildrenIfNotNull(XercesUtils.getChildren(node), existingNode);
             } else {
-                appendChildrenIfNotNull(XmlContentProcessorHelper.extractLevelNonTocItems(tocItems, tocRules, node, tocVo), existingNode);
+                if (tagName.equals(POINT) && tocVo.getChildItemsView().size() > 0) {
+                    List<Node> listOfNodes = XmlContentProcessorHelper.extractLevelNonTocItems(tocItems, tocRules, node, tocVo);
+                    if (listOfNodes.size() > 0) {
+                        Node contentNode = listOfNodes.get(0);
+                        contentNode = wrapWithSubparagraph(contentNode, tocVo, user);
+                        listOfNodes.set(0, contentNode);
+                    }
+                    appendChildrenIfNotNull(listOfNodes, existingNode);
+                } else {
+                    appendChildrenIfNotNull(XmlContentProcessorHelper.extractLevelNonTocItems(tocItems, tocRules, node, tocVo), existingNode);
+                }
             }
         }
         if (hasTocItemSoftAction(tocVo, SoftActionType.TRANSFORM) && !tocVo.isIndentedOrRestored()) {
-            XercesUtils.updateXMLIDAttribute(existingNode, SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX, true);
+            updateXMLIDAttribute(existingNode, SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX, true);
         }
         XercesUtils.insertOrUpdateAttributeValue(existingNode, LEOS_ORIGIN_ATTR, tocVo.getOriginAttr());
         return existingNode;
@@ -565,7 +701,9 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
                     // If only single subparagraph or subpoint is remaining in the paragraph
                     if ((firstChild.getNode() != null && !firstChild.isMovedOnEmptyParent()) &&
                             (firstChild.getTocItem().getAknTag().value().equals(SUBPARAGRAPH) ||
-                                    firstChild.getTocItem().getAknTag().value().equals(SUBPOINT))) {
+                                    (firstChild.getTocItem().getAknTag().value().equals(LIST)
+                                            && firstChild.getChildItemsView().size()>0
+                                            && getTagValueFromTocItemVo(firstChild.getChildItemsView().get(0)).equals(SUBPARAGRAPH)))) {
                         isSingle = true;
                     }
                     break;
@@ -625,21 +763,32 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
         return moveId;
     }
 
-    private void updateListTypeAttributeForIndent(Node node, TableOfContentItemVO tocVo) {
-        if (tocVo.getTocItem().getAknTag().equals(AknTag.LIST) && (tocVo.getParentItem().isAffected() || (tocVo.getOriginAttr() == null || tocVo.getOriginAttr().equals(CN))) && !tocVo.getChildItemsView().isEmpty() && tocVo.getChildItemsView().get(0).getTocItem().getNumberingType() != null) {
+    private void updateListTypeAttributeForIndent(Node node, TableOfContentItemVO tocVo, String language) {
+        NumberingType numberingType = StructureConfigUtils.getNumberingTypeByLanguage(tocVo.getTocItem(),
+                documentLanguageContext.getDocumentLanguage());
+        if (tocVo.getTocItem().getAknTag().equals(AknTag.LIST) && (tocVo.getParentItem().isAffected() ||
+                (tocVo.getOriginAttr() == null || tocVo.getOriginAttr().equals(CN))) &&
+                !tocVo.getChildItemsView().isEmpty() && numberingType != null) {
             TableOfContentItemVO firstChild = tocVo.getChildItemsView().get(0);
-            for (int index = 1; index < tocVo.getChildItemsView().size() && !TableOfContentProcessor.getTagValueFromTocItemVo(firstChild).equals(INDENT) && !TableOfContentProcessor.getTagValueFromTocItemVo(firstChild).equals(POINT); index++) {
+            for (int index = 1; index < tocVo.getChildItemsView().size() &&
+                    !TableOfContentProcessor.getTagValueFromTocItemVo(firstChild).equals(INDENT) &&
+                    !TableOfContentProcessor.getTagValueFromTocItemVo(firstChild).equals(POINT); index++) {
                 firstChild = tocVo.getChildItemsView().get(index);
             }
             if (TableOfContentProcessor.getTagValueFromTocItemVo(firstChild).equals(INDENT) || TableOfContentProcessor.getTagValueFromTocItemVo(firstChild).equals(POINT)) {
-                XercesUtils.insertOrUpdateAttributeValue(node, LEOS_LIST_TYPE_ATTR, firstChild.getTocItem().getNumberingType().toString().toLowerCase());
+                XercesUtils.insertOrUpdateAttributeValue(node, LEOS_LIST_TYPE_ATTR, StructureConfigUtils.getNumberingTypeByLanguage(firstChild.getTocItem(),
+                        documentLanguageContext.getDocumentLanguage()).toString().toLowerCase());
             }
-        } else if (node.getNodeName().equals(LIST) && (tocVo.getTocItem().getAknTag().equals(AknTag.INDENT) || tocVo.getTocItem().getAknTag().equals(AknTag.POINT)) && (tocVo.getParentItem().isAffected() || (tocVo.getOriginAttr() == null || tocVo.getOriginAttr().equals(CN))) && tocVo.getTocItem().getNumberingType() != null) {
-            XercesUtils.insertOrUpdateAttributeValue(node, LEOS_LIST_TYPE_ATTR, tocVo.getTocItem().getNumberingType().toString().toLowerCase());
+        } else if (node.getNodeName().equals(LIST) && (tocVo.getTocItem().getAknTag().equals(AknTag.INDENT) ||
+                tocVo.getTocItem().getAknTag().equals(AknTag.POINT)) && (tocVo.getParentItem().isAffected() ||
+                (tocVo.getOriginAttr() == null || tocVo.getOriginAttr().equals(CN))) &&
+                StructureConfigUtils.getNumberingTypeByLanguage(tocVo.getTocItem(), documentLanguageContext.getDocumentLanguage()) != null) {
+            XercesUtils.insertOrUpdateAttributeValue(node, LEOS_LIST_TYPE_ATTR,
+                    StructureConfigUtils.getNumberingTypeByLanguage(tocVo.getTocItem(), documentLanguageContext.getDocumentLanguage()).toString().toLowerCase());
         }
     }
 
-    private void buildNodeAttributes(Node node, TableOfContentItemVO tocVo, User user) {
+    private void buildNodeAttributes(Node node, TableOfContentItemVO tocVo, User user, String language) {
         if (StringUtils.isNotEmpty(tocVo.getStyle())) {
             if (node.getNodeName().equalsIgnoreCase(DIVISION)) {
                 XercesUtils.addAttribute(node, CLASS_ATTR, tocVo.getStyle());
@@ -663,20 +812,31 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
             softUndeleteAuthorialNote(node);
         } else if (Arrays.asList(PARAGRAPH, LEVEL, POINT, INDENT).contains(tocVo.getTocItem().getAknTag().value()) &&
                 !isEmptyElement(tocVo) && isSingleSubElement(tocVo.getChildItems().get(0)) &&
-                !isSoftDeletedOrMoved(tocVo.getChildItems().get(0))) {
+                !isSoftDeletedOrMoved(tocVo.getChildItems().get(0)) && !getTagValueFromTocItemVo(tocVo.getChildItems().get(0)).equalsIgnoreCase(LIST)) {
             XercesUtils.insertOrUpdateAttributeValue(node, LEOS_SOFT_TRANS_FROM, tocVo.getChildItems().get(0).getId());
         }
 
         updateSoftInfo(node, tocVo.getSoftActionAttr(), tocVo.isSoftActionRoot(), user, tocVo.getOriginAttr(), getMoveId(tocVo),
-                tocVo.getTocItem().getAknTag().value(), tocVo);
+                tocVo, getOriginOfDocument(node));
+
+        /*
+         * As the method updateSoftInfo removes all "deleted" from the ids for undeleted nodes,
+         * we need set it again for num when the article was numbered and changed to unnumbered,
+         * as the num in this case was deleted by the situation of this change
+         */
+        if (tocVo.getNumSoftActionAttr() != null && tocVo.getNumSoftActionAttr().equals(SoftActionType.DELETE)) {
+            Node numNode = getFirstChild(node, XercesUtils.getNumTag(node.getNodeName()));
+            updateXMLIDAttribute(numNode, SOFT_DELETE_PLACEHOLDER_ID_PREFIX, false);
+        }
 
         XercesUtils.insertOrUpdateAttributeValue(node, LEOS_AFFECTED_ATTR, tocVo.isAffected() ? Boolean.TRUE.toString() : null);
-        if (tocVo.getItemDepth() > 0 && NumberingType.LEVEL_NUM.equals(tocVo.getTocItem().getNumberingType())) {
+        NumberingType numberingType = StructureConfigUtils.getNumberingTypeByLanguage(tocVo.getTocItem(), documentLanguageContext.getDocumentLanguage());
+        if (tocVo.getItemDepth() > 0 && NumberingType.LEVEL_NUM.equals(numberingType)) {
             XercesUtils.insertOrUpdateAttributeValue(node, LEOS_DEPTH_ATTR, String.valueOf(tocVo.getItemDepth()));
         }
 
         if (tocVo.getTocItem().getAknTag().value().equals(LIST)) {
-            updateListTypeAttributeForIndent(node, tocVo);
+            updateListTypeAttributeForIndent(node, tocVo, language);
         } else if (getTagValueFromTocItemVo(tocVo).equalsIgnoreCase(CROSSHEADING)
                 || getTagValueFromTocItemVo(tocVo).equalsIgnoreCase(BLOCK)) {
             XercesUtils.insertOrUpdateAttributeValue(node, LEOS_INDENT_LEVEL_ATTR, String.valueOf(tocVo.getIndentLevel()));
@@ -685,8 +845,10 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
         }
     }
 
-    private boolean isIndent(List<NumberingConfig> numberingConfigs, TableOfContentItemVO tocVo) {
-        boolean isNumberedNumberingConfig = tocVo.getTocItem().getNumberingType() == null || StructureConfigUtils.getNumberingConfig(numberingConfigs, tocVo.getTocItem().getNumberingType()).isNumbered();
+    private boolean isIndent(List<NumberingConfig> numberingConfigs, TableOfContentItemVO tocVo, String language) {
+        NumberingType numberingType = StructureConfigUtils.getNumberingTypeByLanguage(tocVo.getTocItem(), documentLanguageContext.getDocumentLanguage());
+        boolean isNumberedNumberingConfig = numberingType == null || StructureConfigUtils.getNumberingConfig(numberingConfigs,
+                numberingType).isNumbered();
         return (!isNumberedNumberingConfig && getTagValueFromTocItemVo(tocVo).equalsIgnoreCase(INDENT))
                 || (!ArrayUtils.contains(PARAGRAPH_LEVEL_ITEMS, tocVo.getTocItem().getAknTag().value()) &&
                 (getPointDepthInToc(tocVo, 1) == StructureConfigUtils.getDepthByNumberingType(numberingConfigs, NumberingType.INDENT)));
@@ -695,8 +857,18 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
     @Override
     public Pair<byte[], Element> getSplittedElement(byte[] xmlContent, String content, String tagName, String idAttributeValue) {
         Element splitElement;
-        if (Arrays.asList(SUBPARAGRAPH, SUBPOINT).contains(tagName) || (PARAGRAPH.equals(tagName) && !content.contains("<" + SUBPARAGRAPH + ">"))) {
+        if (Arrays.asList(SUBPARAGRAPH, SUBPOINT, BLOCK).contains(tagName) || (PARAGRAPH.equals(tagName) && !content.contains("<" + SUBPARAGRAPH + ">"))) {
             splitElement = getSiblingElement(xmlContent, tagName, idAttributeValue, Collections.emptyList(), false);
+
+            // Case when subparagraph is a list's wrapper
+            if (splitElement == null) {
+                Element parentSibling = getSiblingOfParentElement(xmlContent, tagName, idAttributeValue);
+                // If it is a wrapper, get next sibling of the parent, if the parent's next sibling is a list, get its first child
+                splitElement = parentSibling != null ? parentSibling.getElementTagName().equalsIgnoreCase(LIST) ?
+                        getChildElement(xmlContent,
+                        parentSibling.getElementTagName(), parentSibling.getElementId(), Arrays.asList(tagName), 1)
+                        : parentSibling : null;
+            }
         } else if (LEVEL.equals(tagName)) {
             return null;
         } else if (CONTENT.equals(tagName)) {
@@ -704,57 +876,60 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
         } else {
             splitElement = getChildElement(xmlContent, tagName, idAttributeValue, Arrays.asList(SUBPARAGRAPH, SUBPOINT), 2);
         }
+        // Case when subparagraph is outside of a list and sibling part of next sibling's list
+        if (splitElement != null && splitElement.getElementTagName().equals(LIST)) {
+            splitElement = getChildElement(xmlContent, tagName, splitElement.getElementId(), Arrays.asList(tagName), 1);
+        }
 
         return buildSplittedElementPair(xmlContent, splitElement);
     }
 
     @Override
-    public Element getMergeOnElement(byte[] xmlContent, String content, String tagName, String idAttributeValue) {
+    public Element getMergeOnElement(byte[] xmlContent, String content, String tagName, String idAttributeValue, boolean checkParent) {
         Map<String, String> attributes = getElementAttributesByPath(content.getBytes(UTF_8), "/" + tagName, false);
         if (isSoftDeletedOrMovedTo(attributes) || !isPContent(content, tagName)) {
             return null;
         }
 
         Element mergeOnElement = getSiblingElement(xmlContent, tagName, idAttributeValue, Arrays.asList(tagName, LIST), true);
+
+        // Case when element is intro
+        if ((mergeOnElement == null) && (isListIntro(xmlContent, idAttributeValue))) {
+            Element parentElement = getParentElement(xmlContent, idAttributeValue);
+            mergeOnElement = parentElement != null ? getSiblingElement(xmlContent, parentElement.getElementTagName(), parentElement.getElementId(),
+                    Arrays.asList(tagName,
+                    parentElement.getElementTagName()), true) : null;
+            if (mergeOnElement != null && mergeOnElement.getElementTagName().equalsIgnoreCase(LIST)) {
+                mergeOnElement = getLastChildElement(xmlContent, mergeOnElement.getElementTagName(), mergeOnElement.getElementId(), Collections.emptyList());
+            }
+        }
         if ((mergeOnElement == null) || ((mergeOnElement != null) &&
                 (isSoftDeletedOrMovedTo(getElementAttributesByPath(mergeOnElement.getElementFragment().getBytes(UTF_8), "/" + mergeOnElement.getElementTagName(), false)) ||
                         !isPContent(mergeOnElement.getElementFragment(), mergeOnElement.getElementTagName())))) {
             return null;
         }
 
-        if (!isProposalElement(attributes)) {
-            Element parentElement = getParentElement(xmlContent, mergeOnElement.getElementId());
-            if (Arrays.asList(PARAGRAPH, POINT, INDENT).contains(parentElement.getElementTagName())
-                    && getChildElement(xmlContent, parentElement.getElementTagName(), parentElement.getElementId(), Arrays.asList(SUBPARAGRAPH, SUBPOINT, LIST), 3) == null) {
-                return parentElement;
-            } else if (Arrays.asList(LEVEL).contains(parentElement.getElementTagName())
-                    && countChildren(xmlContent, parentElement.getElementId(), Arrays.asList(SUBPARAGRAPH)) == 2) {
-                //is the last subparagraph of a Level. Unwrap it and return the <content> tag.
-                String contentXml = mergeOnElement.getElementFragment().replaceAll("<subparagraph.*?>", "").replaceAll("</subparagraph>", "");
-                String wrappedContentXml = "<root xmlns:leos=\"urn:eu:europa:ec:leos\" xmlns:xml=\"http://www.w3.org/XML/1998/namespace\">" + contentXml + "</root>"; //for correct xml structure
-
-                Document document = createXercesDocument(wrappedContentXml.getBytes(UTF_8));
-                Node node = XercesUtils.getFirstElementByName(document, CONTENT);
-                String contentId = XercesUtils.getId(node);
-                mergeOnElement = new Element(contentId, CONTENT, contentXml);
-            }
+        if (!isProposalElement(attributes) && checkParent) {
+            mergeOnElement = getMergedOnElement(mergeOnElement, xmlContent);
         }
 
         return mergeOnElement;
     }
 
-    public int countChildren(byte[] xmlContent, String elementId, List<String> childrenNames) {
-        Document document = createXercesDocument(xmlContent);
-        Node node = XercesUtils.getElementById(document, elementId);
-        return XercesUtils.countChildren(node, childrenNames);
-    }
-
     @Override
     public byte[] mergeElement(byte[] xmlContent, String content, String tagName, String idAttributeValue) {
-        Element mergeOnElement = getSiblingElement(xmlContent, tagName, idAttributeValue, Arrays.asList(tagName, LIST), true);
+        Element mergeOnElement = getMergeOnElement(xmlContent, content, tagName, idAttributeValue, false);
         String contentFragment = getElementContentFragmentByPath(content.getBytes(UTF_8), "/" + tagName + "/content/p", false);
-        String contentFragmentMergeOn = getElementContentFragmentByPath(mergeOnElement.getElementFragment().getBytes(UTF_8), "/" + mergeOnElement.getElementTagName() + "/content/p", false);
-        final String replace = mergeOnElement.getElementFragment().replace(contentFragmentMergeOn, contentFragmentMergeOn + " " + contentFragment);
+        String mergeOnElementFragment =  CONTENT.equalsIgnoreCase(mergeOnElement.getElementTagName())
+                ? "/content/p" : "/" + mergeOnElement.getElementTagName() + "/content/p";
+        String contentFragmentMergeOn = getElementContentFragmentByPath(mergeOnElement.getElementFragment().getBytes(UTF_8), mergeOnElementFragment, false);
+
+        String fragment = mergeOnElement.getElementFragment();
+        if(!fragment.contains(contentFragmentMergeOn)){
+            fragment =  Jsoup.parse(fragment, EMPTY_STRING, Parser.xmlParser()).toString();
+        }
+        final String replace = fragment.replace(contentFragmentMergeOn, contentFragmentMergeOn + " " + contentFragment);
+
         byte[] updatedXmlContent = replaceElementById(xmlContent, replace, mergeOnElement.getElementId());
 
         Map<String, String> attributes = getElementAttributesByPath(content.getBytes(UTF_8), "/" + tagName, false);
@@ -802,10 +977,6 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
         return ((attributes.get(LEOS_SOFT_ACTION_ATTR) != null) && attributes.get(LEOS_SOFT_ACTION_ATTR).equals(SoftActionType.TRANSFORM.getSoftAction()));
     }
 
-    private boolean isPContent(String content, String tagName) {
-        return getElementContentFragmentByPath(content.getBytes(UTF_8), "/" + tagName + "/content/p", false) != null;
-    }
-
     @Override
     public boolean needsToBeIndented(String elementContent) {
         return (getAttributeValueAsBoolean(elementContent, LEOS_INDENT_NUMBERED_ATTR) != null);
@@ -818,6 +989,7 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
 
     private byte[] indentElement(byte[] xmlContent, String elementName, String elementId, String elementContent, List<TableOfContentItemVO> toc,
             Integer targetLevel, Integer originalIndentLevel, Boolean isNumbered) throws IllegalArgumentException {
+        String language = documentLanguageContext.getDocumentLanguage();
         if (isNumbered == null && !needsToBeIndented(elementContent)) {
             return xmlContent;
         }
@@ -850,12 +1022,12 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
 
         indentedItem = indentHelper.doIndentForTargetIndentLevel(targetLevel, isNumbered, indentedItem, tocItems, numberingConfigs);
 
-        xmlContent = createDocumentContentWithNewTocList(toc, xmlContent, (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal());
+        xmlContent = createDocumentContentWithNewTocList(toc, xmlContent, (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal(),false);
 
         xmlContent = insertAffectedAttributeIntoParentElements(xmlContent, indentedItem.getId());
 
         if (isOutdent) {
-            xmlContent = correctIllegalParagraphStructure(xmlContent, elementId, toc, targetLevel, originalIndentLevel);
+            xmlContent = correctIllegalParagraphStructure(xmlContent, elementId, toc, targetLevel, originalIndentLevel, language);
         }
         return xmlContent;
     }
@@ -865,24 +1037,28 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
      * changed element identifier (LEOS-5980)
      * @param xmlContent byte array with the xml content for the document
      * @param elementId element identifier that was indented/outdented
+     * @param language
      * @return updated xml content for the document
      */
     private byte[] correctIllegalParagraphStructure(byte[] xmlContent, String elementId, List<TableOfContentItemVO> toc,
-            Integer targetLevel, Integer originalIndentLevel){
+            Integer targetLevel, Integer originalIndentLevel, String language){
         Element parent = this.getParentElement(xmlContent, elementId);
         Element element = this.getElementById(xmlContent, elementId);
         Element sibling = this.getSiblingElement(xmlContent, null, elementId, Collections.emptyList(), false);
         if(parent != null && PARAGRAPH.equals(parent.getElementTagName()) && SUBPARAGRAPH.equals(element.getElementTagName()) && sibling != null
                 && SUBPARAGRAPH.equals(sibling.getElementTagName())) {
             // Structure needs to be corrected - outdent sibling of the changed element
-            xmlContent = this.indentElement(xmlContent,sibling.getElementTagName(), sibling.getElementId(),
-                    sibling.getElementFragment(), toc, targetLevel, originalIndentLevel, true);
+            Element firstParentChild = this.getChildElement(xmlContent, parent.getElementTagName(), parent.getElementId(), Arrays.asList(NUM), 1);
+            if (firstParentChild == null) {
+                xmlContent = this.indentElement(xmlContent, sibling.getElementTagName(), sibling.getElementId(),
+                        sibling.getElementFragment(), toc, targetLevel, originalIndentLevel, true);
+            }
         }
         return xmlContent;
     }
 
     @Override
-    public byte[] removeElementById(byte[] xmlContent, String elementId) {
+    public byte[] removeElementById(byte[] xmlContent, String elementId, boolean isTrackChangesEnabled) {
         Element element = getElementById(xmlContent, elementId);
         if (element == null) {
             return xmlContent;
@@ -891,7 +1067,7 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
         if (ELEMENTS_TO_BE_PROCESSED_FOR_NUMBERING.contains(element.getElementTagName())) {
             xmlContent = insertAffectedAttributeIntoParentElements(xmlContent, elementId);
         }
-        return removeElement(xmlContent, element, CN);
+        return removeElement(xmlContent, element, CN, isTrackChangesEnabled);
     }
 
     @Override
@@ -899,14 +1075,14 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
         if (!isExplanatoryDoc(node)) {
             updateSoftMoveLabelAttribute(node, LEOS_SOFT_MOVE_TO);
             updateSoftMoveLabelAttribute(node, LEOS_SOFT_MOVE_FROM);
+            updateNewElements(node, MAIN_BODY, null, CN);
+            updateNewElements(node, PREFACE, null, CN);
             updateNewElements(node, CITATION, null, CN);
             updateNewElements(node, RECITAL, null, CN);
             updateNewElements(node, ARTICLE, null, CN);
             updateNewElements(node, PARAGRAPH, SUBPARAGRAPH, CN);
-            updateNewElements(node, POINT, SUBPOINT, CN);
-            updateNewElements(node, INDENT, SUBPOINT, CN);
-            updateNewElements(node, PREFACE, null, CN);
-            updateNewElements(node, MAIN_BODY, null, CN);
+            updateNewElements(node, POINT, SUBPARAGRAPH, CN);
+            updateNewElements(node, INDENT, SUBPARAGRAPH, CN);
             updateNewElements(node, LEVEL, SUBPARAGRAPH, CN);
         }
     }
@@ -933,6 +1109,28 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
     }
 
     @Override
+    public byte[] prepareForRenumber(byte[] xmlContent) {
+        Node document = createXercesDocument(xmlContent);
+        updateAttributesForRenumbering(document, "/akn:akomaNtoso//akn:recital");
+        updateAttributesForRenumbering(document, "/akn:akomaNtoso//akn:article");
+        updateAttributesForRenumbering(document, "/akn:akomaNtoso//akn:paragraph");
+        updateAttributesForRenumbering(document, "/akn:akomaNtoso//akn:level");
+        updateAttributesForRenumbering(document, "/akn:akomaNtoso//akn:point");
+        return XercesUtils.nodeToByteArray(document);
+    }
+
+    public void updateAttributesForRenumbering(Node document, String xPath) {
+        NodeList nodeList = XercesUtils.getElementsByXPath(document, xPath);
+        for (int i = 0; i < nodeList.getLength(); i++) {
+            Node childNode = nodeList.item(i);
+            if (childNode.getNodeType() == Node.ELEMENT_NODE) {
+                XercesUtils.insertOrUpdateAttributeValue(childNode, LEOS_RENUMBERED, "true");
+            }
+        }
+    }
+
+
+    @Override
     public byte[] updateDepthAttribute(byte[] xmlContent) {
         throw new IllegalStateException("Feature not implemented for the running instance");
     }
@@ -942,12 +1140,12 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
         if (splitElement != null) {
             Element siblingElement = getSiblingElement(xmlContent, splitElement.getElementTagName(), splitElement.getElementId(), Collections.emptyList(), false);
             if (siblingElement != null && isSiblingPresentWithSameContent(splitElement, siblingElement) && isElementSoftDelete(siblingElement)) {
-                xmlContent = removeElementById(xmlContent, splitElement.getElementId());
+                xmlContent = removeElementById(xmlContent, splitElement.getElementId(), false);
                 Pair<byte[], Element> result = recoverDeletedSibling(xmlContent, siblingElement.getElementId());
                 xmlContent = result.left();
                 splitElement = result.right();
             } else if (siblingElement != null && isSiblingPresentWithNoContent(siblingElement)) {
-                xmlContent = removeElementById(xmlContent, siblingElement.getElementId());
+                xmlContent = removeElementById(xmlContent, siblingElement.getElementId(), false);
             }
         } else {
             return null;
@@ -1034,9 +1232,85 @@ public class XmlContentProcessorMandate extends XmlContentProcessorImpl {
         Document document = createXercesDocument(xmlContent);
         Node node = XercesUtils.getElementById(document, idAttributeValue);
         if(node != null) {
-        	addAttribute(node, LEOS_AUTO_NUM_OVERWRITE, Boolean.TRUE.toString());
+            addAttribute(node, LEOS_AUTO_NUM_OVERWRITE, Boolean.TRUE.toString());
         }
         return XercesUtils.nodeToByteArray(document);
     }
 
+    /**
+     * Update attributes for CN if empty origin
+     * Add softaction splitted and placeholder in id
+     * @param node Node to update
+     * @param isEmptyOrigin is Origin empty
+     * @return updated node
+     */
+    @Override
+    public void updateIfEmptyOrigin(Node node, boolean isEmptyOrigin) {
+        if (isEmptyOrigin) {
+            XercesUtils.addAttribute(node, LEOS_SOFT_ACTION_ATTR, SoftActionType.SPLITTED.getSoftAction());
+            updateXMLIDAttributeFullStructureNode(node, SOFT_SPLITTED_PLACEHOLDER_ID_PREFIX, false);
+        }
+    }
+
+    /**
+     * Check for cn elements if exists subelement deleted and splitted
+     * If yes , merge on element
+     * @param element Element to check
+     * @return updated element with merge elements
+     */
+    @Override
+    public void updateElementSplit(Node element) {
+
+        boolean isSplit = false;
+        List<Node> elementChilds = XercesUtils.getChildren(element, ELEMENTS_TO_BE_PROCESSED_FOR_NUMBERING);
+        String textContent = "";
+        if(elementChilds != null && elementChilds.size() > 0) {
+
+            Node firstSubElement = elementChilds.get(0);
+            Node firstContent = XercesUtils.getFirstChild(firstSubElement, CONTENT);
+            textContent = firstContent.getTextContent();
+            //Fetch subparagraphs
+            for(Node child:elementChilds) {
+                String idChild = XercesUtils.getAttributeValue(child, XMLID);
+                String originChild = XercesUtils.getAttributeValue(child, LEOS_ORIGIN_ATTR);
+
+                //If CN and deletedXsplittedX elements, keep the content and delete childs
+                if(originChild != null && idChild != null && originChild.equals(CN) && idChild.startsWith(SOFT_DELETE_PLACEHOLDER_ID_PREFIX + SOFT_SPLITTED_PLACEHOLDER_ID_PREFIX)) {
+                    Node content = XercesUtils.getFirstChild(child, CONTENT);
+                    textContent += " " + content.getTextContent();
+                    element.removeChild(child);
+                    isSplit = true;
+                }
+            }
+            //Merge on element
+            if(isSplit) {
+                Node child = elementChilds.get(0);
+                Node content = XercesUtils.getFirstChild(child, CONTENT);
+                Node p = XercesUtils.getFirstChild(content, P);
+                p.setTextContent(textContent);
+                XercesUtils.replaceElement(content, child);
+            }
+        }
+    }
+
+    @Override
+    public byte[] restoreNumElementOnIntermediateNodes(byte[] xmlContent, String originId, String destId, String tagName) {
+        return xmlContent;
+    }
+
+
+    @Override
+    public byte[] applyMoveActionOnElement(byte[] xmlContent, String elementId, boolean accept) {
+        return xmlContent;
+    }
+
+    @Override
+    public byte[] applyDeleteActionOnElement(byte[] xmlContent, String elementId, boolean accept) {
+        return xmlContent;
+    }
+
+    @Override
+    public byte[] applyAddActionOnElement(byte[] xmlContent, String elementId, boolean accept) {
+        return xmlContent;
+    }
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,13 +13,14 @@
  */
 package eu.europa.ec.leos.usecases.document;
 
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Annex;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.metadata.AnnexMetadata;
-import eu.europa.ec.leos.domain.cmis.metadata.BillMetadata;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Annex;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.metadata.AnnexMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.BillMetadata;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.domain.vo.MetadataVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
@@ -31,6 +32,7 @@ import eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeProcessor;
 import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.store.TemplateService;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
 import eu.europa.ec.leos.services.support.XPathCatalog;
 import io.atlassian.fugue.Option;
 import org.apache.commons.lang3.Validate;
@@ -46,7 +48,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static eu.europa.ec.leos.domain.cmis.LeosCategory.ANNEX;
+import static eu.europa.ec.leos.domain.repository.LeosCategory.ANNEX;
 import static eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor.createValueMap;
 import static eu.europa.ec.leos.services.support.XmlHelper.XML_DOC_EXT;
 
@@ -66,7 +68,7 @@ public class BillContext {
     private final XmlNodeConfigProcessor xmlNodeConfigProcessor;
     private final MessageHelper messageHelper;
     private XPathCatalog xPathCatalog;
-
+    private DocumentLanguageContext documentLanguageContext;
     private final Provider<AnnexContext> annexContextProvider;
 
     private LeosPackage leosPackage = null;
@@ -77,10 +79,16 @@ public class BillContext {
     private String moveDirection = null;
     private String annexId;
     private boolean eeaRelevance;
+    private String originRef;
 
     private DocumentVO billDocument;
     private DocumentVO annexDocument;
     private String annexTemplate;
+    private String annexClonedRef;
+    private int annexIndex;
+    private String annexNumber;
+    private boolean cloneProposal = false;
+    private String packageRef = null;
 
     private final Map<ContextAction, String> actionMsgMap;
 
@@ -93,7 +101,10 @@ public class BillContext {
                 XmlContentProcessor xmlContentProcessor,
                 XmlNodeProcessor xmlNodeProcessor,
                 XmlNodeConfigProcessor xmlNodeConfigProcessor,
-                MessageHelper messageHelper, Provider<AnnexContext> annexContextProvider, XPathCatalog xPathCatalog) {
+                MessageHelper messageHelper,
+                Provider<AnnexContext> annexContextProvider,
+                XPathCatalog xPathCatalog,
+                DocumentLanguageContext documentLanguageContext) {
         this.billService = billService;
         this.packageService = packageService;
         this.proposalService = proposalService;
@@ -106,6 +117,7 @@ public class BillContext {
         this.annexContextProvider = annexContextProvider;
         this.actionMsgMap = new HashMap<>();
         this.xPathCatalog = xPathCatalog;
+        this.documentLanguageContext = documentLanguageContext;
     }
 
     public void usePackage(LeosPackage leosPackage) {
@@ -167,6 +179,21 @@ public class BillContext {
         annexTemplate = templateName;
     }
 
+    public void useAnnexIndex(int annexIndex) {
+        Validate.notNull(annexIndex, "Annex template is required!");
+        this.annexIndex = annexIndex;
+    }
+
+    public void useAnnexNumber(String annexNumber) {
+        Validate.notNull(annexNumber, "Annex template is required!");
+        this.annexNumber = annexNumber;
+    }
+
+    public void useAnnexClonedRef(String annexClonedRef) {
+        Validate.notNull(annexClonedRef, "Annex cloned ref is required!");
+        this.annexClonedRef = annexClonedRef;
+    }
+
     public void useVersionComment(String comment) {
         Validate.notNull(comment, "Version comment is required!");
         this.versionComment = comment;
@@ -182,6 +209,14 @@ public class BillContext {
         this.eeaRelevance = eeaRelevance;
     }
 
+    public void useCloneProposal(boolean cloneProposal) {
+        this.cloneProposal = cloneProposal;
+    }
+
+    public void usePackageRef(String packageRef) {
+        this.packageRef = packageRef;
+    }
+
     public Bill executeCreateBill() {
         LOG.trace("Executing 'Create Bill' use case...");
         Validate.notNull(leosPackage, "Bill package is required!");
@@ -191,9 +226,15 @@ public class BillContext {
         Validate.isTrue(metadataOption.isDefined(), "Bill metadata is required!");
 
         Validate.notNull(purpose, "Bill purpose is required!");
-        BillMetadata metadata = metadataOption.get().withPurpose(purpose).withEeaRelevance(eeaRelevance);
+        BillMetadata metadata = metadataOption.get()
+                .builder()
+                .withPurpose(purpose)
+                .withEeaRelevance(eeaRelevance)
+                .withPackageRef(packageRef)
+                .build();
 
-        Bill billCreated = billService.createBill(bill.getId(), leosPackage.getPath(), metadata, actionMsgMap.get(ContextAction.METADATA_UPDATED), null);
+        Bill billCreated = billService.createBill(bill.getId(), leosPackage.getPath(), metadata, actionMsgMap.get(ContextAction.METADATA_UPDATED),
+                getContent(bill));
         return billService.createVersion(billCreated.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextAction.DOCUMENT_CREATED));
     }
 
@@ -216,10 +257,14 @@ public class BillContext {
         final String updateComment = actionMsgMap.get(ContextAction.METADATA_UPDATED);
         final byte[] billContent = xmlContentProcessor.doXMLPreProcessing(billDocument.getSource());
         bill = billService.createBillFromContent(leosPackage.getPath(), getBillMetadata(), updateComment, billContent, billDocument.getName());
+        documentLanguageContext.setDocumentLanguage(bill.getMetadata().get().getLanguage());
         List<Annex> annexes = new ArrayList<>();
         for (DocumentVO docChild : billDocument.getChildDocuments()) {
             if (docChild.getCategory() == ANNEX) {
                 useAnnexDocument(docChild);
+                useAnnexNumber(docChild.getMetadata().getNumber());
+                useAnnexIndex(Integer.parseInt(docChild.getMetadata().getIndex()));
+
                 Annex annex = executeImportBillAnnex();
                 annexes.add(annex);
             }
@@ -279,10 +324,12 @@ public class BillContext {
         Validate.isTrue(bill.getMetadata().isDefined(), "Bill metadata is required!");
 
         String ref = billService.generateBillReference(bill.getContent().get().getSource().getBytes(), bill.getMetadata().get().getLanguage());
-        final BillMetadata updatedBillMetadata = bill.getMetadata().get()
+        final BillMetadata updatedBillMetadata = bill.getMetadata().get().builder()
                 .withPurpose(purpose)
                 .withEeaRelevance(eeaRelevance)
-                .withRef(ref);
+                .withRef(ref)
+                .withPackageRef(packageRef)
+                .build();
         final byte[] updatedSource = xmlNodeProcessor.setValuesInXml(billDocument.getSource(), createValueMap(updatedBillMetadata), xmlNodeConfigProcessor.getConfig(updatedBillMetadata.getCategory()));
 
         billDocument.setName(ref + XML_DOC_EXT);
@@ -310,7 +357,11 @@ public class BillContext {
             Option<BillMetadata> metadataOption = bill.getMetadata();
             Validate.isTrue(metadataOption.isDefined(), "Bill metadata is required!");
             Validate.notNull(purpose, "Bill purpose is required!");
-            BillMetadata metadata = metadataOption.get().withPurpose(purpose).withEeaRelevance(eeaRelevance);
+            BillMetadata metadata = metadataOption.get()
+                    .builder()
+                    .withPurpose(purpose)
+                    .withEeaRelevance(eeaRelevance)
+                    .build();
             billService.updateBill(bill, metadata, VersionType.MINOR, actionMsgMap.get(ContextAction.METADATA_UPDATED));
             // We dont need to fetch the content here, the executeUpdateAnnexMetadata gets the latest version of the annex by id
             List<Annex> annexes = packageService.findDocumentsByPackagePath(leosPackage.getPath(), Annex.class, false);
@@ -374,7 +425,6 @@ public class BillContext {
         Validate.isTrue(metadataOption.isDefined(), "Bill metadata is required!");
         BillMetadata metadata = metadataOption.get();
         annexContext.useType(metadata.getType());
-        annexContext.usePackageTemplate(metadata.getTemplate());
         // We dont need to fetch the content here, the executeUpdateAnnexMetadata gets the latest version of the annex by id
         List<Annex> annexes = packageService.findDocumentsByPackagePath(leosPackage.getPath(), Annex.class, false);
         int annexIndex = annexes.size() + 1;
@@ -383,6 +433,9 @@ public class BillContext {
         annexContext.useCollaborators(bill.getCollaborators());
         annexContext.useActionMessageMap(actionMsgMap);
         annexContext.useAnnexNumber(annexNumber);
+        annexContext.useCloneProposal(cloneProposal);
+        annexContext.useOriginRef(originRef);
+        annexContext.usePackageRef(packageRef);
         Annex annex = annexContext.executeCreateAnnex();
 
         String href = annex.getName();
@@ -421,21 +474,33 @@ public class BillContext {
         BillMetadata metadata = metadataOption.get();
         annexContext.usePurpose(metadata.getPurpose());
         annexContext.useType(metadata.getType());
-        annexContext.usePackageTemplate(metadata.getTemplate());
 
         MetadataVO annexMeta = annexDocument.getMetadata();
         annexContext.useTemplate(annexMeta.getDocTemplate());
-        annexContext.useIndex(Integer.parseInt(annexDocument.getMetadata().getIndex()));
         annexContext.useCollaborators(bill.getCollaborators());
         annexContext.useDocument(annexDocument);
         annexContext.useActionMessageMap(actionMsgMap);
-        annexContext.useAnnexNumber(annexMeta.getNumber());
+        annexContext.useIndex(annexIndex);
+        annexContext.useAnnexNumber(annexNumber);
         Annex annex = annexContext.executeImportAnnex();
 
         String href = annex.getName();
         String showAs = annexMeta.getNumber(); //createdAnnex.getMetadata().get().getNumber(); //ShowAs attribute is not used so it is kept as blank as of now.
         bill = billService.addAttachment(bill, href, showAs, actionMsgMap.get(ContextAction.ANNEX_ADDED));
         return annex;
+    }
+
+    public void executeImportContributionAnnex() {
+        LOG.trace("Executing 'Import contribution annex' use case...");
+        Validate.notNull(packageService, "Bill package is required!");
+        AnnexContext annexContext = annexContextProvider.get();
+        List<Annex> annexes = packageService.findDocumentsByPackagePath(leosPackage.getPath(), Annex.class, false);
+        int annexIndex = annexes.size() + 1;
+        String annexNumber = AnnexNumberGenerator.getAnnexNumber(annexes.size() == 0 ? annexes.size() : annexIndex, messageHelper);
+        annexContext.useActionMessage(ContextAction.ANNEX_BLOCK_UPDATED, messageHelper.getMessage("collection.block.annex.metadata.updated"));
+        useAnnexNumber(annexNumber);
+        useAnnexIndex(annexIndex);
+        executeImportBillAnnex();
     }
 
     public void createRefForAnnex(BillMetadata billMetadata) {
@@ -457,14 +522,18 @@ public class BillContext {
         
         final String ref = annexService.generateAnnexReference(annex.getContent().get().getSource().getBytes(), annexMetadataVO.getLanguage());
         final AnnexMetadata updatedAnnexMetadata = annex.getMetadata().getOrError(() -> "Annex metadata is required")
+                .builder()
                 .withPurpose(purpose)
                 .withEeaRelevance(eeaRelevance)
                 .withIndex(annexIndex)
                 .withNumber(annexMetadataVO.getNumber())
                 .withTitle(annexMetadataVO.getTitle())
                 .withType(billMetadata.getType())
-                .withTemplate(annexMetadataVO.getDocTemplate())
-                .withRef(ref);
+                .withTemplate(annexMetadataVO.getTemplate())
+                .withClonedRef(annexDocument.getRef())
+                .withRef(ref)
+                .withPackageRef(packageRef)
+                .build();
         final byte[] updatedSource = xmlNodeProcessor.setValuesInXml(annexDocument.getSource(), createValueMap(updatedAnnexMetadata),
                 xmlNodeConfigProcessor.getConfig(updatedAnnexMetadata.getCategory()), xmlNodeConfigProcessor.getOldPrefaceOfAnnexConfig());
 
@@ -545,7 +614,7 @@ public class BillContext {
         List<String> milestoneComments = bill.getMilestoneComments();
         milestoneComments.add(milestoneComment);
         if (bill.getVersionType().equals(VersionType.MAJOR)) {
-            bill = billService.updateBillWithMilestoneComments(bill.getId(), milestoneComments);
+            bill = billService.updateBillWithMilestoneComments(bill.getMetadata().get().getRef(), bill.getId(), milestoneComments);
             LOG.info("Major version {} already present. Updated only milestoneComment for [bill={}]", bill.getVersionLabel(), bill.getId());
         } else {
             bill = billService.updateBillWithMilestoneComments(bill, milestoneComments, VersionType.MAJOR, versionComment);
@@ -571,4 +640,12 @@ public class BillContext {
         return annexId;
     }
 
+    public void useOriginRef(String originRef) {
+        this.originRef = originRef;
+    }
+
+    private byte[] getContent(Bill bill) {
+        final Content content = bill.getContent().getOrError(() -> "Bill content is required!");
+        return content.getSource().getBytes();
+    }
 }

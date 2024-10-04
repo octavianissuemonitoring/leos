@@ -1,10 +1,11 @@
 package eu.europa.ec.leos.services.numbering.config;
 
+import eu.europa.ec.leos.services.structure.StructureContext;
 import eu.europa.ec.leos.services.support.XercesUtils;
-import eu.europa.ec.leos.services.toc.StructureContext;
-import eu.europa.ec.leos.vo.toc.NumberingConfig;
-import eu.europa.ec.leos.vo.toc.NumberingType;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.services.utils.StructureConfigUtils;
+import eu.europa.ec.leos.vo.structure.NumberingConfig;
+import eu.europa.ec.leos.vo.structure.NumberingType;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,10 +17,10 @@ import java.util.List;
 
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_LIST_TYPE_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.NUM;
-import static eu.europa.ec.leos.vo.toc.StructureConfigUtils.getNumberingByName;
-import static eu.europa.ec.leos.vo.toc.StructureConfigUtils.getNumberingTypeByDepth;
-import static eu.europa.ec.leos.vo.toc.StructureConfigUtils.getTocItemByNumValue;
-import static eu.europa.ec.leos.vo.toc.StructureConfigUtils.getTocItemsByName;
+import static eu.europa.ec.leos.services.utils.StructureConfigUtils.getNumberingByName;
+import static eu.europa.ec.leos.services.utils.StructureConfigUtils.getNumberingTypeByDepth;
+import static eu.europa.ec.leos.services.utils.StructureConfigUtils.getTocItemByNumValue;
+import static eu.europa.ec.leos.services.utils.StructureConfigUtils.getTocItemsByName;
 
 @Configuration
 public class NumberConfigFactory {
@@ -29,7 +30,7 @@ public class NumberConfigFactory {
     @Autowired
     protected Provider<StructureContext> structureContextProvider;
 
-    public NumberConfig getNumberConfig(String elementName, int depth, final Node firstElement) {
+    public NumberConfig getNumberConfig(String elementName, int depth, final Node firstElement, String language) {
         List<TocItem> tocItems = structureContextProvider.get().getTocItems();
         List<NumberingConfig> numberingConfigs = structureContextProvider.get().getNumberingConfigs();
         String listTypeAttributeValue = XercesUtils.getAttributeValue(firstElement.getParentNode(), LEOS_LIST_TYPE_ATTR);
@@ -40,14 +41,14 @@ public class NumberConfigFactory {
             XercesUtils.removeAttribute(firstElement.getParentNode(), LEOS_LIST_TYPE_ATTR);
         } else if (foundTocItems.size() > 1 && XercesUtils.getFirstChild(firstElement, NUM) != null) {
             String currentNum = XercesUtils.getNodeNum(firstElement);
-            TocItem tocItem = getTocItemByNumValue(numberingConfigs, foundTocItems, currentNum);
+            TocItem tocItem = getTocItemByNumValue(numberingConfigs, foundTocItems, currentNum, depth, language);
             if (tocItem != null) {
-                numberingType = tocItem.getNumberingType();
+                numberingType = StructureConfigUtils.getNumberingTypeByLanguage(tocItem, language);
             } else {
-                numberingType = foundTocItems.get(0).getNumberingType();
+                numberingType = StructureConfigUtils.getNumberingTypeByLanguage(foundTocItems.get(0), language);
             }
         } else {
-            numberingType = foundTocItems.get(0).getNumberingType();
+            numberingType = StructureConfigUtils.getNumberingTypeByLanguage(foundTocItems.get(0), language);
         }
 
         NumberingConfig numberingConfig = getNumberingByName(numberingConfigs, numberingType);
@@ -58,6 +59,12 @@ public class NumberConfigFactory {
 
         NumberConfig numberConfig = getNumberConfig(numberingType, numberingConfig);
         return numberConfig;
+    }
+
+    public NumberConfig getNumberConfigByNumberingType(NumberingType numberingType) {
+        List<NumberingConfig> numberingConfigs = structureContextProvider.get().getNumberingConfigs();
+        NumberingConfig numberingConfig = getNumberingByName(numberingConfigs, numberingType);
+        return getNumberConfig(numberingType, numberingConfig);
     }
 
     private NumberConfig getNumberConfig(NumberingType numberingType, NumberingConfig numberingConfig) {
@@ -76,6 +83,10 @@ public class NumberConfigFactory {
                 return new NumberConfigRoman(true, prefix, suffix);
             case ALPHA_LOWER_PARENTHESIS:
                 return new NumberConfigAlpha(false, prefix, suffix);
+            case GREEK_ALPHA_LOWER_PARENTHESIS:
+                return new NumberConfigGreekAlpha(false, prefix, suffix);
+            case CYRILLIC_ALPHA_LOWER_PARENTHESIS:
+                return new NumberConfigCyrillicAlpha(false, prefix, suffix);
             case ALPHA_UPPER_POSTFIXDOT:
             case ALPHA_UPPER_POSTFIXPARENTHESIS:
                 return new NumberConfigAlpha(true, prefix, suffix);
@@ -85,6 +96,8 @@ public class NumberConfigFactory {
             case BULLET_WHITE_SQUARE:
             case INDENT:
                 return new NumberConfigSymbol(numberingConfig.getSequence(), prefix, suffix);
+            case HIGHER_ELEMENT_NUM:
+                return new NumberConfigArabic("","");
             case NONE:
                 return null;
             default:

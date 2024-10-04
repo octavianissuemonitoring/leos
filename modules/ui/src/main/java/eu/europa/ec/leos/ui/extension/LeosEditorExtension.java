@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,8 +14,17 @@
 package eu.europa.ec.leos.ui.extension;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import eu.europa.ec.leos.domain.vo.DocumentVO;
+import eu.europa.ec.leos.services.support.XmlHelper;
+import eu.europa.ec.leos.vo.structure.Attribute;
+import eu.europa.ec.leos.vo.structure.TocItemType;
+import eu.europa.ec.leos.web.event.NotificationEvent;
+import eu.europa.ec.leos.web.event.view.EnableTrackChangesEvent;
+import eu.europa.ec.leos.web.event.view.ShowTrackChangesEvent;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 
@@ -30,15 +39,13 @@ import com.vaadin.ui.JavaScriptFunction;
 
 import elemental.json.JsonArray;
 import elemental.json.JsonObject;
-import eu.europa.ec.leos.domain.cmis.metadata.LeosMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.ui.event.CloseBrowserRequestEvent;
 import eu.europa.ec.leos.ui.event.MergeElementRequestEvent;
-import eu.europa.ec.leos.vo.toc.AlternateConfig;
-import eu.europa.ec.leos.vo.toc.Level;
-import eu.europa.ec.leos.vo.toc.NumberingConfig;
-import eu.europa.ec.leos.vo.toc.NumberingType;
-import eu.europa.ec.leos.vo.toc.TocItem;
-import eu.europa.ec.leos.vo.toc.StructureConfigUtils;
+import eu.europa.ec.leos.vo.structure.AlternateConfig;
+import eu.europa.ec.leos.vo.structure.NumberingConfig;
+import eu.europa.ec.leos.vo.structure.TocItem;
+import eu.europa.ec.leos.services.utils.StructureConfigUtils;
 import eu.europa.ec.leos.web.event.view.document.CheckElementCoEditionEvent;
 import eu.europa.ec.leos.web.event.view.document.CheckElementCoEditionEvent.Action;
 import eu.europa.ec.leos.web.event.view.document.CloseElementEvent;
@@ -59,6 +66,8 @@ import eu.europa.ec.leos.web.model.UserVO;
 import eu.europa.ec.leos.web.support.LeosCacheToken;
 import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
 
+import static eu.europa.ec.leos.services.support.XmlHelper.ARTICLE;
+
 @JavaScript({"vaadin://../js/editor/leosEditorConnector.js" + LeosCacheToken.TOKEN})
 public class LeosEditorExtension<T extends AbstractComponent> extends LeosJavaScriptExtension {
 
@@ -68,7 +77,7 @@ public class LeosEditorExtension<T extends AbstractComponent> extends LeosJavaSc
 
     public LeosEditorExtension(T target, EventBus eventBus, ConfigurationHelper cfgHelper, List<TocItem> tocItemList, 
             List<NumberingConfig> numberingConfigs, List<AlternateConfig> alternateConfigs, List<LeosMetadata> documents,
-            String documentRef) {
+            DocumentVO documentVO) {
         super();
         this.eventBus = eventBus;
 
@@ -78,10 +87,16 @@ public class LeosEditorExtension<T extends AbstractComponent> extends LeosJavaSc
         getState().spellCheckerSourceUrl = cfgHelper.getIntegrationProperty("leos.spell.checker.source.url");
         getState().tocItemsJsonArray = toJsonString(tocItemList);
         getState().numberingConfigsJsonArray = toJsonString(numberingConfigs);
-        getState().listNumberConfigJsonArray = toJsonString(getListNumberConfig(numberingConfigs, NumberingType.POINT_NUM));
+        getState().listNumberConfigJsonArray = toJsonString(StructureConfigUtils.getNumberingConfigsFromTocItem(numberingConfigs, tocItemList,
+                XmlHelper.POINT, "en"));
+        getState().articleTypesConfigJsonArray = toJsonString(getArticleTypesAttributes(tocItemList));
         getState().alternateConfigsJsonArray = toJsonString(alternateConfigs);
         getState().documentsMetadataJsonArray = toJsonString(documents);
-        getState().documentRef = documentRef;
+        getState().documentRef = documentVO.getMetadata().getInternalRef();
+        getState().isTrackChangesEnabled = documentVO.isTrackChangesEnabled();
+        getState().isTrackChangesShowed = true;
+        getState().isTrackChangesStyleFormattingEnabled = Boolean.valueOf(cfgHelper.getProperty("leos.trackchanges.style.formatting.enabled"));
+        getState().proposalRef = documentVO.getProposalRef();
 
         registerServerSideAPI();
         extend(target);
@@ -145,6 +160,11 @@ public class LeosEditorExtension<T extends AbstractComponent> extends LeosJavaSc
         callFunction("closeElement");
     }
 
+    @Subscribe
+    public void enableTrackChanges(EnableTrackChangesEvent event) {
+        getState(false).isTrackChangesEnabled = event.isEnabled();
+    }
+
     @Override
     protected LeosEditorState getState() {
         return (LeosEditorState) super.getState();
@@ -206,14 +226,19 @@ public class LeosEditorExtension<T extends AbstractComponent> extends LeosJavaSc
         addFunction("saveElement", new JavaScriptFunction() {
             @Override
             public void call(JsonArray arguments) {
-                LOG.trace("Saving element...");
-                JsonObject data = arguments.get(0);
-                String elementId = data.getString("elementId");
-                String elementType = data.getString("elementType");
-                String elementFragment = data.getString("elementFragment");
-                boolean isSplit = data.getBoolean("isSplit");
-                Validate.isTrue(elementFragment.contains(elementType), String.format("Element must contain %s", elementType));
-                eventBus.post(new SaveElementRequestEvent(elementId, elementType, elementFragment, isSplit));
+                try {
+                    LOG.trace("Saving element...");
+                    JsonObject data = arguments.get(0);
+                    String elementId = data.getString("elementId");
+                    String elementType = data.getString("elementType");
+                    String elementFragment = data.getString("elementFragment");
+                    boolean isSplit = data.getBoolean("isSplit");
+                    Validate.isTrue(elementFragment.contains(elementType), String.format("Element must be of type %s", elementType));
+                    eventBus.post(new SaveElementRequestEvent(elementId, elementType, elementFragment, isSplit));
+                } catch (IllegalArgumentException e) {
+                    LOG.error("Exception occurred while saving element: ", e);
+                    eventBus.post(new NotificationEvent(NotificationEvent.Type.ERROR, "document.content.save.error", e.getMessage()));
+                }
             }
         });
         addFunction("requestElement", new JavaScriptFunction() {
@@ -242,7 +267,7 @@ public class LeosEditorExtension<T extends AbstractComponent> extends LeosJavaSc
                         elementIds.add(hrefArr[0]);
                     }
                 }
-                eventBus.post(new FetchCrossRefTocRequestEvent(elementIds)); // along with TOC, the ancester tree for elementId passed will be fetched
+                eventBus.post(new FetchCrossRefTocRequestEvent(elementIds)); // along with TOC, the ancestor tree for elementId passed will be fetched
             }
         });
         addFunction("requestRefLabel", new JavaScriptFunction() {
@@ -278,12 +303,19 @@ public class LeosEditorExtension<T extends AbstractComponent> extends LeosJavaSc
 
     }
 
-    private List<Level> getListNumberConfig(List<NumberingConfig> numberingConfigs, NumberingType numberingType) {
-        if (numberingConfigs != null && !numberingConfigs.isEmpty()) {
-            NumberingConfig numberingConfig = StructureConfigUtils.getNumberingConfig(numberingConfigs, numberingType);
-            return numberingConfig != null ? numberingConfig.getLevels().getLevels() : null;
-        }
-        return null;
+    private Map<String, Attribute> getArticleTypesAttributes(List<TocItem> tocItems) {
+        Map<String, Attribute> articleTypesAttributes = new HashMap<>();
+        List<TocItemType> tocItemTypes = StructureConfigUtils.getTocItemTypesByTagName(tocItems, ARTICLE);
+        tocItemTypes.forEach(tocItemType -> {
+            Attribute attribute = tocItemType.getAttribute();
+            if (attribute == null) {
+                attribute = new Attribute();
+                attribute.setAttributeName("");
+                attribute.setAttributeValue("");
+            }
+            articleTypesAttributes.put(tocItemType.getName().name(), attribute);
+        });
+        return articleTypesAttributes;
     }
 
     private String toJsonString(Object o) {
@@ -294,6 +326,12 @@ public class LeosEditorExtension<T extends AbstractComponent> extends LeosJavaSc
         } catch (JsonProcessingException e) {
             return "null";
         }
+    }
+
+    @Subscribe
+    public void showTrackChanges(ShowTrackChangesEvent event) {
+        LOG.trace("Show track changes...");
+        getState().isTrackChangesShowed = event.isShowed();
     }
 
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -29,6 +29,7 @@ define(function aknDocPurposePluginModule(require) {
     var pluginDefinition = {
         requires : "widget,leosWidget",
         init : function init(editor) {
+            $(editor.element.$).on("keyup mouseup", null, [editor], _handleClickEvent);
 
             leosKeyHandler.on({
                 editor : editor,
@@ -87,6 +88,15 @@ define(function aknDocPurposePluginModule(require) {
         context.event.cancel();
     }
 
+    var _handleClickEvent = function _handleClickEvent(event) {
+        if(event.data[0].getSelection()) {
+            var range = event.data[0].getSelection().getRanges()[0];
+            if(range.collapsed) {
+                range.checkEndOfBlock(true);
+            }
+        }
+    }
+    
     pluginTools.addPlugin(pluginName, pluginDefinition);
 
     var DOCPURPOSE_NAME = "docPurpose";

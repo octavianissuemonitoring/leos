@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,14 +14,16 @@
 package eu.europa.ec.leos.services.document;
 
 import com.google.common.base.Stopwatch;
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Annex;
-import eu.europa.ec.leos.domain.cmis.metadata.AnnexMetadata;
 import eu.europa.ec.leos.domain.common.TocMode;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Annex;
+import eu.europa.ec.leos.domain.repository.metadata.AnnexMetadata;
+import eu.europa.ec.leos.domain.vo.CloneDocumentMetadataVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.action.VersionVO;
 import eu.europa.ec.leos.model.annex.AnnexStructureType;
+import eu.europa.ec.leos.model.messaging.UpdateInternalReferencesMessage;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.repository.document.AnnexRepository;
 import eu.europa.ec.leos.services.document.util.DocumentVOProvider;
@@ -30,8 +32,11 @@ import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeProcessor;
+import eu.europa.ec.leos.services.store.XmlDocumentService;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
 import eu.europa.ec.leos.services.support.VersionsUtil;
 import eu.europa.ec.leos.services.support.XPathCatalog;
+import eu.europa.ec.leos.services.tracking.TrackChangesContext;
 import eu.europa.ec.leos.services.validation.ValidationService;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import org.apache.commons.lang3.Validate;
@@ -56,6 +61,7 @@ public abstract class AnnexServiceImpl implements AnnexService {
     protected final AnnexRepository annexRepository;
     protected final XmlNodeProcessor xmlNodeProcessor;
     protected final XmlContentProcessor xmlContentProcessor;
+    private final XmlDocumentService xmlDocumentService;
     protected final NumberService numberService;
     protected final XmlNodeConfigProcessor xmlNodeConfigProcessor;
     protected final DocumentVOProvider documentVOProvider;
@@ -63,15 +69,19 @@ public abstract class AnnexServiceImpl implements AnnexService {
     protected final MessageHelper messageHelper;
     protected final XPathCatalog xPathCatalog;
     protected final TableOfContentProcessor tableOfContentProcessor;
+    protected final TrackChangesContext trackChangesContext;
+    protected final DocumentLanguageContext documentLanguageContext;
 
     @Autowired
     AnnexServiceImpl(AnnexRepository annexRepository, XmlNodeProcessor xmlNodeProcessor,
-                     XmlContentProcessor xmlContentProcessor, NumberService numberService, XmlNodeConfigProcessor xmlNodeConfigProcessor,
+                     XmlContentProcessor xmlContentProcessor, XmlDocumentService xmlDocumentService,
+                     NumberService numberService, XmlNodeConfigProcessor xmlNodeConfigProcessor,
                      ValidationService validationService, DocumentVOProvider documentVOProvider, TableOfContentProcessor tableOfContentProcessor,
-                     MessageHelper messageHelper, XPathCatalog xPathCatalog) {
+                     MessageHelper messageHelper, XPathCatalog xPathCatalog, TrackChangesContext trackChangesContext, DocumentLanguageContext documentLanguageContext) {
         this.annexRepository = annexRepository;
         this.xmlNodeProcessor = xmlNodeProcessor;
         this.xmlContentProcessor = xmlContentProcessor;
+        this.xmlDocumentService = xmlDocumentService;
         this.numberService = numberService;
         this.xmlNodeConfigProcessor = xmlNodeConfigProcessor;
         this.validationService = validationService;
@@ -79,6 +89,8 @@ public abstract class AnnexServiceImpl implements AnnexService {
         this.messageHelper = messageHelper;
         this.xPathCatalog = xPathCatalog;
         this.tableOfContentProcessor = tableOfContentProcessor;
+        this.trackChangesContext = trackChangesContext;
+        this.documentLanguageContext = documentLanguageContext;
     }
 
     @Override
@@ -90,14 +102,32 @@ public abstract class AnnexServiceImpl implements AnnexService {
     @Override
     public Annex findAnnex(String id, boolean latest) {
         LOG.trace("Finding Annex... [id={}]", id);
-        return annexRepository.findAnnexById(id, latest);
+        Annex annex = annexRepository.findAnnexById(id, Annex.class, latest);
+        trackChangesContext.setTrackChangesEnabled(annex.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(annex.getMetadata().get().getLanguage());
+        return annex;
     }
 
     @Override
     @Cacheable(value = "docVersions")
     public Annex findAnnexVersion(String id) {
         LOG.trace("Finding Annex version... [it={}]", id);
-        return annexRepository.findAnnexById(id, false);
+        Annex annex = annexRepository.findAnnexById(id, Annex.class, false);
+        trackChangesContext.setTrackChangesEnabled(annex.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(annex.getMetadata().get().getLanguage());
+        return annex;
+    }
+
+    private Annex updateInternalReferencesAsync(Annex annex) {
+        try {
+            xmlDocumentService.updateInternalReferencesAsync(new UpdateInternalReferencesMessage(annex.getId(),
+                    annex.getMetadata().get().getRef()));
+        } catch (Exception e) {
+            LOG.error("Error while updating internal references", e);
+        }
+        LOG.debug("updateInternalReferences processed for {}: ", annex.getMetadata().get().getRef());
+        //fetch updated version
+        return findAnnex(annex.getId(), true);
     }
 
     @Override
@@ -105,7 +135,7 @@ public abstract class AnnexServiceImpl implements AnnexService {
         LOG.trace("Updating Annex Xml Content... [id={}]", annex.getId());
 
         annex = annexRepository.updateAnnex(annex.getId(), updatedAnnexContent, versionType, comment);
-
+        annex = updateInternalReferencesAsync(annex);
         //call validation on document with updated content
         validationService.validateDocumentAsync(documentVOProvider.createDocumentVO(annex, updatedAnnexContent));
 
@@ -117,14 +147,7 @@ public abstract class AnnexServiceImpl implements AnnexService {
         LOG.trace("Updating Annex... [id={}, updatedMetadata={}, versionType={}, comment={}]", annex.getId(), updatedMetadata, versionType, comment);
         Stopwatch stopwatch = Stopwatch.createStarted();
         byte[] updatedBytes = updateDataInXml(getContent(annex), updatedMetadata);
-
-        annex = annexRepository.updateAnnex(annex.getId(), updatedMetadata, updatedBytes, versionType, comment);
-
-        //call validation on document with updated content
-        validationService.validateDocumentAsync(documentVOProvider.createDocumentVO(annex, updatedBytes));
-
-        LOG.trace("Updated Annex ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
-        return annex;
+        return updateAnnex(annex, updatedMetadata, updatedBytes, versionType, comment, stopwatch);
     }
 
     @Override
@@ -132,11 +155,14 @@ public abstract class AnnexServiceImpl implements AnnexService {
         LOG.trace("Updating Annex... [id={}, updatedMetadata={}, versionType={}, comment={}]", annex.getId(), metadata, versionType, comment);
         Stopwatch stopwatch = Stopwatch.createStarted();
         updatedAnnexContent = updateDataInXml(updatedAnnexContent, metadata);
+        return updateAnnex(annex, metadata, updatedAnnexContent, versionType, comment, stopwatch);
+    }
 
-        annex = annexRepository.updateAnnex(annex.getId(), metadata, updatedAnnexContent, versionType, comment);
-
+    private Annex updateAnnex(Annex annex, AnnexMetadata updatedMetadata, byte[] updatedBytes, VersionType versionType, String comment, Stopwatch stopwatch) {
+        annex = annexRepository.updateAnnex(annex.getId(), updatedMetadata, updatedBytes, versionType, comment);
+        annex = updateInternalReferencesAsync(annex);
         //call validation on document with updated content
-        validationService.validateDocumentAsync(documentVOProvider.createDocumentVO(annex, updatedAnnexContent));
+        validationService.validateDocumentAsync(documentVOProvider.createDocumentVO(annex, updatedBytes));
 
         LOG.trace("Updated Annex ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
         return annex;
@@ -147,14 +173,23 @@ public abstract class AnnexServiceImpl implements AnnexService {
         LOG.trace("Updating Annex... [id={}, updatedMetadata={} , comment={}]", annex.getId(), updatedAnnexContent, comment);
         Stopwatch stopwatch = Stopwatch.createStarted();
         annex = annexRepository.updateAnnex(annex.getId(), updatedAnnexContent, VersionType.MINOR, comment);
+        annex = updateInternalReferencesAsync(annex);
         LOG.trace("Updated Annex ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
         return annex;
     }
 
     @Override
-    public Annex updateAnnex(String id, Map<String, Object> properties, boolean latest) {
+    public Annex updateAnnex(String id, byte[] updatedAnnexContent) {
+        LOG.trace("Updating Annex content ... [id={}]", id);
+        Annex annex = annexRepository.updateAnnex(id, updatedAnnexContent, VersionType.MINOR, "Content updated.");
+        return updateInternalReferencesAsync(annex);
+    }
+
+    @Override
+    public Annex updateAnnex(String ref, String id, Map<String, Object> properties, boolean latest) {
         LOG.trace("Updating Annex metadata properties... [id={}]", id);
-        return annexRepository.updateAnnex(id, properties, latest);
+        Annex annex = annexRepository.updateAnnex(ref, id, properties, latest);
+        return updateInternalReferencesAsync(annex);
     }
 
     @Override
@@ -162,13 +197,16 @@ public abstract class AnnexServiceImpl implements AnnexService {
         LOG.trace("Updating Annex... [id={}, milestoneComments={}, versionType={}, comment={}]", annex.getId(), milestoneComments, versionType, comment);
         final byte[] updatedBytes = getContent(annex);
         annex = annexRepository.updateMilestoneComments(annex.getId(), milestoneComments, updatedBytes, versionType, comment);
+        trackChangesContext.setTrackChangesEnabled(annex.isTrackChangesEnabled());
         return annex;
     }
 
     @Override
-    public Annex updateAnnexWithMilestoneComments(String annexId, List<String> milestoneComments){
+    public Annex updateAnnexWithMilestoneComments(String ref, String annexId, List<String> milestoneComments){
         LOG.trace("Updating Annex... [id={}, milestoneComments={}]", annexId, milestoneComments);
-        return annexRepository.updateMilestoneComments(annexId, milestoneComments);
+        Annex annex = annexRepository.updateMilestoneComments(ref, annexId, milestoneComments);
+        trackChangesContext.setTrackChangesEnabled(annex.isTrackChangesEnabled());
+        return annex;
     }
 
     @Override
@@ -181,11 +219,14 @@ public abstract class AnnexServiceImpl implements AnnexService {
     @Override
     public Annex createVersion(String id, VersionType versionType, String comment) {
         LOG.trace("Creating Annex version... [id={}, versionType={}, comment={}]", id, versionType, comment);
-        final Annex annex = findAnnex(id, true);
+        Annex annex = findAnnex(id, true);
         final AnnexMetadata metadata = annex.getMetadata().getOrError(() -> "Annex metadata is required!");
         final Content content = annex.getContent().getOrError(() -> "Annex content is required!");
         byte[] contentBytes = content.getSource().getBytes();
-        return annexRepository.updateAnnex(id, metadata, contentBytes, versionType, comment);
+        annex = annexRepository.updateAnnex(id, metadata, contentBytes, versionType, comment);
+        trackChangesContext.setTrackChangesEnabled(annex.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(annex.getMetadata().get().getLanguage());
+        return annex;
     }
 
     @Override
@@ -201,17 +242,20 @@ public abstract class AnnexServiceImpl implements AnnexService {
         Validate.notNull(annex, "Annex is required");
         Validate.notNull(tocList, "Table of content list is required");
         byte[] newXmlContent;
+        String language = annex.getMetadata().get().getLanguage();
+        documentLanguageContext.setDocumentLanguage(language);
 
-        newXmlContent = xmlContentProcessor.createDocumentContentWithNewTocList(tocList, getContent(annex), user);
+        newXmlContent = xmlContentProcessor.createDocumentContentWithNewTocList(tocList, getContent(annex), user, annex.isTrackChangesEnabled());
         switch(structureType) {
             case ARTICLE:
-                newXmlContent = numberService.renumberArticles(newXmlContent);
+                newXmlContent = numberService.renumberArticles(newXmlContent, true);
                 break;
             case LEVEL:
                 newXmlContent = numberService.renumberLevel(newXmlContent);
                 newXmlContent = numberService.renumberParagraph(newXmlContent);
                 break;
         }
+        newXmlContent = numberService.renumberHigherSubDivisions(newXmlContent, tocList);
         newXmlContent = xmlContentProcessor.doXMLPostProcessing(newXmlContent);
 
         return updateAnnex(annex, newXmlContent, VersionType.MINOR, actionMsg);
@@ -223,6 +267,7 @@ public abstract class AnnexServiceImpl implements AnnexService {
     }
 
     protected byte[] updateDataInXml(final byte[] content, AnnexMetadata dataObject) {
+        documentLanguageContext.setDocumentLanguage(dataObject.getLanguage());
         byte[] updatedBytes = xmlNodeProcessor.setValuesInXml(content, createValueMap(dataObject), xmlNodeConfigProcessor.getConfig(dataObject.getCategory()),
                 xmlNodeConfigProcessor.getOldPrefaceOfAnnexConfig());
         return xmlContentProcessor.doXMLPostProcessing(updatedBytes);
@@ -231,13 +276,16 @@ public abstract class AnnexServiceImpl implements AnnexService {
     @Override
     public Annex findAnnexByRef(String ref) {
         LOG.trace("Finding Annex by ref... [ref=" + ref + "]");
-        return annexRepository.findAnnexByRef(ref);
+        Annex annex = annexRepository.findAnnexByRef(ref);
+        trackChangesContext.setTrackChangesEnabled(annex.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(annex.getMetadata().get().getLanguage());
+        return annex;
     }
 
     @Override
-    public List<VersionVO> getAllVersions(String documentId, String docRef) {
+    public List<VersionVO> getAllVersions(String documentId, String docRef, int pageIndex, int pageSize) {
         // TODO temporary call. paginated loading will be implemented in the future Story
-        List<Annex> majorVersions = findAllMajors(docRef, 0, 9999);
+        List<Annex> majorVersions = findAllMajors(docRef, pageIndex, pageSize);
         LOG.trace("Found {} majorVersions for [id={}]", majorVersions.size(), documentId);
 
         List<VersionVO> majorVersionsVO = VersionsUtil.buildVersionVO(majorVersions, messageHelper);
@@ -294,18 +342,55 @@ public abstract class AnnexServiceImpl implements AnnexService {
     @Override
     public Annex createAnnex(String templateId, String path, AnnexMetadata metadata, String actionMessage, byte[] content) {
         LOG.trace("Creating Annex... [templateId={}, path={}, metadata={}]", templateId, path, metadata);
-        String ref = generateAnnexReference(templateId, content, metadata.getLanguage());
-        metadata = metadata.withRef(ref);
+        String ref = generateAnnexReference(content, metadata.getLanguage());
+        metadata = metadata
+                .builder()
+                .withRef(ref)
+                .build();
         Annex annex = annexRepository.createAnnex(templateId, path, ref + XML_DOC_EXT, metadata);
         LOG.info("Created Annex with ref '{}' in path {}", ref, path);
         byte[] updatedBytes = updateDataInXml((content == null) ? getContent(annex) : content, metadata);
-        return annexRepository.updateAnnex(annex.getId(), metadata, updatedBytes, VersionType.MINOR, actionMessage);
+        annex = annexRepository.updateAnnex(annex.getId(), metadata, updatedBytes, VersionType.MINOR, actionMessage);
+        trackChangesContext.setTrackChangesEnabled(annex.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(annex.getMetadata().get().getLanguage());
+        return annex;
+    }
+
+    @Override
+    public Annex createClonedAnnex(String templateId, String path, AnnexMetadata metadata, CloneDocumentMetadataVO cloneDocumentMetadataVO, String actionMessage, byte[] content) {
+        LOG.trace("Creating cloned Annex... [templateId={}, path={}, metadata={}]", templateId, path, metadata);
+        String ref = generateAnnexReference(content, metadata.getLanguage());
+        metadata = metadata
+                .builder()
+                .withRef(ref)
+                .build();
+        Annex annex = annexRepository.createClonedAnnex(templateId, path, ref + XML_DOC_EXT, metadata, cloneDocumentMetadataVO);
+        LOG.info("Created Annex with ref '{}' in path {}", ref, path);
+        byte[] updatedBytes = updateDataInXml((content == null) ? getContent(annex) : content, metadata);
+        updatedBytes = xmlContentProcessor.addTrackChangesAttributes(updatedBytes);
+        annex = annexRepository.updateAnnex(annex.getId(), metadata, updatedBytes, VersionType.MINOR, actionMessage);
+        trackChangesContext.setTrackChangesEnabled(annex.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(annex.getMetadata().get().getLanguage());
+        return annex;
     }
 
     @Override
     public Annex createAnnexFromContent(String path, AnnexMetadata metadata, String actionMessage, byte[] content, String name) {
         LOG.trace("Creating Annex From Content... [path={}, metadata={}]", path, metadata);
         Annex annex = annexRepository.createAnnexFromContent(path, name, metadata, content);
-        return annexRepository.updateAnnex(annex.getId(), metadata, content, VersionType.MINOR, actionMessage);
+        annex = annexRepository.updateAnnex(annex.getId(), metadata, content, VersionType.MINOR, actionMessage);
+        trackChangesContext.setTrackChangesEnabled(annex.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(annex.getMetadata().get().getLanguage());
+        return annex;
+    }
+
+    @Override
+    public Annex createClonedAnnexFromContent(String path, AnnexMetadata metadata, CloneDocumentMetadataVO cloneDocumentMetadataVO, String actionMessage, byte[] content, String name) {
+        LOG.trace("Creating cloned Annex From Content... [path={}, metadata={}]", path, metadata);
+        Annex annex = annexRepository.createClonedAnnexFromContent(path, name, metadata, cloneDocumentMetadataVO, content);
+        annex = annexRepository.updateAnnex(annex.getId(), metadata, content, VersionType.MINOR, actionMessage);
+        trackChangesContext.setTrackChangesEnabled(annex.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(annex.getMetadata().get().getLanguage());
+        return annex;
     }
 }

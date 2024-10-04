@@ -14,6 +14,15 @@
         timeToLiveSeconds="3600"
         memoryStoreEvictionPolicy="LFU"/>
 
+    <!-- LEOS Light Profile cache policy -->
+    <cache name="lightProfile"
+           eternal="false"
+           maxElementsInMemory="50"
+           overflowToDisk="false"
+           timeToIdleSeconds="600"
+           timeToLiveSeconds="3600"
+           memoryStoreEvictionPolicy="LFU"/>
+
     <!-- TOC structure cache policy -->
     <cache name="tocStructureList"
         eternal="false"
@@ -40,6 +49,15 @@
         timeToIdleSeconds="600"
         timeToLiveSeconds="3600"
         memoryStoreEvictionPolicy="LFU"/>
+
+    <!-- TOC structure reference config cache policy -->
+    <cache name="refConfigs"
+           eternal="false"
+           maxElementsInMemory="25"
+           overflowToDisk="false"
+           timeToIdleSeconds="600"
+           timeToLiveSeconds="3600"
+           memoryStoreEvictionPolicy="LFU"/>
 
     <!-- TOC structure alternate config cache policy -->
     <cache name="alternateConfList"
@@ -76,7 +94,13 @@
            timeToIdleSeconds="600"
            timeToLiveSeconds="3600"
            memoryStoreEvictionPolicy="LFU"/>
-
+    <cache name="searchEngineCacheHighlight"
+           eternal="false"
+           maxElementsInMemory="25"
+           overflowToDisk="false"
+           timeToIdleSeconds="600"
+           timeToLiveSeconds="3600"
+           memoryStoreEvictionPolicy="LFU"/>
     <!-- Reference label target document xml cache policy -->
     <cache name="referenceLabelTargetDocumentCache"
            eternal="false"
@@ -104,4 +128,52 @@
            timeToLiveSeconds="3600"
            memoryStoreEvictionPolicy="LFU"/>
 
+    <!-- rest repository cache -->
+    <cache name="documentByVersionCache"
+           eternal="false"
+           maxElementsInMemory="50"
+           overflowToDisk="false"
+           timeToIdleSeconds="600"
+           timeToLiveSeconds="3600"
+           memoryStoreEvictionPolicy="LFU"/>
+
+    <cache name="restRepositoryFolderCache"
+           eternal="false"
+           maxElementsInMemory="50"
+           overflowToDisk="false"
+           timeToIdleSeconds="600"
+           timeToLiveSeconds="3600"
+           memoryStoreEvictionPolicy="LFU"/>
+
+    <cache name="documentFirstVersionCache"
+           eternal="false"
+           maxElementsInMemory="50"
+           overflowToDisk="false"
+           timeToIdleSeconds="600"
+           timeToLiveSeconds="3600"
+           memoryStoreEvictionPolicy="LFU"/>
+
+    <cache name="documentCache"
+           eternal="false"
+           maxElementsInMemory="50"
+           overflowToDisk="false"
+           timeToIdleSeconds="600"
+           timeToLiveSeconds="3600"
+           memoryStoreEvictionPolicy="LFU"/>
+
+    <cache name="documentByIdCache"
+           eternal="false"
+           maxElementsInMemory="50"
+           overflowToDisk="false"
+           timeToIdleSeconds="600"
+           timeToLiveSeconds="3600"
+           memoryStoreEvictionPolicy="LFU"/>
+
+    <cache name="documentByNameCache"
+           eternal="false"
+           maxElementsInMemory="50"
+           overflowToDisk="false"
+           timeToIdleSeconds="600"
+           timeToLiveSeconds="3600"
+           memoryStoreEvictionPolicy="LFU"/>
 </ehcache>

@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -21,17 +21,11 @@ import com.vaadin.server.StreamResource;
 import com.vaadin.shared.ui.ContentMode;
 import com.vaadin.spring.annotation.SpringComponent;
 import com.vaadin.spring.annotation.ViewScope;
-import com.vaadin.ui.Alignment;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.JavaScript;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.LeosMetadata;
-import eu.europa.ec.leos.domain.common.InstanceType;
+import com.vaadin.ui.*;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.domain.vo.SearchMatchVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
@@ -41,9 +35,9 @@ import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.LeosPermissionAuthorityMapHelper;
 import eu.europa.ec.leos.security.SecurityContext;
-import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
-import eu.europa.ec.leos.services.toc.StructureContext;
+import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
+import eu.europa.ec.leos.services.structure.StructureContext;
 import eu.europa.ec.leos.ui.component.AccordionPane;
 import eu.europa.ec.leos.ui.component.ComparisonComponent;
 import eu.europa.ec.leos.ui.component.contributions.ContributionsTab;
@@ -60,27 +54,17 @@ import eu.europa.ec.leos.ui.window.milestone.MilestoneExplorer;
 import eu.europa.ec.leos.vo.coedition.CoEditionVO;
 import eu.europa.ec.leos.vo.coedition.InfoType;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.web.event.NotificationEvent;
 import eu.europa.ec.leos.web.event.component.ComparisonResponseEvent;
 import eu.europa.ec.leos.web.event.component.HeaderResizeEvent;
 import eu.europa.ec.leos.web.event.component.LayoutChangeRequestEvent;
-import eu.europa.ec.leos.web.event.view.document.CancelActionElementRequestEvent;
-import eu.europa.ec.leos.web.event.view.document.CheckDeleteLastEditingTypeEvent;
+import eu.europa.ec.leos.web.event.view.document.*;
 import eu.europa.ec.leos.web.event.view.document.CheckElementCoEditionEvent.Action;
-import eu.europa.ec.leos.web.event.view.document.CreateEventParameter;
-import eu.europa.ec.leos.web.event.view.document.FetchCrossRefTocResponseEvent;
-import eu.europa.ec.leos.web.event.view.document.FetchElementResponseEvent;
-import eu.europa.ec.leos.web.event.view.document.FetchUserGuidanceResponse;
-import eu.europa.ec.leos.web.event.view.document.FetchUserPermissionsResponse;
-import eu.europa.ec.leos.web.event.view.document.InstanceTypeResolver;
-import eu.europa.ec.leos.web.event.view.document.ReferenceLabelResponseEvent;
-import eu.europa.ec.leos.web.event.view.document.RefreshElementEvent;
-import eu.europa.ec.leos.web.event.view.document.SearchActResponseEvent;
 import eu.europa.ec.leos.web.model.TocAndAncestorsVO;
 import eu.europa.ec.leos.web.model.VersionInfoVO;
 import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.web.support.xml.DownloadStreamResource;
 import eu.europa.ec.leos.web.ui.component.ContentPane;
 import eu.europa.ec.leos.web.ui.component.LegalTextPaneComponent;
@@ -101,15 +85,14 @@ import org.vaadin.dialogs.ConfirmDialog;
 
 import javax.annotation.PostConstruct;
 import javax.inject.Provider;
-import java.text.SimpleDateFormat;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 @SpringComponent
 @ViewScope
@@ -119,7 +102,7 @@ abstract class DocumentScreenImpl extends VerticalLayout implements DocumentScre
 
     private static final Logger LOG = LoggerFactory.getLogger(DocumentScreenImpl.class);
     
-    public static SimpleDateFormat dataFormat = new SimpleDateFormat("dd-MM-yyyy HH:mm");
+    private final static DateTimeFormatter dataFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.systemDefault());
 
     protected final UserHelper userHelper;
     protected final SecurityContext securityContext;
@@ -283,7 +266,7 @@ abstract class DocumentScreenImpl extends VerticalLayout implements DocumentScre
 
     public abstract void showVersion(String content, String versionInfo);
 
-    public abstract void showRevision(String content, String contributionStatus, ContributionVO contributionVO, List<TocItem> tocItemList);
+    public abstract void showRevision(String content, ContributionVO contributionVO, List<TocItem> tocItemList, List<LeosPermission> permissionsForRevision, List<LeosPermission> permissionsForOriginal);
 
     public abstract void showCleanVersion(String content, String versionInfo);
 
@@ -300,10 +283,11 @@ abstract class DocumentScreenImpl extends VerticalLayout implements DocumentScre
     }
 
     @Override
-    public void showElementEditor(final String elementId, final String elementTagName, final String elementFragment, String alternatives) {
+    public void showElementEditor(final String elementId, final String elementTagName, final String elementFragment, final String alternatives, final List<LeosPermission> permissions) {
         CreateEventParameter eventParameterObjet = new CreateEventParameter(elementId, elementTagName, elementFragment,
                 LeosCategory.BILL.name(), securityContext.getUser(),
-                authorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRoles()));
+                Stream.concat(Stream.of(authorityMapHelper.getPermissionsForRoles(securityContext.getUser().getRoles())),
+                        permissions.stream().map(p -> p.name())).distinct().toArray(String[]::new));
         eventParameterObjet.setAlternative(alternatives);
         eventBus.post(instanceTypeResolver.createEvent(eventParameterObjet));
     }
@@ -433,14 +417,14 @@ abstract class DocumentScreenImpl extends VerticalLayout implements DocumentScre
                         userDescription.append(x.getUserName()).append(" (").append(StringUtils.isEmpty(x.getEntity()) ? "-" : x.getEntity()).append(")");
                     }
                     coEditorsList.append("&nbsp;&nbsp;-&nbsp;")
-                            .append(messageHelper.getMessage("coedition.tooltip.message", userDescription, dataFormat.format(new Date(x.getEditionTime()))))
+                            .append(messageHelper.getMessage("coedition.tooltip.message", userDescription, dataFormat.format(Instant.ofEpochMilli(x.getEditionTime()))))
                             .append("<br>");
                 });
         if (!StringUtils.isEmpty(coEditorsList)) {
             confirmCoEdition(coEditorsList.toString(), elementId, action, actionEvent);
         } else {
             if (action == Action.DELETE) {
-                eventBus.post(new CheckDeleteLastEditingTypeEvent(elementId, actionEvent));
+                eventBus.post(new CheckDeleteLastEditingTypeEvent(elementId, () -> eventBus.post(actionEvent), false));
             } else {
                 eventBus.post(actionEvent);
             }
@@ -459,7 +443,7 @@ abstract class DocumentScreenImpl extends VerticalLayout implements DocumentScre
         confirmDialog.show(getUI(), dialog -> {
             if (dialog.isConfirmed()) {
                 if (action == Action.DELETE) {
-                    eventBus.post(new CheckDeleteLastEditingTypeEvent(elementId, actionEvent));
+                    eventBus.post(new CheckDeleteLastEditingTypeEvent(elementId, () -> eventBus.post(actionEvent), true));
                 } else {
                     eventBus.post(actionEvent);
                 }
@@ -543,7 +527,7 @@ abstract class DocumentScreenImpl extends VerticalLayout implements DocumentScre
     public void showMilestoneExplorer(LegDocument legDocument, String milestoneTitle, String proposalRef) {
         legalTextPaneComponent.removeAnnotateExtension();
         MilestoneExplorer milestoneExplorer = new MilestoneExplorer(legDocument, milestoneTitle, proposalRef, messageHelper, eventBus, cfgHelper,
-                securityContext, userHelper, xmlContentProcessor, isCoverPageVisible());
+                securityContext, userHelper, xmlContentProcessor, coverPageSeparated);
         UI.getCurrent().addWindow(milestoneExplorer);
         milestoneExplorer.center();
         milestoneExplorer.focus();
@@ -587,5 +571,32 @@ abstract class DocumentScreenImpl extends VerticalLayout implements DocumentScre
     @Override
     public void initLeosEditor(DocumentVO bill, List<LeosMetadata> documentsMetadata) {
         legalTextPaneComponent.initLeosEditor(bill, documentsMetadata);
+    }
+
+    @Override
+    public void confirmRenumberDocument() {
+        // ask confirmation before auto renumbering
+        ConfirmDialog confirmDialog = ConfirmDialog.getFactory().create(
+                messageHelper.getMessage("document.renumbering.confirmation.title"),
+                messageHelper.getMessage("document.renumbering.confirmation.message"),
+                messageHelper.getMessage("document.renumbering.confirmation.confirm"),
+                messageHelper.getMessage("document.renumbering.confirmation.cancel"), null);
+        confirmDialog.setContentMode(ConfirmDialog.ContentMode.HTML);
+        confirmDialog.getContent().setHeightUndefined();
+        confirmDialog.setHeightUndefined();
+        confirmDialog.show(getUI(), dialog -> {
+            if (dialog.isConfirmed()) {
+                eventBus.post(new RenumberingEvent());
+            }
+        }, true);
+    }
+
+    @Override
+    public Optional<ContributionVO> findContributionAndShowTab(String revisionVersion) {
+        return Optional.empty();
+    }
+
+    @Override
+    public void initTrackChanges(String proposalRef) {
     }
 }

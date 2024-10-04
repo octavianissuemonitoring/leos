@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.1 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -19,15 +19,18 @@ import com.vaadin.data.provider.TreeDataProvider;
 import com.vaadin.ui.TreeGrid;
 import eu.europa.ec.leos.model.action.ActionType;
 import eu.europa.ec.leos.model.action.SoftActionType;
+import eu.europa.ec.leos.model.action.TrackChangeActionType;
 import eu.europa.ec.leos.services.processor.content.TableOfContentHelper;
-import eu.europa.ec.leos.vo.toc.AknTag;
-import eu.europa.ec.leos.vo.toc.NumberingConfig;
-import eu.europa.ec.leos.vo.toc.OptionsType;
-import eu.europa.ec.leos.vo.toc.StructureConfigUtils;
+import eu.europa.ec.leos.vo.structure.AknTag;
+import eu.europa.ec.leos.vo.structure.NumberingConfig;
+import eu.europa.ec.leos.vo.structure.OptionsType;
+import eu.europa.ec.leos.services.utils.StructureConfigUtils;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.toc.TocDropResult;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -38,12 +41,14 @@ import static eu.europa.ec.leos.model.action.SoftActionType.MOVE_TO;
 import static eu.europa.ec.leos.model.action.SoftActionType.UNDELETE;
 import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.getTocItemChildPosition;
 import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.hasTocItemSoftAction;
+import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.hasTocItemTrackChangeAction;
 import static eu.europa.ec.leos.services.support.XmlHelper.CLAUSE;
 import static eu.europa.ec.leos.services.support.XmlHelper.CN;
 import static eu.europa.ec.leos.services.support.XmlHelper.CROSSHEADING;
 import static eu.europa.ec.leos.services.support.XmlHelper.DIVISION;
 import static eu.europa.ec.leos.services.support.XmlHelper.EC;
 import static eu.europa.ec.leos.services.support.XmlHelper.INDENT;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TC_DELETE_ACTION;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEVEL;
 import static eu.europa.ec.leos.services.support.XmlHelper.LIST;
 import static eu.europa.ec.leos.services.support.XmlHelper.PARAGRAPH;
@@ -57,7 +62,7 @@ public abstract class AbstractTocEditor implements TocEditor {
     protected static final String TEMP_PREFIX = "temp_";
 
     protected TocDropResult validateAction(final TreeGrid<TableOfContentItemVO> tocTree, final Map<TocItem, List<TocItem>> tableOfContentRules,
-            final List<TableOfContentItemVO> droppedItems, final TableOfContentItemVO targetItem, final ItemPosition position) {
+                                           final List<TableOfContentItemVO> droppedItems, final TableOfContentItemVO targetItem, final ItemPosition position) {
 
         TocDropResult result = new TocDropResult(true, "toc.edit.window.drop.success.message",
                 droppedItems.get(0), targetItem);
@@ -78,12 +83,12 @@ public abstract class AbstractTocEditor implements TocEditor {
         TableOfContentItemVO tempDeletedItem = copyDeletedItemToTempForUndelete(tableOfContentItemVO);
         dropItemAtOriginalPosition(tableOfContentItemVO, tempDeletedItem, treeData);
         treeData.removeItem(tableOfContentItemVO);
-        tableOfContentItemVO.getParentItem().removeChildItem(tableOfContentItemVO);
+        TableOfContentHelper.removeChildItem(tableOfContentItemVO.getParentItem(), tableOfContentItemVO);
 
         TableOfContentItemVO softDeletedItem = copyTempItemToFinalItem(tempDeletedItem);
         dropItemAtOriginalPosition(tempDeletedItem, softDeletedItem, treeData);
         treeData.removeItem(tempDeletedItem);
-        tempDeletedItem.getParentItem().removeChildItem(tempDeletedItem);
+        TableOfContentHelper.removeChildItem(tempDeletedItem.getParentItem(), tempDeletedItem);
 
         tocTree.getDataProvider().refreshAll();
         tocTree.deselectAll();
@@ -91,7 +96,7 @@ public abstract class AbstractTocEditor implements TocEditor {
 
     @Override
     public boolean isDeletedItem(TableOfContentItemVO tableOfContentItemVO) {
-        return DELETE.equals(tableOfContentItemVO.getSoftActionAttr());
+        return DELETE.equals(tableOfContentItemVO.getSoftActionAttr()) || TableOfContentHelper.hasTocItemTrackChangeAction(tableOfContentItemVO, TrackChangeActionType.DELETE);
     }
 
     @Override
@@ -101,31 +106,33 @@ public abstract class AbstractTocEditor implements TocEditor {
 
     @Override
     public boolean isUndeletableItem(TableOfContentItemVO tableOfContentItemVO) {
-        return ((tableOfContentItemVO.getParentItem() != null) && !isMoveToItem(tableOfContentItemVO) && !(DELETE.equals(tableOfContentItemVO.getParentItem().getSoftActionAttr())));
+        return ((tableOfContentItemVO.getParentItem() != null) && !isMoveToItem(tableOfContentItemVO) && !(isDeletedItem(tableOfContentItemVO.getParentItem())));
     }
 
     private TableOfContentItemVO copyDeletedItemToTempForUndelete(TableOfContentItemVO originalItem){
         TableOfContentItemVO tempDeletedItem;
-        if (DELETE.equals(originalItem.getSoftActionAttr())) {
+        if (isDeletedItem(originalItem)) {
             tempDeletedItem = new TableOfContentItemVO(originalItem.getTocItem(), TEMP_PREFIX + originalItem.getId().replace(SOFT_DELETE_PLACEHOLDER_ID_PREFIX, ""),
                     originalItem.getOriginAttr(), originalItem.getNumber(),
                     EC, originalItem.getHeading(),
                     originalItem.getNode(), originalItem.getList(), originalItem.getContent(),
                     UNDELETE, null, null, null,
-                    null, null, null, true, originalItem.getNumSoftActionAttr());
+                    null, null, null, true,
+                    originalItem.getNumSoftActionAttr());
         } else {
             tempDeletedItem = new TableOfContentItemVO(originalItem.getTocItem(), TEMP_PREFIX +originalItem.getId(),
                     originalItem.getOriginAttr(), originalItem.getNumber(),
                     originalItem.getOriginNumAttr(), originalItem.getHeading(),
                     originalItem.getNode(), originalItem.getList(), originalItem.getContent(),
                     originalItem.getSoftActionAttr(), originalItem.isSoftActionRoot(), originalItem.getSoftUserAttr(), originalItem.getSoftDateAttr(),
-                    originalItem.getSoftMoveFrom(), originalItem.getSoftMoveTo(), originalItem.getSoftTransFrom(), originalItem.isUndeleted(), originalItem.getNumSoftActionAttr());
+                    originalItem.getSoftMoveFrom(), originalItem.getSoftMoveTo(), originalItem.getSoftTransFrom(), originalItem.isUndeleted(),
+                    originalItem.getNumSoftActionAttr(), LEOS_TC_DELETE_ACTION);
         }
 
         tempDeletedItem.setContent(originalItem.getContent());
         tempDeletedItem.setItemDepth(originalItem.getItemDepth());
         tempDeletedItem.setOriginalDepth(originalItem.getItemDepth());
-        originalItem.getChildItems().forEach(child -> tempDeletedItem.addChildItem(copyDeletedItemToTempForUndelete(child)));
+        originalItem.getChildItems().forEach(child -> TableOfContentHelper.addChildItem(tempDeletedItem, copyDeletedItemToTempForUndelete(child)));
         return tempDeletedItem;
     }
 
@@ -143,8 +150,8 @@ public abstract class AbstractTocEditor implements TocEditor {
 
     private boolean validateAddingItemAsChildOrSibling(final TocDropResult result, final TableOfContentItemVO sourceItem,
                                                        final TableOfContentItemVO targetItem,
-            final TreeGrid<TableOfContentItemVO> tocTree, final Map<TocItem, List<TocItem>> tableOfContentRules,
-            final TableOfContentItemVO parentItem, final ItemPosition position) {
+                                                       final TreeGrid<TableOfContentItemVO> tocTree, final Map<TocItem, List<TocItem>> tableOfContentRules,
+                                                       final TableOfContentItemVO parentItem, final ItemPosition position) {
 
         TocItem targetTocItem = targetItem.getTocItem();
         List<TocItem> targetTocItems = tableOfContentRules.get(targetTocItem);
@@ -163,15 +170,15 @@ public abstract class AbstractTocEditor implements TocEditor {
 
     private boolean validateAddingItemAsSibling(final TocDropResult result, final TableOfContentItemVO sourceItem,
                                                 final TableOfContentItemVO targetItem,
-            final TreeGrid<TableOfContentItemVO> tocTree, final Map<TocItem, List<TocItem>> tableOfContentRules,
-            final TableOfContentItemVO parentItem, final ItemPosition position) {
+                                                final TreeGrid<TableOfContentItemVO> tocTree, final Map<TocItem, List<TocItem>> tableOfContentRules,
+                                                final TableOfContentItemVO parentItem, final ItemPosition position) {
 
         TableOfContentItemVO actualTargetItem = getActualTargetItem(sourceItem, targetItem, parentItem, position, true);
         return validateAddingToActualTargetItem(result, sourceItem, targetItem, tocTree, tableOfContentRules, actualTargetItem, position);
     }
 
     private boolean validateParentAndSourceTypeCompatibility(final TocDropResult result, final TableOfContentItemVO sourceItem, final TableOfContentItemVO parentItem,
-            final TocItem parentTocItem, final List<TocItem> parentTocItems) {
+                                                             final TocItem parentTocItem, final List<TocItem> parentTocItems) {
 
         if (parentTocItems == null || parentTocItems.size() == 0 || !parentTocItems.contains(sourceItem.getTocItem())
                 || !sourceItem.getTocItem().isSameParentAsChild() && parentTocItem.getAknTag().value().equals(sourceItem.getTocItem().getAknTag().value())){
@@ -185,8 +192,8 @@ public abstract class AbstractTocEditor implements TocEditor {
     }
 
     protected boolean validateAddingToActualTargetItem(final TocDropResult result, final TableOfContentItemVO sourceItem, final TableOfContentItemVO targetItem,
-            final TreeGrid<TableOfContentItemVO> tocTree, final Map<TocItem, List<TocItem>> tableOfContentRules,
-            final TableOfContentItemVO actualTargetItem, final ItemPosition position) {
+                                                       final TreeGrid<TableOfContentItemVO> tocTree, final Map<TocItem, List<TocItem>> tableOfContentRules,
+                                                       final TableOfContentItemVO actualTargetItem, final ItemPosition position) {
 
         TocItem parentTocItem = actualTargetItem != null ? actualTargetItem.getTocItem() : null;
         List<TocItem> parentTocItems = tableOfContentRules.get(parentTocItem);
@@ -197,7 +204,7 @@ public abstract class AbstractTocEditor implements TocEditor {
     }
 
     protected abstract boolean validateAddingToItem(final TocDropResult result, final TableOfContentItemVO sourceItem, final TableOfContentItemVO targetItem,
-            final TreeGrid<TableOfContentItemVO> tocTree, final TableOfContentItemVO actualTargetItem, final ItemPosition position);
+                                                    final TreeGrid<TableOfContentItemVO> tocTree, final TableOfContentItemVO actualTargetItem, final ItemPosition position);
 
     protected boolean validateMaxDepth(final TocDropResult result, final TableOfContentItemVO sourceItem, final TableOfContentItemVO targetItem) {
         if (targetItem.getTocItem().getMaxDepth() != null) {
@@ -214,13 +221,13 @@ public abstract class AbstractTocEditor implements TocEditor {
     }
 
     protected void performAddOrMoveAction(final boolean isAdd, final TreeGrid<TableOfContentItemVO> tocTree, final Map<TocItem, List<TocItem>> tableOfContentRules,
-            final TableOfContentItemVO sourceItem, final TableOfContentItemVO targetItem, final TableOfContentItemVO parentItem, final ItemPosition position) {
+                                          final TableOfContentItemVO sourceItem, final TableOfContentItemVO targetItem, final TableOfContentItemVO parentItem, final ItemPosition position) {
 
         if (targetItem.getTocItem().isChildrenAllowed()) {
             TocItem targetTocItem = targetItem.getTocItem();
-            List<TocItem> targetTocItems = tableOfContentRules.get(targetTocItem);
+            List<TocItem> targetTocAllowedItems = tableOfContentRules.get(targetTocItem);
             if (isSourceDivision(sourceItem) || isCrossheading(sourceItem) || isDroppedOnPointOrIndent(sourceItem, targetItem) || getTagValueFromTocItemVo(sourceItem).equals(getTagValueFromTocItemVo(targetItem))
-                    || !(targetTocItems != null && targetTocItems.size() > 0 && targetTocItems.contains(sourceItem.getTocItem()))) {
+                    || !(targetTocAllowedItems != null && targetTocAllowedItems.size() > 0 && targetTocAllowedItems.contains(sourceItem.getTocItem()))) {
                 // If items have the same type or if child elements are not allowed in target add it to its parent
                 TableOfContentItemVO actualTargetItem = getActualTargetItem(sourceItem, targetItem, parentItem, position, true);
                 addOrMoveItem(isAdd, sourceItem, targetItem, tocTree, actualTargetItem, position);
@@ -233,8 +240,10 @@ public abstract class AbstractTocEditor implements TocEditor {
                 if (targetItem.containsItem(CLAUSE)) {
                     TableOfContentItemVO clauseItem = targetItem.getChildItems().stream()
                             .filter(x -> x.getTocItem().getAknTag().value().equals(CLAUSE)).findFirst().orElse(null);
-                    TableOfContentItemVO actualTargetItem = getActualTargetItem(sourceItem, clauseItem, clauseItem.getParentItem(), ItemPosition.BEFORE, true);
-                    addOrMoveItem(isAdd, sourceItem, clauseItem, tocTree, actualTargetItem, ItemPosition.BEFORE);
+                    if(clauseItem != null) {
+                        TableOfContentItemVO actualTargetItem = getActualTargetItem(sourceItem, clauseItem, clauseItem.getParentItem(), ItemPosition.BEFORE, true);
+                        addOrMoveItem(isAdd, sourceItem, clauseItem, tocTree, actualTargetItem, ItemPosition.BEFORE);
+                    }
                 } else {
                     addOrMoveItem(isAdd, sourceItem, targetItem, tocTree, targetItem, ItemPosition.AS_CHILDREN);
                 }
@@ -246,7 +255,7 @@ public abstract class AbstractTocEditor implements TocEditor {
     }
 
     protected void addOrMoveItem(final boolean isAdd, final TableOfContentItemVO sourceItem, final TableOfContentItemVO targetItem,
-            final TreeGrid<TableOfContentItemVO> tocTree, final TableOfContentItemVO actualTargetItem, final ItemPosition position) {
+                                 final TreeGrid<TableOfContentItemVO> tocTree, final TableOfContentItemVO actualTargetItem, final ItemPosition position) {
 
         if (isAdd) {
             tocTree.getTreeData().addItem(null, sourceItem);
@@ -255,7 +264,7 @@ public abstract class AbstractTocEditor implements TocEditor {
                 sourceItem.setItemDepth(1);
             }
         } else if (sourceItem.getParentItem() != null) {
-            sourceItem.getParentItem().removeChildItem(sourceItem);
+            TableOfContentHelper.removeChildItem(sourceItem.getParentItem(), sourceItem);
             sourceItem.setOriginalDepth(sourceItem.getItemDepth());
         }
 
@@ -271,6 +280,14 @@ public abstract class AbstractTocEditor implements TocEditor {
                 } else {
                     actualTargetItem.getChildItems().add(indexSiblings + 1, sourceItem);
                 }
+            } else if (actualTargetItem.equals(targetItem) && LEVEL.equals(sourceItem.getTocItem().getAknTag().value())) {
+                /*
+                 * This else is when we add level as child or after a Part, Title, Chapter or Section,
+                 * because in this case the actualTargetItem is equal to targetItem, and we need to set
+                 * the level as the first of list of children
+                 */
+                tocTree.getTreeData().moveAfterSibling(sourceItem, null);
+                actualTargetItem.getChildItems().add(0, sourceItem);
             } else {
                 actualTargetItem.getChildItems().add(sourceItem);
             }
@@ -296,28 +313,7 @@ public abstract class AbstractTocEditor implements TocEditor {
         return false;
     }
 
-    protected void handleLevelMove(TableOfContentItemVO sourceItem, TableOfContentItemVO targetItem, TreeGrid<TableOfContentItemVO> tocTree, TableOfContentItemVO actualTargetItem, ItemPosition position, boolean isRestored) {
-        if (!isRestored && position.equals(ItemPosition.AS_CHILDREN)
-                && (LEVEL.equals(sourceItem.getTocItem().getAknTag().value()) || isHigherElement(sourceItem))
-                && LEVEL.equals(targetItem.getTocItem().getAknTag().value())) {
-            TableOfContentItemVO reCalculatedTargetItemVo;
-            if (isHigherElement(sourceItem)) {
-                reCalculatedTargetItemVo = getSiblingPosition(sourceItem, targetItem);
-            } else {
-                reCalculatedTargetItemVo = getLastChildLevel(sourceItem, targetItem);
-                tocTree.getTreeData().setParent(sourceItem, reCalculatedTargetItemVo.getParentItem());
-                sourceItem.setParentItem(reCalculatedTargetItemVo.getParentItem());
-            }
-            moveSourceAfterChildOrSibling(sourceItem, tocTree, actualTargetItem, reCalculatedTargetItemVo);
-        } else if (!isRestored && position.equals(ItemPosition.AFTER) && LEVEL.equals(targetItem.getTocItem().getAknTag().value())
-                && (LEVEL.equals(sourceItem.getTocItem().getAknTag().value()) || isHigherElement(sourceItem))) {
-            TableOfContentItemVO siblingPosition = getSiblingPosition(sourceItem, targetItem);
-            sourceItem.getParentItem().removeChildItem(sourceItem);
-            tocTree.getTreeData().setParent(sourceItem, siblingPosition.getParentItem());
-            sourceItem.setParentItem(siblingPosition.getParentItem());
-            siblingPosition.getParentItem().getChildItems().add(siblingPosition.getParentItem().getChildItems().indexOf(siblingPosition) + 1, sourceItem);
-            tocTree.getTreeData().moveAfterSibling(sourceItem, siblingPosition);
-        }
+    protected void handleLevelMove(TableOfContentItemVO sourceItem, TableOfContentItemVO targetItem) {
 
         // when moving back a LEVEL restore the initial depth
         if(LEVEL.equals(sourceItem.getTocItem().getAknTag().value()) && LEVEL.equals(targetItem.getTocItem().getAknTag().value())) {
@@ -327,7 +323,7 @@ public abstract class AbstractTocEditor implements TocEditor {
     }
 
     protected TableOfContentItemVO getActualTargetItem(final TableOfContentItemVO sourceItem, final TableOfContentItemVO targetItem, final TableOfContentItemVO parentItem,
-            final ItemPosition position, boolean isTocItemSibling) {
+                                                       final ItemPosition position, boolean isTocItemSibling) {
 
         switch (position) {
             case AS_CHILDREN:
@@ -391,17 +387,6 @@ public abstract class AbstractTocEditor implements TocEditor {
         }
     }
 
-    protected boolean moveSourceAfterChildOrSibling(TableOfContentItemVO sourceItem, TreeGrid<TableOfContentItemVO> tocTree, TableOfContentItemVO actualTargetItem, TableOfContentItemVO newTargetItem) {
-        if (newTargetItem != null && tocTree.getTreeData().contains(newTargetItem)) {
-            tocTree.getTreeData().moveAfterSibling(sourceItem, newTargetItem);
-            actualTargetItem.removeChildItem(sourceItem);
-            int lastChildIndex = actualTargetItem.getChildItems().indexOf(newTargetItem);
-            actualTargetItem.getChildItems().add(lastChildIndex + 1, sourceItem);
-            return true;
-        }
-        return false;
-    }
-
     protected TableOfContentItemVO getLastChildLevel(TableOfContentItemVO sourceItem, TableOfContentItemVO targetItem) {
         List<TableOfContentItemVO> list = getFullTableOfContentFromBody(sourceItem);
         int sourceItemIndex = list.indexOf(sourceItem);
@@ -444,7 +429,7 @@ public abstract class AbstractTocEditor implements TocEditor {
         while (parent != null && !parent.getTocItem().getAknTag().equals(AknTag.MAIN_BODY)) {
             parent = parent.getParentItem();
         }
-        return parent.flattened().collect(Collectors.toList());
+        return parent != null ? parent.flattened().collect(Collectors.toList()) : Collections.emptyList();
     }
 
     private TableOfContentItemVO getTargetPosition(TableOfContentItemVO sourceItem, TableOfContentItemVO targetItem, List<TableOfContentItemVO> list, int sourceItemIndex) {
@@ -489,7 +474,7 @@ public abstract class AbstractTocEditor implements TocEditor {
         temp.setContent(originalItem.getContent());
         temp.setItemDepth(originalItem.getItemDepth());
         temp.setOriginalDepth(originalItem.getOriginalDepth());
-        originalItem.getChildItems().forEach(child -> temp.addChildItem(copyItemToTemp(child)));
+        originalItem.getChildItems().forEach(child -> TableOfContentHelper.addChildItem(temp, copyItemToTemp(child)));
         return temp;
     }
 
@@ -526,16 +511,18 @@ public abstract class AbstractTocEditor implements TocEditor {
                 tempItem.getOriginNumAttr(), tempItem.getHeading(),
                 tempItem.getNode(), tempItem.getList(), tempItem.getContent(),
                 tempItem.getSoftActionAttr(), tempItem.isSoftActionRoot(), tempItem.getSoftUserAttr(), tempItem.getSoftDateAttr(),
-                tempItem.getSoftMoveFrom(), tempItem.getSoftMoveTo(), tempItem.getSoftTransFrom(), tempItem.isUndeleted(), tempItem.getNumSoftActionAttr());
+                tempItem.getSoftMoveFrom(), tempItem.getSoftMoveTo(), tempItem.getSoftTransFrom(), tempItem.isUndeleted(),
+                tempItem.getNumSoftActionAttr(), tempItem.getTrackChangeAction());
 
         finalItem.setContent(tempItem.getContent());
         finalItem.setItemDepth(tempItem.getItemDepth());
         finalItem.setOriginalDepth(tempItem.getOriginalDepth());
+        finalItem.setInitialNum(tempItem.getInitialNum());
         tempItem.getChildItems().forEach(child -> finalItem.addChildItem(copyTempItemToFinalItem(child)));
         return finalItem;
     }
 
-    protected boolean restoreMovedItemOrSetNumber(final TreeGrid<TableOfContentItemVO> tocTree, final TableOfContentItemVO droppedItem, final TableOfContentItemVO newPosition, final ItemPosition position) {
+    protected void restoreMovedItemOrSetNumber(final TreeGrid<TableOfContentItemVO> tocTree, final TableOfContentItemVO droppedItem, final TableOfContentItemVO newPosition, final ItemPosition position) {
         List<TableOfContentItemVO> siblings = ItemPosition.AS_CHILDREN.equals(position) ? tocTree.getTreeData().getChildren(newPosition) : tocTree.getTreeData().getChildren(tocTree.getTreeData().getParent(newPosition));
         Integer droppedItemIndex = siblings.indexOf(droppedItem);
         TableOfContentItemVO previousSibling = droppedItemIndex > 0 ? siblings.get(droppedItemIndex - 1) : null;
@@ -543,23 +530,21 @@ public abstract class AbstractTocEditor implements TocEditor {
         if (isPlaceholderForDroppedItem(newPosition, droppedItem)) {
             restoreOriginal(droppedItem, newPosition, tocTree);
             if (newPosition.getParentItem() != null) {
-                newPosition.getParentItem().removeChildItem(newPosition);
+                TableOfContentHelper.removeChildItem(newPosition.getParentItem(), newPosition);
             }
         } else if (isPlaceholderForDroppedItem(previousSibling, droppedItem)) {
             restoreOriginal(droppedItem, previousSibling, tocTree);
             if (newPosition.getParentItem() != null) {
-                newPosition.getParentItem().removeChildItem(previousSibling);
+                TableOfContentHelper.removeChildItem(newPosition.getParentItem(), previousSibling);
             }
         } else if (isPlaceholderForDroppedItem(nextSibling, droppedItem)) {
             restoreOriginal(droppedItem, nextSibling, tocTree);
             if (newPosition.getParentItem() != null) {
-                newPosition.getParentItem().removeChildItem(nextSibling);
+                TableOfContentHelper.removeChildItem(newPosition.getParentItem(), nextSibling);
             }
         } else {
             setNumber(droppedItem, newPosition);
-            return false;
         }
-        return true;
     }
 
     protected Boolean isPlaceholderForDroppedItem(TableOfContentItemVO candidate, TableOfContentItemVO droppedItem) {
@@ -622,7 +607,7 @@ public abstract class AbstractTocEditor implements TocEditor {
         container.removeItem(item);
         container.addItem(parent, tempDeletedItem);
         if (item.getParentItem() != null) {
-            item.getParentItem().removeChildItem(item);
+            TableOfContentHelper.removeChildItem(item.getParentItem(), item);
         }
 
         TableOfContentItemVO finalItem = copyTempItemToFinalItem(tempDeletedItem);
@@ -662,6 +647,10 @@ public abstract class AbstractTocEditor implements TocEditor {
         movedItem.setSoftDateAttr(null);
         movedItem.setSoftActionRoot(null);
         movedItem.setRestored(true);
+        if (originalItem.isIndented()) {
+            movedItem.populateIndentInfo(originalItem.getIndentOriginType(), originalItem.getIndentOriginIndentLevel()
+                    , originalItem.getIndentOriginNumId(), originalItem.getIndentOriginNumValue(), originalItem.getIndentOriginNumOrigin());
+        }
     }
 
     protected TableOfContentItemVO moveItem(TableOfContentItemVO item, TableOfContentItemVO moveBefore, TreeData<TableOfContentItemVO> treeData) {
@@ -673,14 +662,14 @@ public abstract class AbstractTocEditor implements TocEditor {
         dropItemAtOriginalPosition(moveBefore, tempDeletedItem, treeData);
         treeData.removeItem(item);
         if (item.getParentItem() != null) {
-            item.getParentItem().removeChildItem(item);
+            TableOfContentHelper.removeChildItem(item.getParentItem(), item);
         }
 
         TableOfContentItemVO finalItem = copyTempItemToFinalItem(tempDeletedItem);
         dropItemAtOriginalPosition(tempDeletedItem, finalItem, treeData);
         treeData.removeItem(tempDeletedItem);
         if (tempDeletedItem.getParentItem() != null) {
-            tempDeletedItem.getParentItem().removeChildItem(tempDeletedItem);
+            TableOfContentHelper.removeChildItem(tempDeletedItem.getParentItem(), tempDeletedItem);
         }
         return finalItem;
     }
@@ -780,9 +769,9 @@ public abstract class AbstractTocEditor implements TocEditor {
         if (elementOrigin.equals(item.getOriginAttr())) {
             if (movedTableOfContentItemVO != null) {
                 tocTree.getTreeData().removeItem(movedTableOfContentItemVO);
-                item.getParentItem().removeChildItem(movedTableOfContentItemVO);
+                TableOfContentHelper.removeChildItem(item.getParentItem(), movedTableOfContentItemVO);
             }
-            item.getParentItem().removeChildItem(item);
+            TableOfContentHelper.removeChildItem(item.getParentItem(), item);
             tocTree.getDataProvider().refreshAll();
         }
         return movedTableOfContentItemVO;
@@ -791,7 +780,7 @@ public abstract class AbstractTocEditor implements TocEditor {
     protected ActionType hardDeleteFromTree(TreeGrid<TableOfContentItemVO> tocTree, TableOfContentItemVO tableOfContentItemVO) {
         tocTree.getTreeData().removeItem(tableOfContentItemVO);
         if (tableOfContentItemVO.getParentItem() != null) {
-            tableOfContentItemVO.getParentItem().removeChildItem(tableOfContentItemVO);
+            TableOfContentHelper.removeChildItem(tableOfContentItemVO.getParentItem(), tableOfContentItemVO);
         }
         return ActionType.DELETED;
     }
@@ -806,7 +795,7 @@ public abstract class AbstractTocEditor implements TocEditor {
             return 0;
         } else if (CN.equals(item.getOriginAttr()) && item.getSoftActionAttr() == null) {
             tocTree.getTreeData().removeItem(item);
-            item.getParentItem().removeChildItem(item);
+            TableOfContentHelper.removeChildItem(item.getParentItem(), item);
             return 0;
         }
         return 1;
@@ -818,7 +807,7 @@ public abstract class AbstractTocEditor implements TocEditor {
             TableOfContentItemVO movedItem = moveItem(item, originalItem, tocTree.getTreeData());
             restoreOriginal(movedItem, originalItem, tocTree);
             if (originalItem.getParentItem() != null) {
-                originalItem.getParentItem().removeChildItem(originalItem);
+                TableOfContentHelper.removeChildItem(originalItem.getParentItem(), originalItem);
             }
             transformToSoftDeleted(tocTree.getTreeData(), movedItem);
         } else {
@@ -840,19 +829,23 @@ public abstract class AbstractTocEditor implements TocEditor {
                     EC, originalItem.getHeading(), originalItem.getNode(),
                     originalItem.getList(),
                     originalItem.getContent(),
-                    DELETE, isSoftActionRoot, null, null, originalItem.getSoftMoveFrom(), originalItem.getSoftMoveTo(), originalItem.getSoftTransFrom(), originalItem.isUndeleted(), originalItem.getNumSoftActionAttr());
+                    DELETE, isSoftActionRoot, null, null, originalItem.getSoftMoveFrom(),
+                    originalItem.getSoftMoveTo(), originalItem.getSoftTransFrom(), originalItem.isUndeleted(),
+                    originalItem.getNumSoftActionAttr(), originalItem.getTrackChangeAction());
         } else {
             tempDeletedItem = new TableOfContentItemVO(originalItem.getTocItem(), TEMP_PREFIX + originalItem.getId(),
                     originalItem.getOriginAttr(), originalItem.getNumber(),
                     originalItem.getOriginNumAttr(), originalItem.getHeading(),
                     originalItem.getNode(), originalItem.getList(), originalItem.getContent(),
                     originalItem.getSoftActionAttr(), originalItem.isSoftActionRoot(), originalItem.getSoftUserAttr(), originalItem.getSoftDateAttr(),
-                    originalItem.getSoftMoveFrom(), originalItem.getSoftMoveTo(), originalItem.getSoftTransFrom(), originalItem.isUndeleted(), originalItem.getNumSoftActionAttr());
+                    originalItem.getSoftMoveFrom(), originalItem.getSoftMoveTo(), originalItem.getSoftTransFrom(), originalItem.isUndeleted(),
+                    originalItem.getNumSoftActionAttr(), originalItem.getTrackChangeAction());
         }
 
         tempDeletedItem.setContent(originalItem.getContent());
         tempDeletedItem.setItemDepth(originalItem.getItemDepth());
         tempDeletedItem.setOriginalDepth(originalItem.getOriginalDepth());
+        tempDeletedItem.setInitialNum(originalItem.getInitialNum());
         originalItem.getChildItems().forEach(child -> tempDeletedItem.addChildItem(copyDeletedItemToTemp(child, Boolean.FALSE)));
         return tempDeletedItem;
     }

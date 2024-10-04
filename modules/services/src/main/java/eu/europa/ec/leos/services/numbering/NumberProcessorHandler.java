@@ -8,8 +8,10 @@ import eu.europa.ec.leos.services.numbering.config.NumberConfigFactory;
 import eu.europa.ec.leos.services.numbering.depthBased.ParentChildNode;
 import eu.europa.ec.leos.services.numbering.processor.NumberProcessor;
 import eu.europa.ec.leos.services.numbering.processor.NumberProcessorDepthBased;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
 import eu.europa.ec.leos.services.support.XmlHelper;
 import eu.europa.ec.leos.services.support.XercesUtils;
+import eu.europa.ec.leos.vo.structure.NumberingType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,17 +23,21 @@ import org.w3c.dom.NodeList;
 import java.util.Arrays;
 import java.util.List;
 
+import static eu.europa.ec.leos.services.support.XercesUtils.getAttributeForSoftAction;
+import static eu.europa.ec.leos.services.support.XercesUtils.getFirstChild;
+import static eu.europa.ec.leos.services.support.XercesUtils.getId;
+import static eu.europa.ec.leos.services.support.XercesUtils.getNumTag;
+import static eu.europa.ec.leos.services.support.XercesUtils.getNodeNum;
+import static eu.europa.ec.leos.services.support.XercesUtils.hasAttributeWithValue;
+import static eu.europa.ec.leos.services.support.XercesUtils.removeAttribute;
 import static eu.europa.ec.leos.services.support.XmlHelper.INDENT;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_AUTO_NUM_OVERWRITE;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_RENUMBERED;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_ACTION_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.LIST;
-import static eu.europa.ec.leos.services.support.XmlHelper.PARAGRAPH;
 import static eu.europa.ec.leos.services.support.XmlHelper.POINT;
 import static eu.europa.ec.leos.services.support.XmlHelper.ARTICLE;
-import static eu.europa.ec.leos.services.support.XercesUtils.getAttributeForSoftAction;
-import static eu.europa.ec.leos.services.support.XercesUtils.getId;
-import static eu.europa.ec.leos.services.support.XercesUtils.getNodeNum;
-import static eu.europa.ec.leos.services.support.XercesUtils.removeAttribute;
+
 import static java.util.Arrays.asList;
 
 /**
@@ -67,6 +73,8 @@ public abstract class NumberProcessorHandler {
     protected CloneContext cloneContext;
     @Autowired
     protected MessageHelper messageHelper;
+    @Autowired
+    protected DocumentLanguageContext documentLanguageContext;
 
     public static List<SoftActionType> softActionTypesToSkip = asList(SoftActionType.DELETE, SoftActionType.MOVE_TO);
 
@@ -77,11 +85,11 @@ public abstract class NumberProcessorHandler {
      * - renumberElement  -> Number children of the first level to node of type  "elementName"
      * - renumberDocument -> Number all elements present in the document of type  "elementName"  (no matter what the level inside the dom is)
      */
-    public void renumberDocument(Document document, String elementName, boolean renumberChildren) {
+    public void renumberDocument(Document document, String elementName, String language, boolean renumberChildren) {
         NodeList elements = document.getElementsByTagName(elementName);
         List<Node> nodeList = XercesUtils.getNodesAsList(elements);
         LOG.trace("renumberElementsAndChildren - Found {} '{}'s to number inside nodeName '{}', nodeId '{}'", nodeList.size(), elementName, document.getNodeName(), getId(document));
-        renumber(nodeList, renumberChildren);
+        renumber(nodeList, language, renumberChildren);
     }
 
     /**
@@ -110,23 +118,23 @@ public abstract class NumberProcessorHandler {
      *      name: Article 2
      *      children: []
      *  }
-     *
-     * @param node             Document or initial Node where the numbering will start
+     *  @param node             Document or initial Node where the numbering will start
      * @param elementName      elements name to number inside the node
      * @param renumberChildren true, if numbering should be propagated to the children
+     * @param language
      */
-    public void renumberElement(Node node, String elementName, boolean renumberChildren) {
+    public void renumberElement(Node node, String elementName, boolean renumberChildren, String language) {
         if (Arrays.asList(POINT, INDENT).contains(elementName)) {
             List<Node> LISTs = XercesUtils.getChildren(node, LIST);
             LOG.trace("getChildren. Found {} LISTs inside nodeName {}, nodeId {}", LISTs.size(), node.getNodeName(), getId(node));
             for (int i = 0; i < LISTs.size(); i++) {
                 Node list = LISTs.get(i);
                 List<Node> nodeList = XercesUtils.getChildren(list, elementName);
-                renumber(nodeList, renumberChildren);
+                renumber(nodeList, language, renumberChildren);
             }
         } else {
             List<Node> nodeList = XercesUtils.getChildren(node, elementName);
-            renumber(nodeList, renumberChildren);
+            renumber(nodeList, language, renumberChildren);
         }
     }
 
@@ -185,47 +193,79 @@ public abstract class NumberProcessorHandler {
     public void renumberDepthBased(List<ParentChildNode> nodeList, String elementName, int depth) {
         if (nodeList.size() > 0) {
             final Node firstElement = nodeList.get(0).getNode();
-            final NumberConfig numberConfig = numberConfigFactory.getNumberConfig(elementName, depth, firstElement);
+            final NumberConfig numberConfig = numberConfigFactory.getNumberConfig(elementName, depth, firstElement, documentLanguageContext.getDocumentLanguage());
             numberConfig.setComplex(setComplexNumbering(nodeList, depth));
             for (int i = 0; i < nodeList.size(); i++) {
                 final ParentChildNode parentChildNode = nodeList.get(i);
                 final Node node = parentChildNode.getNode();
-                if (skipAutoRenumbering(node)) {
-                    incrementValue(numberConfig);
-                    LOG.trace("Skipping SoftChanged {} '{}', number '{}'", elementName, getId(node), getNodeNum(node));
+                boolean leosRenumberedForNode = XercesUtils.getAttributeValueAsSimpleBoolean(node, LEOS_RENUMBERED);
+                if (!leosRenumberedForNode || !skipAutoRenumbering(node)) {
+                    numberProcessorsDepthBased.stream()
+                            .filter(numberProcessor -> numberProcessor.canRenumber(node))
+                            .findFirst()
+                            .ifPresent(val -> val.renumberDepthBased(parentChildNode, numberConfig, elementName, depth, documentLanguageContext.getDocumentLanguage()));
+                    removeAttribute(node, XmlHelper.LEOS_AFFECTED_ATTR);//TODO temp, until migration finishes
                 }
-                numberProcessorsDepthBased.stream()
-                        .filter(numberProcessor -> numberProcessor.canRenumber(node))
-                        .findFirst()
-                        .get()
-                        .renumberDepthBased(parentChildNode, numberConfig, elementName, depth);
+            }
+        }
+    }
+
+    private void renumber(List<Node> nodeList, String language, boolean renumberChildren) {
+        if (nodeList.size() > 0) {
+            final Node firstElement = nodeList.get(0);
+            final int elementDepth = XercesUtils.getPointDepth(firstElement);
+            final String elementName = firstElement.getNodeName();
+            final NumberConfig numberConfig = numberConfigFactory.getNumberConfig(elementName, elementDepth, firstElement, language);
+            numberConfig.setComplex(setComplexNumbering(nodeList));
+            boolean leosRenumbered = XercesUtils.getAttributeValueAsSimpleBoolean(firstElement, LEOS_RENUMBERED);
+            if (!leosRenumbered) {
+                updateStartingNumber(nodeList, numberConfig, elementName);
+            }
+            for (int i = 0; i < nodeList.size(); i++) {
+                final Node node = nodeList.get(i);
+                Node numNode = getFirstChild(node, getNumTag(node.getNodeName()));
+
+                if (skipAutoRenumbering(node)) {
+                    if(hasAttributeWithValue(node, "leos:action", "delete")) {
+                        // Remove track changes for num node as the parent node is already deleted.
+                        if(numNode != null && getFirstChild(numNode, "del") != null && getFirstChild(numNode, "ins") != null) {
+                            numNode.setTextContent(getFirstChild(numNode, "del").getTextContent());
+                        }
+                    }
+                    boolean leosRenumberedForNode = XercesUtils.getAttributeValueAsSimpleBoolean(node, LEOS_RENUMBERED);
+                    if (!leosRenumberedForNode) {
+                        incrementValue(numberConfig);
+                    }
+                    LOG.trace("Skipping SoftChanged {} '{}', number '{}'", elementName, getId(node), getNodeNum(node));
+                } else if (!deletedNumber(numNode)) {
+                    numberProcessors.stream()
+                            .filter(numberProcessor -> numberProcessor.canRenumber(node))
+                            .findFirst()
+                            .ifPresent(val -> val.renumber(node, numberConfig, renumberChildren, language));
+                }
                 removeAttribute(node, XmlHelper.LEOS_AFFECTED_ATTR);//TODO temp, until migration finishes
             }
         }
     }
 
-    private void renumber(List<Node> nodeList, boolean renumberChildren) {
-        if (nodeList.size() > 0) {
-            final Node firstElement = nodeList.get(0);
-            final int elementDepth = getPointDepth(firstElement);
-            final String elementName = firstElement.getNodeName();
-            final NumberConfig numberConfig = numberConfigFactory.getNumberConfig(elementName, elementDepth, firstElement);
-            numberConfig.setComplex(setComplexNumbering(nodeList));
-            updateStartingNumber(nodeList, numberConfig, elementName);
+    private boolean deletedNumber(Node numNode) {
+        Node delNode = numNode != null ? getFirstChild(numNode, "del") : null;
+        Node nextSibblingOfDelNode = delNode != null ? delNode.getNextSibling() : null;
+        return delNode != null && delNode.getNodeName().equals("del")
+                && delNode.getAttributes() != null && delNode.getAttributes().getNamedItem("leos:action-enter") != null && delNode.getAttributes().getNamedItem("leos:action-enter").getNodeValue().equals("delete")
+                && nextSibblingOfDelNode != null && nextSibblingOfDelNode.getNodeName().equals("del");
+    }
 
+    public void renumberHighSubDiv(List<Node> nodeList, NumberingType numberingType, String language) {
+        if (nodeList.size() > 0) {
+            final NumberConfig numberConfig = numberConfigFactory.getNumberConfigByNumberingType(numberingType);
             for (int i = 0; i < nodeList.size(); i++) {
+                final int index = i;
                 final Node node = nodeList.get(i);
-                if (skipAutoRenumbering(node)) {
-                    incrementValue(numberConfig);
-                    LOG.trace("Skipping SoftChanged {} '{}', number '{}'", elementName, getId(node), getNodeNum(node));
-                } else {
-                    numberProcessors.stream()
-                            .filter(numberProcessor -> numberProcessor.canRenumber(node))
-                            .findFirst()
-                            .get()
-                            .renumber(node, numberConfig, renumberChildren);
-                }
-                removeAttribute(node, XmlHelper.LEOS_AFFECTED_ATTR);//TODO temp, until migration finishes
+                numberProcessors.stream()
+                        .filter(numberProcessor -> numberProcessor.canRenumber(node))
+                        .findFirst()
+                        .ifPresent(val -> val.renumber(node, numberConfig, false, language));
             }
         }
     }
@@ -243,29 +283,12 @@ public abstract class NumberProcessorHandler {
      */
     protected abstract boolean setComplexNumbering(List<Node> nodeList);
 
-    protected abstract void incrementValue(NumberConfig numberConfig);
+    public abstract void incrementValue(NumberConfig numberConfig);
     protected abstract boolean setComplexNumbering(List<ParentChildNode> nodeList, int depth);
 
     public abstract boolean isElementSameOrigin(Node node);
 
     protected abstract void updateStartingNumber(List<Node> nodeList, NumberConfig numberConfig, String elementName);
-
-    private static int getPointDepth(Node node) {
-        int pointDepth = 0;
-        if (Arrays.asList(POINT, INDENT).contains(node.getNodeName())) {
-            Node parentNode = node.getParentNode();
-            while (parentNode != null) {
-                String parentName = parentNode.getNodeName();
-                if (LIST.equals(parentName)) {
-                    pointDepth++;
-                } else if (PARAGRAPH.equals(parentName)) {
-                    break;
-                }
-                parentNode = parentNode.getParentNode();
-            }
-        }
-        return pointDepth;
-    }
 
     public String getNumberFromLabel(NumberConfig numberConfig, String elementName, String labelNumber) {
         String prefix;

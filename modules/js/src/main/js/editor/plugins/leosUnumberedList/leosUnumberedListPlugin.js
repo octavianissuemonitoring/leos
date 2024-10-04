@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -149,7 +149,7 @@ define(function leosListCrossHeadingPluginModule(require) {
     }
 
     function getPointOrCrossHeadingFromSelector(path, selector) {
-        if (!!path.lastElement) {
+        if (!!path && !!path.lastElement) {
             var element = path.lastElement.$.closest(selector);
             return element ? new CKEDITOR.dom.element(element) : null;
         }
@@ -162,7 +162,7 @@ define(function leosListCrossHeadingPluginModule(require) {
 
     function isIndent(element) {
         if (element && element.getAttribute(leosPluginUtils.DATA_AKN_ELEMENT)) {
-            if (element.getAttribute(leosPluginUtils.DATA_AKN_ELEMENT).toLowerCase() === leosPluginUtils.ALINEA.toLowerCase()) {
+            if (element.getAttribute(leosPluginUtils.DATA_AKN_ELEMENT).toLowerCase() === leosPluginUtils.SUBPARAGRAPH.toLowerCase()) {
                 element = element.getAscendant(leosPluginUtils.HTML_POINT);
             }
             return (element.getAttribute(leosPluginUtils.DATA_AKN_ELEMENT).toLowerCase() === leosPluginUtils.INDENT.toLowerCase()

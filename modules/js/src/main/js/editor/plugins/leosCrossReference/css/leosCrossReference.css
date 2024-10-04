@@ -1,5 +1,5 @@
 /**
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -372,6 +372,10 @@ bill article alinea {
     display: block;
 }
 
+bill article subparagraph {
+    display: block;
+}
+
 bill article list point > num {
     display: block;
     min-width: 40px;
@@ -386,6 +390,18 @@ bill article alinea > content > aknP {
     padding-left: 40px;
 }
 
+bill article subparagraph {
+    display: block;
+}
+
+bill article subparagraph > content > aknP {
+    padding-left: 40px;
+}
+
 bill article alinea > content > aknP, bill article alinea > content > p {
+    display: block;
+}
+
+bill article subparagraph > content > aknP, bill article subparagraph > content > p {
     display: block;
 }

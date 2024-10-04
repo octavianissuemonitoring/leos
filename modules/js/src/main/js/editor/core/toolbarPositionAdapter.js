@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -33,7 +33,7 @@ define(function toolbarPositionAdapterModule(require) {
         log.debug("Attaching toolbarPosition router...");
         var editor = event.editor;
         var connector = event.listenerData;
-        var rootElement = UTILS.getParentElement(connector);
+        var rootElement = UTILS.getParentElement(connector).parentElement;
         repositionHandler = _repositionEditor.bind(undefined, editor);
         $(rootElement).on("scroll.editor." + editor.id, repositionHandler);
         connector.addResizeListener(rootElement, repositionHandler);

@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,7 +13,7 @@
  */
 package eu.europa.ec.leos.services.importoj;
 
-import eu.europa.ec.leos.domain.cmis.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.Bill;
 
 import java.util.List;
 
@@ -22,6 +22,6 @@ public interface ImportService {
     
     String getAknDocument(String type, int year, int number);
     
-    byte[] insertSelectedElements(Bill bill, byte[] importedContent, List<String> elementIds, String language);
+    byte[] insertSelectedElements(Bill bill, byte[] importedContent, List<String> elementIds);
     
 }

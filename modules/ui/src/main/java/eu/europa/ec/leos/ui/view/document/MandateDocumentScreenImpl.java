@@ -1,5 +1,5 @@
 /*
-* Copyright 2019 European Commission
+* Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.1 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -19,8 +19,8 @@ import com.vaadin.annotations.StyleSheet;
 import com.vaadin.server.StreamResource;
 import com.vaadin.spring.annotation.SpringComponent;
 import com.vaadin.spring.annotation.ViewScope;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.document.Bill;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.document.Bill;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
@@ -35,9 +35,8 @@ import eu.europa.ec.leos.services.export.ExportOptions;
 import eu.europa.ec.leos.services.export.ExportVersions;
 import eu.europa.ec.leos.services.export.ZipPackageUtil;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
-import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
-import eu.europa.ec.leos.services.toc.StructureContext;
+import eu.europa.ec.leos.services.structure.StructureContext;
 import eu.europa.ec.leos.ui.component.ComparisonComponent;
 import eu.europa.ec.leos.ui.component.contributions.ContributionsTab;
 import eu.europa.ec.leos.ui.component.doubleCompare.DoubleComparisonComponent;
@@ -46,14 +45,14 @@ import eu.europa.ec.leos.ui.component.versions.VersionsTab;
 import eu.europa.ec.leos.ui.extension.SoftActionsExtension;
 import eu.europa.ec.leos.ui.view.TriFunction;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.web.event.NotificationEvent;
 import eu.europa.ec.leos.web.event.component.LayoutChangeRequestEvent;
 import eu.europa.ec.leos.web.event.view.AddChangeDetailsMenuEvent;
 import eu.europa.ec.leos.web.event.view.document.InstanceTypeResolver;
 import eu.europa.ec.leos.web.support.LeosCacheToken;
 import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.web.support.xml.DownloadStreamResource;
 import eu.europa.ec.leos.web.ui.component.MenuBarComponent;
 import eu.europa.ec.leos.web.ui.component.actions.LegalTextActionsMenuBar;
@@ -122,9 +121,9 @@ public class MandateDocumentScreenImpl extends DocumentScreenImpl {
     }
 
     @Override
-    public void refreshContent(final String documentContent) {
+    public void refreshContent(final String documentContent, boolean trackChangesEnabled) {
         eventBus.post(new AddChangeDetailsMenuEvent());
-        legalTextPaneComponent.populateContent(documentContent);
+        legalTextPaneComponent.populateContent(documentContent, trackChangesEnabled);
     }
 
     @Override
@@ -149,8 +148,12 @@ public class MandateDocumentScreenImpl extends DocumentScreenImpl {
     }
 
     @Override
-    public void showRevision(String content, String contributionStatus, ContributionVO contributionVO,
-                             List<TocItem> tocItemList){
+    public void showRevision(String content, ContributionVO contributionVO, List<TocItem> tocItemList, List<LeosPermission> permissionsForRevision, List<LeosPermission> permissionsForOriginal){
+        throw new IllegalArgumentException("Operation not valid");
+    }
+    
+    @Override
+    public void showRevisionWithSidebar(String versionContent, ContributionVO contributionVO, List<TocItem> tocItemList, String temporaryAnnotationsId, List<LeosPermission> permissionsForRevision, List<LeosPermission> permissionsForOriginal) {
         throw new IllegalArgumentException("Operation not valid");
     }
 
@@ -235,7 +238,9 @@ public class MandateDocumentScreenImpl extends DocumentScreenImpl {
             eventBus.post(new NotificationEvent(NotificationEvent.Type.ERROR, "error.message", e.getMessage()));
         } finally {
             if (zipFile != null) {
-                zipFile.delete();
+                if(!zipFile.delete()){
+                    LOG.info("File was not deleted {}", zipFile.toPath());
+                }
             }
         }
     }
@@ -254,6 +259,14 @@ public class MandateDocumentScreenImpl extends DocumentScreenImpl {
         legalTextActionMenuBar.setDownloadVersionWithAnnotationsVisible(true);
         legalTextActionMenuBar.setDownloadCleanVersionVisible(true);
         legalTextActionMenuBar.setShowCleanVersionVisible(false);
+        boolean canRenumber = securityContext.hasPermission(bill, LeosPermission.CAN_RENUMBER);
+        if (canRenumber) {
+            legalTextActionMenuBar.setRenumberingVisible(true);
+            legalTextActionMenuBar.setRenumberingGroupVisible(true);
+        } else {
+            legalTextActionMenuBar.setRenumberingVisible(false);
+            legalTextActionMenuBar.setRenumberingGroupVisible(false);
+        }
     }
 
     @Override

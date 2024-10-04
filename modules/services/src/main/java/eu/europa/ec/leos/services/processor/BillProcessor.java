@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,7 +14,7 @@
 package eu.europa.ec.leos.services.processor;
 
 
-import eu.europa.ec.leos.domain.cmis.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.Bill;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.model.xml.Element;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
@@ -27,6 +27,9 @@ public interface BillProcessor {
 
     @PreAuthorize("hasPermission(#document, 'CAN_UPDATE')")
     byte[] insertNewElement(Bill document, String elementId, boolean before, String tagName);
+
+    @PreAuthorize("hasPermission(#document, 'CAN_RENUMBER')")
+    byte[] renumberDocument(Bill document, String language);
 
     @PreAuthorize("hasPermission(#document, 'CAN_UPDATE')")
     byte[] insertNewElementWithContent(Bill document, String elementId, boolean before, String tagName, String content);
@@ -47,4 +50,8 @@ public interface BillProcessor {
     Element getTocElement(final Bill document, final String elementId, final List<TableOfContentItemVO> toc);
 
     byte[] removeDeletedElements(byte[] docContent);
+
+    byte[] renumberingAndPostProcessing(byte[] docContent);
+
+    byte[] renumberingAndPostProcessing(byte[] docContent, boolean renumberChildElements);
 }

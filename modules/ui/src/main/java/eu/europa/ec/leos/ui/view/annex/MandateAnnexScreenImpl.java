@@ -6,10 +6,9 @@ import com.vaadin.annotations.StyleSheet;
 import com.vaadin.server.StreamResource;
 import com.vaadin.spring.annotation.SpringComponent;
 import com.vaadin.spring.annotation.ViewScope;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.document.Annex;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.document.Annex;
 import eu.europa.ec.leos.domain.common.InstanceType;
-import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.instance.Instance;
@@ -23,28 +22,28 @@ import eu.europa.ec.leos.services.export.ExportOptions;
 import eu.europa.ec.leos.services.export.ExportVersions;
 import eu.europa.ec.leos.services.export.ZipPackageUtil;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
-import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
-import eu.europa.ec.leos.services.toc.StructureContext;
+import eu.europa.ec.leos.services.structure.StructureContext;
 import eu.europa.ec.leos.ui.component.ComparisonComponent;
 import eu.europa.ec.leos.ui.component.doubleCompare.DoubleComparisonComponent;
 import eu.europa.ec.leos.ui.component.toc.TableOfContentItemConverter;
 import eu.europa.ec.leos.ui.component.toc.TocEditor;
 import eu.europa.ec.leos.ui.component.versions.VersionsTab;
+import eu.europa.ec.leos.ui.event.ToggleLiveDiffingRequiredEvent;
 import eu.europa.ec.leos.ui.event.view.AddStructureChangeMenuEvent;
 import eu.europa.ec.leos.ui.extension.SoftActionsExtension;
 import eu.europa.ec.leos.ui.view.TriFunction;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.web.event.NotificationEvent;
 import eu.europa.ec.leos.web.event.component.LayoutChangeRequestEvent;
-import eu.europa.ec.leos.web.event.view.AddChangeDetailsMenuEvent;
 import eu.europa.ec.leos.web.event.view.document.InstanceTypeResolver;
 import eu.europa.ec.leos.web.support.LeosCacheToken;
 import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.web.support.xml.DownloadStreamResource;
 import eu.europa.ec.leos.web.ui.screen.document.ColumnPosition;
+import eu.europa.ec.leos.web.ui.themes.LeosTheme;
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -89,6 +88,7 @@ public class MandateAnnexScreenImpl extends AnnexScreenImpl {
         actionsMenuBar.setChildComponentClass(DoubleComparisonComponent.class);
         screenLayoutHelper.addPane(comparisonComponent, 2, false);
         screenLayoutHelper.layoutComponents();
+        toggleLiveDiffingButton();
         new SoftActionsExtension<>(annexContent);
     }
 
@@ -119,7 +119,12 @@ public class MandateAnnexScreenImpl extends AnnexScreenImpl {
     }
 
     @Override
-    public void showRevision(String content, String contributionStatus, ContributionVO contributionVO, List<TocItem> tocItemList){
+    public void showRevision(String content, ContributionVO contributionVO, List<TocItem> tocItemList, List<LeosPermission> permissionsForRevision, List<LeosPermission> permissionsForOriginal){
+        throw new IllegalArgumentException("Operation not valid");
+    }
+
+    @Override
+    public void showRevisionWithSidebar(String versionContent, ContributionVO contributionVO, List<TocItem> tocItemList, String temporaryAnnotationsId, List<LeosPermission> permissionsForRevision, List<LeosPermission> permissionsForOriginal) {
         throw new IllegalArgumentException("Operation not valid");
     }
 
@@ -204,7 +209,9 @@ public class MandateAnnexScreenImpl extends AnnexScreenImpl {
             eventBus.post(new NotificationEvent(NotificationEvent.Type.ERROR, "error.message", e.getMessage()));
         } finally {
             if (zipFile != null) {
-                zipFile.delete();
+                if(!zipFile.delete()){
+                    LOG.info("File was not deleted {}", zipFile.toPath());
+                }
             }
         }
     }
@@ -227,8 +234,8 @@ public class MandateAnnexScreenImpl extends AnnexScreenImpl {
     }
 
     @Override
-    public void setPermissions(DocumentVO annex, boolean isClonedProposal) {
-        super.setPermissions(annex, isClonedProposal);
+    public void setPermissions(DocumentVO annex, boolean isClonedProposal, boolean isAnnexFromCouncil) {
+        super.setPermissions(annex, isClonedProposal, isAnnexFromCouncil);
         boolean enableExportPackage = securityContext.hasPermission(annex, LeosPermission.CAN_WORK_WITH_EXPORT_PACKAGE);
         actionsMenuBar.setExportPackageVisible(enableExportPackage);
         doubleComparisonComponent.enableExportPackage(enableExportPackage);
@@ -236,6 +243,20 @@ public class MandateAnnexScreenImpl extends AnnexScreenImpl {
         actionsMenuBar.setDownloadVersionWithAnnotationsVisible(true);
         actionsMenuBar.setDownloadCleanVersionVisible(true);
         actionsMenuBar.setShowCleanVersionVisible(false);
+        boolean canRenumber = securityContext.hasPermission(annex, LeosPermission.CAN_RENUMBER);
+        if (canRenumber) {
+            actionsMenuBar.setRenumberingVisible(true);
+            actionsMenuBar.setRenumberingGroupVisible(true);
+        } else {
+            actionsMenuBar.setRenumberingVisible(false);
+            actionsMenuBar.setRenumberingGroupVisible(false);
+        }
+        if (isAnnexFromCouncil) {
+            boolean enableLiveDiffing = securityContext.hasPermission(annex, LeosPermission.CAN_TOGGLE_LIVE_DIFFING);
+            toggleLiveDiffingButton.setVisible(enableLiveDiffing);
+        } else {
+            toggleLiveDiffingButton.setVisible(false);
+        }
     }
 
     @Override
@@ -244,5 +265,24 @@ public class MandateAnnexScreenImpl extends AnnexScreenImpl {
 
     @Override
     public boolean isCoverPageVisible() { return false; }
+
+    @Override
+    public void setLiveDiffingRequired(boolean liveDiffingRequired) {
+        toggleLiveDiffingButton.setData(liveDiffingRequired ? "ON" : "OFF");
+        toggleLiveDiffingButton.setIcon(liveDiffingRequired ? LeosTheme.LEOS_TOGGLE_ON_32 : LeosTheme.LEOS_TOGGLE_OFF_32);
+    }
+
+    @Override
+    public void toggleLiveDiffingButton() {
+        toggleLiveDiffingButton.addStyleName("leos-toggle-button");
+        toggleLiveDiffingButton.setDescription(messageHelper.getMessage("document.live.diffing.minimized.description"));
+        toggleLiveDiffingButton.addClickListener(event -> {
+            boolean liveDiffingRequired = toggleLiveDiffingButton.getData() == "ON" ? false : true;
+            eventBus.post(new ToggleLiveDiffingRequiredEvent(liveDiffingRequired));
+        });
+    }
+
+    @Override
+    public void initTrackChanges(String proposalRef) {}
 
 }

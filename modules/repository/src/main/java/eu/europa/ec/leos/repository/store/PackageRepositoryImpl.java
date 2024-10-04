@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,15 +13,17 @@
  */
 package eu.europa.ec.leos.repository.store;
 
-import eu.europa.ec.leos.domain.cmis.LeosExportStatus;
-import eu.europa.ec.leos.domain.cmis.LeosLegStatus;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.ExportDocument;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
-import eu.europa.ec.leos.domain.cmis.document.LeosDocument;
+import eu.europa.ec.leos.domain.repository.LeosExportStatus;
+import eu.europa.ec.leos.domain.repository.LeosLegStatus;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.LinkedPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.ExportDocument;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.document.LeosDocument;
 import eu.europa.ec.leos.model.filter.QueryFilter;
 import eu.europa.ec.leos.repository.LeosRepository;
+import eu.europa.ec.leos.vo.response.FavouritePackageResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,9 +51,9 @@ public class PackageRepositoryImpl implements PackageRepository {
     }
 
     @Override
-    public LeosPackage createPackage(String path, String name) {
+    public LeosPackage createPackage(String path, String name, String originRef, String language, Boolean isTranslated) {
         logger.debug("Creating Package... [path=" + path + ", name=" + name + "]");
-        return leosRepository.createPackage(path, name);
+        return leosRepository.createPackage(path, name, originRef, language, isTranslated);
     }
 
     @Override
@@ -74,9 +76,15 @@ public class PackageRepositoryImpl implements PackageRepository {
     }
 
     @Override
-    public LegDocument updateLegDocument(String id, LeosLegStatus status) {
+    public LegDocument updateLegDocument(String ref, String id, LeosLegStatus status) {
         logger.debug("Updating Leg document status... [id=" + id + ", status=" + status.name() + "]");
-        return leosRepository.updateLegDocument(id, status);
+        return leosRepository.updateLegDocument(ref, id, status);
+    }
+
+    @Override
+    public LegDocument updateLegDocument(String ref, String id, List<String> containedDocuments) {
+        logger.debug("Updating contained documents... [id=" + id + "");
+        return leosRepository.updateLegDocument(ref, id, containedDocuments);
     }
 
     @Override
@@ -89,6 +97,34 @@ public class PackageRepositoryImpl implements PackageRepository {
     public LeosPackage findPackageByDocumentId(String documentId) {
         logger.debug("Finding Package by document ID... [documentId=" + documentId + "]");
         return leosRepository.findPackageByDocumentId(documentId);
+    }
+
+    @Override
+    public LeosPackage findPackageByPackageId(String packageId) {
+        logger.debug("Finding Package by package ID... [packageId=" + packageId + "]");
+        return leosRepository.findPackageByPackageId(packageId);
+    }
+
+    @Override
+    public List<LinkedPackage> findLinkedPackageByPackageId(String pkgId) {
+        logger.debug("Finding linked Package by package ID... [packageId=" + pkgId + "]");
+        return leosRepository.findLinkedPackageByPkgId(pkgId);
+    }
+
+    @Override
+    public LinkedPackage findLinkedPackageByLinkedPackageId(String linkedPkgId) {
+        logger.debug("Finding linked Package by linked package ID... [linkedPackageId=" + linkedPkgId + "]");
+        return leosRepository.findLinkedPackageByLinkedPkgId(linkedPkgId);
+    }
+
+    @Override
+    public <D extends LeosDocument> LeosPackage findPackageByDocumentRef(String documentRef, Class<? extends D> type) {
+        logger.debug("Finding Package by document ref... [documentRef=" + documentRef + "]");
+        return leosRepository.findPackageByDocumentRef(documentRef, type);
+    }
+
+    public FavouritePackageResponse getFavouritePackage(String ref, String userId) {
+        return this.leosRepository.getFavouritePackage(ref, userId);
     }
 
     @Override
@@ -152,15 +188,15 @@ public class PackageRepositoryImpl implements PackageRepository {
     }
 
     @Override
-    public ExportDocument updateExportDocument(String id, LeosExportStatus status) {
+    public ExportDocument updateExportDocument(String ref, String id, LeosExportStatus status) {
         logger.debug("Updating Export document status... [id=" + id + ", status=" + status.name() + "]");
-        return leosRepository.updateExportDocument(id, status);
+        return leosRepository.updateExportDocument(ref, id, status);
     }
 
     @Override
-    public ExportDocument updateExportDocument(String id, List<String> comments) {
+    public ExportDocument updateExportDocument(String ref, String id, List<String> comments) {
         logger.debug("Updating Export document comments... [id=" + id + ", comments=" + comments + "]");
-        return leosRepository.updateExportDocument(id, comments);
+        return leosRepository.updateExportDocument(ref, id, comments);
     }
 
     @Override

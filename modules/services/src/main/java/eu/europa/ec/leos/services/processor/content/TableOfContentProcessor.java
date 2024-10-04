@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.1 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -18,6 +18,7 @@ import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.services.numbering.depthBased.ClassToDepthType;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import eu.europa.ec.leos.vo.toc.indent.IndentedItemType;
+import org.apache.commons.lang.StringUtils;
 import org.w3c.dom.Node;
 
 import java.util.GregorianCalendar;
@@ -32,11 +33,15 @@ import static eu.europa.ec.leos.services.support.XmlHelper.getSoftUserAttribute;
 public interface TableOfContentProcessor {
 
     static String getTagValueFromTocItemVo(TableOfContentItemVO tableOfContentItemVO) {
-        return tableOfContentItemVO.getTocItem().getAknTag().value();
+        if (tableOfContentItemVO != null && tableOfContentItemVO.getTocItem() != null && tableOfContentItemVO.getTocItem().getAknTag() != null) {
+            return tableOfContentItemVO.getTocItem().getAknTag().value();
+        } else {
+            return StringUtils.EMPTY;
+        }
     }
 
     static Boolean checkIfParagraphNumberingIsToggled(TableOfContentItemVO tableOfContentItemVO) {
-        if (PARAGRAPH.equals(tableOfContentItemVO.getTocItem().getAknTag().value())
+        if (tableOfContentItemVO != null && PARAGRAPH.equals(tableOfContentItemVO.getTocItem().getAknTag().value())
                 && tableOfContentItemVO.getParentItem().isNumberingToggled() != null) {
             return tableOfContentItemVO.getParentItem().isNumberingToggled();
         }

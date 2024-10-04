@@ -2,91 +2,129 @@ package eu.europa.ec.leos.services.search;
 
 import eu.europa.ec.leos.domain.vo.ElementMatchVO;
 import eu.europa.ec.leos.domain.vo.SearchMatchVO;
-import eu.europa.ec.leos.services.search.SearchEngine;
-import eu.europa.ec.leos.services.search.SearchEngineImpl;
+import eu.europa.ec.leos.model.user.User;
+import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.util.TestUtils;
 import eu.europa.ec.leos.test.support.LeosTest;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import java.util.List;
 
+import static eu.europa.ec.leos.services.TestVOCreatorUtils.getJaneDigitUser;
 import static eu.europa.ec.leos.services.util.TestUtils.squeezeXmlAndRemoveAllNS;
 import static org.hamcrest.CoreMatchers.hasItem;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertEquals;
+import static org.mockito.Mockito.when;
 
 public class SearchEngineTest extends LeosTest {
 
     protected final static String PREFIX_SEARCH_REPLACE = "/searchReplace";
-
+    User user;
     @Before
     public void setup() {
         super.setup();
-        MockitoAnnotations.initMocks(this);
+        User user = getJaneDigitUser();
     }
 
     @Test
     public void searchReplace_stressTess_500Articles() {
-        
         byte[] docContentGlobal = TestUtils.getFileContent("/xml-files/bill_500ArticlesComplexStructure.xml");
         byte[] docContent = docContentGlobal;
         SearchEngine se = SearchEngineImpl.forContent(docContent);
         final String searchTextGlobal = "Having regard";
         final String replaceTextGlobal = "";
         List<SearchMatchVO> matches = se.searchText(searchTextGlobal, false, false);
-        docContent = se.replace(docContent, matches, searchTextGlobal, replaceTextGlobal, true);
+        docContent = se.replace(docContent, matches, searchTextGlobal, replaceTextGlobal, true, user, false);
         byte[] docContentExpected = TestUtils.getFileContent(PREFIX_SEARCH_REPLACE + "/searchContent-bill_500ArticlesComplexStructure-replace-expected.xml");
         assertEquals(squeezeXmlAndRemoveAllNS(new String(docContentExpected)), squeezeXmlAndRemoveAllNS(new String(docContent)));
     }
 
     @Test
     public void searchReplace_textElement_more_than_one_replace() {
-        
         byte[] docContentGlobal = TestUtils.getFileContent(PREFIX_SEARCH_REPLACE + "/searchContent-simple-same-text-element.xml");
         byte[] docContent = docContentGlobal;
         SearchEngine se = SearchEngineImpl.forContent(docContent);
         final String searchTextGlobal = "search";
         final String replaceTextGlobal = "";
         List<SearchMatchVO> matches = se.searchText(searchTextGlobal, false, false);
-        docContent = se.replace(docContent, matches, searchTextGlobal, replaceTextGlobal, true);
+        docContent = se.replace(docContent, matches, searchTextGlobal, replaceTextGlobal, true, user, false);
         byte[] docContentExpected = TestUtils.getFileContent(PREFIX_SEARCH_REPLACE + "/searchContent-simple-same-text-element_expected.xml");
         assertEquals(squeezeXmlAndRemoveAllNS(new String(docContentExpected)), squeezeXmlAndRemoveAllNS(new String(docContent)));
     }
 
     @Test
     public void testReplace_InlineTags() {
-
         byte[] docContentGlobal = TestUtils.getFileContent(PREFIX_SEARCH_REPLACE + "/searchContent-meta-replace-inline.xml");
         byte[] docContent = docContentGlobal;
         SearchEngine se = SearchEngineImpl.forContent(docContent);
         final String searchTextGlobal = "Having regard";
         final String replaceTextGlobal = "";
         List<SearchMatchVO> matches = se.searchText(searchTextGlobal, false, false);
-        docContent = se.replace(docContent, matches, searchTextGlobal, replaceTextGlobal, true);
+        docContent = se.replace(docContent, matches, searchTextGlobal, replaceTextGlobal, true, user, false);
         byte[] docContentExpected = TestUtils.getFileContent(PREFIX_SEARCH_REPLACE + "/searchContent-meta-replace-inline-expected.xml");
         assertEquals(squeezeXmlAndRemoveAllNS(new String(docContentExpected)), squeezeXmlAndRemoveAllNS(new String(docContent)));
     }
 
     @Test
-    public void testReplace_InlineTags_with_space() {
+    public void testReplace_InlineTags_AuthorialNote_noSpaces() {
+        byte[] docContentGlobal = TestUtils.getFileContent(PREFIX_SEARCH_REPLACE + "/testReplace_InlineTags_AuthorialNote_noSpaces.xml");
+        byte[] docContent = docContentGlobal;
+        SearchEngine se = SearchEngineImpl.forContent(docContent);
+        final String searchTextGlobal = "that";
+        final String replaceTextGlobal = "REPLACEALL";
+        List<SearchMatchVO> matches = se.searchText(searchTextGlobal, false, false);
+        docContent = se.replace(docContent, matches, searchTextGlobal, replaceTextGlobal, true, user, false);
+        byte[] docContentExpected = TestUtils.getFileContent(PREFIX_SEARCH_REPLACE + "/testReplace_InlineTags_AuthorialNote_noSpaces_expected.xml");
+        assertEquals(squeezeXmlAndRemoveAllNS(new String(docContentExpected)), squeezeXmlAndRemoveAllNS(new String(docContent)));
+    }
 
+    //TODO bug. The correct behaviour should be remove the old Authorial notes
+    @Test
+    public void testReplace_InlineTags_whenMixedAuthorialNote_shouldRemoveThem() {
+        byte[] docContentGlobal = TestUtils.getFileContent(PREFIX_SEARCH_REPLACE + "/testReplace_InlineTags_whenMixedAuthorialNote_shouldRemoveThem.xml");
+        byte[] docContent = docContentGlobal;
+        SearchEngine se = SearchEngineImpl.forContent(docContent);
+        final String searchTextGlobal = "Having regard";
+        final String replaceTextGlobal = "REPLACE CONTENT";
+        List<SearchMatchVO> matches = se.searchText(searchTextGlobal, false, false);
+        docContent = se.replace(docContent, matches, searchTextGlobal, replaceTextGlobal, true, user, false);
+        byte[] docContentExpected = TestUtils.getFileContent(PREFIX_SEARCH_REPLACE + "/testReplace_InlineTags_whenMixedAuthorialNote_shouldRemoveThem_expected.xml");
+        assertEquals(squeezeXmlAndRemoveAllNS(new String(docContentExpected)), squeezeXmlAndRemoveAllNS(new String(docContent)));
+    }
+
+    @Test
+    public void testReplace_InlineTags_AuthorialNote() {
+        byte[] docContentGlobal = TestUtils.getFileContent(PREFIX_SEARCH_REPLACE + "/testReplace_InlineTags_AuthorialNote.xml");
+        byte[] docContent = docContentGlobal;
+        SearchEngine se = SearchEngineImpl.forContent(docContent);
+        final String searchTextGlobal = "that";
+        final String replaceTextGlobal = "REPLACEALL";
+        List<SearchMatchVO> matches = se.searchText(searchTextGlobal, false, false);
+        docContent = se.replace(docContent, matches, searchTextGlobal, replaceTextGlobal, true, user, false);
+        byte[] docContentExpected = TestUtils.getFileContent(PREFIX_SEARCH_REPLACE + "/testReplace_InlineTags_AuthorialNote_expected.xml");
+        assertEquals(squeezeXmlAndRemoveAllNS(new String(docContentExpected)), squeezeXmlAndRemoveAllNS(new String(docContent)));
+    }
+
+    @Test
+    public void testReplace_InlineTags_with_space() {
         byte[] docContentGlobal = TestUtils.getFileContent(PREFIX_SEARCH_REPLACE + "/searchContent-meta-replace-inline-with-space.xml");
         byte[] docContent = docContentGlobal;
         SearchEngine se = SearchEngineImpl.forContent(docContent);
         final String searchTextGlobal = "Having regard";
         final String replaceTextGlobal = "";
         List<SearchMatchVO> matches = se.searchText(searchTextGlobal, false, false);
-        docContent = se.replace(docContent, matches, searchTextGlobal, replaceTextGlobal, true);
+        docContent = se.replace(docContent, matches, searchTextGlobal, replaceTextGlobal, true, user, false);
         byte[] docContentExpected = TestUtils.getFileContent(PREFIX_SEARCH_REPLACE + "/searchContent-meta-replace-inline-with-space-expected.xml");
         assertEquals(squeezeXmlAndRemoveAllNS(new String(docContentExpected)), squeezeXmlAndRemoveAllNS(new String(docContent)));
     }
 
     @Test
     public void testForContent_withMetaContent() {
-
         byte[] docContent = TestUtils.getFileContent(PREFIX_SEARCH_REPLACE + "/searchContent-meta.xml");
         SearchEngine se = SearchEngineImpl.forContent(docContent);
         List<SearchMatchVO> results = se.searchText("Having regard", false, false);
@@ -112,7 +150,6 @@ public class SearchEngineTest extends LeosTest {
 
     @Test
     public void testForContent_withAuthorialContent() {
-
         byte[] docContent = TestUtils.getFileContent(PREFIX_SEARCH_REPLACE + "/searchContent-authorial.xml");
         SearchEngine se = SearchEngineImpl.forContent(docContent);
         {
@@ -137,7 +174,6 @@ public class SearchEngineTest extends LeosTest {
 
     @Test
     public void testForContent_withSimpleContent() {
-
         byte[] docContent = TestUtils.getFileContent(PREFIX_SEARCH_REPLACE + "/searchContent-simple.xml");
         SearchEngine se = SearchEngineImpl.forContent(docContent);
         List<SearchMatchVO> results = se.searchText("my search content", false, false);
@@ -150,7 +186,6 @@ public class SearchEngineTest extends LeosTest {
 
     @Test
     public void testForContent_uppercase_withSimpleContent() {
-
         byte[] docContent = TestUtils.getFileContent(PREFIX_SEARCH_REPLACE + "/searchContent-simple.xml");
         SearchEngine se = SearchEngineImpl.forContent(docContent);
         List<SearchMatchVO> results = se.searchText("MY SEARCH CONTENT", true, false);
@@ -160,7 +195,6 @@ public class SearchEngineTest extends LeosTest {
 
     @Test
     public void testForContent_lowercase_withSimpleContent() {
-
         byte[] docContent = TestUtils.getFileContent(PREFIX_SEARCH_REPLACE + "/searchContent-simple.xml");
         SearchEngine se = SearchEngineImpl.forContent(docContent);
         List<SearchMatchVO> results = se.searchText("my search content", true, false);
@@ -195,24 +229,17 @@ public class SearchEngineTest extends LeosTest {
         assertThat(matchedElements.size(), is(2));
         assertThat(matchedElements, hasItem(new ElementMatchVO("em_coverpage__longTitle__docTitle__p__docType", 8, 18)));
         assertThat(matchedElements, hasItem(new ElementMatchVO("em_coverpage__longTitle__docTitle__p__docPurpose", 0, 2)));
-        assertThat(matchedElements.get(0).isEditable(), is(false));
-        assertThat(matchedElements.get(1).isEditable(), is(false));
+        assertThat(matchedElements.get(0).isEditable(), is(true));
+        assertThat(matchedElements.get(1).isEditable(), is(true));
 
-        byte[] resultDoc = se.replace(docContent, results, "regulation on", "bazzinga", true);
+        byte[] resultDoc = se.replace(docContent, results, "regulation on", "bazzinga", true, user, false);
         se = SearchEngineImpl.forContent(resultDoc);
 
         results = se.searchText("regulation on", false, false);
-        assertThat(results.size(), is(1));
-
-        matchedElements = results.get(0).getMatchedElements();
-        assertThat(matchedElements.size(), is(2));
-        assertThat(matchedElements, hasItem(new ElementMatchVO("em_coverpage__longTitle__docTitle__p__docType", 8, 18)));
-        assertThat(matchedElements, hasItem(new ElementMatchVO("em_coverpage__longTitle__docTitle__p__docPurpose", 0, 2)));
-        assertThat(matchedElements.get(0).isEditable(), is(false));
-        assertThat(matchedElements.get(1).isEditable(), is(false));
+        assertThat(results.size(), is(0));
 
         results = se.searchText("bazzinga", false, false);
-        assertThat(results.size(), is(0));
+        assertThat(results.size(), is(1));
     }
 
     @Test
@@ -227,18 +254,14 @@ public class SearchEngineTest extends LeosTest {
         assertThat(matchedElements.size(), is(1));
         assertThat(matchedElements.get(0).isEditable(), is(true));
 
-        byte[] resultDoc = se.replace(docContent, results, "Regulation", "Directive", true);
+        byte[] resultDoc = se.replace(docContent, results, "Regulation", "Directive", true, user, false);
         se = SearchEngineImpl.forContent(resultDoc);
 
         results = se.searchText("Regulation", true, false);
-        assertThat(results.size(), is(1));
-
-        matchedElements = results.get(0).getMatchedElements();
-        assertThat(matchedElements.size(), is(1));
-        assertThat(matchedElements.get(0).isEditable(), is(false));
+        assertThat(results.size(), is(0));
 
         results = se.searchText("Directive", true, false);
-        assertThat(results.size(), is(1));
+        assertThat(results.size(), is(2));
         assertEquals(squeezeXmlAndRemoveAllNS(new String(resultDoc, UTF_8)), squeezeXmlAndRemoveAllNS(new String(expectedDocContent, UTF_8)));
     }
 
@@ -254,7 +277,7 @@ public class SearchEngineTest extends LeosTest {
         assertThat(matchedElements.size(), is(1));
         assertThat(matchedElements.get(0).isEditable(), is(false));
 
-        byte[] resultDoc = se.replace(docContent, results, "Regulation", "Directive", true);
+        byte[] resultDoc = se.replace(docContent, results, "Regulation", "Directive", true, user, false);
         se = SearchEngineImpl.forContent(resultDoc);
 
         results = se.searchText("Regulation", true, false);
@@ -335,7 +358,8 @@ public class SearchEngineTest extends LeosTest {
     public void testForContent_withMultiLevelTagMatch() {
         byte[] docContent = TestUtils.getFileContent(PREFIX_SEARCH_REPLACE + "/searchContent-multiLevelTags.xml");
         SearchEngine se = SearchEngineImpl.forContent(docContent);
-        List<SearchMatchVO> results = se.searchText("is my search content with",false,false);;
+        List<SearchMatchVO> results = se.searchText("is my search content with", false, false);
+        ;
 
         assertThat(results.size(), is(1));
         List<ElementMatchVO> matchedElements = results.get(0).getMatchedElements();
@@ -354,7 +378,8 @@ public class SearchEngineTest extends LeosTest {
     public void testForContent_withMultipleHits() {
         byte[] docContent = TestUtils.getFileContent(PREFIX_SEARCH_REPLACE + "/searchContent-multipleHits.xml");
         SearchEngine se = SearchEngineImpl.forContent(docContent);
-        List<SearchMatchVO> results = se.searchText("is my search content",false,false);;
+        List<SearchMatchVO> results = se.searchText("is my search content", false, false);
+        ;
 
         assertThat(results.size(), is(2));
         List<ElementMatchVO> matchedElements = results.get(0).getMatchedElements();

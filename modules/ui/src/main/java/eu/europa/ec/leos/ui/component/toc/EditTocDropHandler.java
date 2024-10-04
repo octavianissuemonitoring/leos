@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.1 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -26,13 +26,25 @@ import eu.europa.ec.leos.model.action.ActionType;
 import eu.europa.ec.leos.model.action.CheckinElement;
 import eu.europa.ec.leos.services.processor.content.TableOfContentHelper;
 import eu.europa.ec.leos.ui.event.toc.TocChangedEvent;
+import eu.europa.ec.leos.services.utils.StructureConfigUtils;
+import eu.europa.ec.leos.vo.structure.NumberingType;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.toc.TocDropResult;
+import eu.europa.ec.leos.vo.structure.TocItem;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+
+import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.getFirstAscendant;
+import static eu.europa.ec.leos.services.processor.content.TableOfContentProcessor.getTagValueFromTocItemVo;
+import static eu.europa.ec.leos.services.support.XmlHelper.ARTICLE;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TC_INSERT_ACTION;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TC_MOVE_ACTION;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TC_MOVE_TO_ORIGIN_ACTION;
+import static eu.europa.ec.leos.services.support.XmlHelper.POINT;
 
 public class EditTocDropHandler implements TreeGridDropListener<TableOfContentItemVO> {
 
@@ -41,13 +53,16 @@ public class EditTocDropHandler implements TreeGridDropListener<TableOfContentIt
     private final MessageHelper messageHelper;
     private final EventBus eventBus;
     private final Map<TocItem, List<TocItem>> tocRules;
+    private final List<TocItem> tocItems;
     private final TocEditor tocEditor;
 
-    public EditTocDropHandler(TreeGrid<TableOfContentItemVO> tocTree, MessageHelper messageHelper, EventBus eventBus, Map<TocItem, List<TocItem>> tocRules, TocEditor tocEditor) {
+    public EditTocDropHandler(TreeGrid<TableOfContentItemVO> tocTree, MessageHelper messageHelper, EventBus eventBus,
+                              List<TocItem> tocItems, Map<TocItem, List<TocItem>> tocRules, TocEditor tocEditor) {
         this.tocTree = tocTree;
         this.messageHelper = messageHelper;
         this.eventBus = eventBus;
         this.tocRules = tocRules;
+        this.tocItems = tocItems;
         this.tocEditor = tocEditor;
     }
 
@@ -64,6 +79,16 @@ public class EditTocDropHandler implements TreeGridDropListener<TableOfContentIt
         final List<CheckinElement> checkinElements = new ArrayList<>();
         if (position != null) {
             final boolean isAdd = dropEvent.getDragSourceComponent().orElse(null) instanceof Label;
+            droppedItems.forEach(tocItem -> {
+                checkPointTypeOnDrop(tocItem, targetItem);
+                if (isAdd) {
+                    tocItem.setTrackChangeAction(LEOS_TC_INSERT_ACTION);
+                } else if (targetItem.getSoftMoveTo() == null || !targetItem.getSoftMoveTo().equals(tocItem.getId())) {
+                    tocItem.setTrackChangeAction(LEOS_TC_MOVE_ACTION);
+                } else if (targetItem.getSoftMoveTo() != null && targetItem.getSoftMoveTo().equals(tocItem.getId())) {
+                    tocItem.setTrackChangeAction(LEOS_TC_MOVE_TO_ORIGIN_ACTION);
+                }
+            });
             final TocDropResult tocDropResult = tocEditor.addOrMoveItems(isAdd, tocTree, tocRules, droppedItems, targetItem, position);
             if (tocDropResult.isSuccess()) {
                 scrollToDroppedItem(tocTree.getTreeData(), droppedItems.get(0));
@@ -77,6 +102,22 @@ public class EditTocDropHandler implements TreeGridDropListener<TableOfContentIt
             fireTocChange(tocDropResult, checkinElements);
         } else {
             fireTocChange(new TocDropResult(false, "toc.edit.window.drop.error.message", droppedItems.get(0), targetItem), checkinElements);
+        }
+    }
+
+    private void checkPointTypeOnDrop(TableOfContentItemVO tocItem, TableOfContentItemVO targetItem) {
+        if (getTagValueFromTocItemVo(tocItem).equals(POINT)) {
+            TableOfContentItemVO article = getFirstAscendant(targetItem, Arrays.asList(ARTICLE));
+            if (article != null) {
+                NumberingType numberingType = StructureConfigUtils.getNumberingTypeByLanguage(tocItem.getTocItem(), "EN");
+                if (!numberingType.equals(StructureConfigUtils.getNumberingTypeByTagNameAndTocItemType(tocItems,
+                        article.getTocItemType(), POINT, "en"))) {
+                    TocItem newTocItem = StructureConfigUtils.getTocItemByTagNameAndTocItemType(tocItems, article.getTocItemType(), POINT, "EN");
+                    if (newTocItem != null) {
+                        tocItem.setTocItem(newTocItem);
+                    }
+                }
+            }
         }
     }
 
@@ -94,9 +135,9 @@ public class EditTocDropHandler implements TreeGridDropListener<TableOfContentIt
 
     private void fireTocChange(TocDropResult tocDropResult, List<CheckinElement> checkinElements) {
         final TableOfContentItemVO sourceItem = tocDropResult.getSourceItem();
-        final String srcItemType = TableOfContentHelper.getDisplayableTocItem(sourceItem.getTocItem(), messageHelper);
+        final String srcItemType = TableOfContentHelper.getDisplayableTocItem(sourceItem.getTocItem(), null, messageHelper);
         if (tocDropResult.getTargetItem() != null) {
-            final String targetItemType = TableOfContentHelper.getDisplayableTocItem(tocDropResult.getTargetItem().getTocItem(), messageHelper);
+            final String targetItemType = TableOfContentHelper.getDisplayableTocItem(tocDropResult.getTargetItem().getTocItem(), null, messageHelper);
             final TocChangedEvent.Result result = tocDropResult.isSuccess() ? TocChangedEvent.Result.SUCCESSFUL : TocChangedEvent.Result.ERROR;
             final String message = messageHelper.getMessage(tocDropResult.getMessageKey(), srcItemType, targetItemType);
             eventBus.post(new TocChangedEvent(message, result, checkinElements));

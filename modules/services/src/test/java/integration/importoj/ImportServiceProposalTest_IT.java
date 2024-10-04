@@ -1,5 +1,5 @@
 /*
- * Copyright 2020 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,15 +13,15 @@
  */
 package integration.importoj;
 
-import eu.europa.ec.leos.domain.cmis.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.Bill;
 import eu.europa.ec.leos.integration.ExternalDocumentProvider;
 import eu.europa.ec.leos.services.importoj.ConversionHelper;
 import eu.europa.ec.leos.services.importoj.ImportServiceImpl;
 import eu.europa.ec.leos.services.numbering.NumberServiceProposalTest;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
+import eu.europa.ec.leos.services.processor.content.XmlContentProcessorProposal;
 import eu.europa.ec.leos.services.support.XPathCatalog;
 import eu.europa.ec.leos.services.support.XercesUtils;
-import eu.europa.ec.leos.services.processor.content.XmlContentProcessorProposal;
 import eu.europa.ec.leos.services.util.TestUtils;
 import org.junit.Before;
 import org.junit.Test;
@@ -69,7 +69,7 @@ public class ImportServiceProposalTest_IT extends NumberServiceProposalTest {
     @Before
     public void onSetUp() {
         super.setup();
-        importService = new ImportServiceImpl(externalDocumentProvider, conversionHelper, xmlContentProcessor, numberService, xPathCatalog);
+        importService = new ImportServiceImpl(externalDocumentProvider, conversionHelper, xmlContentProcessor, numberService, xPathCatalog, documentLanguageContext);
     }
 
     @Test
@@ -84,7 +84,7 @@ public class ImportServiceProposalTest_IT extends NumberServiceProposalTest {
 
         // When
         long startTime = System.currentTimeMillis();
-        byte[] xmlResult = importService.insertSelectedElements(originalDocument, xmlInput, elementsIds, "EN");
+        byte[] xmlResult = importService.insertSelectedElements(originalDocument, xmlInput, elementsIds);
         long endTime = System.currentTimeMillis();
 
         // Then
@@ -94,6 +94,47 @@ public class ImportServiceProposalTest_IT extends NumberServiceProposalTest {
         expected = squeezeXmlAndRemoveAllNS(expected);
         assertEquals(expected, result);
         assertTrue(endTime - startTime < 25_000);  // check how you are converting Node to String. The time shouldn't go exponential.
+    }
+
+    @Test
+    public void test_removeINP() {
+        final byte[] xmlInput = TestUtils.getFileContent(PREFIX_FILE, "test_importElement_154Articles_with_NO_IND_or_WRP.xml");
+        final byte[] xmlStart = TestUtils.getFileContent(PREFIX_FILE_EC, "test_importElement_start_with_IND_and_WRP.xml");
+        final byte[] xmlExpected = TestUtils.getFileContent(PREFIX_FILE_EC, "test_importElement_expected_without_IND_or_WRP.xml");
+
+        final Bill originalDocument = createBillForBytes(xmlStart);
+        List<String> elementsIds = new ArrayList<>();
+
+        // When
+        byte[] xmlResult = importService.insertSelectedElements(originalDocument, xmlInput, elementsIds);
+
+        // Then
+        String result = new String(xmlResult);
+        String expected = new String(xmlExpected);
+        result = squeezeXmlAndRemoveAllNS(result);
+        expected = squeezeXmlAndRemoveAllNS(expected);
+        assertEquals(expected, result);
+    }
+
+    @Test
+    public void test_addMoreThanOneWRPParagraph() {
+        final byte[] xmlInput = TestUtils.getFileContent(PREFIX_FILE, "test_addMoreThanOneWRPParagraph.xml");
+        final byte[] xmlStart = TestUtils.getFileContent(PREFIX_FILE_EC, "test_importElement_start_with_NO_IND_or_WRP.xml");
+        final byte[] xmlExpected = TestUtils.getFileContent(PREFIX_FILE_EC, "test_addMoreThanOneWRPParagraph_expected.xml");
+
+        final Bill originalDocument = createBillForBytes(xmlStart);
+        List<String> elementsIds = new ArrayList<>();
+        elementsIds.add("art_2");
+
+        // When
+        byte[] xmlResult = importService.insertSelectedElements(originalDocument, xmlInput, elementsIds);
+
+        // Then
+        String result = new String(xmlResult);
+        String expected = new String(xmlExpected);
+        result = squeezeXmlAndRemoveAllNS(result);
+        expected = squeezeXmlAndRemoveAllNS(expected);
+        assertEquals(expected, result);
     }
 
     @Test
@@ -107,7 +148,7 @@ public class ImportServiceProposalTest_IT extends NumberServiceProposalTest {
         IntStream.range(1, 2).forEach(val -> elementsIds.add("art_" + val));  //total are 155, import only 1
 
         // When
-        byte[] xmlResult = importService.insertSelectedElements(originalDocument, xmlInput, elementsIds, "EN");
+        byte[] xmlResult = importService.insertSelectedElements(originalDocument, xmlInput, elementsIds);
 
         // Then
         Document document = createXercesDocument(xmlResult);
@@ -132,7 +173,7 @@ public class ImportServiceProposalTest_IT extends NumberServiceProposalTest {
         List<String> elementsIds = Arrays.asList("art_1");
 
         // When
-        byte[] xmlResult = importService.insertSelectedElements(originalDocument, xmlInput, elementsIds, "EN");
+        byte[] xmlResult = importService.insertSelectedElements(originalDocument, xmlInput, elementsIds);
 
         // Then
         Document document = createXercesDocument(xmlResult);

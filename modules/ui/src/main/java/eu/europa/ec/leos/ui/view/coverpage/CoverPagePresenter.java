@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -17,18 +17,17 @@ import com.google.common.base.Stopwatch;
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
 import com.vaadin.server.VaadinServletService;
-import eu.europa.ec.leos.cmis.domain.ContentImpl;
-import eu.europa.ec.leos.cmis.domain.SourceImpl;
-import eu.europa.ec.leos.cmis.mapping.CmisProperties;
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.LeosMetadata;
-import eu.europa.ec.leos.domain.cmis.metadata.ProposalMetadata;
+import eu.europa.ec.leos.repository.domain.ContentImpl;
+import eu.europa.ec.leos.repository.domain.SourceImpl;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.domain.common.TocMode;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
@@ -41,8 +40,11 @@ import eu.europa.ec.leos.model.event.DocumentUpdatedByCoEditorEvent;
 import eu.europa.ec.leos.model.event.UpdateUserInfoEvent;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.model.xml.Element;
+import eu.europa.ec.leos.repository.mapping.RepositoryProperties;
+import eu.europa.ec.leos.repository.mapping.RepositoryPropertiesMapper;
 import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.SecurityContext;
+import eu.europa.ec.leos.services.annotate.AnnotateService;
 import eu.europa.ec.leos.services.clone.CloneContext;
 import eu.europa.ec.leos.services.document.ContributionService;
 import eu.europa.ec.leos.services.document.DocumentContentService;
@@ -52,7 +54,6 @@ import eu.europa.ec.leos.services.export.ExportLW;
 import eu.europa.ec.leos.services.export.ExportOptions;
 import eu.europa.ec.leos.services.export.ExportService;
 import eu.europa.ec.leos.services.export.ExportVersions;
-import eu.europa.ec.leos.services.export.ZipPackageUtil;
 import eu.europa.ec.leos.services.processor.AttachmentProcessor;
 import eu.europa.ec.leos.services.processor.ElementProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
@@ -60,9 +61,10 @@ import eu.europa.ec.leos.services.search.SearchService;
 import eu.europa.ec.leos.services.store.LegService;
 import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.store.WorkspaceService;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
 import eu.europa.ec.leos.services.support.XmlHelper;
 import eu.europa.ec.leos.services.template.TemplateConfigurationService;
-import eu.europa.ec.leos.services.toc.StructureContext;
+import eu.europa.ec.leos.services.structure.StructureContext;
 import eu.europa.ec.leos.ui.component.ComparisonComponent;
 import eu.europa.ec.leos.ui.event.CloseBrowserRequestEvent;
 import eu.europa.ec.leos.ui.event.CloseScreenRequestEvent;
@@ -73,6 +75,7 @@ import eu.europa.ec.leos.ui.event.FetchMilestoneByVersionedReferenceEvent;
 import eu.europa.ec.leos.ui.event.InitLeosEditorEvent;
 import eu.europa.ec.leos.ui.event.contribution.ApplyContributionsRequestEvent;
 import eu.europa.ec.leos.ui.event.contribution.CompareAndShowRevisionEvent;
+import eu.europa.ec.leos.ui.event.contribution.MergeActionRequestEvent;
 import eu.europa.ec.leos.ui.event.metadata.DocumentMetadataRequest;
 import eu.europa.ec.leos.ui.event.metadata.DocumentMetadataResponse;
 import eu.europa.ec.leos.ui.event.metadata.SearchMetadataRequest;
@@ -91,10 +94,11 @@ import eu.europa.ec.leos.ui.event.search.ShowConfirmDialogEvent;
 import eu.europa.ec.leos.ui.event.toc.CloseTocAndDocumentEvent;
 import eu.europa.ec.leos.ui.event.view.DownloadXmlFilesRequestEvent;
 import eu.europa.ec.leos.ui.event.view.ToolBoxExportRequestEvent;
-import eu.europa.ec.leos.ui.model.AnnotateMetadata;
-import eu.europa.ec.leos.ui.model.AnnotationStatus;
+import eu.europa.ec.leos.domain.annotation.AnnotateMetadata;
+import eu.europa.ec.leos.domain.annotation.AnnotationStatus;
 import eu.europa.ec.leos.services.clone.InternalRefMap;
 import eu.europa.ec.leos.ui.support.CoEditionHelper;
+import eu.europa.ec.leos.ui.support.ConfirmDialogHelper;
 import eu.europa.ec.leos.ui.view.AbstractLeosPresenter;
 import eu.europa.ec.leos.ui.view.CommonDelegate;
 import eu.europa.ec.leos.ui.view.ComparisonDelegate;
@@ -105,7 +109,7 @@ import eu.europa.ec.leos.usecases.document.CollectionContext;
 import eu.europa.ec.leos.usecases.document.ContextAction;
 import eu.europa.ec.leos.vo.coedition.InfoType;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.web.event.NavigationRequestEvent;
 import eu.europa.ec.leos.web.event.NotificationEvent;
 import eu.europa.ec.leos.web.event.NotificationEvent.Type;
@@ -121,7 +125,9 @@ import eu.europa.ec.leos.web.event.component.WindowClosedEvent;
 import eu.europa.ec.leos.web.event.view.AddChangeDetailsMenuEvent;
 import eu.europa.ec.leos.web.event.view.document.CheckElementCoEditionEvent;
 import eu.europa.ec.leos.web.event.view.document.CloseDocumentEvent;
+import eu.europa.ec.leos.web.event.view.document.CloseDocumentConfirmationEvent;
 import eu.europa.ec.leos.web.event.view.document.ComparisonEvent;
+import eu.europa.ec.leos.web.event.view.document.DocumentNavigationRequest;
 import eu.europa.ec.leos.web.event.view.document.DocumentUpdatedEvent;
 import eu.europa.ec.leos.web.event.view.document.EditElementRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.FetchUserGuidanceRequest;
@@ -142,17 +148,16 @@ import eu.europa.ec.leos.web.event.view.document.TocItemListRequestEvent;
 import eu.europa.ec.leos.web.event.view.document.TocItemListResponseEvent;
 import eu.europa.ec.leos.web.event.window.CancelElementEditorEvent;
 import eu.europa.ec.leos.web.event.window.CloseElementEditorEvent;
+import eu.europa.ec.leos.web.model.MergeActionVO;
 import eu.europa.ec.leos.web.model.VersionInfoVO;
 import eu.europa.ec.leos.web.support.SessionAttribute;
 import eu.europa.ec.leos.web.support.UrlBuilder;
 import eu.europa.ec.leos.web.support.UuidHelper;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.web.support.xml.DownloadStreamResource;
 import eu.europa.ec.leos.web.ui.navigation.Target;
 import eu.europa.ec.leos.web.ui.screen.document.ColumnPosition;
 import io.atlassian.fugue.Option;
-import org.apache.commons.io.FileUtils;
-import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -163,9 +168,9 @@ import org.springframework.stereotype.Component;
 import javax.inject.Provider;
 import javax.servlet.http.HttpSession;
 import java.io.ByteArrayInputStream;
-import java.io.File;
 import java.io.IOException;
-import java.text.SimpleDateFormat;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -173,15 +178,15 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 @Component
 @Scope("prototype")
 class CoverPagePresenter extends AbstractLeosPresenter {
 
     private static final Logger LOG = LoggerFactory.getLogger(CoverPagePresenter.class);
-
-    private static final String COVERPAGE_EEA_RELEVANCE_ID = "_coverpage__eearelevance";
 
     private final CoverPageScreen coverPageScreen;
     private final ProposalService proposalService;
@@ -205,6 +210,7 @@ class CoverPagePresenter extends AbstractLeosPresenter {
     private final ContributionService contributionService;
     private final InstanceTypeResolver instanceTypeResolver;
     protected final AttachmentProcessor attachmentProcessor;
+    private final RepositoryPropertiesMapper repositoryPropertiesMapper;
 
     private String strDocumentVersionSeriesId;
     private String documentId;
@@ -216,8 +222,11 @@ class CoverPagePresenter extends AbstractLeosPresenter {
     private MergeContributionHelper mergeContributionHelper;
     private XmlContentProcessor xmlContentProcessor;
     private TransformationService transformationService;
+    private final List<String> openElementEditors;
+    private final AnnotateService annotateService;
+    private DocumentLanguageContext documentLanguageContext;
 
-    private final static SimpleDateFormat dateFormatter = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+    private final static DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.systemDefault());
 
     @Autowired
     CoverPagePresenter(SecurityContext securityContext, HttpSession httpSession, EventBus eventBus,
@@ -236,9 +245,10 @@ class CoverPagePresenter extends AbstractLeosPresenter {
             ExportService exportService,
             Provider<BillContext> billContextProvider,
             WorkspaceService workspaceService, LegService legService,
-            SearchService searchService, CommonDelegate<Proposal> commonDelegate,
+            SearchService searchService, CommonDelegate<Proposal> commonDelegate, AnnotateService annotateService,
             CloneContext cloneContext, ContributionService contributionService, InstanceTypeResolver instanceTypeResolver,
-            AttachmentProcessor attachmentProcessor, MergeContributionHelper mergeContributionHelper, XmlContentProcessor xmlContentProcessor, TransformationService transformationService) {
+            AttachmentProcessor attachmentProcessor, MergeContributionHelper mergeContributionHelper, XmlContentProcessor xmlContentProcessor,
+                       TransformationService transformationService, RepositoryPropertiesMapper repositoryPropertiesMapper, DocumentLanguageContext documentLanguageContext) {
         super(securityContext, httpSession, eventBus, leosApplicationEventBus, uuidHelper, packageService, workspaceService);
         this.instanceTypeResolver = instanceTypeResolver;
         this.attachmentProcessor = attachmentProcessor;
@@ -267,6 +277,10 @@ class CoverPagePresenter extends AbstractLeosPresenter {
         this.xmlContentProcessor = xmlContentProcessor;
         this.mergeContributionHelper = mergeContributionHelper;
         this.transformationService = transformationService;
+        this.annotateService = annotateService;
+        this.openElementEditors = new ArrayList<>();
+        this.repositoryPropertiesMapper = repositoryPropertiesMapper;
+        this.documentLanguageContext = documentLanguageContext;
     }
 
     @Override
@@ -288,6 +302,13 @@ class CoverPagePresenter extends AbstractLeosPresenter {
             Proposal proposal = getDocument();
             populateViewData(proposal);
             populateVersionsData(proposal);
+            String revisionReference = getRevisionRef();
+            if (revisionReference != null) {
+                Optional<ContributionVO> contributionVO = coverPageScreen.findContributionAndShowTab(revisionReference);
+                if (contributionVO.isPresent()) {
+                    eventBus.post(new OpenRevisionDocumentEvent(contributionVO.get()));
+                }
+            }
         } catch (Exception exception) {
             LOG.error("Exception occurred in init(): ", exception);
             eventBus.post(new NotificationEvent(Type.INFO, "unknown.error.message"));
@@ -328,6 +349,10 @@ class CoverPagePresenter extends AbstractLeosPresenter {
         return (String) httpSession.getAttribute(id + "." + SessionAttribute.PROPOSAL_REF.name());
     }
 
+    private String getRevisionRef() {
+        return (String) httpSession.getAttribute(id + "." + SessionAttribute.REVISION_VERSION.name());
+    }
+
     private Proposal getDocument() {
         documentRef = getDocumentRef();
         Proposal proposal = proposalService.findProposalByRef(documentRef);
@@ -366,14 +391,14 @@ class CoverPagePresenter extends AbstractLeosPresenter {
 
     @Subscribe
     public void initLeosEditor(InitLeosEditorEvent event) {
-        List<LeosMetadata> documentsMetadata = packageService.getDocumentsMetadata(event.getDocument().getId());
+        List<LeosMetadata> documentsMetadata = packageService.getDocumentsMetadata(getDocumentRef());
         coverPageScreen.initLeosEditor(event.getDocument(), documentsMetadata);
     }
 
     private void populateVersionsData(Proposal proposal) {
         DocumentVO proposalVO = createProposalVO(proposal);
         final List<VersionVO> allVersions = getVersionVOS();
-        final List<ContributionVO> allContributions = contributionService.getDocumentContributions(documentId, 0, Proposal.class);
+        final List<ContributionVO> allContributions = contributionService.getDocumentContributions(documentRef, 0, Proposal.class);
         coverPageScreen.setDataFunctions(
                 proposalVO,
                 allVersions,
@@ -385,13 +410,21 @@ class CoverPagePresenter extends AbstractLeosPresenter {
     }
 
     private List<VersionVO> getVersionVOS() {
-        return proposalService.getAllVersions(documentId, documentRef);
+        return proposalService.getAllVersions(documentId, documentRef, 0, 9999);
     }
 
     @Subscribe
     public void updateVersionsTab(DocumentUpdatedEvent event) {
         final List<VersionVO> allVersions = getVersionVOS();
         coverPageScreen.refreshVersions(allVersions, comparisonMode);
+        if (coverPageScreen.isCleanVersionShowed()) {
+            showCleanVersion(new ShowCleanVersionRequestEvent());
+        }
+        if (event.isModified()) {
+            CollectionContext context = proposalContextProvider.get();
+            context.useChildDocument(documentId);
+            context.executeUpdateProposalAsync();
+        }
     }
 
     private Integer countMinorVersionsFn(String currIntVersion) {
@@ -441,7 +474,7 @@ class CoverPagePresenter extends AbstractLeosPresenter {
         String editableXml = documentContentService.toEditableContent(proposal,
                 urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest()), securityContext, coverPageContent);
         editableXml = XmlHelper.removeSelfClosingElements(editableXml);
-        return StringEscapeUtils.unescapeXml(editableXml);
+        return editableXml;
     }
 
     @Subscribe
@@ -449,20 +482,50 @@ class CoverPagePresenter extends AbstractLeosPresenter {
         LOG.trace("Handling close document request...");
 
         //if unsaved changes remain in the session, first ask for confirmation
-        if(isProposalUnsaved()){
-            eventBus.post(new ShowConfirmDialogEvent(event, null));
+        if(isProposalUnsaved() || this.isHasOpenElementEditors()){
+            eventBus.post(new ShowConfirmDialogEvent(new CloseDocumentConfirmationEvent(), null));
             return;
         }
-        coEditionHelper.removeUserEditInfo(id, strDocumentVersionSeriesId, null, InfoType.DOCUMENT_INFO);
-        resetCloneProposalMetadataVO();
-        eventBus.post(new NavigationRequestEvent(Target.PREVIOUS));
+        this.closeDocument();
+    }
+
+    @Subscribe
+    void handleNavigationRequest(DocumentNavigationRequest event) {
+        LOG.trace("Handling document navigation request...");
+        if (event.getNavigationEvent() != null) event.getNavigationEvent().setForwardToDocument(false);
+        if(isProposalUnsaved() || this.isHasOpenElementEditors()) {
+            eventBus.post(new ShowConfirmDialogEvent(event.getNavigationEvent(), null));
+            return;
+        }
+        eventBus.post(event.getNavigationEvent());
     }
 
     private boolean isProposalUnsaved(){
         return getProposalFromSession() != null;
     }
+
     private Proposal getProposalFromSession() {
         return (Proposal) httpSession.getAttribute("proposal#" + getDocumentRef());
+    }
+
+    private boolean isHasOpenElementEditors() {
+        return this.openElementEditors.size() > 0;
+    }
+
+    @Subscribe
+    void handleCloseDocumentConfirmation(CloseDocumentConfirmationEvent event) {
+        this.closeDocument();
+    }
+
+    private void closeDocument() {
+        coEditionHelper.removeUserEditInfo(id, strDocumentVersionSeriesId, null, InfoType.DOCUMENT_INFO);
+        resetCloneProposalMetadataVO();
+        eventBus.post(new NavigationRequestEvent(Target.PREVIOUS, false));
+    }
+
+    @Subscribe
+    void handleShowConfirmDialog(ShowConfirmDialogEvent event) {
+        ConfirmDialogHelper.showOpenEditorDialog(this.leosUI, event, this.eventBus, this.messageHelper);
     }
 
     @Subscribe
@@ -526,7 +589,8 @@ class CoverPagePresenter extends AbstractLeosPresenter {
             Proposal proposal = getDocument();
             String element = elementProcessor.getElement(proposal, elementTagName, elementId);
             coEditionHelper.storeUserEditInfo(httpSession.getId(), id, user, strDocumentVersionSeriesId, elementId, InfoType.ELEMENT_INFO);
-            coverPageScreen.showElementEditor(elementId, elementTagName, element);
+            coverPageScreen.showElementEditor(elementId, elementTagName, element, securityContext.getPermissions(proposal));
+            openElementEditors.add(elementId);
         }
         catch (Exception ex){
             LOG.error("Exception while edit element operation for coverpage", ex);
@@ -590,6 +654,7 @@ class CoverPagePresenter extends AbstractLeosPresenter {
         String elementId = event.getElementId();
         coEditionHelper.removeUserEditInfo(id, strDocumentVersionSeriesId, elementId, InfoType.ELEMENT_INFO);
         LOG.debug("User edit information removed");
+        openElementEditors.remove(elementId);
         eventBus.post(new RefreshDocumentEvent());
     }
 
@@ -604,7 +669,7 @@ class CoverPagePresenter extends AbstractLeosPresenter {
     @Subscribe
     void mergeSuggestion(MergeSuggestionRequest event) {
         Proposal document = getDocument();
-        byte[] resultXmlContent = elementProcessor.replaceTextInElement(document, event.getOrigText(), event.getNewText(), event.getElementId(), event.getStartOffset(), event.getEndOffset());
+        byte[] resultXmlContent = elementProcessor.replaceTextInElement(document, event.getOrigText(), event.getNewText(), event.getElementId(), event.getStartOffset(), event.getEndOffset(), false);
         if (resultXmlContent == null) {
             eventBus.post(new MergeSuggestionResponse(messageHelper.getMessage("document.merge.suggestion.failed"), MergeSuggestionResponse.Result.ERROR));
             return;
@@ -631,6 +696,7 @@ class CoverPagePresenter extends AbstractLeosPresenter {
         Proposal proposal = getDocument();
         List<LeosPermission> userPermissions = securityContext.getPermissions(proposal);
         coverPageScreen.sendUserPermissions(userPermissions);
+        annotateService.sendUserPermissions(userPermissions);
     }
 
     @Subscribe
@@ -816,21 +882,15 @@ class CoverPagePresenter extends AbstractLeosPresenter {
     private void compareAndShowRevision(ContributionVO contributionVO) {
         final Proposal revision = proposalService.findProposal(contributionVO.getDocumentId(), false);
         byte[] contributionContent = contributionVO.getXmlContent();
-        // Ensure EEA relevance element is not considered as a mergeable change
-        if (xmlContentProcessor.getElementById(contributionContent, COVERPAGE_EEA_RELEVANCE_ID) != null) {
-            contributionContent = xmlContentProcessor.removeAttributeFromElement(contributionContent, COVERPAGE_EEA_RELEVANCE_ID, "class");
-            Element eeaChildElement = xmlContentProcessor.getChildElement(contributionContent, null, COVERPAGE_EEA_RELEVANCE_ID, Collections.emptyList(), 1);
-            contributionContent = eeaChildElement != null ? xmlContentProcessor.removeAttributeFromElement(contributionContent,
-                    eeaChildElement.getElementId(), "class") : contributionContent;
-        }
+        List<LeosPermission> permissionsForRevision = securityContext.getPermissions(revision);
         final String revisionContent = documentContentService.getDocumentForContributionAsHtml(contributionContent,
                 urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest()),
-                securityContext.getPermissions(revision), true);
+                permissionsForRevision, true);
         cloneContext.setContribution(Boolean.TRUE);
         coverPageScreen.refreshVersions(getVersionVOS(), false);
         Proposal proposal = getDocument();
         List<TocItem>  tocItemList = getTocITems(proposal);
-        coverPageScreen.showRevision(revisionContent, revision.getContributionStatus(), contributionVO, tocItemList);
+        coverPageScreen.showRevision(revisionContent, contributionVO, tocItemList, permissionsForRevision);
     }
 
     private List<TocItem> getTocITems(Proposal proposal) {
@@ -844,8 +904,8 @@ class CoverPagePresenter extends AbstractLeosPresenter {
         final Proposal revision = proposalService.findProposalVersion(event.getContributionVO().getDocumentId());
         Map<String, Object> properties = new HashMap<>();
         String contributionStatus = event.getContributionVO().getContributionStatus().getValue();
-        properties.put(CmisProperties.CONTRIBUTION_STATUS.getId(), contributionStatus);
-        Proposal updatedProposal = proposalService.updateProposal(revision.getId(), properties, false);
+        properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.CONTRIBUTION_STATUS), contributionStatus);
+        Proposal updatedProposal = proposalService.updateProposal(revision.getMetadata().get().getRef(), revision.getId(), properties, false);
         if(updatedProposal != null) {
             coverPageScreen.disableMergePane();
             event.getSelectedItem().setVisible(false);
@@ -860,9 +920,9 @@ class CoverPagePresenter extends AbstractLeosPresenter {
 
         coverPageScreen.disableMergePane();
         Map<String, Object> properties = new HashMap<>();
-        properties.put(CmisProperties.CONTRIBUTION_STATUS.getId(), ContributionVO.ContributionStatus.CONTRIBUTION_DONE.getValue());
-        proposalService.updateProposal(revision.getId(), properties, false);
-        final List<ContributionVO> allContributions = contributionService.getDocumentContributions(documentId, 0, Proposal.class);
+        properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.CONTRIBUTION_STATUS), ContributionVO.ContributionStatus.CONTRIBUTION_DONE.getValue());
+        proposalService.updateProposal(revision.getMetadata().get().getRef(), revision.getId(), properties, false);
+        final List<ContributionVO> allContributions = contributionService.getDocumentContributions(documentRef, 0, Proposal.class);
         coverPageScreen.populateContributions(allContributions);
         eventBus.post(new RefreshDocumentEvent());
         eventBus.post(new NotificationEvent(Type.INFO, msgKey));
@@ -890,9 +950,11 @@ class CoverPagePresenter extends AbstractLeosPresenter {
         String mergeActionKey = "contribution.merge.action.accepted.notification";
         Proposal proposal = getDocument();
         List<TocItem> tocItemList = getTocITems(proposal);
+        documentLanguageContext.setDocumentLanguage(proposal.getMetadata().get().getLanguage());
         byte[] xmlClonedContent = event.getMergeActionVOS().get(0).getContributionVO().getXmlContent();
         List<InternalRefMap> intRefMap = getInternalRefMaps(event, proposal, xmlClonedContent);
         byte[] xmlContent = mergeContributionHelper.updateDocumentWithContributions(event, proposal, tocItemList, intRefMap);
+        proposal = updateEEARelevance(proposal, event);
         xmlContent = xmlContentProcessor.doXMLPostProcessing(xmlContent);
         updateProposalContent(proposal, xmlContent, messageHelper.getMessage("contribution.merge.operation.message"), mergeActionKey);
         if(event.isAllContributions()) {
@@ -900,6 +962,59 @@ class CoverPagePresenter extends AbstractLeosPresenter {
         } else {
             eventBus.post(new RefreshContributionEvent());
         }
+    }
+
+    private List<MergeActionVO> getEEARelevanceMergeActions(List<MergeActionVO> mergeActions) {
+        return mergeActions.stream()
+                .filter(mergeAction -> mergeAction.getElementId().equals(XmlHelper.COVERPAGE_EEA_RELEVANCE_ID))
+                .collect(Collectors.toList());
+    }
+
+    private Proposal updateEEARelevance(Proposal proposal, ApplyContributionsRequestEvent event) {
+        List<MergeActionVO> eeaRelevanceMergeActions = getEEARelevanceMergeActions(event.getMergeActionVOS());
+        if (!eeaRelevanceMergeActions.isEmpty()) {
+            ProposalMetadata proposalMetadata = proposal.getMetadata().get();
+            for (MergeActionVO mergeActionVO : eeaRelevanceMergeActions) {
+                switch (mergeActionVO.getElementState()) {
+                    case ADD:
+                        if (mergeActionVO.getAction().equals(MergeActionRequestEvent.MergeAction.UNDO)) {
+                            proposalMetadata = proposalMetadata
+                                    .builder()
+                                    .withEeaRelevance(false)
+                                    .build();
+                        } else {
+                            proposalMetadata = proposalMetadata
+                                    .builder()
+                                    .withEeaRelevance(true)
+                                    .build();
+                        }
+                        break;
+                    case DELETE:
+                        if (mergeActionVO.getAction().equals(MergeActionRequestEvent.MergeAction.UNDO)) {
+                            proposalMetadata = proposalMetadata
+                                    .builder()
+                                    .withEeaRelevance(true)
+                                    .build();
+                        } else {
+                            proposalMetadata = proposalMetadata
+                                    .builder()
+                                    .withEeaRelevance(false)
+                                    .build();
+                        }
+                        break;
+                }
+            }
+            proposal = proposalService.updateProposal(proposal, proposalMetadata);
+            CollectionContext context = proposalContextProvider.get();
+            context.useProposal(proposal.getId());
+            context.usePurpose(proposalMetadata.getPurpose());
+            context.useEeaRelevance(proposalMetadata.getEeaRelevance());
+            String comment = messageHelper.getMessage("operation.metadata.updated");
+            context.useActionMessage(ContextAction.METADATA_UPDATED, comment);
+            context.useActionComment(comment);
+            context.executeUpdateDocumentsAssociatedToProposal();
+        }
+        return proposal;
     }
 
     private List<InternalRefMap> getInternalRefMaps(ApplyContributionsRequestEvent event, Proposal proposal, byte[] xmlClonedContent) {
@@ -933,17 +1048,10 @@ class CoverPagePresenter extends AbstractLeosPresenter {
     @Subscribe
     void showCleanVersion(ShowCleanVersionRequestEvent event) {
         final Proposal proposal = getDocument();
-        final String versionContent = documentContentService.getCleanDocumentAsHtml(proposal, urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest()),
+        String versionContent = documentContentService.getCleanDocumentAsHtml(proposal, urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest()),
                 securityContext.getPermissions(proposal), true);
         final String versionInfo = getVersionInfoAsString(proposal);
         coverPageScreen.showCleanVersion(versionContent, versionInfo);
-    }
-
-    @Subscribe
-    void refreshCleanVersion(DocumentUpdatedEvent event) {
-        if (coverPageScreen.isCleanVersionShowed()) {
-            showCleanVersion(new ShowCleanVersionRequestEvent());
-        }
     }
 
     @Subscribe
@@ -989,7 +1097,7 @@ class CoverPagePresenter extends AbstractLeosPresenter {
             eventBus.post(layoutEvent);
             eventBus.post(new ResetRevisionComponentEvent());
         }
-        updateVersionsTab(new DocumentUpdatedEvent());
+        updateVersionsTab(new DocumentUpdatedEvent(false));
     }
 
     @Subscribe
@@ -1019,7 +1127,7 @@ class CoverPagePresenter extends AbstractLeosPresenter {
         return new VersionInfoVO(
                 document.getVersionLabel(),
                 user.getName(), user.getDefaultEntity() != null ? user.getDefaultEntity().getOrganizationName(): "",
-                dateFormatter.format(Date.from(document.getLastModificationInstant())),
+                dateFormatter.format(document.getLastModificationInstant()),
                 document.getVersionType());
     }
 
@@ -1028,7 +1136,8 @@ class CoverPagePresenter extends AbstractLeosPresenter {
                 proposal.getMetadata().exists(m -> m.getLanguage() != null) ? proposal.getMetadata().get().getLanguage() : "EN",
                 LeosCategory.PROPOSAL,
                 proposal.getLastModifiedBy(),
-                Date.from(proposal.getLastModificationInstant()));
+                Date.from(proposal.getLastModificationInstant()), proposal.isTrackChangesEnabled());
+        proposalVO.setProposalRef(proposalRef);
         if (proposal.getMetadata().isDefined()) {
             ProposalMetadata metadata = proposal.getMetadata().get();
             proposalVO.getMetadata().setInternalRef(metadata.getRef());
@@ -1038,15 +1147,6 @@ class CoverPagePresenter extends AbstractLeosPresenter {
         }
 
         return proposalVO;
-    }
-
-    @Subscribe
-    void updateProposalMetadata(DocumentUpdatedEvent event) {
-        if (event.isModified()) {
-            CollectionContext context = proposalContextProvider.get();
-            context.useChildDocument(documentId);
-            context.executeUpdateProposalAsync();
-        }
     }
 
     @Subscribe
@@ -1083,7 +1183,7 @@ class CoverPagePresenter extends AbstractLeosPresenter {
         }
         List<SearchMatchVO> matches = Collections.emptyList();
         try {
-            matches = searchService.searchText(getContent(coverpage), event.getSearchText(), event.matchCase, event.completeWords);
+            matches = searchService.searchTextForHighlight(getContent(coverpage), event.getSearchText(), event.matchCase, event.completeWords);
         } catch (Exception e) {
             eventBus.post(new NotificationEvent(Type.ERROR, "Error while searching{1}", e.getMessage()));
         }
@@ -1102,7 +1202,8 @@ class CoverPagePresenter extends AbstractLeosPresenter {
                 getContent(proposalFromSession),
                 event.getSearchText(),
                 event.getReplaceText(),
-                event.getSearchMatchVOs());
+                event.getSearchMatchVOs(),
+                proposalFromSession.isTrackChangesEnabled());
 
         Proposal proposalUpdated = copyIntoNew(proposalFromSession, updatedContent);
         httpSession.setAttribute("proposal#" + getDocumentRef(), proposalUpdated);
@@ -1145,8 +1246,8 @@ class CoverPagePresenter extends AbstractLeosPresenter {
                 source.getClonedFrom(),
                 source.getRevisionStatus(),
                 source.getClonedMilestoneIds(),
-                source.getContributionStatus()
-        );
+                source.getContributionStatus(),
+                source.isTrackChangesEnabled());
     }
 
     @Subscribe
@@ -1197,7 +1298,8 @@ class CoverPagePresenter extends AbstractLeosPresenter {
                     getContent(proposalFromSession),
                     event.getSearchText(),
                     event.getReplaceText(),
-                    Arrays.asList(event.getSearchMatchVO()));
+                    Arrays.asList(event.getSearchMatchVO()),
+                    proposalFromSession.isTrackChangesEnabled());
 
             Proposal proposalUpdated = copyIntoNew(proposalFromSession, updatedContent);
             httpSession.setAttribute("proposal#" + getDocumentRef(), proposalUpdated);

@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -15,15 +15,16 @@ package eu.europa.ec.leos.services.document;
 
 import com.google.common.base.Stopwatch;
 import cool.graph.cuid.Cuid;
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.ProposalMetadata;
 import eu.europa.ec.leos.domain.common.TocMode;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
+import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.action.VersionVO;
 import eu.europa.ec.leos.repository.document.ProposalRepository;
@@ -32,9 +33,11 @@ import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeProcessor;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
 import eu.europa.ec.leos.services.support.VersionsUtil;
 import eu.europa.ec.leos.services.support.XPathCatalog;
 import eu.europa.ec.leos.services.support.XercesUtils;
+import eu.europa.ec.leos.services.tracking.TrackChangesContext;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import io.atlassian.fugue.Option;
 import org.apache.commons.lang.StringEscapeUtils;
@@ -43,7 +46,9 @@ import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.support.ScopeNotActiveException;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.web.context.request.RequestContextHolder;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 
@@ -64,6 +69,8 @@ import static eu.europa.ec.leos.services.support.XmlHelper.CLONED_STATUS;
 import static eu.europa.ec.leos.services.support.XmlHelper.CLONED_TARGET_USER;
 import static eu.europa.ec.leos.services.support.XmlHelper.COVERPAGE;
 import static eu.europa.ec.leos.services.support.XmlHelper.XML_DOC_EXT;
+import static eu.europa.ec.leos.services.utils.LanguageMapUtils.getTranslatedProposalReference;
+import static eu.europa.ec.leos.util.LeosDomainUtil.CMIS_PROPERTY_SPLITTER;
 import static eu.europa.ec.leos.util.LeosDomainUtil.getLeosDateFromString;
 
 public abstract class ProposalServiceImpl implements ProposalService {
@@ -78,15 +85,22 @@ public abstract class ProposalServiceImpl implements ProposalService {
     private final XPathCatalog xPathCatalog;
     private final TableOfContentProcessor tableOfContentProcessor;
     private final MessageHelper messageHelper;
+    protected final TrackChangesContext trackChangesContext;
+    protected DocumentLanguageContext documentLanguageContext;
 
     protected static final String PROPOSAL_NAME_PREFIX = "main";
 
     @Autowired
     public ProposalServiceImpl(ProposalRepository proposalRepository,
-                        XmlNodeProcessor xmlNodeProcessor,
-                        XmlContentProcessor xmlContentProcessor,
-                        XmlNodeConfigProcessor xmlNodeConfigProcessor, PackageRepository packageRepository,
-                        XPathCatalog xPathCatalog, TableOfContentProcessor tableOfContentProcessor, MessageHelper messageHelper) {
+                               XmlNodeProcessor xmlNodeProcessor,
+                               XmlContentProcessor xmlContentProcessor,
+                               XmlNodeConfigProcessor xmlNodeConfigProcessor,
+                               PackageRepository packageRepository,
+                               XPathCatalog xPathCatalog,
+                               TableOfContentProcessor tableOfContentProcessor,
+                               MessageHelper messageHelper,
+                               TrackChangesContext trackChangesContext,
+                               DocumentLanguageContext documentLanguageContext) {
         this.proposalRepository = proposalRepository;
         this.xmlNodeProcessor = xmlNodeProcessor;
         this.xmlContentProcessor = xmlContentProcessor;
@@ -95,43 +109,64 @@ public abstract class ProposalServiceImpl implements ProposalService {
         this.xPathCatalog = xPathCatalog;
         this.tableOfContentProcessor = tableOfContentProcessor;
         this.messageHelper = messageHelper;
+        this.trackChangesContext = trackChangesContext;
+        this.documentLanguageContext = documentLanguageContext;
     }
 
     @Override
     public Proposal findProposal(String id) {
         LOG.trace("Finding Proposal... [id={}]", id);
-        return proposalRepository.findProposalById(id, true);
+        Proposal proposal = proposalRepository.findProposalById(id, true);
+        try{
+            if (RequestContextHolder.getRequestAttributes() != null) {
+                trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
+            }
+        }catch(ScopeNotActiveException ex){
+            LOG.error("Request scoped bean accessed in async call");
+        }
+
+        return proposal;
     }
 
     @Override
     public Proposal updateProposal(Proposal proposal, ProposalMetadata updatedMetadata, VersionType versionType, String comment) {
         LOG.trace("Updating Proposal... [id={}, metadata={}, versionType={}, comment={}]", proposal.getId(), updatedMetadata, versionType, comment);
+        this.documentLanguageContext.setDocumentLanguage(proposal.getMetadata().get().getLanguage());
         byte[] xmlContent = getContent(proposal);
         byte[] updatedBytes = updateDataInXml(xmlContent, updatedMetadata);
         proposal = proposalRepository.updateProposal(proposal.getId(), updatedMetadata, updatedBytes, versionType, comment);
+        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
         return proposal;
     }
 
     @Override
     public Proposal updateProposal(Proposal proposal, ProposalMetadata metadata) {
         LOG.trace("Updating Proposal... [id={}, metadata={}]", proposal.getId(), metadata);
-        return proposalRepository.updateProposal(proposal.getId(), metadata);
+        proposal = proposalRepository.updateProposal(proposal.getMetadata().get().getRef(), proposal.getId(), metadata);
+        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
+        return proposal;
     }
 
     @Override
-    public Proposal updateProposal(String id, Map<String, Object> properties) {
+    public Proposal updateProposal(String ref, String id, Map<String, Object> properties) {
         LOG.trace("Updating Proposal...with custom properties [id={}]", id);
-        return proposalRepository.updateProposal(id, properties);
+        Proposal proposal = proposalRepository.updateProposal(ref, id, properties);
+        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
+        return proposal;
     }
 
     @Override
     public Proposal updateProposal(String proposalId, byte[] updatedBytes) {
-        return proposalRepository.updateProposal(proposalId, updatedBytes);
+        Proposal proposal = proposalRepository.updateProposal(proposalId, updatedBytes);
+        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
+        return proposal;
     }
 
     @Override
     public Proposal updateProposal(String proposalId, byte[] updatedBytes, Map<String, Object> properties) {
-        return proposalRepository.updateProposal(proposalId, updatedBytes, properties);
+        Proposal proposal = proposalRepository.updateProposal(proposalId, updatedBytes, properties);
+        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
+        return proposal;
     }
 
     @Override
@@ -139,13 +174,16 @@ public abstract class ProposalServiceImpl implements ProposalService {
         LOG.trace("Updating Proposal... [id={}, milestoneComments={}, major={}, comment={}]", proposal.getId(), milestoneComments, versionType, comment);
         final byte[] updatedBytes = getContent(proposal);
         proposal = proposalRepository.updateProposal(proposal.getId(), milestoneComments, updatedBytes, versionType, comment);
+        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
         return proposal;
     }
 
     @Override
-    public Proposal updateProposalWithMilestoneComments(String proposalId, List<String> milestoneComments) {
+    public Proposal updateProposalWithMilestoneComments(String ref, String proposalId, List<String> milestoneComments) {
         LOG.trace("Updating Proposal... [id={}, milestoneComments={}]", proposalId, milestoneComments);
-        return proposalRepository.updateMilestoneComments(proposalId, milestoneComments);
+        Proposal proposal = proposalRepository.updateMilestoneComments(ref, proposalId, milestoneComments);
+        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
+        return proposal;
     }
 
     @Override
@@ -162,14 +200,14 @@ public abstract class ProposalServiceImpl implements ProposalService {
 
     @Override
     @Async("delegatingSecurityContextAsyncTaskExecutor")
-    public void updateProposalAsync(String documentId, String comment) {
-        LeosPackage leosPackage = packageRepository.findPackageByDocumentId(documentId);
+    public void updateProposalAsync(String documentRef, String comment) {
+        LeosPackage leosPackage = packageRepository.findPackageByDocumentRef(documentRef, Proposal.class);
         Proposal proposal = this.findProposalByPackagePath(leosPackage.getPath());
         if (proposal != null) {
             Option<ProposalMetadata> metadataOption = proposal.getMetadata();
             ProposalMetadata metadata = metadataOption.get();
             if (StringUtils.isEmpty(comment)) {                                // Comment will be stored in cmis:checkinComment property.
-                proposalRepository.updateProposal(proposal.getId(), metadata); // This property only can be updated with a document checkout/checkin (creating new version).
+                proposalRepository.updateProposal(proposal.getMetadata().get().getRef(), proposal.getId(), metadata); // This property only can be updated with a document checkout/checkin (creating new version).
             } else {                                                           // Then a new proposal version is created only when a comment is received.
                 proposalRepository.updateProposal(proposal.getId(), metadata, getContent(proposal), VersionType.MINOR, comment);
             }
@@ -190,6 +228,8 @@ public abstract class ProposalServiceImpl implements ProposalService {
         Map<String, String> keyValueMap = new HashMap<>();
         keyValueMap.put(leosCategory.name() + "_href", href);
 
+        this.documentLanguageContext.setDocumentLanguage(proposal.getMetadata().get().getLanguage());
+
         //Do the xml update
         byte[] xmlBytes = proposal.getContent().get().getSource().getBytes();
         byte[] updatedBytes = xmlNodeProcessor.setValuesInXml(xmlBytes,
@@ -201,6 +241,7 @@ public abstract class ProposalServiceImpl implements ProposalService {
         proposal = proposalRepository.updateProposal(proposal.getId(), updatedBytes);
 
         LOG.trace("Added component in Proposal ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
+        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
         return proposal;
     }
 
@@ -213,6 +254,9 @@ public abstract class ProposalServiceImpl implements ProposalService {
         Map<String, String> keyValueMap = new HashMap<>();
         keyValueMap.put(leosCategory.name() + "_xml:id", docId);
 
+        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
+        this.documentLanguageContext.setDocumentLanguage(proposal.getMetadata().get().getLanguage());
+
         //Do the xml update
         byte[] xmlBytes = proposal.getContent().get().getSource().getBytes();
         byte[] updatedBytes = xmlNodeProcessor.setValuesInXml(xmlBytes,
@@ -224,6 +268,7 @@ public abstract class ProposalServiceImpl implements ProposalService {
         proposal = proposalRepository.updateProposal(proposal.getId(), updatedBytes);
 
         LOG.trace("Added component in Proposal ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
+        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
         return proposal;
     }
 
@@ -238,6 +283,7 @@ public abstract class ProposalServiceImpl implements ProposalService {
         //save updated xml
         proposal = proposalRepository.updateProposal(proposal.getId(), updatedBytes);
         LOG.trace("Removed component in Proposal ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
+        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
         return proposal;
     }
 
@@ -249,7 +295,7 @@ public abstract class ProposalServiceImpl implements ProposalService {
     @Override
     public Proposal createVersion(String id, VersionType versionType, String comment) {
         LOG.trace("Creating Proposal version... [id={}, versionType={}, comment={}]", id, versionType, comment);
-        final Proposal proposal = findProposal(id);
+        Proposal proposal = findProposal(id);
         final ProposalMetadata metadata = proposal.getMetadata().getOrError(() -> "Proposal metadata is required!");
         final Content content = proposal.getContent().getOrError(() -> "Proposal content is required!");
         final byte[] contentBytes = content.getSource().getBytes();
@@ -259,7 +305,9 @@ public abstract class ProposalServiceImpl implements ProposalService {
     @Override
     public Proposal findProposalByRef(String ref) {
         LOG.trace("Finding Proposal by ref... [ref=" + ref + "]");
-        return proposalRepository.findProposalByRef(ref);
+        Proposal proposal = proposalRepository.findProposalByRef(ref);
+        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
+        return proposal;
     }
 
     @Override
@@ -297,7 +345,7 @@ public abstract class ProposalServiceImpl implements ProposalService {
         if(clonedProposalsPresent) {
             byte[] updatedProposalContent;
             String legFileName = cloneProposalMetadataVO.getLegFileName();
-            String countClonedProposalXpath = xPathCatalog.getXPathCPMilestoneRefClonedProposalRef(legFileName);
+            String countClonedProposalXpath = xPathCatalog.getXPathCPMilestoneRefClonedProposalRefByRefAttr(legFileName, clonedProposalId) + "/../akn:clonedProposalRef";
             int clonedProposalsCount = xmlContentProcessor.getElementCountByXpath(xmlContent, countClonedProposalXpath, true);
             if(clonedProposalsCount == 1) {
                 String countMilestonesXpath = xPathCatalog.getXPathCPMilestoneRef();
@@ -305,7 +353,7 @@ public abstract class ProposalServiceImpl implements ProposalService {
                 if(milestoneCount == 1) {
                     updatedProposalContent = xmlContentProcessor.removeElement(xmlContent, clonedProposalsXPath, true);
                 } else {
-                    updatedProposalContent = xmlContentProcessor.removeElement(xmlContent, xPathCatalog.getXPathCPMilestoneRefByNameAttr(legFileName), true);
+                    updatedProposalContent = xmlContentProcessor.removeElement(xmlContent, xPathCatalog.getXPathCPMilestoneRefClonedProposalRefByRefAttr(legFileName, clonedProposalId) + "/..", true);
                 }
             } else {
                 updatedProposalContent = xmlContentProcessor.removeElement(xmlContent, xPathCatalog.getXPathCPMilestoneRefClonedProposalRefByRefAttr(legFileName, clonedProposalId), true);
@@ -315,33 +363,44 @@ public abstract class ProposalServiceImpl implements ProposalService {
     }
 
     @Override
-    public List<CloneProposalMetadataVO> getClonedProposalMetadataVOs(String proposalId, String legDocumentName) {
+    public List<CloneProposalMetadataVO> getClonedProposalMetadataVOs(String proposalId, String legDocumentName, String docVersion) {
         Proposal proposal = findProposal(proposalId);
         List<CloneProposalMetadataVO> clonedProposalMetadataVOs = new ArrayList<>();
         byte[] xmlContent = proposal.getContent().get().getSource().getBytes();
 
-        String xPath = xPathCatalog.getXPathCPMilestoneRefByNameAttr(legDocumentName);
+        String xPath = xPathCatalog.getXPathCPMilestoneRefByNameAndVersionAttr(legDocumentName, docVersion);
         Document document = createXercesDocument(xmlContent);
         Node node = XercesUtils.getFirstElementByXPath(document, xPath);
 
         if (node != null) {
             List<Node> clonedList = getChildren(node, CLONED_PROPOSAL_REF);
             for (int i = 0; i < clonedList.size(); i++) {
+                CloneProposalMetadataVO cloneProposalMetadataVO = new CloneProposalMetadataVO();
                 Node cloned = clonedList.get(i);
                 String clonedProposalRef = cloned.getAttributes().item(0).getNodeValue();
                 // Cloned proposals with contribution marked as done are listed in the cloned milestone ids property
-                boolean isContributionDone = proposal.getClonedMilestoneIds().stream().filter(c -> c.startsWith(clonedProposalRef)).count() > 0;
+                boolean isContributionDone = proposal.getClonedMilestoneIds().stream().filter(c -> {
+                    if(c.startsWith(clonedProposalRef)) {
+                        cloneProposalMetadataVO.setRevisionStatus(messageHelper.getMessage("clone.proposal.status.contribution.done"));
+                        String[] milestoneIds = c.split(CMIS_PROPERTY_SPLITTER);
+                        cloneProposalMetadataVO.setLegFileName(milestoneIds[1]);
+                        cloneProposalMetadataVO.setCloneProposalRef(clonedProposalRef);
+                        return true;
+                    } else {
+                        cloneProposalMetadataVO.setRevisionStatus(XercesUtils.getChildContent(cloned, CLONED_STATUS));
+                        return false;
+                    }
+                }).count() > 0;
 
                 String targetUser = XercesUtils.getChildContent(cloned, CLONED_TARGET_USER);
                 String creationDate = XercesUtils.getChildContent(cloned, CLONED_CREATION_DATE);
                 String status = isContributionDone ?
                         messageHelper.getMessage("clone.proposal.status.contribution.done") :
                         XercesUtils.getChildContent(cloned, CLONED_STATUS);
-
-                CloneProposalMetadataVO cloneProposalMetadataVO = new CloneProposalMetadataVO();
                 cloneProposalMetadataVO.setTargetUser(targetUser);
                 cloneProposalMetadataVO.setCreationDate(getLeosDateFromString(creationDate));
                 cloneProposalMetadataVO.setRevisionStatus(status);
+
                 clonedProposalMetadataVOs.add(cloneProposalMetadataVO);
             }
         }
@@ -363,30 +422,42 @@ public abstract class ProposalServiceImpl implements ProposalService {
 
     @Override public Proposal findProposal(String id, boolean latest) {
         LOG.trace("Finding Memorandum... [id={}]", id);
-        return proposalRepository.findProposalById(id, latest);
+        Proposal proposal = proposalRepository.findProposalById(id, latest);
+        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
+        return proposal;
     }
 
     @Override public Proposal findProposalVersion(String id) {
         LOG.trace("Finding Proposal version... [id={}]", id);
-        return proposalRepository.findProposalById(id, false);
+        Proposal proposal = proposalRepository.findProposalById(id, false);
+        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
+        return proposal;
     }
 
     @Override public Proposal updateProposal(Proposal proposal, byte[] content,  VersionType versionType, String comment) {
         LOG.trace("Updating Proposal Xml Content... [id={}]", proposal.getId());
-        ProposalMetadata updatedMetadata = proposal.getMetadata().get().withPurpose(StringEscapeUtils.unescapeXml(getPurposeFromXml(content)));
+        ProposalMetadata updatedMetadata = proposal.getMetadata().get()
+                .builder()
+                .withPurpose(StringEscapeUtils.unescapeXml(getPurposeFromXml(content)))
+                .build();
         proposal = proposalRepository.updateProposal(proposal.getId(), updatedMetadata, content, versionType, comment);
 
+        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
         return proposal;
     }
 
-    @Override public Proposal updateProposal(String proposalId, ProposalMetadata metadata) {
+    @Override public Proposal updateProposal(String ref, String proposalId, ProposalMetadata metadata) {
         LOG.trace("Updating Proposal Xml Content... [id={}]", proposalId);
-        return proposalRepository.updateProposal(proposalId, metadata);
+        Proposal proposal =  proposalRepository.updateProposal(ref, proposalId, metadata);
+        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
+        return proposal;
     }
 
-    @Override public Proposal updateProposal(String id, Map<String, Object> properties, boolean latest) {
+    @Override public Proposal updateProposal(String ref, String id, Map<String, Object> properties, boolean latest) {
         LOG.trace("Updating Proposal metadata properties...");
-        return proposalRepository.updateProposal(id, properties, latest);
+        Proposal proposal = proposalRepository.updateProposal(ref, id, properties, latest);
+        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
+        return proposal;
     }
 
     @Override public Proposal updateProposal(Proposal proposal, byte[] updatedProposalContent, String comment) {
@@ -406,9 +477,8 @@ public abstract class ProposalServiceImpl implements ProposalService {
         return proposalRepository.findProposalVersions(id, false);
     }
 
-    @Override public List<VersionVO> getAllVersions(String documentId, String docRef) {
-        // TODO temporary call. paginated loading will be implemented in the future Story
-        List<Proposal> majorVersions = findAllMajors(docRef, 0, 9999);
+    @Override public List<VersionVO> getAllVersions(String documentId, String docRef, int pageIndex, int pageSize) {
+        List<Proposal> majorVersions = findAllMajors(docRef, pageIndex, pageSize);
         LOG.trace("Found {} majorVersions for [id={}]", majorVersions.size(), documentId);
 
         List<VersionVO> majorVersionsVO = VersionsUtil.buildVersionVO(majorVersions, messageHelper);
@@ -450,22 +520,52 @@ public abstract class ProposalServiceImpl implements ProposalService {
     }
 
     @Override
-    public Proposal createProposal(String templateId, String path, ProposalMetadata metadata, byte[] content) {
-        LOG.trace("Creating Proposal... [templateId={}, path={}, metadata={}]", templateId, path, metadata);
-        String ref = generateProposalReference(metadata.getLanguage());
-        metadata = metadata.withRef(ref);
-        Proposal proposal = proposalRepository.createProposal(templateId, path, ref + XML_DOC_EXT, metadata);
-        LOG.info("Created Proposal ref {} in path {}", ref, path);
-        byte[] updatedBytes = updateDataInXml((content == null) ? getContent(proposal) : content, metadata);
-        return proposalRepository.updateProposal(proposal.getId(), updatedBytes);
+    public Proposal getProposalByRef(String ref) {
+        Proposal proposal =  proposalRepository.getProposalByRef(ref);
+        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
+        return proposal;
     }
 
     @Override
-    public Proposal createProposalFromContent(String path, ProposalMetadata metadata, byte[] content) {
-        LOG.trace("Creating Proposal From Content... [path={}, metadata={}]", path, metadata);
+    public String getOriginalMilestoneName(String docName, byte[] xmlContent) {
+        return xmlContentProcessor.getOriginalMilestoneName(docName, xmlContent);
+    }
+
+    @Override
+    public Proposal createProposal(String templateId, String path, ProposalMetadata metadata, byte[] content) {
+        LOG.trace("Creating Proposal... [templateId={}, path={}, metadata={}]", templateId, path, metadata);
+        documentLanguageContext.setDocumentLanguage(metadata.getLanguage());
         String ref = generateProposalReference(metadata.getLanguage());
-        metadata = metadata.withRef(ref);
-        return proposalRepository.createProposalFromContent(path, ref + XML_DOC_EXT, metadata, updateDataInXml(content, metadata));
+        metadata = metadata
+                .builder()
+                .withRef(ref)
+                .build();
+        Proposal proposal = proposalRepository.createProposal(templateId, path, ref + XML_DOC_EXT, metadata);
+        LOG.info("Created Proposal ref {} in path {}", ref, path);
+        byte[] updatedBytes = updateDataInXml((content == null) ? getContent(proposal) : content, metadata);
+        proposal = proposalRepository.updateProposal(proposal.getId(), updatedBytes);
+        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
+        return proposal;
+    }
+
+    @Override
+    public Proposal createProposalFromContent(String path, ProposalMetadata metadata, DocumentVO proposalDocument,
+            Boolean translated) {
+        LOG.trace("Creating Proposal From Content... [path={}, metadata={}]", path, metadata);
+        documentLanguageContext.setDocumentLanguage(metadata.getLanguage());
+        String ref;
+        if(translated) {
+            ref = getTranslatedProposalReference(proposalDocument.getRef(), metadata.getLanguage());
+        } else {
+            ref = generateProposalReference(metadata.getLanguage());
+        }
+        metadata = metadata
+                .builder()
+                .withRef(ref)
+                .build();
+        Proposal proposal = proposalRepository.createProposalFromContent(path, ref + XML_DOC_EXT, metadata, updateDataInXml(proposalDocument.getSource(), metadata));
+        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
+        return proposal;
     }
 
     protected String generateProposalReference(String language) {

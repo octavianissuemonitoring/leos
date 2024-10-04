@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,17 +13,22 @@
  */
 package eu.europa.ec.leos.repository;
 
-import eu.europa.ec.leos.domain.cmis.LeosExportStatus;
-import eu.europa.ec.leos.domain.cmis.LeosLegStatus;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.ExportDocument;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
-import eu.europa.ec.leos.domain.cmis.document.LeosDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.LeosMetadata;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import eu.europa.ec.leos.domain.repository.LeosExportStatus;
+import eu.europa.ec.leos.domain.repository.LeosLegStatus;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.LinkedPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.ExportDocument;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.document.LeosDocument;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
+import eu.europa.ec.leos.domain.vo.CloneDocumentMetadataVO;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
 import eu.europa.ec.leos.model.filter.QueryFilter;
 import eu.europa.ec.leos.model.user.Collaborator;
+import eu.europa.ec.leos.vo.response.FavouritePackageResponse;
+import eu.europa.ec.leos.vo.response.RecentPackageResponse;
 
 import java.util.List;
 import java.util.Map;
@@ -53,6 +58,19 @@ public interface LeosRepository {
     /**
      * Creates a document from a given template and with the specified characteristics.
      *
+     * @param templateId the ID of the template for the document.
+     * @param path       the path where to create the document.
+     * @param name       the name of the document.
+     * @param metadata   the metadata of the document.
+     * @param cloneDocumentMetadataVO clone proposal metadata vo
+     * @param type       the type class of the document.
+     * @return the created document.
+     */
+    <D extends LeosDocument, M extends LeosMetadata> D createClonedDocument(String templateId, String path, String name, M metadata, CloneDocumentMetadataVO cloneDocumentMetadataVO, Class<? extends D> type);
+
+    /**
+     * Creates a document from a given template and with the specified characteristics.
+     *
      * @param path     the path where to create the document.
      * @param name     the name of the document.
      * @param metadata the metadata of the document.
@@ -76,6 +94,20 @@ public interface LeosRepository {
                                                                                  Class<? extends D> type, String leosCategory,
                                                                                  byte[] contentBytes);
 
+    /**
+     * Creates a document from a given template and with the specified characteristics.
+     *
+     * @param path     the path where to create the document.
+     * @param name     the name of the document.
+     * @param metadata the metadata of the document.
+     * @param cloneDocumentMetadataVO clone document metadata vo
+     * @param type     the type class of the document.
+     * @return the created document.
+     */
+    <D extends LeosDocument, M extends LeosMetadata> D createClonedDocumentFromContent(String path, String name, M metadata,
+                                                                                       CloneDocumentMetadataVO cloneDocumentMetadataVO,
+                                                                                       Class<? extends D> type, String leosCategory,
+                                                                                       byte[] contentBytes);
 
     /**
      * Creates a leg document from a given content and with the specified characteristics.
@@ -106,21 +138,36 @@ public interface LeosRepository {
     /**
      * Updating Leg document status.
      *
+     *
+     * @param ref
      * @param id     the leg document id.
      * @param status the updated status.
      * @return the updated Leg document
      */
-    LegDocument updateLegDocument(String id, LeosLegStatus status);
+    LegDocument updateLegDocument(String ref, String id, LeosLegStatus status);
+
+    /**
+     * Updating Leg document contained documents.
+     *
+     *
+     * @param ref
+     * @param id     the leg document id.
+     * @param containedDocuments the updated contained documents.
+     * @return the updated Leg document
+     */
+    LegDocument updateLegDocument(String ref, String id, List<String> containedDocuments);
 
     /**
      * Updates a document with the given metadata.
      *
+     *
+     * @param ref
      * @param id       the ID of the document to update.
      * @param metadata the metadata of the document.
      * @param type     the type class of the document.
      * @return the updated document.
      */
-    <D extends LeosDocument, M extends LeosMetadata> D updateDocument(String id, M metadata, Class<? extends D> type);
+    <D extends LeosDocument, M extends LeosMetadata> D updateDocument(String ref, String id, M metadata, Class<? extends D> type);
 
     /**
      * Updates a document with the given content.
@@ -140,7 +187,7 @@ public interface LeosRepository {
     <D extends LeosDocument> D updateMilestoneComments(String id, byte[] content, List<String> milestoneComments,
                                                        VersionType versionType, String comment, Class<? extends D> type);
 
-    <D extends LeosDocument> D updateMilestoneComments(String id, List<String> milestoneComments, Class<? extends D> type);
+    <D extends LeosDocument> D updateMilestoneComments(String ref, String id, List<String> milestoneComments, Class<? extends D> type);
 
     /**
      * Updates a document with the given metadata and content.
@@ -158,12 +205,23 @@ public interface LeosRepository {
     /**
      * Updates a document with the given collaborators.
      *
+     *
+     * @param ref
      * @param id            the ID of the document to update.
      * @param collaborators the map of users to authorities.
      * @param type          the type class of the document.
      * @return the updated document.
      */
-    <D extends LeosDocument> D updateDocument(String id, List<Collaborator> collaborators, Class<? extends D> type);
+    <D extends LeosDocument> D updateDocument(String ref, String id, List<Collaborator> collaborators, Class<? extends D> type);
+
+    /**
+     * Moves a document in another package.
+     *
+     * @param id     the ID of the document to retrieve.
+     * @param type   the type class of the document.
+     * @return the moved document.
+     */
+    <D extends LeosDocument> D archiveDocument(String id, Class<? extends D> type);
 
     /**
      * Finds a document with the specified characteristics.
@@ -215,9 +273,12 @@ public interface LeosRepository {
      *
      * @param path the path where to create the package.
      * @param name the name of the package.
+     * @param originRef
+     * @param language
+     * @param isTranslated
      * @return the created package.
      */
-    LeosPackage createPackage(String path, String name);
+    LeosPackage createPackage(String path, String name, String originRef, String language, Boolean isTranslated);
 
     /**
      * Deletes a [LeosPackage] with the specified characteristics.
@@ -233,6 +294,23 @@ public interface LeosRepository {
      * @return the found package.
      */
     LeosPackage findPackageByDocumentId(String documentId);
+
+    /**
+     * Finds a [LeosPackage] with the specified characteristics.
+     *
+     * @param packageId the ID of the package.
+     * @return the found package.
+     */
+    LeosPackage findPackageByPackageId(String packageId);
+
+    /**
+     * Finds a [LeosPackage] with the specified characteristics.
+     *
+     * @param documentRef the doc ref of a document inside the package.
+     * @param type the type class of the document.
+     * @return the found package.
+     */
+    <D extends LeosDocument> LeosPackage findPackageByDocumentRef(String documentRef, Class<? extends D> type);
 
     /**
      * Finds leg documents with the specified characteristics.
@@ -275,6 +353,8 @@ public interface LeosRepository {
      */
     <D extends LeosDocument> D findDocumentByRef(String ref, Class<? extends D> type);
 
+    Map<String, Object> findDocumentMetadataByRef(String ref, Class type);
+
     <D extends LeosDocument> List<D> findAllMinorsForIntermediate(Class<? extends D> type, String docRef, String currIntVersion, int startIndex, int maxResults);
     
     <D extends LeosDocument> int findAllMinorsCountForIntermediate(Class<? extends D> type, String docRef, String currIntVersion);
@@ -283,7 +363,7 @@ public interface LeosRepository {
 
     <D extends LeosDocument> List<D> findAllMajors(Class<? extends D> type, String docRef, int startIndex, int maxResult);
     
-    <D extends LeosDocument> D findLatestMajorVersionById(Class<? extends D> type, String documentId);
+    <D extends LeosDocument> D findLatestMajorVersionById(Class<? extends D> type, String documentId, String documentRef);
 
     <D extends LeosDocument> List<D> findRecentMinorVersions(Class<? extends D> type, String documentRef, String versionLabel, int startIndex, int maxResults);
 
@@ -297,9 +377,32 @@ public interface LeosRepository {
 
     ExportDocument updateExportDocument(String id, LeosExportStatus status, byte[] contentBytes, VersionType versionType, String comment);
 
-    ExportDocument updateExportDocument(String id, LeosExportStatus status);
+    ExportDocument updateExportDocument(String ref, String id, LeosExportStatus status);
 
-    ExportDocument updateExportDocument(String id, List<String> comments);
+    ExportDocument updateExportDocument(String ref, String id, List<String> comments);
 
-    <D extends LeosDocument> D updateDocument(String id, Map<String, Object> properties, Class<? extends D> type, boolean latest);
+    <D extends LeosDocument> D updateDocument(String ref, String id, Map<String, Object> properties, Class<? extends D> type, boolean latest);
+
+    Object createFolder(String path, String name);
+
+    Object findFolderByPath(String path);
+
+    List<eu.europa.ec.leos.domain.repository.LinkedPackage> findLinkedPackageByPkgId(String pkgId);
+
+    LinkedPackage findLinkedPackageByLinkedPkgId(String linkedPkgId);
+
+    <D extends LeosDocument> List<D> searchVersions(Class<? extends D> type, String docRef, List<String> logins, String versionType);
+
+    List<RecentPackageResponse> findRecentPackagesForUser(String userId, String numberOfResult);
+
+    List<FavouritePackageResponse> findFavouritePackagesForUser(String userId);
+
+    FavouritePackageResponse getFavouritePackage(String ref, String userId);
+
+    FavouritePackageResponse toggleFavouritePackage(String ref, String userId);
+
+    Object configNotificationsUpload(String content) throws JsonProcessingException;
+
+    String configNotificationsFetch();
+
 }

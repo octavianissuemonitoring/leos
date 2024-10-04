@@ -27,9 +27,11 @@ import eu.europa.ec.leos.ui.event.view.collection.DownloadProposalEvent;
 import eu.europa.ec.leos.ui.event.view.collection.ExportProposalEvent;
 import eu.europa.ec.leos.ui.model.MilestonesVO;
 import eu.europa.ec.leos.ui.window.LegalService.RevisionWindow;
+import eu.europa.ec.leos.ui.wizard.document.CreateSupportDocumentWizard;
+import eu.europa.ec.leos.vo.catalog.CatalogItem;
 import eu.europa.ec.leos.web.support.UrlBuilder;
 import eu.europa.ec.leos.web.support.cfg.ConfigurationHelper;
-import eu.europa.ec.leos.web.support.user.UserHelper;
+import eu.europa.ec.leos.services.user.UserHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
@@ -38,6 +40,7 @@ import org.vaadin.dialogs.ConfirmDialog;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 
 @ViewScope
 @SpringComponent
@@ -93,6 +96,14 @@ public class ProposalCollectionScreenImpl extends CollectionScreenImpl {
         createRevisionWindow.focus();
     }
 
+    @Override
+    public void showSupportDocumentWizard(List<CatalogItem> templates, List<String> templateDocPresent) {
+        CreateSupportDocumentWizard createSupportDocumentWizard = new CreateSupportDocumentWizard(templates, templateDocPresent, messageHelper, langHelper, eventBus, cfgHelper);
+        UI.getCurrent().addWindow(createSupportDocumentWizard);
+        createSupportDocumentWizard.focus();
+        createSupportingDocumentsButton.setEnabled(Boolean.valueOf(cfgHelper.getProperty("leos.supporting.documents.enable")));
+    }
+
     private class ExportToPdfCommand implements MenuBar.Command {
 
         private static final long serialVersionUID = 4268175635432779914L;
@@ -121,7 +132,6 @@ public class ProposalCollectionScreenImpl extends CollectionScreenImpl {
         exportCollectionToLegiswrite = exportMenu.addItem(messageHelper.getMessage("collection.caption.menuitem.export.legiswrite"),
                 new ExportToLegiswriteCommand());
         exportCollectionToLegiswrite.setDescription(messageHelper.getMessage("collection.description.menuitem.export.document.legiswrite"));
-
         downloadCollection.setDescription(messageHelper.getMessage("collection.description.button.download.legiswrite"));
     }
 

@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,8 +13,8 @@
  */
 package eu.europa.ec.leos.cmis;
 
-import eu.europa.ec.leos.cmis.mapping.CmisMapper;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.repository.mapping.LeosMapper;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import org.apache.chemistry.opencmis.client.api.DocumentType;
 import org.apache.chemistry.opencmis.client.api.Session;
 import org.apache.chemistry.opencmis.client.api.SessionFactory;
@@ -139,7 +139,7 @@ public class CmisSessionFactoryImpl implements CmisSessionFactory {
 
     //this method checks for mandatory capabilities. if not then throw exception.
     private void checkMandatoryCapabilities(Session session) {
-        DocumentType leosDocType = (DocumentType) session.getTypeDefinition(CmisMapper.cmisPrimaryType(XmlDocument.class));
+        DocumentType leosDocType = (DocumentType) session.getTypeDefinition(LeosMapper.leosPrimaryType(XmlDocument.class));
         //1. if leos:Document type is available
         Objects.requireNonNull(leosDocType, "leos:document type is not defined");
         LOG.debug("Leos Document Type is defined");

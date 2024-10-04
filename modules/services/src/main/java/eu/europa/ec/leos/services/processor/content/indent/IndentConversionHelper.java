@@ -1,18 +1,21 @@
 package eu.europa.ec.leos.services.processor.content.indent;
 
 import com.google.common.base.Strings;
+import eu.europa.ec.leos.services.processor.content.TableOfContentHelper;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
 import eu.europa.ec.leos.services.support.XmlHelper;
 import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
-import eu.europa.ec.leos.vo.toc.StructureConfigUtils;
+import eu.europa.ec.leos.vo.structure.TocItem;
+import eu.europa.ec.leos.services.utils.StructureConfigUtils;
+import eu.europa.ec.leos.vo.structure.TocItemTypeName;
 import eu.europa.ec.leos.vo.toc.indent.IndentedItemType;
 import io.atlassian.fugue.Pair;
 import org.apache.commons.lang.ArrayUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static eu.europa.ec.leos.model.action.SoftActionType.DELETE;
@@ -21,6 +24,7 @@ import static eu.europa.ec.leos.model.action.SoftActionType.MOVE_TO;
 import static eu.europa.ec.leos.model.action.SoftActionType.TRANSFORM;
 import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.hasTocItemSoftAction;
 import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.hasTocItemSoftOrigin;
+import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.moveChildren;
 import static eu.europa.ec.leos.services.support.XmlHelper.ARTICLE;
 import static eu.europa.ec.leos.services.support.XmlHelper.CN;
 import static eu.europa.ec.leos.services.support.XmlHelper.EC;
@@ -46,8 +50,11 @@ public class IndentConversionHelper {
 
     @Autowired
     TableOfContentProcessor tableOfContentProcessor;
+    @Autowired
+    DocumentLanguageContext documentLanguageContext;
 
-    public Pair<TableOfContentItemVO, Boolean> convertIndentedItem(List<TocItem> tocItems, TableOfContentItemVO originalItem
+    public Pair<TableOfContentItemVO, Boolean> convertIndentedItem(List<TocItem> tocItems,
+                                                                   TableOfContentItemVO originalItem
             , boolean isNumbered, IndentedItemType beforeIndentItemType, int originalIndentLevel, boolean isIndent) {
         IndentedItemType originalIndentItemType = originalItem.getIndentOriginType() == null ? beforeIndentItemType : originalItem.getIndentOriginType();
         IndentedItemType targetIndentItemType;
@@ -68,8 +75,9 @@ public class IndentConversionHelper {
             if (originalItem.getChildItems().isEmpty()) {
                 // For sure, convert it to a single point or single paragraph
                 targetIndentItemType = paragraphIndentLevel ? IndentedItemType.PARAGRAPH : IndentedItemType.POINT;
-            } else if ((originalItem.getChildItems().size() == 1) &&
-                    (beforeIndentItemType.equals(IndentedItemType.FIRST_SUBPOINT) ||
+            } else if ((originalItem.getChildItems().size() == 1
+                    && (!getTagValueFromTocItemVo(originalItem.getChildItemsView().get(0)).equals(LIST) || originalItem.getChildItemsView().get(0).getChildItemsView().size() <= 1))
+                    && (beforeIndentItemType.equals(IndentedItemType.FIRST_SUBPOINT) ||
                             beforeIndentItemType.equals(IndentedItemType.FIRST_SUBPARAGRAPH))) {
                 // Should be converted to a single point
                 targetIndentItemType = paragraphIndentLevel ? IndentedItemType.PARAGRAPH : IndentedItemType.POINT;
@@ -181,13 +189,21 @@ public class IndentConversionHelper {
                 paragraphToCompare = originalItem.getParentItem().getChildItemsView().get(1);
             }
 
-            if (paragraphToCompare != null) {
-                if (DELETE.equals(paragraphToCompare.getNumSoftActionAttr())
+            if (originalItem.getIndentOriginNumId().startsWith(SOFT_DELETE_PLACEHOLDER_ID_PREFIX)){
+                if (paragraphToCompare == null){
+                    originalItem.setNumSoftActionAttr(DELETE);
+                } else {
+                    if(DELETE.equals(paragraphToCompare.getNumSoftActionAttr())
+                            || Strings.isNullOrEmpty(paragraphToCompare.getNumber())) {
+                        originalItem.setNumSoftActionAttr(DELETE);
+                    }
+                }
+            } else if (paragraphToCompare != null){
+                //if originalItem does not contains "_deleted". check paragraphToCompare
+                if(DELETE.equals(paragraphToCompare.getNumSoftActionAttr())
                         || Strings.isNullOrEmpty(paragraphToCompare.getNumber())) {
                     originalItem.setNumSoftActionAttr(DELETE);
                 }
-            } else if (originalItem.getIndentOriginNumId().startsWith(SOFT_DELETE_PLACEHOLDER_ID_PREFIX)) {
-                originalItem.setNumSoftActionAttr(DELETE);
             }
         }
     }
@@ -201,11 +217,14 @@ public class IndentConversionHelper {
 
         String tagName = getTagValueFromTocItemVo(originalItem);
 
-        if ((tagName.equals(LIST) || tagName.equals(ARTICLE)) && !originalItem.getChildItemsView().isEmpty()) {
+        if (tagName.equals(ARTICLE) && !originalItem.getChildItemsView().isEmpty()) {
             return;
         } else if (tagName.equals(LIST) && originalItem.getChildItemsView().isEmpty()) {
             // It means that there is an empty list that should be removed
             originalItem.getParentItem().removeChildItem(originalItem);
+            originalItem = originalItem.getParentItem();
+            tagName = getTagValueFromTocItemVo(originalItem);
+        } else if (tagName.equals(LIST) && !originalItem.getChildItemsView().isEmpty()) {
             originalItem = originalItem.getParentItem();
             tagName = getTagValueFromTocItemVo(originalItem);
         }
@@ -213,17 +232,17 @@ public class IndentConversionHelper {
             return;
         }
 
-        boolean paragraphLevel = ArrayUtils.contains(PARAGRAPH_LEVEL_ITEMS, tagName);
+        boolean paragraphLevel = isParagraphLevel(originalItem);
         int originalIndentLevel = (originalItem.isIndented()) ? originalItem.getIndentOriginIndentLevel() : getIndentedItemIndentLevel(originalItem);
-        IndentedItemType beforeIndentItemType = tableOfContentProcessor.isFirstElement(originalItem, SUBPOINT) ? IndentedItemType.FIRST_SUBPOINT
-                : tableOfContentProcessor.containsElement(originalItem, SUBPARAGRAPH) ? IndentedItemType.FIRST_SUBPARAGRAPH : paragraphLevel ? IndentedItemType.PARAGRAPH : IndentedItemType.POINT;
+        IndentedItemType beforeIndentItemType = getCurrentIndentedItemType(originalItem);
         IndentedItemType originalIndentItemType = originalItem.getIndentOriginType() == null ? beforeIndentItemType : originalItem.getIndentOriginType();
         IndentedItemType targetIndentItemType;
 
         if (originalItem.getChildItems().isEmpty()) {
             // For sure, convert it to a single point
             targetIndentItemType = paragraphLevel ? IndentedItemType.PARAGRAPH : IndentedItemType.POINT;
-        } else if ((originalItem.getChildItems().size() == 1) &&
+        } else if ((originalItem.getChildItems().size() == 1
+                && (!getTagValueFromTocItemVo(originalItem.getChildItemsView().get(0)).equals(LIST) || originalItem.getChildItemsView().get(0).getChildItemsView().size() <= 1)) &&
                 (beforeIndentItemType.equals(IndentedItemType.FIRST_SUBPOINT) || beforeIndentItemType.equals(IndentedItemType.FIRST_SUBPARAGRAPH)) ) {
             // Should be converted to a single point
             targetIndentItemType = paragraphLevel ? IndentedItemType.PARAGRAPH : IndentedItemType.POINT;
@@ -284,8 +303,9 @@ public class IndentConversionHelper {
         populateIndentInfoIfNotRestored(originalItem, originalIndentLevel, (notSameKind == toParagraph) ? IndentedItemType.OTHER_SUBPOINT : IndentedItemType.OTHER_SUBPARAGRAPH, restored);
 
         // Ok, checking is done, convert to point
-        TocItem parentTocItem = StructureConfigUtils.getTocItemByName(tocItems, toParagraph ? PARAGRAPH : POINT);
+        TocItem parentTocItem = getTocItemFromTagName(tocItems, originalItem, toParagraph ? PARAGRAPH : POINT);
         originalItem.setTocItem(parentTocItem);
+
         if (restored) {
             removeTransformPrefix(originalItem);
         }
@@ -304,7 +324,11 @@ public class IndentConversionHelper {
             return originalItem;
         } else {
             firstSubelement = originalItem.getChildItems().get(0);
-            if (!getTagValueFromTocItemVo(firstSubelement).equals((notSameKind == toParagraph) ? SUBPOINT : SUBPARAGRAPH)) {
+            if (getTagValueFromTocItemVo(firstSubelement).equals(LIST) && !firstSubelement.getChildItems().isEmpty()) {
+                firstSubelement = firstSubelement.getChildItems().get(0);
+            }
+            if (!getTagValueFromTocItemVo(firstSubelement).equals(SUBPOINT)
+                    && !getTagValueFromTocItemVo(firstSubelement).equals(SUBPARAGRAPH)) {
                 return originalItem;
             }
         }
@@ -316,12 +340,12 @@ public class IndentConversionHelper {
 
         //Convert paragraph to point or reverse
         if (notSameKind) {
-            TocItem parentTocItem = StructureConfigUtils.getTocItemByName(tocItems, toParagraph ? PARAGRAPH : POINT);
+            TocItem parentTocItem = getTocItemFromTagName(tocItems, originalItem, toParagraph ? PARAGRAPH : POINT);
             originalItem.setTocItem(parentTocItem);
         }
 
         // Ok, checking is done, remove the first subparagraph
-        originalItem.removeChildItem(firstSubelement);
+        firstSubelement.getParentItem().removeChildItem(firstSubelement);
         removeTransformPrefix(originalItem);
         tableOfContentProcessor.convertTocItemContent(originalItem, null, (notSameKind == toParagraph) ? IndentedItemType.FIRST_SUBPOINT : IndentedItemType.FIRST_SUBPARAGRAPH, toParagraph ? IndentedItemType.PARAGRAPH : IndentedItemType.POINT, restored);
         return originalItem;
@@ -335,7 +359,7 @@ public class IndentConversionHelper {
         populateIndentInfoIfNotRestored(originalItem, originalIndentLevel, toParagraph ? IndentedItemType.POINT : IndentedItemType.PARAGRAPH, restored);
 
         // Ok, checking is done, convert to point or paragraph
-        TocItem parentTocItem = StructureConfigUtils.getTocItemByName(tocItems, toParagraph ? PARAGRAPH : POINT);
+        TocItem parentTocItem = getTocItemFromTagName(tocItems, originalItem, toParagraph ? PARAGRAPH : POINT);
         originalItem.setTocItem(parentTocItem);
 
         tableOfContentProcessor.convertTocItemContent(originalItem, null, toParagraph ? IndentedItemType.POINT : IndentedItemType.PARAGRAPH, toParagraph ? IndentedItemType.PARAGRAPH : IndentedItemType.POINT, false);
@@ -351,7 +375,7 @@ public class IndentConversionHelper {
         populateIndentInfoIfNotRestored(originalItem, originalIndentLevel, (notSameKind == toParagraph) ? IndentedItemType.POINT : IndentedItemType.PARAGRAPH, restored);
 
         // Ok, checking is done, convert the point
-        TocItem subElementTocItem = StructureConfigUtils.getTocItemByName(tocItems, toParagraph ? SUBPARAGRAPH : SUBPOINT);
+        TocItem subElementTocItem = StructureConfigUtils.getTocItemByName(tocItems, SUBPARAGRAPH);
         TableOfContentItemVO firstSubelement = buildTransItemFromItem(originalItem);
         handleTransformActionForFirstElements(originalItem, firstSubelement, restored, true);
 
@@ -364,7 +388,7 @@ public class IndentConversionHelper {
         originalItem.addChildItem(0, firstSubelement);
 
         if (notSameKind) {
-            TocItem parentTocItem = StructureConfigUtils.getTocItemByName(tocItems, toParagraph ? PARAGRAPH : POINT);
+            TocItem parentTocItem = getTocItemFromTagName(tocItems, originalItem, toParagraph ? PARAGRAPH : POINT);
             originalItem.setTocItem(parentTocItem);
         }
         if (restored) {
@@ -382,15 +406,19 @@ public class IndentConversionHelper {
                                                                  int originalIndentLevel,
                                                                  boolean restored, boolean toParagraph) {
         TableOfContentItemVO firstSubelement;
-        TocItem parentTocItem = StructureConfigUtils.getTocItemByName(tocItems, toParagraph ? PARAGRAPH : POINT);
-        TocItem subElementTocItem = StructureConfigUtils.getTocItemByName(tocItems, toParagraph ? SUBPARAGRAPH : SUBPOINT);
+        TocItem parentTocItem = getTocItemFromTagName(tocItems, originalItem, toParagraph ? PARAGRAPH : POINT);
+        TocItem subElementTocItem = StructureConfigUtils.getTocItemByName(tocItems, SUBPARAGRAPH);
 
         // If it has more than one child or does not contain the subpoint, conversion is not possible
         if (originalItem.getChildItems().isEmpty()) {
             return originalItem;
         } else {
             firstSubelement = originalItem.getChildItems().get(0);
-            if (!getTagValueFromTocItemVo(firstSubelement).equals(toParagraph ? SUBPOINT : SUBPARAGRAPH)) {
+            if (getTagValueFromTocItemVo(firstSubelement).equals(LIST) && !firstSubelement.getChildItems().isEmpty()) {
+                firstSubelement = firstSubelement.getChildItems().get(0);
+            }
+            if (!getTagValueFromTocItemVo(firstSubelement).equals(SUBPOINT)
+                    && !getTagValueFromTocItemVo(firstSubelement).equals(SUBPARAGRAPH)) {
                 return originalItem;
             }
         }
@@ -412,7 +440,7 @@ public class IndentConversionHelper {
                                                          boolean notSameKind,
                                                          boolean toParagraph) {
         // Ok, checking is done, convert the subelement
-        TocItem parentTocItem = StructureConfigUtils.getTocItemByName(tocItems, toParagraph ? PARAGRAPH : POINT);
+        TocItem parentTocItem = getTocItemFromTagName(tocItems, originalItem, toParagraph ? PARAGRAPH : POINT);
         TableOfContentItemVO parent = buildTransItemFromItem(originalItem);
         parent.setTocItem(parentTocItem);
 
@@ -429,7 +457,7 @@ public class IndentConversionHelper {
 
         removeTransformPrefix(originalItem);
         if (notSameKind) {
-            TocItem subElementTocItem = StructureConfigUtils.getTocItemByName(tocItems, toParagraph ? SUBPARAGRAPH : SUBPOINT);
+            TocItem subElementTocItem = StructureConfigUtils.getTocItemByName(tocItems, SUBPARAGRAPH);
             originalItem.setTocItem(subElementTocItem);
         }
 
@@ -475,7 +503,11 @@ public class IndentConversionHelper {
             return originalItem;
         } else {
             firstSubelement = originalItem.getChildItems().get(0);
-            if (!getTagValueFromTocItemVo(firstSubelement).equals((notSameKind == toParagraph) ? SUBPOINT : SUBPARAGRAPH)) {
+            if (getTagValueFromTocItemVo(firstSubelement).equals(LIST) && !firstSubelement.getChildItems().isEmpty()) {
+                firstSubelement = firstSubelement.getChildItems().get(0);
+            }
+            if (!getTagValueFromTocItemVo(firstSubelement).equals(SUBPOINT)
+                    && !getTagValueFromTocItemVo(firstSubelement).equals(SUBPARAGRAPH)) {
                 return originalItem;
             }
         }
@@ -491,11 +523,11 @@ public class IndentConversionHelper {
         int originalPosition = originalItem.getParentItem().getChildItems().indexOf(originalItem);
         // Parent should be a paragraph here no need to check if it's a list
         originalItem.getParentItem().removeChildItem(originalItem);
-        originalItem.removeChildItem(firstSubelement);
+        firstSubelement.getParentItem().removeChildItem(firstSubelement);
         originalItem.getParentItem().addChildItem(originalPosition, firstSubelement);
 
         if (notSameKind) {
-            TocItem subElementTocItem = StructureConfigUtils.getTocItemByName(tocItems, toParagraph ? SUBPARAGRAPH : SUBPOINT);
+            TocItem subElementTocItem = StructureConfigUtils.getTocItemByName(tocItems, SUBPARAGRAPH);
             firstSubelement.setTocItem(subElementTocItem);
         }
 
@@ -514,7 +546,7 @@ public class IndentConversionHelper {
         populateIndentInfoIfNotRestored(originalItem, originalIndentLevel, (notSameKind == toParagraph) ? IndentedItemType.POINT : IndentedItemType.PARAGRAPH, restored);
 
         // Ok, checking is done, convert the element
-        TocItem subelementTocItem = StructureConfigUtils.getTocItemByName(tocItems, toParagraph ? SUBPARAGRAPH : SUBPOINT);
+        TocItem subelementTocItem = StructureConfigUtils.getTocItemByName(tocItems, SUBPARAGRAPH);
         originalItem.setTocItem(subelementTocItem);
         // Remove numbering
         removeNumbering(originalItem);
@@ -533,7 +565,7 @@ public class IndentConversionHelper {
         populateIndentInfoIfNotRestored(originalItem, originalIndentLevel, toParagraph ? IndentedItemType.OTHER_SUBPOINT : IndentedItemType.OTHER_SUBPARAGRAPH, restored);
 
         // Ok, checking is done, convert the sub element
-        TocItem subElementTocItem = StructureConfigUtils.getTocItemByName(tocItems, toParagraph ? SUBPARAGRAPH : SUBPOINT);
+        TocItem subElementTocItem = StructureConfigUtils.getTocItemByName(tocItems, SUBPARAGRAPH);
         originalItem.setTocItem(subElementTocItem);
 
         // Remove "transformed" prefix -> For comparaison, id must be the same
@@ -617,16 +649,6 @@ public class IndentConversionHelper {
         }
 
         return startingDepth;
-    }
-
-    private void moveChildren(TableOfContentItemVO source, TableOfContentItemVO target) {
-        List<TableOfContentItemVO> children = new ArrayList<>();
-        children.addAll(source.getChildItems());
-
-        for (TableOfContentItemVO child : children) {
-            source.removeChildItem(child);
-            target.addChildItem(child);
-        }
     }
 
     // While converting to a unumbered element, remove number
@@ -771,6 +793,49 @@ public class IndentConversionHelper {
             destItem.setSoftMoveFrom(sourceItem.getSoftMoveFrom());
             destItem.setSoftDateAttr(sourceItem.getSoftDateAttr());
             destItem.setSoftUserAttr(sourceItem.getSoftUserAttr());
+        }
+    }
+
+    public boolean isParagraphLevel(TableOfContentItemVO item) {
+        String tagName = getTagValueFromTocItemVo(item);
+        if (tagName.equalsIgnoreCase(PARAGRAPH)) {
+            return true;
+        } else if (tagName.equalsIgnoreCase(SUBPARAGRAPH)) {
+            TableOfContentItemVO parent = item.getParentItem();
+            if (!getTagValueFromTocItemVo(parent).equalsIgnoreCase(LIST)
+                    && !getTagValueFromTocItemVo(parent).equalsIgnoreCase(POINT)) {
+                return true;
+            } else if (getTagValueFromTocItemVo(parent).equalsIgnoreCase(LIST)
+                    && !getTagValueFromTocItemVo(parent.getParentItem()).equalsIgnoreCase(POINT)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public IndentedItemType getCurrentIndentedItemType(TableOfContentItemVO item) {
+        boolean paragraphLevel = isParagraphLevel(item);
+        if (paragraphLevel) {
+            return tableOfContentProcessor.containsElement(item, SUBPARAGRAPH) ?
+                    IndentedItemType.FIRST_SUBPARAGRAPH : IndentedItemType.PARAGRAPH;
+        } else {
+            return tableOfContentProcessor.containsElement(item, SUBPARAGRAPH)
+                    || tableOfContentProcessor.containsElement(item, SUBPOINT) ?
+                    IndentedItemType.FIRST_SUBPOINT : IndentedItemType.POINT;
+        }
+    }
+
+    public boolean isUnumberedInAlist(TableOfContentItemVO item) {
+        return Arrays.asList(UNUMBERED_ITEMS).contains(getTagValueFromTocItemVo(item)) && getTagValueFromTocItemVo(item.getParentItem()).equals(LIST);
+    }
+
+    private TocItem getTocItemFromTagName(List<TocItem> tocItems, TableOfContentItemVO item, String tagName) {
+        TableOfContentItemVO article = TableOfContentHelper.getFirstAscendant(item, Arrays.asList(ARTICLE));
+        String language = documentLanguageContext.getDocumentLanguage();
+        if (article != null && article.getTocItemType().equals(TocItemTypeName.DEFINITION)) {
+            return StructureConfigUtils.getTocItemByTagNameAndTocItemType(tocItems, TocItemTypeName.DEFINITION, tagName, language);
+        } else {
+            return StructureConfigUtils.getTocItemByTagNameAndTocItemType(tocItems, TocItemTypeName.REGULAR, tagName, language);
         }
     }
 }

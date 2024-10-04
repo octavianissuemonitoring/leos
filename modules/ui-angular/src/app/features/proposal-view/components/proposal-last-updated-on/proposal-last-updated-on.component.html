@@ -1,0 +1,11 @@
+<span
+  style="font-weight: 100;"
+  [translate]="
+    'page.collection.drafts.last-updated-on-by'
+      | translate
+        : {
+            date: (date | date : 'dd/MM/yyyy HH:mm'),
+            name
+          }
+  "
+></span>

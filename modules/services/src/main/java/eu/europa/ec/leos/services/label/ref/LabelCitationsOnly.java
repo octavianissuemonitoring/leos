@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -47,7 +47,7 @@ public class LabelCitationsOnly extends LabelHandler {
             } else if (i > 0) {
                 sb.push(", ");
             }
-            sb.push(createAnchor(refs.get(i), locale, withAnchor));
+            sb.push(createAnchor(refs.get(i), mrefCommonNodes, locale, withAnchor));
 
             if (i == refs.size() - 1) {
                 //consolidate here

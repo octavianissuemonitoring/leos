@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.1 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,13 +13,19 @@
  */
 package eu.europa.ec.leos.services.numbering;
 
+import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
+
+import java.util.List;
+
 public interface NumberService {
 
     byte[] renumberArticles(byte[] xmlContent);
 
     byte[] renumberArticles(byte[] xmlContent, boolean renumberChildElements);
 
-    String renumberImportedArticle(String content, String language);
+    String renumberImportedArticle(String content);
+
+    byte[] renumberSpecificElementChildren(byte[] xmlContent, String tagName, String elementId);
 
     byte[] renumberRecitals(byte[] xmlContent);
 
@@ -30,5 +36,7 @@ public interface NumberService {
     byte[] renumberParagraph(byte[] xmlContent);
 
     byte[] renumberDivisions(byte[] xmlContent);
+
+    byte[] renumberHigherSubDivisions(byte[] xmlContent, List<TableOfContentItemVO> tocList);
 
 }

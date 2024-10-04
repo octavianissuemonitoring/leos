@@ -2,16 +2,18 @@ package eu.europa.ec.leos.services.search;
 
 import eu.europa.ec.leos.domain.vo.ElementMatchVO;
 import eu.europa.ec.leos.domain.vo.SearchMatchVO;
+import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessorImpl;
+import eu.europa.ec.leos.services.support.IdGenerator;
 import eu.europa.ec.leos.services.support.XmlHelper;
 import eu.europa.ec.leos.services.support.XercesUtils;
-import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jsoup.parser.Tag;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -20,33 +22,54 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
+import static eu.europa.ec.leos.services.support.LeosXercesUtils.DATE_FORMAT;
 import static eu.europa.ec.leos.services.support.XmlHelper.AKOMANTOSO;
+import static eu.europa.ec.leos.services.support.XmlHelper.parseXml;
 import static eu.europa.ec.leos.services.support.XmlHelper.XMLID;
 import static eu.europa.ec.leos.services.support.XercesUtils.createXercesDocument;
 import static eu.europa.ec.leos.services.support.XercesUtils.nodeToByteArray;
 
 public class SearchEngineImpl implements SearchEngine {
 
-    private static List<String> tagsToExclude = Arrays.asList("meta", "authorialNote");
-    private static List<String> customInlineTags = Arrays.asList("authorialNote", "signature", "placeholder", "omissis", "date", "mref");
+    private static final String INSERT_TAG = "ins";
+    private static final String DELETE_TAG = "del";
+    private static final String AUTHORIAL_NOTE = "authorialNote";
+    private static final String META = "meta";
+    private static final String DELETED_START_ID_VALUE = "deleted" + IdGenerator.PREFIX_DELIMITER;
+    private static List<String> tagsToExclude = Arrays.asList(META, AUTHORIAL_NOTE, DELETE_TAG);
+    private static List<String> tagsToExcludeHighlight = Arrays.asList(META, AUTHORIAL_NOTE);
+    private static List<String> tagsTrackChanges = Arrays.asList(DELETE_TAG);
+    private static List<String> customInlineTags = Arrays.asList(AUTHORIAL_NOTE, "signature", "placeholder", "omissis", "date", "mref");
 
     private String searchableString;
     private List<Index> indexesForString;
     private Map<String, Element> elementsById;
 
+    private List<Index> indexesForStringHighlight;
+    private Map<String, Element> elementsByIdHighlight;
+
+    private boolean isHighlight;
     public SearchEngineImpl(byte[] content) {
         Document document = createXercesDocument(content);
         indexContent(document);
     }
-
+    public SearchEngineImpl(byte[] content, Boolean isHighlight) {
+        this.isHighlight = isHighlight;
+        Document document = createXercesDocument(content);
+        indexContent(document);
+    }
     public static SearchEngineImpl forContent(byte[] xmlContent) {
         return new SearchEngineImpl(xmlContent);
     }
-
+    public static SearchEngineImpl forContent(byte[] xmlContent, Boolean isHighlight) {
+        return new SearchEngineImpl(xmlContent, isHighlight);
+    }
     static boolean lastCharIsWhitespace(StringBuilder sb) {
         return sb.length() != 0 && sb.charAt(sb.length() - 1) == ' ';
     }
@@ -59,6 +82,7 @@ public class SearchEngineImpl implements SearchEngine {
         List<Element> elements = new ArrayList<>();
 
         Node root = XercesUtils.getFirstElementByName(document, AKOMANTOSO);
+        XercesUtils.sanitize(root);
         visitNode(root, elements);
 
         createSearchableString(elements);
@@ -66,7 +90,10 @@ public class SearchEngineImpl implements SearchEngine {
 
     private int visitNode(Node node, List<Element> elements) {
         String tagName = node.getNodeName();
-        if (tagsToExclude.contains(tagName)) {
+        String nodeId = XercesUtils.getId(node);
+        boolean isNodeIdStartsWithDeleted = (nodeId != null && nodeId.startsWith(DELETED_START_ID_VALUE));
+        if((isHighlight ? tagsToExcludeHighlight : tagsToExclude).contains(tagName)
+                ||  isNodeIdStartsWithDeleted){
             return 0;
         }
 
@@ -94,7 +121,6 @@ public class SearchEngineImpl implements SearchEngine {
             }
             textStartIndex += contentLength;
         }
-
         return textStartIndex;
     }
 
@@ -126,12 +152,13 @@ public class SearchEngineImpl implements SearchEngine {
 
     private void createSearchableString(List<Element> elements) {
         indexesForString = new ArrayList<>();
+        indexesForStringHighlight = new ArrayList<>();
         StringBuilder sb = new StringBuilder();
         elementsById = new HashMap<>();
+        elementsByIdHighlight = new HashMap<>();
 
         // Loop to extract the text content of all the elements.
         // They will be concatenated so that later a regular string search can be done.
-
         elements.forEach(el -> {
             if (((!Tag.isKnownTag(el.tag) && !customInlineTags.contains(el.tag)) // unknown tags are considered block tags and space is inserted after them
             || (Tag.valueOf(el.tag).isBlock() && el.startIndexOfText <= 0) // if block tag is containing any text
@@ -139,7 +166,7 @@ public class SearchEngineImpl implements SearchEngine {
                 if (!lastCharIsWhitespace(sb) && !el.content.startsWith(" ")) {
                     sb.append(' ');
                     // for the empty character
-                    indexesForString.add(new Index(null, -1));
+                    (isHighlight ? indexesForStringHighlight : indexesForString).add(new Index(null, -1));
                 }
             }
 
@@ -149,14 +176,15 @@ public class SearchEngineImpl implements SearchEngine {
             // of the character
             // Ex: a text of 4 chars will add 4 to the list for 0,1,2,3 positions
             for (int i = 0; i < el.content.length(); i++) {
-                indexesForString.add(new Index(el.elementId, i + el.startIndexOfText));
+                (isHighlight ? indexesForStringHighlight : indexesForString).add(new Index(el.elementId, i + el.startIndexOfText));
             }
 
             // Preserve the element to make a reference to future if it repeats
-            if (elementsById.containsKey(el.elementId)) {
-                elementsById.get(el.elementId).content += el.content;
+            Map<String, Element> elemById = isHighlight ? elementsByIdHighlight : elementsById;
+            if (elemById.containsKey(el.elementId)) {
+                elemById.get(el.elementId).content += el.content;
             } else {
-                elementsById.put(el.elementId, el);
+                elemById.put(el.elementId, el);
             }
         });
         searchableString = sb.toString();
@@ -185,29 +213,36 @@ public class SearchEngineImpl implements SearchEngine {
         } else {
             patternText.append(quotedText);
         }
+
         Matcher matcher = Pattern.compile(patternText.toString()).matcher(searchableString);
         while (matcher.find()) {
-
             List<ElementMatchVO> matchedElements = new ArrayList<>();
             for (int i = matcher.start(); i < matcher.end(); i++) {
-                Index idx = indexesForString.get(i);
+                Index idx = isHighlight ? indexesForStringHighlight.get(i) : indexesForString.get(i);
+                Element element = null;
+                boolean doContinue = false;
                 if (StringUtils.isEmpty(idx.elementId)) {
                     // do not include manually added spaces in the result
+                    doContinue = true;
+                }else {
+                    element = isHighlight ? elementsByIdHighlight.get(idx.elementId) : elementsById.get(idx.elementId);
+                    if (element.content.trim().length() == 0// do not include blanks in the result
+                            || (isHighlight && tagsTrackChanges.contains(element.tag.trim())) // isHighlight. Ignore the del and ins tags
+                    ) {
+                        doContinue = true;
+                    }
+                }
+                if(doContinue){
                     continue;
                 }
-                Element element = elementsById.get(idx.elementId);
-                if (element.content.trim().length() == 0) {
-                    // do not include blanks in the result
-                    continue;
-                }
-
-                ElementMatchVO elementMatchVO = null;
-                if (matchedElements.size() > 0) {
+                ElementMatchVO elementMatchVO;
+                if (!matchedElements.isEmpty()) {
                     ElementMatchVO lastElement = matchedElements.get(matchedElements.size() - 1);
                     if (lastElement.getElementId().equals(element.elementId)) {
                         elementMatchVO = lastElement;
                     } else {
                         elementMatchVO = new ElementMatchVO(element.elementId, idx.indexInTag, element.isEditable);
+
                         matchedElements.add(elementMatchVO);
                     }
                 } else {
@@ -219,13 +254,12 @@ public class SearchEngineImpl implements SearchEngine {
             }
 
             // calculate the isReplaceable based on the attributes of the matched elements and if the matched elements are cross-tags
-            if (matchedElements.size() > 0) {
+            if (!matchedElements.isEmpty()) {
                 searchMatchedElements.add(new SearchMatchVO(matchedElements, calculateReplaceble(matchedElements)));
             }
         }
         return searchMatchedElements;
     }
-
     private boolean calculateReplaceble(List<ElementMatchVO> matchedElements) {
         boolean replaceable = true;
         for (ElementMatchVO elementMatchVO : matchedElements) {
@@ -238,28 +272,36 @@ public class SearchEngineImpl implements SearchEngine {
     }
 
     @Override
-    public byte[] replace(byte[] docContent, List<SearchMatchVO> searchMatchVOs, String searchText, String replaceText, boolean removeEmptyTags) {
+    public byte[] replace(byte[] docContent, List<SearchMatchVO> searchMatchVOs, String searchText, String replaceText, boolean removeEmptyTags, User user, boolean isTrackChangesEnabled) {
         Document document = createXercesDocument(docContent);
+        XercesUtils.sanitize(XercesUtils.getFirstElementByName(document, AKOMANTOSO));
         int replacedContentDiffLength = replaceText.length() - searchText.length();
         for (int i = 0; i < searchMatchVOs.size(); i++) {
             SearchMatchVO smVO = searchMatchVOs.get(i);
-            replace(document, smVO, replaceText, true);
+            if (!smVO.isReplaceable()) {
+            	continue;
+            }
+            replace(document, smVO, replaceText, true, user, isTrackChangesEnabled);
             // update positions of elements that have replaced texts
             List<String> elementIdsReplaced = smVO.getMatchedElements().stream().map(ElementMatchVO::getElementId).collect(Collectors.toList());
             for (int j = i + 1; j < searchMatchVOs.size(); j++) {
                 SearchMatchVO matchesSVO = searchMatchVOs.get(j);
-                matchesSVO.getMatchedElements().stream()
+                Stream<ElementMatchVO> elementMatchVOStream = matchesSVO.getMatchedElements().stream()
                         .filter(matchedElement -> elementIdsReplaced.contains(matchedElement.getElementId())
-                                && (matchedElement.getMatchStartIndex() > 0))
-                        .forEach(matchedElement -> {
-                            matchedElement.setMatchStartIndex(matchedElement.getMatchStartIndex() + replacedContentDiffLength);
-                            matchedElement.setMatchEndIndex(matchedElement.getMatchEndIndex() + replacedContentDiffLength);
-                        });
+                                && (matchedElement.getMatchStartIndex() > 0));
+                Consumer<ElementMatchVO> elementMatchVOConsumer = matchedElement -> {
+                    matchedElement.setMatchStartIndex(matchedElement.getMatchStartIndex() + replacedContentDiffLength);
+                    matchedElement.setMatchEndIndex(matchedElement.getMatchEndIndex() + replacedContentDiffLength);
+                };
+                if(isTrackChangesEnabled){
+                    elementMatchVOStream.findFirst().ifPresent(elementMatchVOConsumer);
+                }else {
+                    elementMatchVOStream.forEach(elementMatchVOConsumer);
+                }
             }
         }
         return nodeToByteArray(document);
     }
-
     /**
      * replaces the given text
      * 1. if the entire text to replace is inside an inline tag, then the replaced text will be inside the inline tag
@@ -273,29 +315,25 @@ public class SearchEngineImpl implements SearchEngine {
      * @param removeEmptyTags
      *
      */
-    private void replace(Document document, SearchMatchVO smVO, String replaceText, boolean removeEmptyTags) {
-        if (smVO.isReplaceable()) {
+    private void replace(Document document, SearchMatchVO smVO, String replaceText, boolean removeEmptyTags, User user, boolean isTrackChangesEnabled) {
             if (StringUtils.isEmpty(replaceText)) {
                 replaceText = "";
             }
-            int startIndex = 0, replaceLength = replaceText.length();
+            int startIndex = 0;
+            int replaceLength = replaceText.length();
             List<String> replaceTextSegments = new ArrayList<>();
             // split the search text into as many segments as elementmatchVOs.
             // At the same time, also make corresponding replace segments for a search segment (criteria is length)
             for (ElementMatchVO eVO : smVO.getMatchedElements()) {
                 // length of the search text segment present in the element
                 int lenMatchInsideElement = eVO.getMatchEndIndex() - eVO.getMatchStartIndex();
-
                 // add the length of the matched search segment to the new start index to get end index
                 int endIndexLocal = startIndex + lenMatchInsideElement;
-
                 String replaceSubText;
-
                 // calculate corresponding replace segment
                 if (startIndex < replaceLength) {
                     if (endIndexLocal < replaceLength) {
-                        replaceSubText = replaceText.substring(startIndex,
-                                endIndexLocal);
+                        replaceSubText = replaceText.substring(startIndex, endIndexLocal);
                     } else {
                         replaceSubText = replaceText.substring(startIndex);
                     }
@@ -303,9 +341,7 @@ public class SearchEngineImpl implements SearchEngine {
                     replaceSubText = "";
                 }
                 replaceTextSegments.add(replaceSubText);
-
                 startIndex = endIndexLocal;
-
             }
             // when search string segments < replace string
             if (startIndex < replaceLength) {
@@ -325,7 +361,7 @@ public class SearchEngineImpl implements SearchEngine {
             for (int i = 0; i < smVO.getMatchedElements().size(); i++) {
                 ElementMatchVO eVO = smVO.getMatchedElements().get(i);
                 boolean emptyTag = replaceContent(document, eVO, replaceTextSegments.get(i), removeEmptyTags,
-                        matchedElementsChildContentLength.get(eVO.getElementId()));
+                        matchedElementsChildContentLength.get(eVO.getElementId()), user, isTrackChangesEnabled);
                 if (emptyTag) {
                     emptyElementSet.add(eVO.getElementId());
                 }
@@ -333,23 +369,34 @@ public class SearchEngineImpl implements SearchEngine {
 
             removeEmptyElementsAndParents(document, emptyElementSet);
         }
-    }
 
     private List<Integer> getChildElementsContentLength(Document document, String elementId) {
         List<Integer> childNodesContentLength = new ArrayList<>();
         Node node = XercesUtils.getElementById(document, elementId);
         if (node != null) {
             NodeList nodeList = node.getChildNodes();
+            Node nodeTemp;
             for (int i = 0; i < nodeList.getLength(); i++) {
-                node = nodeList.item(i);
-                childNodesContentLength.add(node.getTextContent().length());
+                nodeTemp = nodeList.item(i);
+                childNodesContentLength.add(nodeTemp.getTextContent().length());
             }
         }
         return childNodesContentLength;
     }
 
     private boolean replaceContent(Document document, ElementMatchVO eVO, String replaceSegmentGlobal, boolean removeEmptyTags,
-            List<Integer> matchedElementChildContentLength) {
+            List<Integer> matchedElementChildContentLength, User user, boolean isTrackChangesEnabled) {
+        if(isTrackChangesEnabled){
+            return this.replaceContentIsTrackChangesEnabled( document,  eVO,  replaceSegmentGlobal,  removeEmptyTags,
+             matchedElementChildContentLength,  user);
+        }else{
+            return this.replaceContentNoTrackChanges(document,  eVO,  replaceSegmentGlobal,  removeEmptyTags,
+                    matchedElementChildContentLength);
+        }
+    }
+
+    private boolean replaceContentNoTrackChanges(Document document, ElementMatchVO eVO, String replaceSegmentGlobal, boolean removeEmptyTags,
+                                   List<Integer> matchedElementChildContentLength) {
         boolean containsNonEmptyElement = false;
         boolean containsEmptyTextElement = false;
 
@@ -360,29 +407,27 @@ public class SearchEngineImpl implements SearchEngine {
             int endEVO = eVO.getMatchEndIndex();
             String replaceSegment = replaceSegmentGlobal;
             Node lastUpdatedNode = null;
-
             NodeList nodeList = node.getChildNodes();
             for (int i = 0; i < nodeList.getLength(); i++) {
                 node = nodeList.item(i);
-                int length = matchedElementChildContentLength.get(i);
+                int length;
+                if(tagsToExclude.contains(node.getNodeName())){
+                    length = 0;
+                } else {
+                    length = matchedElementChildContentLength.get(i);
+                }
                 int indexAtEndOfContent = index + length;
-
                 if ((node.getNodeType() == Node.TEXT_NODE) && (index < endEVO && indexAtEndOfContent > startEVO)) {
-
                     String content = node.getTextContent();
                     int minReplaceSegmentLength = Math.min(replaceSegment.length(), indexAtEndOfContent - startEVO);
-
                     // replace from startEVO till length
-                    String updatedContent = content.substring(0, startEVO - index) + replaceSegment.substring(0,
-                            minReplaceSegmentLength);
-
+                    String updatedContent = content.substring(0, startEVO - index) + replaceSegment.substring(0, minReplaceSegmentLength);
                     // tail part: if the search segment part falls within the content, then simply append the remaing content
                     if (indexAtEndOfContent > endEVO && endEVO > startEVO) {
                         // when there exist search segment that has been replaced somewhere in the middle i.e, startEVO>0
                         // but there is still some content left towards the end i.e, length > endEVO
                         updatedContent += content.substring(endEVO - Math.min(startEVO, index));
                     }
-
                     // record an update to be executed later
                     // in case the content is empty and as a result the tag as well, then it can also be deleted
                     if (removeEmptyTags) {
@@ -392,27 +437,146 @@ public class SearchEngineImpl implements SearchEngine {
                             containsNonEmptyElement = true;
                         }
                     }
+                    node.setTextContent(parseXml(updatedContent));
 
-                    node.setTextContent(StringEscapeUtils.escapeXml10(updatedContent));
                     lastUpdatedNode = node;
-
                     replaceSegment = replaceSegment.substring(minReplaceSegmentLength);
                     startEVO = indexAtEndOfContent;
                 } else {
                     containsNonEmptyElement = true;
                 }
+
                 index += length;
             }
-
             // In case if the replace segment is too large and still some part was remaining,
             // simple append at the end.
             if (lastUpdatedNode != null && replaceSegment.length() > 0) {
-                lastUpdatedNode.setTextContent(lastUpdatedNode.getTextContent() +
-                        StringEscapeUtils.escapeXml10(replaceSegment));
+                lastUpdatedNode.setTextContent(lastUpdatedNode.getTextContent() + parseXml(replaceSegment));
             }
         }
-
         return containsEmptyTextElement && !containsNonEmptyElement;
+    }
+
+    private boolean replaceContentIsTrackChangesEnabled(Document document, ElementMatchVO eVO, String replaceSegmentGlobal, boolean removeEmptyTags,
+                                   List<Integer> matchedElementChildContentLength, User user) {
+        boolean containsNonEmptyElement = false;
+        boolean containsEmptyTextElement = false;
+        // a map containing the modified text node as key and, as value, the list of newly added nodes (del, ins, and
+        // remaining text node after the replaced fragment)
+        Map<Node, List<Node>> nodeMap = new HashMap<>();
+
+        Node node = XercesUtils.getElementById(document, eVO.getElementId());
+        if (node != null) {
+            int index = 0;
+            int startEVO = eVO.getMatchStartIndex();
+            int endEVO = eVO.getMatchEndIndex();
+            String replaceSegment = replaceSegmentGlobal;
+            NodeList nodeList = node.getChildNodes();
+            for (int i = 0; i < nodeList.getLength(); i++) {
+                node = nodeList.item(i);
+                int length;
+                if(tagsToExclude.contains(node.getNodeName())){
+                    length = 0;
+                } else {
+                    length = matchedElementChildContentLength.get(i);
+                }
+                int indexAtEndOfContent = index + length;
+                String deletedContent = "";
+                if ((node.getNodeType() == Node.TEXT_NODE) && (index < endEVO && indexAtEndOfContent > startEVO)) {
+                    String content = node.getTextContent();
+                    int minReplaceSegmentLength = Math.min(replaceSegment.length(), indexAtEndOfContent - startEVO);
+                    // replace from startEVO till length
+                    String substring = content.substring(0, Math.max(startEVO - index, 0));
+                    String updatedContent = substring + replaceSegment.substring(0, minReplaceSegmentLength);
+                    String textBeforeSearchedFragment = substring;
+                    String updatedContentSecondPart = null;
+                    String updatedContentForEmptyTextValidation = updatedContent;
+                    // tail part: if the search segment part falls within the content, then simply append the remaing content
+                    if (indexAtEndOfContent > endEVO && endEVO > startEVO) {
+                        // when there exist search segment that has been replaced somewhere in the middle i.e, startEVO>0
+                        // but there is still some content left towards the end i.e, length > endEVO
+                        updatedContentSecondPart = content.substring(endEVO - Math.min(startEVO, index));
+                        updatedContentForEmptyTextValidation += updatedContentSecondPart;
+                    }
+                    // record an update to be executed later
+                    // in case the content is empty and as a result the tag as well, then it can also be deleted
+                    if (removeEmptyTags) {
+                        if ((startEVO == 0) && StringUtils.isEmpty(updatedContentForEmptyTextValidation)) {
+                            containsEmptyTextElement = true;
+                        } else if (!StringUtils.isEmpty(updatedContentForEmptyTextValidation)) {
+                            containsNonEmptyElement = true;
+                        }
+                    }
+                    if(node.getParentNode().getNodeName().equalsIgnoreCase(INSERT_TAG)){
+                        node.setTextContent(parseXml(updatedContentForEmptyTextValidation));
+                    }else{
+                        try {
+                            deletedContent = content.substring(startEVO - index, endEVO - index);
+                        }catch(Exception e){
+                            //do nothing
+                        }
+                        this.generateTrackChangesNodes(document, deletedContent, replaceSegmentGlobal, user, nodeMap, node, updatedContentSecondPart);
+                        node.setTextContent(parseXml(textBeforeSearchedFragment));
+                    }
+                    replaceSegment = replaceSegment.substring(minReplaceSegmentLength);
+                    startEVO = indexAtEndOfContent;
+                } else {
+                    containsNonEmptyElement = true;
+                }
+
+                index += length;
+            }
+            // insert in correct order the newly created nodes
+            nodeMap.entrySet().forEach(entry -> {
+                Node parentNode = entry.getKey().getParentNode();
+                final Node nodeRefChild = entry.getKey().getNextSibling();
+                entry.getValue().forEach(child -> {
+                    if (nodeRefChild != null) {
+                        parentNode.insertBefore(child, nodeRefChild);
+                    } else {
+                        parentNode.appendChild(child);
+                    }
+                });
+            });
+            nodeMap.clear();
+        }
+        return containsEmptyTextElement && !containsNonEmptyElement;
+    }
+
+    private void generateTrackChangesNodes(Document document, String deletedContent, String replaceSegmentGlobal,
+                      User user, Map<Node, List<Node>> nodeMap,
+                      Node node, String updatedContentSecondPart) {
+        String userLogin = null;
+        String userName = null;
+        if (user != null){
+            userLogin = user.getLogin();
+            userName = user.getName();
+        }
+        String prefixId = IdGenerator.getPrefixId(XercesUtils.getId(node.getParentNode()));
+
+// del element
+        org.w3c.dom.Element deleteNode =XercesUtils.createElement(document, DELETE_TAG, IdGenerator.generateId(prefixId) ,  deletedContent);
+// ins element
+        org.w3c.dom.Element  insertElement = XercesUtils.createElement(document, INSERT_TAG, IdGenerator.generateId(prefixId), replaceSegmentGlobal);
+        if(userLogin != null && userName!= null) {
+            XercesUtils.addAttribute(deleteNode, "leos:uid", userLogin);
+            XercesUtils.addAttribute(deleteNode, "leos:title",
+                    new StringBuilder(userName).append(" : ").append(ZonedDateTime.now().format(DATE_FORMAT)).toString());
+            XercesUtils.addAttribute(insertElement, "leos:uid", userLogin);
+            XercesUtils.addAttribute(insertElement, "leos:title",
+                    new StringBuilder(userName).append(" : ").append(ZonedDateTime.now().format(DATE_FORMAT)).toString());
+        }
+
+        List<Node> addedElementList = new ArrayList<>();
+        addedElementList.add(deleteNode);
+        addedElementList.add(insertElement);
+// second part of text node
+        Node textNodeSecondPart = null;
+        if(updatedContentSecondPart != null){
+            textNodeSecondPart = document.createTextNode(updatedContentSecondPart);
+            addedElementList.add(textNodeSecondPart);
+        }
+        nodeMap.put(node, addedElementList);
     }
 
     private void removeEmptyElementsAndParents(Document document, Set<String> elementIds) {

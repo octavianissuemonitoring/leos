@@ -1,0 +1,19 @@
+.filters-container {
+  border-right: 1px solid var(--eui-base-color-grey-15);
+  height: 100%;
+}
+
+input[type='checkbox'].eui-input-checkbox:not(.cdk-visually-hidden) + label {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+::ng-deep
+  .cdk-overlay-container
+  .cdk-overlay-pane.mat-tooltip-panel
+  .mat-tooltip:hover {
+  display: none;
+}

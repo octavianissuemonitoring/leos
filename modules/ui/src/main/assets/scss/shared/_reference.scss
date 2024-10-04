@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /**
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -21,12 +21,31 @@ $BLUE_MARINE: #507C90;
         font-weight: normal;
         color: $BLUE_MARINE;
         outline: 1px dotted $BLUE_MARINE;
+        position: relative;
     }
 
     mref[#{"leos\\:broken"}] {
         color: red;
         font-style: italic;
         outline: 1px dotted red;
+        &:hover:before {
+            display: block;
+        }
+        &:before {
+            position: absolute;
+            content: "This Reference link is broken!";
+            top: 50%;
+            transform: translateY(-50%);
+            left: 100%;
+            margin-left: 10px;
+            width: 200px;
+            padding: 5px;
+            border-radius: 10px;
+            background: #474747;
+            color: #fff;
+            text-align: center;
+            display: none;
+        }
         &:after {
             display: inline-block;
             font-style: normal;

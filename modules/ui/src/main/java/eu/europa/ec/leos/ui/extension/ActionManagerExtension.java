@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -20,7 +20,7 @@ import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
 import com.vaadin.annotations.JavaScript;
 import com.vaadin.ui.AbstractComponent;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.web.event.view.document.CancelActionElementRequestEvent;
 import eu.europa.ec.leos.web.support.LeosCacheToken;
 
@@ -60,7 +60,7 @@ public class ActionManagerExtension<T extends AbstractComponent> extends LeosJav
     @Subscribe
     public void cancelActionElement(CancelActionElementRequestEvent event) {
     	LOG.trace("Cancel action element...");
-        callFunction("enableActions", event.getElementId());
+        callFunction("cancelActionElement", event.getElementId());
     }
 
     private String toJsonString(Object o) {

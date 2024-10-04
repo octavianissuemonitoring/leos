@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,16 +13,18 @@
  */
 package eu.europa.ec.leos.services.collection.document;
 
-import eu.europa.ec.leos.cmis.mapping.CmisProperties;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Memorandum;
-import eu.europa.ec.leos.domain.cmis.metadata.MemorandumMetadata;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.metadata.MemorandumMetadata;
+import eu.europa.ec.leos.domain.vo.CloneDocumentMetadataVO;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
+import eu.europa.ec.leos.repository.mapping.RepositoryPropertiesMapper;
 import eu.europa.ec.leos.services.document.MemorandumService;
-import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeProcessor;
+import eu.europa.ec.leos.services.utils.LanguageMapUtils;
 import io.atlassian.fugue.Option;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
@@ -31,7 +33,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
@@ -43,12 +45,15 @@ import static eu.europa.ec.leos.services.support.XmlHelper.XML_DOC_EXT;
 public class MemorandumContextService {
 
     private static final Logger LOG = LoggerFactory.getLogger(MemorandumContextService.class);
+    private static final String MEMORANDUM_PACKAGE_IS_REQUIRED = "Memorandum package is required!";
+    private static final String MEMORANDUM_TEMPLATE_IS_REQUIRED = "Memorandum template is required!";
+    private static final String MEMORANDUM_PURPOSE_IS_REQUIRED = "Memorandum purpose is required!";
+    private static final String MEMORANDUM_METADATA_IS_REQUIRED = "Memorandum metadata is required!";
 
     private final MemorandumService memorandumService;
-    private final XmlContentProcessor xmlContentProcessor;
-
     private final XmlNodeProcessor xmlNodeProcessor;
     private final XmlNodeConfigProcessor xmlNodeConfigProcessor;
+    private final RepositoryPropertiesMapper repositoryPropertiesMapper;
 
     private LeosPackage leosPackage = null;
     private Memorandum memorandum = null;
@@ -57,29 +62,35 @@ public class MemorandumContextService {
     private String milestoneComment;
     private String type = null;
     private String template = null;
+    private boolean eeaRelevance;
+    private boolean cloneProposal = false;
+    private String originRef;
 
     private DocumentVO memoDocument;
 
     private final Map<ContextActionService, String> actionMsgMap;
+    private String language;
+    private boolean translated;
+    private String packageRef = null;
 
     @Autowired
-    MemorandumContextService(MemorandumService memorandumService, XmlContentProcessor xmlContentProcessor, XmlNodeProcessor xmlNodeProcessor,
-            XmlNodeConfigProcessor xmlNodeConfigProcessor) {
+    MemorandumContextService(MemorandumService memorandumService, XmlNodeProcessor xmlNodeProcessor,
+            XmlNodeConfigProcessor xmlNodeConfigProcessor, RepositoryPropertiesMapper repositoryPropertiesMapper) {
         this.memorandumService = memorandumService;
-        this.actionMsgMap = new HashMap<>();
-        this.xmlContentProcessor = xmlContentProcessor;
+        this.actionMsgMap = new EnumMap<>(ContextActionService.class);
         this.xmlNodeProcessor = xmlNodeProcessor;
         this.xmlNodeConfigProcessor = xmlNodeConfigProcessor;
+        this.repositoryPropertiesMapper = repositoryPropertiesMapper;
     }
 
     public void usePackage(LeosPackage leosPackage) {
-        Validate.notNull(leosPackage, "Memorandum package is required!");
+        Validate.notNull(leosPackage, MEMORANDUM_PACKAGE_IS_REQUIRED);
         LOG.trace("Using Memorandum package... [id={}, path={}]", leosPackage.getId(), leosPackage.getPath());
         this.leosPackage = leosPackage;
     }
 
     public void useTemplate(Memorandum memorandum) {
-        Validate.notNull(memorandum, "Memorandum template is required!");
+        Validate.notNull(memorandum, MEMORANDUM_TEMPLATE_IS_REQUIRED);
         LOG.trace("Using Memorandum template... [id={}, name={}]", memorandum.getId(), memorandum.getName());
         this.memorandum = memorandum;
     }
@@ -91,7 +102,7 @@ public class MemorandumContextService {
     }
 
     public void usePurpose(String purpose) {
-        Validate.notNull(purpose, "Memorandum purpose is required!");
+        Validate.notNull(purpose, MEMORANDUM_PURPOSE_IS_REQUIRED);
         LOG.trace("Using Memorandum purpose: {}", purpose);
         this.purpose = purpose;
     }
@@ -123,71 +134,114 @@ public class MemorandumContextService {
         this.template = template;
     }
 
+    public void useEeaRelevance(boolean eeaRelevance) {
+        LOG.trace("Using Proposal eeaRelevance... [eeaRelevance={}]", eeaRelevance);
+        this.eeaRelevance = eeaRelevance;
+    }
+
+    public void useCloneProposal(boolean cloneProposal) {
+        this.cloneProposal = cloneProposal;
+    }
+
+    public void usePackageRef(String packageRef) {
+        this.packageRef = packageRef;
+    }
+
     public Memorandum executeCreateMemorandum() {
         LOG.trace("Executing 'Create Memorandum' use case...");
-        Validate.notNull(leosPackage, "Memorandum package is required!");
-        Validate.notNull(memorandum, "Memorandum template is required!");
+        Validate.notNull(leosPackage, MEMORANDUM_PACKAGE_IS_REQUIRED);
+        Validate.notNull(memorandum, MEMORANDUM_TEMPLATE_IS_REQUIRED);
 
         Option<MemorandumMetadata> metadataOption = memorandum.getMetadata();
-        Validate.isTrue(metadataOption.isDefined(), "Memorandum metadata is required!");
+        Validate.isTrue(metadataOption.isDefined(), MEMORANDUM_METADATA_IS_REQUIRED);
 
-        Validate.notNull(purpose, "Memorandum purpose is required!");
-        MemorandumMetadata metadata = metadataOption.get().withPurpose(purpose).withType(type).withTemplate(template);
+        Validate.notNull(purpose, MEMORANDUM_PURPOSE_IS_REQUIRED);
+        MemorandumMetadata metadata = metadataOption.get()
+                .builder()
+                .withPurpose(purpose)
+                .withType(type)
+                .withTemplate(template)
+                .withPackageRef(packageRef)
+                .build();
 
-        Memorandum memorandumCreated = memorandumService.createMemorandum(memorandum.getId(), leosPackage.getPath(), metadata, actionMsgMap.get(ContextActionService.METADATA_UPDATED), null);
+        Memorandum memorandumCreated = memorandumService.createMemorandum(memorandum.getId(), leosPackage.getPath(), metadata, actionMsgMap.get(ContextActionService.METADATA_UPDATED),
+                getContent(memorandum));
         return memorandumService.createVersion(memorandumCreated.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextActionService.DOCUMENT_CREATED));
     }
 
     public void executeUpdateMemorandum() {
         LOG.trace("Executing 'Update Memorandum' use case...");
 
-        Validate.notNull(leosPackage, "Memorandum package is required!");
-        Memorandum memorandum = memorandumService.findMemorandumByPackagePath(leosPackage.getPath());
-        if (memorandum != null) {
-            Option<MemorandumMetadata> metadataOption = memorandum.getMetadata();
-            Validate.isTrue(metadataOption.isDefined(), "Memorandum metadata is required!");
+        Validate.notNull(leosPackage, MEMORANDUM_PACKAGE_IS_REQUIRED);
+        Memorandum memoByPath = memorandumService.findMemorandumByPackagePath(leosPackage.getPath());
+        if (memoByPath != null) {
+            Option<MemorandumMetadata> metadataOption = memoByPath.getMetadata();
+            Validate.isTrue(metadataOption.isDefined(), MEMORANDUM_METADATA_IS_REQUIRED);
 
-            Validate.notNull(purpose, "Memorandum purpose is required!");
-            MemorandumMetadata metadata = metadataOption.get().withPurpose(purpose);
+            Validate.notNull(purpose, MEMORANDUM_PURPOSE_IS_REQUIRED);
+            MemorandumMetadata metadata = metadataOption.get()
+                    .builder()
+                    .withPurpose(purpose)
+                    .withEeaRelevance(eeaRelevance)
+                    .build();
 
-            memorandumService.updateMemorandum(memorandum, metadata, VersionType.MINOR, actionMsgMap.get(ContextActionService.METADATA_UPDATED));
+            memorandumService.updateMemorandum(memoByPath, metadata, VersionType.MINOR, actionMsgMap.get(ContextActionService.METADATA_UPDATED));
         }
     }
 
     public Memorandum executeImportMemorandum() {
         LOG.trace("Executing 'Import Memorandum' use case...");
-        Validate.notNull(leosPackage, "Memorandum package is required!");
-        Validate.notNull(memorandum, "Memorandum template is required!");
-        Validate.notNull(purpose, "Memorandum purpose is required!");
+        Validate.notNull(leosPackage, MEMORANDUM_PACKAGE_IS_REQUIRED);
+        Validate.notNull(memorandum, MEMORANDUM_TEMPLATE_IS_REQUIRED);
+        Validate.notNull(purpose, MEMORANDUM_PURPOSE_IS_REQUIRED);
         Option<MemorandumMetadata> metadataOption = memorandum.getMetadata();
-        Validate.isTrue(metadataOption.isDefined(), "Memorandum metadata is required!");
+        Validate.isTrue(metadataOption.isDefined(), MEMORANDUM_METADATA_IS_REQUIRED);
 
         String ref = createRefForMemorandum();
-        MemorandumMetadata metadata = metadataOption.get().
-                                        withPurpose(purpose).
-                                        withType(type).
-                                        withTemplate(template).
-                                        withRef(ref);
+
+        MemorandumMetadata metadata = metadataOption.get()
+                .builder()
+                .withPurpose(purpose)
+                .withType(type)
+                .withTemplate(template)
+                .withRef(ref)
+                .withEeaRelevance(eeaRelevance)
+                .withLanguage(language)
+                .withPackageRef(packageRef)
+                .build();
 
         Validate.notNull(memoDocument.getSource(), "Memorandum xml is required!");
         final byte[] updatedSource = xmlNodeProcessor.setValuesInXml(memoDocument.getSource(), createValueMap(metadata),
                 xmlNodeConfigProcessor.getConfig(metadata.getCategory()));
-        Memorandum memorandumCreated = memorandumService.createMemorandumFromContent(leosPackage.getPath(), metadata,
-                actionMsgMap.get(ContextActionService.METADATA_UPDATED), updatedSource, memoDocument.getName());
-        Map<String, Object> memoProperties = new HashMap<>();
-        memoProperties.put(CmisProperties.CLONED_FROM.getId(), memoDocument.getId());
-        memorandumService.updateMemorandum(memorandumCreated.getId(), memoProperties, true);
+        Memorandum memorandumCreated;
+        if (cloneProposal) {
+            CloneDocumentMetadataVO cloneDocumentMetadataVO = new CloneDocumentMetadataVO(memoDocument.getRef(), originRef);
+            memorandumCreated = memorandumService.createClonedMemorandumFromContent(leosPackage.getPath(), metadata, cloneDocumentMetadataVO,
+                    actionMsgMap.get(ContextActionService.METADATA_UPDATED), updatedSource, memoDocument.getName());
+        } else {
+            memorandumCreated = memorandumService.createMemorandumFromContent(leosPackage.getPath(), metadata,
+                    actionMsgMap.get(ContextActionService.METADATA_UPDATED), updatedSource, memoDocument.getName());
+        }
         return memorandumService.createVersion(memorandumCreated.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextActionService.DOCUMENT_CREATED));
     }
 
     private String createRefForMemorandum() {
         Validate.notNull(memoDocument.getSource(), "Memorandum xml is required!");
-        Validate.isTrue(memorandum.getMetadata().isDefined(), "Memorandum metadata is required!");
+        Validate.isTrue(memorandum.getMetadata().isDefined(), MEMORANDUM_METADATA_IS_REQUIRED);
 
-        final String ref = memorandumService.generateMemorandumReference(memorandum.getContent().get().getSource().getBytes(), memorandum.getMetadata().get().getLanguage());
+        String docLanguage = language != null ? language : memoDocument.getLanguage();
+        String ref;
+        if(translated) {
+            ref = LanguageMapUtils.getTranslatedProposalReference(memoDocument.getRef(), docLanguage);
+        } else {
+            ref = memorandumService.generateMemorandumReference(memorandum.getContent().get().getSource().getBytes(), docLanguage);
+        }
         final MemorandumMetadata updatedMemorandumMetadata = memorandum.getMetadata().get()
+                .builder()
                 .withPurpose(purpose)
-                .withRef(ref);
+                .withRef(ref)
+                .withLanguage(language)
+                .build();
 
         memoDocument.setName(ref + XML_DOC_EXT);
         memoDocument.setMetadataDocument(updatedMemorandumMetadata);
@@ -197,21 +251,34 @@ public class MemorandumContextService {
 
 
     public void executeCreateMilestone() {
-        Memorandum memorandum = memorandumService.findMemorandumByPackagePath(leosPackage.getPath());
-        if (memorandum != null) {
-            List<String> milestoneComments = memorandum.getMilestoneComments();
+        Memorandum memobyPath = memorandumService.findMemorandumByPackagePath(leosPackage.getPath());
+        if (memobyPath != null) {
+            List<String> milestoneComments = memobyPath.getMilestoneComments();
             milestoneComments.add(milestoneComment);
-            if (memorandum.getVersionType().equals(VersionType.MAJOR)) {
-                memorandum = memorandumService.updateMemorandumWithMilestoneComments(memorandum.getId(), milestoneComments);
-                LOG.info("Major version {} already present. Updated only milestoneComment for [memorandum={}]", memorandum.getVersionLabel(), memorandum.getId());
+            if (memobyPath.getVersionType().equals(VersionType.MAJOR)) {
+                memobyPath = memorandumService.updateMemorandumWithMilestoneComments(memobyPath.getMetadata().get().getRef(), memobyPath.getId(), milestoneComments);
+                LOG.info("Major version {} already present. Updated only milestoneComment for [memorandum={}]", memobyPath.getVersionLabel(), memobyPath.getId());
             } else {
-                memorandum = memorandumService.updateMemorandumWithMilestoneComments(memorandum, milestoneComments, VersionType.MAJOR, versionComment);
-                LOG.info("Created major version {} for [memorandum={}]", memorandum.getVersionLabel(), memorandum.getId());
+                memobyPath = memorandumService.updateMemorandumWithMilestoneComments(memobyPath, milestoneComments, VersionType.MAJOR, versionComment);
+                LOG.info("Created major version {} for [memorandum={}]", memobyPath.getVersionLabel(), memobyPath.getId());
             }
         }
     }
 
-    public String getUpdatedMemorandumId() {
-        return memorandum.getId();
+    public void useOriginRef(String originRef) {
+        this.originRef = originRef;
+    }
+
+    private byte[] getContent(Memorandum memorandum) {
+        final Content content = memorandum.getContent().getOrError(() -> "Memorandum content is required!");
+        return content.getSource().getBytes();
+    }
+
+    public void useLanguage(String language) {
+        this.language = language;
+    }
+
+    public void useTranslated(boolean translated) {
+        this.translated = translated;
     }
 }

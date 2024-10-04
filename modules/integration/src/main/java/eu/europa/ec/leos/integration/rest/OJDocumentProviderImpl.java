@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -34,11 +34,12 @@ import org.springframework.web.client.RestOperations;
 import java.io.ByteArrayOutputStream;
 import java.net.Authenticator;
 import java.net.PasswordAuthentication;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 @Component
 class OJDocumentProviderImpl implements ExternalDocumentProvider {
-    private static Logger LOG = LoggerFactory.getLogger(OJDocumentProviderImpl.class);
+    private static final Logger LOG = LoggerFactory.getLogger(OJDocumentProviderImpl.class);
 
     @Value("#{integrationProperties['leos.import.oj.url']}")
     private String ojUrl;
@@ -66,8 +67,7 @@ class OJDocumentProviderImpl implements ExternalDocumentProvider {
     @Override
     public String getFormexDocument(String type, int year, int number) {
         final String uriDocument = getOJFormexDocumentUrl(type, year, number);
-        final String formexDocument = uriDocument != null ? getOJFormexDocumentByUrl(uriDocument) : null;
-        return formexDocument;
+        return uriDocument != null ? getOJFormexDocumentByUrl(uriDocument) : null;
     }
 
     String getOJFormexDocumentUrl(String type, int year, int number) {
@@ -99,20 +99,23 @@ class OJDocumentProviderImpl implements ExternalDocumentProvider {
             queryStr.append("}");
             Query query = queryStr.asQuery();
             QueryEngineHTTP qexec = QueryExecutionFactory.createServiceRequest(uri, query);
-            try {
-                LOG.debug("OJ Sparql URL: "+ uri);
+            try(ByteArrayOutputStream outputStream = new ByteArrayOutputStream();) {
+            	String uuid = UUID.randomUUID().toString();
+                LOG.info("Calling OJ with Sparql query at URL: {} with uuid: {}", uri, uuid);
                 qexec.addDefaultGraph("");
                 qexec.addParam("debug", PARAM_DEBUG_VALUE);
                 qexec.addParam("timeout", String.valueOf(PARAM_TIMEOUT_VALUE));
                 qexec.addParam("format", PARAM_FORMAT_VALUE);
+                qexec.addParam("uuid", uuid);
                 qexec.setTimeout(PARAM_TIMEOUT_VALUE, PARAM_TIMEOUT_VALUE);
-                LOG.debug("OJ Sparql Query: {}", qexec.getQuery().toString(qexec.getQuery().getSyntax()));
+                if(LOG.isDebugEnabled()){
+                    LOG.debug("OJ Sparql Query: {}", qexec.getQuery().toString(qexec.getQuery().getSyntax()));
+                }
                 ResultSet results = qexec.execSelect();
-                ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
                 ResultSetFormatter.outputAsJSON(outputStream, results);
                 String json = new String(outputStream.toByteArray());
                 LOG.debug("OJ Sparql Response: {}", json);                
-                LOG.trace("OJ Sparql query executed in {} ms", stopwatch.elapsed(TimeUnit.MILLISECONDS));
+                LOG.info("OJ Sparql query OK,  executed in {} ms", stopwatch.elapsed(TimeUnit.MILLISECONDS));
                 unsetProxy();
                 
                 return getDocumentUrl(json);
@@ -123,7 +126,7 @@ class OJDocumentProviderImpl implements ExternalDocumentProvider {
             throw new RuntimeException("Unable to perform the getOJFormexDocumentUrl operation. Failed calling: " + uri, e);
         }
     }
-    
+
     String getDocumentUrl(String json) {
         String uriDocument = null;
         try {
@@ -145,7 +148,9 @@ class OJDocumentProviderImpl implements ExternalDocumentProvider {
         try {
             setProxy();
             uriDocument = uriDocument + DOC_TYPE;
-            LOG.debug("OJ Formex document url: " + uriDocument);
+            if(LOG.isDebugEnabled()){
+                LOG.debug("OJ Formex document url: {}", uriDocument);
+            }
             formexDocument = restTemplate.getForObject(uriDocument, String.class);
             unsetProxy();
         } catch (Exception e) {
@@ -162,6 +167,7 @@ class OJDocumentProviderImpl implements ExternalDocumentProvider {
             System.setProperty("http.proxyHost", proxyHost);
             System.setProperty("http.proxyPort", proxyPort);
             Authenticator.setDefault(new Authenticator() {
+                @Override
                 protected PasswordAuthentication getPasswordAuthentication() {
                     return new PasswordAuthentication(proxyUsername, proxyPassword.toCharArray());
                 }

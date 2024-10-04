@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -16,20 +16,26 @@ package eu.europa.ec.leos.ui.view.workspace;
 import com.google.common.base.Stopwatch;
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
-import eu.europa.ec.leos.domain.cmis.LeosCategory;
-import eu.europa.ec.leos.domain.cmis.LeosPackage;
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.common.ErrorCode;
 import eu.europa.ec.leos.domain.common.Result;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
+import eu.europa.ec.leos.domain.vo.ErrorVO;
 import eu.europa.ec.leos.domain.vo.ValidationVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.filter.QueryFilter;
 import eu.europa.ec.leos.security.SecurityContext;
+import eu.europa.ec.leos.services.collection.CollectionContextService;
+import eu.europa.ec.leos.services.collection.document.ContextActionService;
 import eu.europa.ec.leos.services.converter.ProposalConverterService;
 import eu.europa.ec.leos.services.document.PostProcessingDocumentService;
+import eu.europa.ec.leos.services.exception.XmlValidationException;
 import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.store.TemplateService;
 import eu.europa.ec.leos.services.store.WorkspaceService;
+import eu.europa.ec.leos.services.support.url.CollectionIdsAndUrlsHolder;
 import eu.europa.ec.leos.services.validation.ValidationService;
 import eu.europa.ec.leos.ui.event.CreateDocumentRequestEvent;
 import eu.europa.ec.leos.ui.event.view.collection.DisplayCollectionEvent;
@@ -51,6 +57,7 @@ import org.springframework.stereotype.Component;
 import javax.inject.Provider;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
@@ -65,6 +72,7 @@ class WorkspacePresenter extends AbstractLeosPresenter {
     private final WorkspaceScreen workspaceScreen;
     private final WorkspaceService workspaceService;
     private final TemplateService templateService;
+    private final Provider<CollectionContextService> proposalContextServiceProvider;
     private final Provider<CollectionContext> proposalContextProvider;
     private final MessageHelper messageHelper;
     private final ValidationService validationService;
@@ -78,6 +86,7 @@ class WorkspacePresenter extends AbstractLeosPresenter {
                        WorkspaceScreen workspaceScreen,
                        WorkspaceService workspaceService,
                        TemplateService templateService,
+                       Provider<CollectionContextService> proposalContextServiceProvider,
                        Provider<CollectionContext> proposalContextProvider,
                        PackageService packageService,
                        MessageHelper messageHelper,
@@ -91,6 +100,7 @@ class WorkspacePresenter extends AbstractLeosPresenter {
         this.workspaceScreen = workspaceScreen;
         this.workspaceService = workspaceService;
         this.templateService = templateService;
+        this.proposalContextServiceProvider = proposalContextServiceProvider;
         this.proposalContextProvider = proposalContextProvider;
         this.messageHelper = messageHelper;
         this.validationService = validationService;
@@ -144,19 +154,22 @@ class WorkspacePresenter extends AbstractLeosPresenter {
     }
 
     @Subscribe
-    void handleCreateDocumentRequest(CreateDocumentRequestEvent event) {
+    void handleCreateDocumentRequest(CreateDocumentRequestEvent event) throws IOException {
         Stopwatch stopwatch = Stopwatch.createStarted();
         LOG.debug("Handling create document request event... [category={}]", event.getDocument().getCategory());
+        List<CatalogItem> catalogItems = templateService.getTemplatesCatalog();
         if (event.getDocument().isUploaded()) {
             //if it has id means that it is an uploaded document.
-            CollectionContext context = proposalContextProvider.get();
+            CollectionContextService context = proposalContextServiceProvider.get();
             context.useDocument(event.getDocument());
+            context.useIdsAndUrlsHolder(new CollectionIdsAndUrlsHolder());
+            context.useCloneProposal(false);
             addTemplateInContext(context, event.getDocument());
-            context.useActionMessage(ContextAction.METADATA_UPDATED, messageHelper.getMessage("operation.document.imported"));
-            context.useActionMessage(ContextAction.ANNEX_BLOCK_UPDATED, messageHelper.getMessage("operation.document.imported"));
-            context.useActionMessage(ContextAction.ANNEX_ADDED, messageHelper.getMessage("collection.block.annex.added"));
-            context.useActionMessage(ContextAction.EXPLANATORY_ADDED, messageHelper.getMessage("collection.block.explanatory.added"));
-            context.useActionMessage(ContextAction.DOCUMENT_CREATED, messageHelper.getMessage("operation.document.created"));
+            context.useActionMessage(ContextActionService.METADATA_UPDATED, messageHelper.getMessage("operation.document.imported"));
+            context.useActionMessage(ContextActionService.ANNEX_BLOCK_UPDATED, messageHelper.getMessage("operation.document.imported"));
+            context.useActionMessage(ContextActionService.ANNEX_ADDED, messageHelper.getMessage("collection.block.annex.added"));
+            context.useActionMessage(ContextActionService.EXPLANATORY_ADDED, messageHelper.getMessage("collection.block.explanatory.added"));
+            context.useActionMessage(ContextActionService.DOCUMENT_CREATED, messageHelper.getMessage("operation.document.created"));
             context.executeImportProposal();
             LOG.info("New document of type {} imported in {} milliseconds ({} sec)", event.getDocument().getCategory(), stopwatch.elapsed(TimeUnit.MILLISECONDS), stopwatch.elapsed(TimeUnit.SECONDS));
         } else if (LeosCategory.PROPOSAL.equals(event.getDocument().getCategory())) {
@@ -168,6 +181,15 @@ class WorkspacePresenter extends AbstractLeosPresenter {
             }
             context.usePurpose(event.getDocument().getMetadata().getDocPurpose());
             context.useEeaRelevance(event.getDocument().getMetadata().getEeaRelevance());
+            if (event.getDocument().getProcedureType() != null) {
+                context.useProcedureType(event.getDocument().getProcedureType());
+            }
+            if (event.getDocument().getActType() != null) {
+                context.useActType(event.getDocument().getActType());
+            }
+            if (event.getDocument().getMetadata().getDocType() != null) {
+                context.useDocType(event.getDocument().getMetadata().getDocType());
+            }
             context.useActionMessage(ContextAction.METADATA_UPDATED, messageHelper.getMessage("operation.metadata.updated"));
             context.useActionMessage(ContextAction.DOCUMENT_CREATED, messageHelper.getMessage("operation.document.created"));
             context.executeCreateProposal();
@@ -196,8 +218,10 @@ class WorkspacePresenter extends AbstractLeosPresenter {
     void validateUploadedDocument(ValidateProposalEvent event) {
         LOG.trace("Validating uploaded document");
         ValidationVO result = new ValidationVO();
-        result.addErrors(validationService.validateDocument(event.getDocumentVO()));
-        workspaceScreen.showValidationResult(result);
+        if(event.getDocumentVO().getId() != null){
+            result.addErrors(validationService.validateDocument(event.getDocumentVO()));
+            workspaceScreen.showValidationResult(result);
+        }
     }
 
     @Subscribe
@@ -209,10 +233,24 @@ class WorkspacePresenter extends AbstractLeosPresenter {
 
     @Subscribe
     void fetchProposalFromFile(FetchProposalFromFileEvent event) {
-        proposalConverterService.createProposalFromLegFile(event.getFile(), event.getDocument(), true);
+        ValidationVO result = new ValidationVO();
+        final List<ErrorVO> errorList = new ArrayList<>();
+        try {
+            proposalConverterService.createProposalFromLegFile(event.getFile(), true);
+        } catch (XmlValidationException e) {
+            LOG.error("Xml validation error occurred while creating proposal from leg file: {}", e);
+            errorList.add(new ErrorVO(e.getErrorCode(), e.getMessage()));
+            result.addErrors(errorList);
+            workspaceScreen.showValidationResult(result);
+        } catch (Exception e) {
+            LOG.error("Error error occurred while creating proposal from leg file: {}", e);
+            errorList.add(new ErrorVO(ErrorCode.EXCEPTION, e.getMessage()));
+            result.addErrors(errorList);
+            workspaceScreen.showValidationResult(result);
+        }
     }
 
-    private void addTemplateInContext(CollectionContext context, DocumentVO documentVO) {
+    private void addTemplateInContext(CollectionContextService context, DocumentVO documentVO) {
         context.useTemplate(documentVO.getMetadata().getDocTemplate());
         if (documentVO.getChildDocuments() != null) {
             for (DocumentVO docChild : documentVO.getChildDocuments()) {

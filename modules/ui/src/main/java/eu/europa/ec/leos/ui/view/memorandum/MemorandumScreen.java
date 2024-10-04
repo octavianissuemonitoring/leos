@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -14,9 +14,9 @@
 package eu.europa.ec.leos.ui.view.memorandum;
 
 import com.vaadin.server.StreamResource;
-import eu.europa.ec.leos.domain.cmis.document.LegDocument;
-import eu.europa.ec.leos.domain.cmis.document.Memorandum;
-import eu.europa.ec.leos.domain.cmis.metadata.LeosMetadata;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
+import eu.europa.ec.leos.domain.repository.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.domain.vo.SearchMatchVO;
 import eu.europa.ec.leos.model.action.ContributionVO;
@@ -27,12 +27,13 @@ import eu.europa.ec.leos.ui.view.ComparisonDisplayMode;
 import eu.europa.ec.leos.ui.view.TriFunction;
 import eu.europa.ec.leos.vo.coedition.CoEditionVO;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.web.event.view.document.CheckElementCoEditionEvent.Action;
 import eu.europa.ec.leos.web.model.VersionInfoVO;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -41,11 +42,11 @@ interface MemorandumScreen {
 
     void setTitle(String title);
 
-    void setContent(String content);
+    void setContent(String content, boolean trackChangesEnabled);
 
     void refreshElementEditor(String elementId, String elementTagName, String elementContent);
 
-    void showElementEditor(String elementId, String elementTagName, String element);
+    void showElementEditor(String elementId, String elementTagName, String element, List<LeosPermission> permissions);
 
     void setUserGuidance(String guidance);
 
@@ -98,7 +99,9 @@ interface MemorandumScreen {
     
     void showVersion(String versionContent, String versionInfo);
 
-    void showRevision(String versionContent, String contributionStatus, ContributionVO contributionVO, List<TocItem> tocItemList);
+    void showRevision(String versionContent, ContributionVO contributionVO, List<TocItem> tocItemList, List<LeosPermission> permissionsForRevision, List<LeosPermission> permissionsForOriginal);
+
+    void showRevisionWithSidebar(String versionContent, ContributionVO contributionVO, List<TocItem> tocItemList, String temporaryAnnotationsId, List<LeosPermission> permissionsForRevision, List<LeosPermission> permissionsForOriginal);
 
     void disableMergePane();
 
@@ -126,4 +129,8 @@ interface MemorandumScreen {
     void refineSearch(Long searchId, int matchedIndex, boolean isReplaced);
 
     boolean isCoverPageVisible();
+
+    Optional<ContributionVO> findContributionAndShowTab(String revisionVersion);
+
+    void initTrackChanges(String proposalRef);
 }

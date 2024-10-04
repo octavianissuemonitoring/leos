@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -19,8 +19,11 @@ define(function leosTransformerPluginModule(require) {
 
     // load module dependencies
     var pluginTools = require("plugins/pluginTools");
+    var numberModule = require("plugins/leosNumber/listItemNumberModule");
+    var UTILS = require("core/leosUtils");
 
     var pluginName = "leosTransformer";
+    var ORDERED_LIST_SELECTOR = "ol[data-akn-name='aknOrderedList']";
 
     var pluginDefinition = {
         init: function init(editor) {
@@ -36,6 +39,7 @@ define(function leosTransformerPluginModule(require) {
 
             editor.on("toDataFormat", function(evt) {
                 var fragment = evt.data.dataValue;
+                _removeEmptyElements(fragment);
                 var transformer = transformerStamp();
                 transformer.transform({
                     transformationConfigResolver: editor.LEOS.profile.transformationConfigResolver,
@@ -45,6 +49,65 @@ define(function leosTransformerPluginModule(require) {
             }, null, null, 14);
         }
     };
+
+    function _removeEmptyElements(fragment){
+        // fragment is CKEDITOR.htmlParser.element
+        var htmlElement = fragment.getOuterHtml();
+        var eventDataAsObj = _cleanElements(htmlElement);
+        var toHtml = eventDataAsObj.html();
+        fragment.setHtml(toHtml);
+    }
+
+    function _cleanElements(data) {
+        var eventDataAsObject = $(data);
+        var elementsToRemove =  eventDataAsObject
+            .find("li, p[data-akn-id], h2[data-akn-heading-id], p[data-akn-num-id], p[data-akn-element='subparagraph']")
+            .find("*").addBack().filter(function() {
+                return UTILS.isEmptyElement(this);
+            });
+
+        elementsToRemove.each(_checkEmptyAndRemove);
+
+        /*
+        - empty node is the last point of a List removing it means removing also the List.
+        - the list contains an intro subparagraph remove it outside the list structure
+        */
+        eventDataAsObject.find("ol[data-akn-name='aknOrderedList']").each(function( index, elem ){
+            if (this.childElementCount == 1 && this.childNodes[0].getAttribute("data-akn-element") !== "point"){
+                for (var i = 0; i < this.firstChild.childNodes.length; i++){
+                    this.parentElement.appendChild(this.firstChild.childNodes[i]);
+                }
+                this.remove();
+            }
+        });
+
+       resetNumberingOrderedList(eventDataAsObject);
+       return eventDataAsObject;
+    }
+
+    function _checkEmptyAndRemove(index, elem){
+        // do not delete if it is the last editable element in the CKEditor
+        // if LI and it has attribute 'refersto', do not delete it
+        var isPBeforeTable = $(elem).is('p') && $(elem).prev().is('table');
+        var isGrandParentAnnexList = $(elem).parent().parent().attr('data-akn-name') === 'aknAnnexList';
+        isPBeforeTable = isPBeforeTable && !isGrandParentAnnexList;
+        if (($(elem).parents('table').length === 0) && !$(elem).attr("refersto") && !isPBeforeTable &&
+            UTILS.isEmptyElement(elem) && ($.trim($(elem).text()) === '')) {
+            var parent = $(elem).parent();
+            $(elem).remove();
+            _checkEmptyAndRemove(0, parent);
+        }
+    }
+
+    function resetNumberingOrderedList(eventDataAsObject) {
+        var elementWithoutAutoNum = eventDataAsObject.find('article[data-akn-attr-autonumbering=false]');
+        var orderedLists = eventDataAsObject.find(ORDERED_LIST_SELECTOR);
+        if (elementWithoutAutoNum && elementWithoutAutoNum.length > 0) {
+            numberModule.updateNumbersByDefault(orderedLists);
+        } else {
+            numberModule.updateNumbers(orderedLists);
+        }
+    }
 
     pluginTools.addPlugin(pluginName, pluginDefinition);
 

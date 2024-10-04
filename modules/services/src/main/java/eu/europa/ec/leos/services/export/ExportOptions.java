@@ -1,7 +1,7 @@
 package eu.europa.ec.leos.services.export;
 
-import eu.europa.ec.leos.domain.cmis.document.Bill;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.document.Bill;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 
 import java.util.List;
 
@@ -12,6 +12,7 @@ public abstract class ExportOptions {
     protected ExportVersions exportVersions;
     protected Output exportOutput;
     protected boolean withAnnotations;
+    protected boolean withFeedbackAnnotations;
     protected boolean withFilteredAnnotations;
     protected String filteredAnnotations;
     protected Class fileType;
@@ -24,6 +25,9 @@ public abstract class ExportOptions {
     protected String printStyle;
     protected boolean withSuggestions = true;
     protected boolean withAnonymization = false;
+    protected boolean withTrackChangesAnonymization = false;
+    protected boolean withAutoNumbering = true;
+    protected boolean withRenditions = true;
 
     public boolean isWithCoverPage() {
         return withCoverPage;
@@ -168,11 +172,37 @@ public abstract class ExportOptions {
         return withAnonymization;
     }
 
+    public void setWithTrackChangesAnonymization(boolean withTrackChangesAnonymization) {
+        this.withTrackChangesAnonymization = withTrackChangesAnonymization;
+    }
+
+    public boolean isWithTrackChangesAnonymization() {
+        return withTrackChangesAnonymization;
+    }
+
     public void setWithSuggestions(boolean withSuggestions) {
         this.withSuggestions = withSuggestions;
     }
 
     public boolean isWithSuggestions() {
         return withSuggestions;
+    }
+
+    public boolean isWithAutoNumbering() { return withAutoNumbering; }
+
+    public boolean isWithFeedbackAnnotations() {
+        return withFeedbackAnnotations;
+    }
+
+    public void setWithFeedbackAnnotations(boolean withFeedbackAnnotations) {
+        this.withFeedbackAnnotations = withFeedbackAnnotations;
+    }
+
+    public boolean isWithRenditions() {
+        return withRenditions;
+    }
+
+    public void setWithRenditions(boolean withRenditions) {
+        this.withRenditions = withRenditions;
     }
 }

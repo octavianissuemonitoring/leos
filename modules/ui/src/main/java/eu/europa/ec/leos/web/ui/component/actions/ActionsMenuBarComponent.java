@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -27,12 +27,12 @@ public abstract class ActionsMenuBarComponent extends MenuBar {
     private static final long serialVersionUID = -1111730147519706141L;
     private static final Logger LOG = LoggerFactory.getLogger(ActionsMenuBarComponent.class);
 
-    protected MessageHelper messageHelper;
-    protected EventBus eventBus;
+    protected transient MessageHelper messageHelper;
+    protected transient EventBus eventBus;
     protected MenuItem mainMenuItem;
     protected ThemeResource theme;
     
-    public ActionsMenuBarComponent(final MessageHelper messageHelper, final EventBus eventBus, ThemeResource theme) {
+    protected ActionsMenuBarComponent(final MessageHelper messageHelper, final EventBus eventBus, ThemeResource theme) {
         this.messageHelper = messageHelper;
         this.eventBus = eventBus;
         this.theme = theme;

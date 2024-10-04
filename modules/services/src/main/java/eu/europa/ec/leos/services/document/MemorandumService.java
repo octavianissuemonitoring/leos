@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,11 +13,12 @@
  */
 package eu.europa.ec.leos.services.document;
 
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Memorandum;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
-import eu.europa.ec.leos.domain.cmis.metadata.MemorandumMetadata;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.metadata.MemorandumMetadata;
 import eu.europa.ec.leos.domain.common.TocMode;
+import eu.europa.ec.leos.domain.vo.CloneDocumentMetadataVO;
 import eu.europa.ec.leos.model.action.VersionVO;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 
@@ -30,6 +31,8 @@ public interface MemorandumService {
 
     Memorandum createMemorandumFromContent(String path, MemorandumMetadata metadata, String actionMsg, byte[] content, String name);
 
+    Memorandum createClonedMemorandumFromContent(String path, MemorandumMetadata metadata, CloneDocumentMetadataVO cloneDocumentMetadataVO, String actionMsg, byte[] content, String name);
+
     Memorandum findMemorandum(String id, boolean latest);
     
     Memorandum findMemorandumVersion(String id);
@@ -41,15 +44,17 @@ public interface MemorandumService {
 
     Memorandum updateMemorandum(Memorandum memorandum, MemorandumMetadata metadata, VersionType versionType, String comment);
 
-    Memorandum updateMemorandum(String memorandumId, MemorandumMetadata metadata);
+    Memorandum updateMemorandum(String ref, String memorandumId, MemorandumMetadata metadata);
 
-    Memorandum updateMemorandum(String id, Map<String, Object> properties, boolean latest);
+    Memorandum updateMemorandum(String ref, String id, Map<String, Object> properties, boolean latest);
 
     Memorandum updateMemorandum(Memorandum memorandum, byte[] updatedMemorandumContent, String comment);
 
+    Memorandum updateMemorandum(String id, byte[] updatedMemorandumContent);
+
     Memorandum updateMemorandumWithMilestoneComments(Memorandum memorandum, List<String> milestoneComments, VersionType versionType, String comment);
 
-    Memorandum updateMemorandumWithMilestoneComments(String memorandumId, List<String> milestoneComments);
+    Memorandum updateMemorandumWithMilestoneComments(String ref, String memorandumId, List<String> milestoneComments);
 
     List<TableOfContentItemVO> getTableOfContent(Memorandum document, TocMode mode);
 
@@ -59,7 +64,7 @@ public interface MemorandumService {
 
     Memorandum findMemorandumByRef(String ref);
     
-    List<VersionVO> getAllVersions(String id, String documentId);
+    List<VersionVO> getAllVersions(String id, String documentId, int pageIndex, int pageSize);
     
     List<Memorandum> findAllMinorsForIntermediate(String docRef, String currIntVersion, int startIndex, int maxResults);
     
@@ -76,6 +81,4 @@ public interface MemorandumService {
     XmlDocument findFirstVersion(String ref);
 
     String generateMemorandumReference(byte[] content, String language);
-
-    String generateMemorandumReference(String templateId, byte[] content, String language);
 }

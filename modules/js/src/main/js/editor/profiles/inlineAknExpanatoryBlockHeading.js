@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -50,11 +50,14 @@ define(function aknInlineAknExpanatoryBlockHeadingProfileModule(require) {
     plugins.push(require("plugins/leosBase64Image/leosBase64ImagePlugin"));
     plugins.push(require("plugins/leosImageResize/leosImageResizePlugin"));
     plugins.push(require("plugins/leosSpecialChar/leosSpecialCharPlugin"));
+    plugins.push(require("plugins/leosHierarchicalElementShiftEnterHandler/leosHierarchicalElementShiftEnterHandler"));
+    plugins.push(require("plugins/leosElementSplitHandler/leosElementSplitHandlerPlugin"));
     plugins.push(require("plugins/leosPreventElementDeletion/leosPreventElementDeletionPlugin"));
     plugins.push(require("plugins/leosSpellChecker/leosSpellCheckerPlugin"));
     plugins.push(require("plugins/leosPreventSelectAll/leosPreventSelectAllPlugin"));
     plugins.push(require("plugins/aknBlockHeading/aknBlockHeadingPlugin"));
 	plugins.push(require("plugins/leosPaste/leosPastePlugin"));
+    plugins.push(require("plugins/leosTextHighlight/leosTextHighlightPlugin"));
 
     var pluginNames=[];
     var specificConfig={};
@@ -80,7 +83,7 @@ define(function aknInlineAknExpanatoryBlockHeadingProfileModule(require) {
         // comma-separated list of plugins to be loaded
         plugins: "toolbar,wysiwygarea,elementspath," +
                  "clipboard,undo,basicstyles,enterkey," + "indent," +
-                 "specialchar,table,tableresize,tabletools,tableselection,button,dialog,dialogui,contextmenu,menubutton,widget,pastetext",
+                 "specialchar,table,tableresize,tabletools,tableselection,button,dialog,dialogui,contextmenu,menubutton,widget,pastetext,colorbutton",
         // comma-separated list of toolbar button names that must not be rendered
         removeButtons: "Strike,TextColor,PasteText",
         // comma-separated list of additional plugins to be loaded
@@ -94,30 +97,36 @@ define(function aknInlineAknExpanatoryBlockHeadingProfileModule(require) {
         // LEOS-2887 removing tooltip title 
         title: false,
         // toolbar groups arrangement, optimised for a single toolbar row
-        toolbarGroups : [ {
-            name : "save"
+        toolbar : [ {
+            name : "save",
+            items: [ 'leosInlineSave' , 'leosInlineSaveClose', 'leosInlineCancel' ]
         }, {
             name : "clipboard",
-            groups : [ "clipboard", "undo" ]
-        }, {
-            name : "editing",
-            groups : [ "selection", "spellchecker" ]
+            items: [ 'Cut', 'Copy', 'Paste', '-', 'Undo', 'Redo' ]
         }, {
             name : "basicstyles",
-            groups : [ "basicstyles", "cleanup" ]
+            items: [ 'Bold', 'Italic', 'Underline', 'Subscript', 'Strike', 'Superscript', 'TransformTextSwitcher' ]
         }, {
             name : "paragraph",
-            groups : [ "unumberedList", "indent" ]
+            items : [ "leosBulletList", "leosIndentList", "leosNumberedList", "leosCrossHeadingPoint" ]
         }, {
-            name: "ref"      //Toolbar group containing Authorial Note button
+            name: "ref",
+            items : [ "authorialNoteWidget", "LeosCrossReference" ]      //Toolbar group containing Authorial Note button
         },'/', {
-            name : "align"
+            name : "align",
+            items : [ "JustifyLeft", "JustifyCenter", "JustifyRight" ]
         }, {
-            name: "insert"
+            name: "insert",
+            items: [ "Mathjax", "Table", "SpecialChar", "base64image", "leosHierarchicalElementShiftEnterHandler" ]
         }, {
-            name : "tools"    //Toolbar group containing show blocks
+            name : "tools",
+            items: [ "LeosShowBlocks" ]    //Toolbar group containing show blocks
         }, {
-            name : "mode"       //Toolbar group containing Source button
+            name : "mode",
+            items: [ "Sourcedialog" ]       //Toolbar group containing Source button
+        }, {
+            name : "colors",
+            items: [ "BGColor" ]
         } ]
     };
     // adding the specific configs coming from the plugins.

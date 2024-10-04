@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -19,5 +19,31 @@ public class MergeContributionState extends LeosJavaScriptExtensionState {
 
     private static final long serialVersionUID = 1L;
 
-    public String tocItemsJsonArray;
+    private String tocItemsJsonArray;
+    private boolean canAccept;
+    private boolean canReject;
+
+    public String getTocItemsJsonArray() {
+        return tocItemsJsonArray;
+    }
+
+    public void setTocItemsJsonArray(String tocItemsJsonArray) {
+        this.tocItemsJsonArray = tocItemsJsonArray;
+    }
+
+    public boolean isCanAccept() {
+        return canAccept;
+    }
+
+    public void setCanAccept(boolean canAccept) {
+        this.canAccept = canAccept;
+    }
+
+    public boolean isCanReject() {
+        return canReject;
+    }
+
+    public void setCanReject(boolean canReject) {
+        this.canReject = canReject;
+    }
 }

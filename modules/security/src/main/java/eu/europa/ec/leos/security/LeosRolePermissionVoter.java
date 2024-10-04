@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,8 +13,6 @@
  */
 package eu.europa.ec.leos.security;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.ConfigAttribute;
 import org.springframework.security.access.vote.RoleVoter;
@@ -26,7 +24,6 @@ import java.util.*;
 
 @Component
 class LeosRolePermissionVoter extends RoleVoter {
-    private static final Logger LOG = LoggerFactory.getLogger(LeosRolePermissionVoter.class);
 
     @Autowired
     LeosPermissionAuthorityMap authorityMap;

@@ -1,17 +1,21 @@
 package eu.europa.ec.leos.services.processor;
 
-import eu.europa.ec.leos.domain.cmis.Content;
-import eu.europa.ec.leos.domain.cmis.common.VersionType;
-import eu.europa.ec.leos.domain.cmis.document.Explanatory;
-import eu.europa.ec.leos.domain.cmis.metadata.ExplanatoryMetadata;
+import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Explanatory;
+import eu.europa.ec.leos.domain.repository.metadata.ExplanatoryMetadata;
 import eu.europa.ec.leos.i18n.LanguageHelper;
 import eu.europa.ec.leos.i18n.MandateMessageHelper;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.user.Collaborator;
+import eu.europa.ec.leos.repository.store.ConfigurationRepository;
 import eu.europa.ec.leos.services.clone.CloneContext;
 import eu.europa.ec.leos.services.compare.ContentComparatorService;
 import eu.europa.ec.leos.services.document.DocumentContentService;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
+import eu.europa.ec.leos.services.structure.lang.LanguageGroupService;
+import eu.europa.ec.leos.services.structure.lang.LanguageMapHolder;
 import eu.europa.ec.leos.services.support.XPathCatalog;
 import eu.europa.ec.leos.services.template.TemplateStructureService;
 import eu.europa.ec.leos.services.numbering.NumberProcessorHandler;
@@ -29,12 +33,13 @@ import eu.europa.ec.leos.services.numbering.processor.NumberProcessorParagraphAn
 import eu.europa.ec.leos.services.numbering.processor.NumberProcessorDefault;
 import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessorMandate;
-import eu.europa.ec.leos.services.toc.StructureContext;
-import eu.europa.ec.leos.services.toc.StructureServiceImpl;
+import eu.europa.ec.leos.services.structure.StructureContext;
+import eu.europa.ec.leos.services.structure.StructureServiceImpl;
+import eu.europa.ec.leos.services.tracking.TrackChangesContext;
 import eu.europa.ec.leos.services.util.TestUtils;
 import eu.europa.ec.leos.test.support.LeosTest;
-import eu.europa.ec.leos.vo.toc.NumberingConfig;
-import eu.europa.ec.leos.vo.toc.TocItem;
+import eu.europa.ec.leos.vo.structure.NumberingConfig;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import io.atlassian.fugue.Option;
 import org.junit.Before;
 import org.junit.Test;
@@ -51,13 +56,16 @@ import javax.inject.Provider;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static eu.europa.ec.leos.services.util.TestUtils.squeezeXmlAndRemoveAllNS;
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 public class ExplanatoryProcessorImplTest extends LeosTest {
@@ -74,6 +82,10 @@ public class ExplanatoryProcessorImplTest extends LeosTest {
     protected LanguageHelper languageHelper;
     @InjectMocks
     protected MessageHelper messageHelper = Mockito.spy(getMessageHelper());
+    @Mock
+    private eu.europa.ec.leos.security.SecurityContext leosSecurityContext;
+
+    private TrackChangesContext trackChangesContext = new TrackChangesContext();
 
     protected MessageHelper getMessageHelper() {
         ApplicationContext applicationContext = new ClassPathXmlApplicationContext("test-servicesContext.xml");
@@ -84,8 +96,8 @@ public class ExplanatoryProcessorImplTest extends LeosTest {
     @Mock
     private StructureContext structureContext;
 
-    @Mock
-    private XPathCatalog xPathCatalog;
+    @InjectMocks
+    private XPathCatalog xPathCatalog = spy(new XPathCatalog());
 
     @Mock
     private DocumentContentService documentContentService;
@@ -108,11 +120,11 @@ public class ExplanatoryProcessorImplTest extends LeosTest {
     protected NumberConfigFactory numberConfigFactory = Mockito.spy(new NumberConfigFactory());
     @InjectMocks
     protected NumberProcessorHandler numberProcessorHandler = new NumberProcessorHandlerProposal();
-    private NumberProcessor numberProcessorArticle = new NumberProcessorArticle(messageHelper, numberProcessorHandler);
-    private NumberProcessor numberProcessorPoint = new NumberProcessorParagraphAndPoint(messageHelper, numberProcessorHandler);
-    private NumberProcessor numberProcessorDefault = new NumberProcessorDefault(messageHelper, numberProcessorHandler);
-    private NumberProcessorDepthBased numberProcessorDepthBasedDefault = new NumberProcessorDepthBasedDefault(messageHelper, numberProcessorHandler);
-    private NumberProcessorDepthBased numberProcessorLevel = new NumberProcessorLevel(messageHelper, numberProcessorHandler);
+    private NumberProcessor numberProcessorArticle = new NumberProcessorArticle(messageHelper, numberProcessorHandler, leosSecurityContext, trackChangesContext);
+    private NumberProcessor numberProcessorPoint = new NumberProcessorParagraphAndPoint(messageHelper, numberProcessorHandler, leosSecurityContext, trackChangesContext);
+    private NumberProcessor numberProcessorDefault = new NumberProcessorDefault(messageHelper, numberProcessorHandler, leosSecurityContext, trackChangesContext);
+    private NumberProcessorDepthBased numberProcessorDepthBasedDefault = new NumberProcessorDepthBasedDefault(messageHelper, numberProcessorHandler, leosSecurityContext, trackChangesContext);
+    private NumberProcessorDepthBased numberProcessorLevel = new NumberProcessorLevel(messageHelper, numberProcessorHandler, leosSecurityContext, trackChangesContext);
     @InjectMocks
     protected List<NumberProcessor> numberProcessors = Mockito.spy(Stream.of(numberProcessorArticle,
             numberProcessorPoint,
@@ -121,27 +133,46 @@ public class ExplanatoryProcessorImplTest extends LeosTest {
     protected List<NumberProcessorDepthBased> numberProcessorsDepthBased = Mockito.spy(Stream.of(numberProcessorDepthBasedDefault, numberProcessorLevel).collect(Collectors.toList()));
     protected NumberService numberService;
     protected ExplanatoryProcessorImpl explanatoryProcessorImpl;
+    @Mock
+    private ConfigurationRepository configurationRepository;
+    protected LanguageMapHolder languageMapHolder;
+    protected LanguageGroupService languageGroupService;
+    @InjectMocks
+    protected DocumentLanguageContext documentLanguageContext = Mockito.spy(new DocumentLanguageContext());
 
     private String docTemplate;
     private List<TocItem> tocItems;
     private List<NumberingConfig> numberingConfigs;
+    protected Map<String, List<String>> languageMap = new HashMap<>();
 
     protected final static String PREFIX_CONTENT_PROCESSOR = "/contentProcessor";
 
     @Before
     public void setUp() {
         super.setup();
+
+        languageMap.put("greek", Arrays.asList("el"));
+        languageMap.put("latin", Arrays.asList("cs", "da", "de", "en", "es", "et", "fi", "fr", "ga", "hr", "hu", "it", "lt", "lv", "mt", "nl", "pl", "pt", "ro", "sk", "sl", "sv"));
+        languageMap.put("cyrillic", Arrays.asList("bg"));
+        documentLanguageContext.setDocumentLanguage("en");
+        languageMapHolder = Mockito.spy(new LanguageMapHolder());
+        languageGroupService = Mockito.spy(new LanguageGroupService(configurationRepository, languageMapHolder));
+
+        //populate language map
+        languageMapHolder.loadLanguageMap(languageMap);
         
         docTemplate = "CE-001";
         byte[] bytesFile = TestUtils.getFileContent("/structure-test-explanatory-CN.xml");
         when(templateStructureService.getStructure(docTemplate)).thenReturn(bytesFile);
-        ReflectionTestUtils.setField(structureServiceImpl, "structureSchema", "toc/schema/structure_1.xsd");
+        ReflectionTestUtils.setField(structureServiceImpl, "structureSchema", "schema/structure/structure_1.xsd");
         
         tocItems = structureServiceImpl.getTocItems(docTemplate);
         numberingConfigs = structureServiceImpl.getNumberingConfigs(docTemplate);
 
-        numberService = new NumberServiceMandate(xmlContentProcessor, structureContextProvider, numberProcessorHandler, parentChildConverter);
-        explanatoryProcessorImpl = new ExplanatoryProcessorImpl(xmlContentProcessor, numberService, elementProcessor, structureContextProvider, tableOfContentProcessor, messageHelper);
+        numberService = new NumberServiceMandate(xmlContentProcessor, structureContextProvider, numberProcessorHandler,
+                parentChildConverter, documentLanguageContext);
+        explanatoryProcessorImpl = new ExplanatoryProcessorImpl(xmlContentProcessor, numberService, elementProcessor, structureContextProvider,
+                tableOfContentProcessor, messageHelper, documentLanguageContext);
         ReflectionTestUtils.setField(numberProcessorHandler, "numberConfigFactory", numberConfigFactory);
         ReflectionTestUtils.setField(numberProcessorHandler, "numberProcessorsDepthBased", numberProcessorsDepthBased);
         ReflectionTestUtils.setField(numberProcessorHandler, "numberProcessors", numberProcessors);
@@ -149,6 +180,7 @@ public class ExplanatoryProcessorImplTest extends LeosTest {
         when(structureContextProvider.get()).thenReturn(structureContext);
         when(structureContext.getTocItems()).thenReturn(tocItems);
         when(structureContext.getNumberingConfigs()).thenReturn(numberingConfigs);
+        when(leosSecurityContext.getUserName()).thenReturn("jane");
     }
     
     @Test
@@ -222,6 +254,6 @@ public class ExplanatoryProcessorImplTest extends LeosTest {
         collaborators.add(new Collaborator("test", "OWNER", "SG"));
         return new Explanatory("555", "EXPL_COUNCIL", "test", Instant.now(), "test", Instant.now(),
                 "", "", "", "", VersionType.MINOR, false, "", collaborators, Arrays.asList(""),
-                Option.some(content), Option.some(explanatoryMetadata));
+                Option.some(content), null, false, Option.some(explanatoryMetadata), false);
     }
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright 2017 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -17,7 +17,7 @@ define(function testAknCitationPlugin(require) {
     var aknCitationPluginToTest = require("plugins/aknCitation/aknCitationPlugin");
     
     describe("Unit tests for plugins/aknCitationPlugin", function() {
-        var transformationConfigForCitation = '{"akn":"citation","html":"p","attr":[{"akn":"xml:id","html":"id"},{"akn":"leos:origin","html":"data-origin"},{"akn":"refersTo","html":"data-refersto"},{"akn":"leos:editable","html":"data-akn-attr-editable"},{"akn":"leos:softuser","html":"data-akn-attr-softuser"},{"akn":"leos:softdate","html":"data-akn-attr-softdate"},{"html":"data-akn-name=citation"}],"sub":{"akn":"mp","html":"p","attr":[{"akn":"xml:id","html":"data-akn-mp-id"},{"akn":"leos:origin","html":"data-mp-origin"}],"sub":{"akn":"text","html":"p/text"}}}';
+        var transformationConfigForCitation = '{"akn":"citation","html":"p","attr":[{"akn":"xml:id","html":"id"},{"akn":"leos:origin","html":"data-origin"},{"akn":"refersTo","html":"data-refersto"},{"akn":"leos:editable","html":"data-akn-attr-editable"},{"akn":"leos:softuser","html":"data-akn-attr-softuser"},{"akn":"leos:softdate","html":"data-akn-attr-softdate"},{"html":"data-akn-name=citation"},{"akn":"leos:action","html":"data-akn-action"},{"akn":"leos:uid","html":"data-akn-uid"},{"akn":"leos:title","html":"title"}],"sub":{"akn":"mp","html":"p","attr":[{"akn":"xml:id","html":"data-akn-mp-id"},{"akn":"leos:origin","html":"data-mp-origin"}],"sub":{"akn":"text","html":"p/text"}}}';
 
         it("Tests if transformation config is valid.", function() {
             expect(JSON.stringify(aknCitationPluginToTest.transformationConfig)).toEqual(transformationConfigForCitation);

@@ -1,5 +1,5 @@
 /*
- * Copyright 2021 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -18,30 +18,20 @@ import eu.europa.ec.leos.services.compare.vo.Element;
 import eu.europa.ec.leos.services.support.XercesUtils;
 import eu.europa.ec.leos.services.support.XmlHelper;
 import org.apache.commons.lang.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-import static eu.europa.ec.leos.services.support.XmlHelper.AKNBODY;
-import static eu.europa.ec.leos.services.support.XmlHelper.AKOMANTOSO;
-import static eu.europa.ec.leos.services.support.XmlHelper.BILL;
-import static eu.europa.ec.leos.services.support.XmlHelper.CITATIONS;
-import static eu.europa.ec.leos.services.support.XmlHelper.CONCLUSIONS;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_ACTION_ATTR;
-import static eu.europa.ec.leos.services.support.XmlHelper.PREAMBLE;
-import static eu.europa.ec.leos.services.support.XmlHelper.PREFACE;
-import static eu.europa.ec.leos.services.support.XmlHelper.RECITALS;
+import static eu.europa.ec.leos.services.support.XmlHelper.LIST;
 import static eu.europa.ec.leos.services.support.XercesUtils.hasChildTextNode;
+import static eu.europa.ec.leos.services.support.XmlHelper.SUBPARAGRAPH;
 
 public class ComparisonHelper {
-
-    private static final Logger LOG = LoggerFactory.getLogger(ComparisonHelper.class);
+    private ComparisonHelper() {
+    }
 
     public static Element buildElement(Node node, Map<String, Integer> hmIndex, Map<String, Element> elementsMap) {
         String tagName = node.getNodeName();
@@ -52,8 +42,7 @@ public class ComparisonHelper {
         Integer nodeIndex = hmIndex.get(tagName);
 
         boolean hasText = hasChildTextNode(node);
-//        String innerText = getTextForSimilarityMatch(tagId, tagName, node);
-        String innerText = "";  // TODO: This value is not used. TODO check if getTextForSimilarityMatch() is really needed
+        String innerText = "";  // TO DO: This value is not used. TO DO check if getTextForSimilarityMatch() is really needed
         List<Element> children = new ArrayList<>();
         List<Node> childrenNodes = XercesUtils.getChildren(node);
         for (int i = 0; i < childrenNodes.size(); i++) {
@@ -75,11 +64,27 @@ public class ComparisonHelper {
         boolean isElementContentEqual = false;
         if ((context.getOldElement() != null) && (context.getNewElement() != null)) {
             isElementContentEqual = (context.getOldElement().getNode()).isEqualNode(context.getNewElement().getNode());
-            if (context.getThreeWayDiff() && (context.getIntermediateElement() != null)) {
+            if (Boolean.TRUE.equals(context.getThreeWayDiff()) && (context.getIntermediateElement() != null)) {
                 isElementContentEqual = isElementContentEqual && (context.getIntermediateElement().getNode()).isEqualNode(context.getNewElement().getNode());
+            }
+            if (isElementContentEqual
+                    && (isListIntroAndFirstSubpoint(context.getOldElement()) && isListIntroAndFirstSubpoint(context.getNewElement()))) {
+                isElementContentEqual = (context.getOldElement().getParent().getParent().getNode()).isEqualNode(context.getNewElement().getParent().getParent().getNode());
+                if (Boolean.TRUE.equals(context.getThreeWayDiff()) && (context.getIntermediateElement() != null)) {
+                    isElementContentEqual = isElementContentEqual && (context.getIntermediateElement().getParent().getParent().getNode()).isEqualNode(context.getNewElement().getParent().getParent().getNode());
+                }
             }
         }
         return isElementContentEqual;
+    }
+
+    public static boolean isListIntroAndFirstSubpoint(Element element) {
+        if (isListIntro(element)) {
+            int indexOfList = element.getParent().getParent().getChildren().indexOf(element.getParent());
+            Element firstChild = element.getParent().getParent().getChildren().get(0);
+            return (indexOfList == 0 || (indexOfList == 1 && is(firstChild, XmlHelper.NUM)));
+        }
+        return false;
     }
 
     public static boolean withPlaceholderPrefix(Node node, String placeholderPrefix) {
@@ -91,4 +96,49 @@ public class ComparisonHelper {
         return XercesUtils.containsAttributeWithValue(node, LEOS_SOFT_ACTION_ATTR, softActionType.getSoftAction());
     }
 
+    public static boolean isElementTransformedFrom(Node node, String attrName, String attrValue) {
+        Node foundNode = XercesUtils.getNodeContainingAttributeValue(node, attrName, attrValue);
+        return foundNode != null;
+    }
+
+    public static boolean is(Element element, String tagName) {
+        return element != null && element.getTagName().equalsIgnoreCase(tagName);
+    }
+
+    public static boolean isListIntro(Element element) {
+        return (element != null
+                && is(element,SUBPARAGRAPH)
+                && element.getParent().getTagName().equals(LIST)
+                && element.getParent().getChildren().indexOf(element) == 0);
+    }
+
+    public static boolean isListWrapper(Element element) {
+        return element != null
+            && is(element, SUBPARAGRAPH)
+            && is(element.getParent(), LIST)
+            && element.getParent().getChildren().indexOf(element) == element.getParent().getChildren().size() - 1;
+    }
+
+    public static Element getListWrapper(Element element) {
+        if (is(element, LIST)) {
+            List<Element> children = element.getChildren();
+            return !children.isEmpty() && is(children.get(children.size()-1), SUBPARAGRAPH) ? children.get(children.size()-1) : null;
+        }
+        return null;
+    }
+
+    public static Element getListIntro(Element element) {
+        if (is(element, LIST)) {
+            List<Element> children = element.getChildren();
+            return !children.isEmpty() && is(children.get(0), SUBPARAGRAPH) ? children.get(0) : null;
+        }
+        return null;
+    }
+
+    public static boolean isSoftDeletedOrSoftMovedTo(Element element) {
+        return element != null && element.getNode() != null
+                && (isSoftAction(element.getNode(), SoftActionType.DELETE)
+                || isSoftAction(element.getNode(), SoftActionType.MOVE_TO)
+                || isSoftAction(element.getNode(), SoftActionType.DELETE_TRANSFORM));
+    }
 }

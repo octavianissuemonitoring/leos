@@ -1,5 +1,5 @@
 /*
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -30,7 +30,7 @@ import eu.europa.ec.leos.model.user.User;
 @Service
 public class LeosSecuritySAMLUserService implements SAMLUserDetailsService {
 
-    final private SecurityUserProvider userProvider;
+    private final SecurityUserProvider userProvider;
 
     @Autowired
     public LeosSecuritySAMLUserService(SecurityUserProvider userProvider) {
@@ -42,12 +42,10 @@ public class LeosSecuritySAMLUserService implements SAMLUserDetailsService {
         try {
             User user = userProvider.getUserByLogin(credential.getNameID().getValue());
             AuthenticatedUser authenticatedUser = new AuthenticatedUser(user);
-            List<GrantedAuthority> allRoles = new ArrayList<GrantedAuthority>();
+            List<GrantedAuthority> allRoles = new ArrayList<>();
             if (user instanceof SecurityUser) {
                 List<String> leosRoles = ((SecurityUser) user).getRoles();
-                leosRoles.forEach(auth -> {
-                 allRoles.add(new SimpleGrantedAuthority(auth));
-                });
+                leosRoles.forEach(auth -> allRoles.add(new SimpleGrantedAuthority(auth)));
             }
             authenticatedUser.setAuthorities(allRoles);
             return authenticatedUser;

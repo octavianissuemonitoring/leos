@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -13,18 +13,23 @@
  */
 package eu.europa.ec.leos.services.document;
 
-import eu.europa.ec.leos.domain.cmis.document.Proposal;
-import eu.europa.ec.leos.domain.cmis.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.clone.CloneContext;
+import eu.europa.ec.leos.services.collection.CollectionContextService;
 import eu.europa.ec.leos.services.compare.ContentComparatorContext;
 import eu.europa.ec.leos.services.compare.ContentComparatorService;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
+import eu.europa.ec.leos.services.processor.node.XmlNodeProcessor;
+import eu.europa.ec.leos.services.store.XmlDocumentService;
 import eu.europa.ec.leos.services.support.XPathCatalog;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import javax.inject.Provider;
+import java.util.Properties;
 
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.ATTR_NAME;
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.CONTENT_ADDED_CLASS;
@@ -35,22 +40,28 @@ import static eu.europa.ec.leos.services.compare.ContentComparatorService.CONTEN
 public class DocumentContentServiceProposalImpl extends DocumentContentServiceImpl {
 
     private CloneContext cloneContext;
+    private Properties applicationProperties;
 
     @Autowired
     public DocumentContentServiceProposalImpl(TransformationService transformationService,
                                               ContentComparatorService compareService, AnnexService annexService, BillService billService,
-                                              MemorandumService memorandumService, ProposalService proposalService, XmlContentProcessor xmlContentProcessor,
-                                              CloneContext cloneContext, XPathCatalog xPathCatalog) {
-        super(transformationService, compareService, annexService, billService, memorandumService, null, proposalService,
-                xmlContentProcessor, xPathCatalog);
+                                              MemorandumService memorandumService, ProposalService proposalService, FinancialStatementService financialStatementService,
+                                              XmlContentProcessor xmlContentProcessor, XmlDocumentService xmlDocumentService,
+                                              XmlNodeProcessor xmlNodeProcessor,
+                                              CloneContext cloneContext, XPathCatalog xPathCatalog,
+                                              Properties applicationProperties, Provider<CollectionContextService> proposalContextProvider) {
+        super(transformationService, compareService, annexService, billService, memorandumService, null, financialStatementService, proposalService,
+                xmlContentProcessor, xmlDocumentService, xmlNodeProcessor, xPathCatalog, proposalContextProvider);
         this.cloneContext = cloneContext;
+        this.applicationProperties = applicationProperties;
     }
 
     @Override
     public String toEditableContent(XmlDocument xmlDocument, String contextPath, SecurityContext securityContext, byte[] coverPageContent) {
-        if(isCloneProposal()) {
+        boolean cloneComparisonEnabled = Boolean.valueOf(applicationProperties.getProperty("leos.clone.comparison.enabled"));
+        if (isCloneProposal() && cloneComparisonEnabled) {
             String[] contentsToCompare = getContentsToCompare(xmlDocument, contextPath, securityContext, coverPageContent);
-            if(contentsToCompare != null) {
+            if (contentsToCompare != null) {
                 switch (contentsToCompare.length) {
                     case 2:
                         String currentDocumentEditableXml = contentsToCompare[0];
@@ -82,13 +93,12 @@ public class DocumentContentServiceProposalImpl extends DocumentContentServiceIm
         return true;
     }
 
-    @Override
-    public boolean isCouncilExplanatoryComparisonRequired(byte[] contentBytes) {
-        return false;
+    public boolean isProposalComparisonRequired(byte[] contentBytes) {
+        return true;
     }
 
-
-    public boolean isProposalComparisonRequired(byte[] contentBytes) {
+    @Override
+    public boolean isFinancialStatementComparisonRequired(byte[] contentBytes) {
         return true;
     }
 

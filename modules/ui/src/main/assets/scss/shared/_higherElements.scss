@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /**
- * Copyright 2019 European Commission
+ * Copyright 2024 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -76,11 +76,6 @@
     }
     
     //    AKN signature styles
-    conclusions {
-        display: block;
-        padding-top: 20pt; // extra spacing for improved readability
-    }
-    
     signature {
         display: inline-block;
         padding: 16pt 45pt;
@@ -115,7 +110,8 @@
     }
 
     block {
-        @extend %paddedText;
+        padding-top: 6pt;
+        padding-bottom: 6pt;
         display: block;
     }
 
