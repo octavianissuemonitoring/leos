@@ -1,4 +1,4 @@
-FROM maven:3.6.3-jdk-8
+FROM code.europa.eu:4567/leos/core/image-for-tests:1.0.3
 WORKDIR /app
 RUN mkdir /app/core/tools/user-repo/web/target/classes/
 RUN mkdir /app/core/tools/repository/config/target/generated-config/
