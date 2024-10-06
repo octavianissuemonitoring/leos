@@ -12,13 +12,11 @@ ADD ./core/modules/config/target/generated-config/*.* /app/core/modules/config/t
 ADD ./core/modules/web/target/*.war /app/core/modules/web/target/
 ADD ./core/tools/repository/web/target/*.war /app/core/tools/repository/web/target/
 ADD ./core/tools/user-repo/web/target/*.war /app/core/tools/user-repo/web/target/
+EXPOSE 8080 9095 9097
 WORKDIR /app/core/tools/user-repo/web
-RUN mvn spring-boot:run -Dspring-boot.run.profiles=h2 &
+CMD ["mvn", "spring-boot:run -Dspring-boot.run.profiles=h2 &"]
 WORKDIR /app/core/tools/user-repo/web
-RUN mvn spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &
+CMD ["mvn", "spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &"]
 WORKDIR /app/core/modules/web
-RUN mvn jetty:run-war &
+CMD ["mvn", "jetty:run-war &"]
 RUN sleep 40
-EXPOSE 8080
-EXPOSE 9095
-EXPOSE 9097
