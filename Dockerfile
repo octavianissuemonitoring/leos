@@ -1,4 +1,4 @@
-FROM maven:3.8-openjdk-8
+FROM public.ecr.aws/docker/library/maven:3.6.3-openjdk-8
 WORKDIR /app
 RUN mkdir /app/core/tools/user-repo/web/target/classes/
 RUN mkdir /app/core/tools/repository/config/target/generated-config/
