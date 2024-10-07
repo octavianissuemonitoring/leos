@@ -1,12 +1,14 @@
 FROM public.ecr.aws/docker/library/maven:3.6.3-openjdk-8
 WORKDIR /app
-#RUN mkdir -p /app/core
+RUN mkdir -p /app/core
 #RUN mkdir -p /app/core/tools/user-repo/web/target/classes/
 #RUN mkdir -p /app/core/tools/repository/web/target/
 #RUN mkdir -p /app/core/tools/repository/config/target/generated-config/
 RUN mkdir -p /app/core/modules/web/target/
 RUN mkdir -p /app/core/modules/config/target/generated-config/
-#ADD ./*.* /app/core
+ADD . /app/core
+WORKDIR /app/core
+RUN mvn clean install
 #ADD ./core/tools/user-repo/web/target/*.war /app/core/tools/user-repo/web/target/
 #ADD ./core/tools/user-repo/web/target/classes/*.* /app/core/tools/user-repo/web/target/classes/
 #ADD ./core/tools/repository/web/target/*.war /app/core/tools/repository/web/target/
