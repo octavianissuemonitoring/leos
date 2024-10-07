@@ -34,5 +34,5 @@ EXPOSE 8080
 #WORKDIR /app/core/tools/repository/web
 #CMD ["mvn", "spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &"]
 WORKDIR /app/core/modules/web
-CMD ["mvn", "jetty:run-war &"]
+CMD ["mvn", "jetty:run-war"]
 RUN sleep 40
