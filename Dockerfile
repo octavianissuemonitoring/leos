@@ -26,11 +26,11 @@ ADD ./core/modules/config/target/generated-config/*.* /app/core/modules/config/t
 #WORKDIR /app/core/modules/web
 #RUN mvn jetty:run-war &
 #RUN sleep 40
-EXPOSE 8080 9095 9097
-WORKDIR /app/core/tools/user-repo/web
-CMD ["mvn", "spring-boot:run -Dspring-boot.run.profiles=h2 &"]
-WORKDIR /app/core/tools/repository/web
-CMD ["mvn", "spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &"]
+EXPOSE 8080
+#WORKDIR /app/core/tools/user-repo/web
+#CMD ["mvn", "spring-boot:run -Dspring-boot.run.profiles=h2 &"]
+#WORKDIR /app/core/tools/repository/web
+#CMD ["mvn", "spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &"]
 WORKDIR /app/core/modules/web
 CMD ["mvn", "jetty:run-war &"]
 RUN sleep 40
