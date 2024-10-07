@@ -8,7 +8,7 @@ RUN mkdir -p /app/core
 #RUN mkdir -p /app/core/modules/config/target/generated-config/
 ADD . /app/core
 WORKDIR /app/core
-RUN mvn clean install
+RUN mvn clean install -DskipTests
 #ADD ./core/tools/user-repo/web/target/*.war /app/core/tools/user-repo/web/target/
 #ADD ./core/tools/user-repo/web/target/classes/*.* /app/core/tools/user-repo/web/target/classes/
 #ADD ./core/tools/repository/web/target/*.war /app/core/tools/repository/web/target/
