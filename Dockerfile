@@ -15,10 +15,10 @@ RUN mvn clean install -DskipTests
 #ADD ./core/tools/repository/config/target/generated-config/*.* /app/core/tools/repository/config/target/generated-config/
 #ADD ./modules/web/target/*.war /app/core/modules/web/target/
 #ADD ./modules/config/target/generated-config/*.* /app/core/modules/config/target/generated-config/
-#WORKDIR /app/core/tools/user-repo
-#RUN mvn clean install
-#WORKDIR /app/core/tools/repository
-#RUN mvn clean install
+WORKDIR /app/core/tools/user-repo
+RUN mvn clean install -DskipTests
+WORKDIR /app/core/tools/repository
+RUN mvn clean install -DskipTests
 #WORKDIR /app/core
 #RUN mvn clean install
 #WORKDIR /app/core/tools/user-repo/web
@@ -28,11 +28,11 @@ RUN mvn clean install -DskipTests
 #WORKDIR /app/core/modules/web
 #RUN mvn jetty:run-war &
 #RUN sleep 40
-EXPOSE 8080
-#WORKDIR /app/core/tools/user-repo/web
-#CMD ["mvn", "spring-boot:run -Dspring-boot.run.profiles=h2 &"]
-#WORKDIR /app/core/tools/repository/web
-#CMD ["mvn", "spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &"]
+EXPOSE 8080 9095 9097
+WORKDIR /app/core/tools/user-repo/web
+CMD ["mvn", "spring-boot:run", "--args=--spring-boot.run.profiles='h2'"]
+WORKDIR /app/core/tools/repository/web
+CMD ["mvn", "spring-boot:run", "--args=--spring-boot.run.directories='../config/target/generated-config'"]
 WORKDIR /app/core/modules/web
 CMD ["mvn", "jetty:run-war"]
 RUN sleep 40
