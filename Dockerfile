@@ -38,9 +38,9 @@ EXPOSE 8080 9095 9097
 #RUN sleep 40
 
 RUN echo '#!/bin/bash\n\
-mvn -f /app/core/tools/user-repo/web spring-boot:run -Dspring-boot.run.profiles=h2 &\n\
-mvn -f /app/core/tools/repository/web spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &\n\
-mvn -f /app/core/modules/web jetty:run-war\n' > /app/start.sh
+mvn -f /app/core/tools/user-repo/web/pom.xml spring-boot:run -Dspring-boot.run.profiles=h2 &\n\
+mvn -f /app/core/tools/repository/web/pom.xml spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &\n\
+mvn -f /app/core/modules/web/pom.xml jetty:run-war\n' > /app/start.sh
 
 # Give execution permission to the script
 RUN chmod +x /app/start.sh
