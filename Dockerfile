@@ -28,6 +28,7 @@ RUN mvn clean install
 #WORKDIR /app/core/modules/web
 #RUN mvn jetty:run-war &
 #RUN sleep 40
+WORKDIR /app/core/modules/web
 EXPOSE 8080 9095 9097
 #WORKDIR /app/core/tools/user-repo/web
 #CMD ["mvn", "spring-boot:run", "--args=--spring-boot.run.profiles='h2'"]
@@ -39,7 +40,7 @@ EXPOSE 8080 9095 9097
 
 RUN echo '#!/bin/bash\n\
 mvn -f /app/core/tools/user-repo/web/pom.xml spring-boot:run -Dspring-boot.run.profiles=h2 &\n\
-mvn -f /app/core/tools/repository/web/pom.xml spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &\n\
+mvn -f /app/core/tools/repository/web/pom.xml spring-boot:run -Dspring-boot.run.directories=/app/core/tools/repository/config/target/generated-config &\n\
 mvn -f /app/core/modules/web/pom.xml jetty:run-war\n' > /app/start.sh
 
 # Give execution permission to the script
