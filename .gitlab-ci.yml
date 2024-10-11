@@ -16,7 +16,7 @@ variables:
 app-build:
   stage: build
   script:
-    - mvn clean install- DskipTests -e -q
+    - mvn clean install -DskipTests -e -q
     - cd $CI_PROJECT_DIR/tools/user-repo
     - mvn clean install -q
     - cd $CI_PROJECT_DIR/tools/repository
