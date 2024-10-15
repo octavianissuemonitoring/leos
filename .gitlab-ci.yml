@@ -1,5 +1,5 @@
 stages:
-  - build
+#  - build
   - deploy
   - test
 
@@ -11,28 +11,28 @@ variables:
   npm_config_cache: '$CI_PROJECT_DIR/$CI_MERGE_REQUEST_ID/.npm'
   CYPRESS_CACHE_FOLDER: '$CI_PROJECT_DIR/$CI_MERGE_REQUEST_ID/cache/Cypress'
 
-java-build:
-  stage: build
-  image: code.europa.eu:4567/leos/core/image-for-tests:1.0.2
-  script:
-    - cd $CI_PROJECT_DIR/tools/user-repo
-    - mvn clean install -DskipTests
-    - cd $CI_PROJECT_DIR/tools/repository
-    - mvn clean install -DskipTests
-    - cd $CI_PROJECT_DIR
-    - mvn clean install -DskipTests
-  artifacts:
-    expire_in: 1 day
-    when: always
-    paths:
-      - pom.xml
-      - "**/target"
-  #      - "**/package-lock.json"
-  #      - "**/yarn.lock"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_PIPELINE_SOURCE == "web"
-    - if: $CI_PIPELINE_SOURCE == "schedule"
+#java-build:
+#  stage: build
+#  image: code.europa.eu:4567/leos/core/image-for-tests:1.0.2
+#  script:
+#    - cd $CI_PROJECT_DIR/tools/user-repo
+#    - mvn clean install -DskipTests
+#    - cd $CI_PROJECT_DIR/tools/repository
+#    - mvn clean install -DskipTests
+#    - cd $CI_PROJECT_DIR
+#    - mvn clean install -DskipTests
+#  artifacts:
+#    expire_in: 1 day
+#    when: always
+#    paths:
+#      - pom.xml
+#      - "**/target"
+#  #      - "**/package-lock.json"
+#  #      - "**/yarn.lock"
+#  rules:
+#    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+#    - if: $CI_PIPELINE_SOURCE == "web"
+#    - if: $CI_PIPELINE_SOURCE == "schedule"
 
 deployApp:
   stage: deploy
@@ -47,6 +47,12 @@ deployApp:
     - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
       when: never
   script:
+    - cd $CI_PROJECT_DIR/tools/user-repo
+    - mvn clean install -DskipTests
+    - cd $CI_PROJECT_DIR/tools/repository
+    - mvn clean install -DskipTests
+    - cd $CI_PROJECT_DIR
+    - mvn clean install -DskipTests
     - cd $CI_PROJECT_DIR/tools/user-repo/web
     - mvn spring-boot:run -Dspring-boot.run.profiles=h2 &
     - cd $CI_PROJECT_DIR/tools/repository/web
