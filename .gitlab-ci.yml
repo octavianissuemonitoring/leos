@@ -25,7 +25,7 @@ java-build:
     expire_in: 1 day
     when: always
     paths:
-      #      - pom.xml
+      - pom.xml
       - "**/target"
   #      - "**/package-lock.json"
   #      - "**/yarn.lock"
