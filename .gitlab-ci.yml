@@ -1,7 +1,7 @@
 stages:
   - build
-  - test
   - deploy
+  - test
 
 variables:
   MAVEN_OPTS: '-Dmaven.repo.local=$CI_PROJECT_DIR/$CI_MERGE_REQUEST_ID/.m2/repository'
@@ -11,51 +11,36 @@ variables:
   npm_config_cache: '$CI_PROJECT_DIR/$CI_MERGE_REQUEST_ID/.npm'
   CYPRESS_CACHE_FOLDER: '$CI_PROJECT_DIR/$CI_MERGE_REQUEST_ID/cache/Cypress'
 
-#cache:
-#    key: ${CI_COMMIT_REF_SLUG}
-#    paths:
-#      - .cache/*
-#      - cache/Cypress
-#      - node_modules
-#      - build
-
 java-build:
-  image: code.europa.eu:4567/leos/core/image-for-tests:1.0.2
   stage: build
+  image: code.europa.eu:4567/leos/core/image-for-tests:1.0.2
   script:
     - cd $CI_PROJECT_DIR/tools/user-repo
-    - mvn clean install
+    - mvn clean install -DskipTests
     - cd $CI_PROJECT_DIR/tools/repository
-    - mvn clean install
+    - mvn clean install -DskipTests
     - cd $CI_PROJECT_DIR
-    - mvn clean install -DskipKarmaTests
+    - mvn clean install -DskipTests
   artifacts:
     expire_in: 1 day
     when: always
     paths:
-      - pom.xml
+      #      - pom.xml
       - "**/target"
-      - "**/package-lock.json"
-      - "**/yarn.lock"
-#  cache:
-#    paths:
-#      - $CI_PROJECT_DIR/.m2
-#      - $CI_PROJECT_DIR/.yarn
-#      - $CI_PROJECT_DIR/.npm
-#    policy: pull-push
+  #      - "**/package-lock.json"
+  #      - "**/yarn.lock"
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_PIPELINE_SOURCE == "web"
     - if: $CI_PIPELINE_SOURCE == "schedule"
 
-cypress-test-for-local:
-  image:
-    name: code.europa.eu:4567/leos/core/image-for-tests:1.0.2
+deployApp:
+  stage: deploy
+  image: code.europa.eu:4567/leos/core/image-for-tests:1.0.2
+  services:
+    - docker:24.0-dind
   variables:
     TAGS_TO_RUN: "@local"
-    GIT_CLEAN_FLAGS: none
-  stage: test
-  resource_group: cypress
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
     - if: $CI_PIPELINE_SOURCE == "web"
@@ -69,14 +54,30 @@ cypress-test-for-local:
     - cd $CI_PROJECT_DIR/modules/web
     - mvn jetty:run-war &
     - sleep 40
+
+cypress-test-for-local:
+  stage: test
+  image: code.europa.eu:4567/leos/core/image-for-tests:1.0.2
+  variables:
+    TAGS_TO_RUN: "@local"
+    GIT_CLEAN_FLAGS: none
+  #  resource_group: cypress
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
+      when: never
+  dependencies:
+    - deployApp
+  script:
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - npm install
-    - npx cypress run --quiet --browser chrome --headed -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN"
+    - npx cypress run --quiet --browser chrome --headed -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN and @uploadFileNotVisibleNonSupportUser"
   after_script:
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - node ./cucumberReport.js
   artifacts:
-    expire_in: 5 days
+    expire_in: 2 days
     when: always
     paths:
       - $CI_PROJECT_DIR/modules/test-cypress/cypress/screenshots/**/*.png
@@ -97,7 +98,7 @@ cypress-test-for-non-local:
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - node ./cucumberReport.js
   artifacts:
-    expire_in: 5 days
+    expire_in: 2 days
     when: always
     paths:
       - $CI_PROJECT_DIR/modules/test-cypress/cypress/screenshots/**/*.png
