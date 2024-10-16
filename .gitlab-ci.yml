@@ -10,6 +10,7 @@ variables:
   GIT_CLEAN_FLAGS: -ffdx -e .yarn -e .m2/repository -e .npm
   npm_config_cache: '$CI_PROJECT_DIR/$CI_MERGE_REQUEST_ID/.npm'
   CYPRESS_CACHE_FOLDER: '$CI_PROJECT_DIR/$CI_MERGE_REQUEST_ID/cache/Cypress'
+  DOCKER_DRIVER: overlay2
 
 #java-build:
 #  stage: build
@@ -38,7 +39,7 @@ deployApp:
   stage: deploy
   image: code.europa.eu:4567/leos/core/image-for-tests:1.0.2
   services:
-    - docker:24.0-dind
+    - docker:dind
   variables:
     TAGS_TO_RUN: "@local"
   rules:
@@ -47,11 +48,10 @@ deployApp:
     - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
       when: never
   script:
+    - mvn clean install -DskipTests
     - cd $CI_PROJECT_DIR/tools/user-repo
     - mvn clean install -DskipTests
     - cd $CI_PROJECT_DIR/tools/repository
-    - mvn clean install -DskipTests
-    - cd $CI_PROJECT_DIR
     - mvn clean install -DskipTests
     - cd $CI_PROJECT_DIR/tools/user-repo/web
     - mvn spring-boot:run -Dspring-boot.run.profiles=h2 &
@@ -64,9 +64,11 @@ deployApp:
 cypress-test-for-local:
   stage: test
   image: code.europa.eu:4567/leos/core/image-for-tests:1.0.2
+  services:
+    - docker:dind
   variables:
     TAGS_TO_RUN: "@local"
-    GIT_CLEAN_FLAGS: none
+#    GIT_CLEAN_FLAGS: none
   #  resource_group: cypress
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
