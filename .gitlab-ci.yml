@@ -85,6 +85,8 @@ cypress-test-for-local:
   dependencies:
     - deployApp
   script:
+    - apt update
+    - apt install curl -y
     - curl http://jane:demo@localhost:8080/leos-pilot/ui
 #    - cd $CI_PROJECT_DIR/modules/test-cypress
 #    - npm install
