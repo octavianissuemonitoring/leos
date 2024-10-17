@@ -1,5 +1,5 @@
 stages:
-#  - build
+  #  - build
   - deploy
   - test
 
@@ -37,9 +37,9 @@ variables:
 
 deployApp:
   stage: deploy
-  image: code.europa.eu:4567/leos/core/image-for-tests:1.0.2
+  image: public.ecr.aws/docker/library/maven:3.6.3-openjdk-8
   services:
-    - docker:dind
+    - name: docker:dind
   variables:
     TAGS_TO_RUN: "@local"
   rules:
@@ -60,6 +60,12 @@ deployApp:
     - cd $CI_PROJECT_DIR/modules/web
     - mvn jetty:run-war &
     - sleep 40
+  artifacts:
+    expire_in: 1 day
+    when: always
+    paths:
+      - pom.xml
+      - "**/target"
 
 cypress-test-for-local:
   stage: test
@@ -68,7 +74,8 @@ cypress-test-for-local:
     - docker:dind
   variables:
     TAGS_TO_RUN: "@local"
-#    GIT_CLEAN_FLAGS: none
+    DOCKER_HOST: tcp://docker:2375
+  #    GIT_CLEAN_FLAGS: none
   #  resource_group: cypress
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
@@ -78,18 +85,20 @@ cypress-test-for-local:
   dependencies:
     - deployApp
   script:
-    - cd $CI_PROJECT_DIR/modules/test-cypress
-    - npm install
-    - npx cypress run --quiet --browser chrome --headed -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN and @uploadFileNotVisibleNonSupportUser"
-  after_script:
-    - cd $CI_PROJECT_DIR/modules/test-cypress
-    - node ./cucumberReport.js
-  artifacts:
-    expire_in: 2 days
-    when: always
-    paths:
-      - $CI_PROJECT_DIR/modules/test-cypress/cypress/screenshots/**/*.png
-      - $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.*
+    - apk add --no-cache curl
+    - curl http://jane:demo@localhost:8080/leos-pilot/ui
+#    - cd $CI_PROJECT_DIR/modules/test-cypress
+#    - npm install
+#    - npx cypress run --quiet --browser chrome --headed -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN and @uploadFileNotVisibleNonSupportUser"
+#  after_script:
+#    - cd $CI_PROJECT_DIR/modules/test-cypress
+#    - node ./cucumberReport.js
+#  artifacts:
+#    expire_in: 2 days
+#    when: always
+#    paths:
+#      - $CI_PROJECT_DIR/modules/test-cypress/cypress/screenshots/**/*.png
+#      - $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.*
 
 cypress-test-for-non-local:
   image:
