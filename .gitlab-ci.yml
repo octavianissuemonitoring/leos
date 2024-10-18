@@ -11,8 +11,9 @@ variables:
   npm_config_cache: '$CI_PROJECT_DIR/$CI_MERGE_REQUEST_ID/.npm'
   CYPRESS_CACHE_FOLDER: '$CI_PROJECT_DIR/$CI_MERGE_REQUEST_ID/cache/Cypress'
   DOCKER_DRIVER: overlay2
-  DOCKER_HOST: tcp://docker:2375/
-  DOCKER_TLS_CERTDIR: ""
+  DOCKER_TLS_CERTDIR: "/certs"
+  DOCKER_HOST: "tcp://docker:2376"
+  DOCKER_TLS_VERIFY: 1
 
 #java-build:
 #  stage: build
@@ -39,7 +40,7 @@ variables:
 
 deployApp:
   stage: deploy
-  image: public.ecr.aws/docker/library/maven:3.6.3-openjdk-8
+  image: docker:latest
   services:
     - name: docker:dind
       alias: docker
@@ -51,21 +52,23 @@ deployApp:
     - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
       when: never
   script:
-    - mvn clean install
-    - cd $CI_PROJECT_DIR/tools/user-repo
-    - mvn clean install
-    - cd $CI_PROJECT_DIR/tools/repository
-    - mvn clean install
-    - cd $CI_PROJECT_DIR/tools/user-repo/web
-    - mvn spring-boot:run -Dspring-boot.run.profiles=h2 &
-    - cd $CI_PROJECT_DIR/tools/repository/web
-    - mvn spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &
-    - cd $CI_PROJECT_DIR/modules/web
-    - mvn jetty:run-war &
+    - docker build -f Dockerfile -t leos .
+    - docker run --name leos -itd -p 8080:8080 -p 9095:9095 -p 9097:9097 leos
+#    - mvn clean install
+#    - cd $CI_PROJECT_DIR/tools/user-repo
+#    - mvn clean install
+#    - cd $CI_PROJECT_DIR/tools/repository
+#    - mvn clean install
+#    - cd $CI_PROJECT_DIR/tools/user-repo/web
+#    - mvn spring-boot:run -Dspring-boot.run.profiles=h2 &
+#    - cd $CI_PROJECT_DIR/tools/repository/web
+#    - mvn spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &
+#    - cd $CI_PROJECT_DIR/modules/web
+#    - mvn jetty:run-war &
     - sleep 40
     - apt update
     - apt install curl -y
-    - curl -I http://jane:demo@docker:8080/leos-pilot/ui
+    - curl -I http://jane:demo@localhost:8080/leos-pilot/ui
   artifacts:
     expire_in: 1 day
     when: always
@@ -93,6 +96,7 @@ cypress-test-for-local:
   script:
     - apt update
     - apt install curl -y
+    - curl http://jane:demo@localhost:8080/leos-pilot/ui
     - curl http://jane:demo@docker:8080/leos-pilot/ui
 #    - cd $CI_PROJECT_DIR/modules/test-cypress
 #    - npm install
