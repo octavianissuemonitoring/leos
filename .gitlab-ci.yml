@@ -51,7 +51,6 @@ deployApp:
     - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
       when: never
   script:
-    - docker --version
     - mvn clean install
     - cd $CI_PROJECT_DIR/tools/user-repo
     - mvn clean install
