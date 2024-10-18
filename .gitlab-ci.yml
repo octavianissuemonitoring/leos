@@ -64,6 +64,7 @@ deployApp:
 #    - cd $CI_PROJECT_DIR/modules/web
 #    - mvn jetty:run-war &
     - sleep 40
+    - apt-get update && apt-get install -y curl
     - curl http://jane:demo@localhost:8080/leos-pilot/ui
   artifacts:
     expire_in: 1 day
