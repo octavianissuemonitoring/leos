@@ -50,7 +50,7 @@ deployApp:
     - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
       when: never
   script:
-    - docker build --log-opt max-size=10m -f Dockerfile -t leos .
+    - docker build -f Dockerfile -t leos .
     - docker run --name leos -itd -p 8080:8080 -p 9095:9095 -p 9097:9097 leos
 #    - mvn clean install
 #    - cd $CI_PROJECT_DIR/tools/user-repo
