@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <?xml-stylesheet type="text/css" href="renditions/html/css/bill.css"?>
 <akomaNtoso xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0" xmlns:leos="urn:eu:europa:ec:leos" xmlns:xml="http://www.w3.org/XML/1998/namespace">
-	<bill name="RQDEC">
-		<meta>
-			<identification source="~CJ">
-				<FRBRWork>
-					<FRBRthis value=""/>
-					<FRBRuri value=""/>
-					<FRBRdate date="2999-01-01" name=""/>
-					<FRBRauthor href=""/>
+    <bill name="RQDEC">
+        <meta>
+            <identification source="~CJ">
+                <FRBRWork>
+                    <FRBRthis value=""/>
+                    <FRBRuri value=""/>
+                    <FRBRdate date="2999-01-01" name=""/>
+                    <FRBRauthor href=""/>
                     <preservation xmlns:akn4eu="http://imfc.europa.eu/akn4eu">
                         <akn4eu:fileCUID value="yyyyyyy"/>
                         <akn4eu:docCUID value="xxxxxx"/>
                     </preservation>
-					<FRBRcountry value="EU"/>
+                    <FRBRcountry value="EU"/>
                     <FRBRprescriptive value="true"/>
                 </FRBRWork>
                 <FRBRExpression>
@@ -28,10 +28,10 @@
                     <FRBRuri value=""/>
                     <FRBRdate date="2999-01-01" name=""/>
                     <FRBRauthor href=""/>
-					<preservation xmlns:akn4eu="http://imfc.europa.eu/akn4eu">
-                		<akn4eu:akn4euVersion value="4.1.1.0"/>
-						<akn4eu:akn4euDocumentation href="https://op.europa.eu/en/web/eu-vocabularies/dataset/-/resource?uri=http://publications.europa.eu/resource/dataset/akn4eu"/>
-                	</preservation>
+                    <preservation xmlns:akn4eu="http://imfc.europa.eu/akn4eu">
+                        <akn4eu:akn4euVersion value="4.1.1.0"/>
+                        <akn4eu:akn4euDocumentation href="https://op.europa.eu/en/web/eu-vocabularies/dataset/-/resource?uri=http://publications.europa.eu/resource/dataset/akn4eu"/>
+                    </preservation>
                 </FRBRManifestation>
             </identification>
             <references source="~CJ">
@@ -52,7 +52,7 @@
         </meta>
         <preface>
             <container name="headerOfRqDec">
-                <block name="heading">Affaire C-723/23 [Amilia] i</block>
+                <block name="heading">Text...</block>
                 <block name="description">Demande de décision préjudicielle</block>
             </container>
         </preface>
@@ -61,7 +61,7 @@
                 <heading leos:editable="false">Date de dépôt :</heading>
                 <paragraph>
                     <content>
-                        <p>28 novembre 2023</p>
+                        <p>Text...</p>
                     </content>
                 </paragraph>
             </hcontainer>
@@ -69,7 +69,7 @@
                 <heading leos:editable="false">Juridiction de renvoi :</heading>
                 <paragraph>
                     <content>
-                        <p>Juzgado de lo Mercantil n.º 3 de Alicante (Espagne)</p>
+                        <p>Text...</p>
                     </content>
                 </paragraph>
             </hcontainer>
@@ -77,7 +77,7 @@
                 <heading leos:editable="false">Date de la décision de renvoi :</heading>
                 <paragraph>
                     <content>
-                        <p>13 octobre 2023</p>
+                        <p>Text...</p>
                     </content>
                 </paragraph>
             </hcontainer>
@@ -85,7 +85,7 @@
                 <heading leos:editable="false">Partie requérante :</heading>
                 <paragraph>
                     <content>
-                        <p>Agencia Estatal de la Administración Tributaria</p>
+                        <p>Text...</p>
                     </content>
                 </paragraph>
             </hcontainer>
@@ -93,283 +93,42 @@
                 <heading leos:editable="false">Parties défenderesses :</heading>
                 <paragraph>
                     <content>
-                        <p>VT</p>
-                    </content>
-                </paragraph>
-                <paragraph>
-                    <content>
-                        <p>UP</p>
+                        <p>Text...</p>
                     </content>
                 </paragraph>
             </hcontainer>
             <part leos:depth="1">
                 <heading leos:editable="false" >ORDONNANCE</heading>
                 <paragraph>
-                     <content>
-                         <p>[OMISSIS]</p>
-                     </content>
-                 </paragraph>
-                 <paragraph>
-                     <content>
-                          <p>[OMISSIS] [Identification de la juriction]</p>
-                    </content>
-                 </paragraph>
-                <paragraph>
                     <content>
-                        <p>Le 13 octobre 2023</p>
-                    </content>
-                </paragraph>
-                <paragraph>
-                    <content>
-                        <p>Conformément à l’article 19, paragraphe 3, sous b), TUE, à l’article 267 TFUE et à l’article 4 bis de la Ley Orgánica del Poder Judicial (loi organique relative au pouvoir judiciaire, ci-après la « LOPJ »), il apparaît nécessaire que la Cour de justice de l’Union européenne [ci-après la «Cour»] interprète l’article487, paragraphe 1, point 4, du Texto Refundido de la Ley Concursal (texte de refonte de la loi sur l’insolvabilité, ci-après le « TRLC »)/statue sur la validité de cette disposition, la présente demande de décision préjudicielle étant introduite à cet effet.</p>
+                        <p>Text...</p>
                     </content>
                 </paragraph>
             </part>
             <part leos:depth="1">
                 <heading leos:editable="false" >EN FAIT</heading>
-                <section leos:depth="1">
-                    <num>PREMIÈREMENT.-</num>
-                    <heading>L’objet du litige.</heading>
-                    <level leos:depth="1">
-                        <num leos:editable="false">1.</num>
-                        <subparagraph>
-                            <content>
-                                <p>Dans le présent litige, l’Abogacía del Estado (service juridique de l’État,
-                                    Espagne), en tant que représentant légal de l’AGENCIA ESTATAL DE LA
-                                    ADMINISTRACIÓN TRIBUTARIA (AGENCE D’ÉTAT DE
-                                    L’ADMINISTRATION FISCALE, ESPAGNE, ci-après l’« AEAT »), s’oppose,
-                                    en la qualité de créancier, à la demande de remise des dettes non payées formulée
-                                    par le débiteur, M. VT, au motif que celui-ci relève de la situation visée à
-                                    l’article 487, paragraphe 1, point 4, du TRLC, dans sa version issue de la
-                                    Ley 16/2022 (loi 16/2022), du 5 septembre 2022, qui prévoit :</p>
-                            </content>
-                        </subparagraph>
-                        <subparagraph>
-                            <content>
-                                <p><b>« 1. Un débiteur qui se trouve dans l’une des situations suivantes ne peut
-                                    obtenir la remise de ses dettes non payées :</b></p>
-                            </content>
-                        </subparagraph>
-                        <subparagraph>
-                            <content>
-                                <p><b>[…]</b></p>
-                            </content>
-                        </subparagraph>
-                        <subparagraph>
-                            <content>
-                                <p><b>4.º lorsque, dans les dix années précédant la demande de remise de dettes, il a
-                                    été déclaré personne concernée dans le jugement de qualification de
-                                    l’insolvabilité d’un tiers qualifiée de frauduleuse, à moins que, à la date de
-                                    présentation de la demande de remise de dettes, il se soit pleinement acquitté de
-                                    sa responsabilité[.] »</b></p>
-                            </content>
-                        </subparagraph>
-                    </level>
-                </section>
-                <section leos:depth="1">
-                    <num>DEUXIÈMEMENT.-</num>
-                    <heading>Les données factuelles nécessaires pour cerner le litige.</heading>
-                    <level leos:depth="1">
-                        <num leos:editable="false">2.</num>
-                        <content>
-                            <p>M. VT a été déclaré, en sa qualité d’administrateur solidaire des sociétés
-                                commerciales BLANCO Y NARANJA, S. L., et MALVA Y NARANJA, S. L.,
-                                conjointement avec l’autre administrateur solidaire, Mme UP, personne concernée
-                                par la qualification d’une procédure d’insolvabilité comme étant frauduleuse, cette
-                                déclaration étant intervenue dans le cadre des procédures d’insolvabilité
-                                n° [OMISSIS]1 et n° [OMISSIS]2, respectivement, qui se sont toutes deux tenues
-                                devant le Juzgado de lo Mercantil no 3 de Oviedo (tribunal de commerce no 3
-                                d’Oviedo, Espagne), siégeant à Gijón, en vertu de jugements rendus par ledit
-                                tribunal le 23 novembre 2020 et le 20 avril 2021, respectivement.</p>
-                        </content>
-                    </level>
-                    <level leos:depth="1">
-                        <num leos:editable="false">3.</num>
-                        <content>
-                            <p>Dans le jugement no 190/2020, du 23 novembre 2020, rendu par le Juzgado de lo
-                                Mercantil no 3 de Oviedo (tribunal de commerce no 3 d’Oviedo), siégeant à Gijón,
-                                dans le cadre de la procédure d’insolvabilité volontaire abrégée n° [OMISSIS]1,
-                                relative à la société commerciale BLANCO Y NARANJA, S.L., la procédure
-                                d’insolvabilité en question a été qualifiée de FRAUDULEUSE. À titre de
-                                conclusions complémentaires, M. VT et Mme UP, en leur qualité d’administrateurs
-                                solidaires de ladite société, ont été identifiés comme personnes concernées par
-                                cette qualification, et leur déchéance du droit d’administrer les biens d’autrui,
-                                ainsi que de représenter ou d’administrer toute personne, pour une période de
-                                5 ans, a été prononcée, de même que la perte de tout droit dont ils disposaient en
-                                tant que titulaires de créances d’insolvabilité ou sur la masse. Dans ce jugement,
-                                M. VT et Mme UP ont en outre été condamnés, conjointement et solidairement, au
-                                paiement du déficit d’actifs, établi à un montant de 280 468,64 euros (DEUX
-                                CENT QUATRE-VINGT MILLE QUATRE CENT SOIXANTE-HUIT EUROS
-                                ET SOIXANTE-QUATRE CENTIMES), ainsi qu’au paiement des frais de
-                                procédure.</p>
-                        </content>
-                    </level>
-                    <level leos:depth="1">
-                        <num leos:editable="false">4.</num>
-                        <content>
-                            <p>Avant qu’il ne devienne définitif, ce jugement a fait l’objet d’un appel,
-                                [OMISSIS] qui a été tranché par un arrêt no 291/2022, du 8 mars 2022, dans
-                                lequel la 1ère chambre de l’Audiencia Provincial de Asturias (cour provinciale des
-                                Asturies, Espagne) a rejeté l’appel ainsi interjeté par l’entité faisant l’objet de la
-                                procédure d’insolvabilité et par les personnes concernées par la qualification et a
-                                partiellement accueilli la contestation formée par le praticien de l’insolvabilité de
-                                « Blanco y Naranja S.L. ». La juridiction saisie en appel a confirmé la
-                                qualification de fraude, l’identité des personnes concernées par la qualification, la
-                                déchéance et sa durée ainsi que la perte de droits et la condamnation, conjointe et
-                                solidaire, des personnes concernées par la qualification, tout en réduisant le
-                                montant fixé au titre de la condamnation au paiement du déficit de l’insolvabilité,
-                                qui a ainsi été établi en deuxième instance à 169 085,24 euros
-                                (CENT SOIXANTE-NEUF MILLE QUATRE-VINGT-CINQ EUROS ET
-                                VINGT-QUATRE CENTIMES), la partie appelante étant également condamnée à
-                                supporter les dépens relatifs à son recours, sans qu’il y ait lieu de statuer sur les
-                                dépens afférents à la contestation du jugement rendu en première instance. </p>
-                        </content>
-                    </level>
-                    <level leos:depth="1">
-                        <num leos:editable="false">5.</num>
-                        <content>
-                            <p>Dans le jugement no 70/2021, du 20 avril 2021, rendu par le Juzgado de lo
-                                Mercantil no 3 de Oviedo (tribunal de commerce n
-                                o 3 d’Oviedo), siégeant à Gijón, dans le cadre de la procédure d’insolvabilité volontaire abrégée n° [OMISSIS]2,
-                                relative à la société commerciale MALVA Y NARANJA, S.L., la procédure
-                                d’insolvabilité en question a été qualifiée de FRAUDULEUSE. À titre de
-                                conclusions complémentaires, M. VT et Mme UP, en leur qualité d’administrateurs
-                                solidaires de ladite société, ont été identifiés comme personnes concernées par
-                                cette qualification, et leur déchéance du droit d’administrer les biens d’autrui,
-                                ainsi que de représenter ou d’administrer toute personne, pour une période de
-                                7 ans, a été prononcée, de même que la perte de tout droit dont ils disposaient en
-                                tant que titulaires de créances d’insolvabilité ou sur la masse. Dans ce jugement,
-                                M. VT et Mme UP ont en outre été condamnés, conjointement et solidairement, au
-                                paiement du déficit d’actifs, consistant, d’une part, en un montant de
-                                62 035,91 euros (SOIXANTE-DEUX MILLE TRENTE-CINQ EUROS ET
-                                QUATRE-VINGT-ONZE CENTIMES), et d’autre part, en la somme des créances
-                                d’insolvabilité et sur la masse qui restent impayées après la liquidation, à raison de
-                                25 % du déficit ou du passif de l’insolvabilité, ainsi qu’au paiement des frais de
-                                procédure.</p>
-                        </content>
-                    </level>
-                </section>
+                <level leos:depth="1">
+                    <num leos:editable="false">1.</num>
+                    <content>
+                        <p>Text...</p>
+                    </content>
+                </level>
             </part>
             <part leos:depth="1">
                 <heading leos:editable="false">EN DROIT</heading>
-                <section leos:depth="1">
-                    <num>PREMIÈREMENT.-</num>
-                    <heading>La réglementation et la jurisprudence de l’Union.</heading>
-                    <level leos:depth="1">
-                        <num leos:editable="false">6.</num>
-                        <subparagraph>
-                            <content>
-                                <p>Les dispositions de droit dérivé de l’Union qui sont applicables dans la situation
-                                    examinée et avec lesquelles la règle nationale en cause pourrait être en conflit sont
-                                    le considérant 79 ainsi que les articles 20 et 23 de la directive 2019/1023, ce
-                                    dernier prévoyant des dérogations au régime de remise de dettes prévu aux
-                                    articles 20 à 22 de ladite directive, et sont à cet égard rédigées dans les termes
-                                    suivants :</p>
-                            </content>
-                        </subparagraph>
-                        <subparagraph>
-                            <content>
-                                <p><b>« (79) Pour établir si un entrepreneur a été malhonnête, les autorités judiciaires
-                                    ou administratives peuvent prendre en compte des éléments tels que : la nature
-                                    et l’ampleur des dettes ; le moment où la dette a été contractée ; les efforts de
-                                    l’entrepreneur pour les rembourser et respecter les obligations juridiques, y
-                                    compris les exigences publiques en matière de licences et de bonne
-                                    comptabilité ; les actions qu’il entreprend pour faire obstacle aux recours des
-                                    créanciers ; le respect des obligations qui incombent aux entrepreneurs qui sont
-                                    dirigeants d’une entreprise lorsqu’il existe une probabilité d’insolvabilité ; et le
-                                    respect du droit de l’Union et du droit national en matière de concurrence et de
-                                    droit du travail. Des dérogations devraient également pouvoir être introduites
-                                    lorsque l’entrepreneur n’a pas satisfait à certaines obligations légales, dont les
-                                    obligations d’optimiser les rendements pour les créanciers, ce qui pourrait
-                                    prendre la forme d’une obligation générale de générer des revenus ou des
-                                    actifs. En outre, il devrait être possible d’introduire des dérogations spécifiques
-                                    lorsqu’il est nécessaire de garantir l’équilibre entre les droits du débiteur et
-                                    ceux d’un ou de plusieurs créanciers, par exemple lorsque le créancier est une
-                                    personne physique qui a besoin d’une plus grande protection que le débiteur. »</b></p>
-                            </content>
-                        </subparagraph>
-                    </level>
-                </section>
+                <level leos:depth="1">
+                    <num leos:editable="false">2.</num>
+                    <content>
+                        <p>Text...</p>
+                    </content>
+                </level>
             </part>
             <part leos:depth="1">
                 <heading leos:editable="false">DISPOSITIF</heading>
                 <paragraph>
-                    <content><p><b>Premièrement.-</b>La procédure est suspendue jusqu’à ce qu’il soit statué sur la demande de décision préjudicielle.</p></content>
-                </paragraph>
-                <paragraph>
-                    <list>
-                        <subparagraph>
-                            <content><p><b>Deuxièmement.–</b>La Cour de justice de l’Union européenne est saisie des questions préjudicielles suivantes :</p></content>
-                        </subparagraph>
-                        <point>
-                            <num leos:editable="false">1)</num>
-                            <content>
-                                <p>
-                                    L’article 23, paragraphe 1, de la directive (UE) 2019/1023 du Parlement
-                                    européen et du Conseil, du 20 juin 2019, relative aux cadres de restructuration
-                                    préventive, à la remise de dettes et aux déchéances, et aux mesures à prendre pour
-                                    augmenter l’efficacité des procédures en matière de restructuration, d’insolvabilité
-                                    et de remise de dettes, et modifiant la directive (UE) 2017/1132 du Parlement
-                                    européen et du Conseil relative à certains aspects du droit des sociétés (directive
-                                    sur la restructuration et l’insolvabilité), doit-il être interprété en ce sens qu’il
-                                    s’oppose à une règle nationale telle que l’article 487, paragraphe 1, point 4, du
-                                    Texto Refundido de la Ley Concursal (texte de refonte de la loi sur
-                                    l’insolvabilité), dans sa version issue de la Ley 16/2022 (loi 16/2022), du
-                                    5 septembre 2022, en ce que cette règle inclut, dans la notion de « comportement
-                                    malhonnête ou de mauvaise foi » du débiteur, des comportements de ce dernier à
-                                    l’égard de créanciers de tiers, autres que ceux figurant sur la liste des créanciers de
-                                    sa propre procédure d’insolvabilité en tant que personne physique ?
-                                </p>
-                            </content>
-                        </point>
-                        <point>
-                            <num leos:editable="false">2)</num>
-                            <content>
-                                <p>
-                                    L’article 487, paragraphe 1, point 4, du Texto Refundido de la Ley
-                                    Concursal (texte de refonte de la loi sur l’insolvabilité), dans sa version issue de la
-                                    Ley 16/2022 (loi 16/2022), du 5 septembre 2022, est-il conforme à l’article 20 de
-                                    la directive (UE) 2019/1023 du Parlement européen et du Conseil, du 20 juin
-                                    2019, relative aux cadres de restructuration préventive, à la remise de dettes et aux
-                                    déchéances, et aux mesures à prendre pour augmenter l’efficacité des procédures
-                                    en matière de restructuration, d’insolvabilité et de remise de dettes, et modifiant
-                                    la directive (UE) 2017/1132 du Parlement européen et du Conseil relative à
-                                    certains aspects du droit des sociétés (directive sur la restructuration et
-                                    l’insolvabilité), dans la mesure où il prévoit une dérogation à la procédure de la
-                                    seconde chance qui empêche de conduire à une remise de dettes totale ?
-                                </p>
-                            </content>
-                        </point>
-                        <point>
-                            <num leos:editable="false">3)</num>
-                            <content>
-                                <p>
-                                    L’article 487, paragraphe 1, point 4, du Texto Refundido de la Ley
-                                    Concursal (texte de refonte de la loi sur l’insolvabilité), dans sa version issue de la
-                                    Ley 16/2022 (loi 16/2022), du 5 septembre 2022, est-il conforme à l’article 20,
-                                    paragraphe 2, et au considérant 79 de la directive (UE) 2019/1023 du Parlement
-                                    européen et du Conseil, du 20 juin 2019, relative aux cadres de restructuration
-                                    préventive, à la remise de dettes et aux déchéances, et aux mesures à prendre pour
-                                    augmenter l’efficacité des procédures en matière de restructuration, d’insolvabilité
-                                    et de remise de dettes, et modifiant la directive (UE) 2017/1132 du Parlement
-                                    européen et du Conseil relative à certains aspects du droit des sociétés (directive
-                                    sur la restructuration et l’insolvabilité), dans la mesure où la règle nationale
-                                    n’envisage pas la situation individuelle du débiteur, établissant ainsi une
-                                    dérogation de nature objective, sans que les juridictions espagnoles ne puissent
-                                    DEMANDE DE DECISION PREJUDICIELLE DU 13 OCTOBRE 2023 – AFFAIRE C-723/23 – 1
-                                    14 apprécier les circonstances subjectives entourant la situation du débiteur qui
-                                    accède à la procédure de seconde chance ?
-                                </p>
-                            </content>
-                        </point>
-                    </list>
+                    <content><p>Text...</p></content>
                 </paragraph>
             </part>
-            <paragraph>
-                <content>
-                    <p>[OMISSIS]</p>
-                </content>
-            </paragraph>
             <paragraph>
                 <content>
                     <p>[OMISSIS] [Signature et formules procédurales finales]</p>
