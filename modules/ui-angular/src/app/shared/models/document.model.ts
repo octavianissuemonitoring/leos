@@ -113,7 +113,7 @@ export interface DocumentConfig {
   trackChangesShowed: boolean;
   clonedProposal: boolean;
   langGroup: string;
-  contextRole: string;
+  contextRole: DocumentRole;
   profile: Profile;
   leosSwitchLevelArticle: boolean;
 }
