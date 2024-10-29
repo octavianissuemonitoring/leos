@@ -78,10 +78,6 @@ When('{int} paragraphs are present in article {int}', (paragraphNumber, articleN
     legalActPage.getAllParagraphFromArticle(articleNumber).should('have.length', paragraphNumber);
 })
 
-And('ribbon toolbar is displayed', () => {
-    legalActPage.elements.ribbonToolBar().should('be.visible');
-})
-
 And('citation {int} contains {string}', (citationNumber, text) => {
     legalActPage.getCitation(citationNumber).contains(text);
 })
@@ -419,4 +415,12 @@ And('del tag with attribute {string} and value {string} of num tag of recital {i
 Then('ins tag with attribute {string} and value {string} of num tag of recital {int} contains value {string}', function (attributeName, attributeValue, recitalNumber, value) {
     const tagName = 'ins';
     legalActPage.getRecital(recitalNumber).find(tagName + "[" + attributeName + "='" + attributeValue + "']").should('have.text', value);
+});
+
+When(/^click on soft move label with title "([^"]*)"$/, function (label) {
+    legalActPage.clickSoftMoveLabelWithTitle(label);
+});
+
+When(/^soft move label with title "([^"]*)" is  displayed$/, function (label) {
+    legalActPage.elements.leosSoftMoveLabel().contains(label).should('be.visible');
 });

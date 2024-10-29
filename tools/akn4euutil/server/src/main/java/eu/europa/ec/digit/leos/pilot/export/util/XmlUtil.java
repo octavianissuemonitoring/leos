@@ -10,6 +10,7 @@ import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerConfigurationException;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.OutputKeys;
@@ -56,7 +57,8 @@ public class XmlUtil {
             ByteArrayOutputStream buffer = new ByteArrayOutputStream();
             StreamResult result = new StreamResult(buffer);
             DOMSource source = new DOMSource(node);
-            TransformerFactory.newInstance().newTransformer().transform(source, result);
+            Transformer transformer = getTransformer();
+            transformer.transform(source, result);
             String nodeContent = new String(buffer.toByteArray(), StandardCharsets.UTF_8).replaceAll("(<\\?xml.*?\\?>)", "");
             nodeContent = nodeContent.replaceAll("xmlns(.*?)=(\".*?\")", "");
             return nodeContent;
@@ -64,7 +66,14 @@ public class XmlUtil {
 
         public void createNewXmlDocument() throws XmlUtilException {
             try {
-                this.xmlDocument = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+                DocumentBuilderFactory builderFactory = DocumentBuilderFactory.newInstance();
+                builderFactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+                builderFactory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+                builderFactory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+                builderFactory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+                builderFactory.setNamespaceAware(true);
+
+                this.xmlDocument = builderFactory.newDocumentBuilder().newDocument();
             } catch (ParserConfigurationException e) {
                 throw new XmlUtilException("Error creating new xml document", e);
             }
@@ -72,7 +81,14 @@ public class XmlUtil {
 
         public void parse(InputStream inputStream, String name) throws XmlUtilException {
             try {
-                this.xmlDocument = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(inputStream);
+                DocumentBuilderFactory builderFactory = DocumentBuilderFactory.newInstance();
+                builderFactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+                builderFactory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+                builderFactory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+                builderFactory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+                builderFactory.setNamespaceAware(true);
+
+                this.xmlDocument = builderFactory.newDocumentBuilder().parse(inputStream);
                 this.name = name;
             } catch (ParserConfigurationException | SAXException | IOException e) {
                 throw new XmlUtilException("Error parsing xml stream", e);
@@ -117,8 +133,8 @@ public class XmlUtil {
             try {
                 StreamResult xmlStreamResult = new StreamResult(outputStream);
                 DOMSource xmlSource = new DOMSource(xmlDocument);
-                Transformer transformer = TransformerFactory.newInstance().newTransformer();
-                transformer.setOutputProperty(OutputKeys.ENCODING,"utf-8");
+                Transformer transformer = getTransformer();
+                transformer.setOutputProperty(OutputKeys.ENCODING,"UTF-8");
                 transformer.setOutputProperty(OutputKeys.VERSION, "1.0");
                 transformer.transform(xmlSource, xmlStreamResult);
                 byte [] xmlBytes = outputStream.toByteArray();
@@ -128,6 +144,13 @@ public class XmlUtil {
                 closeOutputStream(outputStream);
                 throw new XmlUtilException("Error getting xml bytes", e);
             }
+        }
+
+        private static Transformer getTransformer() throws TransformerConfigurationException {
+            final TransformerFactory transformerFactory = TransformerFactory.newInstance();
+            // Secure the factory to prevent XXE attacks
+            transformerFactory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+            return transformerFactory.newTransformer();
         }
 
         public Text createTextNode(String value) {

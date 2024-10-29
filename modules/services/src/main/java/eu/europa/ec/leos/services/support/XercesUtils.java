@@ -14,11 +14,13 @@ import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
+import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.Source;
 import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerConfigurationException;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
@@ -188,11 +190,8 @@ public class XercesUtils {
     private static void saveNodeToOutput(Node node, StreamResult output,boolean omitXmlDeclaration) {
         try {
             final Source input = new DOMSource(node);
-            final TransformerFactory transformerFactory = TransformerFactory.newInstance();
-
-            Transformer transformer = transformerFactory.newTransformer();
+            Transformer transformer = getTransformer();
             transformer.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
-            //transformer.setOutputProperty(OutputKeys.INDENT, "yes");
             if(omitXmlDeclaration){
                 transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
             }else{
@@ -203,6 +202,25 @@ public class XercesUtils {
         } catch (Exception e) {
             throw new IllegalStateException("Cannot save Node to output", e);
         }
+    }
+
+    private static Transformer getTransformer() throws TransformerConfigurationException {
+        final TransformerFactory transformerFactory = TransformerFactory.newInstance();
+        // Secure the factory to prevent XXE attacks
+        transformerFactory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+
+        Transformer transformer = transformerFactory.newTransformer();
+        return transformer;
+    }
+
+    private static DOMSource createNamespaceAwareDOMSource(Node node) throws Exception {
+        DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+        dbf.setNamespaceAware(true); // Enable namespace awareness
+        dbf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+
+        Document document = dbf.newDocumentBuilder().newDocument();
+        document.appendChild(document.importNode(node, true));
+        return new DOMSource(document);
     }
 
     public static String getContentNodeAsXmlFragment(Node node) {
@@ -304,6 +322,31 @@ public class XercesUtils {
 
     public static Node getElementById(Node node, String elementId) {
         return getElementById(node, elementId, true);
+    }
+
+    public static List<Node> getElementsById(Node node, String elementId) {
+        return getElementsById(node, elementId, true);
+    }
+
+    public static List<Node> getElementsById(Node node, String elementId, boolean namespaceEnabled) {
+        String attrId = namespaceEnabled ? XMLID : ID;
+        // Preferred to use XPath for finding elements by ID.
+        // In order to use API method getElementById(elementId) rules has to be set to Xerces to indicate which
+        // from the parameters will be considered as ID.
+        NodeList nodes = getElementsByXPath(node, String.format("//*[@%s = '%s']", attrId, elementId), namespaceEnabled);
+        if (nodes.getLength() == 0) {
+            if (namespaceEnabled) { //try without namespace.
+                // TODO Is a bad design! Actually we shouldn't be in a situation when we load the DOM tree with namespace enabled
+                // while  we keep treating the ID attribute without namespace. Is happening in comparison when converting the
+                // files in transformerService.formatToHtml()
+                nodes = getElementsByXPath(node, String.format("//*[@%s = '%s']", ID, elementId), false);
+            }
+        }
+        List<Node> listNodes = new ArrayList<>();
+        for (int i = 0; i < nodes.getLength(); i++) {
+            listNodes.add(nodes.item(i));
+        }
+        return listNodes;
     }
 
     public static Node getElementById(Node node, String elementId, boolean namespaceEnabled) {
