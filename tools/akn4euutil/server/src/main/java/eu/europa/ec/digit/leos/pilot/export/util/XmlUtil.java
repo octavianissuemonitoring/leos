@@ -7,6 +7,7 @@ import org.w3c.dom.NodeList;
 import org.w3c.dom.Text;
 import org.xml.sax.SAXException;
 import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.Transformer;
@@ -131,8 +132,9 @@ public class XmlUtil {
 
             ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
             try {
+                Node secureNode = createSecureDocumentFromNode(this.xmlDocument);
                 StreamResult xmlStreamResult = new StreamResult(outputStream);
-                DOMSource xmlSource = new DOMSource(xmlDocument);
+                DOMSource xmlSource = new DOMSource(secureNode);
                 Transformer transformer = getTransformer();
                 transformer.setOutputProperty(OutputKeys.ENCODING,"UTF-8");
                 transformer.setOutputProperty(OutputKeys.VERSION, "1.0");
@@ -143,6 +145,9 @@ public class XmlUtil {
             } catch(TransformerException e){
                 closeOutputStream(outputStream);
                 throw new XmlUtilException("Error getting xml bytes", e);
+            } catch (Exception e) {
+                closeOutputStream(outputStream);
+                throw new XmlUtilException("Error getting xml bytes", e);
             }
         }
 
@@ -151,6 +156,29 @@ public class XmlUtil {
             // Secure the factory to prevent XXE attacks
             transformerFactory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
             return transformerFactory.newTransformer();
+        }
+
+        private Node createSecureDocumentFromNode(Node node) throws Exception {
+            DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+            dbf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+            dbf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+            dbf.setFeature("http://xml.org/sax/features/external-general-entities", false);
+            dbf.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+            dbf.setNamespaceAware(true);
+
+            DocumentBuilder builder = dbf.newDocumentBuilder();
+            Document secureDocument = builder.newDocument();
+            if (node instanceof Document) {
+                NodeList childNodes = node.getChildNodes();
+                for (int i = 0; i < childNodes.getLength(); i++) {
+                    Node child = secureDocument.importNode(childNodes.item(i), true);
+                    secureDocument.appendChild(child);
+                }
+            } else {
+                Node importedNode = secureDocument.importNode(node, true);
+                secureDocument.appendChild(importedNode);
+            }
+            return secureDocument;
         }
 
         public Text createTextNode(String value) {
