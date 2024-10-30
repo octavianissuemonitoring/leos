@@ -41,7 +41,6 @@ deployApp:
   image: code.europa.eu:4567/leos/core/image-for-docker:1.0.0
   services:
     - name: docker:dind
-      pull_policy: "if-not-present"
       alias: docker
   variables:
     TAGS_TO_RUN: "@local"
