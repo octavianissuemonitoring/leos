@@ -38,7 +38,7 @@ variables:
 
 deployApp:
   stage: deploy
-  image: docker:latest
+  image: code.europa.eu:4567/leos/core/image-for-docker:1.0.0
   services:
     - name: docker:dind
       pull_policy: "if-not-present"
@@ -52,7 +52,7 @@ deployApp:
       when: never
   script:
     - docker build -f Dockerfile -t leos .
-    - docker run --name leos -itd -p 8080:8080 -p 9095:9095 -p 9097:9097 leos
+    - docker run --name leosService -itd -p 8080:8080 -p 9095:9095 -p 9097:9097 leos
 #    - mvn clean install
 #    - cd $CI_PROJECT_DIR/tools/user-repo
 #    - mvn clean install
@@ -65,8 +65,8 @@ deployApp:
 #    - cd $CI_PROJECT_DIR/modules/web
 #    - mvn jetty:run-war &
     - sleep 40
-    - apt-get update && apt-get install -y curl
-    - curl http://jane:demo@localhost:8080/leos-pilot/ui
+#    - apt-get update && apt-get install -y curl
+#    - curl http://jane:demo@localhost:8080/leos-pilot/ui
   artifacts:
     expire_in: 1 day
     when: always
@@ -78,9 +78,8 @@ cypress-test-for-local:
   stage: test
   image: code.europa.eu:4567/leos/core/image-for-tests:1.0.2
   services:
-    - name: docker:dind
-      pull_policy: "if-not-present"
-      alias: docker
+    - name: leosService
+      alias: leosApp
   variables:
     TAGS_TO_RUN: "@local"
   #    GIT_CLEAN_FLAGS: none
@@ -95,8 +94,11 @@ cypress-test-for-local:
   script:
     - apt update
     - apt install curl -y
-    - curl http://jane:demo@localhost:8080/leos-pilot/ui
-    - curl http://jane:demo@docker:8080/leos-pilot/ui
+    - curl http://jane:demo@leosApp:8080/leos-pilot/ui
+  after_script:
+    - docker stop leosService  # Stop the service after tests
+    - docker rm leosService
+    - docker rmi leos
 #    - cd $CI_PROJECT_DIR/modules/test-cypress
 #    - npm install
 #    - npx cypress run --quiet --browser chrome --headed -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN and @uploadFileNotVisibleNonSupportUser"
