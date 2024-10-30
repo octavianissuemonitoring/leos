@@ -26,8 +26,7 @@ public class ExternalSystemACLServiceImpl implements ExternalSystemACLService {
     //TODO handle exception
     @Override
     public List<AccessDTO> getAccessControlList(String url) {
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(url);
-        return getListResponseEntity(uriBuilder.toUriString());
+        return getListResponseEntity(url);
     }
 
     @Override
