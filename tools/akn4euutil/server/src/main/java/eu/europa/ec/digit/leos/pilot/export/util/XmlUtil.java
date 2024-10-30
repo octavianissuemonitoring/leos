@@ -57,7 +57,13 @@ public class XmlUtil {
             }
             ByteArrayOutputStream buffer = new ByteArrayOutputStream();
             StreamResult result = new StreamResult(buffer);
-            DOMSource source = new DOMSource(node);
+            DOMSource source;
+            try {
+                Node securedNode = createSecureDocumentFromNode(node);
+                source = new DOMSource(securedNode);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
             Transformer transformer = getTransformer();
             transformer.transform(source, result);
             String nodeContent = new String(buffer.toByteArray(), StandardCharsets.UTF_8).replaceAll("(<\\?xml.*?\\?>)", "");
@@ -158,7 +164,7 @@ public class XmlUtil {
             return transformerFactory.newTransformer();
         }
 
-        private Node createSecureDocumentFromNode(Node node) throws Exception {
+        private static Node createSecureDocumentFromNode(Node node) throws Exception {
             DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
             dbf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
             dbf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
