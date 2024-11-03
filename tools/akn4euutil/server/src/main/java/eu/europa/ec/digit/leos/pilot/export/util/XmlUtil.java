@@ -51,7 +51,7 @@ public class XmlUtil {
             this.xmlDocument = null;
         }
 
-        public static String parseNode(Node node) throws TransformerException {
+        public static String parseNode(Node node) throws TransformerException, XmlUtilException {
             if (XmlUtil.isNodeEmpty(node)) {
                 return null;
             }
@@ -62,7 +62,7 @@ public class XmlUtil {
                 Node securedNode = createSecureDocumentFromNode(node);
                 source = new DOMSource(securedNode);
             } catch (Exception e) {
-                throw new RuntimeException(e);
+                throw new XmlUtilException("Error creating new xml document", e);
             }
             Transformer transformer = getTransformer();
             transformer.transform(source, result);
