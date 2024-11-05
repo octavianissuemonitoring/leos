@@ -343,6 +343,9 @@ export class LeosEditorConnector extends AbstractJavaScriptComponent<LeosEditorC
     }
     const milliseconds = new Date().getTime();
     this.loadingService.setTaskOngoing('saving', String(milliseconds));
+    if (this.isSaveAndClose) {
+      localStorage.setItem(elemData.elementId, elemData.elementFragment);
+    }
     this.saveDocumentElement(
       this.documentService.documentRef,
       elemData.elementId,

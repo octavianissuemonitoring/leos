@@ -174,6 +174,9 @@ export class DocumentComponent
               coEditionUpdate.updatedElements.length > 0
             ) {
               coEditionUpdate.updatedElements.forEach((element) => {
+                if (element.alternateElementId === 'null') {
+                  element.alternateElementId = null;
+                }
                 this.updateElementContent({
                   documentRef: coEditionUpdate.documentId,
                   elementId: element.elementId,
@@ -442,7 +445,7 @@ export class DocumentComponent
   private isAlternateArticle(data: {
     alternateElementId: string;
   }) {
-    return data.alternateElementId !== null;
+    return data.alternateElementId !== 'null' && data.alternateElementId !== null;
   }
 
   private updateElementInXml(data: {

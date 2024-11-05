@@ -230,7 +230,9 @@ export class DocumentEditorComponent
     this.documentService.refreshConnectors$
       .pipe(takeUntil(this.destroy$))
       .subscribe((data) => {
-        this.documentService.updateElementContent(data);
+        if (!data.isClosing) {
+          this.documentService.updateElementContent(data);
+        }
         this.cdkEditor.refreshStateAllAvailableConnectors();
       });
 
