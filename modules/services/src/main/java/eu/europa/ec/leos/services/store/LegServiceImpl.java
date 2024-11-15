@@ -124,6 +124,7 @@ import static eu.europa.ec.leos.services.support.XmlHelper.CLASS_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.DOC;
 import static eu.europa.ec.leos.services.support.XmlHelper.MAIN_BODY;
 import static eu.europa.ec.leos.services.support.XmlHelper.PREFACE;
+import static eu.europa.ec.leos.services.support.XmlHelper.PROP_ACT;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 @Service
@@ -270,6 +271,11 @@ public class LegServiceImpl implements LegService {
     @Override
     public LegDocument findLastContribution(String path, String legFileName) {
         return packageRepository.findLastContribution(path, legFileName);
+    }
+
+    @Override
+    public List<LegDocument> listSentContributions(String path, String legFileName) {
+        return packageRepository.listSentContributions(path, legFileName);
     }
 
     @Override
@@ -482,6 +488,7 @@ public class LegServiceImpl implements LegService {
 
         final byte[] proposalXmlContent = proposalVO.getSource();
         ExportResource proposalExportResource = new ExportResource(LeosCategory.PROPOSAL);
+        proposalExportResource.setName(getProposalActFileName(proposalVO.getMetadataDocument().getRef()));
         final Map<String, String> proposalRefsMap = buildProposalExportResource(proposalExportResource, proposalXmlContent);
         proposalExportResource.setExportOptions(exportOptions);
         final DocumentVO memorandumVO = proposalVO.getChildDocument(LeosCategory.MEMORANDUM);
@@ -491,7 +498,7 @@ public class LegServiceImpl implements LegService {
 
         final DocumentVO billVO = proposalVO.getChildDocument(LeosCategory.BILL);
         final byte[] billXmlContent = billVO.getSource();
-        final ExportResource billExportResource = buildExportResourceBill(proposalRefsMap, billXmlContent);
+        final ExportResource billExportResource = buildExportResourceBill(proposalRefsMap, proposalVO.getRef(), billXmlContent);
 
         // add annexes to billExportResource
         final Map<String, String> attachmentIds = attachmentProcessor.getAttachmentsIdFromBill(billXmlContent);
@@ -505,7 +512,7 @@ public class LegServiceImpl implements LegService {
                     .map(Map.Entry::getValue)
                     .findFirst()
                     .get();
-            final ExportResource annexExportResource = buildExportResourceAnnex(docNumber, resourceId, annexXmlContent);
+            final ExportResource annexExportResource = buildExportResourceAnnex(docNumber, annexVO.getRef(), resourceId, annexXmlContent);
             billExportResource.addChildResource(annexExportResource);
         });
 
@@ -547,6 +554,7 @@ public class LegServiceImpl implements LegService {
         
         // 1. Add Proposal to package
         final Proposal proposal = workspaceRepository.findDocumentById(proposalId, Proposal.class, true);
+        exportProposalResource.setName(getProposalActFileName(proposal.getMetadata().get().getRef()));
         final Map<String, String> proposalRefsMap = enrichZipWithProposal(contentToZip, exportProposalResource, proposal);
         legPackage.addContainedFile(proposal.getVersionedReference());
         byte[] proposalContent = proposal.getContent().get().getSource().getBytes();
@@ -588,7 +596,7 @@ public class LegServiceImpl implements LegService {
                 final Bill bill = packageRepository.findDocumentByPackagePathAndName(leosPackage.getPath(),
                         proposalRefsMap.get(LeosCategory.BILL.name() + "_href"), Bill.class);
                 byte[] billXmlContent = bill.getContent().get().getSource().getBytes();
-                ExportResource exportBillResource = buildExportResourceBill(proposalRefsMap, billXmlContent);
+                ExportResource exportBillResource = buildExportResourceBill(proposalRefsMap, proposal.getMetadata().getOrNull().getRef(), billXmlContent);
                 exportBillResource.setExportOptions(exportOptions);
                 exportProposalResource.addChildResource(exportBillResource);
                 addAnnexToPackage(leosPackage, contentToZip, exportOptions, exportBillResource, legPackage, proposal.getMetadata().getOrNull().getRef(), billXmlContent);
@@ -949,7 +957,7 @@ public class LegServiceImpl implements LegService {
             addHtmlRendition(contentToZip, bill.getName(), xmlContent, billStyleSheet, billTocJson, proposalRef);
         }
 
-        final ExportResource exportBillResource = buildExportResourceBill(proposalRefsMap, xmlContent);
+        final ExportResource exportBillResource = buildExportResourceBill(proposalRefsMap, proposalRef, xmlContent);
         exportBillResource.setExportOptions(exportOptions);
         exportProposalResource.addChildResource(exportBillResource);
         return exportBillResource;
@@ -1054,7 +1062,8 @@ public class LegServiceImpl implements LegService {
         }
 
         int docNumber = annex.getMetadata().get().getIndex();
-        final ExportResource annexExportResource = buildExportResourceAnnex(docNumber, resourceId, href, xmlContent);
+        String docRef = annex.getMetadata().get().getRef();
+        final ExportResource annexExportResource = buildExportResourceAnnex(docNumber, docRef, resourceId, href, xmlContent);
         exportBillResource.addChildResource(annexExportResource);
     }
 
@@ -1146,8 +1155,7 @@ public class LegServiceImpl implements LegService {
                 config);
 
         exportResource.setResourceId(proposalRefsMap.get(XmlNodeConfigProcessor.PROPOSAL_DOC_COLLECTION));
-        exportResource.setComponentsIdsMap(Collections.singletonMap(XmlNodeConfigProcessor.DOC_REF_COVER,
-                proposalRefsMap.get(XmlNodeConfigProcessor.DOC_REF_COVER)));
+        exportResource.setComponentsIdsMap(Collections.singletonMap(XmlNodeConfigProcessor.DOC_REF_COVER, proposalRefsMap.get(XmlNodeConfigProcessor.DOC_REF_COVER)));
         return proposalRefsMap;
     }
 
@@ -1171,18 +1179,20 @@ public class LegServiceImpl implements LegService {
         return buildExportResourceExplanatory(docNumber, resourceId, null, xmlContent);
     }
 
-    private ExportResource buildExportResourceBill(Map<String, String> proposalRefsMap, byte[] xmlContent) {
+    private ExportResource buildExportResourceBill(Map<String, String> proposalRefsMap, String dcoRef, byte[] xmlContent) {
         ExportResource billExportResource = new ExportResource(LeosCategory.BILL);
         billExportResource.setResourceId(proposalRefsMap.get(LeosCategory.BILL.name() + "_xml:id"));
         billExportResource.setHref(proposalRefsMap.get(LeosCategory.BILL.name() + "_href"));
+        billExportResource.setName(dcoRef);
         billExportResource.setComponentsIdsMap(getCoverPage(LeosCategory.BILL, xmlContent));
         return billExportResource;
     }
 
-    private ExportResource buildExportResourceAnnex(int docNumber, String resourceId, String href, byte[] xmlContent) {
+    private ExportResource buildExportResourceAnnex(int docNumber, String docRef, String resourceId, String href, byte[] xmlContent) {
         ExportResource annexExportResource = new ExportResource(LeosCategory.ANNEX);
         annexExportResource.setResourceId(resourceId);
         annexExportResource.setHref(href);
+        annexExportResource.setName(docRef);
         annexExportResource.setDocNumber(docNumber);
         annexExportResource.setComponentsIdsMap(getCoverPage(LeosCategory.ANNEX, xmlContent));
         return annexExportResource;
@@ -1196,9 +1206,9 @@ public class LegServiceImpl implements LegService {
         return finStmntExportResource;
     }
 
-    private ExportResource buildExportResourceAnnex(int docNumber, String resourceId, byte[] xmlContent) {
+    private ExportResource buildExportResourceAnnex(int docNumber, String docRef, String resourceId, byte[] xmlContent) {
         //TODO : FIXME : populate href for Proposal export
-        return buildExportResourceAnnex(docNumber, resourceId, null, xmlContent);
+        return buildExportResourceAnnex(docNumber, docRef, resourceId, null, xmlContent);
     }
 
     private  Map<String, String> getCoverPage(LeosCategory leosCategory, byte[] xmlContent) {
@@ -1242,7 +1252,7 @@ public class LegServiceImpl implements LegService {
 
     @Override
     public LegDocument updateLegDocument(String ref, String id, LeosLegStatus status) {
-        LOG.info("Updating Leg document status... [id={}, status={}]", id, status.name());
+        LOG.trace("Updating Leg document status... [id={}, status={}]", id, status.name());
         return packageRepository.updateLegDocument(ref, id, status);
     }
 
@@ -1492,9 +1502,9 @@ public class LegServiceImpl implements LegService {
             if (exportOptions.isWithFeedbackAnnotations()) {
                 String annotations = getAnnotationsFromZipContent(contentToZip, docName);
                 String feedbackAnnotations = annotateService.getFeedbackAnnotations(ref, legFileName, proposalRef);
-                annotations = annotateService.fetchFeedbackRepliesFromDB(ref, proposalRef, legFileName, annotations, false);
+                List<JsonNode> feedbackReplies = annotateService.getFeedbackRepliesFromDB(ref, proposalRef, annotations);
                 feedbackAnnotations = processAnnotations(feedbackAnnotations, exportOptions);
-                annotations = addFeedbackAnnotations(annotations, feedbackAnnotations);
+                annotations = addFeedbackAnnotations(annotations, ref, proposalRef, legFileName, feedbackAnnotations, feedbackReplies);
                 final byte[] xmlAnnotationContent = annotations.getBytes(UTF_8);
                 String annotFilename = creatAnnotationFileName(docName);
                 contentToZip.remove(annotFilename);
@@ -1733,6 +1743,7 @@ public class LegServiceImpl implements LegService {
 
         //1. Add Proposal to package
         final Proposal proposal = workspaceRepository.findDocumentById(proposalId, Proposal.class, true);
+        exportProposalResource.setName(getProposalActFileName(proposal.getMetadata().get().getRef()));
         final Map<String, String> proposalRefsMap = enrichZipWithProposalForClone(contentToZip, exportProposalResource, proposal);
         legPackage.addContainedFile(proposal.getVersionedReference());
         byte[] proposalContent = proposal.getContent().get().getSource().getBytes();
@@ -1837,7 +1848,7 @@ public class LegServiceImpl implements LegService {
             addHtmlRendition(contentToZip, bill.getName(), xmlContent, billStyleSheet, billTocJson, proposalRef);
         }
 
-        final ExportResource exportBillResource = buildExportResourceBill(proposalRefsMap, xmlContent);
+        final ExportResource exportBillResource = buildExportResourceBill(proposalRefsMap, proposalRef, xmlContent);
         exportBillResource.setExportOptions(exportOptions);
         exportProposalResource.addChildResource(exportBillResource);
         return exportBillResource;
@@ -1899,7 +1910,8 @@ public class LegServiceImpl implements LegService {
         }
 
         int docNumber = annex.getMetadata().get().getIndex();
-        final ExportResource annexExportResource = buildExportResourceAnnex(docNumber, resourceId, href, xmlContent);
+        String docRef = annex.getMetadata().get().getRef();
+        final ExportResource annexExportResource = buildExportResourceAnnex(docNumber, docRef, resourceId, href, xmlContent);
         exportBillResource.addChildResource(annexExportResource);
     }
 
@@ -1960,6 +1972,7 @@ public class LegServiceImpl implements LegService {
         ObjectMapper mapper = new ObjectMapper();
         JsonNode json = mapper.readTree(annotations);
         JsonNode rootNode = json.get("rows");
+        JsonNode repliesNode = json.get("replies");
         Iterator<JsonNode> itr = rootNode.elements();
         LOG.debug("Processing " + rootNode.size() + " annotations");
         List<JsonNode> modifiedList = new ArrayList<JsonNode>();
@@ -1990,11 +2003,38 @@ public class LegServiceImpl implements LegService {
 
         });
         ((ObjectNode) json).putArray("rows").removeAll().addAll(modifiedList);
+        if (repliesNode != null) {
+            List<JsonNode> modifiedRepliesList = new ArrayList<JsonNode>();
+            itr = repliesNode.elements();
+            itr.forEachRemaining(node -> {
+                String entityText = "";
+                JsonNode userInfo = node.get("user_info");
+                if (userInfo != null && exportOptions.isWithAnonymization()) {
+                    JsonNode entityName = userInfo.get("entity_name");
+                    entityText = entityName.textValue();
+                    int firstEntitySeparator = entityText.indexOf(".");
+                    entityText = firstEntitySeparator >= 0 ? entityText.substring(0, firstEntitySeparator) : entityText;
+                    ((ObjectNode) userInfo).put("display_name", entityText);
+                    ((ObjectNode) userInfo).put("entity_name", entityText);
+                    ((ObjectNode) node).put("user", entityText);
+                    JsonNode permissions = node.get("permissions");
+                    if(permissions != null) {
+                        anonymizePermission(permissions,"admin", entityText);
+                        anonymizePermission(permissions,"update", entityText);
+                        anonymizePermission(permissions,"delete", entityText);
+                    }
+                }
+                modifiedRepliesList.add(node);
+
+            });
+            ((ObjectNode) json).putArray("replies").removeAll().addAll(modifiedRepliesList);
+        }
         ((ObjectNode) json).put("total", modifiedList.size());
         return mapper.writeValueAsString(json);
     }
 
-    private String addFeedbackAnnotations(String annotations, String feedbackAnnotations) throws JsonProcessingException {
+    private String addFeedbackAnnotations(String annotations, String documentRef, String proposalRef, String legFileName, String feedbackAnnotations,
+                                          List<JsonNode> repliesFeedback) throws JsonProcessingException {
         if (StringUtils.isBlank(feedbackAnnotations)) {
             LOG.debug("Didn't find any feedback annotations in DB");
             return annotations;
@@ -2026,11 +2066,26 @@ public class LegServiceImpl implements LegService {
         });
         Iterator<JsonNode> itrRepliesFeedback = repliesNodeFeedback.elements();
         List<JsonNode> repliesFilteredList = new ArrayList<JsonNode>();
-        itrRepliesFeedback.forEachRemaining((node) -> {
-            if(!isPresent(rowsNodeFeedback, node)) {
-                repliesFilteredList.add(node);
+        itrRepliesFeedback.forEachRemaining((reply) -> {
+            if(!isPresent(rowsNodeFeedback, reply)) {
+                repliesFilteredList.add(reply);
             }
         });
+
+        for (JsonNode reply : repliesFeedback) {
+            String id = reply.get("id").asText();
+            try {
+                annotateService.deleteAnnotation(proposalRef, id);
+                String replyStr = mapper.writeValueAsString(reply).replaceAll(
+                        "uri://LEOS/" + legFileName + "/revision-" + documentRef, "uri://LEOS/" + documentRef);
+                String createdReply = annotateService.createAnnotation(proposalRef, replyStr);
+                JsonNode createdReplyJson = mapper.readTree(createdReply);
+                ((ObjectNode) reply).put("id", createdReplyJson.get("id").asText());
+                repliesFilteredList.add(reply);
+            } catch (JsonProcessingException e) {
+                LOG.debug("Couldn't update reply in DB", id);
+            }
+        }
 
         LOG.debug("Added " + filteredList.size() + " feedback annotations from DB");
         rowsNode.addAll(filteredList);
@@ -2104,10 +2159,16 @@ public class LegServiceImpl implements LegService {
             String documentRef = versionedReference.substring(0, versionedReference.lastIndexOf(DOC_VERSION_SEPARATOR));
             String feedbackLegAnnotations = getFeedbackAnnotationsFromLeg(legDocument.getId(), documentRef, proposalRef);
             String feedbackAnnotations = annotateService.getFeedbackAnnotations(documentRef, legFileName, proposalRef);
-            return countFeedbacksToBeSent(feedbackAnnotations, feedbackLegAnnotations);
+            int countfeedbackReplies = annotateService.countFeedbackRepliesFromDB(documentRef, proposalRef, feedbackLegAnnotations);
+            return countFeedbacksToBeSent(feedbackAnnotations, feedbackLegAnnotations) + countfeedbackReplies;
         } catch(Exception e) {
             LOG.error("Exception occurred", e);
         }
         return 0;
+    }
+
+    private String getProposalActFileName(String proposalRef) {
+        String proposalCuid = proposalRef.substring(proposalRef.indexOf("-") + 1, proposalRef.length());
+        return PROP_ACT + proposalCuid;
     }
 }
