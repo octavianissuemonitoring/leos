@@ -503,6 +503,9 @@ public class LegServiceImpl implements LegService {
         // add annexes to billExportResource
         final Map<String, String> attachmentIds = attachmentProcessor.getAttachmentsIdFromBill(billXmlContent);
         final List<DocumentVO> annexesVO = billVO.getChildDocuments(LeosCategory.ANNEX);
+        if(annexesVO.isEmpty()) {
+            billExportResource.setName(generateActFileName(proposalVO.getMetadataDocument().getRef(), proposalXmlContent));
+        }
         annexesVO.forEach((annexVO) -> {
             final byte[] annexXmlContent = annexVO.getSource();
             final int docNumber = Integer.parseInt(annexVO.getMetadata().getIndex());
@@ -599,7 +602,10 @@ public class LegServiceImpl implements LegService {
                 ExportResource exportBillResource = buildExportResourceBill(proposalRefsMap, proposal.getMetadata().getOrNull().getRef(), billXmlContent);
                 exportBillResource.setExportOptions(exportOptions);
                 exportProposalResource.addChildResource(exportBillResource);
-                addAnnexToPackage(leosPackage, contentToZip, exportOptions, exportBillResource, legPackage, proposal.getMetadata().getOrNull().getRef(), billXmlContent);
+                boolean hasAnnex = addAnnexToPackage(leosPackage, contentToZip, exportOptions, exportBillResource, legPackage, proposal.getMetadata().getOrNull().getRef(), billXmlContent);
+                if(!hasAnnex) {
+                    exportBillResource.setName(generateActFileName(proposal.getMetadata().get().getRef(), proposalContent));
+                }
                 legPackage.addContainedFile(bill.getVersionedReference());
             } else if (FinancialStatement.class.equals(exportOptions.getFileType())) {
                 FinancialStatement financialStatement = packageRepository.findDocumentByPackagePathAndName(leosPackage.getPath(),
@@ -624,7 +630,7 @@ public class LegServiceImpl implements LegService {
         } else {
             addMemorandumToPackage(leosPackage, contentToZip, exportProposalResource, proposalRefsMap, legPackage, proposal.getMetadata().getOrNull().getRef());
             addExplanatoryToPackage(leosPackage, contentToZip, exportOptions, exportProposalResource, legPackage, proposal);
-            addBillToPackage(leosPackage, contentToZip, exportOptions, exportProposalResource, proposalRefsMap, legPackage, proposal.getMetadata().getOrNull().getRef());
+            addBillToPackage(leosPackage, contentToZip, exportOptions, exportProposalResource, proposalRefsMap, legPackage, proposal);
             addFinancialStatementToPackage(leosPackage, contentToZip, exportProposalResource, proposalRefsMap, legPackage, proposal.getMetadata().getOrNull().getRef());
 
             if (exportOptions.isWithRenditions()) {
@@ -772,7 +778,8 @@ public class LegServiceImpl implements LegService {
 
     private void addBillToPackage(final LeosPackage leosPackage, final Map<String, Object> contentToZip,
                                   ExportOptions exportOptions, ExportResource exportProposalResource, final Map<String, String> proposalRefsMap,
-                                  LegPackage legPackage, String proposalRef) {
+                                  LegPackage legPackage, Proposal proposal) {
+        final String proposalRef = proposal.getMetadata().getOrNull().getRef();
         final String billRef = proposalRefsMap.get(LeosCategory.BILL.name() + "_href");
         if (!StringUtils.isEmpty(billRef) && !billRef.equals("#")) {
             Bill bill = null;
@@ -794,12 +801,15 @@ public class LegServiceImpl implements LegService {
                 ExportResource exportBillResource = enrichZipWithBill(contentToZip, exportProposalResource, proposalRefsMap, bill, proposalRef, billXmlContent);
                 legPackage.addContainedFile(bill.getVersionedReference());
 
-                addAnnexToPackage(leosPackage, contentToZip, exportOptions, exportBillResource, legPackage, proposalRef, billXmlContent);
+                boolean hasAnnex = addAnnexToPackage(leosPackage, contentToZip, exportOptions, exportBillResource, legPackage, proposalRef, billXmlContent);
+                if(!hasAnnex) {
+                    exportBillResource.setName(generateActFileName(proposalRef, proposal.getContent().get().getSource().getBytes()));
+                }
             }
         }
     }
 
-    private void addAnnexToPackage(final LeosPackage leosPackage, final Map<String, Object> contentToZip,
+    private boolean addAnnexToPackage(final LeosPackage leosPackage, final Map<String, Object> contentToZip,
                                    ExportOptions exportOptions, ExportResource exportProposalResource, LegPackage legPackage,
                                    String proposalRef, byte[] xmlContent) {
         // if we are in comparison mode, we don't need to fetch the document from CMIS, is already present in exportVersions
@@ -808,6 +818,7 @@ public class LegServiceImpl implements LegService {
                 exportOptions.getExportVersions() != null ? exportOptions.getExportVersions().getCurrent().getMetadata().get().getRef() : null;
 
         final Map<String, String> attachmentIds = attachmentProcessor.getAttachmentsIdFromBill(xmlContent);
+        boolean hasAnnex = false;
         if (!attachmentIds.isEmpty()){
             for (Map.Entry<String, String> entry : attachmentIds.entrySet()) {
                 String href = entry.getKey();
@@ -828,6 +839,7 @@ public class LegServiceImpl implements LegService {
                 }
 
                 if(annex != null) {
+                    hasAnnex = true;
                     enrichZipWithAnnex(contentToZip, exportProposalResource, annex, exportOptions, id, href, proposalRef);
                     legPackage.addContainedFile(annex.getVersionedReference());
                 }
@@ -837,6 +849,7 @@ public class LegServiceImpl implements LegService {
                 addResourceToZipContent(contentToZip, annexStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
             }
         }
+        return hasAnnex;
     }
 
     private Map<String, String> enrichZipWithProposal(final Map<String, Object> contentToZip, ExportResource exportProposalResource, Proposal proposal) {
@@ -1179,20 +1192,20 @@ public class LegServiceImpl implements LegService {
         return buildExportResourceExplanatory(docNumber, resourceId, null, xmlContent);
     }
 
-    private ExportResource buildExportResourceBill(Map<String, String> proposalRefsMap, String dcoRef, byte[] xmlContent) {
+    private ExportResource buildExportResourceBill(Map<String, String> proposalRefsMap, String resourceName, byte[] xmlContent) {
         ExportResource billExportResource = new ExportResource(LeosCategory.BILL);
         billExportResource.setResourceId(proposalRefsMap.get(LeosCategory.BILL.name() + "_xml:id"));
         billExportResource.setHref(proposalRefsMap.get(LeosCategory.BILL.name() + "_href"));
-        billExportResource.setName(dcoRef);
+        billExportResource.setName(resourceName);
         billExportResource.setComponentsIdsMap(getCoverPage(LeosCategory.BILL, xmlContent));
         return billExportResource;
     }
 
-    private ExportResource buildExportResourceAnnex(int docNumber, String docRef, String resourceId, String href, byte[] xmlContent) {
+    private ExportResource buildExportResourceAnnex(int docNumber, String resourceName, String resourceId, String href, byte[] xmlContent) {
         ExportResource annexExportResource = new ExportResource(LeosCategory.ANNEX);
         annexExportResource.setResourceId(resourceId);
         annexExportResource.setHref(href);
-        annexExportResource.setName(docRef);
+        annexExportResource.setName(resourceName);
         annexExportResource.setDocNumber(docNumber);
         annexExportResource.setComponentsIdsMap(getCoverPage(LeosCategory.ANNEX, xmlContent));
         return annexExportResource;
@@ -1772,8 +1785,11 @@ public class LegServiceImpl implements LegService {
 
         //3. Add annex to package
         byte[] billXmlContent = bill.getContent().get().getSource().getBytes();
-        addAnnexToPackageForClone(leosPackage, contentToZip, exportOptions, exportBillResource, legPackage,
+        boolean hasAnnex = addAnnexToPackageForClone(leosPackage, contentToZip, exportOptions, exportBillResource, legPackage,
                 proposal.getMetadata().getOrNull().getRef(), billXmlContent);
+        if(!hasAnnex) {
+            exportBillResource.setName(generateActFileName(proposal.getMetadata().get().getRef(), proposalContent));
+        }
 
         //4. Add memorandum to package
         addMemorandumToPackageForClone(leosPackage, contentToZip, exportProposalResource, proposalRefsMap, legPackage,
@@ -1853,22 +1869,27 @@ public class LegServiceImpl implements LegService {
         return exportBillResource;
     }
 
-    private void addAnnexToPackageForClone(final LeosPackage leosPackage, final Map<String, Object> contentToZip,
+    private boolean addAnnexToPackageForClone(final LeosPackage leosPackage, final Map<String, Object> contentToZip,
                                            ExportOptions exportOptions, ExportResource exportProposalResource, LegPackage legPackage,
                                            String proposalRef, byte[] xmlContent) {
 
         final Map<String, String> attachmentIds = attachmentProcessor.getAttachmentsIdFromBill(xmlContent);
+        boolean hasAnnex = false;
         if (!attachmentIds.isEmpty()) {
             for (Map.Entry<String, String> entry : attachmentIds.entrySet()) {
                 String href = entry.getKey();
                 String id = entry.getValue();
                 Annex annex = packageRepository.findDocumentByPackagePathAndName(leosPackage.getPath(), href, Annex.class);;
 
-                enrichZipWithAnnexForClone(contentToZip, exportProposalResource, annex, exportOptions, id, href, proposalRef);
-                legPackage.addContainedFile(annex.getVersionedReference());
+                if(annex != null) {
+                    hasAnnex = true;
+                    enrichZipWithAnnexForClone(contentToZip, exportProposalResource, annex, exportOptions, id, href, proposalRef);
+                    legPackage.addContainedFile(annex.getVersionedReference());
+                }
             }
             addResourceToZipContent(contentToZip, annexStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
         }
+        return hasAnnex;
     }
 
     private void enrichZipWithAnnexForClone(final Map<String, Object> contentToZip, ExportResource exportBillResource,
