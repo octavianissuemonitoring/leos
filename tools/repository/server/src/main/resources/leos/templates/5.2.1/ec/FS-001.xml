@@ -1788,28 +1788,6 @@
                                 </td>
                             </tr>
                             <tr>
-                                <td style="width: 8%; text-align: center;">
-                                    <p>
-                                        <b>2024</b>
-                                    </p>
-                                </td>
-                                <td style="width: 8%; text-align: center;">
-                                    <p>
-                                        <b>2025</b>
-                                    </p>
-                                </td>
-                                <td style="width: 8%; text-align: center;">
-                                    <p>
-                                        <b>2026</b>
-                                    </p>
-                                </td>
-                                <td style="width: 8%; text-align: center;">
-                                    <p>
-                                        <b>2027</b>
-                                    </p>
-                                </td>
-                            </tr>
-                            <tr>
                                 <td colspan="8" style="width: 54%;">
                                     <p>Operational appropriations</p>
                                 </td>
@@ -2013,28 +1991,6 @@
                                 </td>
                                 <td style="width: 11%; text-align: center;">
                                     <p><b>TOTAL MFF<br/>2021-2027</b></p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="width: 9%; text-align: center;">
-                                    <p>
-                                        <b>2024</b>
-                                    </p>
-                                </td>
-                                <td style="width: 9%; text-align: center;">
-                                    <p>
-                                        <b>2025</b>
-                                    </p>
-                                </td>
-                                <td style="width: 9%; text-align: center;">
-                                    <p>
-                                        <b>2026</b>
-                                    </p>
-                                </td>
-                                <td style="width: 9%; text-align: center;">
-                                    <p>
-                                        <b>2027</b>
-                                    </p>
                                 </td>
                             </tr>
                             <tr>
@@ -4304,28 +4260,6 @@
                                 </td>
                             </tr>
                             <tr style="height: 15.0pt;">
-                                <td style="width: 8.74%; border-top: none; border-left: none; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt;">
-                                    <p style="margin: 0cm; text-align: center;">
-                                        <b> 2024 </b>
-                                    </p>
-                                </td>
-                                <td style="width: 8.74%; border-top: none; border-left: none; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt;">
-                                    <p style="margin: 0cm; text-align: center;">
-                                        <b> 2025 </b>
-                                    </p>
-                                </td>
-                                <td style="width: 8.74%; border-top: none; border-left: none; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt;">
-                                    <p style="margin: 0cm; text-align: center;">
-                                        <b> 2026 </b>
-                                    </p>
-                                </td>
-                                <td style="width: 8.74%; border-top: none; border-left: none; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt;">
-                                    <p style="margin: 0cm; text-align: center;">
-                                        <b> 2027 </b>
-                                    </p>
-                                </td>
-                            </tr>
-                            <tr style="height: 15.0pt;">
                                 <td style="width: 30.44%; border: solid black 1.0pt;" rowspan="2">
                                     <p style="margin: 0cm;"> TOTAL operational appropriations
                                         (all operational headings)</p>
@@ -6378,7 +6312,7 @@
                             </tr>
                             <tr style="height: 15.0pt;">
                                 <td style="width: 16.3%; border: solid black 1.0pt; border-top: none;" rowspan="2">
-                                    <p style="margin: 0cm; text-align: center;">Admin. Support line<br/>[XX.01.YY.YY]</p>
+                                    <p style="margin: 0cm; text-align: center;">Admin. support line<br/>[XX.01.YY.YY]</p>
                                 </td>
                                 <td style="width: 41.96%; border-top: none; border-left: none; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt;">
                                     <p style="margin: 0cm; text-align: left; text-indent: 8.0pt;">- at Headquarters</p>
@@ -6685,7 +6619,7 @@
                             </tr>
                             <tr style="height: 15.0pt;">
                                 <td style="width: 16.3%; border: solid black 1.0pt; border-top: none;" rowspan="2">
-                                    <p style="margin: 0cm; text-align: center;">Admin. Support line<br/>[XX.01.YY.YY]</p>
+                                    <p style="margin: 0cm; text-align: center;">Admin. support line<br/>[XX.01.YY.YY]</p>
                                 </td>
                                 <td style="width: 41.96%; border-top: none; border-left: none; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt;">
                                     <p style="margin: 0cm; text-align: left; text-indent: 8.0pt;">- at Headquarters</p>
@@ -6989,7 +6923,7 @@
                             </tr>
                             <tr style="height: 15.0pt;">
                                 <td style="width: 75.0pt; border: solid black 1.0pt; border-top: none;" rowspan="2">
-                                    <p style="margin: 0cm; text-align: center;">Admin. Support line<br/>[XX.01.YY.YY]</p>
+                                    <p style="margin: 0cm; text-align: center;">Admin. support line<br/>[XX.01.YY.YY]</p>
                                 </td>
                                 <td style="width: 193.0pt; border-top: none; border-left: none; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt;">
                                     <p style="margin: 0cm; text-align: left; text-indent: 8.0pt;">- at Headquarters</p>
