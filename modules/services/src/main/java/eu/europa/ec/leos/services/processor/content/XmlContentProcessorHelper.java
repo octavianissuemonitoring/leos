@@ -72,6 +72,7 @@ import static eu.europa.ec.leos.services.support.XmlHelper.EC;
 import static eu.europa.ec.leos.services.support.XmlHelper.ELEMENTS_TO_HIDE_CONTENT;
 import static eu.europa.ec.leos.services.support.XmlHelper.ELEMENTS_WITH_TEXT;
 import static eu.europa.ec.leos.services.support.XmlHelper.EMPTY_STRING;
+import static eu.europa.ec.leos.services.support.XmlHelper.FORMULA;
 import static eu.europa.ec.leos.services.support.XmlHelper.HEADING;
 import static eu.europa.ec.leos.services.support.XmlHelper.INDENT;
 import static eu.europa.ec.leos.services.support.XmlHelper.INLINE;
@@ -127,10 +128,13 @@ public class XmlContentProcessorHelper {
         List<TableOfContentItemVO> itemVOList = new ArrayList<>();
         Node child;
         NodeList nodeList;
-        if (mode.equals(TocMode.SIMPLIFIED)) {
+        if (mode.equals(TocMode.SIMPLIFIED) || mode.equals(TocMode.NOT_SIMPLIFIED)) {
             List<String> elementsName =
                 tocItems.stream().filter(t -> t.isDisplay())
                 .map(tocItem -> tocItem.getAknTag().value().toLowerCase()).collect(Collectors.toList());
+            if (mode.equals(TocMode.NOT_SIMPLIFIED)) {
+                elementsName.add(FORMULA);
+            }
             nodeList = node.getChildNodes();
             for (int i = 0; i < nodeList.getLength(); i++) {
                 child = nodeList.item(i);
