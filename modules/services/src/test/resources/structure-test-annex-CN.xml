@@ -430,7 +430,7 @@
             <aknTag>indent</aknTag>
             <root>false</root>
             <draggable>false</draggable>
-            <childrenAllowed>false</childrenAllowed>
+            <childrenAllowed>true</childrenAllowed>
             <display>true</display>
             <itemNumber>mandatory</itemNumber>
             <autoNumbering>

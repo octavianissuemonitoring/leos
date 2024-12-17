@@ -41,6 +41,7 @@ import java.util.Arrays;
 import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static eu.europa.ec.leos.model.action.SoftActionType.DELETE;
@@ -72,7 +73,6 @@ import static eu.europa.ec.leos.services.support.XmlHelper.EC;
 import static eu.europa.ec.leos.services.support.XmlHelper.ELEMENTS_TO_HIDE_CONTENT;
 import static eu.europa.ec.leos.services.support.XmlHelper.ELEMENTS_WITH_TEXT;
 import static eu.europa.ec.leos.services.support.XmlHelper.EMPTY_STRING;
-import static eu.europa.ec.leos.services.support.XmlHelper.FORMULA;
 import static eu.europa.ec.leos.services.support.XmlHelper.HEADING;
 import static eu.europa.ec.leos.services.support.XmlHelper.INDENT;
 import static eu.europa.ec.leos.services.support.XmlHelper.INLINE;
@@ -132,15 +132,17 @@ public class XmlContentProcessorHelper {
             List<String> elementsName =
                 tocItems.stream().filter(t -> t.isDisplay())
                 .map(tocItem -> tocItem.getAknTag().value().toLowerCase()).collect(Collectors.toList());
-            if (mode.equals(TocMode.NOT_SIMPLIFIED)) {
-                elementsName.add(FORMULA);
-            }
-            nodeList = node.getChildNodes();
-            for (int i = 0; i < nodeList.getLength(); i++) {
-                child = nodeList.item(i);
-                if (child.getNodeType() == Node.ELEMENT_NODE
-                        && (elementsName.contains(child.getNodeName().toLowerCase()) || elementsName.isEmpty())) {
-                    addTocItemVoToList(tocItems, tocRules, numberingConfigs, child, itemVOList, mode, language);
+            Optional<TocItem> tocItem = tocItems.stream()
+                    .filter(tItem -> node.getNodeName() != null
+                            && tItem.getAknTag().value().toLowerCase().equals(node.getNodeName().toLowerCase())).findAny();
+            if (!tocItem.isPresent() || tocItem.get().isChildrenAllowed()) {
+                nodeList = node.getChildNodes();
+                for (int i = 0; i < nodeList.getLength(); i++) {
+                    child = nodeList.item(i);
+                    if (child.getNodeType() == Node.ELEMENT_NODE
+                            && (elementsName.contains(child.getNodeName().toLowerCase()) || elementsName.isEmpty())) {
+                        addTocItemVoToList(tocItems, tocRules, numberingConfigs, child, itemVOList, mode, language);
+                    }
                 }
             }
         } else {
