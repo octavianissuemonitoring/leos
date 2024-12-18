@@ -39,8 +39,7 @@ define(function userGuidanceExtensionModule(require) {
     function _connectorStateChangeListener() {
         var connector = this;
         log.debug("User Guidance extension state changed...");
-        // KLUGE delay execution due to sync issues with target update
-        setTimeout(_processGuidance, 500, connector);
+        _processGuidance(connector);
     }
 
     function _receiveUserGuidance(userGuidance) {
@@ -104,10 +103,12 @@ define(function userGuidanceExtensionModule(require) {
         var $target = _getTargetObject(target);
         if(!!$target && $target[0]) {
             var before = /BEFORE/i;
-            if(before.test(target.position)) {
-                $target.prepend(content);
-            }else{
-                $target.append(content);
+            if ($target.parents('.cke_editable').length===0 && !$target.hasClass('cke_editable')) {
+                if (before.test(target.position)) {
+                    $target.prepend(content);
+                } else {
+                    $target.append(content);
+                }
             }
         }
 

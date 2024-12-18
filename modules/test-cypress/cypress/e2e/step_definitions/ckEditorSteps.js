@@ -222,6 +222,10 @@ When(`add content {string} to li {int} with data-akn-element {string} of li {int
     ckEditorWindow.addContentInFourthLayerPointOfParagraphOfArticle(newContent, li1, dataAknElement1, li2, dataAknElement2, li3, dataAknElement3, li4, dataAknElement4, li5, dataAknElement5);
 });
 
+When('select content from offset {int} till offset {int} in li {int} with data-akn-element {string} of li {int} with data-akn-element {string} of li {int} with data-akn-element {string} of li {int} with data-akn-element {string} of li {int} with data-akn-element {string} of article in edition mode', function (offsetStart, offsetEnd, li1, dataAknElement1, li2, dataAknElement2, li3, dataAknElement3, li4, dataAknElement4, li5, dataAknElement5) {
+    ckEditorWindow.selectContentInFourthLayerPointOfParagraphOfArticle(offsetStart, offsetEnd, li1, dataAknElement1, li2, dataAknElement2, li3, dataAknElement3, li4, dataAknElement4, li5, dataAknElement5);
+});
+
 When(`click at offset {int} of li {int} with data-akn-element {string} of article in edition mode`, (offset, paragraphLi, paragraphDataAknElement) => {
     ckEditorWindow.clickAtSpecificOffsetInParagraphOfArticle(offset, paragraphLi, paragraphDataAknElement);
 });
@@ -434,15 +438,15 @@ Then('recital contains text {string} in edition mode', function (text) {
     ckEditorWindow.elements.pTag().should('include.text', text);
 });
 
-Then('authorial note with marker {int} and title {string} is present inside citation in edition mode', function (markerNumber, title) {
+Then('authorial note with marker {string} and title {string} is present inside citation in edition mode', function (markerNumber, title) {
     ckEditorWindow.getAuthorialNoteWithMarkerNumber(markerNumber).should('have.attr', 'title', title);
 });
 
-Then('authorial note with marker {int} and title {string} is present inside recital in edition mode', function (markerNumber, title) {
+Then('authorial note with marker {string} and title {string} is present inside recital in edition mode', function (markerNumber, title) {
     ckEditorWindow.getAuthorialNoteWithMarkerNumber(markerNumber).should('have.attr', 'title', title);
 });
 
-Then('authorial note with marker {int} and title {string} is present inside level in edition mode', function (markerNumber, title) {
+Then('authorial note with marker {string} and title {string} is present inside level in edition mode', function (markerNumber, title) {
     ckEditorWindow.getAuthorialNoteWithMarkerNumber(markerNumber).should('have.attr', 'title', title);
 });
 
@@ -458,7 +462,7 @@ Then("numbered paragraph {int} of article doesn't contain {string} tag in editio
     ckEditorWindow.getTagElementFromParagraphOfArticle(paragraphNumber, tagName).should('not.exist');
 });
 
-Then('numbered paragraph {int} of article contains authorial note with marker {int} and title {string} in edition mode', function (paragraphNumber, markerNumber, title) {
+Then('numbered paragraph {int} of article contains authorial note with marker {string} and title {string} in edition mode', function (paragraphNumber, markerNumber, title) {
     ckEditorWindow.getAuthorialNoteWithMarkerNumberFromParagraphOfArticle(paragraphNumber, markerNumber).should('have.attr','title', title);
 });
 
@@ -488,4 +492,12 @@ When(`click on image icon present in ck editor panel`, () => {
 
 When(`upload an image file from a relative location {string} in iframe {string}`, (location, iframeClass) => {
     ckEditorWindow.uploadImageFile("cypress/fixtures/images/" + location, iframeClass);
+});
+
+Then(/^paragraph mode icon is disabled in ck editor panel$/, function () {
+    ckEditorWindow.elements.paragraphModeIcon().should('have.class', 'cke_button_disabled');
+});
+
+Then(/^paragraph mode icon is enabled in ck editor panel$/, function () {
+    ckEditorWindow.elements.paragraphModeIcon().should('not.be.disabled');
 });

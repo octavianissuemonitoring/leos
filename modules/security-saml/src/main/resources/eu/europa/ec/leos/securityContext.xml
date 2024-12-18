@@ -20,14 +20,14 @@
         <sec:intercept-url pattern="/**" access="IS_AUTHENTICATED_FULLY"/>
         <sec:custom-filter before="FIRST" ref="metadataGeneratorFilter"/>
         <sec:custom-filter after="PRE_AUTH_FILTER" ref="samlFilter"/>
-        <sec:session-management session-fixation-protection="newSession"/>
+        <sec:session-management session-fixation-protection="none"/>
         <sec:csrf disabled="true"/>
         <!-- Done to allow download (FileDownloader Vaadin Component is using iframes -->
         <sec:headers>
             <sec:frame-options policy="SAMEORIGIN"/>
             <sec:xss-protection disabled="true"/><!-- Info: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-XSS-Protection -->
             <sec:content-security-policy policy-directives="default-src 'self' https://cdn.mathjax.org ${leos.content.script.security.policy};
-                script-src 'self' https://cdn.mathjax.org ${leos.content.script.security.policy} 'unsafe-inline' 'unsafe-eval';
+                script-src 'self' https://cdn.mathjax.org ${leos.content.script.security.policy} 'unsafe-inline' 'unsafe-eval' blob:;
                 style-src 'self' https://cdn.mathjax.org ${leos.content.script.security.policy} 'unsafe-inline';
                 img-src 'self' https://cdn.mathjax.org ${leos.content.script.security.policy} data:;"/>
         </sec:headers>
