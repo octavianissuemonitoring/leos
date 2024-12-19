@@ -1,5 +1,6 @@
 package eu.europa.ec.leos.services.support;
 
+import com.sun.istack.NotNull;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.vo.structure.TocItem;
 import org.apache.commons.lang3.StringUtils;
@@ -10,9 +11,12 @@ import org.w3c.dom.NodeList;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
+import static eu.europa.ec.leos.services.support.XercesUtils.getAttributeValue;
 import static eu.europa.ec.leos.services.support.XercesUtils.getChildren;
 import static eu.europa.ec.leos.services.support.XercesUtils.getElementById;
+import static eu.europa.ec.leos.services.support.XercesUtils.getFirstAscendant;
 import static eu.europa.ec.leos.services.support.XercesUtils.getFirstChild;
 import static eu.europa.ec.leos.services.support.XercesUtils.getId;
 import static eu.europa.ec.leos.services.support.XercesUtils.getNumTag;
@@ -55,11 +59,13 @@ import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TITLE_NUMBER;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_UID;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_UID_ENTER;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_UID_NUMBER;
+import static eu.europa.ec.leos.services.support.XmlHelper.LIST;
 import static eu.europa.ec.leos.services.support.XmlHelper.MOVE_FROM;
 import static eu.europa.ec.leos.services.support.XmlHelper.MOVE_TO;
 import static eu.europa.ec.leos.services.support.XmlHelper.NUM;
 import static eu.europa.ec.leos.services.support.XmlHelper.SOFT_DELETE_PLACEHOLDER_ID_PREFIX;
 import static eu.europa.ec.leos.services.support.XmlHelper.SOFT_MOVE_PLACEHOLDER_ID_PREFIX;
+import static eu.europa.ec.leos.services.support.XmlHelper.SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX;
 import static eu.europa.ec.leos.services.support.XmlHelper.XMLID;
 import static eu.europa.ec.leos.services.utils.StructureConfigUtils.getTocItemByName;
 
@@ -310,4 +316,123 @@ public class MergeUtils {
         }
         return parent != null;
     }
+
+    public static Node checkIfIsInTable(Node node, byte[] xmlContent) {
+        if (node.getNodeName().equals("tr") || node.getNodeName().equals("td")) {
+            Node parentNode = node;
+            Node previousNode = node;
+            while (parentNode != null && getElementById(xmlContent, getId(parentNode)) == null) {
+                previousNode = parentNode;
+                parentNode = parentNode.getParentNode();
+            }
+            return previousNode;
+        }
+        return node;
+    }
+
+    public static Node checkIfIsInTable(Node node) {
+        if (node.getNodeName().equals("tr") || node.getNodeName().equals("td")) {
+            Node prevNode = node;
+            Node parentNode = node.getParentNode();
+            while (parentNode != null && isToBeDeleted(parentNode)) {
+                prevNode = parentNode;
+                parentNode = parentNode.getParentNode();
+            }
+            return prevNode;
+        }
+        return node;
+    }
+
+    private static boolean isToBeDeleted(Node node) {
+        List<Node> children = getChildren(node);
+        int nbOfChildren = children.size();
+        return nbOfChildren == 1
+                || children.stream().filter((child) -> hasAttributeWithValue(child, LEOS_ACTION_ATTR, LEOS_TC_DELETE_ACTION)).count() == nbOfChildren;
+    }
+
+    public static Node handleAddedTextInTableColumn(Node node, byte[] xmlContent) {
+        Node tdNode = getFirstAscendant(node, Arrays.asList("td"));
+        if (tdNode != null) {
+            if (getElementById(xmlContent, getId(tdNode)) == null) {
+                return tdNode;
+            }
+            Node trNode = getFirstAscendant(node, Arrays.asList("tr"));
+            if (getElementById(xmlContent, getId(trNode)) == null) {
+                return trNode;
+            }
+        }
+        return node;
+    }
+
+    public static Node getRealUpdatedNode(byte[] xmlContent, Node impactedNode, boolean insertion, List<TocItem> tocItemsList) {
+        if (insertion && impactedNode.getNodeName().equals(LEOS_TC_INSERT_ELEMENT_NAME)) {
+            List<String> mainElts = tocItemsList.stream().map((tocItem) -> tocItem.getAknTag().value()).collect(Collectors.toList());
+            Node mainElt = getFirstAscendant(impactedNode, mainElts);
+            if (mainElt != null) {
+                if (isListWithOnlyAddedElements(mainElt.getParentNode(), mainElt.getNodeName(), xmlContent)) {
+                    return mainElt.getParentNode();
+                }
+                Node originalMainElt = XercesUtils.getElementById(xmlContent, getId(mainElt));
+                if (originalMainElt == null && getId(mainElt).startsWith(SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX)) {
+                    originalMainElt = XercesUtils.getElementById(xmlContent, getId(mainElt).replaceAll(SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX, ""));
+                }
+                if (originalMainElt == null || (hasAttribute(mainElt, LEOS_ACTION_NUMBER) && getAttributeValue(mainElt, LEOS_ACTION_NUMBER).equals(LEOS_TC_INSERT_ACTION))) {
+                    return mainElt;
+                } else {
+                    Node parentNode = impactedNode;
+                    Node tmpNode = null;
+                    do {
+                        tmpNode = parentNode;
+                        parentNode = parentNode.getParentNode();
+                        originalMainElt = parentNode != null ? XercesUtils.getElementById(xmlContent, getId(parentNode)) : null;
+                        if (originalMainElt == null && parentNode != null && getId(parentNode).startsWith(SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX)) {
+                            originalMainElt = XercesUtils.getElementById(xmlContent, getId(parentNode).replaceAll(SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX, ""));
+                        }
+                    } while (originalMainElt == null && parentNode != null);
+                    return parentNode == null ? impactedNode : tmpNode;
+                }
+            } else {
+                return impactedNode;
+            }
+        } else if (impactedNode.getNodeName().equals(LEOS_TC_DELETE_ELEMENT_NAME)) {
+            Node parentNode = impactedNode;
+            Node prevNode = null;
+            do {
+                prevNode = parentNode;
+                parentNode = parentNode.getParentNode();
+            } while (countChildren(parentNode) == 1);
+            return prevNode != null ? prevNode : impactedNode;
+        }
+        return impactedNode;
+    }
+
+    private static int countChildren(@NotNull Node node) {
+        int count = 0;
+        NodeList children = node.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            Node child = children.item(i);
+            if ((child.getNodeType() == Node.TEXT_NODE && org.apache.commons.lang.StringUtils.isNotEmpty(child.getTextContent().trim())) || (child.getNodeType() != Node.TEXT_NODE && !child.getNodeName().equals(NUM))) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private static boolean isListWithOnlyAddedElements(Node node, String tagName, byte[] xmlContent) {
+        if (node.getNodeName().equals(LIST)) {
+            List<Node> childList = XercesUtils.getChildren(node, tagName);
+            for (Node child: childList) {
+                Node originalMainElt = XercesUtils.getElementById(xmlContent, getId(child));
+                if (originalMainElt == null && getId(child).contains(SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX)) {
+                    originalMainElt = XercesUtils.getElementById(xmlContent, getId(child).replaceAll(SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX, ""));
+                }
+                if (originalMainElt != null) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
 }

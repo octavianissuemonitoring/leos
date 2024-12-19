@@ -218,6 +218,13 @@ num:not([leos\:origin='ec']) {
   padding: 2px 5px;
 }
 
+#versionContainer span.leos-soft-move-label {
+  background-color: #808080;
+  cursor: pointer;
+  height: 18px;
+  padding: 2px 5px;
+}
+
 /* stylelint-disable-next-line selector-id-pattern */
 #docContainer .leos-soft-move-title {
   margin-left: 0;
@@ -235,6 +242,11 @@ num:not([leos\:origin='ec']) {
   visibility: hidden;
 }
 
+#versionContainer span.leos-transparent-soft-move-label {
+  background-color: #fff;
+  visibility: hidden;
+}
+
 /* stylelint-disable-next-line selector-id-pattern */
 #docContainer span.leos-toc-tree span.leos-soft-move-label {
   font-family: 'Times New Roman', Times, serif;
@@ -245,6 +257,13 @@ num:not([leos\:origin='ec']) {
 
 /* stylelint-disable-next-line selector-id-pattern */
 #contributionViewContainer span.leos-soft-move-label {
+  font-family: 'Times New Roman', Times, serif;
+  font-weight: normal;
+  height: 16px;
+  padding: 2px;
+}
+
+#versionContainer span.leos-soft-move-label {
   font-family: 'Times New Roman', Times, serif;
   font-weight: normal;
   height: 16px;
@@ -292,6 +311,17 @@ num:not([leos\:origin='ec']) {
   text-decoration: none !important;
 }
 
+#versionContainer span.leos-soft-move-label,
+.leos span.leos-transparent-soft-move-label {
+  border-radius: 4px;
+  color: #fff !important;
+  display: inline-block;
+  font-size: 15px;
+  font-style: normal;
+  line-height: 1;
+  margin: 0 2px;
+  text-decoration: none !important;
+}
 /* stylelint-disable-next-line selector-id-pattern */
 #contributionViewContainer longtitle {
   .leos-content-new {

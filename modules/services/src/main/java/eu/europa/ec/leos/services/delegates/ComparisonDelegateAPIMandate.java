@@ -23,8 +23,11 @@ import eu.europa.ec.leos.services.compare.processor.LeosPostDiffingProcessor;
 import eu.europa.ec.leos.services.document.DocumentContentService;
 import eu.europa.ec.leos.services.document.TransformationService;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
+import eu.europa.ec.leos.services.structure.StructureContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+
+import javax.inject.Provider;
 
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.ATTR_NAME;
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.CONTENT_ADDED_CLASS_CN;
@@ -36,8 +39,9 @@ import static eu.europa.ec.leos.services.compare.ContentComparatorService.CONTEN
 public class ComparisonDelegateAPIMandate<T extends XmlDocument> extends ComparisonDelegateAPI<T> {
 
     public ComparisonDelegateAPIMandate(TransformationService transformerService, ContentComparatorService compareService,
-                                        SecurityContext securityContext, XmlContentProcessor xmlContentProcessor, DocumentContentService documentContentService) {
-        super(transformerService, compareService, securityContext, xmlContentProcessor, documentContentService);
+                                        SecurityContext securityContext, XmlContentProcessor xmlContentProcessor,
+                                        DocumentContentService documentContentService, Provider<StructureContext> structureContextProvider) {
+        super(transformerService, compareService, securityContext, xmlContentProcessor, documentContentService, structureContextProvider);
     }
 
     @Override

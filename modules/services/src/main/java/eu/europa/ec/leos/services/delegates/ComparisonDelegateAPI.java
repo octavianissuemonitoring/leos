@@ -22,6 +22,7 @@ import eu.europa.ec.leos.services.compare.processor.LeosPostDiffingProcessor;
 import eu.europa.ec.leos.services.document.DocumentContentService;
 import eu.europa.ec.leos.services.document.TransformationService;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
+import eu.europa.ec.leos.services.structure.StructureContext;
 import eu.europa.ec.leos.services.support.LeosXercesUtils;
 import eu.europa.ec.leos.services.support.XercesUtils;
 import eu.europa.ec.leos.services.support.XmlHelper;
@@ -32,6 +33,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.w3c.dom.Document;
 
+import javax.inject.Provider;
 import java.util.HashMap;
 
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.ATTR_NAME;
@@ -55,15 +57,18 @@ public abstract class ComparisonDelegateAPI<T extends XmlDocument> {
     protected final SecurityContext securityContext;
     private final XmlContentProcessor xmlContentProcessor;
     protected final DocumentContentService documentContentService;
+    protected final Provider<StructureContext> structureContextProvider;
 
     @Autowired
     public ComparisonDelegateAPI(TransformationService transformerService, ContentComparatorService compareService,
-                                 SecurityContext securityContext, XmlContentProcessor xmlContentProcessor, DocumentContentService documentContentService) {
+                                 SecurityContext securityContext, XmlContentProcessor xmlContentProcessor,
+                                 DocumentContentService documentContentService,  Provider<StructureContext> structureContextProvider) {
         this.transformerService = transformerService;
         this.compareService = compareService;
         this.securityContext = securityContext;
         this.xmlContentProcessor = xmlContentProcessor;
         this.documentContentService = documentContentService;
+        this.structureContextProvider = structureContextProvider;
     }
 
     public String getMarkedContent(T oldVersion, T newVersion, boolean includeCoverPage) {

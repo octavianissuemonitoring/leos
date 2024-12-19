@@ -22,7 +22,6 @@ import eu.europa.ec.leos.services.compare.vo.Element;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.processor.content.indent.IndentConversionHelper;
 import eu.europa.ec.leos.services.support.XercesUtils;
-import org.apache.xerces.dom.DeferredElementImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,19 +29,20 @@ import org.springframework.stereotype.Service;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static eu.europa.ec.leos.services.compare.ComparisonHelper.hasAddAction;
+import static eu.europa.ec.leos.services.compare.ComparisonHelper.hasDeleteAction;
 import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.findElementInOtherContext;
 import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.getAllowedTags;
 import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.getNotDeletedElementsFromContent;
 import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isECOrigin;
 import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isElementIndented;
-import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isElementIndentedInOtherContext;
 import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isElementRemovedInOtherContext;
 import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isElementUnumberedIndentedInOtherContext;
 import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isIndentedAndRemovedParent;
+import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isIndentedInOtherContext;
 import static eu.europa.ec.leos.services.support.XercesUtils.getSoftAction;
 import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isRemovedSubparagraphPartOfIndentedFirstElement;
 import static eu.europa.ec.leos.services.support.XmlHelper.CONTENT;
@@ -76,11 +76,11 @@ public class XMLContentComparatorServiceImplMandate extends XMLContentComparator
     @Override
     protected boolean shouldAddElement(Element element, Map<String, Element> contentElements) {
         return !contentElements.containsKey(element.getTagId()) &&
-                !isSoftAction(element.getNode(), SoftActionType.ADD);
+                !hasAddAction(element.getNode());
     }
     protected boolean shouldIgnoreElement(Element element) {
         return element != null
-                && (isSoftAction(element.getNode(), SoftActionType.DELETE)
+                && (hasDeleteAction(element.getNode())
                 || isSoftAction(element.getNode(), SoftActionType.DELETE_TRANSFORM)
                 || isSoftAction(element.getNode(), SoftActionType.MOVE_TO)
                 || withPlaceholderPrefix(element.getNode(), SOFT_DELETE_PLACEHOLDER_ID_PREFIX)
@@ -155,9 +155,9 @@ public class XMLContentComparatorServiceImplMandate extends XMLContentComparator
         } else if (!isElementInItsOriginalPosition(context.getNewElement())
                 && !isElementInItsOriginalPosition(context.getIntermediateElement())
                 && !isElementInItsOriginalPosition(context.getOldElement())
-                && !isElementIndentedInOtherContext(context.getNewContentElements(), context.getIntermediateElement())
+                && !isIndentedInOtherContext(context.getNewContentElements(), context.getIntermediateElement())
                 && isElementUnumberedIndentedInOtherContext(context.getOldContentElements(), context.getIntermediateElement())
-                && isElementIndentedInOtherContext(context.getOldContentElements(), context.getIntermediateElement())) {
+                && isIndentedInOtherContext(context.getOldContentElements(), context.getIntermediateElement())) {
             // Particular case: when numbered element has been indented to unumbered element, display strikethrough number
             // Temporary fix, content of element should NOT be flagged as added
             node = buildNode(context.getNewElement(), context.getAttrName(), context.getAddedIntermediateValue());
@@ -186,7 +186,7 @@ public class XMLContentComparatorServiceImplMandate extends XMLContentComparator
                         || context.getOldContentElements().containsKey(context.getNewElement().getTagId().replace(IndentConversionHelper.INDENT_PLACEHOLDER_ID_PREFIX, EMPTY_STRING))) {
                     //append the soft movedFrom element content compared to the original content and ignore its renumbering
                     Element originalMovedElementInOldContent = context.getOldContentElements().get(context.getNewElement().getTagId().replace(SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX, EMPTY_STRING));
-                    if (isElementIndented(context.getNewElement()) && isSoftAction(context.getNewElement().getNode(), SoftActionType.ADD)) {
+                    if (isElementIndented(context.getNewElement()) && hasAddAction(context.getNewElement().getNode())) {
                         // Not moved but indented element
                         originalMovedElementInOldContent = context.getOldContentElements().get(context.getNewElement().getTagId().replace(IndentConversionHelper.INDENT_PLACEHOLDER_ID_PREFIX, EMPTY_STRING));
                     }
@@ -195,7 +195,7 @@ public class XMLContentComparatorServiceImplMandate extends XMLContentComparator
                         originalMovedElementInIntermediateContent = (!context.getNewElement().getTagId().equalsIgnoreCase(context.getIntermediateElement().getTagId()) && context.getIntermediateContentElements().containsKey(context.getNewElement().getTagId().
                                 replace(SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX, EMPTY_STRING))) ?
                                 context.getIntermediateContentElements().get(context.getNewElement().getTagId().replace(SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX, EMPTY_STRING)) : context.getIntermediateElement();
-                        if (isElementIndented(context.getNewElement()) && isSoftAction(context.getNewElement().getNode(), SoftActionType.ADD)) {
+                        if (isElementIndented(context.getNewElement()) && hasAddAction(context.getNewElement().getNode())) {
                             // Not moved but indented element
                             originalMovedElementInIntermediateContent = (!context.getNewElement().getTagId().equalsIgnoreCase(context.getIntermediateElement().getTagId()) && context.getIntermediateContentElements().containsKey(context.getNewElement().getTagId().
                                     replace(IndentConversionHelper.INDENT_PLACEHOLDER_ID_PREFIX, EMPTY_STRING))) ?
@@ -206,9 +206,9 @@ public class XMLContentComparatorServiceImplMandate extends XMLContentComparator
                     }
                     // Numbering should not be ignored for indented elements
                     Boolean ignoreNumbering = (isSoftAction(context.getNewElement().getNode(), SoftActionType.MOVE_FROM)
-                            || (!isSoftAction(context.getNewElement().getNode(), SoftActionType.ADD)
+                            || (!hasAddAction(context.getNewElement().getNode())
                             || !isElementIndented(context.getNewElement()))
-                            && !isElementIndentedInOtherContext(context.getOldContentElements(), context.getNewElement()));
+                            && !isIndentedInOtherContext(context.getOldContentElements(), context.getNewElement()));
                     compareElementContents(new ContentComparatorContext.Builder(context)
                             .withOldElement(originalMovedElementInOldContent)
                             .withIntermediateElement(originalMovedElementInIntermediateContent)
@@ -253,22 +253,6 @@ public class XMLContentComparatorServiceImplMandate extends XMLContentComparator
             Node node = getNonIgnoredChangedElementContent(context.getNewContentNode(), context.getNewElement(), context.getAttrName(), attrValue);
             addToResultNode(context, node);
         }
-    }
-
-    private String getStartTagValueForAddedElementFromAncestor(Element element, ContentComparatorContext context) {
-        String attrValue;
-        if (Boolean.TRUE.equals(context.getThreeWayDiff())) {
-            Element ancestor = getFirstAncestorWithId(element);
-            if (ancestor != null && context.getIntermediateContentElements() != null
-                    && !context.getIntermediateContentElements().containsKey(ancestor.getTagId().replace(SOFT_TRANSFORM_PLACEHOLDER_ID_PREFIX, EMPTY_STRING))) {
-                attrValue = context.getAddedIntermediateValue();
-            } else {
-                attrValue = context.getAddedOriginalValue();
-            }
-        } else {
-            attrValue = context.getAddedValue();
-        }
-        return attrValue;
     }
 
     private boolean isRemovedSubparagraphFromIndentedElement(Element oldElement, Element newElement) {
@@ -411,7 +395,7 @@ public class XMLContentComparatorServiceImplMandate extends XMLContentComparator
 
     @Override
     protected void appendRemovedContent(ContentComparatorContext context) {
-        if ((isSoftAction(context.getOldElement().getNode(), SoftActionType.ADD)) ||
+        if ((hasAddAction(context.getOldElement().getNode())) ||
                 (isSoftAction(context.getOldElement().getNode(), SoftActionType.MOVE_FROM) && !context.getNewContentElements().containsKey(context.getOldElement().getTagId()))) {
             //If element is added in old content but deleted in the new one look for leos:softAction="add" in old element OR
             //If element contains soft action move_from in old content but deleted in new content display the move_from element as deleted
@@ -431,8 +415,8 @@ public class XMLContentComparatorServiceImplMandate extends XMLContentComparator
 
     @Override
     protected boolean isElementImpactedByIndention(Map<String, Element> otherContextElements, Element element) {
-        return (!isElementIndented(element) && isElementIndentedInOtherContext(otherContextElements, element)
-                || (isElementIndented(element) && !isElementIndentedInOtherContext(otherContextElements, element)));
+        return (!isElementIndented(element) && isIndentedInOtherContext(otherContextElements, element)
+                || (isElementIndented(element) && !isIndentedInOtherContext(otherContextElements, element)));
     }
 
     private void appendChangedElement(ContentComparatorContext context, String oldElementCurrentId) {
@@ -455,30 +439,6 @@ public class XMLContentComparatorServiceImplMandate extends XMLContentComparator
         }
         addReadOnlyAttributes(node);
         addToResultNode(context, node);
-    }
-
-    private String getStartTagValueForRemovedElementFromAncestor(Element element, ContentComparatorContext context) {
-        String attrValue;
-        if (Boolean.TRUE.equals(context.getThreeWayDiff())) {
-            Element ancestor = getFirstAncestorWithId(element);
-            if (ancestor != null && context.getIntermediateContentElements() != null
-                    && context.getIntermediateContentElements().containsKey(ancestor.getTagId())) {
-                attrValue = context.getRemovedIntermediateValue();
-            } else {
-                attrValue = context.getRemovedOriginalValue();
-            }
-        } else {
-            attrValue = context.getRemovedValue();
-        }
-        return attrValue;
-    }
-
-    private Element getFirstAncestorWithId(Element element) {
-        Element parent = element;
-        while (parent != null && parent.getTagId() == null) {
-            parent = parent.getParent();
-        }
-        return parent;
     }
 
     // Checks that old list content still exists in new content
@@ -570,129 +530,6 @@ public class XMLContentComparatorServiceImplMandate extends XMLContentComparator
                 }
             }
             XercesUtils.insertOrUpdateAttributeValue(node, context.getAttrName(), attrValue);
-            addReadOnlyAttributes(node);
-            addToResultNode(context, node);
-        }
-    }
-
-    @Override
-    protected void appendIndentedDeletedOrMovedToContent(ContentComparatorContext context, Element element) {
-        String attrName = context.getAttrName();
-        String attrValue = getStartTagValueForRemovedElement(element, context);
-        if (attrName != null && attrValue != null) {
-            Node node = element.getNode();
-            XercesUtils.insertOrUpdateAttributeValue(node, context.getAttrName(), attrValue);
-            appendIndentedDeletedOrMovedToChildren(attrName, attrValue, element);
-            addToResultNode(context, node);
-        }
-    }
-
-    private void appendIndentedDeletedOrMovedToChildren(String attrName, String attrValue, Element element) {
-        for (Element child: element.getChildren()) {
-            if (!child.getTagName().equals(CONTENT)) {
-                Node childNode = child.getNode();
-                XercesUtils.insertOrUpdateAttributeValue(childNode, attrName, attrValue);
-                appendIndentedDeletedOrMovedToChildren(attrName, attrValue, child);
-            }
-        }
-    }
-
-    // This functions appends removed CN indented element when this element is not anymore child of new content root
-    @Override
-    protected void appendIndentedAndRemovedParent(ContentComparatorContext context, Element element) {
-        Element elementInOldContext = findElementInOtherContext(element, context.getOldContentElements());
-        Element parentInOtherContext = isIndentedAndRemovedParent(context, elementInOldContext);
-        if (parentInOtherContext != null) {
-            List<Element> notDeletedElements = getNotDeletedElementsFromContent(context.getNewContentElements(), parentInOtherContext);
-            int index = notDeletedElements.indexOf(elementInOldContext);
-            if ((index <= 0)
-                    || (!isECOrigin(notDeletedElements.get(index-1)) && isElementRemovedInOtherContext(context.getNewContentElements(), notDeletedElements.get(index-1)))) {
-                Node node = parentInOtherContext.getNode();
-                addReadOnlyAttributes(node);
-                removeNotDeletedElementsFromContent(context, notDeletedElements, parentInOtherContext, node);
-                XercesUtils.insertOrUpdateAttributeValue(node, context.getAttrName(), Boolean.TRUE.equals(context.getThreeWayDiff()) ? context.getRemovedOriginalValue() : context.getRemovedValue());
-                addToResultNode(context, node);
-            }
-        }
-    }
-
-    // This functions appends removed CN indented element when this element is not anymore child of new content root
-    @Override
-    protected void appendIndentedAndRemovedIntermediateParent(ContentComparatorContext context, Element element) {
-        Element elementInIntermediateContext = findElementInOtherContext(element, context.getIntermediateContentElements());
-        Element parentInOtherContext = isIndentedAndRemovedParent(context, elementInIntermediateContext);
-        if (parentInOtherContext != null) {
-            List<Element> notDeletedElements = getNotDeletedElementsFromContent(context.getNewContentElements(), parentInOtherContext);
-            int index = notDeletedElements.indexOf(elementInIntermediateContext);
-            if ((index <= 0)
-                    || (!isECOrigin(notDeletedElements.get(index-1)) && isElementRemovedInOtherContext(context.getNewContentElements(), notDeletedElements.get(index-1)))) {
-                Node node = parentInOtherContext.getNode();
-                addReadOnlyAttributes(node);
-                removeNotDeletedElementsFromContent(context, notDeletedElements, parentInOtherContext, node);
-                XercesUtils.insertOrUpdateAttributeValue(node, context.getAttrName(), context.getRemovedValue());
-                addToResultNode(context, node);
-            }
-        }
-    }
-
-    private void removeNotDeletedElementsFromContent(ContentComparatorContext context, List<Element> notDeletedElements, Element element, Node node) {
-        for (Element child : element.getChildren()) {
-            Node childNode = child.getNode();
-            if (getAllowedTags().contains(child.getTagName())) {
-                if (!notDeletedElements.contains(child)
-                        || isSoftAction(childNode, SoftActionType.MOVE_TO)
-                        || isSoftAction(childNode, SoftActionType.DELETE)
-                        || isSoftAction(childNode, SoftActionType.DELETE_TRANSFORM)) {
-                    addReadOnlyAttributes(childNode);
-                    XercesUtils.insertOrUpdateAttributeValue(childNode, context.getAttrName(), Boolean.TRUE.equals(context.getThreeWayDiff()) ? context.getRemovedOriginalValue() : context.getRemovedValue());
-                    removeNotDeletedElementsFromContent(context, notDeletedElements, child, childNode);
-                } else {
-                    try {
-                        node.removeChild(childNode);
-                        if (((DeferredElementImpl) node).getChildElementCount() == 0 && element.getTagName().equals(LIST)) {
-                            node.getParentNode().removeChild(node);
-                            return;
-                        }
-                    } catch (Exception error) {
-                        LOG.debug("Node already removed");
-                    }
-                }
-            } else {
-                removeNotDeletedElementsFromContent(context, notDeletedElements, child, childNode);
-            }
-        }
-    }
-
-    private Element getIntroFromNextListWithRemovedIntroInOtherContext(Map<String, Element> otherContentElements, Element oldElement,
-                                                                             Element newElement) {
-        if (oldElement!=null && newElement!=null && newElement.getParent().getTagName().equals(LIST)
-                && oldElement.getParent().equals(newElement.getParent())
-                && isElementIndented(oldElement)) {
-            // Get next sibling of current list
-            int indexOfList = oldElement.getParent().getParent().getChildren().indexOf(oldElement.getParent());
-            if (indexOfList < oldElement.getParent().getParent().getChildren().size() - 1) {
-                Element nextSiblingList = oldElement.getParent().getParent().getChildren().get(indexOfList+1);
-                // Checks that this is a list and removed in other context
-                if (nextSiblingList.getTagName().equals(LIST)
-                        && isElementRemovedInOtherContext(otherContentElements, nextSiblingList)
-                        && !nextSiblingList.getChildren().isEmpty()) {
-                    Element firstElementOfList = nextSiblingList.getChildren().get(0);
-                    if (firstElementOfList.getTagName().equals(SUBPARAGRAPH)
-                            && isElementRemovedInOtherContext(otherContentElements, firstElementOfList)) {
-                        return firstElementOfList;
-                    }
-                }
-            }
-        }
-        return null;
-    }
-
-    @Override
-    protected void manageNextListWithRemovedIntro(ContentComparatorContext context, Element newElementChild) {
-        Element introRemoved = getIntroFromNextListWithRemovedIntroInOtherContext(context.getNewContentElements(), context.getOldElement(), newElementChild);
-        if (introRemoved != null) {
-            Node node = getChangedElementContent(context.getOldContentNode(), introRemoved, context.getAttrName(),
-                    getStartTagValueForRemovedElementFromAncestor(introRemoved, context));
             addReadOnlyAttributes(node);
             addToResultNode(context, node);
         }

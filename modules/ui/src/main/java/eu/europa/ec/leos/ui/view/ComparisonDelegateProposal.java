@@ -24,11 +24,17 @@ import eu.europa.ec.leos.services.compare.processor.LeosPreDiffingProcessor;
 import eu.europa.ec.leos.services.document.DocumentContentService;
 import eu.europa.ec.leos.services.document.TransformationService;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
+import eu.europa.ec.leos.services.structure.StructureContext;
 import eu.europa.ec.leos.services.support.LeosXercesUtils;
 import eu.europa.ec.leos.services.support.XercesUtils;
+import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.web.support.UrlBuilder;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+
+import javax.inject.Provider;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.ATTR_NAME;
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.CONTENT_ADDED_CLASS;
@@ -40,8 +46,9 @@ import static eu.europa.ec.leos.services.compare.ContentComparatorService.CONTEN
 public class ComparisonDelegateProposal<T extends XmlDocument> extends ComparisonDelegate<T> {
 
     public ComparisonDelegateProposal(TransformationService transformerService, ContentComparatorService compareService, UrlBuilder urlBuilder,
-                                      SecurityContext securityContext, XmlContentProcessor xmlContentProcessor, DocumentContentService documentContentService) {
-        super(transformerService, compareService, urlBuilder, securityContext, xmlContentProcessor, documentContentService);
+                                      SecurityContext securityContext, XmlContentProcessor xmlContentProcessor,
+                                      DocumentContentService documentContentService, Provider<StructureContext> structureContextProvider) {
+        super(transformerService, compareService, urlBuilder, securityContext, xmlContentProcessor, documentContentService, structureContextProvider);
     }
 
     @Override
@@ -51,6 +58,8 @@ public class ComparisonDelegateProposal<T extends XmlDocument> extends Compariso
 
     @Override
     protected String getComparedContent(T oldVersion, T newVersion, boolean includeCoverPage) {
+        this.structureContextProvider.get().useDocumentTemplate(oldVersion.getMetadata().getOrError(() -> "Document metadata is required!").getDocTemplate());
+        List<TocItem> tocItemList = this.structureContextProvider.get().getTocItems();
         final String contextPath = urlBuilder.getWebAppPath(VaadinServletService.getCurrentServletRequest());
         String firstItemHtml = documentContentService.getDocumentAsHtml(oldVersion, contextPath, securityContext.getPermissions(oldVersion),
                 includeCoverPage);
@@ -58,8 +67,8 @@ public class ComparisonDelegateProposal<T extends XmlDocument> extends Compariso
                 includeCoverPage);
 
         LeosPreDiffingProcessor leosPreDiffingProcessor = new LeosPreDiffingProcessor();
-        firstItemHtml = leosPreDiffingProcessor.adjustTrackChanges(firstItemHtml);
-        secondItemHtml = leosPreDiffingProcessor.adjustTrackChanges(secondItemHtml);
+        firstItemHtml = leosPreDiffingProcessor.adjustTrackChanges(firstItemHtml, secondItemHtml.getBytes(StandardCharsets.UTF_8), tocItemList);
+        secondItemHtml = leosPreDiffingProcessor.adjustTrackChanges(secondItemHtml, firstItemHtml.getBytes(StandardCharsets.UTF_8), tocItemList);
 
         //Remove highlight before comparison
         firstItemHtml = new String(LeosXercesUtils.removeHighlights(XercesUtils.createXercesDocument(firstItemHtml.getBytes())));

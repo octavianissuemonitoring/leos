@@ -28,11 +28,13 @@ import org.w3c.dom.Node;
 
 import java.util.Map;
 
+import static eu.europa.ec.leos.services.compare.ComparisonHelper.hasAddAction;
+import static eu.europa.ec.leos.services.compare.ComparisonHelper.hasDeleteAction;
 import static eu.europa.ec.leos.services.compare.ComparisonHelper.isElementTransformedFrom;
 import static eu.europa.ec.leos.services.compare.ComparisonHelper.isSoftAction;
 import static eu.europa.ec.leos.services.compare.ComparisonHelper.withPlaceholderPrefix;
 import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.elementImpactedByIndentation;
-import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isElementIndentedInOtherContext;
+import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isIndentedInOtherContext;
 import static eu.europa.ec.leos.services.support.XmlHelper.EMPTY_STRING;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_TRANS_FROM;
 import static eu.europa.ec.leos.services.support.XmlHelper.NUM;
@@ -95,7 +97,7 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
     @Override
     protected boolean shouldIgnoreElement(Element element) {
         return element != null
-                && (isSoftAction(element.getNode(), SoftActionType.DELETE)
+                && (hasDeleteAction(element.getNode())
                 || isSoftAction(element.getNode(), SoftActionType.MOVE_TO)
                 || withPlaceholderPrefix(element.getNode(), SOFT_DELETE_PLACEHOLDER_ID_PREFIX))
                 && !isSoftAction(element.getNode(), SoftActionType.DELETE_TRANSFORM);
@@ -214,7 +216,7 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
     @Override
     protected void appendRemovedContent(ContentComparatorContext context) {
         if (isClonedProposalOrContribution()) {
-            if ((isSoftAction(context.getOldElement().getNode(), SoftActionType.ADD)) ||
+            if ((hasAddAction(context.getOldElement().getNode())) ||
                     (isSoftAction(context.getOldElement().getNode(), SoftActionType.MOVE_FROM) && !context.getNewContentElements().containsKey(context.getOldElement().getTagId()))) {
                 //If element is added in old content but deleted in the new one look for leos:softAction="add" in old element OR
                 //If element contains soft action move_from in old content but deleted in new content display the move_from element as deleted
@@ -230,7 +232,7 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
                 appendSoftActionPrefix(context, SOFT_DELETE_PLACEHOLDER_ID_PREFIX);
             } else if (context.getOldElement().getTagName().equals(NUM)
                     && context.getOldElement().getParent().getTagId().equals(context.getNewElement().getParent().getTagId())
-                    && isElementIndentedInOtherContext(context.getNewContentElements(), context.getOldElement().getParent())) {
+                    && isIndentedInOtherContext(context.getNewContentElements(), context.getOldElement().getParent())) {
                 // Removed num on indentation should be marked as "removed"
                 String attrValue = getStartTagValueForRemovedElementFromAncestor(context.getOldElement(), context);
                 Node node = getChangedElementContent(context.getOldContentNode(), context.getOldElement(), context.getAttrName(), attrValue);
@@ -247,10 +249,6 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
         XercesUtils.insertOrUpdateAttributeValue(node, context.getAttrName(), context.getRemovedValue());
         addReadOnlyAttributes(node);
         addToResultNode(context, node);
-    }
-
-    private String getStartTagValueForRemovedElementFromAncestor(Element element, ContentComparatorContext context) {
-        return context.getRemovedValue();
     }
 
     @Override
@@ -404,11 +402,6 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
     }
 
     @Override
-    protected void appendIndentedDeletedOrMovedToContent(ContentComparatorContext context, Element element) {
-        // do nothing
-    }
-
-    @Override
     protected String getRemovedNumContent(ContentComparatorContext context) {
         if (isClonedProposalOrContribution()) {
             return context.getNewElement().getNode().getTextContent();
@@ -419,16 +412,16 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
 
     @Override
     protected boolean shouldBeMarkedAsAdded(ContentComparatorContext context) {
-        return !isClonedProposalOrContribution() || (!elementImpactedByIndentation(context)
+        return (!isClonedProposalOrContribution() && !elementImpactedByIndentation(context)) || (!elementImpactedByIndentation(context)
                 && (context.getOldElement() == null
                 || isSoftAction(context.getNewElement().getNode(), SoftActionType.MOVE_FROM)
-                || isSoftAction(context.getNewElement().getNode(), SoftActionType.ADD)
+                || hasAddAction(context.getNewElement().getNode())
                 || !(context.getOldElement().getTagId().equals(context.getNewElement().getTagId()))));
     }
 
     @Override
     protected boolean isElementImpactedByIndention(Map<String, Element> otherContextElements, Element element) {
-        return (isElementIndentedInOtherContext(otherContextElements, element)
+        return (isIndentedInOtherContext(otherContextElements, element)
                 || IndentContentComparatorHelper.hasIndentedParent(otherContextElements, element)
                 || IndentContentComparatorHelper.hasIndentedChild(otherContextElements, element)
                 || IndentContentComparatorHelper.hasIndentedChild(otherContextElements, element.getParent()));
