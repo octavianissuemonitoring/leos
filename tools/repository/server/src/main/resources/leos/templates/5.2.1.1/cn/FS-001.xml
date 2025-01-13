@@ -2641,8 +2641,8 @@
                                 </td>
                             </tr>
                             <tr>
-                                <td style="width: 30%; text-align: center; background: #CCCCCC;">
-                                    <p><b>TOTAL appropriations under HEADINGS 1 to 7</b></p>
+                                <td style="width: 30%; text-align: center; background: #CCCCCC;" rowspan="2">
+                                    <p><b>TOTAL appropriations under HEADINGS 1 to 7<br/>of the multiannual financial framework</b></p>
                                 </td>
                                 <td style="width: 9%;">
                                     <p>Commitments</p>
@@ -2674,9 +2674,6 @@
                                 </td>
                             </tr>
                             <tr>
-                                <td style="width: 30%; text-align: center; background: #CCCCCC;">
-                                    <p>of the multiannual financial framework</p>
-                                </td>
                                 <td style="width: 9%;">
                                     <p>Payments</p>
                                 </td>
@@ -4746,8 +4743,8 @@
                                 </td>
                             </tr>
                             <tr style="height: 28.2pt;">
-                                <td style="width: 259.0pt; border-top: none; border-left: solid black 1.0pt; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt; background: silver;">
-                                    <p style="margin: 0cm; text-align: center;"><b>TOTAL appropriations under HEADINGS 1 to 7</b></p>
+                                <td style="width: 259.0pt; border-top: none; border-left: solid black 1.0pt; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt; background: silver;" rowspan="2">
+                                    <p style="margin: 0cm; text-align: center;"><b>TOTAL appropriations under HEADINGS 1 to 7<br/>of the multiannual financial framework</b></p>
                                 </td>
                                 <td style="width: 96.0pt; border-top: none; border-left: none; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt;">
                                     <p style="margin: 0cm;"> Commitments </p>
@@ -4779,10 +4776,6 @@
                                 </td>
                             </tr>
                             <tr style="height: 27.0pt;">
-                                <td style="width: 259.0pt; border-top: none; border-left: solid black 1.0pt; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt; background: silver;">
-                                    <p style="margin: 0cm; text-align: center;">
-                                        of the multiannual financial framework </p>
-                                </td>
                                 <td style="width: 96.0pt; border-top: none; border-left: none; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt;">
                                     <p style="margin: 0cm;"> Payments </p>
                                 </td>
