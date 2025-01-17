@@ -5842,7 +5842,7 @@
                     </content>
             </level>
             <level leos:depth="4" leos:deletable="false" class="landscape">
-                <num>3.2.3.3</num>
+                <num>3.2.3.3.</num>
                 <heading leos:editable="false" leos:optional="true">
                     <i>Total appropriations</i>
                 </heading>
