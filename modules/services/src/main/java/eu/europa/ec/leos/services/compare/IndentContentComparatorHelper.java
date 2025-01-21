@@ -24,8 +24,10 @@ import static eu.europa.ec.leos.services.support.XmlHelper.EC;
 import static eu.europa.ec.leos.services.support.XmlHelper.INDENT;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_INDENT_ORIGIN_TYPE_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_ORIGIN_ATTR;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEVEL;
 import static eu.europa.ec.leos.services.support.XmlHelper.LIST;
 import static eu.europa.ec.leos.services.support.XmlHelper.NUM;
+import static eu.europa.ec.leos.services.support.XmlHelper.P;
 import static eu.europa.ec.leos.services.support.XmlHelper.PARAGRAPH;
 import static eu.europa.ec.leos.services.support.XmlHelper.POINT;
 import static eu.europa.ec.leos.services.support.XmlHelper.SOFT_DELETE_PLACEHOLDER_ID_PREFIX;
@@ -253,7 +255,8 @@ class IndentContentComparatorHelper {
     public static Element getParent(Element element) {
         Element parent = element.getParent();
         if (parent != null && (!parent.getTagName().equals(POINT)
-                && !parent.getTagName().equals(PARAGRAPH) && !parent.getTagName().equals(ARTICLE))) {
+                && !parent.getTagName().equals(PARAGRAPH) && !parent.getTagName().equals(LEVEL)
+                && !parent.getTagName().equals(ARTICLE))) {
             parent = parent.getParent();
         }
         return parent;
@@ -264,11 +267,27 @@ class IndentContentComparatorHelper {
     }
 
     public static boolean isOutdentedInOtherContext(Map<String, Element> otherContextElements, Element element) {
-        if (!element.getTagName().equals(CONTENT) && !element.getTagName().equals(NUM)) {
+        if (!element.getTagName().equals(CONTENT) && !element.getTagName().equals(P) && !element.getTagName().equals(NUM)) {
             Element elementInOtherContext = findElementInOtherContext(element, otherContextElements);
             if (elementInOtherContext != null) {
-                if (!getParentId(elementInOtherContext, true).equals(getParentId(element, true))) {
+                if (hasNoAction(element.getNode()) && hasNoAction(elementInOtherContext.getNode())
+                        && (!getParentId(elementInOtherContext, true).equals(getParentId(element, true))
+                        || (!elementInOtherContext.getTagName().equals(element.getTagName())) && elementInOtherContext.getTagName().equals(SUBPARAGRAPH))) {
                     return hasCommonParentWith(element, elementInOtherContext);
+                }
+            }
+        }
+        return false;
+    }
+
+    public static boolean isIndentedInOtherContext(Map<String, Element> otherContextElements, Element element) {
+        if (!element.getTagName().equals(CONTENT) && !element.getTagName().equals(P) && !element.getTagName().equals(NUM)) {
+            Element elementInOtherContext = findElementInOtherContext(element, otherContextElements);
+            if (elementInOtherContext != null) {
+                if (hasNoAction(element.getNode()) && hasNoAction(elementInOtherContext.getNode())
+                        && (!getParentId(elementInOtherContext, true).equals(getParentId(element, true))
+                        || (!elementInOtherContext.getTagName().equals(element.getTagName())) && element.getTagName().equals(SUBPARAGRAPH))) {
+                    return hasCommonParentWith(elementInOtherContext, element);
                 }
             }
         }
@@ -297,7 +316,8 @@ class IndentContentComparatorHelper {
             return ((element.getTagName().equals(PARAGRAPH)
                     || element.getTagName().equals(POINT)
                     || element.getTagName().equals(SUBPARAGRAPH))
-                    && !getParentId(oldElementInOtherContent, true).equals(getParentId(element, true))
+                    && (!getParentId(oldElementInOtherContent, true).equals(getParentId(element, true))
+                    || !element.getTagName().equals(oldElementInOtherContent.getTagName()))
                     && hasCommonParent(element, oldElementInOtherContent)
                     && hasNoAction(element.getNode())
                     && hasNoAction(oldElementInOtherContent.getNode()))
@@ -312,8 +332,7 @@ class IndentContentComparatorHelper {
     }
 
     private static boolean hasNoAction(Node node) {
-        return !isIndentAction(node)
-                && !hasDeleteAction(node)
+        return !hasDeleteAction(node)
                 && !isSoftAction(node, SoftActionType.MOVE_TO)
                 && !isSoftAction(node, SoftActionType.MOVE_FROM)
                 && !hasAddAction(node);

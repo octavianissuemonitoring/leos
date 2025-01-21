@@ -154,12 +154,14 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
 
     @Override
     protected void appendAddedElementContent(ContentComparatorContext context) {
-        if (isClonedProposalOrContribution()) {
-            appendAddedElement(context);
-        } else {
-            Node node = getChangedElementContent(context.getNewElement().getNode(), context.getNewElement(), context.getAttrName(), context.getAddedValue());
-            addToResultNode(context, node);
-        }
+        //if (!isElementIndentedInOtherContext(context.getOldContentElements(), context.getNewElement())) {
+            if (isClonedProposalOrContribution()) {
+                appendAddedElement(context);
+            } else {
+                Node node = getChangedElementContent(context.getNewElement().getNode(), context.getNewElement(), context.getAttrName(), context.getAddedValue());
+                addToResultNode(context, node);
+            }
+        //}
     }
 
     private void appendAddedElement(ContentComparatorContext context) {

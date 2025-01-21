@@ -56,8 +56,10 @@ import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.i
 import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isElementIndentedInOtherContext;
 import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isElementRemovedInOtherContext;
 import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isFirstSubElement;
+import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isIndentedInOtherContext;
 import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isIndentedRenumbering;
 import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isNewElementOutdentedFromOld;
+import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isOutdentedInOtherContext;
 import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.isRemovedElementIndentedInNewContext;
 import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.shouldBeMarkedAsSoftAdded;
 import static eu.europa.ec.leos.services.compare.IndentContentComparatorHelper.wasChildOfPreviousSibling;
@@ -493,7 +495,7 @@ public abstract class XMLContentComparatorServiceImpl implements ContentComparat
                                 .build();
                 }
                 // When outdented, should be added here
-                if (isElementIndentedInOtherContext(context.getNewContentElements(), oldElementChild) || outdentationDone) {
+                if (isOutdentedInOtherContext(context.getNewContentElements(), oldElementChild) || outdentationDone) {
                     context.setNewElement(findElementInOtherContext(oldElementChild, context.getNewContentElements()));
                     compareElementContents(context);
                     outdentationDone = true;
@@ -512,6 +514,7 @@ public abstract class XMLContentComparatorServiceImpl implements ContentComparat
             // so display the added children
             int newContentIndexForChildren = newContentChildIndex;
             int intermediateContentIndexForChildren = intermediateContentChildIndex;
+            boolean outdentationDone = false;
             while ((isElementIndexLessThanRootChildren(context.getNewContentRoot(), newContentIndexForChildren))) {
                 Element newElementChild = context.getNewContentRoot().getChildren().get(newContentIndexForChildren);
                 // append removed parent
@@ -540,7 +543,12 @@ public abstract class XMLContentComparatorServiceImpl implements ContentComparat
                     manageNextListWithRemovedIntro(context, newElementChild);
                 }
                 if (!shouldIgnoreElement(newElementChild)) {
-                    appendAddedElementContent(context.setIndexOfOldElementInNewContent(newContentIndexForChildren).setNewElement(newElementChild));
+                    // When outdented, should be added here
+                    if (isIndentedInOtherContext(context.getOldContentElements(), newElementChild) || outdentationDone) {
+                        outdentationDone = true;
+                    } else {
+                        appendAddedElementContent(context.setIndexOfOldElementInNewContent(newContentIndexForChildren).setNewElement(newElementChild));
+                    }
                 } else if (shouldIgnoreElement(newElementChild) && hasIndentedChild(context.getNewContentRoot())) {
                     // Case when move to elements have been indented
                     appendIndentedDeletedOrMovedToContent(context, newElementChild);
