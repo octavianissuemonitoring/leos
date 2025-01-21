@@ -84,11 +84,11 @@ public enum MetadataLanguageFormats
 
     public String getLocationDisplayValue(String locationId){
         switch (locationId) {
-            case "BEL_BRU":
+            case "_BEL_BRU":
                 return getBrussels();
-            case "LUX_LUX":
+            case "_LUX_LUX":
                 return getLuxembourg();
-            case "FRA_SXB":
+            case "_FRA_SXB":
                 return getStrasbourg();
             default:
                 throw new IllegalArgumentException();

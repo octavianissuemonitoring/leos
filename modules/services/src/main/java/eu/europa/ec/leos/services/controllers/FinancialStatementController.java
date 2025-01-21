@@ -9,7 +9,6 @@ import eu.europa.ec.leos.services.api.FinancialStatementApiService;
 import eu.europa.ec.leos.services.api.GenericDocumentApiService;
 import eu.europa.ec.leos.services.api.GenericDocumentTocApiService;
 import eu.europa.ec.leos.services.dto.coedition.CoEditionContext;
-import eu.europa.ec.leos.services.dto.request.InsertElementRequest;
 import eu.europa.ec.leos.services.dto.request.SaveIntermediateVersionRequest;
 import eu.europa.ec.leos.services.dto.request.ToggleTrackChangeEnabledRequest;
 import eu.europa.ec.leos.services.dto.response.DocumentViewResponse;
@@ -287,15 +286,10 @@ public class FinancialStatementController {
     @GetMapping(value = "/{documentRef}/userGuidance", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<Object> getUserGuidance(@PathVariable("documentRef") String documentRef) {
-        try {
-            documentRef = encodeParam(documentRef);
-            String userGuidance = this.financialStatementApiService.fetchUserGuidance(documentRef);
-            return ResponseEntity.ok().body(userGuidance);
-        } catch (Exception e) {
-            LOG.error("Error occurred  while trying to get user guidance for annex " + e.getMessage());
-            return new ResponseEntity<>("Error occurred  while trying to get user guidance for annex", HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+    public String getUserGuidance(@PathVariable("documentRef") String documentRef) {
+        documentRef = encodeParam(documentRef);
+        String userGuidance = this.genericDocumentApiService.getUserGuidance(documentRef);
+        return userGuidance;
     }
 
     @PostMapping(value = "/{documentRef}/search-text", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -342,42 +336,6 @@ public class FinancialStatementController {
         } catch (Exception e) {
             LOG.error("Error occurred while getting financial statement element - " + e.getMessage());
             return new ResponseEntity<>("Unexpected error occurred while deleting financial statement element", HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-    }
-
-    @PutMapping(value = "/{documentRef}/element/{elementName}/{elementId}/insert-group", produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    public ResponseEntity<Object> insertGroup(@PathVariable("documentRef") String documentRef,
-                                                @PathVariable("elementName") String elementName,
-                                                @PathVariable("elementId") String elementId,
-                                                @RequestBody InsertElementRequest request) {
-        try {
-            documentRef = encodeParam(documentRef);
-            elementName = encodeParam(elementName);
-            elementId = encodeParam(elementId);
-            DocumentViewResponse lfds = this.financialStatementApiService.insertGroup(documentRef, elementName, elementId, request.getPosition());
-            return ResponseEntity.ok().body(lfds);
-        } catch (Exception e) {
-            LOG.error("Error occurred while getting financial statement element - " + e.getMessage());
-            return new ResponseEntity<>("Unexpected error occurred while inserting financial statement element", HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-    }
-
-    @PutMapping(value = "/{documentRef}/element/{elementName}/{elementId}/insert-element", produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    public ResponseEntity<Object> insertElement(@PathVariable("documentRef") String documentRef,
-                                                @PathVariable("elementName") String elementName,
-                                                @PathVariable("elementId") String elementId,
-                                                @RequestBody InsertElementRequest request) {
-        try {
-            documentRef = encodeParam(documentRef);
-            elementName = encodeParam(elementName);
-            elementId = encodeParam(elementId);
-            DocumentViewResponse bill = this.financialStatementApiService.insertElement(documentRef, elementName, elementId, request.getPosition());
-            return ResponseEntity.ok().body(bill);
-        } catch (Exception e) {
-            LOG.error("Error occurred while getting financial statement element - " + e.getMessage());
-            return new ResponseEntity<>("Unexpected error occurred while inserting financial statement element", HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 

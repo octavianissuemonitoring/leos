@@ -10,9 +10,7 @@ import { DocumentService } from '@/shared/services/document.service';
 import { apiBaseUrl } from '../../../../config';
 import { BlockDocumentEditorService } from './block-document-editor.service';
 
-export type DatePickerConnectorState = LeosJavaScriptExtensionState & {
-  hasUpdatePermission: boolean;
-};
+export type DatePickerConnectorState = LeosJavaScriptExtensionState;
 
 export type DatePickerConnectorInitialState = Omit<
   DatePickerConnectorState,

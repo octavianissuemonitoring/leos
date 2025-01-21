@@ -14,7 +14,7 @@ export type UserGuidanceConnectorOptions = {
 };
 
 export class UserGuidanceConnector extends AbstractJavaScriptComponent<UserGuidanceConnectorState> {
-  toggleUserGuidance?: (...args: any[]) => void;
+  enableUserGuidance?: (...args: any[]) => void;
   receiveUserGuidance?: (...args: any[]) => void;
 
   constructor(
@@ -23,16 +23,14 @@ export class UserGuidanceConnector extends AbstractJavaScriptComponent<UserGuida
     private documentService : DocumentService,
   ) {
     super({ ...staticExtensionState, ...state }, options.rootElement);
-    this.documentService.setUserGuidance(false);
   }
 
   requestUserGuidance() {
     this.documentService.requestUserGuidance().subscribe((userGuidance) => {
       if (userGuidance && this.receiveUserGuidance) {
-        this.receiveUserGuidance(userGuidance);
-        if(userGuidance['showGuidance']) {
-          this.documentService.setUserGuidance(userGuidance['showGuidance']);
-        }
+        this.receiveUserGuidance(
+          JSON.stringify(userGuidance),
+        );
       }
     });
   }

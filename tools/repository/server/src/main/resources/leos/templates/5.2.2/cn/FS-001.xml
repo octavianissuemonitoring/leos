@@ -306,9 +306,9 @@
                                 </num>
                                 <content>
                                     <p>in effect from
-                                        <date date="2999-01-01" period="d.m.yy"><placeholder>[DD.MM]YYYY</placeholder></date>
+                                        <date date="2999-01-01" period="dd/mm/yy"><placeholder>[DD/MM]YYYY</placeholder></date>
                                         to
-                                        <date date="2999-01-01" period="d.m.yy"><placeholder>[DD.MM]YYYY</placeholder></date>
+                                        <date date="2999-01-01" period="dd/mm/yy"><placeholder>[DD/MM]YYYY</placeholder></date>
                                     </p>
                                 </content>
                             </indent>
@@ -2641,8 +2641,8 @@
                                 </td>
                             </tr>
                             <tr>
-                                <td style="width: 32%; text-align: center; background: #CCCCCC;" rowspan="2">
-                                    <p><b>TOTAL appropriations under HEADINGS 1 to 7<br/>of the multiannual financial framework</b></p>
+                                <td style="width: 30%; text-align: center; background: #CCCCCC;">
+                                    <p><b>TOTAL appropriations under HEADINGS 1 to 7</b></p>
                                 </td>
                                 <td style="width: 9%;">
                                     <p>Commitments</p>
@@ -2674,6 +2674,9 @@
                                 </td>
                             </tr>
                             <tr>
+                                <td style="width: 30%; text-align: center; background: #CCCCCC;">
+                                    <p>of the multiannual financial framework</p>
+                                </td>
                                 <td style="width: 9%;">
                                     <p>Payments</p>
                                 </td>
@@ -3399,8 +3402,8 @@
                                 </td>
                             </tr>
                             <tr style="height: 28.2pt;">
-                                <td style="width: 28.22%; border-top: none; border-left: solid black 1.0pt; border-bottom: none; border-right: solid black 1.0pt; background: #E6E6E6;" rowspan="2">
-                                    <p style="margin: 0cm; text-align: center;"><b>TOTAL appropriations<br/>under HEADING &lt;....&gt;<br/>of the multiannual financial framework</b></p>
+                                <td style="width: 28.22%; border-top: none; border-left: solid black 1.0pt; border-bottom: none; border-right: solid black 1.0pt; background: #E6E6E6;">
+                                    <p style="margin: 0cm; text-align: center;"><b>TOTAL appropriations<br/>under HEADING &lt;....&gt;</b></p>
                                 </td>
                                 <td style="width: 10.58%; border-top: none; border-left: none; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt;">
                                     <p style="margin: 0cm;"> Commitments </p>
@@ -3436,6 +3439,10 @@
                                 </td>
                             </tr>
                             <tr style="height: 26.4pt;">
+                                <td style="width: 28.22%; border: solid black 1.0pt; border-top: none; background: #E6E6E6;">
+                                    <p style="margin: 0cm; text-align: center;">
+                                        of the multiannual financial framework </p>
+                                </td>
                                 <td style="width: 10.58%; border-top: none; border-left: none; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt;">
                                     <p style="margin: 0cm;"> Payments </p>
                                 </td>
@@ -4152,8 +4159,8 @@
                                 </td>
                             </tr>
                             <tr style="height: 28.2pt;">
-                                <td style="width: 28.22%; border-top: none; border-left: solid black 1.0pt; border-bottom: none; border-right: solid black 1.0pt; background: #E6E6E6;" rowspan="2">
-                                    <p style="margin: 0cm; text-align: center;"><b>TOTAL appropriations<br/>under HEADING &lt;....&gt;<br/>of the multiannual financial framework</b></p>
+                                <td style="width: 28.22%; border-top: none; border-left: solid black 1.0pt; border-bottom: none; border-right: solid black 1.0pt; background: #E6E6E6;">
+                                    <p style="margin: 0cm; text-align: center;"><b>TOTAL appropriations<br/>under HEADING &lt;....&gt;</b></p>
                                 </td>
                                 <td style="width: 10.58%; border-top: none; border-left: none; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt;">
                                     <p style="margin: 0cm;"> Commitments </p>
@@ -4189,6 +4196,10 @@
                                 </td>
                             </tr>
                             <tr style="height: 26.4pt;">
+                                <td style="width: 28.22%; border: solid black 1.0pt; border-top: none; background: #E6E6E6;">
+                                    <p style="margin: 0cm; text-align: center;">
+                                        of the multiannual financial framework </p>
+                                </td>
                                 <td style="width: 10.58%; border-top: none; border-left: none; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt;">
                                     <p style="margin: 0cm;"> Payments </p>
                                 </td>
@@ -4735,8 +4746,8 @@
                                 </td>
                             </tr>
                             <tr style="height: 28.2pt;">
-                                <td style="width: 370.0pt; border-top: none; border-left: solid black 1.0pt; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt; background: silver;" rowspan="2">
-                                    <p style="margin: 0cm; text-align: center;"><b>TOTAL appropriations under HEADINGS 1 to 7<br/>of the multiannual financial framework</b></p>
+                                <td style="width: 259.0pt; border-top: none; border-left: solid black 1.0pt; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt; background: silver;">
+                                    <p style="margin: 0cm; text-align: center;"><b>TOTAL appropriations under HEADINGS 1 to 7</b></p>
                                 </td>
                                 <td style="width: 96.0pt; border-top: none; border-left: none; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt;">
                                     <p style="margin: 0cm;"> Commitments </p>
@@ -4768,6 +4779,10 @@
                                 </td>
                             </tr>
                             <tr style="height: 27.0pt;">
+                                <td style="width: 259.0pt; border-top: none; border-left: solid black 1.0pt; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt; background: silver;">
+                                    <p style="margin: 0cm; text-align: center;">
+                                        of the multiannual financial framework </p>
+                                </td>
                                 <td style="width: 96.0pt; border-top: none; border-left: none; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt;">
                                     <p style="margin: 0cm;"> Payments </p>
                                 </td>
@@ -5842,7 +5857,7 @@
                     </content>
             </level>
             <level leos:depth="4" leos:deletable="false" class="landscape">
-                <num>3.2.3.3.</num>
+                <num>3.2.3.3</num>
                 <heading leos:editable="false" leos:optional="true">
                     <i>Total appropriations</i>
                 </heading>
@@ -6255,7 +6270,7 @@
                                 <td style="width: 100.0%; border: solid black 1.0pt; border-top: none;" colspan="6">
                                     <p style="margin: 0cm; text-align: left;">
                                         <b> </b>
-                                        <b> External staff (in FTEs)</b>
+                                        <b> External staff (inFTEs)</b>
                                     </p>
                                 </td>
                             </tr>
@@ -6473,7 +6488,7 @@
                             </tr>
                             <tr style="height: 15.0pt;">
                                 <td style="width: 58.26%; border: solid black 1.0pt; border-top: none;" colspan="2">
-                                    <p style="margin: 0cm; text-align: left; text-indent: 8.0pt;">20 01 02 01 (Headquarters and Commission's
+                                    <p style="margin: 0cm; text-align: left; text-indent: 8.0pt;">20 01 02 01 (Headquarters and Commissions
                                         Representation Offices)</p>
                                 </td>
                                 <td style="width: 10.44%; border-top: none; border-left: none; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt; background: #D9D9D9;">
@@ -6777,7 +6792,7 @@
                             </tr>
                             <tr style="height: 15.0pt;">
                                 <td style="width: 268.0pt; border: solid black 1.0pt; border-top: none;" colspan="2">
-                                    <p style="margin: 0cm; text-align: left; text-indent: 8.0pt;">20 01 02 01 (Headquarters and Commission's
+                                    <p style="margin: 0cm; text-align: left; text-indent: 8.0pt;">20 01 02 01 (Headquarters and Commissions
                                         Representation Offices)</p>
                                 </td>
                                 <td style="width: 48.0pt; border-top: none; border-left: none; border-bottom: solid black 1.0pt; border-right: solid black 1.0pt; background: #D9D9D9;">
@@ -7677,1139 +7692,63 @@
                     </content>
                 </subparagraph>
             </level>
-            <level class="landscape" leos:deletable="false" leos:depth="1">
+            <level leos:depth="1" leos:deletable="false">
                 <num>4.</num>
                 <heading leos:editable="false">
                     <b>DIGITAL DIMENSIONS</b>
                 </heading>
             </level>
-            <level class="landscape" leos:deletable="false" leos:depth="2" leos:editable="true">
+            <level leos:depth="2" leos:editable="true" leos:deletable="false">
                 <num>4.1.</num>
+                <heading leos:editable="false">
+                    <b leos:editable="false">Requirements of digital relevance</b>
+                </heading>
                 <subparagraph>
                     <content>
-                        <p>
-                            <b>Requirements of digital relevance</b>
-                        </p>
+                        <p>[Requirement 1 (R1): ...]</p>
                     </content>
                 </subparagraph>
                 <subparagraph>
                     <content>
-                        <p>If the policy initiative is assessed as having no requirement of digital relevance, provide an explanation as to why digital means are not used.</p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <p>[...]</p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <p>Otherwise, please list the requirements of digital relevance in the table below:</p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <table border="1" cellpadding="1" cellspacing="1" style="font-size: 12pt; width: 90%;">
-                            <tr>
-                                <td>
-                                    <p>
-                                        <b>Reference to the requirement</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Requirement description</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Actor(s) affected or concerned by the requirement</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>High-level Processes</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Categories</b>
-                                    </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                        </table>
+                        <p>[Requirement 2 (R2): ...]</p>
                     </content>
                 </subparagraph>
             </level>
-            <level class="landscape" leos:deletable="false" leos:depth="2" leos:editable="true">
+            <level leos:depth="2" leos:editable="true" leos:deletable="false">
                 <num>4.2.</num>
                 <heading leos:editable="false">
                     <b leos:editable="false">Data</b>
                 </heading>
-                <subparagraph>
-                    <content>
-                        <p>
-                            <i>High-level description of the data in scope and any related standards/specifications</i>
-                        </p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <table border="1" cellpadding="1" cellspacing="1" style="width: 90%;">
-                            <tr>
-                                <td>
-                                    <p>
-                                        <b>Type of data </b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Reference to the requirement(s)</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Standard and/or specification (if applicable)</b>
-                                    </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p>Type of data #1</p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p>Type of data #2</p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                        </table>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <p>
-                            <b>
-                                <i>Alignment with the European Data Strategy</i>
-                            </b>
-                        </p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <p>
-                            <i>Explain how the requirement(s) are aligned with the European Data Strategy</i>
-                        </p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <p>[...]</p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <p>
-                            <b>Alignment with the once-only principle</b>
-                        </p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <p>
-                            <i>Explain how the once-only principle has been considered and how the possibility to reuse existing data has been explored</i>
-                        </p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <p>[...]</p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <p>
-                            <i>Explain how newly created data is findable, accessible, interoperable and reusable, and meets high-quality standards</i>
-                        </p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <p>[...]</p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <p>
-                            <b>Data flows</b>
-                        </p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <p>For each data flow, please fill the table below:</p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <table border="1" cellpadding="1" cellspacing="1" style="width: 90%;">
-                            <tr>
-                                <td>
-                                    <p>
-                                        <b>Type of data</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Reference(s) to the requirement(s)</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Actor who provides the data</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Actor who receives the data</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Trigger for the data exchange</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Frequency (if applicable)</b>
-                                    </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p>Type of data #1</p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p>Type of data # 2</p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                        </table>
-                    </content>
-                </subparagraph>
+                <content>
+                    <p>[...]</p>
+                </content>
             </level>
-            <level class="landscape" leos:deletable="false" leos:depth="2" leos:editable="true">
+            <level leos:depth="2" leos:editable="true" leos:deletable="false">
                 <num>4.3.</num>
                 <heading leos:editable="false">
                     <b leos:editable="false">Digital solutions</b>
                 </heading>
-                <subparagraph>
-                    <content>
-                        <p>
-                            <i>For each digital solution, please provide the reference to the requirement(s) of digital relevance concerning it, a description of the digital solution's mandated functionality, the body that will be responsible for it, and other relevant aspects such as reusability and accessibility. Finally, explain whether the digital solution intends to make use of AI technologies</i>.</p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <table border="1" cellpadding="1" cellspacing="1" style="width: 90%;">
-                            <tr>
-                                <td>
-                                    <p>
-                                        <b>Digital solution</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Reference(s) to the requirement(s)</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Main mandated functionalities</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Responsible body</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>How is accessibility catered for?</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>How is reusability considered?</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Use of AI technologies (if applicable)</b>
-                                    </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p>Digital solution #1</p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p>Digital solution #2</p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                        </table>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <p>
-                            <i>For each digital solution, explain how the digital solution complies with the requirements and obligations of the EU cybersecurity framework, and other applicable digital policies and legislative enactments (such as eIDAS, Single Digital Gateway, etc.).</i>
-                        </p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <p>
-                            <i>Digital solution #1</i>
-                        </p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <table border="1" cellpadding="1" cellspacing="1" style="width: 90%;">
-                            <tr>
-                                <td style="width: 147px;">
-                                    <p>
-                                        <b>Digital and/or sectorial policy (when these are applicable)</b>
-                                    </p>
-                                </td>
-                                <td style="width: 356px;">
-                                    <p>
-                                        <b>Explanation on how it aligns</b>
-                                    </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="width: 147px;">
-                                    <p>
-                                        <b>
-                                            <i>AI Act</i>
-                                        </b>
-                                    </p>
-                                </td>
-                                <td style="width: 356px;">
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="width: 147px;">
-                                    <p>
-                                        <b>
-                                            <i>EU Cybersecurity framework</i>
-                                        </b>
-                                    </p>
-                                </td>
-                                <td style="width: 356px;">
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="width: 147px;">
-                                    <p>
-                                        <b>
-                                            <i>eIDAS</i>
-                                        </b>
-                                    </p>
-                                </td>
-                                <td style="width: 356px;">
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="width: 147px;">
-                                    <p>
-                                        <b>
-                                            <i>Single Digital Gateway and IMI</i>
-                                        </b>
-                                    </p>
-                                </td>
-                                <td style="width: 356px;">
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="width: 147px;">
-                                    <p>
-                                        <b>
-                                            <i>Others</i>
-                                        </b>
-                                    </p>
-                                </td>
-                                <td style="width: 356px;">
-                                    <p> </p>
-                                </td>
-                            </tr>
-                        </table>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <p>
-                            <i>Digital solution #2</i>
-                        </p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <table border="1" cellpadding="1" cellspacing="1" style="width: 90%;">
-                            <tr>
-                                <td style="width: 141px;">
-                                    <p>
-                                        <b>Digital and/or sectorial policy (when these are applicable)</b>
-                                    </p>
-                                </td>
-                                <td style="width: 362px;">
-                                    <p>
-                                        <b>Explanation on how it aligns</b>
-                                    </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="width: 141px;">
-                                    <p>
-                                        <b>
-                                            <i>AI Act</i>
-                                        </b>
-                                    </p>
-                                </td>
-                                <td style="width: 362px;">
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="width: 141px;">
-                                    <p>
-                                        <b>
-                                            <i>EU Cybersecurity framework</i>
-                                        </b>
-                                    </p>
-                                </td>
-                                <td style="width: 362px;">
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="width: 141px;">
-                                    <p>
-                                        <b>
-                                            <i>eIDAS</i>
-                                        </b>
-                                    </p>
-                                </td>
-                                <td style="width: 362px;">
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="width: 141px;">
-                                    <p>
-                                        <b>
-                                            <i>Single Digital Gateway and IMI</i>
-                                        </b>
-                                    </p>
-                                </td>
-                                <td style="width: 362px;">
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="width: 141px;">
-                                    <p>
-                                        <b>
-                                            <i>Others</i>
-                                        </b>
-                                    </p>
-                                </td>
-                                <td style="width: 362px;">
-                                    <p> </p>
-                                </td>
-                            </tr>
-                        </table>
-                    </content>
-                </subparagraph>
+                <content>
+                    <p>[...]</p>
+                </content>
             </level>
-            <level class="landscape" leos:deletable="false" leos:depth="2" leos:editable="true">
+            <level leos:depth="2" leos:editable="true" leos:deletable="false">
                 <num>4.4.</num>
                 <heading leos:editable="false">
                     <b leos:editable="false">Interoperability assessment</b>
                 </heading>
-                <subparagraph>
-                    <content>
-                        <p>
-                            <i>Describe the digital public service(s) affected by the requirements</i>
-                        </p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <table border="1" cellpadding="1" cellspacing="1" style="width: 90%;">
-                            <tr>
-                                <td>
-                                    <p>
-                                        <b>Digital public service or category of digital public services</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Description</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Reference(s) to the requirement(s)</b>
-                                    </p>
-                                </td>
-                                <td style="background: #D9D9D9;">
-                                    <p>
-                                        <b>Interoperable Europe Solution(s)</b>
-                                        <b>(NOT APPLICABLE)</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Other interoperability solution(s)</b>
-                                    </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p>Digital public service #1</p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td style="background: #D9D9D9;">
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p>Category of digital public services according to COFOG<authorialNote marker="20" placement="bottom">
-                                        <p>https://op.europa.eu/en/web/eu-vocabularies/concept-scheme/-/resource?uri=http://data.europa.eu/7yx/cofog</p>
-                                    </authorialNote> #1</p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td style="background: #D9D9D9;">
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                            </tr>
-                        </table>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <p>
-                            <i>Assess the impact of the requirement(s) on cross-border interoperability</i>
-                        </p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <p>
-                            <b>
-                                <u>Digital public service #1</u>
-                            </b>
-                        </p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <table border="1" cellpadding="1" cellspacing="1" style="width: 90%;">
-                            <tr>
-                                <td>
-                                    <p>
-                                        <b>Assessment</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Measure(s)</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Potential remaining barriers (if applicable)</b>
-                                    </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p>
-                                        <b>Alignment with existing digital and sectorial polici</b>
-                                        <b>es. </b>Please list the applicable digital and sectorial policies identified</p>
-                                </td>
-                                <td>
-                                    <p>Digital or sectorial policy #1  Digital or sectorial policy #2     Digital or sectorial policy #3</p>
-                                </td>
-                                <td>
-                                    <p>Barrier #1 Barrier #2 <i>Barrier #3</i>
-                                    </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p>
-                                        <b>Organisational measures for a smooth cross-border digital public services delivery.</b> Please list the governance measures foreseen</p>
-                                </td>
-                                <td>
-                                    <p>Governance measure #1 Governance measure #2 <i>Governance measure #3</i>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>Barrier #1 Barrier #2 <i>Barrier #3</i>
-                                    </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p>
-                                        <b>Measures taken to ensure a shared understanding of the data.</b> Please list such measures</p>
-                                </td>
-                                <td>
-                                    <p>Measure #1 Measure #2 <i>Measure #3</i>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>Barrier #1 Barrier #2 <i>Barrier #3</i>
-                                    </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p>
-                                        <b>Use of commonly agreed open technical specifications and standards.</b> Please list such measures</p>
-                                </td>
-                                <td>
-                                    <p>Measure #1 Measure #2 <i>Measure #3</i>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>Barrier #1 Barrier #2 <i>Barrier #3</i>
-                                    </p>
-                                </td>
-                            </tr>
-                        </table>
-                    </content>
-                </subparagraph>
+                <content>
+                    <p>[...]</p>
+                </content>
             </level>
-            <level class="landscape" leos:deletable="false" leos:depth="2" leos:editable="true">
+            <level leos:depth="2" leos:editable="true" leos:deletable="false">
                 <num>4.5.</num>
                 <heading leos:editable="false">
                     <b leos:editable="false">Measures to support digital implementation</b>
                 </heading>
-                <subparagraph>
-                    <content>
-                        <p>For each measure to support digital implementation, please fill in the table below</p>
-                    </content>
-                </subparagraph>
-                <subparagraph>
-                    <content>
-                        <table border="1" cellpadding="1" cellspacing="1" style="width: 90%;">
-                            <tr>
-                                <td>
-                                    <p>
-                                        <b>Description of the measure</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Reference(s) to the requirement(s)</b>
-                                    </p>
-                                </td>
-                                <td>
-                                    <p>
-                                        <b>Commission role</b> (if applicable)</p>
-                                </td>
-                                <td style="width: 117px;">
-                                    <p>
-                                        <b>Actors to be involved</b> (if applicable)</p>
-                                </td>
-                                <td style="width: 11px;">
-                                    <p>
-                                        <b>Expected timeline</b> (if applicable)</p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p>Measure #1</p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td style="width: 117px;">
-                                    <p> </p>
-                                </td>
-                                <td style="width: 11px;">
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p>Measure #2</p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td style="width: 117px;">
-                                    <p> </p>
-                                </td>
-                                <td style="width: 11px;">
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p>Measure #3</p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td style="width: 117px;">
-                                    <p> </p>
-                                </td>
-                                <td style="width: 11px;">
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td style="width: 117px;">
-                                    <p> </p>
-                                </td>
-                                <td style="width: 11px;">
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td style="width: 117px;">
-                                    <p> </p>
-                                </td>
-                                <td style="width: 11px;">
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td style="width: 117px;">
-                                    <p> </p>
-                                </td>
-                                <td style="width: 11px;">
-                                    <p> </p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td>
-                                    <p> </p>
-                                </td>
-                                <td style="width: 117px;">
-                                    <p> </p>
-                                </td>
-                                <td style="width: 11px;">
-                                    <p> </p>
-                                </td>
-                            </tr>
-                        </table>
-                    </content>
-                </subparagraph>
+                <content>
+                    <p>[...]</p>
+                </content>
             </level>
         </mainBody>
     </doc>

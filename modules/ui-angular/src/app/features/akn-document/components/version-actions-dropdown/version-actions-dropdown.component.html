@@ -7,7 +7,7 @@
     "
     [disabled]="disabled"
     style="border: none; cursor: pointer; background-color: white;"
-  >
+    (click)="checkVersion()">
     <eui-icon-svg icon="eui-ellipsis-vertical" size="xs"></eui-icon-svg>
   </button>
   <eui-dropdown-content>
@@ -28,6 +28,11 @@
       </button>
       <button euiDropdownItem (click)="doc.versionExport(version)">
         {{ 'page.editor.versions.actions.export' | translate }}
+      </button>
+      <button euiDropdownItem
+        *ngIf="isMinorVersion(version) && canArchiveMinorVersion && !isLatestRecentVersion(version)"
+        (click)="this.doc.archiveVersion(version)">
+        {{ 'page.editor.versions.actions.archive' | translate }}
       </button>
       <button
         euiDropdownItem
@@ -63,3 +68,20 @@
   <p>{{ versionModalText }}</p>
   <p>{{ 'page.editor.versions.restore.modal-text' | translate }}</p>
 </eui-dialog>
+
+<eui-message-box
+  #versionAlreadyMessage
+  [title]="'page.editor.versions.actions.block.on.archived.version' | translate"
+  [dismissLabel]="'global.actions.close' | translate"
+  [width]="'40vw'"
+  [height]="'20vw'"
+  [isDraggable]="true"
+  [isClosedOnEscape]="true"
+  [hasAcceptButton]="false"
+  [typeClass]="'info'"
+>
+  <p>{{ 'page.editor.versions.actions.error.already.archive.version' | translate }}</p>
+</eui-message-box>
+
+
+

@@ -227,11 +227,6 @@ public class AnnexApiServiceImpl implements AnnexApiService {
     }
 
     @Override
-    public DocumentViewResponse insertGroup(String documentRef, String elementName, String elementId, Position position) {
-        return null;
-    }
-
-    @Override
     public DocumentViewResponse insertElement(String documentRef, String elementName, String elementId,
                                               Position position) {
         Annex annex = this.annexService.findAnnexByRef(documentRef);
@@ -397,7 +392,6 @@ public class AnnexApiServiceImpl implements AnnexApiService {
                         PROPOSAL + proposalId + "_AKN2LW_CLEAN_" + System.currentTimeMillis() + ".docx";
                 ExportOptions exportOptions = new ExportLW(ExportOptions.Output.PDF, Annex.class, false, true);
                 exportOptions.setExportVersions(new ExportVersions(null, annex));
-                exportOptions.setWithCoverPage(false);
                 exportService.createDocumentPackage(jobFileName, proposalId, exportOptions, securityContext.getUser());
             } catch (Exception e) {
                 LOG.error("Unexpected error occurred while using ExportService", e);
@@ -553,7 +547,8 @@ public class AnnexApiServiceImpl implements AnnexApiService {
     public String fetchUserGuidance(String documentRef) {
         // KLUGE temporary hack for compatibility with new domain model
         Annex annex = this.annexService.findAnnexByRef(documentRef);
-        return templateConfigurationService.getTemplateConfiguration(annex.getMetadata().get().getDocTemplate());
+        return templateConfigurationService.getTemplateConfiguration(annex.getMetadata().get().getDocTemplate(),
+                "guidance");
     }
 
     @Override

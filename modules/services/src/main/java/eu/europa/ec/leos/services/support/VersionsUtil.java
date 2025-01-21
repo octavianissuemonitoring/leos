@@ -125,31 +125,37 @@ public class VersionsUtil {
     public static <D extends XmlDocument> List<VersionVO> buildVersionResponse(List<D> versions, MessageHelper messageHelper, UserHelper userHelper) {
         List<VersionVO> allVersions = new ArrayList<>();
         versions.forEach(doc -> {
-            final String checkinCommentJson;
-            if (doc.getMilestoneComments().size() > 0) {
-                // Only the first comment is related to the document changes. All other comments, if presents,
-                // means that the same document, without being changed, is included in other milestones.
-                // Example: Create a Milestone 1. Enter inside Annex, make a change, and then create another Milestone 2.
-                // In doc VersionCards is shown only the first Milestone1 and in milestoneComments of the doc are present both comments.
-                // We need to show only Milestone 1 comment.
-                checkinCommentJson = doc.getMilestoneComments().get(0);
-            } else {
-                checkinCommentJson = doc.getVersionComment() != null ? doc.getVersionComment() : messageHelper.getMessage("popup.label.contribution.nocomment");
-            }
-            final CheckinCommentVO checkinCommentVO = CheckinCommentUtil.getJavaObjectFromJson(checkinCommentJson);
-
-            VersionVO versionVO = new VersionVO();
-            versionVO.setVersionType(doc.getVersionType());
-            versionVO.setDocumentId(doc.getId());
-            versionVO.setVersionNumber(new VersionVO.VersionNumber(doc.getVersionLabel() != null ? doc.getVersionLabel() : "0.1.0"));
-            versionVO.setCmisVersionNumber(doc.getCmisVersionLabel());
-            versionVO.setUpdatedDate(doc.getLastModificationInstant());
-            versionVO.setUsername(doc.getLastModifiedBy());
-            versionVO.setCheckinCommentVO(checkinCommentVO);
-            versionVO.setVersionedReference(doc.getVersionedReference());
-            versionVO.setCreatedBy(userHelper.convertToPresentation(doc.getLastModifiedBy()));
+            VersionVO versionVO = getVersionVO(messageHelper, userHelper, doc);
             allVersions.add(versionVO);
         });
         return allVersions;
+    }
+
+    public static <D extends XmlDocument> VersionVO getVersionVO(MessageHelper messageHelper, UserHelper userHelper, D doc) {
+        final String checkinCommentJson;
+        if (doc.getMilestoneComments().size() > 0) {
+            // Only the first comment is related to the document changes. All other comments, if presents,
+            // means that the same document, without being changed, is included in other milestones.
+            // Example: Create a Milestone 1. Enter inside Annex, make a change, and then create another Milestone 2.
+            // In doc VersionCards is shown only the first Milestone1 and in milestoneComments of the doc are present both comments.
+            // We need to show only Milestone 1 comment.
+            checkinCommentJson = doc.getMilestoneComments().get(0);
+        } else {
+            checkinCommentJson = doc.getVersionComment() != null ? doc.getVersionComment() : messageHelper.getMessage("popup.label.contribution.nocomment");
+        }
+        final CheckinCommentVO checkinCommentVO = CheckinCommentUtil.getJavaObjectFromJson(checkinCommentJson);
+
+        VersionVO versionVO = new VersionVO();
+        versionVO.setVersionType(doc.getVersionType());
+        versionVO.setDocumentId(doc.getId());
+        versionVO.setVersionNumber(new VersionVO.VersionNumber(doc.getVersionLabel() != null ? doc.getVersionLabel() : "0.1.0"));
+        versionVO.setCmisVersionNumber(doc.getCmisVersionLabel());
+        versionVO.setUpdatedDate(doc.getLastModificationInstant());
+        versionVO.setUsername(doc.getLastModifiedBy());
+        versionVO.setCheckinCommentVO(checkinCommentVO);
+        versionVO.setVersionedReference(doc.getVersionedReference());
+        versionVO.setCreatedBy(userHelper.convertToPresentation(doc.getLastModifiedBy()));
+        versionVO.setVersionArchived(doc.isVersionArchived());
+        return versionVO;
     }
 }

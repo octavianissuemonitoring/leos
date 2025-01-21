@@ -1,6 +1,6 @@
 export type ApplicationRole = 'USER' | 'SUPPORT' | 'ADMIN';
 
-export type DocumentRole = 'OWNER' | 'CONTRIBUTOR' | 'REVIEWER' | 'AUTHOR' | 'VIEWER';
+export type DocumentRole = 'OWNER' | 'CONTRIBUTOR' | 'REVIEWER' | 'AUTHOR';
 
 export type Role = ApplicationRole | DocumentRole;
 
@@ -33,4 +33,5 @@ export type Permission =
   | 'CAN_ACCEPT_CHANGES'
   | 'CAN_REJECT_CHANGES'
   | 'CAN_VALIDATE'
-  | 'CAN_UPLOAD_XML_DOC';
+  | 'CAN_UPLOAD_XML_DOC'
+  | 'CAN_ARCHIVE_MINOR_VERSION';

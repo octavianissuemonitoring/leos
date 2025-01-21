@@ -62,7 +62,7 @@ public class UserGuidanceExtension<T extends AbstractField<V>, V> extends LeosJa
 
     @Subscribe
     public void setGuidanceState(UserGuidanceRequest event) {
-        callFunction("toggleUserGuidance", event.isEnable());
+        callFunction("enableUserGuidance", event.isEnable());
     }
 
     private void registerServerSideAPI() {

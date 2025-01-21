@@ -221,11 +221,6 @@ public class CoverPageApiServiceImpl implements CoverPageApiService {
     }
 
     @Override
-    public DocumentViewResponse insertGroup(String documentRef, String elementName, String elementId, Position position) {
-        return null;
-    }
-
-    @Override
     public DocumentViewResponse insertElement(String documentRef, String elementName, String elementId,
                                               Position position) {
         throw new UnsupportedOperationException(DELETE_ISN_T_SUPPORTED_FOR_COVER_PAGE);
@@ -403,7 +398,8 @@ public class CoverPageApiServiceImpl implements CoverPageApiService {
     public String fetchUserGuidance(String documentRef) {
         // KLUGE temporary hack for compatibility with new domain model
         Proposal proposal = this.proposalService.findProposalByRef(documentRef);
-        return templateConfigurationService.getTemplateConfiguration(proposal.getMetadata().get().getDocTemplate());
+        return templateConfigurationService.getTemplateConfiguration(proposal.getMetadata().get().getDocTemplate(),
+                "guidance");
     }
 
     @Override

@@ -222,10 +222,6 @@ When(`add content {string} to li {int} with data-akn-element {string} of li {int
     ckEditorWindow.addContentInFourthLayerPointOfParagraphOfArticle(newContent, li1, dataAknElement1, li2, dataAknElement2, li3, dataAknElement3, li4, dataAknElement4, li5, dataAknElement5);
 });
 
-When('select content from offset {int} till offset {int} in li {int} with data-akn-element {string} of li {int} with data-akn-element {string} of li {int} with data-akn-element {string} of li {int} with data-akn-element {string} of li {int} with data-akn-element {string} of article in edition mode', function (offsetStart, offsetEnd, li1, dataAknElement1, li2, dataAknElement2, li3, dataAknElement3, li4, dataAknElement4, li5, dataAknElement5) {
-    ckEditorWindow.selectContentInFourthLayerPointOfParagraphOfArticle(offsetStart, offsetEnd, li1, dataAknElement1, li2, dataAknElement2, li3, dataAknElement3, li4, dataAknElement4, li5, dataAknElement5);
-});
-
 When(`click at offset {int} of li {int} with data-akn-element {string} of article in edition mode`, (offset, paragraphLi, paragraphDataAknElement) => {
     ckEditorWindow.clickAtSpecificOffsetInParagraphOfArticle(offset, paragraphLi, paragraphDataAknElement);
 });
@@ -276,10 +272,6 @@ When(`click at offset {int} of child {int} of citation in edition mode`, (offset
 
 Then(`internal reference icon is not present in ck editor panel`, function () {
     ckEditorWindow.elements.internalReferenceIcon().should('not.exist');
-});
-
-Then(`internal reference icon is present in ck editor panel`, function () {
-    ckEditorWindow.elements.internalReferenceIcon().should('exist');
 });
 
 When('move the cursor position to offset {int} in pTag {int} of level in edition mode', (offset, pTagNumber) => {
@@ -498,10 +490,7 @@ When(`upload an image file from a relative location {string} in iframe {string}`
     ckEditorWindow.uploadImageFile("cypress/fixtures/images/" + location, iframeClass);
 });
 
-Then(/^paragraph mode icon is disabled in ck editor panel$/, function () {
-    ckEditorWindow.elements.paragraphModeIcon().should('have.class', 'cke_button_disabled');
-});
-
-Then(/^paragraph mode icon is enabled in ck editor panel$/, function () {
-    ckEditorWindow.elements.paragraphModeIcon().should('not.be.disabled');
-});
+/*
+When(/^click on background color icon two times present in ck editor panel$/, function () {
+    ckEditorWindow.clickBackgroundColorIcon();
+});*/

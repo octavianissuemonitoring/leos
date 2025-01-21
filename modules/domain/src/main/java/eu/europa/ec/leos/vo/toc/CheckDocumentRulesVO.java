@@ -1,24 +1,58 @@
 package eu.europa.ec.leos.vo.toc;
 
-import lombok.Data;
-
-import java.util.ArrayList;
-import java.util.List;
-
-@Data
 public class CheckDocumentRulesVO {
+
     private boolean firstElementFound;
     private boolean notAllowedElementFound;
     private boolean validStructure;
-    private boolean warning;
-    private List<String> messageKey;
-    private TableOfContentItemVO actualSourceItemVO;
+    private String messageKey;
+    private TableOfContentItemVO realSourceItemVO;
 
     public CheckDocumentRulesVO() {
         this.firstElementFound = false;
         this.notAllowedElementFound = false;
         this.validStructure = true;
-        this.messageKey = new ArrayList();
-        this.warning = false;
+        this.messageKey = "";
     }
+
+    public boolean isFirstElementFound() {
+        return firstElementFound;
+    }
+
+    public void setFirstElementFound(boolean firstElementFound) {
+        this.firstElementFound = firstElementFound;
+    }
+
+    public boolean isNotAllowedElementFound() {
+        return notAllowedElementFound;
+    }
+
+    public void setNotAllowedElementFound(boolean notAllowedElementFound) {
+        this.notAllowedElementFound = notAllowedElementFound;
+    }
+
+    public boolean isValidStructure() {
+        return validStructure;
+    }
+
+    public void setValidStructure(boolean validStructure) {
+        this.validStructure = validStructure;
+    }
+
+    public String getMessageKey() {
+        return messageKey;
+    }
+
+    public void setMessageKey(String messageKey) {
+        this.messageKey = messageKey;
+    }
+
+    public TableOfContentItemVO getRealSourceItemVO() {
+        return realSourceItemVO;
+    }
+
+    public void setRealSourceItemVO(TableOfContentItemVO realSourceItemVO) {
+        this.realSourceItemVO = realSourceItemVO;
+    }
+
 }

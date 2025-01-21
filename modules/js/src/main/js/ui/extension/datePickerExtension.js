@@ -22,7 +22,7 @@ define(function datePickerExtensionModule(require) {
     var UTILS = require("core/leosUtils");
     var dateFormats = new Map();
     dateFormats.set('yy', 'YYYY');
-    dateFormats.set('d.m.yy', '[DD.MM]YYYY');
+    dateFormats.set('dd/mm/yy', '[DD/MM]YYYY');
     var selector = "date[date]";
 
 
@@ -90,9 +90,6 @@ define(function datePickerExtensionModule(require) {
                 });
             }
         });
-        if (!connector.getState().hasUpdatePermission) {
-            $("button.ui-datepicker-trigger").attr("disabled", true);
-        }
     }
 
     function padZero(value) {

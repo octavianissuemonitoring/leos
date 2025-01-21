@@ -90,7 +90,6 @@
       euiButton
       euiIconButton
       euiSecondary
-      *ngIf="(canReplace | async)"
       (click)="toggleReplace()"
     >
       <eui-icon-svg
@@ -112,7 +111,7 @@
   </div>
 
   <!-- Replace Row -->
-  <ng-container *ngIf="isReplace && (canReplace | async)">
+  <ng-container *ngIf="isReplace">
     <div class="replace-label">
       <label
         class="eui-u-m-none eui-u-p-none"

@@ -32,7 +32,7 @@ define(function userGuidanceExtensionModule(require) {
         connector.onStateChange = _connectorStateChangeListener;
 
         connector.receiveUserGuidance = _receiveUserGuidance;
-        connector.toggleUserGuidance = _toggleUserGuidance;
+        connector.enableUserGuidance = _enableUserGuidance;
     }
 
     // handle connector state change on client-side
@@ -45,13 +45,8 @@ define(function userGuidanceExtensionModule(require) {
     function _receiveUserGuidance(userGuidance) {
         var connector = this;
         log.debug("User guidance array received..!");
-        if(userGuidance['guidance']) {
-            connector.guidanceArray = userGuidance['guidance'];
-        }
+        connector.guidanceArray = JSON.parse(userGuidance);
         _setDestinationIds(connector.guidanceArray);
-        if(userGuidance['showGuidance']) {
-            connector.guidanceEnabled = userGuidance['showGuidance'];
-        }
         _processGuidance(connector);
     }
 
@@ -75,7 +70,7 @@ define(function userGuidanceExtensionModule(require) {
         }
     }
 
-    function _toggleUserGuidance(enable) {
+    function _enableUserGuidance(enable) {
         var connector = this;
         log.debug("User guidance request with value:" + enable);
         connector.guidanceEnabled = enable;

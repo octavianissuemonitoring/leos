@@ -13,6 +13,7 @@
  */
 package eu.europa.ec.leos.rest.support.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import eu.europa.ec.leos.domain.repository.common.VersionType;
@@ -46,6 +47,8 @@ public class LeosDocument {
     private String category;
 
     private Map<String, Object> metadata = new HashMap<>();
+
+    private Boolean versionArchived = false;
 
     public LeosDocument() {}
 
@@ -163,6 +166,14 @@ public class LeosDocument {
 
     public void setCategory(String category) {
         this.category = category;
+    }
+
+    public Boolean getVersionArchived() {
+        return versionArchived;
+    }
+
+    public void setVersionArchived(Boolean versionArchived) {
+        this.versionArchived = versionArchived;
     }
 
     @Override

@@ -105,8 +105,6 @@
                 [isEditMode]="isEditMode"
                 [isUndoDisabled]="disableUndoButton()"
                 [isSaveDisabled]="disableSaveButton()"
-                [isShowWarning]="showWarningIcon()"
-                [warningMessagesFromValidation]="getWarningMessages()"
                 [isCollapseToc]="isCollapseToc"
                 [isAnnotationsPaneCollapsed]="isAnnotationsPaneCollapsed"
                 [isVersionsPaneCollapsed]="isVersionsPaneCollapsed"
@@ -391,7 +389,7 @@
                 class=""
                 cdkDrag
                 [cdkDragData]="item"
-                (cdkDragMoved)="handleListItemDragged($event, true)"
+                (cdkDragMoved)="hanldeListItemDragged($event, true)"
                 *ngFor="let item of dragItems"
               >
                 <span>{{ getTocItemDisplayTitle(item.tocItem) }}</span>

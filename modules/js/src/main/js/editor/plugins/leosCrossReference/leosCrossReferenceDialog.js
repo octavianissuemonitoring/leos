@@ -61,9 +61,7 @@ define(function leosCrossReferenceDialog(require) {
             },
             onShow: function() {
                 tabHandlers.reset();
-                if (!editor.LEOS.documentRef.includes('STAT_DIGIT_FINANC_LEGIS')) {
-                    this.selectPage(editor.LEOS.documentRef);
-                }
+                this.selectPage(editor.LEOS.documentRef);
                 centralizeDialog(this);
             },
             addTabs: function addTabs(dialogDefinitionCKE) {

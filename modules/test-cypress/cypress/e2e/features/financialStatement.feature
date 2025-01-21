@@ -48,16 +48,11 @@ Feature: financial statement page regression features
     When mouseover and click on level 2 in financial statement page
     Then ck editor window is displayed
     And  pTag 1 of level contains "[...]" in edition mode
-    And  internal reference icon is present in ck editor panel
+    And  internal reference icon is not present in ck editor panel
     When select content from offset 0 to 5 of p tag 1 of level in edition mode
     And  click delete button from keyboard in edition mode
     And  append "text" at p tag 1 of level in edition mode
-    When click on internal reference icon present in ck editor panel
-    Then cke dialog window is displayed with title "Internal reference"
-    When click on "Having regard to the proposal from the European..." link in citations on the left side of internal reference window
-    And  click on ok button in cke dialog window
     And  click save and close button of ck editor
-    Then "second citation" is added as internal reference 1 of content of level 2
     Then content of level 2 contains "text" in financial statement page
     When click on edit icon of level 2 in financial statement page
     Then ck editor window is displayed
@@ -105,48 +100,3 @@ Feature: financial statement page regression features
     Then content of level 2 contains "text" in financial statement page
     When click on versions pane accordion
     And  last subversion of recent changes version card contains "1.0.1Document finalised"
-
-  @repeatSubparagraphInFinancialStatement @local
-  Scenario: repeat subparagraph in financial statement document
-    When click on Create act button
-    Then user is on create new legislative document window
-    When click on template "SJ-023" in create new legislative document window
-    When click on next button in create document page
-    And  provide document title "Automation Testing FS" in create document page
-    And  click on create button
-    Then user is on act viewer page
-    And  title of the act contains "Automation Testing FS" keyword
-    When click on financial statement link present in act viewer page
-    Then user is on financial statement page
-    When click on insert after icon of repeatable subparagraph
-    Then repeated subparagraph should exist
-    When click on delete icon of repeated subparagraph
-    Then "Delete Repeated Element: confirmation" dialog confirm box window is displayed
-    When click on ok button in dialog box window
-    Then repeated subparagraph should not exist
-    When enable track changes
-    Then enable track changes toggle bar is on in ribbon toolbar
-    When click on insert after icon of repeatable subparagraph
-    Then repeated subparagraph should exist
-    When click on delete icon of repeated subparagraph
-    Then "Delete Element: confirmation" dialog confirm box window is displayed
-    When click on ok button in dialog box window
-    Then repeated subparagraph should exist
-    Then repeated subparagraph should have track changes action delete
-
-  @repeatSubparagraphGroupInFinancialStatement @local
-  Scenario: repeat subparagraph group in financial statement document
-    When click on Create act button
-    Then user is on create new legislative document window
-    When click on template "SJ-023" in create new legislative document window
-    When click on next button in create document page
-    And  provide document title "Automation Testing FS" in create document page
-    And  click on create button
-    Then user is on act viewer page
-    And  title of the act contains "Automation Testing FS" keyword
-    When click on financial statement link present in act viewer page
-    Then user is on financial statement page
-    When click on insert group after icon of repeatable subparagraph
-    Then repeated subparagraph group after should exist
-    When click on insert group before icon of repeatable subparagraph
-    Then repeated subparagraph group before should exist
