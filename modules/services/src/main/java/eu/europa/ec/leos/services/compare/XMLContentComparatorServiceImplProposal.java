@@ -28,6 +28,8 @@ import org.w3c.dom.Node;
 
 import java.util.Map;
 
+import static eu.europa.ec.leos.services.compare.ComparisonHelper.hasAddAction;
+import static eu.europa.ec.leos.services.compare.ComparisonHelper.hasDeleteAction;
 import static eu.europa.ec.leos.services.compare.ComparisonHelper.isElementTransformedFrom;
 import static eu.europa.ec.leos.services.compare.ComparisonHelper.isSoftAction;
 import static eu.europa.ec.leos.services.compare.ComparisonHelper.withPlaceholderPrefix;
@@ -95,7 +97,7 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
     @Override
     protected boolean shouldIgnoreElement(Element element) {
         return element != null
-                && (isSoftAction(element.getNode(), SoftActionType.DELETE)
+                && (hasDeleteAction(element.getNode())
                 || isSoftAction(element.getNode(), SoftActionType.MOVE_TO)
                 || withPlaceholderPrefix(element.getNode(), SOFT_DELETE_PLACEHOLDER_ID_PREFIX))
                 && !isSoftAction(element.getNode(), SoftActionType.DELETE_TRANSFORM);
@@ -214,7 +216,7 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
     @Override
     protected void appendRemovedContent(ContentComparatorContext context) {
         if (isClonedProposalOrContribution()) {
-            if ((isSoftAction(context.getOldElement().getNode(), SoftActionType.ADD)) ||
+            if ((hasAddAction(context.getOldElement().getNode())) ||
                     (isSoftAction(context.getOldElement().getNode(), SoftActionType.MOVE_FROM) && !context.getNewContentElements().containsKey(context.getOldElement().getTagId()))) {
                 //If element is added in old content but deleted in the new one look for leos:softAction="add" in old element OR
                 //If element contains soft action move_from in old content but deleted in new content display the move_from element as deleted
@@ -422,7 +424,7 @@ public class XMLContentComparatorServiceImplProposal extends XMLContentComparato
         return !isClonedProposalOrContribution() || (!elementImpactedByIndentation(context)
                 && (context.getOldElement() == null
                 || isSoftAction(context.getNewElement().getNode(), SoftActionType.MOVE_FROM)
-                || isSoftAction(context.getNewElement().getNode(), SoftActionType.ADD)
+                || hasAddAction(context.getNewElement().getNode())
                 || !(context.getOldElement().getTagId().equals(context.getNewElement().getTagId()))));
     }
 
