@@ -328,6 +328,7 @@ public class GenericDocumentApiService {
                 ExportOptions exportOptions = new ExportLW(ExportOptions.Output.PDF, FinancialStatement.class, false,
                         true);
                 exportOptions.setExportVersions(new ExportVersions(null, document));
+                exportOptions.setWithCoverPage(false);
                 exportService.createDocumentPackage(jobFileName, proposalId, exportOptions, securityContext.getUser());
             } catch (Exception e) {
                 LOG.error("Unexpected error occurred while using ExportService", e);
@@ -494,7 +495,7 @@ public class GenericDocumentApiService {
         return Optional.of(docRef)
                 .map(this::findDocumentByRef)
                 .map(this::getDocTemplate)
-                .map(template -> this.templateConfigurationService.getTemplateConfiguration(template, "guidance"))
+                .map(template -> this.templateConfigurationService.getTemplateConfiguration(template))
                 .orElse(null);
     }
 
