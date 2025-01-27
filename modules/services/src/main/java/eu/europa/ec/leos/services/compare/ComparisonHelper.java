@@ -14,6 +14,7 @@
 package eu.europa.ec.leos.services.compare;
 
 import eu.europa.ec.leos.model.action.SoftActionType;
+import eu.europa.ec.leos.model.action.TrackChangeActionType;
 import eu.europa.ec.leos.services.compare.vo.Element;
 import eu.europa.ec.leos.services.support.XercesUtils;
 import eu.europa.ec.leos.services.support.XmlHelper;
@@ -24,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_ACTION_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_ACTION_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.LIST;
 import static eu.europa.ec.leos.services.support.XercesUtils.hasChildTextNode;
@@ -92,6 +94,10 @@ public class ComparisonHelper {
         return StringUtils.isNotEmpty(nodeId) && nodeId.startsWith(placeholderPrefix);
     }
 
+    public static boolean isTrackChangesAction(Node node, TrackChangeActionType trackChangesActionType) {
+        return XercesUtils.containsAttributeWithValue(node, LEOS_ACTION_ATTR, trackChangesActionType.getTrackChangeAction());
+    }
+
     public static boolean isSoftAction(Node node, SoftActionType softActionType) {
         return XercesUtils.containsAttributeWithValue(node, LEOS_SOFT_ACTION_ATTR, softActionType.getSoftAction());
     }
@@ -135,10 +141,9 @@ public class ComparisonHelper {
         return null;
     }
 
-    public static boolean isSoftDeletedOrSoftMovedTo(Element element) {
+    public static boolean isDeletedOrSoftMovedTo(Element element) {
         return element != null && element.getNode() != null
-                && (isSoftAction(element.getNode(), SoftActionType.DELETE)
-                || isSoftAction(element.getNode(), SoftActionType.MOVE_TO)
-                || isSoftAction(element.getNode(), SoftActionType.DELETE_TRANSFORM));
+                && (isTrackChangesAction(element.getNode(), TrackChangeActionType.DELETE)
+                || isSoftAction(element.getNode(), SoftActionType.MOVE_TO));
     }
 }

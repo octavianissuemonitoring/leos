@@ -1,6 +1,7 @@
 package eu.europa.ec.leos.services.compare;
 
 import eu.europa.ec.leos.model.action.SoftActionType;
+import eu.europa.ec.leos.model.action.TrackChangeActionType;
 import eu.europa.ec.leos.services.compare.vo.Element;
 import eu.europa.ec.leos.services.support.XmlHelper;
 import eu.europa.ec.leos.services.processor.content.indent.IndentConversionHelper;
@@ -14,6 +15,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+import static eu.europa.ec.leos.services.compare.ComparisonHelper.isTrackChangesAction;
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.CONTENT_ADDED_CLASS;
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.CONTENT_SOFT_ADDED_CLASS;
 import static eu.europa.ec.leos.services.support.XmlHelper.CONTENT;
@@ -227,7 +229,7 @@ class IndentContentComparatorHelper {
                 && isDifferentIndent(element, oldElementInOtherContent)) {
             return true;
         }
-        if (isSoftAction(element.getNode(), SoftActionType.ADD)) {
+        if (isTrackChangesAction(element.getNode(), TrackChangeActionType.ADD)) {
             oldElementInOtherContent = otherContextElements.get(IndentConversionHelper.INDENT_PLACEHOLDER_ID_PREFIX + element.getTagId());
             if (oldElementInOtherContent != null && isDifferentIndent(element, oldElementInOtherContent)) {
                 return true;
@@ -235,8 +237,7 @@ class IndentContentComparatorHelper {
         }
         oldElementInOtherContent = otherContextElements.get(element.getTagId());
         return oldElementInOtherContent != null && (isDifferentIndent(element, oldElementInOtherContent)
-                // While element is from cn, indented attribute is not necessary present
-                || (isSoftAction(oldElementInOtherContent.getNode(), SoftActionType.ADD)
+                || (isTrackChangesAction(oldElementInOtherContent.getNode(), TrackChangeActionType.ADD)
                 && ((hasIndentedParent(oldElementInOtherContent) && !hasIndentedParent(element))
                 || (!hasIndentedParent(oldElementInOtherContent) && hasIndentedParent(element)))));
     }
