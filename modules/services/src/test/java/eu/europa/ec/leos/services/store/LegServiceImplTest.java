@@ -188,7 +188,7 @@ public class LegServiceImplTest {
 
     @InjectMocks
     private ContentComparatorService contentComparatorService = spy(
-            new XMLContentComparatorServiceImpl(messageHelper, textComparator, securityContext, xmlContentProcessor, cloneContext));
+            new XMLContentComparatorServiceImpl(messageHelper, textComparator, securityContext, xmlContentProcessor));
 
     @InjectMocks
     protected DocumentLanguageContext documentLanguageContext = Mockito.spy(new DocumentLanguageContext());

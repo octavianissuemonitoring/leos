@@ -94,7 +94,7 @@ public class ComparisonHelper {
         return StringUtils.isNotEmpty(nodeId) && nodeId.startsWith(placeholderPrefix);
     }
 
-    public static boolean isTrackChangesAction(Node node, TrackChangeActionType trackChangesActionType) {
+    public static boolean isTrackChangeAction(Node node, TrackChangeActionType trackChangesActionType) {
         return XercesUtils.containsAttributeWithValue(node, LEOS_ACTION_ATTR, trackChangesActionType.getTrackChangeAction());
     }
 
@@ -143,7 +143,7 @@ public class ComparisonHelper {
 
     public static boolean isDeletedOrSoftMovedTo(Element element) {
         return element != null && element.getNode() != null
-                && (isTrackChangesAction(element.getNode(), TrackChangeActionType.DELETE)
+                && (isTrackChangeAction(element.getNode(), TrackChangeActionType.DELETE)
                 || isSoftAction(element.getNode(), SoftActionType.MOVE_TO));
     }
 }

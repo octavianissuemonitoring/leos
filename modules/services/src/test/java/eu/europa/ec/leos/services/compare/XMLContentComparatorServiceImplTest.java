@@ -56,7 +56,7 @@ public class XMLContentComparatorServiceImplTest extends LeosTest {
 
     @InjectMocks
     protected ContentComparatorService proposalCompareService = new XMLContentComparatorServiceImpl(messageHelper,
-            textComparator, securityContext, xmlContentProcessor, cloneContext);
+            textComparator, securityContext, xmlContentProcessor);
 
     @Before
     public void onSetUp() throws Exception {

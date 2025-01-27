@@ -51,7 +51,7 @@ public class ContentComparatorServiceTest extends LeosTest {
 
     @InjectMocks
     private ContentComparatorService contentComparatorService = new XMLContentComparatorServiceImpl(messageHelper,
-            textComparator, securityContext, xmlContentProcessor, cloneContext);
+            textComparator, securityContext, xmlContentProcessor);
 
     @Test
     public void test_img_diff_attributes_values() {
