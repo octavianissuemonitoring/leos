@@ -89,9 +89,9 @@ export class CKEditorService {
   // called from document-actions-dropdown.component.html
   toggleUserGuidance() {
     this.documentService.userGuidanceVisible$.subscribe((seeUserGuidance: boolean) => {
-      this.userGuidanceConnector.enableUserGuidance(seeUserGuidance);
+      this.userGuidanceConnector.toggleUserGuidance(seeUserGuidance);
     });
-    this.documentService.seeUserGuidance();
+    this.documentService.toggleUserGuidance();
   }
 
   // called from document-editor.component
@@ -127,7 +127,7 @@ export class CKEditorService {
         this.initMergeContribution(require, leosState, rootElement);
         if (this.documentService.documentType === 'stat_digit_financ_legis') {
           this.initDatePicker(require, leosState, rootElement);
-          this.initCheckBoxes(require, rootElement);
+          this.initCheckBoxes(require, leosState, rootElement);
         }
       });
 
@@ -312,9 +312,8 @@ export class CKEditorService {
     require(['extension/userGuidanceExtension'], (userGuideance) => {
       userGuideance.init(this.userGuidanceConnector);
       this.userGuidanceConnector.jsDepsInited();
+      this.userGuidanceConnector.requestUserGuidance();
     });
-    this.userGuidanceConnector.requestUserGuidance();
-    this.documentService.resetUserGuidance();
   }
 
   private initRefToLink(
@@ -421,7 +420,7 @@ export class CKEditorService {
     rootElement: HTMLElement,
   ) {
     this.datePickerConnector = new DatePickerConnector(
-      leosState,
+      { ...{ hasUpdatePermission: leosState.permissions && leosState.permissions.includes('CAN_UPDATE'),}, ...leosState },
       {
         rootElement,
       },
@@ -438,7 +437,7 @@ export class CKEditorService {
     });
   }
 
-  private initCheckBoxes(require: Require, rootElement: HTMLElement) {
+  private initCheckBoxes(require: Require, leosState: any, rootElement: HTMLElement) {
     // see modules/ui/src/main/java/eu/europa/ec/leos/ui/view/financialstatement/FinancialStatementScreenImpl.java
     this.checkBoxesConnector = new CheckBoxesConnector(
       {
@@ -448,6 +447,7 @@ export class CKEditorService {
         checkBoxAttributeName: 'name',
         checkedBoxAttribute: 'checked',
         uncheckedBoxAttribute: 'unchecked',
+        hasUpdatePermission: leosState.permissions && leosState.permissions.includes('CAN_UPDATE'),
       },
       {
         rootElement,

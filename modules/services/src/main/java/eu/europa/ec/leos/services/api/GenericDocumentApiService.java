@@ -206,6 +206,16 @@ public class GenericDocumentApiService {
         return this.getMajorVersionsData(documentRef, 0, 1);
     }
 
+    public boolean uploadDocument(String documentRef, VersionType versionType, String versionComment, byte[] updatedDocContent) {
+        XmlDocument document = this.findDocumentByRef(documentRef);
+        document = this.leosRepository.findDocumentById(document.getId(), XmlDocument.class, true);
+        LeosMetadata metadata = this.getDocMetadata(document);
+        document = this.leosRepository.updateDocument(document.getId(), metadata, updatedDocContent, versionType, versionComment,
+                XmlDocument.class);
+        documentViewService.updateProposalAsync(document);
+        return true;
+    }
+
     public List<TocItem> getTocItems(@NotNull String docRef) {
         XmlDocument document = this.findDocumentByRef(docRef);
         String docTemplate = this.getDocTemplate(document);
@@ -278,6 +288,12 @@ public class GenericDocumentApiService {
         return new DocumentViewResponse(reference, versionContent, versionInfoVO, null, null);
     }
 
+    public byte[] getXmlContent(@NotNull String versionId) {
+        XmlDocument document = this.findDocumentById(versionId);
+        return document.getContent().get().getSource().getBytes();
+    }
+
+
     public DocumentViewResponse showCleanVersion(String documentRef) {
         final XmlDocument document = this.findDocumentByRef(documentRef);
         final String versionContent = documentContentService.getCleanDocumentAsHtml(document, "",
@@ -312,6 +328,7 @@ public class GenericDocumentApiService {
                 ExportOptions exportOptions = new ExportLW(ExportOptions.Output.PDF, FinancialStatement.class, false,
                         true);
                 exportOptions.setExportVersions(new ExportVersions(null, document));
+                exportOptions.setWithCoverPage(false);
                 exportService.createDocumentPackage(jobFileName, proposalId, exportOptions, securityContext.getUser());
             } catch (Exception e) {
                 LOG.error("Unexpected error occurred while using ExportService", e);
@@ -478,7 +495,7 @@ public class GenericDocumentApiService {
         return Optional.of(docRef)
                 .map(this::findDocumentByRef)
                 .map(this::getDocTemplate)
-                .map(template -> this.templateConfigurationService.getTemplateConfiguration(template, "guidance"))
+                .map(template -> this.templateConfigurationService.getTemplateConfiguration(template))
                 .orElse(null);
     }
 

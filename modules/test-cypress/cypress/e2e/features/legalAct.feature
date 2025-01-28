@@ -303,6 +303,7 @@ Feature: Legal Act Page Regression Features
         When mouseover and click on article 1
         Then ck editor window is displayed
         When click at offset 7 of li 1 with data-akn-element "paragraph" of article in edition mode
+        Then paragraph mode icon is enabled in ck editor panel
         When click enter from keyboard in edition mode
         And  add content "paragraph2" to li 2 with data-akn-element "paragraph" of article in edition mode
         And  click enter from keyboard in edition mode
@@ -344,9 +345,9 @@ Feature: Legal Act Page Regression Features
         And  content of point 1 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "point 1"
         And  num tag of point 2 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "(2)"
         And  content of subparagraph 1 of list 1 of point 2 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "point 2"
-        And  num tag of indent 1 of list 1 of point 2 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "-"
+        And  num tag of indent 1 of list 1 of point 2 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "—"
         And  content of indent 1 of list 1 of point 2 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "point -"
-        And  num tag of indent 2 of list 1 of point 2 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "-"
+        And  num tag of indent 2 of list 1 of point 2 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "—"
         And  content of indent 2 of list 1 of point 2 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "point --"
         When click on toc edit button
         And  click on three vertical dots for the element contains text "Article 1" in toc
@@ -358,6 +359,57 @@ Feature: Legal Act Page Regression Features
         When click on close button in dialog confirm box window
         And  click on cancel button in navigation pane
         Then toc editing button is displayed and enabled
+        When mouseover and click on article 1
+        Then ck editor window is displayed
+        When select content from offset 0 till offset 7 in li 1 with data-akn-element "indent" of li 2 with data-akn-element "point" of li 2 with data-akn-element "point" of li 2 with data-akn-element "point" of li 2 with data-akn-element "paragraph" of article in edition mode
+        And  click delete button from keyboard in edition mode
+        And  select content from offset 0 till offset 8 in li 2 with data-akn-element "point" of li 2 with data-akn-element "point" of li 2 with data-akn-element "point" of li 2 with data-akn-element "point" of li 2 with data-akn-element "paragraph" of article in edition mode
+        And  click delete button from keyboard in edition mode
+        When click save and close button of ck editor
+        Then ck editor window is not displayed
+        And  num tag of paragraph 1 of article 1 contains "1."
+        And  content of paragraph 1 of article 1 contains "Text..."
+        And  num tag of paragraph 2 of article 1 contains "2."
+        And  content of subparagraph 1 of list 1 of paragraph 2 of article 1 contains "paragraph2"
+        And  num tag of point 1 of list 1 of paragraph 2 of article 1 contains "(a)"
+        And  content of point 1 of list 1 of paragraph 2 of article 1 contains "point a"
+        And  num tag of point 2 of list 1 of paragraph 2 of article 1 contains "(b)"
+        And  content of subparagraph 1 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "point b"
+        And  num tag of point 1 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "(i)"
+        And  content of point 1 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "point i"
+        And  num tag of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "(ii)"
+        And  content of subparagraph 1 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "point ii"
+        And  num tag of point 1 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "(1)"
+        And  content of point 1 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "point 1"
+        And  num tag of point 2 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "(2)"
+        And  content of point 2 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "point 2"
+        And  article 1 doesn't contain indent tag
+        When click on toc edit button
+        And  click on three vertical dots for the element contains text "Article 1" in toc
+        And  mouseover on change type category
+        Then regular option is selected in change type category
+        When click on definition option in change type category
+        And  click on save and close button in navigation pane
+        Then toc editing button is displayed and enabled
+        And  heading of article 1 contains "Definitions"
+        And  paragraph 1 of article 1 doesn't contain num tag
+        And  content of paragraph 1 of article 1 contains "Text..."
+        And  paragraph 2 of article 1 doesn't contain num tag
+        And  content of subparagraph 1 of list 1 of paragraph 2 of article 1 contains "paragraph2"
+        And  num tag of point 1 of list 1 of paragraph 2 of article 1 contains "(1)"
+        And  content of point 1 of list 1 of paragraph 2 of article 1 contains "point a"
+        And  num tag of point 2 of list 1 of paragraph 2 of article 1 contains "(2)"
+        And  content of subparagraph 1 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "point b"
+        And  num tag of point 1 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "(a)"
+        And  content of point 1 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "point i"
+        And  num tag of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "(b)"
+        And  content of subparagraph 1 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "point ii"
+        And  num tag of point 1 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "(i)"
+        And  content of point 1 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "point 1"
+        And  num tag of point 2 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "(ii)"
+        And  content of point 2 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 1 contains "point 2"
+        And  paragraph 3 of article 1 doesn't contain num tag
+
         When mouseover and click on article 2
         Then ck editor window is displayed
         When click at offset 7 of li 1 with data-akn-element "paragraph" of article in edition mode
@@ -403,9 +455,16 @@ Feature: Legal Act Page Regression Features
         And  content of point 1 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 1 of article 2 contains "point 1"
         And  num tag of point 2 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 1 of article 2 contains "(ii)"
         And  content of point 2 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 1 of article 2 contains "point 2"
+        When mouseover and click on article 2
+        Then ck editor window is displayed
+        When click at offset 7 of li 1 with data-akn-element "paragraph" of article in edition mode
+        Then paragraph mode icon is disabled in ck editor panel
+        When click close button of ck editor
+        Then ck editor window is not displayed
         When mouseover and click on article 3
         Then ck editor window is displayed
         When click at offset 7 of li 1 with data-akn-element "paragraph" of article in edition mode
+        Then paragraph mode icon is disabled in ck editor panel
         Then increase indent icon is disabled in ck editor
         And  decrease indent icon is disabled in ck editor panel
         When click enter from keyboard in edition mode
@@ -460,6 +519,12 @@ Feature: Legal Act Page Regression Features
         And  content of point 1 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 3 contains "point i"
         And  num tag of point 2 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 3 contains "(2)"
         And  content of point 2 of list 1 of point 2 of list 1 of point 2 of list 1 of paragraph 2 of article 3 contains "point ii"
+        When mouseover and click on article 3
+        Then ck editor window is displayed
+        When click at offset 7 of li 1 with data-akn-element "paragraph" of article in edition mode
+        Then paragraph mode icon is enabled in ck editor panel
+        When click close button of ck editor
+        Then ck editor window is not displayed
 
     @internalReference @local
     Scenario: test internal reference by uploading existing leg file
@@ -694,3 +759,71 @@ Feature: Legal Act Page Regression Features
         And  paragraph 2 of article 1 doesn't contain num tag
         When click close button of ck editor
         Then ck editor window is not displayed
+
+    @checksForStory1703And2060And2208 @local
+    Scenario: Checks related to specific stories: 1703, 2060 and 2208
+        Given navigate to edit drafting application with "User1"
+        Then user is on home page
+        When click on upload button
+        Then active upload window label contains "Upload a legislative document"
+        When upload a leg file from a relative location "PROP_ACT-cm65ct0qm005tzg88xg9uph7b-en.leg"
+        Then active upload window label contains "Document metadata"
+        And  document title input field is displayed
+        When click on create button in upload document page
+        Then user is on act viewer page
+        When click on legal act link present in act viewer page
+        Then user is on legal act page
+        When mouseover and click on article 3
+        Then ck editor window is displayed
+        When click on alternative 2 icon present in ck editor panel
+        And click dialog ok button
+        Then check content inside ckeditor is of size 3202
+        When click source button
+        And click on cancel button in source dialog
+        Then check content inside ckeditor is of size 3202
+        When mouseover and click on article 3
+        Then ck editor window is displayed
+        When append "Text" at offset 7 in numbered paragraph 1 of article in edition mode
+        Then alternative 1 and alternative 2 are present
+        When click save and close button of ck editor
+        Then ck editor window is not displayed
+        Then enable track changes
+        When mouseover and click on article 5
+        Then ck editor window is displayed
+        When click on alternative 2 icon present in ck editor panel
+        And click dialog ok button
+        Then check content inside ckeditor is greater than 100
+        When click save and close button of ck editor
+        Then ck editor window is not displayed
+        And num tag of paragraph 1 of article 5 should not exist
+        And num tag of paragraph 2 of article 5 should not exist
+        When mouseover and click on article 1
+        Then ck editor window is displayed
+        Then move the cursor position to offset 0 in paragraph 1 of article in edition mode
+        Then click on paragraph mode icon two times present in ck editor panel
+        When click save and close button of ck editor
+        Then ck editor window is not displayed
+        And num tag of paragraph 1 of article 1 contains html '<del leos:action-number="delete" leos:title="DOE Jane'
+        And num tag of paragraph 1 of article 1 contains html '1.</del>'
+        And num tag of paragraph 2 of article 1 contains html '<del leos:action-number="delete" leos:title="DOE Jane'
+        And num tag of paragraph 2 of article 1 contains html '2.</del>'
+        When mouseover and click on article 1
+        Then ck editor window is displayed
+        And move the cursor position to offset 0 in paragraph 1 of article in edition mode
+        When click on paragraph mode icon present in ck editor panel
+        And click save and close button of ck editor
+        Then ck editor window is not displayed
+        And num tag of paragraph 1 of article 1 does not contain html '<del leos:action-number="delete" leos:title="DOE Jane'
+        And num tag of paragraph 1 of article 1 does not contain html '</del>'
+        And num tag of paragraph 1 of article 1 contains html '1.'
+        And num tag of paragraph 2 of article 1 does not contain html '<del leos:action-number="delete" leos:title="DOE Jane'
+        And num tag of paragraph 2 of article 1 does not contain html '</del>'
+        And num tag of paragraph 2 of article 1 contains html '2.'
+        When mouseover and click on article 6
+        Then ck editor window is displayed
+        And add content "test" to li 1 with data-akn-element "paragraph" of article in edition mode
+        And content inside ckeditor contains 'data-akn-tc-original-number="UNNUMBERED"'
+        When click save and close button of ck editor
+        Then ck editor window is not displayed
+        And num tag of paragraph 1 of article 6 should not exist
+        And num tag of paragraph 2 of article 6 should not exist

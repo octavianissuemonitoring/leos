@@ -50,6 +50,7 @@ define(function aknNumberedParagraphPluginModule(require) {
     var CMD_NAME = "aknNumberedParagraph";
     var NUMBERED = CKEDITOR.TRISTATE_ON;
     var UNNUMBERED = CKEDITOR.TRISTATE_OFF;
+    var DISABLED = CKEDITOR.TRISTATE_DISABLED;
     var PARA_MODE = NUMBERED;
     var SWITCHED = false;
     var PARA_SELECTOR = "*[data-akn-name='aknNumberedParagraph']";
@@ -60,6 +61,12 @@ define(function aknNumberedParagraphPluginModule(require) {
     var DATA_AKN_ATTR_SOFTTRANSFROM = "data-akn-attr-softtrans_from";
     var DATA_REFERS_TO = "refersto";
     var INP = "~INP";
+
+    function blockNumbering(editor, command) {
+        if (leosPluginUtils.isDefinitionArticle(editor)) {
+            command.setState(DISABLED);
+        }
+    }
 
     var pluginDefinition = {
         icons: pluginName.toLowerCase(),
@@ -97,6 +104,7 @@ define(function aknNumberedParagraphPluginModule(require) {
             }
 
             editor.on("change", function(event) {
+                blockNumbering(editor, paraCommand);
                 var jqEditor = $(event.editor.editable().$);
                 var article = jqEditor.find("*[data-akn-name='article']");
                 if (article.length !== 0) {
@@ -123,6 +131,9 @@ define(function aknNumberedParagraphPluginModule(require) {
             editor.on("dataReady", _setCurrentParaMode, null, paraCommand);
             editor.on('afterCommandExec', _restoreParagraphStructure, null, null, 0);
             editor.on('selectionChange', _onSelectionChange, null, null, 11);
+            editor.on('instanceReady', function(event) {
+                blockNumbering(event.editor, paraCommand);
+            });
         }
     };
 
@@ -255,6 +266,7 @@ define(function aknNumberedParagraphPluginModule(require) {
             }
         }
         cmd.setState(PARA_MODE);
+        blockNumbering(event.editor, cmd);
     }
 
     //This method toggle the existing paragraph mode (Numbered -> Un-numbered & vice-versa) based on user input.
@@ -262,6 +274,7 @@ define(function aknNumberedParagraphPluginModule(require) {
         PARA_MODE = cmd.state === NUMBERED ? UNNUMBERED : NUMBERED;
         SWITCHED = true;
         cmd.setState(PARA_MODE);
+        blockNumbering(editor, cmd);
         if (PARA_MODE === UNNUMBERED) {
             transformSubparagraphs(editor);
         }
@@ -278,64 +291,33 @@ define(function aknNumberedParagraphPluginModule(require) {
         var paragraphs = jqEditor.find(PARA_SELECTOR);
         var rootElement = ckEditor.element.getFirst();
         var isAlternative = rootElement && rootElement.getAttribute("leos:alternative");
-        var originalNums = [];
         if (paragraphs.length > 0) {
             if (PARA_MODE === NUMBERED) {
                 var renumber = true;
                 if (ckEditor.LEOS.isTrackChangesEnabled) {
                     for (var ii = 0; ii < paragraphs.length; ii++) {
                         var dataAknNum = paragraphs[ii].getAttribute(leosPluginUtils.DATA_AKN_NUM);
-                        var originalNum = paragraphs[ii].getAttribute(leosTrackChanges.core.DATA_AKN_TC_ORIGINAL_NUMBER);
-                        if (originalNum == null && dataAknNum !== null) {
-                            leosTrackChanges.core.setOriginalNumber(paragraphs[ii], dataAknNum);
-                            originalNum = dataAknNum;
-                        }
-                        if (SWITCHED && paragraphs[ii].getAttribute(leosTrackChanges.core.DATA_AKN_ACTION_NUMBER) === leosTrackChanges.core.DELETE_ACTION) {
+                        leosTrackChanges.core.setOriginalNumber(paragraphs[ii], dataAknNum);
+                        if (SWITCHED && dataAknNum && paragraphs[ii].getAttribute(leosTrackChanges.core.DATA_AKN_TC_ORIGINAL_NUMBER) === leosTrackChanges.core.UNNUMBERED) {
+                            paragraphs[ii].removeAttribute(leosPluginUtils.DATA_AKN_NUM);
+                            paragraphs[ii].removeAttribute(leosPluginUtils.DATA_AKN_NUM_ID);
                             leosTrackChanges.core.removeTrackChangesAttributesForNumbering(paragraphs[ii]);
-                            leosTrackChanges.core.setOriginalNumber(paragraphs[ii], originalNum);
+                            renumber = false;
                         }
-                        originalNums.push(originalNum);
                     }
                 }
                 if (renumber && !(isAlternative && rootElement.getName() === leosTrackChanges.core.ARTICLE)) {
                     renumberModule.updateNumbers([paragraphs[0].parentElement], renumberModule.getSequences('Paragraph'));
                 }
-                if (ckEditor.LEOS.isTrackChangesEnabled) {
-                    for (var ii = 0; ii < paragraphs.length; ii++) {
-                        leosTrackChanges.core.setOriginalNumber(paragraphs[ii], originalNums[ii]);
-                    }
-                }
             } else {
                 for (var ii = 0; ii < paragraphs.length; ii++) {
                     if (ckEditor.LEOS.isTrackChangesEnabled) {
                         var dataAknNum = paragraphs[ii].getAttribute(leosPluginUtils.DATA_AKN_NUM);
-                        var originalNum = paragraphs[ii].getAttribute(leosTrackChanges.core.DATA_AKN_TC_ORIGINAL_NUMBER);
-                        if (originalNum == null && dataAknNum !== null) {
-                            leosTrackChanges.core.setOriginalNumber(paragraphs[ii], dataAknNum);
-                        }
-                        if (SWITCHED && paragraphs[ii].getAttribute(leosTrackChanges.core.DATA_AKN_ACTION_NUMBER) === leosTrackChanges.core.INSERT_ACTION) {
-                            if (dataAknNum != originalNum && originalNum != null && originalNum !== 'NEW') {
-                                leosTrackChanges.core.setOriginalNumber(paragraphs[ii], originalNum);
-                                if (originalNum !== 'UNNUMBERED') {
-                                    paragraphs[ii].setAttribute(leosPluginUtils.DATA_AKN_NUM, originalNum);
-                                    paragraphs[ii].setAttribute(leosTrackChanges.core.DATA_AKN_ACTION_NUMBER, leosTrackChanges.core.DELETE_ACTION);
-                                } else {
-                                    paragraphs[ii].removeAttribute(leosPluginUtils.DATA_AKN_NUM);
-                                    paragraphs[ii].removeAttribute(leosPluginUtils.DATA_AKN_NUM_ID);
-                                    leosTrackChanges.core.removeTrackChangesAttributesForNumbering(paragraphs[ii]);
-                                }
-                            } else if (originalNum !== 'UNNUMBERED' && originalNum !== 'NEW') {
-                                paragraphs[ii].setAttribute(leosTrackChanges.core.DATA_AKN_ACTION_NUMBER, leosTrackChanges.core.DELETE_ACTION);
-                            } else if (paragraphs[ii].hasAttribute('NEW') && originalNum === 'NEW') {
-                                paragraphs[ii].removeAttribute(leosPluginUtils.DATA_AKN_NUM);
-                                paragraphs[ii].removeAttribute(leosPluginUtils.DATA_AKN_NUM_ID);
-                                paragraphs[ii].removeAttribute(leosTrackChanges.core.DATA_AKN_TC_ORIGINAL_NUMBER);
-                                paragraphs[ii].removeAttribute(leosTrackChanges.core.DATA_AKN_ACTION_NUMBER);
-                            } else {
-                                paragraphs[ii].removeAttribute(leosPluginUtils.DATA_AKN_NUM);
-                                paragraphs[ii].removeAttribute(leosPluginUtils.DATA_AKN_NUM_ID);
-                                leosTrackChanges.core.removeTrackChangesAttributesForNumbering(paragraphs[ii]);
-                            }
+                        leosTrackChanges.core.setOriginalNumber(paragraphs[ii], dataAknNum);
+                        if (dataAknNum && paragraphs[ii].getAttribute(leosTrackChanges.core.DATA_AKN_TC_ORIGINAL_NUMBER) === leosTrackChanges.core.UNNUMBERED) {
+                            paragraphs[ii].removeAttribute(leosPluginUtils.DATA_AKN_NUM);
+                            paragraphs[ii].removeAttribute(leosPluginUtils.DATA_AKN_NUM_ID);
+                            leosTrackChanges.core.removeTrackChangesAttributesForNumbering(paragraphs[ii]);
                         } else if (SWITCHED
                             || (!dataAknNum
                                 && paragraphs[ii].getAttribute(leosTrackChanges.core.DATA_AKN_TC_ORIGINAL_NUMBER) !== leosTrackChanges.core.UNNUMBERED
@@ -667,7 +649,12 @@ define(function aknNumberedParagraphPluginModule(require) {
     };
 
     function _onSelectionChange(event) {
-        leosCommandStateHandler.changeCommandState(event.editor, CMD_NAME, null, true);
+        let editor = event.editor;
+        if (leosPluginUtils.isDefinitionArticle(editor)) {
+            editor.getCommand(CMD_NAME).setState(DISABLED);
+        }else{
+            leosCommandStateHandler.changeCommandState(editor, CMD_NAME, null, true);
+        }
     }
 
     pluginTools.addTransformationConfigForPlugin(transformationConfig, pluginName);

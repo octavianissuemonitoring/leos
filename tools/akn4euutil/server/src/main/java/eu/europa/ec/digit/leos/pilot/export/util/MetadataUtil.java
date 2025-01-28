@@ -9,6 +9,7 @@ import eu.europa.ec.digit.leos.pilot.export.model.ApplyMetadataResponse;
 import eu.europa.ec.digit.leos.pilot.export.util.XmlUtil.XmlFile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.util.StringUtils;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
@@ -19,37 +20,23 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import java.util.Random;
 
 public class MetadataUtil {
-
     private static final Logger LOG = LoggerFactory.getLogger(MetadataUtil.class);
-
     private static final String EMISSION_DATE_PARSE_PATTERN = "yyyy-MM-dd";
-
     private static final String INSERT_COTE_PARSE_PATTERN = "([A-Za-z0-9]+)\\(([0-9]{4})\\)(\\s{0,1})([0-9]+)(\\s{0,1})([A-Za-z]{0,5})";
-
-    private static final String INSERT_COTE_HREF = "http://publications.europa.eu/resource/authority/identifier/COMnumber";
-
+    private static final String INSERT_COTE_HREF = "http://publications.europa.eu/resource/authority/document-identifier-format/COM_NUMBER";
     private static final String INSERT_COTE_SHORT_VALUE_PATTERN = "%s/%s/%s";
-
     private static final String INTERINSTITUTIONAL_COTE_PARSE_PATTERN = "([0-9]{4})/([0-9]+) \\(([A-Za-z0-9]+)\\)";
-
-    private static final String INTERINSTITUTIONAL_COTE_ID_PATTERN = "_procedure_%s_%s";
-
+    private static final String INTERINSTITUTIONAL_COTE_ID_PATTERN = "procedure_%s_%s";
     private static final String INTERINSTITUTIONAL_COTE_HREF_PATTERN = "http://eur-lex.europa.eu/procedure/EN/%s_%s";
-
     private static final String INTERINSTITUTIONAL_COTE_SHORT_VALUE_PATTERN = "%s/%s/%s";
-
     private static final String LINKED_DOCUMENT_HREF_PATTERN = "http://data.europa.eu/eli/%s/%s/%s";
-
     private static final String LINKED_DOCUMENT_PARSE_PATTERN = "([A-Za-z0-9]+)\\((\\d{4})\\)(\\s?)(\\d+)(\\s?)([A-Za-z0-9]*)";
-
     private static final String CONCLUSIONS = "conclusions";
     private static final String CONCLUSIONSNEW = "_" + CONCLUSIONS;
     private static final String CONCLUSION_NODE_ID = "conclusions__p_1";
     private static final String CONCLUSION_NODE_IDNEW = "_" + CONCLUSION_NODE_ID;
-
     private static final String STATUS_CODE="statusCode";
     private static final String KEY="key";
     private static final String DOCUMENT="document";
@@ -65,14 +52,12 @@ public class MetadataUtil {
     private static final String DOCUMENTID="documentId";
     private static final String ACTION="action";
     private static final String DATE="date";
-
     private static final String ONE="1";
     private static final String ZERO="0";
     private static final String FIELD_NOT_SUPPORTED_MESSAGE="Field not supported";
     private static final String LOCATION_NOT_SUPPORTED_MESSAGE="Location not supported";
     private static final String INVALID_ISO_DATE_MESSAGE="Invalid iso date";
     private static final String INVALID_FIELD_VALUE_MESSAGE="Invalid field value";
-    
     private static final String XMLID="xml:id";
     private static final String HREF="href";
     private static final String SHOWAS="showAs";
@@ -80,31 +65,37 @@ public class MetadataUtil {
     private static final String COVERPAGE="coverPage";
     private static final String REFERSTO="refersTo";
     private static final String VALUE="value";
-    
+    private static final String FRBRWORK="FRBRWork";
+    private static final String PRESERVATION="preservation";
+
+    private static final List<String> validXmlDocumentPrefixes = Arrays.asList("annex",
+            "bill", "dec", "dir", "expl_council", "expl_memorandum", "financial_statement",
+            "main", "memorandum", "reg", "stat_digit_financ", "stat_financ");
+
     public static ReferenceFieldInfo getFieldInfoLocationBrussels(){
-        return new ReferenceFieldInfo("_BEL_BRU",
+        return new ReferenceFieldInfo("BEL_BRU",
                 "http://publications.europa.eu/resource/authority/place/BEL_BRU",
                 "Brussels",
                 "", MetadataFieldType.ADOPTION_LOCATION);
     }
 
     public static ReferenceFieldInfo getFieldInfoLocationLuxembourg(){
-        return new ReferenceFieldInfo("_LUX_LUX",
+        return new ReferenceFieldInfo("LUX_LUX",
                 "http://publications.europa.eu/resource/authority/place/LUX_LUX",
                 "Luxembourg",
                 "", MetadataFieldType.ADOPTION_LOCATION);
     }
 
     public static ReferenceFieldInfo getFieldInfoLocationStrasbourg(){
-        return new ReferenceFieldInfo("_FRA_SXB",
+        return new ReferenceFieldInfo("FRA_SXB",
                 "http://publications.europa.eu/resource/authority/place/FRA_SXB",
                 "Strasbourg",
                 "", MetadataFieldType.ADOPTION_LOCATION);
     }
 
     public static boolean isDocumentXmlFile(final XmlFile xmlFile) {
-        Node rootNode = xmlFile.getRootNode();
-        if (XmlUtil.isNodeEmpty(rootNode)) {
+        Node rootNode = MetadataUtil.getAkomaNtosoNode(xmlFile);
+        if (rootNode == null) {
             return false;
         }
         if (hasDocumentElement(rootNode, "doc")) {
@@ -115,7 +106,7 @@ public class MetadataUtil {
 
     private static boolean hasDocumentElement(final Node rootNode, final String docElementName) {
         Node documentNode = XmlUtil.getChildNodeWithName(rootNode, docElementName);
-        if (XmlUtil.isNodeEmpty(documentNode)) {
+        if (documentNode == null) {
             return false;
         }
         if (!XmlUtil.nodeHasAttribute(documentNode, "name")) {
@@ -129,37 +120,8 @@ public class MetadataUtil {
         if (!lowerCaseFilename.endsWith(".xml")) {
             return false;
         }
-        if (lowerCaseFilename.startsWith("annex")) {
-            return true;
-        }
-        if (lowerCaseFilename.startsWith("bill")) {
-            return true;
-        }
-        if (lowerCaseFilename.startsWith("expl_memorandum")) {
-            return true;
-        }
-        if (lowerCaseFilename.startsWith("main")) {
-            return true;
-        }
-        if (lowerCaseFilename.startsWith("memorandum")) {
-            return true;
-        }
-        if (lowerCaseFilename.startsWith("reg")) {
-            return true;
-        }
-        if (lowerCaseFilename.startsWith("financial_statement")) {
-            return true;
-        }
-        if (lowerCaseFilename.startsWith("stat_financ")) {
-            return true;
-        }
-        if (lowerCaseFilename.startsWith("stat_digit_financ")) {
-            return true;
-        }
-        if (lowerCaseFilename.startsWith("expl_council")) {
-            return true;
-        }
-        return false;
+        return MetadataUtil.validXmlDocumentPrefixes.stream()
+                .anyMatch((prefix) -> lowerCaseFilename.startsWith(prefix));
     }
 
     private static boolean isMainDocumentFile(XmlFile xmlFile) {
@@ -168,8 +130,20 @@ public class MetadataUtil {
     }
 
     private static boolean isBillDocumentFile(XmlFile xmlFile) {
-        final String fileName = xmlFile.getName();
-        return fileName.startsWith("bill");
+        final String fileName = xmlFile.getName().toLowerCase();
+        if (fileName.startsWith("bill")) {
+            return true;
+        }
+        return isBillXmlDocument(xmlFile);
+    }
+
+    private static boolean isBillXmlDocument(XmlFile xmlFile) {
+        final Node rootNode = MetadataUtil.getAkomaNtosoNode(xmlFile);
+        if (rootNode == null) {
+            return false;
+        }
+        final Node billNode = XmlUtil.getChildNodeWithName(rootNode, "bill");
+        return (billNode != null);
     }
 
     public static XmlFile akn4euResponseToXmlFile(ApplyMetadataResponse response) throws MetadataUtilsException {
@@ -454,12 +428,12 @@ public class MetadataUtil {
     public static ApplyMetadataResponse.FieldNode getLookupFieldInfoErrorResult(
             ApplyMetadataRequest.FieldNode field,
             MetadataUtilsException e) {
-        
+
         if(e.getMessage().equals(INVALID_FIELD_VALUE_MESSAGE)) {
-            return new ApplyMetadataResponse.FieldNode(field.getKey(), ONE, 
+            return new ApplyMetadataResponse.FieldNode(field.getKey(), ONE,
                     String.format(INVALID_FIELD_VALUE_MESSAGE + " \"%s\"", field.getValue(), FIELD));
         }
-        
+
         return new ApplyMetadataResponse.FieldNode(field.getKey(), ONE,
                 String.format("tag not found (field=\"%s\", tag=\"%s\")", field.getKey(), FIELD));
     }
@@ -580,37 +554,10 @@ public class MetadataUtil {
         String year = fieldValue.substring(bracketIndex+1, closingBracketIndex);
         String number = readCoteNumber(fieldValue, closingBracketIndex+1);
 
-        String id = "_" + generateRandomIdentifier(5);
+        String id = IdGenerator.generateId();
         String shortValue = String.format(INSERT_COTE_SHORT_VALUE_PATTERN, type, year, number);
 
         return new ReferenceFieldInfo(id, INSERT_COTE_HREF, fieldValue, shortValue, MetadataFieldType.INSERT_COTE);
-    }
-
-    private static String generateRandomIdentifier(int length) {
-        final String characters = "abcdefghijklmnopqrstuvwxyz";
-        final String numbersAndCharacters =  "0123456789" + characters;
-        String randomIdentifier = "";
-
-        if (length > 0){
-            randomIdentifier += getRandomCharsFromString(characters, 1);
-            randomIdentifier += getRandomCharsFromString(numbersAndCharacters, length-1);
-        }
-
-        return randomIdentifier;
-    }
-
-    private static String getRandomCharsFromString(String str, int count) {
-        String result = "";
-
-        if (count > 0) {
-            Random random = new Random();
-            for (int i = 0; i < count; i++) {
-                int randomIndex = random.nextInt(str.length()-1);
-                result += str.charAt(randomIndex);
-            }
-        }
-
-        return result;
     }
 
     private static String readCoteNumber(String value, int startIndex) {
@@ -627,14 +574,13 @@ public class MetadataUtil {
     }
 
     public static MetadataFieldInfo parseLinkedDocuments(String fieldValue) throws MetadataUtilsException {
-        String[] references = fieldValue.split("-");
+        String[] references = StringUtils.hasLength(fieldValue) ? fieldValue.split("-") : new String[0];
         List<ReferenceFieldInfo> referenceFieldInfoList = new ArrayList<>();
 
         for (final String reference : references) {
             final ReferenceFieldInfo fieldInfo = parseLinkedDocumentInfo(reference);
             referenceFieldInfoList.add(fieldInfo);
         }
-
         return new MultipleReferencesFieldInfo(referenceFieldInfoList, MetadataFieldType.LINKED_DOCUMENTS);
     }
 
@@ -655,8 +601,8 @@ public class MetadataUtil {
         if(wordPos < 0) wordPos = displayValue.lastIndexOf("draft");
         if(wordPos < 0) wordPos = displayValue.length();
         final String number = displayValue.substring(closingBracketIndex+1, wordPos).trim();
-        final String href = String.format(LINKED_DOCUMENT_HREF_PATTERN, 
-                abbreviation.toLowerCase().replace("sec",  "swd"), // SEC documents are published under SWD 
+        final String href = String.format(LINKED_DOCUMENT_HREF_PATTERN,
+                abbreviation.toLowerCase().replace("sec",  "swd"), // SEC documents are published under SWD
                 year, number);
 
         return new ReferenceFieldInfo("", href, displayValue, "", MetadataFieldType.LINKED_DOCUMENTS);
@@ -718,12 +664,12 @@ public class MetadataUtil {
         if (xmlNodeLocation == null) {
             return;
         }
-        XmlUtil.setNodeAttributeValue(xmlNodeLocation, REFERSTO, "~" + fieldInfo.getId());
+        MetadataUtil.addRefersToAttribute(xmlNodeLocation, fieldInfo.getId());
         xmlNodeLocation.setTextContent(fieldInfo.getDisplayValue());
     }
 
     private static void addAdoptionLocationToConclusion(ReferenceFieldInfo fieldInfo, XmlFile xmlFile) {
-        
+
         Node xmlNodeConclusions = xmlFile.getElementByName(CONCLUSIONSNEW);
         if (xmlNodeConclusions == null) {
             xmlNodeConclusions = xmlFile.getElementByName(CONCLUSIONS);
@@ -732,20 +678,19 @@ public class MetadataUtil {
             return;
         }
 
-        Node xmlNodeConclusionsP = XmlUtil.getXmlChildNodeWithXmlIdAttributeValue(xmlNodeConclusions, CONCLUSION_NODE_IDNEW);
-        if (xmlNodeConclusionsP == null) {
-            xmlNodeConclusionsP = XmlUtil.getXmlChildNodeWithXmlIdAttributeValue(xmlNodeConclusions, CONCLUSION_NODE_ID);
-        }
-        if (xmlNodeConclusionsP == null) {
+        List<Node> xmlNodesP = XmlUtil.getChildNodesWithName(xmlNodeConclusions, "p");
+        if (xmlNodesP.isEmpty()) {
             return;
         }
 
-        Node xmlNodeLocation = XmlUtil.getChildNodeWithName(xmlNodeConclusionsP, "location");
-        if (xmlNodeLocation == null) {
-            return;
+        for(Node xmlNodeP : xmlNodesP) {
+            Node xmlNodeLocation = XmlUtil.getChildNodeWithName(xmlNodeP, "location");
+            if (xmlNodeLocation == null) {
+                continue;
+            }
+            MetadataUtil.addRefersToAttribute(xmlNodeLocation, fieldInfo.getId());
+            xmlNodeLocation.setTextContent(fieldInfo.getDisplayValue());
         }
-        XmlUtil.setNodeAttributeValue(xmlNodeLocation, REFERSTO, "~" + fieldInfo.getId());
-        xmlNodeLocation.setTextContent(fieldInfo.getDisplayValue());
     }
 
     public static void processEmissionDate(ReferenceFieldInfo fieldInfo, XmlFile xmlFile) {
@@ -760,15 +705,15 @@ public class MetadataUtil {
         }
 
         Node xmlNodeMainDoc = XmlUtil.getXmlChildNodeWithNameAttributeValue(xmlNodeCoverpage, "mainDoc");
-        if (xmlNodeMainDoc == null) { 
+        if (xmlNodeMainDoc == null) {
             return;
-        }        
-        
+        }
+
         Node xmlNodeBlock = XmlUtil.getXmlChildNodeWithNameAttributeValue(xmlNodeMainDoc, "placeAndDate");
         if (xmlNodeBlock == null) {
             return;
         }
-        
+
         Node xmlNodeDate = XmlUtil.getChildNodeWithName(xmlNodeBlock, DATE);
         if (xmlNodeDate == null) {
             return;
@@ -809,7 +754,7 @@ public class MetadataUtil {
     }
 
     private static void addEmissionDateToConclusion(ReferenceFieldInfo fieldInfo, XmlFile xmlFile) {
-        
+
         Node xmlNodeConclusions = xmlFile.getElementByName(CONCLUSIONSNEW);
         if (xmlNodeConclusions == null) {
             xmlNodeConclusions = xmlFile.getElementByName(CONCLUSIONS);
@@ -860,22 +805,29 @@ public class MetadataUtil {
     }
 
     public static void processInsertCote(ReferenceFieldInfo fieldInfo, XmlFile xmlFile) {
+        MetadataUtil.addInsertCoteToMetaIdentification(fieldInfo, xmlFile);
         MetadataUtil.addInsertCoteToMetaReference(fieldInfo, xmlFile);
         MetadataUtil.addInsertCoteToCoverPage(fieldInfo, xmlFile);
         MetadataUtil.addInsertCoteToDocumentFilename(fieldInfo, xmlFile);
-        MetadataUtil.addInsertCoteToCuid(fieldInfo, xmlFile);
+
+        if (MetadataUtil.isMainDocumentFile(xmlFile)) {
+            MetadataUtil.removeMetaPreservation(xmlFile);
+        } else {
+            MetadataUtil.removeDocCuid(xmlFile);
+            MetadataUtil.addInsertCoteToCuid(fieldInfo, xmlFile);
+        }
     }
 
     /**
      * Add the cote value to the akn4eu:xxxxCUID nodes.
      * */
     public static void addInsertCoteToCuid(ReferenceFieldInfo fieldInfo, XmlFile xmlFile) {
-        final Node frbrWorkNode = xmlFile.getElementByName("FRBRWork");
+        final Node frbrWorkNode = xmlFile.getElementByName(FRBRWORK);
         if (frbrWorkNode == null) {
             return;
         }
 
-        final Node preservationNode = XmlUtil.getChildNodeWithName(frbrWorkNode, "preservation");
+        final Node preservationNode = XmlUtil.getChildNodeWithName(frbrWorkNode, PRESERVATION);
         if (preservationNode == null) {
             return;
         }
@@ -910,9 +862,61 @@ public class MetadataUtil {
         return insertCote.replace(" ", "_");
     }
 
+    public static void addInsertCoteToMetaIdentification(ReferenceFieldInfo fieldInfo, XmlFile xmlFile) {
+        final Node identificationNode = xmlFile.getElementByName("identification");
+        if (identificationNode == null) return;
+
+        final Node frbrWorkNode = XmlUtil.getChildNodeWithName(identificationNode, FRBRWORK);
+        if (frbrWorkNode == null) return;
+
+        final Node prescriptiveNode = XmlUtil.getChildNodeWithName(frbrWorkNode, "FRBRprescriptive");
+        if(prescriptiveNode == null) {
+            return;
+        }
+
+        final Element frbrNumber = xmlFile.newElement("FRBRnumber");
+        XmlUtil.setNodeAttributeValue(frbrNumber, VALUE, fieldInfo.getDisplayValue());
+        if (isMainDocumentFile(xmlFile)) {
+            XmlUtil.setNodeAttributeValue(frbrNumber, XMLID, "~" + fieldInfo.getId());
+        }
+        frbrWorkNode.insertBefore(frbrNumber, prescriptiveNode);
+    }
+
     public static void addInsertCoteToMetaReference(ReferenceFieldInfo fieldInfo, XmlFile xmlFile) {
-        if(isMainDocumentFile(xmlFile))
+        if(isMainDocumentFile(xmlFile)) {
             addTLCReference(fieldInfo, xmlFile, "identifier");
+        }
+    }
+
+    public static void removeMetaPreservation(XmlFile xmlFile) {
+        final Node frbrWorkNode = xmlFile.getElementByName(FRBRWORK);
+        if (frbrWorkNode == null) {
+            return;
+        }
+
+        final Node preservationNode = XmlUtil.getChildNodeWithName(frbrWorkNode, PRESERVATION);
+        if (preservationNode == null) {
+            return;
+        }
+        frbrWorkNode.removeChild(preservationNode);
+    }
+
+    public static void removeDocCuid(XmlFile xmlFile) {
+        final Node frbrWorkNode = xmlFile.getElementByName(FRBRWORK);
+        if (frbrWorkNode == null) {
+            return;
+        }
+
+        final Node preservationNode = XmlUtil.getChildNodeWithName(frbrWorkNode, PRESERVATION);
+        if (preservationNode == null) {
+            return;
+        }
+
+        final Node docCuidNode = XmlUtil.getChildNodeWithName(preservationNode, "akn4eu:docCUID");
+        if (docCuidNode == null) {
+            return;
+        }
+        preservationNode.removeChild(docCuidNode);
     }
 
     public static void addInsertCoteToCoverPage(ReferenceFieldInfo fieldInfo, XmlFile xmlFile) {
@@ -937,7 +941,7 @@ public class MetadataUtil {
         }
         XmlUtil.removeNodeAttributeValue(xmlNodeBlock, "class");
         XmlUtil.removeNodeAttributeValue(xmlNodeDocNumber, "class");
-        XmlUtil.setNodeAttributeValue(xmlNodeDocNumber, REFERSTO, fieldInfo.getId());
+        MetadataUtil.addRefersToAttribute(xmlNodeDocNumber, fieldInfo.getId());
         xmlNodeDocNumber.setTextContent(fieldInfo.getDisplayValue());
     }
 
@@ -985,6 +989,7 @@ public class MetadataUtil {
         XmlUtil.removeNodeAttributeValue(xmlNodeDocNumber, "class");
         xmlNodeDocNumber.setTextContent(xmlNodeDocNumber.getTextContent() + " ");
         final Element inline = xmlFile.newElement("inline");
+        XmlUtil.setNodeAttributeValue(inline, XMLID, IdGenerator.generateId());
         XmlUtil.setNodeAttributeValue(inline, NAME, "version");
         inline.setTextContent(fieldInfo.getDisplayValue());
         xmlNodeDocNumber.appendChild(inline);
@@ -997,8 +1002,9 @@ public class MetadataUtil {
     }
 
     private static void addInterinstitutionalCoteToMetaReference(ReferenceFieldInfo fieldInfo, XmlFile xmlFile) {
-        if(isMainDocumentFile(xmlFile) || isBillDocumentFile(xmlFile))
+        if(isMainDocumentFile(xmlFile) || isBillDocumentFile(xmlFile)) {
             addTLCReference(fieldInfo, xmlFile, "procedureReference");
+        }
     }
 
     private static void addTLCReference(ReferenceFieldInfo fieldInfo, XmlFile xmlFile, String name) {
@@ -1043,7 +1049,7 @@ public class MetadataUtil {
         }
         XmlUtil.removeNodeAttributeValue(xmlNodeContainer, "class");
         XmlUtil.removeNodeAttributeValue(xmlNodeDocketNumber, "class");
-        XmlUtil.setNodeAttributeValue(xmlNodeDocketNumber, REFERSTO, fieldInfo.getId());
+        MetadataUtil.addRefersToAttribute(xmlNodeDocketNumber, fieldInfo.getId());
         xmlNodeDocketNumber.setTextContent(fieldInfo.getDisplayValue());
     }
 
@@ -1067,19 +1073,28 @@ public class MetadataUtil {
 
     public static void processLinkedDocuments(MultipleReferencesFieldInfo fieldInfo, XmlFile xmlFile) {
         Node xmlNodeCoverpage = xmlFile.getElementByName(COVERPAGE);
-        Node xmlNodeAssociatedReferences = XmlUtil.getXmlChildNodeWithNameAttributeValue(xmlNodeCoverpage, "associatedReferences");
+        if (xmlNodeCoverpage == null) {
+            return;
+        }
 
+        Node xmlNodeAssociatedReferences = XmlUtil.getXmlChildNodeWithNameAttributeValue(xmlNodeCoverpage, "associatedReferences");
         if (xmlNodeAssociatedReferences == null) {
             return;
         }
-        
+
+        if (fieldInfo.getReferences().isEmpty()) {
+            xmlNodeCoverpage.removeChild(xmlNodeAssociatedReferences);
+            return;
+        }
+
+        XmlUtil.removeNodeAttributeValue(xmlNodeAssociatedReferences, "class");
         // remove any existing content
         if(xmlNodeAssociatedReferences.hasChildNodes()) {
             final NodeList children = xmlNodeAssociatedReferences.getChildNodes();
             for(int i = children.getLength() - 1; i >= 0; i--)
                 xmlNodeAssociatedReferences.removeChild(children.item(i));
         }
-        
+
         for (final ReferenceFieldInfo reference : fieldInfo.getReferences()) {
             final Element referenceElement = createLinkedDocumentElement(reference, xmlFile);
             xmlNodeAssociatedReferences.appendChild(referenceElement);
@@ -1087,13 +1102,14 @@ public class MetadataUtil {
     }
 
     private static Element createLinkedDocumentElement(final ReferenceFieldInfo reference, XmlFile xmlFile) {
-
-        final Element referenceElement = xmlFile.newElement("p");
         final Element refElement = xmlFile.newElement("ref");
-        
+
+        XmlUtil.setNodeAttributeValue(refElement, XMLID, IdGenerator.generateId());
         refElement.setTextContent(reference.getDisplayValue());
         refElement.setAttribute(HREF, reference.getHref());
-        
+
+        final Element referenceElement = xmlFile.newElement("p");
+        XmlUtil.setNodeAttributeValue(referenceElement, XMLID, IdGenerator.generateId());
         referenceElement.appendChild(xmlFile.createTextNode("{"));
         referenceElement.appendChild(refElement);
         referenceElement.appendChild(xmlFile.createTextNode("}"));
@@ -1118,7 +1134,7 @@ public class MetadataUtil {
     }
 
     private static boolean isMetaReferenceXmlNode(Node xmlNode) {
-        return xmlNode != null 
+        return xmlNode != null
                 && XmlUtil.parentNodeNameEquals(xmlNode, "references")
                 && XmlUtil.parentNodeNameEquals(xmlNode.getParentNode(), "meta");
     }
@@ -1159,5 +1175,13 @@ public class MetadataUtil {
             return documentFilename;
         }
         return prefinalisationName + documentFilename.substring(pos);
+    }
+
+    private static void addRefersToAttribute(Node xmlNode, final String id) {
+        XmlUtil.setNodeAttributeValue(xmlNode, REFERSTO, "~" + id);
+    }
+
+    private static Node getAkomaNtosoNode(XmlFile xmlFile) {
+        return xmlFile.getElementByName("akomaNtoso");
     }
 }

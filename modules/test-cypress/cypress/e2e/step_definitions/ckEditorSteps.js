@@ -1,6 +1,7 @@
 import { When, And, Then } from "cypress-cucumber-preprocessor/steps";
 import ckEditorWindow from "../pages/ckEditorWindow";
 import annexPage from "../pages/annexPage";
+import annotationBar from "../pages/annotationBar";
 
 And('click delete button from keyboard in edition mode', () => {
     ckEditorWindow.clickDeleteFromKeyboardWhenCKEditorOpen();
@@ -104,6 +105,10 @@ Then(`special character button is enabled in ck editor`, () => {
 
 Then(`show blocks button is enabled in ck editor`, () => {
     ckEditorWindow.elements.showBlockBtn().should('not.be.disabled');
+});
+
+Then(`click source button`, () => {
+    ckEditorWindow.clickSourceIcon();
 });
 
 Then(`source button is enabled in ck editor`, () => {
@@ -222,6 +227,10 @@ When(`add content {string} to li {int} with data-akn-element {string} of li {int
     ckEditorWindow.addContentInFourthLayerPointOfParagraphOfArticle(newContent, li1, dataAknElement1, li2, dataAknElement2, li3, dataAknElement3, li4, dataAknElement4, li5, dataAknElement5);
 });
 
+When('select content from offset {int} till offset {int} in li {int} with data-akn-element {string} of li {int} with data-akn-element {string} of li {int} with data-akn-element {string} of li {int} with data-akn-element {string} of li {int} with data-akn-element {string} of article in edition mode', function (offsetStart, offsetEnd, li1, dataAknElement1, li2, dataAknElement2, li3, dataAknElement3, li4, dataAknElement4, li5, dataAknElement5) {
+    ckEditorWindow.selectContentInFourthLayerPointOfParagraphOfArticle(offsetStart, offsetEnd, li1, dataAknElement1, li2, dataAknElement2, li3, dataAknElement3, li4, dataAknElement4, li5, dataAknElement5);
+});
+
 When(`click at offset {int} of li {int} with data-akn-element {string} of article in edition mode`, (offset, paragraphLi, paragraphDataAknElement) => {
     ckEditorWindow.clickAtSpecificOffsetInParagraphOfArticle(offset, paragraphLi, paragraphDataAknElement);
 });
@@ -272,6 +281,10 @@ When(`click at offset {int} of child {int} of citation in edition mode`, (offset
 
 Then(`internal reference icon is not present in ck editor panel`, function () {
     ckEditorWindow.elements.internalReferenceIcon().should('not.exist');
+});
+
+Then(`internal reference icon is present in ck editor panel`, function () {
+    ckEditorWindow.elements.internalReferenceIcon().should('exist');
 });
 
 When('move the cursor position to offset {int} in pTag {int} of level in edition mode', (offset, pTagNumber) => {
@@ -370,6 +383,10 @@ When('click on undo icon present in ck editor panel', function () {
     ckEditorWindow.clickUndoIcon();
 });
 
+When('click on alternative 2 icon present in ck editor panel', function () {
+    ckEditorWindow.clickCkEditorLeosAlternative2Btn();
+});
+
 When('click on redo icon present in ck editor panel', function () {
     ckEditorWindow.clickRedoIcon();
 });
@@ -434,15 +451,15 @@ Then('recital contains text {string} in edition mode', function (text) {
     ckEditorWindow.elements.pTag().should('include.text', text);
 });
 
-Then('authorial note with marker {int} and title {string} is present inside citation in edition mode', function (markerNumber, title) {
+Then('authorial note with marker {string} and title {string} is present inside citation in edition mode', function (markerNumber, title) {
     ckEditorWindow.getAuthorialNoteWithMarkerNumber(markerNumber).should('have.attr', 'title', title);
 });
 
-Then('authorial note with marker {int} and title {string} is present inside recital in edition mode', function (markerNumber, title) {
+Then('authorial note with marker {string} and title {string} is present inside recital in edition mode', function (markerNumber, title) {
     ckEditorWindow.getAuthorialNoteWithMarkerNumber(markerNumber).should('have.attr', 'title', title);
 });
 
-Then('authorial note with marker {int} and title {string} is present inside level in edition mode', function (markerNumber, title) {
+Then('authorial note with marker {string} and title {string} is present inside level in edition mode', function (markerNumber, title) {
     ckEditorWindow.getAuthorialNoteWithMarkerNumber(markerNumber).should('have.attr', 'title', title);
 });
 
@@ -458,7 +475,7 @@ Then("numbered paragraph {int} of article doesn't contain {string} tag in editio
     ckEditorWindow.getTagElementFromParagraphOfArticle(paragraphNumber, tagName).should('not.exist');
 });
 
-Then('numbered paragraph {int} of article contains authorial note with marker {int} and title {string} in edition mode', function (paragraphNumber, markerNumber, title) {
+Then('numbered paragraph {int} of article contains authorial note with marker {string} and title {string} in edition mode', function (paragraphNumber, markerNumber, title) {
     ckEditorWindow.getAuthorialNoteWithMarkerNumberFromParagraphOfArticle(paragraphNumber, markerNumber).should('have.attr','title', title);
 });
 
@@ -486,11 +503,46 @@ When(`click on image icon present in ck editor panel`, () => {
     ckEditorWindow.clickInsertImageIcon();
 });
 
+Then('click on cancel button in source dialog', () => {
+    ckEditorWindow.clickCkEditorDialogCancelBtnFromSourceDialog();
+});
+
 When(`upload an image file from a relative location {string} in iframe {string}`, (location, iframeClass) => {
     ckEditorWindow.uploadImageFile("cypress/fixtures/images/" + location, iframeClass);
 });
 
-/*
-When(/^click on background color icon two times present in ck editor panel$/, function () {
-    ckEditorWindow.clickBackgroundColorIcon();
-});*/
+Then(/^paragraph mode icon is disabled in ck editor panel$/, function () {
+    ckEditorWindow.elements.paragraphModeIcon().should('have.class', 'cke_button_disabled');
+});
+
+Then(/^paragraph mode icon is enabled in ck editor panel$/, function () {
+    ckEditorWindow.elements.paragraphModeIcon().should('not.be.disabled');
+});
+
+Then('check content inside ckeditor is of size {int}', function (size) {
+    cy.window().then((win) => {
+        const focusedElement = win.document.querySelectorAll(':focus');
+        expect(focusedElement.length).to.equal(1);
+        expect(focusedElement[0].innerHTML.length).to.equal(size);
+    });
+});
+
+Then('content inside ckeditor contains {string}', function (text) {
+    cy.window().then((win) => {
+        const focusedElement = win.document.querySelectorAll(':focus');
+        expect(focusedElement[0].innerHTML).contains(text);
+    });
+});
+
+Then('alternative 1 and alternative 2 are present', () => {
+    ckEditorWindow.elements.ckEditorLeosAlternative1Btn().should('be.visible');
+    ckEditorWindow.elements.ckEditorLeosAlternative2Btn().should('be.visible');
+})
+
+Then('check content inside ckeditor is greater than {int}', function (size) {
+    cy.window().then((win) => {
+        const focusedElement = win.document.querySelectorAll(':focus');
+        expect(focusedElement.length).to.equal(1);
+        expect(focusedElement[0].innerHTML.length).to.greaterThan(size);
+    });
+});

@@ -830,7 +830,11 @@ export class DocumentService {
     this.navigationSidebarCollapsedBS.next(!expanded);
   }
 
-  seeUserGuidance() {
+  setUserGuidance(value: boolean) {
+    this.userGuidanceVisibleBS.next(value);
+  }
+
+  toggleUserGuidance() {
     this.userGuidanceVisibleBS.next(!this.userGuidanceVisibleBS.value);
   }
 
@@ -1172,6 +1176,18 @@ export class DocumentService {
       {
         ...data,
       },
+    );
+  }
+
+  uploadDocumentWithUpdatedContent(contentData: any, file: File) {
+    const formData = new FormData();
+    formData.append('uploadedFile', file);
+    formData.append('checkinComment', contentData.checkinComment);
+    formData.append('versionType', contentData.versionType);
+    formData.append('documentRef', contentData.documentRef);
+    return this.http.post(
+      `${apiBaseUrl}/secured/document/upload-document`,
+      formData
     );
   }
 

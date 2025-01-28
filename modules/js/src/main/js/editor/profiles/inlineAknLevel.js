@@ -121,7 +121,7 @@ define(function aknLevelProfileModule(require) {
             { name: "mode", items: [ 'Sourcedialog', 'spellchecker' ] },
             { name: 'trackChanges', items: ['toggleDisplay'] },
             { name : "colors" , items: [ 'BGColor' ] },
-            { name: 'dapInfo', items: ['leosDapInfo']}
+            { name: 'dapInfo', items: ['leosDapInfo'] }
         ],
         //show toolbar on startup
         startupFocus: 'end',

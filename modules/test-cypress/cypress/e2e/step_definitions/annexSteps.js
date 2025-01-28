@@ -1,4 +1,4 @@
-import {When, Then} from "cypress-cucumber-preprocessor/steps";
+import {When, Then, And} from "cypress-cucumber-preprocessor/steps";
 
 require('@cypress/xpath');
 import annexPage from "../pages/annexPage";
@@ -62,11 +62,11 @@ Then('content of subparagraph {int} of level {int} contains a table with {int} r
     annexPage.getColumnFromTableOfSubparagraphFromLevel(subparagraphNumber, levelNumber).should('have.length', columnNumber);
 });
 
-Then('level {int} contains authorial note with marker {int} and text {string}', function (levelNumber, markerNumber, text) {
+Then('level {int} contains authorial note with marker {string} and text {string}', function (levelNumber, markerNumber, text) {
     annexPage.getAuthorialNoteWithMarkerNumberFromLevel(levelNumber, markerNumber).should('have.text', text);
 });
 
-When('click on authorial note with marker {int} in level {int}', function (markerNumber, levelNumber) {
+When('click on authorial note with marker {string} in level {int}', function (markerNumber, levelNumber) {
     annexPage.clickAuthorialNoteWithMarkerNumberFromLevel(levelNumber, markerNumber);
 });
 
@@ -100,4 +100,74 @@ Then(/^num value of level (\d+) contains "([^"]*)"$/, function (levelNumber, num
 
 When(/^right click on soft move label of num of level (\d+)$/, function (levelNumber) {
     annexPage.rightClickOnSoftMoveLabelOfNumOfLevel(levelNumber);
+});
+
+And('del tag with attribute {string} and value {string} of num tag of level {int} contains value {string}', function (attributeName, attributeValue, levelNumber, value) {
+    const tagName = 'del';
+    annexPage.getNumOfLevel(levelNumber).find(tagName + "[" + attributeName + "='" + attributeValue + "']").should('have.text', value);
+});
+
+Then('ins tag with attribute {string} and value {string} of num tag of level {int} contains value {string}', function (attributeName, attributeValue, levelNumber, value) {
+    const tagName = 'ins';
+    annexPage.getNumOfLevel(levelNumber).find(tagName + "[" + attributeName + "='" + attributeValue + "']").should('have.text', value);
+});
+
+Then(/^total number of paragraph is (\d+)$/, function (count) {
+    annexPage.elements.paragraph().should('have.length', count);
+});
+
+Then(/^no paragraph exists$/, function () {
+    annexPage.elements.paragraph().should('not.exist');
+});
+
+When(/^right click on level (\d+)$/, function (levelNumber) {
+    annexPage.getLevel(levelNumber).rightclick();
+});
+
+When(/^right click on paragraph (\d+)$/, function (paragraphNumber) {
+    annexPage.getParagraph(paragraphNumber).rightclick();
+});
+
+Then(/^content of point (\d+) of list of point (\d+) of list of point (\d+) of list of level (\d+) contains "([^"]*)"$/, function (pointThirdLayer, pointSecondLayer, pointFirstLayer, levelNumber, content) {
+    annexPage.getLevel(levelNumber).children('list').children('point').eq(pointFirstLayer-1).children('list').children('point').eq(pointSecondLayer-1).children('list').children('point').eq(pointThirdLayer-1).find("content aknp").should('have.text', content);
+});
+
+Then(/^content of point (\d+) of list of point (\d+) of list of level (\d+) contains "([^"]*)"$/, function (pointSecondLayer, pointFirstLayer, levelNumber, content) {
+    annexPage.getLevel(levelNumber).children('list').children('point').eq(pointFirstLayer-1).children('list').children('point').eq(pointSecondLayer-1).find("content aknp").should('have.text', content);
+});
+
+Then(/^content of point (\d+) of list of level (\d+) contains "([^"]*)"$/, function (pointFirstLayer, levelNumber, content) {
+    annexPage.getLevel(levelNumber).children('list').children('point').eq(pointFirstLayer-1).find("content aknp").should('have.text', content);
+});
+
+Then(/^content of subparagraph (\d+) of list of level (\d+) contains "([^"]*)"$/, function (subparagraphNumber, levelNumber, content) {
+    annexPage.getLevel(levelNumber).children('list').children('subparagraph').eq(subparagraphNumber-1).find("content aknp").should('have.text', content);
+});
+
+And(/^del tag with attribute "([^"]*)" and value "([^"]*)" of num tag of point (\d+) of list of point (\d+) of list of point (\d+) of list of level (\d+) contains "([^"]*)"$/, function (attributeName, attributeValue, pointThirdLayer, pointSecondLayer, pointFirstLayer, levelNumber, value) {
+    annexPage.getLevel(levelNumber).children('list').children('point').eq(pointFirstLayer-1).children('list').children('point').eq(pointSecondLayer-1).children('list').children('point').eq(pointThirdLayer-1).find("del" + "[" + attributeName + "='" + attributeValue + "']").should('have.text', value);
+});
+
+And(/^ins tag with attribute "([^"]*)" and value "([^"]*)" of num tag of point (\d+) of list of point (\d+) of list of point (\d+) of list of level (\d+) contains "([^"]*)"$/, function (attributeName, attributeValue, pointThirdLayer, pointSecondLayer, pointFirstLayer, levelNumber, value) {
+    annexPage.getLevel(levelNumber).children('list').children('point').eq(pointFirstLayer-1).children('list').children('point').eq(pointSecondLayer-1).children('list').children('point').eq(pointThirdLayer-1).find("ins" + "[" + attributeName + "='" + attributeValue + "']").should('have.text', value);
+});
+
+And(/^del tag with attribute "([^"]*)" and value "([^"]*)" of num tag of point (\d+) of list of point (\d+) of list of level (\d+) contains "([^"]*)"$/, function (attributeName, attributeValue, pointSecondLayer, pointFirstLayer, levelNumber, value) {
+    annexPage.getLevel(levelNumber).children('list').children('point').eq(pointFirstLayer-1).children('list').children('point').eq(pointSecondLayer-1).find("del" + "[" + attributeName + "='" + attributeValue + "']").should('have.text', value);
+});
+
+And(/^ins tag with attribute "([^"]*)" and value "([^"]*)" of num tag of point (\d+) of list of point (\d+) of list of level (\d+) contains "([^"]*)"$/, function (attributeName, attributeValue, pointSecondLayer, pointFirstLayer, levelNumber, value) {
+    annexPage.getLevel(levelNumber).children('list').children('point').eq(pointFirstLayer-1).children('list').children('point').eq(pointSecondLayer-1).find("ins" + "[" + attributeName + "='" + attributeValue + "']").should('have.text', value);
+});
+
+And(/^del tag with attribute "([^"]*)" and value "([^"]*)" of num tag of point (\d+) of list of level (\d+) contains "([^"]*)"$/, function (attributeName, attributeValue, pointFirstLayer, levelNumber, value) {
+    annexPage.getLevel(levelNumber).children('list').children('point').eq(pointFirstLayer-1).find("del" + "[" + attributeName + "='" + attributeValue + "']").should('have.text', value);
+});
+
+And(/^ins tag with attribute "([^"]*)" and value "([^"]*)" of num tag of point (\d+) of list of level (\d+) contains "([^"]*)"$/, function (attributeName, attributeValue, pointFirstLayer, levelNumber, value) {
+    annexPage.getLevel(levelNumber).children('list').children('point').eq(pointFirstLayer-1).find("ins" + "[" + attributeName + "='" + attributeValue + "']").should('have.text', value);
+});
+
+And(/^del tag with attribute "([^"]*)" and value "([^"]*)" of num tag of subparagraph (\d+) of list of level (\d+) contains "([^"]*)"$/, function (attributeName, attributeValue, subParagraphNumber, levelNumber, value) {
+    annexPage.getLevel(levelNumber).children('list').children('subparagraph').eq(subParagraphNumber-1).find("del" + "[" + attributeName + "='" + attributeValue + "']").should('have.text', value);
 });

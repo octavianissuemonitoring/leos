@@ -442,8 +442,7 @@ public class MandateCouncilExplanatoryApiServiceImpl implements CouncilExplanato
     public String fetchUserGuidance(String documentRef) {
         // KLUGE temporary hack for compatibility with new domain model
         Explanatory explanatory = this.explanatoryService.findExplanatoryByRef(documentRef);
-        return templateConfigurationService.getTemplateConfiguration(explanatory.getMetadata().get().getDocTemplate(),
-                "guidance");
+        return templateConfigurationService.getTemplateConfiguration(explanatory.getMetadata().get().getDocTemplate());
     }
 
     @Override
@@ -537,6 +536,11 @@ public class MandateCouncilExplanatoryApiServiceImpl implements CouncilExplanato
                 TocMode.SIMPLIFIED_CLEAN);
         return new TocAndAncestorsResponse(tocItemList, elementAncestorsIds, messageHelper, ctxt.getNumberingConfigs(),
                 explanatory.getMetadata().get().getLanguage());
+    }
+
+    @Override
+    public DocumentViewResponse insertGroup(String documentRef, String elementName, String elementId, Position position) {
+        return null;
     }
 
     private void setBlockOrCrossHeading(List<TableOfContentItemVO> toc) {
