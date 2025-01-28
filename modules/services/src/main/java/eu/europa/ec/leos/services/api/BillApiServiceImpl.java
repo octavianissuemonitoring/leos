@@ -272,7 +272,7 @@ public abstract class BillApiServiceImpl implements BillApiService {
             String alternateAttrVal = elementProcessor.getElementAttributeValueByNameAndId(bill, LEOS_ALTERNATIVE_ATTR,
                     elementTagName, elementId);
             if (alternateAttrVal != null && alternateAttrVal.equalsIgnoreCase("true")) {
-                jsonAlternatives = templateConfigurationService.getTemplateConfiguration(
+                jsonAlternatives = templateConfigurationService.getElementFromTemplateConfiguration(
                         bill.getMetadata().get().getDocTemplate(), "alternatives");
             }
 
@@ -308,6 +308,7 @@ public abstract class BillApiServiceImpl implements BillApiService {
                         PROPOSAL + proposalId + "_AKN2LW_CLEAN_" + System.currentTimeMillis() + ".zip";
                 ExportOptions exportOptions = new ExportLW(ExportOptions.Output.PDF, Bill.class, false, true);
                 exportOptions.setExportVersions(new ExportVersions(null, bill));
+                exportOptions.setWithCoverPage(false);
                 exportService.createDocumentPackage(jobFileName, proposalId, exportOptions, securityContext.getUser());
             } catch (Exception e) {
                 LOG.error("Unexpected error occurred while using ExportService", e);
@@ -401,8 +402,7 @@ public abstract class BillApiServiceImpl implements BillApiService {
     public String fetchUserGuidance(String documentRef) {
         // KLUGE temporary hack for compatibility with new domain model
         Bill bill = this.billService.findBillByRef(documentRef);
-        return templateConfigurationService.getTemplateConfiguration(bill.getMetadata().get().getDocTemplate(),
-                "guidance");
+        return templateConfigurationService.getTemplateConfiguration(bill.getMetadata().get().getDocTemplate());
     }
 
     @Override
@@ -651,6 +651,11 @@ public abstract class BillApiServiceImpl implements BillApiService {
         }
 
         return result;
+    }
+
+    @Override
+    public DocumentViewResponse insertGroup(String documentRef, String elementName, String elementId, Position position) {
+        return null;
     }
 
     @Override

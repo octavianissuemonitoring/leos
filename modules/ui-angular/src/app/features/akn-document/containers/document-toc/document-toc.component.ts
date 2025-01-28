@@ -59,7 +59,6 @@ import {
   TIME_TO_CLEAR_INVALID,
 } from '@/shared/constants/toc.constant';
 import { DocumentConfig } from '@/shared/models';
-import { CoEditionVO } from '@/shared/models/coEditionVO.model';
 import { DragAction } from '@/shared/models/drag-action.model';
 import { NodeValidation } from '@/shared/models/drop-response.model';
 import { TableOfContentItemVO, TocItem } from '@/shared/models/toc.model';
@@ -70,7 +69,7 @@ import { capitalizeFirstLetter } from '@/shared/utils/string.utils';
 import {
   checkPositionAfterValidation,
   checkPositionAfterValidationExplanatory,
-  findNodeById,
+  findNodeById, findNodeSiblingById,
   getItemSoftStyle,
   getNumberingTypeByLanguage,
   isFirstPointOrSubparagraph,
@@ -102,10 +101,16 @@ export class DocumentTocComponent
 
   @Input() isEditMode = false;
   selectedNode: TableOfContentItemVO = null;
+  parentSelectedNode: TableOfContentItemVO = null;
+  prevSelectedNode: TableOfContentItemVO = null;
+  nextSelectedNode: TableOfContentItemVO = null;
   selectedNodeToMove: TableOfContentItemVO = null;
   isToCDraft: boolean;
   messageFromValidation: string;
+  warningMessagesFromValidation: string[];
   isDropValid: boolean;
+  isDropWarning: boolean;
+  showWarningIcon: boolean;
   dragAction: DragAction;
   expandedNodeIds = new Set<string>();
   invalidNodes: Set<TableOfContentItemVO>;
@@ -365,6 +370,9 @@ export class DocumentTocComponent
 
   handleNodeSelect(node: TableOfContentItemVO, scrollTo = true) {
     this.selectedNode = node;
+    this.parentSelectedNode = findNodeById(this.treeControl.dataNodes, node.parentItem);
+    this.prevSelectedNode = findNodeSiblingById(this.treeControl.dataNodes, node, true);
+    this.nextSelectedNode = findNodeSiblingById(this.treeControl.dataNodes, node, false);
 
     if (!scrollTo) return;
 
@@ -503,11 +511,15 @@ export class DocumentTocComponent
     this.checkForDraft();
     this.restoreExpanded(toc);
 
+    setTimeout(() => this.rerender());
+
     setTimeout(() => {
-      if (this.selectedNode) this.handleNodeSelect(this.selectedNode, false);
+      if (this.selectedNode) {
+        this.scrollNodeIntoView(this.selectedNode);
+        this.handleNodeSelect(this.selectedNode, false);
+      }
       this.highlightInvalidNodes();
     });
-    setTimeout(() => this.rerender());
   }
 
   checkForDraft() {
@@ -520,6 +532,7 @@ export class DocumentTocComponent
   resetTreeState() {
     this.clearSelectedNode();
     this.isDropValid = false;
+    this.isDropWarning = false;
     const initialTreeBeforeEdit = this.tocEditService.resetTreeHistory();
     if (initialTreeBeforeEdit) {
       this.tocService.setToc(initialTreeBeforeEdit);
@@ -574,27 +587,55 @@ export class DocumentTocComponent
 
   private scrollNodeIntoView(node: TableOfContentItemVO) {
     if (node) {
-      document
-        .querySelector(`[data-id="${node.id}"]`)
-        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      let selectedNode = document
+        .querySelector(`[data-id="${node.id}"]`);
+      if (!selectedNode) {
+        if (this.prevSelectedNode) {
+          selectedNode = document
+            .querySelector(`[data-id="${this.prevSelectedNode.id}"]`);
+          this.selectedNode = this.prevSelectedNode;
+        } else if (this.nextSelectedNode) {
+          selectedNode = document
+            .querySelector(`[data-id="${this.nextSelectedNode.id}"]`);
+          this.selectedNode = this.nextSelectedNode;
+        } else if (this.parentSelectedNode) {
+          selectedNode = document
+            .querySelector(`[data-id="${this.parentSelectedNode.id}"]`);
+          this.selectedNode = this.parentSelectedNode;
+        }
+      }
+      selectedNode?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }
 
   private populateValidationMessage(validationResult: NodeValidation) {
-    this.isDropValid = validationResult.success;
+    this.isDropWarning = validationResult.warning;
+    this.isDropValid = validationResult.success && !this.isDropWarning;
     if (this.targetNode !== null) {
-      this.messageFromValidation = this.translateService.instant(
-        validationResult.messageKey,
+      this.getMessageFromValidation(validationResult);
+    }
+  }
+
+  private getMessageFromValidation(validationResult: NodeValidation) {
+    if(this.isDropWarning) {
+      this.warningMessagesFromValidation = validationResult.warningMessageKeys.map((warning) =>
+        this.translateService.instant(warning)
+      );
+      this.showWarningIcon = true;
+    } else {
+      this.messageFromValidation = this.translateService.instant(validationResult.messageKey,
         {
           0: capitalizeFirstLetter(validationResult.sourceItem.tocItem.aknTag),
           1: capitalizeFirstLetter(validationResult.targetItem.tocItem.aknTag),
         },
       );
+      this.showWarningIcon = false;
     }
   }
 
   private clearValidationMessage() {
     this.isDropValid = null;
+    this.isDropWarning = null;
     this.messageFromValidation = null;
   }
 
@@ -764,6 +805,7 @@ export class DocumentTocComponent
     if (this.isMovedToNode(nodeDragged) || this.isDeletedNode(nodeDragged)) {
       this.populateValidationMessage({
         success: false,
+        warning: false,
         sourceItem: nodeDragged,
         targetItem: nodeTarget,
         messageKey: 'toc.edit.window.drop.moved-or-deleted-cannot-move.error',
@@ -775,9 +817,11 @@ export class DocumentTocComponent
     if (position === 'AS_CHILDREN') {
       const validationResult: NodeValidation = {
         success: true,
+        warning: false,
         targetItem: nodeTarget,
         sourceItem: nodeDragged,
         messageKey: 'toc.edit.window.drop.success.message',
+        warningMessageKeys: [],
         action: null,
       };
 

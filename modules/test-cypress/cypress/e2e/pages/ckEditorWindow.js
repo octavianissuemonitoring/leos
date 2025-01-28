@@ -27,12 +27,15 @@ class ckEditorWindow {
         boldIcon: () => cy.get('.cke_button__bold'),
         italicIcon: () => cy.get('.cke_button__italic'),
         changeTextCaseIcon: () => cy.get('.cke_button__transformtextswitcher'),
-        backgroundColorBtn: () => cy.get('.cke_button__bgcolor'),
+        //backgroundColorBtn: () => cy.get('.cke_button__bgcolor'),
         ckEditorBtn: () => cy.get('a.cke_button'),
         docPurpose: () => this.elements.ckEditableInline().find("p[data-akn-name='docPurpose']"),
         pTag: () => this.elements.ckEditableInline().find('p'),
         ckEditorDialogHtml: () => cy.get('.cke_dialog_ui_html'),
         ckEditorDialogOkBtn: () => cy.get('.cke_dialog_ui_button_ok'),
+        ckEditorDialogCancelBtnFromSourceDialog: () => cy.get('.cke_dialog_ui_button_cancel').eq(1),
+        ckEditorLeosAlternative1Btn: () => cy.get('.cke_button__leosalternatives1'),
+        ckEditorLeosAlternative2Btn: () => cy.get('.cke_button__leosalternatives2'),
     }
 
     uploadImageFile(location, iframeClass){
@@ -50,6 +53,14 @@ class ckEditorWindow {
 
     clickCkEditorDialogOkBtn() {
         this.elements.ckEditorDialogOkBtn().click();
+    }
+
+    clickCkEditorDialogCancelBtnFromSourceDialog() {
+        this.elements.ckEditorDialogCancelBtnFromSourceDialog().click();
+    }
+
+    clickCkEditorLeosAlternative2Btn() {
+        this.elements.ckEditorLeosAlternative2Btn().click();
     }
 
     addTextAtCurrentCursorPositionWhenCKEditorOpen(newContent) {
@@ -130,6 +141,10 @@ class ckEditorWindow {
         this.elements.boldIcon().click();
     }
 
+    clickSourceIcon(){
+        this.elements.sourceBtn().click();
+    }
+
     clickItalicIcon(){
         this.elements.italicIcon().click();
     }
@@ -170,9 +185,9 @@ class ckEditorWindow {
         this.elements.cutBtn().click();
     }
 
-    clickBackgroundColorIcon() {
+/*    clickBackgroundColorIcon() {
         this.elements.backgroundColorBtn().click();
-    }
+    }*/
 
     appendInCkEditorLevel(text, pTagNumber) {
         this.elements.ckEditableInline().find('ol li p').eq(pTagNumber - 1).type(text);
@@ -268,6 +283,10 @@ class ckEditorWindow {
 
     addContentInFourthLayerPointOfParagraphOfArticle(newContent, li1, dataAknElement1, li2, dataAknElement2, li3, dataAknElement3, li4, dataAknElement4, li5, dataAknElement5) {
         this.getFourthLevelPointOfParagraphOfArticle(li1, dataAknElement1, li2, dataAknElement2, li3, dataAknElement3, li4, dataAknElement4, li5, dataAknElement5).type(newContent);
+    }
+
+    selectContentInFourthLayerPointOfParagraphOfArticle(offsetStart, offsetEnd, li1, dataAknElement1, li2, dataAknElement2, li3, dataAknElement3, li4, dataAknElement4, li5, dataAknElement5) {
+        this.getFourthLevelPointOfParagraphOfArticle(li1, dataAknElement1, li2, dataAknElement2, li3, dataAknElement3, li4, dataAknElement4, li5, dataAknElement5).invoke('attr', 'id').then(id => this.selectContent(offsetStart, offsetEnd, "#" + id));
     }
 
     deleteContentInNumberedParagraphOfArticle(key, offset, paragraphNumber, child, times) {

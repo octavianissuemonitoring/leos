@@ -191,6 +191,11 @@ public class MemorandumApiServiceImpl implements MemorandumApiService {
     }
 
     @Override
+    public DocumentViewResponse insertGroup(String documentRef, String elementName, String elementId, Position position) {
+        return null;
+    }
+
+    @Override
     public DocumentViewResponse insertElement(String documentRef, String elementName, String elementId,
                                               Position position) {
         throw new UnsupportedOperationException("Insert element isn't supported for memorandum");
@@ -385,8 +390,7 @@ public class MemorandumApiServiceImpl implements MemorandumApiService {
     public String fetchUserGuidance(String documentRef) {
         // KLUGE temporary hack for compatibility with new domain model
         Memorandum memorandum = this.memorandumService.findMemorandumByRef(documentRef);
-        return templateConfigurationService.getTemplateConfiguration(memorandum.getMetadata().get().getDocTemplate(),
-                "guidance");
+        return templateConfigurationService.getTemplateConfiguration(memorandum.getMetadata().get().getDocTemplate());
     }
 
     @Override
