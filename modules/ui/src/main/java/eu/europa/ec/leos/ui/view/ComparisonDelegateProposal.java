@@ -30,6 +30,8 @@ import eu.europa.ec.leos.web.support.UrlBuilder;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import java.nio.charset.StandardCharsets;
+
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.ATTR_NAME;
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.CONTENT_ADDED_CLASS;
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.CONTENT_REMOVED_CLASS;
@@ -57,13 +59,9 @@ public class ComparisonDelegateProposal<T extends XmlDocument> extends Compariso
         String secondItemHtml = documentContentService.getDocumentAsHtml(newVersion, contextPath, securityContext.getPermissions(newVersion),
                 includeCoverPage);
 
-        LeosPreDiffingProcessor leosPreDiffingProcessor = new LeosPreDiffingProcessor();
-        firstItemHtml = leosPreDiffingProcessor.adjustTrackChanges(firstItemHtml);
-        secondItemHtml = leosPreDiffingProcessor.adjustTrackChanges(secondItemHtml);
-
         //Remove highlight before comparison
-        firstItemHtml = new String(LeosXercesUtils.removeHighlights(XercesUtils.createXercesDocument(firstItemHtml.getBytes())));
-        secondItemHtml = new String(LeosXercesUtils.removeHighlights(XercesUtils.createXercesDocument(secondItemHtml.getBytes())));
+        firstItemHtml = new String(LeosXercesUtils.removeHighlights(XercesUtils.createXercesDocument(firstItemHtml.getBytes(StandardCharsets.UTF_8))));
+        secondItemHtml = new String(LeosXercesUtils.removeHighlights(XercesUtils.createXercesDocument(secondItemHtml.getBytes(StandardCharsets.UTF_8))));
 
         return compareService.compareContents(new ContentComparatorContext.Builder(firstItemHtml, secondItemHtml)
                 .withAttrName(ATTR_NAME)

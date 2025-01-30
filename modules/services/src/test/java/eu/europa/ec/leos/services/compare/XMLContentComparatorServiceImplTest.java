@@ -87,12 +87,6 @@ public class XMLContentComparatorServiceImplTest extends LeosTest {
                 .build());
     }
 
-    private String testCompareDeletedElementsForCloned(String oldContent, String newContent) {
-        return proposalCompareService.compareDeletedElements(new ContentComparatorContext.Builder(oldContent, newContent)
-                .withDisplayRemovedContentAsReadOnly(Boolean.TRUE)
-                .build());
-    }
-
     @Test
     public void test_clone_compare_deleted_numbered_to_unnumbered_article() {
         String oldContent = new String(TestUtils.getFileContent(CLONED_FOLDER, "test_cloneProposal_numbered_to_unnumbered_article_V0.xml"));
@@ -101,7 +95,7 @@ public class XMLContentComparatorServiceImplTest extends LeosTest {
         Document documentExpected = createXercesDocument(expectedResult.getBytes(UTF_8), false);
 
         String expectedStr = XercesUtils.nodeToString(documentExpected);
-        String result = testCompareDeletedElementsForCloned(oldContent, newContent);
+        String result = testCompareForCloned(oldContent, newContent);
         Document documentResult = createXercesDocument(result.getBytes(UTF_8), false);
         result = XercesUtils.nodeToString(documentResult);
         assertEquals(squeezeXml(expectedStr), squeezeXml(result));
@@ -129,7 +123,7 @@ public class XMLContentComparatorServiceImplTest extends LeosTest {
         Document documentExpected = createXercesDocument(expectedResult.getBytes(UTF_8), false);
 
         String expectedStr = XercesUtils.nodeToString(documentExpected);
-        String result = testCompareDeletedElementsForCloned(oldContent, newContent);
+        String result = testCompareForCloned(oldContent, newContent);
         Document documentResult = createXercesDocument(result.getBytes(UTF_8), false);
         result = XercesUtils.nodeToString(documentResult);
         assertEquals(squeezeXml(expectedStr), squeezeXml(result));
@@ -143,7 +137,7 @@ public class XMLContentComparatorServiceImplTest extends LeosTest {
         Document documentExpected = createXercesDocument(expectedResult.getBytes(UTF_8), false);
 
         String expectedStr = XercesUtils.nodeToString(documentExpected);
-        String result = testCompareDeletedElementsForCloned(oldContent, newContent);
+        String result = testCompareForCloned(oldContent, newContent);
         Document documentResult = createXercesDocument(result.getBytes(UTF_8), false);
         result = XercesUtils.nodeToString(documentResult);
         assertEquals(squeezeXml(expectedStr), squeezeXml(result));

@@ -17,6 +17,7 @@ import eu.europa.ec.leos.services.compare.vo.Element;
 import eu.europa.ec.leos.services.compare.vo.IntHolder;
 import org.w3c.dom.Node;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
@@ -56,10 +57,14 @@ public class ContentComparatorContext {
     private String retainOriginalValue;
     private Boolean displayRemovedContentAsReadOnly = Boolean.FALSE;
     private Boolean threeWayDiff = Boolean.FALSE;
-    private final String[] comparedVersions;
+    private String[] comparedVersions;
     private Boolean isDocuwriteExport = Boolean.FALSE;
 
     private ContentComparatorContext(String[] comparedVersions) {
+        this.comparedVersions = comparedVersions;
+    }
+
+    public void resetVersionsToCompare(String[] comparedVersions) {
         this.comparedVersions = comparedVersions;
     }
 

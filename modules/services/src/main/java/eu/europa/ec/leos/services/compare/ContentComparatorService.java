@@ -44,8 +44,6 @@ public interface ContentComparatorService {
      */
     String compareContents(ContentComparatorContext context);
 
-    String compareDeletedElements(ContentComparatorContext context);
-
     /** this service compares the two XML input string in the context
      * and marks the modifed content with SPAN containing class in this interface for dispaly in two column format
      * @param context of the comparison
