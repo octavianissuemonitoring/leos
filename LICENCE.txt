@@ -171,7 +171,6 @@ a European Union Member State.
 
 
                                                          Appendix
-
 ‘Compatible Licences’ according to Article 5 EUPL are:
 — GNU General Public License (GPL) v. 2, v. 3
 — GNU Affero General Public License (AGPL) v. 3
