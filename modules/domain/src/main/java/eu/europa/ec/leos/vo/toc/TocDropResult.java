@@ -17,7 +17,6 @@ package eu.europa.ec.leos.vo.toc;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -29,4 +28,10 @@ public class TocDropResult {
     private List<String> warningMessageKeys;
     private TableOfContentItemVO sourceItem;
     private TableOfContentItemVO targetItem;
+
+    public TocDropResult(boolean success, boolean warning, List<String> warningMessageKeys) {
+        this.success = success;
+        this.warning = warning;
+        this.warningMessageKeys = warningMessageKeys;
+    }
 }

@@ -18,11 +18,11 @@ import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
 import eu.europa.ec.leos.i18n.LanguageHelper;
 import eu.europa.ec.leos.i18n.MandateMessageHelper;
 import eu.europa.ec.leos.i18n.MessageHelper;
+import eu.europa.ec.leos.integration.ExternalSystemACLService;
 import eu.europa.ec.leos.model.action.ContributionVO;
 import eu.europa.ec.leos.model.user.Collaborator;
 import eu.europa.ec.leos.model.user.Entity;
 import eu.europa.ec.leos.model.user.User;
-import eu.europa.ec.leos.repository.LeosRepository;
 import eu.europa.ec.leos.repository.document.ProposalRepository;
 import eu.europa.ec.leos.repository.domain.ContentImpl;
 import eu.europa.ec.leos.repository.domain.SourceImpl;
@@ -33,10 +33,11 @@ import eu.europa.ec.leos.security.LeosPermissionAuthorityMapHelper;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.annotate.AnnotateService;
 import eu.europa.ec.leos.services.clone.CloneContext;
+import eu.europa.ec.leos.services.collection.WorkflowCollaboratorService;
 import eu.europa.ec.leos.services.compare.ContentComparatorService;
 import eu.europa.ec.leos.services.compare.LeosTextComparatorImpl;
 import eu.europa.ec.leos.services.compare.TextComparator;
-import eu.europa.ec.leos.services.compare.XMLContentComparatorServiceImplMandate;
+import eu.europa.ec.leos.services.compare.XMLContentComparatorServiceImpl;
 import eu.europa.ec.leos.services.converter.ProposalConverterService;
 import eu.europa.ec.leos.services.document.AnnexService;
 import eu.europa.ec.leos.services.document.BillService;
@@ -155,10 +156,15 @@ public class LegServiceImplTest {
     @Mock
     private CloneContext cloneContext;
     @Mock
-    private IndentHelper indentHelper;;
+    private IndentHelper indentHelper;
     @Mock
     private TrackChangesContext trackChangesContext;
-
+    @Mock
+    WorkflowCollaboratorService workflowCollaboratorService;
+    @Mock
+    ExternalSystemACLService externalSystemACLService;
+    @Mock
+    PackageService packageService;
     @InjectMocks
     private TableOfContentProcessor tableOfContentProcessor = spy(new TableOfContentProcessorImpl());
 
@@ -188,7 +194,7 @@ public class LegServiceImplTest {
 
     @InjectMocks
     private ContentComparatorService contentComparatorService = spy(
-            new XMLContentComparatorServiceImplMandate(messageHelper, textComparator, securityContext, xmlContentProcessor));
+            new XMLContentComparatorServiceImpl(messageHelper, textComparator, securityContext, xmlContentProcessor, cloneContext));
 
     @InjectMocks
     protected DocumentLanguageContext documentLanguageContext = Mockito.spy(new DocumentLanguageContext());
@@ -197,7 +203,11 @@ public class LegServiceImplTest {
     private ProposalService proposalService = spy(
             new ProposalServiceProposalImpl(proposalRepository, xmlNodeProcessor, xmlContentProcessor, xmlNodeConfigProcessor,
                     packageRepository, xPathCatalog,
-                    tableOfContentProcessor, messageHelper, trackChangesContext, documentLanguageContext));
+                    tableOfContentProcessor, messageHelper, trackChangesContext, documentLanguageContext,
+                    securityContext,
+                    workflowCollaboratorService,
+                    externalSystemACLService,
+                    packageService));
 
     @InjectMocks
     private LegServiceImpl legService;
@@ -625,7 +635,7 @@ public class LegServiceImplTest {
         return new Bill("555", "bill_ckn97778i000zwn56esq96qet.xml", "login", Instant.now(), "login", Instant.now(),
                 "", "", "Version 1.0.0", "", VersionType.MAJOR,
                 true, "title", collaborators, Arrays.asList(""), "", "",
-                "", Option.some(content), Option.some(billMetadata), false);
+                "", Option.some(content), Option.some(billMetadata), false, false);
     }
 
     private Memorandum getMockedMemorandum(List<Collaborator> collaborators) {
@@ -636,7 +646,7 @@ public class LegServiceImplTest {
                 "memorandum_ckn9773is000ywn567lsopipc.xml", "", "0.1.0", false);
         return new Memorandum("555", "memorandum_ckn9773is000ywn567lsopipc.xml", "login", Instant.now(), "login", Instant.now(),
                 "", "", "Version 1.0.0", "", VersionType.MAJOR, true, "title",
-                collaborators, Arrays.asList(""), Option.some(content), "", null, Option.some(metadata), false);
+                collaborators, Arrays.asList(""), Option.some(content), "", null, Option.some(metadata), false, false);
     }
 
     private Annex getMockedAnnex(List<Collaborator> collaborators) {
@@ -648,7 +658,7 @@ public class LegServiceImplTest {
         return new Annex("555", "annex_cl3yjnpcz0007k485t5p989mq.xml", "login", Instant.now(), "login", Instant.now(),
                 "0.1.0", "", "0.1.0", "", VersionType.MINOR, true,
                 "title", Collections.emptyList(), Arrays.asList(""), "", false, "", "",
-                Option.some(content), Option.some(annexMetadata), false);
+                Option.some(content), Option.some(annexMetadata), false, false);
     }
 
     private MessageHelper getMessageHelper() {

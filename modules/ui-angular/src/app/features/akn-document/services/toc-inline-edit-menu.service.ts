@@ -63,8 +63,6 @@ export abstract class TocInlineEditMenuService implements OnDestroy {
   private destroy$ = new Subject<void>();
 
   private heading: string;
-  private previousHeading: string;
-  private previousType: string;
   private isReadyToMove = false;
 
   private itemsBS = new BehaviorSubject<DropdownModel[]>([]);
@@ -265,95 +263,6 @@ export abstract class TocInlineEditMenuService implements OnDestroy {
       ],
     };
   }
-  // protected buildChapterItem(
-  //   node: TableOfContentItemVO,
-  // ): EuiDropdownButtonMenuItem {
-  //   const toc = this.tocService.getCurrentToc();
-  //   const chapterTocVos =  this.flatten(toc.filter(obj => obj.tocItem.aknTag === "BODY" || obj.tocItem.aknTag === MAIN_BODY)[0].childItems)
-  //     .filter(obj => obj.tocItem.aknTag === node.tocItem.aknTag);
-
-  //   if(chapterTocVos.length > 0 ) {
-  //     switch (chapterTocVos[0].number) {
-  //       case 'I':
-  //         node.tocItem.numberingType = 'ROMAN_UPPER';
-  //         break;
-  //       case '1':
-  //         node.tocItem.numberingType = 'HIGHER_ELEMENT_NUM';
-  //         break;
-  //       default:
-  //         break;
-  //     }
-  //   }
-  //   return {
-  //     id: CHAPTER_NUMBER_CHANGE_ID,
-  //     label: this.translateService.instant(
-  //       'toc.edit.window.item.list.type.change.numbering',
-  //     ),
-  //     children: [
-  //       {
-  //         id: CHAPTER_NUMBER_ROMAN,
-  //         label: this.translateService.instant(
-  //           'toc.edit.window.item.regular.chapter.num.roman',
-  //         ),
-  //         disabled: node.tocItem.aknTag === 'CHAPTER' && node.tocItem.numberingType === 'ROMAN_UPPER',
-  //         command: () => this.handleHighSubdivChangeNumbering('ROMAN_UPPER', toc, chapterTocVos),
-  //       },
-  //       {
-  //         id: CHAPTER_NUMBER_ARABIC,
-  //         label: this.translateService.instant(
-  //           'toc.edit.window.item.regular.chapter.num.arabic',
-  //         ),
-  //         disabled: node.tocItem.aknTag === 'CHAPTER' && node.tocItem.numberingType === 'HIGHER_ELEMENT_NUM',
-  //         command: () => this.handleHighSubdivChangeNumbering('HIGHER_ELEMENT_NUM', toc, chapterTocVos),
-  //       },
-  //     ],
-  //   };
-  // }
-
-  //  protected buildChapterItem(
-  //    node: TableOfContentItemVO,
-  //  ): IDropdownItem {
-  //    const toc = this.tocService.getCurrentToc();
-  //    const chapterTocVos =  this.flatten(toc.filter(obj => obj.tocItem.aknTag === "BODY" || obj.tocItem.aknTag === MAIN_BODY)[0].childItems)
-  //      .filter(obj => obj.tocItem.aknTag === node.tocItem.aknTag);
-
-  //    if(chapterTocVos.length > 0 ) {
-  //      switch (chapterTocVos[0].number) {
-  //        case 'I':
-  //          node.tocItem.numberingType = 'ROMAN_UPPER';
-  //          break;
-  //        case '1':
-  //          node.tocItem.numberingType = 'HIGHER_ELEMENT_NUM';
-  //          break;
-  //        default:
-  //          break;
-  //      }
-  //    }
-  //    return {
-  //      id: CHAPTER_NUMBER_CHANGE_ID,
-  //      label: this.translateService.instant(
-  //        'toc.edit.window.item.list.type.change.numbering',
-  //      ),
-  //      children: [
-  //        {
-  //          id: CHAPTER_NUMBER_ROMAN,
-  //          label: this.translateService.instant(
-  //            'toc.edit.window.item.regular.chapter.num.roman',
-  //          ),
-  //          disabled: node.tocItem.aknTag === 'CHAPTER' && node.tocItem.numberingType === 'ROMAN_UPPER',
-  //          command: () => this.handleHighSubdivChangeNumbering('ROMAN_UPPER', toc, chapterTocVos),
-  //        },
-  //        {
-  //          id: CHAPTER_NUMBER_ARABIC,
-  //          label: this.translateService.instant(
-  //            'toc.edit.window.item.regular.chapter.num.arabic',
-  //          ),
-  //          disabled: node.tocItem.aknTag === 'CHAPTER' && node.tocItem.numberingType === 'HIGHER_ELEMENT_NUM',
-  //          command: () => this.handleHighSubdivChangeNumbering('HIGHER_ELEMENT_NUM', toc, chapterTocVos),
-  //        },
-  //      ],
-  //    };
-  //  }
 
   protected updateDropdownItems(selectedNode: TableOfContentItemVO) {
      if (!this.isReadyToMove) {
@@ -371,8 +280,8 @@ export abstract class TocInlineEditMenuService implements OnDestroy {
     const selectedNode = this.targetNodeBS.value;
     const toc = this.tocService.getCurrentToc();
     const tocItems = this.tocService.getCurrentTocItems();
-    const oldHeading = this.heading;
-    const oldValue = selectedNode.tocItemType;
+    const currentType = selectedNode.tocItemType;
+    const originalType = selectedNode.originalTocItemType;
     // Get the maxDepth for list
     const parser = new DOMParser();
     const xmlDoc = parser.parseFromString(
@@ -420,17 +329,17 @@ export abstract class TocInlineEditMenuService implements OnDestroy {
     convertArticle(
       tocItems,
       selectedNode,
-      oldValue.toUpperCase(),
+      currentType.toUpperCase(),
       newType.toUpperCase(),
       this.documentConfig.langGroup,
     );
     if (
-      this.previousType &&
-      this.previousType.toLowerCase() === newType.toLowerCase()
+      originalType &&
+      originalType.toLowerCase() === newType.toLowerCase()
     ) {
       selectedNode.isAffected = false;
-      if (oldHeading !== '') {
-        this.heading = this.previousHeading;
+      if (selectedNode.originalHeading && selectedNode.originalHeading !== '') {
+        this.heading = selectedNode.originalHeading;
         selectedNode.heading = this.heading;
       } else {
         this.heading = this.translateService.instant(
@@ -438,6 +347,7 @@ export abstract class TocInlineEditMenuService implements OnDestroy {
             selectedNode.tocItemType.toLowerCase() +
             '.article.heading',
         );
+        selectedNode.originalHeading = selectedNode.heading;
         selectedNode.heading = this.heading;
       }
     } else {
@@ -447,10 +357,9 @@ export abstract class TocInlineEditMenuService implements OnDestroy {
           selectedNode.tocItemType.toLowerCase() +
           '.article.heading',
       );
+      selectedNode.originalHeading = selectedNode.heading;
       selectedNode.heading = this.heading;
     }
-    this.previousType = oldValue;
-    this.previousHeading = oldHeading;
     this.tocEditService.handleNodeChanges(toc);
   }
 
