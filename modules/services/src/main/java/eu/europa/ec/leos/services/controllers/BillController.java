@@ -208,11 +208,13 @@ public class BillController {
     @PostMapping(value = "/{documentRef}/save-toc", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Object> saveToc(@PathVariable("documentRef") String documentRef,
-                                          @RequestBody SaveTocRequestEvent saveTocRequestEvent
+                                          @RequestBody SaveTocRequestEvent saveTocRequestEvent,
+                                          HttpServletRequest request
     ) {
         try {
             documentRef = encodeParam(documentRef);
-            List<TableOfContentItemVO> toc = this.billApiService.saveToC(documentRef, saveTocRequestEvent.getTableOfContentItemVOs(), TocMode.NOT_SIMPLIFIED);
+            String clientContextToken = request.getHeader(CLIENT_CONTEXT_PARAMETER);
+            List<TableOfContentItemVO> toc = this.billApiService.saveToC(documentRef, saveTocRequestEvent.getTableOfContentItemVOs(), TocMode.NOT_SIMPLIFIED, clientContextToken);
             return ResponseEntity.ok().body(toc);
         } catch (Exception e) {
             LOG.error("Error occurred while saving toc - " + e.getMessage());
@@ -299,11 +301,13 @@ public class BillController {
     @GetMapping(value = "/{documentRef}/getToc", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Object> getToc(@PathVariable("documentRef") String documentRef,
-                                         @RequestParam("tocMode") TocMode tocMode
+                                         @RequestParam("tocMode") TocMode tocMode,
+                                         HttpServletRequest request
     ) {
         try {
             documentRef = encodeParam(documentRef);
-            List<TableOfContentItemVO> toc = this.billApiService.getToc(documentRef, tocMode);
+            String clientContextToken = request.getHeader(CLIENT_CONTEXT_PARAMETER);
+            List<TableOfContentItemVO> toc = this.billApiService.getToc(documentRef, tocMode, clientContextToken);
             return ResponseEntity.ok().body(toc);
         } catch (Exception e) {
             LOG.error("Error occurred while getting bill toc items", e);
@@ -313,9 +317,10 @@ public class BillController {
 
     @GetMapping(value = "/{documentRef}/getTocItems", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<Object> getTocItems(@PathVariable("documentRef") String documentRef) {
+    public ResponseEntity<Object> getTocItems(@PathVariable("documentRef") String documentRef, HttpServletRequest request) {
         try {
             documentRef = encodeParam(documentRef);
+            String clientContextToken = request.getHeader(CLIENT_CONTEXT_PARAMETER);
             List<TocItem> tocItems = this.billApiService.getTocItems(documentRef);
             return ResponseEntity.ok().body(tocItems);
         } catch (Exception e) {

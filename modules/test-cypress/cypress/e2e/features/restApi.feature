@@ -11,7 +11,7 @@
     Scenario: Test to import document in leos using api call
       Given user "User1" calls import document api with xml file "REG-clusabwtw000c0756jcwvn7hf-bg.xml" and language "bg" and navigate to edit drafting using leos light url
       Then mark as done button is displayed in the ribbon toolbar
-      And  toc editing button is not present
+      And  toc editing button is displayed and enabled
       When mouseover on article 1
       Then only below widgets are present in show all action menu of article 1
         | widget |
