@@ -1172,7 +1172,7 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         final Bill savedDocument = getMockedBill(content, docId, "title", "", billMetadata, collaborators);
 
         List<TableOfContentItemVO> tocList = new ArrayList<TableOfContentItemVO>();
-        when(billService.getTableOfContent(any(), any())).thenReturn(tocList);
+        when(billService.getTableOfContent(any(), any(), any())).thenReturn(tocList);
         when(httpSession.getAttribute(anyString() + "." + SessionAttribute.BILL_REF.name())).thenReturn(docRef);
         when(billService.findBillByRef(docRef)).thenReturn(originalDocument);
         when(importService.getAknDocument("reg", 2015, 25)).thenReturn(aknDocument);
@@ -1185,7 +1185,7 @@ public class DocumentPresenterTest extends LeosPresenterTest {
         verify(importService).getAknDocument("reg", 2015, 25);
         verify(importService).insertSelectedElements(originalDocument, aknDocument.getBytes(), elementIdList, tocList);
         verify(billService).findBillByRef(docRef);
-        verify(billService).getTableOfContent(originalDocument, TocMode.NOT_SIMPLIFIED);
+        verify(billService).getTableOfContent(originalDocument, TocMode.NOT_SIMPLIFIED, null);
         verify(billService).updateBill(originalDocument, updatedDocumentContent, messageHelper.getMessage("operation.import.element.inserted"));
 
         verifyNoMoreInteractions(importService);
