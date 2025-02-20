@@ -872,6 +872,7 @@ export class DocumentEditorComponent
     this.documentTocComponent.isTreeValidationWarning = null;
     this.documentTocComponent.showWarningIcon = false;
     this.tocService.setIsEditMode(false);
+    this.tocService.reloadToc();
     this.documentTocComponent.resetTreeState();
     this.documentTocComponent.clearHighlightInvalidNodes();
     this.coEditionWSService.removeTocInlineEdit(this.documentRef);

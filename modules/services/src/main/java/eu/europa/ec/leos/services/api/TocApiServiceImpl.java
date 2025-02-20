@@ -355,9 +355,10 @@ public abstract class TocApiServiceImpl implements TocApiService {
                 break;
             case HIERARCHY:
                 List<HigherDivisionType> types = rule.getHigherDivisions().getTypes();
-                if ((sourceIsHigherElement && targetIsHigherElement && !positionAsChildren) ||
+                if ((sourceIsHigherElement && targetIsHigherElement && !positionAsChildren && parentIsNotHigherElement) ||
                         (sourceIsHigherElement && !targetIsHigherElement &&
-                                !isInHierarchy(sourceItem, tableOfContentItemVO, types, tocItem, position))) {
+                                !isInHierarchy(sourceItem, tableOfContentItemVO, types, tocItem, position)) ||
+                        !isHierarchyValid(tableOfContentItemVO, tocItem, types)) {
                     setInvalidStructureWarning(checkDocumentRulesVO, rule.getErrorMessage());
                 }
                 break;
@@ -432,13 +433,13 @@ public abstract class TocApiServiceImpl implements TocApiService {
                 }
             });
             if (!matchedHigherDivisionsWithRule.isEmpty()) {
-                TableOfContentItemVO higherDivision = higherDivisions.stream().filter(division -> {
+                List<TableOfContentItemVO> matchedHigherDivisions = higherDivisions.stream().filter(division -> {
                     String aknTagValue = division.getTocItem().getAknTag().value();
                     return aknTagValue.equalsIgnoreCase(tocItem);
-                }).findFirst().orElse(null);
+                }).collect(Collectors.toList());
 
-                if(higherDivision != null) {
-                    isHierarchyValid = checkValidHierarchy(higherDivision, matchedHigherDivisionsWithRule);
+                if(matchedHigherDivisions != null && !matchedHigherDivisions.isEmpty()) {
+                    isHierarchyValid = checkValidHierarchy(matchedHigherDivisions);
                 } else {
                     isHierarchyValid = true;
                 }
@@ -447,12 +448,13 @@ public abstract class TocApiServiceImpl implements TocApiService {
         return isHierarchyValid;
     }
 
-    private static boolean checkValidHierarchy(TableOfContentItemVO higherDivision, List<String> matchedHigherDivisionsWithRule) {
+    private static boolean checkValidHierarchy(List<TableOfContentItemVO> matchedHigherDivisions) {
         boolean matches = true;
-        for (String matched : matchedHigherDivisionsWithRule) {
-            matches = (higherDivision.getParentItem().getTocItem().isHigherElement() &&
-                    matched.equalsIgnoreCase(higherDivision.getParentItem().
-                            getTocItem().getAknTag().value()));
+        for (TableOfContentItemVO higherDivision : matchedHigherDivisions) {
+            if (!higherDivision.getParentItem().getTocItem().isHigherElement()) {
+                matches = false;
+                break;
+            }
         }
         return matches;
     }
@@ -469,7 +471,8 @@ public abstract class TocApiServiceImpl implements TocApiService {
 
     private boolean checkHigherDivisionIsEmpty(TableOfContentItemVO tableOfContentItemVO) {
         if(tableOfContentItemVO.getTocItem().isHigherElement()) {
-            if (tableOfContentItemVO.getChildItems() != null && tableOfContentItemVO.getChildItems().isEmpty()) {
+            if (tableOfContentItemVO.getChildItems() != null && tableOfContentItemVO.getChildItems().isEmpty() &&
+                    tableOfContentItemVO.getSoftActionAttr() == null) {
                 return true;
             }
         }
