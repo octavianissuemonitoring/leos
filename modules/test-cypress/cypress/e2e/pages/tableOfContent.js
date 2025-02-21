@@ -119,6 +119,7 @@ class tableOfContent {
 
     clickLinkInNavigationPane(link){
         this.elements.nodeLabel().contains(link).click();
+        cy.wait(1000);
     }
 
     clickRightAngleIconOfPreambleLink(){
