@@ -30,6 +30,9 @@ beforeEach(() => {
     cy.clearLocalStorage();
     cy.clearAllSessionStorage();
     cy.clearCookies();
+    cy.window().then((win) => {
+        win.sessionStorage.clear();
+    });
 })
 
 // afterEach(() => {

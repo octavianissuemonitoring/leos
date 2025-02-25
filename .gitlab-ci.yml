@@ -63,7 +63,7 @@ cypress-test-for-local:
     - cd $CI_PROJECT_DIR/tools/akn4euutil/web
     - mvn spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &
     - cd $CI_PROJECT_DIR/modules/web
-    - mvn jetty:run-war &
+    - mvn -Djetty.jvmArgs="-Xms512m -Xmx2g" jetty:run-war &
     - sleep 40
   script:
     - cd $CI_PROJECT_DIR/modules/test-cypress
