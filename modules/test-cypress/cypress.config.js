@@ -14,7 +14,7 @@ module.exports = defineConfig({
   viewportHeight: 720,
   viewportWidth: 1280,
   experimentalMemoryManagement: true,
-  numTestsKeptInMemory: 0,
+  numTestsKeptInMemory: 1,
   video: false,
   e2e: {
     setupNodeEvents(on) {

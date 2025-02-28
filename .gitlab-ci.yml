@@ -69,6 +69,7 @@ cypress-test-for-local:
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - npm install
     - npx cypress run --browser chrome --headless -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN"
+    - free -h
   after_script:
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - node ./cucumberReport.js
