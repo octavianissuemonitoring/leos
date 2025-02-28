@@ -39,7 +39,6 @@ afterEach(() => {
     cy.window().then(win => {
         win.gc?.();
     });
-    Cypress.runner.stop();
 });
 // afterEach(() => {
 //   const screenshotsFolder = Cypress.config("screenshotsFolder");
