@@ -47,6 +47,7 @@ import {
 } from '../models/document-view-response.model';
 import { SearchMatchVO } from '../models/search.model';
 import { CoEditionServiceWS } from './coEdition.websocket.service';
+import {EditElementResponse} from "@/features/akn-document/models/ckeditor";
 
 export enum RelevantElements {
   ALL = 'ALL',
@@ -231,6 +232,7 @@ export class DocumentService {
   private currentDocumentRef: string;
   private currentConfig: DocumentConfig;
   private minSearchChar: number;
+  private pendingSavingElements: Map<string, string> = new Map<string, string>();
 
   constructor(
     private http: HttpClient,
@@ -898,11 +900,22 @@ export class DocumentService {
   }
 
   getElementContent(elementId: string, elementTagName: string) {
-    this.getElementContentBS.next({
-      elementId,
-      elementType: elementTagName,
-    });
-    return this.getElementContentResponse$;
+    if (this.isPendingSavingElement(elementId)) {
+      return new Observable<{
+        elementId: string;
+        elementType: string;
+        elementFragment: string;
+      }>((observer) => {
+        observer.next({elementId: elementId, elementType: elementTagName, elementFragment: this.getPendingSavingElement(elementId)});
+        observer.complete();
+      });
+    } else {
+      this.getElementContentBS.next({
+        elementId,
+        elementType: elementTagName,
+      });
+      return this.getElementContentResponse$;
+    }
   }
 
   requestElement(
@@ -1632,5 +1645,21 @@ export class DocumentService {
 
   isTrackChangesEnabled(){
     return this.currentConfig.trackChangesEnabled;
+  }
+
+  addToPendingSavingElements(elementId: string, fragment: string) {
+    this.pendingSavingElements.set(elementId, fragment);
+  }
+
+  removeFromPendingSavingElements(elementId: string) {
+    this.pendingSavingElements.delete(elementId);
+  }
+
+  getPendingSavingElement(elementId: string): string {
+    return this.pendingSavingElements.get(elementId);
+  }
+
+  isPendingSavingElement(elementId: string): boolean {
+    return this.pendingSavingElements.has(elementId);
   }
 }
