@@ -36,11 +36,13 @@
             <xs:element name="display" type="xs:boolean" default="false"/>
             <xs:element name="itemNumber" type="optionsType" default="none"/>
             <xs:element name="autoNumbering" type="autoNumbering" minOccurs="0"/>
+            <xs:element name="soleNumbering" type="autoNumbering" minOccurs="0"/>
             <xs:element name="itemHeading" type="optionsType" default="none"/>
             <xs:element name="itemDescription" type="xs:boolean" default="false"/>
             <xs:element name="numberEditable" type="xs:boolean" default="false"/>
             <xs:element name="contentDisplayed" type="xs:boolean" default="false"/>
             <xs:element name="deletable" type="xs:boolean" default="false"/>
+            <xs:element name="notAddable" type="xs:boolean" default="false" minOccurs="0"/>
             <xs:element name="numWithType" type="xs:boolean" default="false"/>
             <xs:element name="expandedByDefault" type="xs:boolean" default="false"/>
             <xs:element name="sameParentAsChild" type="xs:boolean" default="false"/>
@@ -75,6 +77,13 @@
         </xs:sequence>
     </xs:complexType>
 
+    <xs:complexType name="soleNumbering">
+        <xs:sequence minOccurs="0" maxOccurs="unbounded">
+            <xs:element name="langNumConfig" type="langNumConfig"/>
+        </xs:sequence>
+    </xs:complexType>
+
+
     <xs:complexType name="langNumConfig">
         <xs:sequence minOccurs="1" maxOccurs="unbounded">
             <xs:element name="numberingType" type="numberingType"/>
@@ -106,7 +115,8 @@
             <xs:documentation>Number configuration. Example: 1), 1., (a), etc</xs:documentation>
         </xs:annotation>
         <xs:sequence>
-            <xs:element name="type" type="numberingType" default="NONE"/>
+            <xs:element name="type" type="numberingType" default="NONE"  minOccurs="0"/>
+            <xs:element name="label" type="xs:string" default="" minOccurs="0"/>
             <xs:element name="numbered" type="xs:boolean" default="false"/>
             <xs:element name="prefix" type="xs:string" default="" minOccurs="0"/>
             <xs:element name="suffix" type="xs:string" default="" minOccurs="0"/>
@@ -115,7 +125,6 @@
             <xs:element name="regex" type="xs:string" default="" minOccurs="0"/>
             <xs:element name="regexJS" type="xs:string" default="" minOccurs="0"/>
             <xs:element name="msgValidationError" type="xs:string" default="" minOccurs="0"/>
-
             <!-- ATTENTION: Make sure that all configNumbers indicated in the list levels are present in the plugin listItemNumberModule.js -->
             <xs:element name="levels" type="levels" minOccurs="0"/>
             <xs:element name="level" type="xs:string" default="" minOccurs="0"/>
@@ -206,6 +215,12 @@
         </xs:annotation>
         <xs:restriction base="xs:string">
             <xs:enumeration value="NONE"/>
+            <xs:enumeration value="SOLE_ARTICLE"/>
+            <xs:enumeration value="SOLE_ARTICLE_CYRILLIC"/>
+            <xs:enumeration value="SOLE_ARTICLE_GREEK"/>
+            <xs:enumeration value="SOLE_RECITAL"/>
+            <xs:enumeration value="SOLE_RECITAL_CYRILLIC"/>
+            <xs:enumeration value="SOLE_RECITAL_GREEK"/>
             <xs:enumeration value="ARABIC"/>
             <xs:enumeration value="ARABIC_POSTFIXDOT"/>
             <xs:enumeration value="ARABIC_PARENTHESIS"/>
@@ -323,6 +338,12 @@
             <xs:enumeration value="longTitle"/>
             <xs:enumeration value="docPurpose"/>
             <xs:enumeration value="inline"/>
+
+            <xs:enumeration value="signature"/>
+            <xs:enumeration value="block"/>
+            <xs:enumeration value="organization"/>
+            <xs:enumeration value="role"/>
+            <xs:enumeration value="person"/>
         </xs:restriction>
     </xs:simpleType>
 
@@ -333,6 +354,7 @@
                     <xs:sequence>
                         <xs:element name="tocItem" minOccurs="0" type="aknTag"/>
                         <xs:element name="list" minOccurs="0" type="tocIdList"/>
+                        <xs:element name="order" minOccurs="0" type="siblingsOrder"/>
                     </xs:sequence>
                 </xs:complexType>
             </xs:element>
@@ -381,6 +403,12 @@
     <xs:complexType name="tocIdList">
         <xs:sequence minOccurs="0" maxOccurs="unbounded">
             <xs:element name="tocItem" type="aknTag"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="siblingsOrder">
+        <xs:sequence minOccurs="0" maxOccurs="unbounded">
+            <xs:element name="list" type="tocIdList"/>
         </xs:sequence>
     </xs:complexType>
 

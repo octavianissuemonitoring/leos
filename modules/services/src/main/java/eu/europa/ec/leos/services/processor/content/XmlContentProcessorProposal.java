@@ -55,6 +55,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.ELEMENTS_WITHOUT_CONTENT;
+import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.ELEMENTS_WITH_ONLY_TEXT;
 import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.hasTocItemTrackChangeAction;
 import static eu.europa.ec.leos.services.processor.content.XmlContentProcessorHelper.updateTocItemTypeAttributes;
 import static eu.europa.ec.leos.services.support.MergeUtils.removeChildren;
@@ -99,6 +100,7 @@ import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_MOVE_FROM;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_MOVE_TO;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_USER_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TC_DELETE_ACTION;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TC_DELETE_ELEMENT_NAME;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TC_INSERT_ACTION;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TC_INSERT_ELEMENT_NAME;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TC_MOVE_ACTION;
@@ -153,8 +155,9 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
         Node numNode = buildNumNode(node, tocVo);
         Node headingNode = buildHeadingNode(node, tocVo, user, isTrackChangesEnabled);
         Node introNode = getFirstChild(node, INTRO);  //recitals intro
-        List<Node> childrenNode = XmlContentProcessorHelper.extractLevelNonTocItems(tocItems, tocRules, node, tocVo);
-
+        List<Node> childrenNode = ELEMENTS_WITH_ONLY_TEXT.contains(tocVo.getTocItem().getAknTag().value().toLowerCase()) ?
+                XmlContentProcessorHelper.extractLevelNonTocItemsKeepingTextNodes(tocItems, tocRules, node, tocVo) :
+                XmlContentProcessorHelper.extractLevelNonTocItems(tocItems, tocRules, node, tocVo);
         // 3. clean the node and build it again.
         node.setTextContent(EMPTY_STRING);
         updateDepthAttribute(tocVo, node);
@@ -382,7 +385,11 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
     @Override
     public void removeElement(Node node) {
         if (isTrackChangesEnabled()) {
-            super.removeElement(node);
+            if(getFirstChild(node, LEOS_TC_DELETE_ELEMENT_NAME) != null) {
+                super.removeElement(node);
+            } else {
+                XercesUtils.deleteElement(node);
+            }
         } else {
             XercesUtils.deleteElement(node);
         }

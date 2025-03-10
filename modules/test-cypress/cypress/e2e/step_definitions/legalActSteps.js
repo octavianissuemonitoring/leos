@@ -47,12 +47,32 @@ When('mouseover and click on recital {int}', recitalNumber => {
 })
 
 When('mouseover and click on article {int}', articleNumber => {
+    cy.wait(1000)
     legalActPage.mouseHoverAndClickOnArticle(articleNumber);
 })
 
 When('click on edit icon of article {int}', articleNumber => {
     legalActPage.clickEditIconOfArticle(articleNumber);
 })
+
+When('mouseover on article {int}', articleNumber => {
+    legalActPage.mouseHoverOnArticle(articleNumber);
+})
+
+Then('only below widgets are present in show all action menu of article {int}', function (articleNumber, datatable) {
+    const actualOptionList = [];
+    datatable.hashes().forEach((element) => {
+        actualOptionList.push(element.widget);
+    });
+    legalActPage.getAllWidgetOfArticle(articleNumber)
+        .then(($els) => {
+            return (
+                Cypress.$.makeArray($els)
+                    .map((el) => el.getAttribute('data-widget-type'))
+            )
+        })
+        .should('deep.equal', actualOptionList)
+});
 
 When('click on close button present in legal act page', () => {
     legalActPage.clickCloseBtn();
@@ -243,11 +263,11 @@ And(`{string} tag of num tag of paragraph {int} of article {int} should not exis
 });
 
 And(`num tag of paragraph {int} of article {int} contains html {string}`, (paragraphNumber, articleNumber, content) => {
-    legalActPage.getNumTagOfParagraphFromArticle(paragraphNumber, articleNumber).should('include.html', content);
+    legalActPage.getNumTagOfParagraphFromArticle(paragraphNumber, articleNumber).invoke('html').should('match', new RegExp(content));
 });
 
 And(`num tag of paragraph {int} of article {int} does not contain html {string}`, (paragraphNumber, articleNumber, content) => {
-    legalActPage.getNumTagOfParagraphFromArticle(paragraphNumber, articleNumber).not('include.html', content);
+    legalActPage.getNumTagOfParagraphFromArticle(paragraphNumber, articleNumber).invoke('html').should('not.match', new RegExp(content));
 });
 
 And(`num tag of paragraph {int} of article {int} should not exist`, (paragraphNumber, articleNumber) => {
@@ -564,4 +584,8 @@ When(/^right click on recital (\d+)$/, function (recitalNumber) {
 
 When(/^right click on article (\d+)$/, function (articleNumber) {
     legalActPage.getArticle(articleNumber).rightclick();
+});
+
+When(/^click on delete icon of article (\d+)$/, function (articleNumber) {
+    legalActPage.clickDeleteIconOfArticle(articleNumber);
 });

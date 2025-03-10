@@ -1,7 +1,6 @@
 import { When, And, Then } from "cypress-cucumber-preprocessor/steps";
 import ckEditorWindow from "../pages/ckEditorWindow";
 import annexPage from "../pages/annexPage";
-import annotationBar from "../pages/annotationBar";
 
 And('click delete button from keyboard in edition mode', () => {
     ckEditorWindow.clickDeleteFromKeyboardWhenCKEditorOpen();
@@ -101,6 +100,14 @@ Then(`undo button is disabled in ck editor`, () => {
 
 Then(`redo button is disabled in ck editor`, () => {
     ckEditorWindow.elements.redoBtn().invoke('attr', 'class').should('contain', 'disabled');
+});
+
+Then(/^internal reference icon is disabled in ck editor panel$/, function () {
+    ckEditorWindow.elements.internalReferenceIcon().should('have.class', 'cke_button_disabled');
+});
+
+Then(/^insert footnote icon is disabled in ck editor panel$/, function () {
+    ckEditorWindow.elements.insertFootNoteIcon().should('have.class', 'cke_button_disabled');
 });
 
 Then(`subscript button is enabled in ck editor`, () => {

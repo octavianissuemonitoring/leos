@@ -148,7 +148,7 @@ public class MemorandumApiServiceImpl implements MemorandumApiService {
     }
 
     @Override
-    public List<TableOfContentItemVO> getToc(String documentRef, TocMode tocMode) {
+    public List<TableOfContentItemVO> getToc(String documentRef, TocMode tocMode, String clientContextToken) {
         Memorandum memorandum = this.memorandumService.findMemorandumByRef(documentRef);
         StructureContext structureContext1 = structureContext.get();
         structureContext1.useDocumentTemplate(
@@ -186,8 +186,9 @@ public class MemorandumApiServiceImpl implements MemorandumApiService {
         memorandum = memorandumService.updateMemorandum(memorandum, newXmlContent, VersionType.MINOR,
                 messageHelper.getMessage("operation." + elementName + ".updated"));
         documentViewService.updateProposalAsync(memorandum);
-        return new SaveElementResponse(elementId, elementName,
-                elementProcessor.getElement(memorandum, elementName, elementId));
+
+        String elementContent = elementProcessor.getElement(memorandum, elementName, elementId);
+        return new SaveElementResponse(elementId, elementName, elementContent);
     }
 
     @Override
@@ -225,7 +226,7 @@ public class MemorandumApiServiceImpl implements MemorandumApiService {
     }
 
     @Override
-    public List<TableOfContentItemVO> saveToC(String documentRef, List<TableOfContentItemVO> toc, TocMode tocMode) {
+    public List<TableOfContentItemVO> saveToC(String documentRef, List<TableOfContentItemVO> toc, TocMode tocMode, String clientContextToken) {
         throw new RuntimeException("Save toc method not allowed for Memorandum type document");
     }
 

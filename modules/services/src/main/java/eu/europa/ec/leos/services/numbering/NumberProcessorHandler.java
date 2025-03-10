@@ -12,6 +12,7 @@ import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
 import eu.europa.ec.leos.services.support.XmlHelper;
 import eu.europa.ec.leos.services.support.XercesUtils;
 import eu.europa.ec.leos.vo.structure.NumberingType;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,7 @@ import org.w3c.dom.NodeList;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static eu.europa.ec.leos.services.support.XercesUtils.getAttributeForSoftAction;
 import static eu.europa.ec.leos.services.support.XercesUtils.getFirstChild;
@@ -31,10 +33,14 @@ import static eu.europa.ec.leos.services.support.XercesUtils.getNodeNum;
 import static eu.europa.ec.leos.services.support.XercesUtils.hasAttributeWithValue;
 import static eu.europa.ec.leos.services.support.XercesUtils.removeAttribute;
 import static eu.europa.ec.leos.services.support.XmlHelper.INDENT;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_ACTION_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_AUTO_NUM_OVERWRITE;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_RENUMBERED;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_ACTION_ATTR;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_ACTION_DELETE;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TC_DELETE_ACTION;
 import static eu.europa.ec.leos.services.support.XmlHelper.LIST;
+import static eu.europa.ec.leos.services.support.XmlHelper.MOVE_TO;
 import static eu.europa.ec.leos.services.support.XmlHelper.POINT;
 import static eu.europa.ec.leos.services.support.XmlHelper.ARTICLE;
 
@@ -225,10 +231,15 @@ public abstract class NumberProcessorHandler {
                 final Node node = nodeList.get(i);
                 Node numNode = getFirstChild(node, getNumTag(node.getNodeName()));
 
-                if (skipAutoRenumbering(node)) {
-                    if(hasAttributeWithValue(node, "leos:action", "delete")) {
+                NumberConfig soleNumConf = checkForSoleNumbering(elementName, language, nodeList);
+                String numLabel = soleNumConf != null ? messageHelper.getMessage(soleNumConf.getSoleNumberLabel()) : null;
+
+                if(soleNumConf != null && StringUtils.isEmpty(numLabel) && nodeList.size() == 1 && numNode != null) {
+                    node.removeChild(numNode);
+                } else if (skipAutoRenumbering(node)) {
+                    if (hasAttributeWithValue(node, "leos:action", "delete")) {
                         // Remove track changes for num node as the parent node is already deleted.
-                        if(numNode != null && getFirstChild(numNode, "del") != null && getFirstChild(numNode, "ins") != null) {
+                        if (numNode != null && getFirstChild(numNode, "del") != null && getFirstChild(numNode, "ins") != null) {
                             numNode.setTextContent(getFirstChild(numNode, "del").getTextContent());
                         }
                     }
@@ -238,14 +249,29 @@ public abstract class NumberProcessorHandler {
                     }
                     LOG.trace("Skipping SoftChanged {} '{}', number '{}'", elementName, getId(node), getNodeNum(node));
                 } else if (!deletedNumber(numNode)) {
+                    final NumberConfig numConf = soleNumConf != null ? soleNumConf : numberConfig;
                     numberProcessors.stream()
                             .filter(numberProcessor -> numberProcessor.canRenumber(node))
                             .findFirst()
-                            .ifPresent(val -> val.renumber(node, numberConfig, renumberChildren, language));
+                            .ifPresent(val -> val.renumber(node, numConf, renumberChildren, language));
                 }
                 removeAttribute(node, XmlHelper.LEOS_AFFECTED_ATTR);//TODO temp, until migration finishes
             }
         }
+    }
+
+    private NumberConfig checkForSoleNumbering(String elementName, String language, List<Node> nodeList) {
+        List<Node> list = nodeList.stream().filter(node -> !((node.getAttributes().getNamedItem(LEOS_SOFT_ACTION_ATTR) != null
+                && (node.getAttributes().getNamedItem(LEOS_SOFT_ACTION_ATTR).getNodeValue()
+                .equalsIgnoreCase(MOVE_TO) || node.getAttributes().getNamedItem(LEOS_SOFT_ACTION_ATTR).getNodeValue()
+                .equalsIgnoreCase(LEOS_SOFT_ACTION_DELETE) || node.getAttributes().getNamedItem(LEOS_SOFT_ACTION_ATTR).getNodeValue()
+                .equalsIgnoreCase(LEOS_SOFT_ACTION_DELETE))) || (node.getAttributes().getNamedItem(LEOS_ACTION_ATTR) != null
+                && node.getAttributes().getNamedItem(LEOS_ACTION_ATTR).getNodeValue().equalsIgnoreCase(LEOS_TC_DELETE_ACTION)))).collect(Collectors.toList());
+        int elementCount = list != null ? list.size() : 0;
+        if (elementCount == 1) {
+            return numberConfigFactory.getSoleNumberingConfig(elementName, language);
+        }
+        return null;
     }
 
     private boolean deletedNumber(Node numNode) {

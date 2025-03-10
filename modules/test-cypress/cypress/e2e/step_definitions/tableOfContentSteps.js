@@ -151,6 +151,15 @@ When('drag node label {string} and drop to node label {string} in navigation pan
     tableOfContent.getNodeLabelText(dropLabel).trigger("mousemove", {force: true}).trigger("mouseup", {force: true});
 });
 
+When('drag node label {string} and drop after node label {string} in navigation pane', function (dragLabel, dropLabel) {
+    tableOfContent.getNextPlaceHolderOfNodeLabel(dropLabel).invoke('attr', 'style', 'height: 24px; display: block;');
+    tableOfContent.getNodeLabelText(dragLabel)
+        .trigger("mousedown", {button: 0, force: true})
+        .trigger("mousemove", 0, 10, {force: true})
+        .wait(1000);
+    tableOfContent.getNextPlaceHolderOfNodeLabel(dropLabel).trigger("mousemove", "top", {force: true}).trigger("mouseup", "top", {force: true}).wait(1000);
+});
+
 When('drag node label {string} and drop before node label {string} in navigation pane', function (dragLabel, dropLabel) {
     tableOfContent.getPreviousPlaceHolderOfNodeLabel(dropLabel).invoke('attr', 'style', 'height: 24px; display: block;');
     tableOfContent.getNodeLabelText(dragLabel)
@@ -299,12 +308,37 @@ When(/^enacting terms doesn't contain new element in navigation pane$/, function
     tableOfContent.elements.enactingTermsList().find('div.label.leos-soft-new').should('not.exist');
 });
 
-Then ('enacting terms contains {string} at index {int} in navigation pane',function(label,index){
+Then('enacting terms contains {string} at index {int} in navigation pane',function(label,index){
     tableOfContent.elements.enactingTermsList().eq(index)
         .should('contain', label)
 
 });
-Then ("subversion of recent changes version card doesn't contain {string}",function(label){
+
+Then("subversion of recent changes version card doesn't contain {string}",function(label){
     tableOfContent.elements.cardContentOfRecentChanges()
         .should('not.have.text', label.trim());
 });
+
+And("minimize {string} link in navigation pane", function (nodeLabel) {
+    tableOfContent.minimizeNodeLabel(nodeLabel);
+});
+
+When ('user clicks on compare button from version pane',function(){
+    tableOfContent.elements.compareBtn().click()
+}) ;
+
+When('tick on checkbox of major version {string}', function (version) {
+    tableOfContent.clickMajorVersionCheckBox(version);
+});
+
+When('unTick on checkbox of major version {string}', function (version) {
+    tableOfContent.clickMajorVersionCheckBox(version);
+});
+
+When('unTick on checkbox of minor version {string} in {string} eui-card', function (minorVersion, EuiCard) {
+    tableOfContent.clickMinorVersionInEuiCard(minorVersion, EuiCard);
+});
+When('tick on checkbox of minor version {string} in {string} eui-card', function (minorVersion, EuiCard) {
+    tableOfContent.clickMinorVersionInEuiCard(minorVersion, EuiCard);
+});
+

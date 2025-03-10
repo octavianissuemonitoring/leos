@@ -14,6 +14,8 @@
 package eu.europa.ec.leos.services.processor.content;
 
 import eu.europa.ec.leos.domain.common.TocMode;
+import eu.europa.ec.leos.i18n.MessageHelper;
+import eu.europa.ec.leos.services.numbering.config.NumberConfigFactory;
 import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
 import eu.europa.ec.leos.services.support.IdGenerator;
 import eu.europa.ec.leos.services.support.XercesUtils;
@@ -91,11 +93,19 @@ public class TableOfContentProcessorImpl implements TableOfContentProcessor {
     protected Provider<StructureContext> structureContextProvider;
     @Autowired
     protected DocumentLanguageContext documentLanguageContext;
+    @Autowired
+    protected NumberConfigFactory numberConfigFactory;
+    @Autowired
+    protected MessageHelper messageHelper;
 
     public List<TableOfContentItemVO> buildTableOfContent(String startingNode, byte[] xmlContent, TocMode mode) {
+        List<TocItem> tocItems = structureContextProvider.get().getTocItems();
+        return buildTableOfContent(startingNode, xmlContent, mode, tocItems);
+    }
+
+    public List<TableOfContentItemVO> buildTableOfContent(String startingNode, byte[] xmlContent, TocMode mode, List<TocItem> tocItems) {
         LOG.trace("Start building TOC from tag {} and mode {}", startingNode, mode);
         long startTime = System.currentTimeMillis();
-        List<TocItem> tocItems = structureContextProvider.get().getTocItems();
         Map<TocItem, List<TocItem>> tocRules = structureContextProvider.get().getTocRules();
         List<NumberingConfig> numberingConfigs = structureContextProvider.get().getNumberingConfigs();
 
@@ -105,7 +115,7 @@ public class TableOfContentProcessorImpl implements TableOfContentProcessor {
             Node node = getFirstElementByName(document, startingNode);
             if (node != null) {
                 itemVOList = getAllChildTableOfContentItems(node, tocItems, tocRules, numberingConfigs, mode,
-                        documentLanguageContext.getDocumentLanguage());
+                        documentLanguageContext.getDocumentLanguage(), messageHelper);
             }
             setNumberingTypeForHigherSubDivision(itemVOList);
             LOG.debug("Xerces Build table of content completed in {} ms", (System.currentTimeMillis() - startTime));

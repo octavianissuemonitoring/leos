@@ -350,9 +350,9 @@ Feature: Track Changes Feature
       | text     | "agraph."    |
     Then paragraph 7 of article 1 has below content
       | text     | "Seventh"     |
-      | html     | <ins leos:title="DOE Jane : \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+\d{2}:\d{2}" leos:uid="jane" id=".*"> qu<del leos:title="DEMO Demo : \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+\d{2}:\d{2}" leos:uid="demo" id=".*">ery<\/del>ing<\/ins>   |
+      | html     | <ins id=".*" leos:title="DOE Jane : \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+\d{2}:\d{2}" leos:uid="jane"> qu<del id=".*" leos:title="DEMO Demo : \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+\d{2}:\d{2}" leos:uid="demo">ery<\/del>ing<\/ins>   |
       | text     | " numbered "  |
-      | html     | <ins leos:title="DOE Jane : \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+\d{2}:\d{2}" leos:uid="jane" id=".*">reg<del leos:title="DEMO Demo : \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+\d{2}:\d{2}" leos:uid="demo" id=".*">ist</del>ered </ins> |
+      | html     | <ins id=".*" leos:title="DOE Jane : \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+\d{2}:\d{2}" leos:uid="jane">reg<del id=".*" leos:title="DEMO Demo : \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+\d{2}:\d{2}" leos:uid="demo">ist</del>ered </ins> |
       | text     | "paragraph."  |
     # Ticket created to fix this issue:
     # https://code.europa.eu/leos/core/-/issues/1725
@@ -429,7 +429,7 @@ Feature: Track Changes Feature
     Then enable track changes toggle bar is on in ribbon toolbar
     When click on "Article 1 - Scope 1.Numbered paragraphs with 2 paragraphs." link in navigation pane
     Then article 1 is displayed
-    When mouseover and click on article 1
+    When click on edit icon of article 1
     Then ck editor window is displayed
     And  15 paragraphs are present in article in edition mode
     When click at offset 25 of li 3 with data-akn-element "paragraph" of article in edition mode

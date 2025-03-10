@@ -14,6 +14,7 @@
 package eu.europa.ec.leos.services.processor.content;
 
 import eu.europa.ec.leos.domain.common.TocMode;
+import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.action.SoftActionType;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.services.support.IdGenerator;
@@ -63,7 +64,6 @@ import static eu.europa.ec.leos.services.support.XercesUtils.getChildren;
 import static eu.europa.ec.leos.services.support.XercesUtils.getFirstChild;
 import static eu.europa.ec.leos.services.support.XercesUtils.getNumTag;
 import static eu.europa.ec.leos.services.support.XercesUtils.getParentTagName;
-import static eu.europa.ec.leos.services.support.XercesUtils.hasDescendantWithAttribute;
 import static eu.europa.ec.leos.services.support.XercesUtils.insertOrUpdateAttributeValue;
 import static eu.europa.ec.leos.services.support.XercesUtils.removeAttribute;
 import static eu.europa.ec.leos.services.support.XmlHelper.ARTICLE;
@@ -81,7 +81,6 @@ import static eu.europa.ec.leos.services.support.XmlHelper.INLINE;
 import static eu.europa.ec.leos.services.support.XmlHelper.INLINE_NUM;
 import static eu.europa.ec.leos.services.support.XmlHelper.INTRO;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_ACTION_ATTR;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_ACTION_NUMBER;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_AUTO_NUM_OVERWRITE;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_CROSSHEADING_TYPE;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_DELETABLE_ATTR;
@@ -103,12 +102,9 @@ import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_MOVE_FROM;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_MOVE_TO;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_TRANS_FROM;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_SOFT_USER_ATTR;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TC_DELETE_ACTION;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TC_DELETE_ELEMENT_NAME;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TC_INSERT_ACTION;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TC_INSERT_ELEMENT_NAME;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TC_ORIGINAL_ITEM_TYPE;
-import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TC_ORIGINAL_NUMBER;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TITLE;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_UID;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEVEL;
@@ -134,7 +130,7 @@ public class XmlContentProcessorHelper {
     private static final Logger LOG = LoggerFactory.getLogger(XmlContentProcessorHelper.class);
 
     public static List<TableOfContentItemVO> getAllChildTableOfContentItems(Node node, List<TocItem> tocItems, Map<TocItem,
-            List<TocItem>> tocRules, List<NumberingConfig> numberingConfigs, TocMode mode, String language) {
+            List<TocItem>> tocRules, List<NumberingConfig> numberingConfigs, TocMode mode, String language, MessageHelper messageHelper) {
         List<TableOfContentItemVO> itemVOList = new ArrayList<>();
         Node child;
         NodeList nodeList;
@@ -147,7 +143,7 @@ public class XmlContentProcessorHelper {
                 child = nodeList.item(i);
                 if (child.getNodeType() == Node.ELEMENT_NODE
                         && (elementsName.contains(child.getNodeName().toLowerCase()) || elementsName.isEmpty())) {
-                    addTocItemVoToList(tocItems, tocRules, numberingConfigs, child, itemVOList, mode, language);
+                    addTocItemVoToList(tocItems, tocRules, numberingConfigs, child, itemVOList, mode, language, messageHelper);
                 }
             }
         } else {
@@ -155,7 +151,7 @@ public class XmlContentProcessorHelper {
             for (int i = 0; i < nodeList.getLength(); i++) {
                 child = nodeList.item(i);
                 if (child.getNodeType() == Node.ELEMENT_NODE) {
-                    addTocItemVoToList(tocItems, tocRules, numberingConfigs, child, itemVOList, mode, language);
+                    addTocItemVoToList(tocItems, tocRules, numberingConfigs, child, itemVOList, mode, language, messageHelper);
                 }
             }
         }
@@ -174,11 +170,11 @@ public class XmlContentProcessorHelper {
     }
 
     private static void addTocItemVoToList(List<TocItem> tocItems, Map<TocItem, List<TocItem>> tocRules, List<NumberingConfig> numberingConfigs, Node node,
-            List<TableOfContentItemVO> itemVOList, TocMode mode, String language) {
-        TableOfContentItemVO tableOfContentItemVO = buildTableOfContentsItemVO(numberingConfigs, tocItems, node, language);
+            List<TableOfContentItemVO> itemVOList, TocMode mode, String language, MessageHelper messageHelper) {
+        TableOfContentItemVO tableOfContentItemVO = buildTableOfContentsItemVO(numberingConfigs, tocItems, node, language, messageHelper);
         if (tableOfContentItemVO != null) {
             boolean isList = getTagValueFromTocItemVo(tableOfContentItemVO).equals(LIST);
-            List<TableOfContentItemVO> itemVOChildrenList = getAllChildTableOfContentItems(node, tocItems, tocRules, numberingConfigs, mode, language);
+            List<TableOfContentItemVO> itemVOChildrenList = getAllChildTableOfContentItems(node, tocItems, tocRules, numberingConfigs, mode, language, messageHelper);
             if ((!TocMode.SIMPLIFIED_CLEAN.equals(mode) || (TocMode.SIMPLIFIED_CLEAN.equals(mode) && tableOfContentItemVO.getTocItem().isDisplay()))
                     && shouldItemBeAddedToToc(tocItems, tocRules, node, tableOfContentItemVO.getTocItem())) {
                 if (TocMode.SIMPLIFIED.equals(mode) || TocMode.SIMPLIFIED_CLEAN.equals(mode)) {
@@ -234,7 +230,7 @@ public class XmlContentProcessorHelper {
     }
 
     public static TableOfContentItemVO buildTableOfContentsItemVO(List<NumberingConfig> numberingConfigs, List<TocItem> tocItems, Node node,
-            String language) {
+            String language, MessageHelper messageHelper) {
         if (node == null) {
             return null;
         }
@@ -268,6 +264,7 @@ public class XmlContentProcessorHelper {
         String originNumAttr = null;
         String numId = null;
         SoftActionType numSoftActionAttribute = null;
+        String numNodeText = null;
         Node numNode = getFirstChild(node, NUM);
         if (numNode != null) {
             originNumAttr = getAttributeValue(numNode, LEOS_ORIGIN_ATTR);
@@ -280,7 +277,8 @@ public class XmlContentProcessorHelper {
                     numNode = insNode;
                 }
             }
-            number = extractNumber(numNode.getTextContent() != null ? numNode.getTextContent().trim() : null, tocItem.isNumWithType());
+            numNodeText = numNode.getTextContent();
+            number = extractNumber(numNodeText != null ? numNodeText.trim() : null, tocItem.isNumWithType());
             if (indentOriginType != null && indentOriginNumValue == null
                     && !indentOriginType.equals(IndentedItemType.OTHER_SUBPARAGRAPH)
                     && !indentOriginType.equals(IndentedItemType.OTHER_SUBPOINT)
@@ -380,7 +378,22 @@ public class XmlContentProcessorHelper {
         item.setInitialNum(initialNumber);
         item.setTocItemType(tocItemType);
         item.setTrackChangeAction(trackChangeAction);
+        seItemSoleNumber(numberingConfigs, item, messageHelper, numNodeText);
         return item;
+    }
+
+    private static void seItemSoleNumber(List<NumberingConfig> numberingConfigs, TableOfContentItemVO item,
+                                     MessageHelper messageHelper, String numNodeText) {
+        if (item.getTocItem().getSoleNumbering() != null) {
+            List<NumberingConfig> numConfWithSoleNumLabel = numberingConfigs.stream().filter(numberingConfig -> StringUtils.isNotEmpty(numberingConfig.getLabel())).collect(Collectors.toList());
+            List<String> soleNumberingLabels = messageHelper != null ? numConfWithSoleNumLabel.stream().map(numberingConfig -> messageHelper.getMessage(numberingConfig.getLabel())).collect(Collectors.toList()) : null;
+            String label = soleNumberingLabels != null && soleNumberingLabels.contains(numNodeText) ? numNodeText : null;
+            if ((StringUtils.isNotEmpty(label) && numNodeText.equalsIgnoreCase(label)) || (StringUtils.isEmpty(numNodeText)
+                    && StringUtils.isEmpty(label) && item.getTocItem().getAknTag().value().equalsIgnoreCase(RECITAL))) {
+                item.setNumber(label);
+                item.setSoleNumbered(true);
+            }
+        }
     }
 
     private static boolean wasMaybeAnUnumberedParagraph(Node item, IndentedItemType indentOriginType) {
@@ -498,7 +511,7 @@ public class XmlContentProcessorHelper {
                 || CN.equals(tocVo.getOriginNumAttr() != null ? tocVo.getOriginNumAttr() : tocVo.getOriginAttr()))) {
             tocVo.setNumber(null);
         }
-        if (StringUtils.isNotEmpty(tocVo.getNumber())) {
+        if (StringUtils.isNotEmpty(tocVo.getNumber()) || tocVo.getTocItem().getSoleNumbering() != null) {
             String newNum = createNumContent(tocVo);
             numNode = XercesUtils.getFirstChild(node, XercesUtils.getNumTag(getTagValueFromTocItemVo(tocVo)));
             if (numNode != null) {
@@ -545,7 +558,7 @@ public class XmlContentProcessorHelper {
         StringBuilder item = new StringBuilder(StringUtils.capitalize(tocVo.getTocItem().getAknTag().value()));
         String newNum = trimmedXml(tocVo.getNumber());
         if (tocVo.getTocItem().isNumWithType()) {
-            newNum = item + " " + newNum;
+            newNum = tocVo.isSoleNumbered() ? newNum : item + " " + newNum;
         }
         return newNum;
     }
@@ -669,8 +682,8 @@ public class XmlContentProcessorHelper {
             String xPath = "//*[@xml:id = '" + startingNodeId + "']";
             Node node = XercesUtils.getFirstElementByXPath(document, xPath);
             if (node != null) {
-                itemVO = buildTableOfContentsItemVO(numberingConfigs, tocItems, node, language);
-                itemVOList = getAllChildTableOfContentItems(node, tocItems, tocRules, numberingConfigs, mode, language);
+                itemVO = buildTableOfContentsItemVO(numberingConfigs, tocItems, node, language, null);
+                itemVOList = getAllChildTableOfContentItems(node, tocItems, tocRules, numberingConfigs, mode, language, null);
                 itemVO.addAllChildItems(itemVOList);
             }
         } catch (Exception e) {

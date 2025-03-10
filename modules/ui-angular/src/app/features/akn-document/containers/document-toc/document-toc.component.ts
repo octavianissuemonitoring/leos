@@ -301,6 +301,10 @@ export class DocumentTocComponent
         ) === BULLET_NUM
       ) {
         return this.translateService.instant('toc.item.type.bullet');
+      } else if (node.node && node.node.toString().includes('name="signatory"')) {
+        return this.translateService.instant(
+          'toc.item.type.signatory',
+        );
       } else {
         return this.translateService.instant(
           'toc.item.type.' + node.tocItem.aknTag.toLowerCase(),
@@ -655,79 +659,94 @@ export class DocumentTocComponent
   private prepareTreeForDisplay(root: TableOfContentItemVO[]) {
     for (const n of root || []) {
       if (n) {
-        n.tocStyling = getItemSoftStyle(n);
-        let label: string = n.tocItem.itemDescription
-          ? this.getLabel(n) + SPACE
-          : '';
+        if (n.soleNumbered) {
+          n.tocStyling = getItemSoftStyle(n);
+          let soloNumElementLabel = '';
+          if (n.number && n.heading) {
+            soloNumElementLabel = n.number + NUM_HEADING_SEPARATOR + n.heading;
+          } else if (n.number) {
+            soloNumElementLabel = n.number + SPACE;
+          }
+          if (n.tocItem.contentDisplayed) {
+            soloNumElementLabel +=  soloNumElementLabel && soloNumElementLabel.length > 0 ? CONTENT_SEPARATOR : '';
+            soloNumElementLabel += removeTag(n.content);
+          }
+          n.label = soloNumElementLabel;
+        } else {
+          n.tocStyling = getItemSoftStyle(n);
+          let label: string = n.tocItem.itemDescription
+            ? this.getLabel(n) + SPACE
+            : '';
 
-        const shoudlAddMovedLabel = this.shouldAddMoveLabel(n);
-        if (shoudlAddMovedLabel) {
-          label = MOVED_TITLE_SPAN_START_TAG.concat(' ', label);
-          label += SPACE;
-        }
-        if (n.number && n.heading) {
-          if (
-            n.tocItem.aknTag.toLowerCase() === n.number.toLowerCase().trim()
-          ) {
-            n.number = HASH_NUM_VALUE;
-          }
-          label += n.number;
+          const shoudlAddMovedLabel = this.shouldAddMoveLabel(n);
           if (shoudlAddMovedLabel) {
-            label += SPAN_END_TAG;
-            label += this.getMovedLabel();
+            label = MOVED_TITLE_SPAN_START_TAG.concat(' ', label);
+            label += SPACE;
           }
-          if (n.tocItem.aknTag === TBLOCK || n.content === '') {
-            label += CONTENT_SEPARATOR;
-            label += n.heading;
-          } else if (n.content !== '') {
-            label += NUM_HEADING_SEPARATOR;
-            label += n.heading;
-          }
-        } else if (n.number) {
-          const softAction = n.numSoftActionAttr;
-          if (softAction) {
+          if (n.number && n.heading) {
             if (
-              PARAGRAPH === n.tocItem.aknTag &&
-              DELETE === softAction &&
-              MOVE_TO !== n.softActionAttr
+              n.tocItem.aknTag.toLowerCase() === n.number.toLowerCase().trim()
             ) {
-              label +=
-                '<span class="leos-soft-num-removed">' + n.number + '</span>';
-            } else if (
-              PARAGRAPH === n.tocItem.aknTag &&
-              ADD === softAction &&
-              MOVE_TO !== n.softActionAttr
-            ) {
-              label +=
-                '<span class="leos-soft-num-new">' + n.number + '</span>';
+              n.number = HASH_NUM_VALUE;
             }
-          } else {
-            if (this.isIndented(n) && n.number !== n.indentOriginNumValue) {
-              label +=
-                '<span class="leos-soft-num-new">' + n.number + '</span>';
-            } else {
-              label += n.number;
-            }
+            label += n.number;
             if (shoudlAddMovedLabel) {
               label += SPAN_END_TAG;
               label += this.getMovedLabel();
             }
-          }
-        } else if (n.heading) {
-          label += n.heading;
-          if (shoudlAddMovedLabel) {
+            if (n.tocItem.aknTag === TBLOCK || n.content === '') {
+              label += CONTENT_SEPARATOR;
+              label += n.heading;
+            } else if (n.content !== '') {
+              label += NUM_HEADING_SEPARATOR;
+              label += n.heading;
+            }
+          } else if (n.number) {
+            const softAction = n.numSoftActionAttr;
+            if (softAction) {
+              if (
+                PARAGRAPH === n.tocItem.aknTag &&
+                DELETE === softAction &&
+                MOVE_TO !== n.softActionAttr
+              ) {
+                label +=
+                  '<span class="leos-soft-num-removed">' + n.number + '</span>';
+              } else if (
+                PARAGRAPH === n.tocItem.aknTag &&
+                ADD === softAction &&
+                MOVE_TO !== n.softActionAttr
+              ) {
+                label +=
+                  '<span class="leos-soft-num-new">' + n.number + '</span>';
+              }
+            } else {
+              if (this.isIndented(n) && n.number !== n.indentOriginNumValue) {
+                label +=
+                  '<span class="leos-soft-num-new">' + n.number + '</span>';
+              } else {
+                label += n.number;
+              }
+              if (shoudlAddMovedLabel) {
+                label += SPAN_END_TAG;
+                label += this.getMovedLabel();
+              }
+            }
+          } else if (n.heading) {
+            label += n.heading;
+            if (shoudlAddMovedLabel) {
+              label += SPAN_END_TAG;
+              label += this.getMovedLabel();
+            }
+          } else if (shoudlAddMovedLabel) {
             label += SPAN_END_TAG;
             label += this.getMovedLabel();
           }
-        } else if (shoudlAddMovedLabel) {
-          label += SPAN_END_TAG;
-          label += this.getMovedLabel();
+          if (n.tocItem.contentDisplayed) {
+            label += label.length > 0 ? CONTENT_SEPARATOR : '';
+            label += removeTag(n.content);
+          }
+          n.label = label;
         }
-        if (n.tocItem.contentDisplayed) {
-          label += label.length > 0 ? CONTENT_SEPARATOR : '';
-          label += removeTag(n.content);
-        }
-        n.label = label;
       }
       if (n.childItems) this.prepareTreeForDisplay(n.childItems);
     }
@@ -785,8 +804,8 @@ export class DocumentTocComponent
     this.handleAddNodeAfterValidation(
       result.targetItem,
       result.sourceItem,
-      result.action.isAdd,
-      result.action.position,
+      result.action?.isAdd,
+      result.action?.position,
     );
 
     this.draggedItem = null;
@@ -807,7 +826,7 @@ export class DocumentTocComponent
     isAdd: boolean,
     position: string,
   ) {
-    if (this.isMovedToNode(nodeDragged) || this.isDeletedNode(nodeDragged)) {
+    if (this.isMovedToNode(nodeDragged) || this.isDeletedNode(nodeDragged) || !nodeDragged.tocItem.draggable) {
       this.populateValidationMessage({
         success: false,
         warning: false,
@@ -1057,13 +1076,17 @@ export class DocumentTocComponent
         }
       }
     } else if (
-      targetElement.softMoveTo === null ||
-      !(targetElement.softMoveTo === eventItem.elementNumberId.toString())
+      targetElement.softMoveTo === null ||(
+        (eventItem.elementNumberId != null && targetElement.softMoveTo !== eventItem.elementNumberId.toString())
+        || (eventItem.elementNumberId == null && targetElement.softMoveTo !== eventItem.id.toString())
+      )
     ) {
       eventItem.trackChangeAction = LEOS_TC_MOVE_ACTION;
     } else if (
-      targetElement.softMoveTo !== null &&
-      targetElement.softMoveTo === eventItem.elementNumberId.toString()
+      targetElement.softMoveTo !== null && (
+        (eventItem.elementNumberId != null && targetElement.softMoveTo === eventItem.elementNumberId.toString())
+      || (eventItem.elementNumberId == null && targetElement.softMoveTo === eventItem.id.toString())
+      )
     ) {
       eventItem.trackChangeAction = LEOS_TC_MOVE_TO_ORIGIN_ACTION;
     }

@@ -152,6 +152,7 @@ public class CreateCollectionServiceImpl implements CreateCollectionService {
         context.useOriginRef(propDocument.getRef());
         addTemplateInContext(context, propDocument);
         postProcessingDocumentService.processDocument(propDocument);
+        context.useTemplateKey(propDocument.getMetadata().getTemplate());
         Proposal proposal = context.executeImportProposal();
 
         String proposalId = proposal.getMetadata().get().getRef();
@@ -194,6 +195,7 @@ public class CreateCollectionServiceImpl implements CreateCollectionService {
         context.useTranslated(false);
         context.useConnectedEntity(connectedEntity);
         context.useClonedProposalMetadataVO(cloneProposalMetadataVO);
+        context.useTemplateKey(propDocument.getMetadata().getTemplate());
         addTemplateInContext(context, propDocument);
 
         Result<?> result = postProcessingDocumentService.saveOriginalProposalIdToClonedProposal(propDocument, legDocument.getName(), originRef);

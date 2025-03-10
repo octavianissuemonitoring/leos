@@ -1291,6 +1291,33 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
     }
 
     @Override
+    public byte[] updateReferencesOnImport(byte[] xmlContent, Map<String, String> refsMatching) {
+        Document document = createXercesDocument(xmlContent);
+        updateReferencesOnImport(document, refsMatching);
+        return nodeToByteArray(document);
+    }
+
+    private void updateReferencesOnImport(Document document, Map<String, String> refsMatching) {
+        NodeList mrefList = XercesUtils.getElementsByName(document, MREF);
+        for (int i = 0; i < mrefList.getLength(); i++) {
+            Node mref = mrefList.item(i);
+            List<Node> refs = XercesUtils.getChildren(mref);
+            for (Node ref: refs) {
+                String href = XercesUtils.getAttributeValue(ref, HREF);
+                if (href != null) {
+                    for (Map.Entry<String,String> refMatch : refsMatching.entrySet()) {
+                        String newRef = refMatch.getKey();
+                        String oldRef = refMatch.getValue();
+                        href = href.replace(oldRef, newRef);
+                    }
+                    XercesUtils.insertOrUpdateAttributeValue(ref, HREF, href);
+                }
+            }
+        }
+        updateReferences(document);
+    }
+
+    @Override
     public byte[] updateReferences(byte[] xmlContent) {
         Document document = createXercesDocument(xmlContent);
         if (updateReferences(document)) {
@@ -1827,13 +1854,24 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         Document document = createXercesDocument(xmlContent.getBytes(StandardCharsets.UTF_8));
         Node node = document.getFirstChild();
         node = setAttributeForDefinitionArticle(node);
-        String idPrefix = "imp" + IdGenerator.PREFIX_DELIMITER + XercesUtils.getId(node).replaceAll("_", "");
-        String newIdAttrValue = IdGenerator.generateId(idPrefix);
-        addAttribute(node, XMLID, newIdAttrValue);
+        generateId(node);
         String updatedElement = nodeToString(node);
         updatedElement = removeSelfClosingElements(updatedElement);
         return updatedElement;
     }
+
+    private void generateId(Node node) {
+        String idPrefix = "imp" + IdGenerator.PREFIX_DELIMITER + XercesUtils.getId(node).replaceAll("_", "");
+        String newIdAttrValue = IdGenerator.generateId(idPrefix);
+        addAttribute(node, XMLID, newIdAttrValue);
+        for(int i = 0; i < node.getChildNodes().getLength(); i++) {
+            Node child = node.getChildNodes().item(i);
+            if(OJ_IMPORT_ELEMENTS.contains(child.getNodeName().toLowerCase())) {
+                generateId(child);
+            }
+        }
+    }
+
 
     private Node setAttributeForDefinitionArticle(Node node) {
         if (is(node, ARTICLE)) {
@@ -1890,7 +1928,7 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         Document document = createXercesDocument(xmlContent);
         Node node = XercesUtils.getFirstElementByXPath(document, xPath);
         if (node == null) {
-            throw new IllegalArgumentException("Didn't found a node in xpath: " + xPath + ", namespace: true");
+            return null;
         }
         return XercesUtils.getAttributeValue(node, XMLID);
     }

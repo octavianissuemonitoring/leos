@@ -22,6 +22,7 @@ import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.structure.StructureContext;
 import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
 import eu.europa.ec.leos.services.support.XercesUtils;
+import eu.europa.ec.leos.services.support.XmlHelper;
 import eu.europa.ec.leos.services.utils.StructureConfigUtils;
 import eu.europa.ec.leos.vo.structure.NumberingType;
 import eu.europa.ec.leos.vo.structure.OptionsType;
@@ -128,6 +129,14 @@ public class NumberServiceProposal implements NumberService {
         return xmlContentAsString;
     }
 
+    @Override
+    public String renumberImportedHigherSubDivision(String xmlContentAsString, String language, String elementName) {
+        List<TocItem> tocItems = structureContextProvider.get().getTocItems();
+        byte[] initialContent =  XmlHelper.addLeosNamespace(new String(xmlContentAsString)).getBytes(UTF_8);
+        byte[] renumberedContent = renumberHigherSubDivisions(initialContent, language, elementName, tocItems);
+        return new String(renumberedContent);
+    }
+
     private byte[] renumberDocument(byte[] xmlContent, String elementName, boolean namespaceEnabled, boolean renumberChildren) {
         tocItems = structureContextProvider.get().getTocItems();
         if (isAutoNumberingEnabled(tocItems, elementName, documentLanguageContext.getDocumentLanguage())) {
@@ -140,8 +149,13 @@ public class NumberServiceProposal implements NumberService {
     }
 
     @Override
-    public String renumberImportedRecital(String xmlContent) {
-        return xmlContent;
+    public String renumberImportedRecital(String xmlContentAsString) {
+        byte[] initialContent = xmlContentAsString.getBytes(UTF_8);
+        byte[] renumberedContent = renumberDocument(initialContent, RECITAL, false, true);
+        if (!Arrays.equals(initialContent, renumberedContent)) {
+            return new String(renumberedContent);
+        }
+        return xmlContentAsString;
     }
 
     @Override
