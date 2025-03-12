@@ -70,6 +70,8 @@ public class GenericDocumentTocApiServiceImpl implements GenericDocumentTocApiSe
         this.put(LeosCategory.STAT_DIGIT_FINANC_LEGIS, "doc");
         this.put(LeosCategory.COUNCIL_EXPLANATORY, "doc");
         this.put(LeosCategory.COVERPAGE, "coverPage");
+        this.put(LeosCategory.RESOLUTION, "doc");
+        this.put(LeosCategory.OPINION, "doc");
     }};
     private final LeosRepository leosRepository;
     private final TableOfContentProcessor tableOfContentProcessor;

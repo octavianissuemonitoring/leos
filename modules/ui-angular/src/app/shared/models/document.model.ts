@@ -217,7 +217,9 @@ export type DocumentType =
   | 'LEG'
   | 'STRUCTURE'
   | 'EXPORT'
-  | 'COVERPAGE';
+  | 'COVERPAGE'
+  | 'RESOLUTION'
+  | 'OPINION';
 
 export type ProcedureType =
   | 'ORDINARY_LEGISLATIVE_PROC'

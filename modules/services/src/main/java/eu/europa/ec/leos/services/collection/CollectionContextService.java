@@ -34,6 +34,7 @@ import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.collection.document.AnnexContextService;
 import eu.europa.ec.leos.services.collection.document.BillContextService;
+import eu.europa.ec.leos.services.collection.document.CommitteeContextService;
 import eu.europa.ec.leos.services.collection.document.ContextActionService;
 import eu.europa.ec.leos.services.collection.document.ExplanatoryContextService;
 import eu.europa.ec.leos.services.collection.document.FinancialStatementContextService;
@@ -92,6 +93,7 @@ public abstract class CollectionContextService {
     protected final Provider<ExplanatoryContextService> explanatoryContextProvider;
     protected final Provider<FinancialStatementContextService> financialStatementContextProvider;
     protected final Provider<AnnexContextService> annexContextProvider;
+    protected final Provider<CommitteeContextService> committeeContextProvider;
     private SecurityContext securityContext;
     protected final Map<LeosCategory, XmlDocument> categoryTemplateMap;
     protected final Map<ContextActionService, String> actionMsgMap;
@@ -123,6 +125,10 @@ public abstract class CollectionContextService {
                              Provider<FinancialStatementContextService> financialStatementContextProvider,
                              Provider<AnnexContextService> annexContextProvider,
                              ExplanatoryService explanatoryService, MessageHelper messageHelper) {
+                             Provider<BillContextService> billContextProvider, Provider<CommitteeContextService> committeeContextProvider,
+                             SecurityContext securityContext, Provider<ExplanatoryContextService> explanatoryContextProvider,
+                             Provider<FinancialStatementContextService> financialStatementContextProvider,
+                             ExplanatoryService explanatoryService, MessageHelper messageHelper) {
         this.templateService = templateService;
         this.explanatoryService = explanatoryService;
         this.packageService = packageService;
@@ -133,6 +139,7 @@ public abstract class CollectionContextService {
         this.explanatoryContextProvider = explanatoryContextProvider;
         this.financialStatementContextProvider = financialStatementContextProvider;
         this.annexContextProvider = annexContextProvider;
+        this.committeeContextProvider = committeeContextProvider;
         this.securityContext = securityContext;
         this.categoryTemplateMap = new EnumMap<>(LeosCategory.class);
         this.actionMsgMap = new EnumMap<>(ContextActionService.class);

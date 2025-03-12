@@ -19,8 +19,10 @@ import eu.europa.ec.leos.domain.repository.metadata.ExplanatoryMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.FinancialStatementMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.MemorandumMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.OpinionMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.ProfileMetaData;
 import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.ResolutionMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.StructureMetaData;
 import eu.europa.ec.leos.repository.mapping.RepositoryProperties;
 import eu.europa.ec.leos.repository.mapping.RepositoryPropertiesMapper;
@@ -93,6 +95,26 @@ class LeosRepositoryMetadataExtensions {
     static Option<BillMetadata> getBillMetadataOption(LeosDocument leosDocument) {
         return buildMetadata(leosDocument, props -> {
             BillMetadata metadata = new BillMetadata(props.stage, props.type, props.purpose, props.template,
+                    props.language, props.docTemplate, props.ref, null, "0.1.0", props.eeaRelevance);
+            metadata.setCallbackAddress(props.callbackAddress);
+            metadata.setImported(props.imported);
+            return Option.some(metadata);
+        });
+    }
+
+    static Option<ResolutionMetadata> getResolutionMetadataOption(LeosDocument leosDocument) {
+        return buildMetadata(leosDocument, props -> {
+            ResolutionMetadata metadata = new ResolutionMetadata(props.stage, props.type, props.purpose, props.template,
+                    props.language, props.docTemplate, props.ref, null, "0.1.0", props.eeaRelevance);
+            metadata.setCallbackAddress(props.callbackAddress);
+            metadata.setImported(props.imported);
+            return Option.some(metadata);
+        });
+    }
+
+    static Option<OpinionMetadata> getOpinionMetadataOption(LeosDocument leosDocument) {
+        return buildMetadata(leosDocument, props -> {
+            OpinionMetadata metadata = new OpinionMetadata(props.stage, props.type, props.purpose, props.template,
                     props.language, props.docTemplate, props.ref, null, "0.1.0", props.eeaRelevance);
             metadata.setCallbackAddress(props.callbackAddress);
             metadata.setImported(props.imported);

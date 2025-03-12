@@ -5,7 +5,9 @@ import eu.europa.ec.leos.domain.repository.document.Bill;
 import eu.europa.ec.leos.domain.repository.document.Explanatory;
 import eu.europa.ec.leos.domain.repository.document.FinancialStatement;
 import eu.europa.ec.leos.domain.repository.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.document.Opinion;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.Resolution;
 import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 
 public enum LeosCategoryClass {
@@ -16,7 +18,9 @@ public enum LeosCategoryClass {
     ANNEX(Annex.class),
     COUNCIL_EXPLANATORY(Explanatory.class),
     COVERPAGE(Proposal.class),
-    STAT_DIGIT_FINANC_LEGIS(FinancialStatement.class);
+    STAT_DIGIT_FINANC_LEGIS(FinancialStatement.class),
+    RESOLUTION(Resolution.class),
+    OPINION(Opinion.class);
 
     private Class<? extends XmlDocument> clazz;
 

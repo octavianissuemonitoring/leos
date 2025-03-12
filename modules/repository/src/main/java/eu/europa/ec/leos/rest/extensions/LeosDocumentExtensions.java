@@ -30,8 +30,10 @@ import eu.europa.ec.leos.domain.repository.document.LegDocument;
 import eu.europa.ec.leos.domain.repository.document.LeosDocument;
 import eu.europa.ec.leos.domain.repository.document.MediaDocument;
 import eu.europa.ec.leos.domain.repository.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.document.Opinion;
 import eu.europa.ec.leos.domain.repository.document.Profile;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.Resolution;
 import eu.europa.ec.leos.domain.repository.document.Structure;
 import eu.europa.ec.leos.model.user.Collaborator;
 import eu.europa.ec.leos.repository.domain.ContentImpl;
@@ -103,6 +105,20 @@ public class LeosDocumentExtensions {
                     leosDocument = (T) toFinancialStatement(document, fetchContent);
                 } else {
                     throw new IllegalStateException("Incompatible types! [category=" + category + ", mappedType=" + FinancialStatement.class.getSimpleName() + ", wantedType=" + type.getSimpleName() + ']');
+                }
+                break;
+            case RESOLUTION:
+                if (type.isAssignableFrom(Resolution.class)) {
+                    leosDocument = (T) toLeosResolution(document, fetchContent);
+                } else {
+                    throw new IllegalStateException("Incompatible types! [category=" + category + ", mappedType=" + Resolution.class.getSimpleName() + ", wantedType=" + type.getSimpleName() + ']');
+                }
+                break;
+            case OPINION:
+                if (type.isAssignableFrom(Resolution.class)) {
+                    leosDocument = (T) toLeosOpinion(document, fetchContent);
+                } else {
+                    throw new IllegalStateException("Incompatible types! [category=" + category + ", mappedType=" + Resolution.class.getSimpleName() + ", wantedType=" + type.getSimpleName() + ']');
                 }
                 break;
             case MEDIA:
@@ -263,6 +279,42 @@ public class LeosDocumentExtensions {
                 isTrackChangesEnabled(d),
                 getContributionStatus(d),
                 getClonedFrom(d),
+                isVersionArchived(d));
+    }
+
+    private static Resolution toLeosResolution(eu.europa.ec.leos.rest.support.model.LeosDocument d, boolean fetchContent) {
+        return new Resolution(d.getVersionId(), d.getName(), d.getCreatedBy(),
+                getCreationInstant(d),
+                d.getUpdatedBy(),
+                getLastModificationInstant(d),
+                Integer.toString(Objects.hash(d.getVersionId(), d.getVersionLabel(), d.getUpdatedBy())), d.getVersionLabel(), getLeosVersionLabel(d), getComments(d), getVersionType(d), d.isLatestVersion(),
+                getTitle(d),
+                getCollaborators(d),
+                getMilestoneComments(d),
+                getBaseRevisionId(d),
+                getContributionStatus(d),
+                getClonedFrom(d),
+                contentOption(d, fetchContent),
+                LeosRepositoryMetadataExtensions.getResolutionMetadataOption(d),
+                isTrackChangesEnabled(d),
+                isVersionArchived(d));
+    }
+
+    private static Opinion toLeosOpinion(eu.europa.ec.leos.rest.support.model.LeosDocument d, boolean fetchContent) {
+        return new Opinion(d.getVersionId(), d.getName(), d.getCreatedBy(),
+                getCreationInstant(d),
+                d.getUpdatedBy(),
+                getLastModificationInstant(d),
+                Integer.toString(Objects.hash(d.getVersionId(), d.getVersionLabel(), d.getUpdatedBy())), d.getVersionLabel(), getLeosVersionLabel(d), getComments(d), getVersionType(d), d.isLatestVersion(),
+                getTitle(d),
+                getCollaborators(d),
+                getMilestoneComments(d),
+                getBaseRevisionId(d),
+                getContributionStatus(d),
+                getClonedFrom(d),
+                contentOption(d, fetchContent),
+                LeosRepositoryMetadataExtensions.getOpinionMetadataOption(d),
+                isTrackChangesEnabled(d),
                 isVersionArchived(d));
     }
 

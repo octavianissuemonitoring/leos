@@ -49,8 +49,12 @@ import static eu.europa.ec.digit.leos.pilot.export.service.impl.XmlDocumentServi
 import static eu.europa.ec.digit.leos.pilot.export.service.impl.XmlDocumentServiceImpl.DEC_FILE_PREFIX;
 import static eu.europa.ec.digit.leos.pilot.export.service.impl.XmlDocumentServiceImpl.DIR_FILE_PREFIX;
 import static eu.europa.ec.digit.leos.pilot.export.service.impl.XmlDocumentServiceImpl.MEMORANDUM_FILE_PREFIX;
+import static eu.europa.ec.digit.leos.pilot.export.service.impl.XmlDocumentServiceImpl.OPIN_COR_FILE_PREFIX;
+import static eu.europa.ec.digit.leos.pilot.export.service.impl.XmlDocumentServiceImpl.OPIN_EESC_FILE_PREFIX;
 import static eu.europa.ec.digit.leos.pilot.export.service.impl.XmlDocumentServiceImpl.PROP_ACT_PREFIX;
 import static eu.europa.ec.digit.leos.pilot.export.service.impl.XmlDocumentServiceImpl.REG_FILE_PREFIX;
+import static eu.europa.ec.digit.leos.pilot.export.service.impl.XmlDocumentServiceImpl.RES_COR_FILE_PREFIX;
+import static eu.europa.ec.digit.leos.pilot.export.service.impl.XmlDocumentServiceImpl.RES_EESC_FILE_PREFIX;
 import static eu.europa.ec.digit.leos.pilot.export.service.impl.XmlDocumentServiceImpl.STAT_DIGIT_FINANC_LEGIS_FILE_PREFIX;
 import static eu.europa.ec.digit.leos.pilot.export.util.XmlUtil.XML_NAME;
 import static eu.europa.ec.digit.leos.pilot.export.util.XmlUtil.evalXpath;
@@ -73,6 +77,10 @@ public class XmlContentProcessorImpl implements XmlContentProcessor {
         if (docNameAttr != null) {
             switch (docNameAttr) {
                 case ANNEX_FILE_PREFIX:
+                case RES_EESC_FILE_PREFIX:
+                case RES_COR_FILE_PREFIX:
+                case OPIN_EESC_FILE_PREFIX:
+                case OPIN_COR_FILE_PREFIX:
                     category = LeosCategory.ANNEX;
                     break;
                 case REG_FILE_PREFIX:

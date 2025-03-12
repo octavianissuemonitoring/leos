@@ -40,6 +40,16 @@ const routes: Routes = [
     canDeactivate: [(component: DocumentEditorComponent) => component.canDeactivate()],
     data: { category: 'council_explanatory' },
   },
+  {
+    path: 'resolution/:id',
+    component: DocumentEditorComponent,
+    data: { category: 'resolution' },
+  },
+  {
+    path: 'opinion/:id',
+    component: DocumentEditorComponent,
+    data: { category: 'opinion' },
+  },
 ];
 
 @NgModule({

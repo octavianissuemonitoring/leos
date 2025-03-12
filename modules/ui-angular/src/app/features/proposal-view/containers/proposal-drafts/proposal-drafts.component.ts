@@ -44,6 +44,8 @@ export class ProposalDraftsComponent
   explanatories: Document[] | null = null;
   memorandum: Document | null = null;
   document: Document | null = null;
+  resolution: Document | null = null;
+  opinion: Document | null = null;
   financialStatement: Document | null;
   annexes: Document[] = [];
   annexToDelete: Document = null;
@@ -238,6 +240,8 @@ export class ProposalDraftsComponent
     this.coverpage = getChildDocument('COVERPAGE');
     this.memorandum = getChildDocument('MEMORANDUM');
     this.document = getChildDocument('BILL');
+    this.resolution = getChildDocument('RESOLUTION');
+    this.opinion = getChildDocument('OPINION');
     this.explanatories = this.proposal.childDocuments.filter(
       (d) => d.category === 'COUNCIL_EXPLANATORY',
     );

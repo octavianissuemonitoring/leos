@@ -46,6 +46,8 @@ public class TransformationProposalService extends TransformationServiceImpl {
             case COVERPAGE:
             case PROPOSAL:
             case STAT_DIGIT_FINANC_LEGIS:
+            case RESOLUTION:
+            case OPINION:
                 template = getEditableXHtmlTemplate();
                 break;
             default:

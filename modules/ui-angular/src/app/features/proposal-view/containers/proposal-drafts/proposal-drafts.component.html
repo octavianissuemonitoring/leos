@@ -206,6 +206,38 @@
     </eui-card>
 </ng-container>
 
+<!-- SECTION: RESOLUTION DOCUMENTS -->
+<eui-card class="eui-u-mt-s eui-u-mb-l" *ngIf="resolution">
+  <eui-card-header>
+    <eui-card-header-title>
+      <div class="eui-u-display-flex eui-u-flex-row">
+        <app-co-edition-info
+          [isNotTocNodeLevel]="true"
+          *ngIf="coEditionMap"
+          [documentCoEditions]="
+            coEditionMap[resolution?.metadata.internalRef] ?? null
+          "
+        ></app-co-edition-info>
+        <a
+          [routerLink]="['/resolution', resolution.metadata.internalRef]"
+          (click)="$event.preventDefault()"
+        ><strong>{{
+            'page.collection.drafts.resolution' | translate
+          }}</strong></a
+        >
+      </div>
+    </eui-card-header-title>
+    <eui-card-header-subtitle
+      *ngIf="resolution.updatedOn && resolution.updatedBy"
+    >
+      <app-proposal-last-updated-on
+        [date]="resolution.updatedOn"
+        [name]="resolution.updatedBy"
+      ></app-proposal-last-updated-on>
+    </eui-card-header-subtitle>
+  </eui-card-header>
+</eui-card>
+
 <!-- SECTION: LEGAL ACT -->
 <eui-card
         class="eui-u-mt-s eui-u-mb-l"

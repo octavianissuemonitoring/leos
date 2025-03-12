@@ -15,7 +15,9 @@ public enum LeosCategory {
     SUPPORT_DOCUMENT,
     STAT_DIGIT_FINANC_LEGIS,
     TEMPLATE,
-    LIGHT_PROFILE;
+    LIGHT_PROFILE,
+    OPINION,
+    RESOLUTION;
 
     public static LeosCategory caseInsensitiveValueOf(String name) {
         for (LeosCategory value : LeosCategory.values()) {

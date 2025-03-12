@@ -20,6 +20,7 @@ import eu.europa.ec.leos.domain.repository.document.Bill;
 import eu.europa.ec.leos.domain.repository.document.FinancialStatement;
 import eu.europa.ec.leos.domain.repository.document.Memorandum;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.Resolution;
 import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.i18n.MessageHelper;
@@ -27,6 +28,7 @@ import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.collection.document.AnnexContextService;
 import eu.europa.ec.leos.services.collection.document.BillContextService;
+import eu.europa.ec.leos.services.collection.document.CommitteeContextService;
 import eu.europa.ec.leos.services.collection.document.ContextActionService;
 import eu.europa.ec.leos.services.collection.document.ExplanatoryContextService;
 import eu.europa.ec.leos.services.collection.document.FinancialStatementContextService;
@@ -54,6 +56,7 @@ import java.util.Map;
 import static eu.europa.ec.leos.domain.repository.LeosCategory.BILL;
 import static eu.europa.ec.leos.domain.repository.LeosCategory.MEMORANDUM;
 import static eu.europa.ec.leos.domain.repository.LeosCategory.PROPOSAL;
+import static eu.europa.ec.leos.domain.repository.LeosCategory.RESOLUTION;
 import static eu.europa.ec.leos.domain.repository.LeosCategory.STAT_DIGIT_FINANC_LEGIS;
 
 @Service
@@ -65,6 +68,16 @@ public class CollectionContextProposalService extends CollectionContextService {
     CollectionContextProposalService(TemplateService templateService, PackageService packageService, ProposalService proposalService, CollectionUrlBuilder urlBuilder, Provider<MemorandumContextService> memorandumContextProvider, Provider<BillContextService> billContextProvider, SecurityContext securityContext, Provider<ExplanatoryContextService> explanatoryContextProvider, Provider<FinancialStatementContextService> financialStatementContextProvider, Provider<AnnexContextService> annexContextProvider, ExplanatoryService explanatoryService, MessageHelper messageHelper) {
         super(templateService, packageService, proposalService, urlBuilder, memorandumContextProvider, billContextProvider, securityContext,
                 explanatoryContextProvider, financialStatementContextProvider, annexContextProvider, explanatoryService, messageHelper);
+    CollectionContextProposalService(TemplateService templateService, PackageService packageService, ProposalService proposalService,
+                                     CollectionUrlBuilder urlBuilder, Provider<MemorandumContextService> memorandumContextProvider,
+                                     Provider<BillContextService> billContextProvider,
+                                     Provider<CommitteeContextService> committeeContextProvider, SecurityContext securityContext,
+                                     Provider<ExplanatoryContextService> explanatoryContextProvider,
+                                     Provider<FinancialStatementContextService> financialStatementContextProvider,
+                                     ExplanatoryService explanatoryService, MessageHelper messageHelper) {
+        super(templateService, packageService, proposalService, urlBuilder, memorandumContextProvider, billContextProvider,
+                committeeContextProvider,securityContext, explanatoryContextProvider, financialStatementContextProvider,
+                explanatoryService, messageHelper);
     }
 
     @Override
@@ -153,6 +166,19 @@ public class CollectionContextProposalService extends CollectionContextService {
             FinancialStatement financialStatementCreated = financialStatementContext.executeCreateFinancialStatement();
             proposal = proposalService.addComponentRef(proposal, financialStatementCreated.getName(), LeosCategory.STAT_DIGIT_FINANC_LEGIS);
         }
+
+        Resolution resolution = cast(categoryTemplateMap.get(RESOLUTION));
+        if(resolution != null) {
+            CommitteeContextService committeeContextService = committeeContextProvider.get();
+            committeeContextService.usePackage(leosPackage);
+            committeeContextService.useTemplate(resolution);
+            committeeContextService.usePurpose(purpose);
+            committeeContextService.useActionMessageMap(actionMsgMap);
+            committeeContextService.usePackageRef(proposal.getMetadata().get().getRef());
+            Resolution resolutionCreated = committeeContextService.executeCreateResolution();
+            proposal = proposalService.addComponentRef(proposal, resolutionCreated.getName(), RESOLUTION);
+        }
+
         return proposalService.createVersion(proposal.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextActionService.DOCUMENT_CREATED));
     }
 
