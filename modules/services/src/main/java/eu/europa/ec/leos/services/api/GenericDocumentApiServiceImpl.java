@@ -3,7 +3,6 @@ package eu.europa.ec.leos.services.api;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.common.base.Stopwatch;
 import com.sun.istack.NotNull;
-import cool.graph.cuid.Cuid;
 import eu.europa.ec.leos.domain.common.TocMode;
 import eu.europa.ec.leos.domain.repository.Content;
 import eu.europa.ec.leos.domain.repository.LeosCategoryClass;
@@ -11,11 +10,9 @@ import eu.europa.ec.leos.domain.repository.common.VersionType;
 import eu.europa.ec.leos.domain.repository.document.FinancialStatement;
 import eu.europa.ec.leos.domain.repository.document.LeosDocument;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
-import eu.europa.ec.leos.domain.repository.document.Resolution;
 import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
-import eu.europa.ec.leos.domain.repository.metadata.ResolutionMetadata;
 import eu.europa.ec.leos.domain.vo.CloneProposalMetadataVO;
 import eu.europa.ec.leos.domain.vo.SearchMatchVO;
 import eu.europa.ec.leos.i18n.MessageHelper;
@@ -106,13 +103,11 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import static eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor.createValueMap;
-import static eu.europa.ec.leos.services.support.XmlHelper.DOC_FILE_NAME_SEPARATOR;
 import static eu.europa.ec.leos.services.support.XmlHelper.XML_DOC_EXT;
 
 @Service
 public class GenericDocumentApiServiceImpl implements GenericDocumentApiService {
     private static final Logger LOG = LoggerFactory.getLogger(GenericDocumentApiServiceImpl.class);
-
 
     private static final String PROPOSAL = "Proposal_";
     private static final String METADATA_IS_REQUIRED = "Metadata is required!";
@@ -150,36 +145,37 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
 
     @Autowired
     public GenericDocumentApiServiceImpl(@NotNull LeosRepository leosRepository,
-                                     @NotNull PackageRepository packageRepository,
-                                     @NotNull ElementProcessor elementProcessor,
-                                     @NotNull XmlContentProcessor xmlContentProcessor,
-                                     @NotNull XmlNodeProcessor xmlNodeProcessor,
-                                     @NotNull XmlNodeConfigProcessor xmlNodeConfigProcessor,
-                                     @NotNull PackageService packageService,
-                                     @NotNull ProposalService proposalService,
-                                     @NotNull DocumentContentService documentContentService,
-                                     @NotNull ValidationService validationService,
-                                     @NotNull TemplateConfigurationService templateConfigurationService,
-                                     @NotNull SearchService searchService,
-                                     @NotNull DocumentViewService documentViewService,
-                                     @NotNull Provider<StructureContext> structureContextProvider,
-                                     @NotNull Provider<CloneContext> cloneContextProvider,
-                                     @NotNull SecurityContext securityContext,
-                                     @NotNull MessageHelper messageHelper,
-                                     @NotNull UserHelper userHelper,
-                                     @NotNull LeosPermissionAuthorityMapHelper leosPermissionAuthorityMapHelper,
-                                     @NotNull DocumentVOProvider documentVOProvider,
-                                     @NotNull ComparisonDelegateAPI<XmlDocument> comparisonDelegate,
-                                     @NotNull ExportService exportService,
-                                     @NotNull UserService userService,
-                                     @NotNull Properties applicationProperties,
-                                     @NotNull LanguageGroupService languageGroupService,
-                                     @NotNull DocumentLanguageContext documentLanguageContext,
-                                     @NotNull TokenService tokenService,
-                                     @NotNull ProfileService profileService,
-                                     @NotNull Provider<StructureContext> structureContext,
-                                     @NotNull TrackChangesContext trackChangesContext) {
-        this.packageRepository = Objects.requireNonNull(packageRepository);;
+                                         @NotNull PackageRepository packageRepository,
+                                         @NotNull ElementProcessor elementProcessor,
+                                         @NotNull XmlContentProcessor xmlContentProcessor,
+                                         @NotNull XmlNodeProcessor xmlNodeProcessor,
+                                         @NotNull XmlNodeConfigProcessor xmlNodeConfigProcessor,
+                                         @NotNull PackageService packageService,
+                                         @NotNull ProposalService proposalService,
+                                         @NotNull DocumentContentService documentContentService,
+                                         @NotNull ValidationService validationService,
+                                         @NotNull TemplateConfigurationService templateConfigurationService,
+                                         @NotNull SearchService searchService,
+                                         @NotNull DocumentViewService documentViewService,
+                                         @NotNull Provider<StructureContext> structureContextProvider,
+                                         @NotNull Provider<CloneContext> cloneContextProvider,
+                                         @NotNull SecurityContext securityContext,
+                                         @NotNull MessageHelper messageHelper,
+                                         @NotNull UserHelper userHelper,
+                                         @NotNull LeosPermissionAuthorityMapHelper leosPermissionAuthorityMapHelper,
+                                         @NotNull DocumentVOProvider documentVOProvider,
+                                         @NotNull ComparisonDelegateAPI<XmlDocument> comparisonDelegate,
+                                         @NotNull ExportService exportService,
+                                         @NotNull UserService userService,
+                                         @NotNull Properties applicationProperties,
+                                         @NotNull LanguageGroupService languageGroupService,
+                                         @NotNull DocumentLanguageContext documentLanguageContext,
+                                         @NotNull TokenService tokenService,
+                                         @NotNull ProfileService profileService,
+                                         @NotNull Provider<StructureContext> structureContext,
+                                         @NotNull TrackChangesContext trackChangesContext) {
+        this.packageRepository = Objects.requireNonNull(packageRepository);
+        ;
         this.leosRepository = Objects.requireNonNull(leosRepository);
         this.elementProcessor = Objects.requireNonNull(elementProcessor);
         this.xmlContentProcessor = Objects.requireNonNull(xmlContentProcessor);
@@ -210,8 +206,6 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
         this.structureContext = structureContext;
         this.trackChangesContext = trackChangesContext;
     }
-
-
 
     @Override
     public DocumentViewResponse getDocumentByRef(@NotNull String docRef) throws NotFoundException {
@@ -253,6 +247,17 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
     }
 
     @Override
+    public Profile getProfile(@NotNull XmlDocument document, String clientContextToken) {
+        if (org.apache.commons.lang3.StringUtils.isNotBlank(clientContextToken) && tokenService.validateClientContextToken(clientContextToken)) {
+            LeosMetadata documentMetadata = document.getMetadata().get();
+            return profileService.getProfile(tokenService.extractUserSystemNameFromToken(clientContextToken),
+                    documentMetadata.getLanguage());
+        } else {
+            return null;
+        }
+    }
+
+    @Override
     public DocumentConfigResponse getDocumentConfig(@NotNull XmlDocument document, @NotNull StructureContext structure,
                                                     String clientContextToken) {
         structure.useDocumentTemplate(this.getDocTemplate(document));
@@ -273,7 +278,7 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
         String langGroup = LanguageMapUtils.getLanguageGroup(LanguageMapHolder.getLanguageMap(), documentMetadata.getLanguage());
         String contextRole = null;
         Profile profile = null;
-        if(org.apache.commons.lang3.StringUtils.isNotBlank(clientContextToken) && tokenService.validateClientContextToken(clientContextToken)) {
+        if (org.apache.commons.lang3.StringUtils.isNotBlank(clientContextToken) && tokenService.validateClientContextToken(clientContextToken)) {
             contextRole = tokenService.extractUserRoleFromToken(clientContextToken);
             profile = profileService.getProfile(tokenService.extractUserSystemNameFromToken(clientContextToken),
                     documentMetadata.getLanguage());
@@ -325,7 +330,6 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
         XmlDocument document = this.findDocumentById(versionId);
         return document.getContent().get().getSource().getBytes();
     }
-
 
     @Override
     public DocumentViewResponse showCleanVersion(String documentRef) {
@@ -666,7 +670,7 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
     }
 
     public <T extends XmlDocument> T findDocumentByRef(@NotNull Class<T> docClass,
-                                                        @NotNull String docRef) throws NotFoundException {
+                                                       @NotNull String docRef) throws NotFoundException {
         return Optional.ofNullable(this.leosRepository.findDocumentByRef(docRef, docClass))
                 .orElseThrow(
                         () -> new NotFoundException(String.format("Not found document with %s reference", docRef)));
@@ -735,13 +739,13 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
 
     @Override
     public void archiveVersion(String documentRef, String version) {
-        LOG.info("Version will be archive with doc ref {} and ver {)",documentRef, version);
+        LOG.info("Version will be archive with doc ref {} and ver {)", documentRef, version);
         this.leosRepository.archiveDocumentVersion(documentRef, version);
     }
 
     @Override
     public VersionVO getDocumentByVersion(LeosCategoryClass documentType, String docRef, String version) {
-        XmlDocument leosDocument = (XmlDocument) leosRepository.findDocumentByVersion( LeosCategoryClass.valueOf(documentType.name()).getClazz(), docRef, version);
+        XmlDocument leosDocument = (XmlDocument) leosRepository.findDocumentByVersion(LeosCategoryClass.valueOf(documentType.name()).getClazz(), docRef, version);
         return VersionsUtil.getVersionVO(messageHelper, userHelper, leosDocument);
     }
 
@@ -749,7 +753,7 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
         Validate.notNull(xmlDocument, "XmlDocument is required");
         Validate.notNull(elementIds, "Element id is required");
         List<String> ancestorIds = new ArrayList<>();
-        for(String elementId : elementIds) {
+        for (String elementId : elementIds) {
             ancestorIds.addAll(xmlContentProcessor.getAncestorsIdsForElementId(
                     getContent(xmlDocument),
                     elementId));
@@ -759,10 +763,10 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
 
     @Override
     public <D extends LeosDocument> D createDocument(String templateId, String path, LeosMetadata metadata, String actionMsg,
-                                     byte[] content, String ref, Class<? extends D> type) {
+                                                     byte[] content, String ref, Class<? extends D> type) {
         LOG.trace("Creating document... [templateId={}, path={}, metadata={}]", templateId, path, metadata);
 
-        XmlDocument document = (XmlDocument)leosRepository.createDocument(templateId, path, ref + XML_DOC_EXT, metadata, type);
+        XmlDocument document = (XmlDocument) leosRepository.createDocument(templateId, path, ref + XML_DOC_EXT, metadata, type);
         LOG.info("Created document with ref '{}' in path {}", ref, path);
         byte[] updatedBytes = updateDataInXml((content == null) ? getContent(document) : content, metadata);
         document = (XmlDocument) leosRepository.updateDocument(document.getId(), metadata, updatedBytes, VersionType.MINOR,

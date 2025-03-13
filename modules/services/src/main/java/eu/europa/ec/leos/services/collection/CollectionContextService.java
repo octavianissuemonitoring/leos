@@ -50,7 +50,6 @@ import io.atlassian.fugue.Option;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.annotation.Scope;
 
 import javax.inject.Provider;
 import java.io.IOException;
@@ -64,6 +63,7 @@ import static eu.europa.ec.leos.domain.repository.LeosCategory.COUNCIL_EXPLANATO
 import static eu.europa.ec.leos.domain.repository.LeosCategory.MEMORANDUM;
 import static eu.europa.ec.leos.domain.repository.LeosCategory.PROPOSAL;
 import static eu.europa.ec.leos.domain.repository.LeosCategory.STAT_DIGIT_FINANC_LEGIS;
+
 public abstract class CollectionContextService {
 
     private static final Logger LOG = LoggerFactory.getLogger(CollectionContextService.class);
@@ -120,14 +120,12 @@ public abstract class CollectionContextService {
 
     CollectionContextService(TemplateService templateService, PackageService packageService, ProposalService proposalService,
                              CollectionUrlBuilder urlBuilder, Provider<MemorandumContextService> memorandumContextProvider,
-                             Provider<BillContextService> billContextProvider, SecurityContext securityContext,
+                             Provider<BillContextService> billContextProvider,
+                             Provider<CommitteeContextService> committeeContextProvider,
+                             SecurityContext securityContext,
                              Provider<ExplanatoryContextService> explanatoryContextProvider,
                              Provider<FinancialStatementContextService> financialStatementContextProvider,
                              Provider<AnnexContextService> annexContextProvider,
-                             ExplanatoryService explanatoryService, MessageHelper messageHelper) {
-                             Provider<BillContextService> billContextProvider, Provider<CommitteeContextService> committeeContextProvider,
-                             SecurityContext securityContext, Provider<ExplanatoryContextService> explanatoryContextProvider,
-                             Provider<FinancialStatementContextService> financialStatementContextProvider,
                              ExplanatoryService explanatoryService, MessageHelper messageHelper) {
         this.templateService = templateService;
         this.explanatoryService = explanatoryService;
@@ -457,7 +455,7 @@ public abstract class CollectionContextService {
                     billContext.useMapOldAndNewRefs(idsAndUrlsHolder.getDocCloneAndOriginIdMap());
                     billContext.executeUpdateReferences();
                     for (DocumentVO annexChild : docChild.getChildDocuments()) {
-                        Annex annexDoc = (Annex)refsMatching.get(annexChild.getRef());
+                        Annex annexDoc = (Annex) refsMatching.get(annexChild.getRef());
                         AnnexContextService annexContext = annexContextProvider.get();
                         annexContext.useAnnex(annexDoc);
                         annexContext.useMapOldAndNewRefs(idsAndUrlsHolder.getDocCloneAndOriginIdMap());
@@ -742,7 +740,7 @@ public abstract class CollectionContextService {
                 tp.put(PROCEDURE_TYPE, item.getKey());
                 skipItr = true;
             }
-            if(skipItr) {
+            if (skipItr) {
                 break;
             }
         }

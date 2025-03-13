@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<akomaNtoso xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0" xmlns:leos="urn:eu:europa:ec:leos" xmlns:xml="http://www.w3.org/XML/1998/namespace">
+	<documentCollection name="OPIN_DRAFT_COR">
+		<meta>
+			<identification source="~PUBL">
+				<FRBRWork>
+					<FRBRthis value=""/>
+					<FRBRuri value=""/>
+					<FRBRdate date="2999-01-01" name=""/>
+					<FRBRauthor href=""/>
+					<FRBRcountry value="EU"/>
+					<FRBRnumber value="COTER–VII/026" refersTo="~idCoR"/>
+					<FRBRprescriptive value="false"/>
+				</FRBRWork>
+				<FRBRExpression>
+					<FRBRthis value=""/>
+					<FRBRuri value=""/>
+					<FRBRdate date="2999-01-01" name=""/>
+					<FRBRauthor href=""/>
+					<FRBRlanguage xml:id="_FRBRlanguage" language="en"/>
+				</FRBRExpression>
+				<FRBRManifestation>
+					<FRBRthis value=""/>
+					<FRBRuri value=""/>
+					<FRBRdate date="2999-01-01" name=""/>
+					<FRBRauthor href=""/>
+					<preservation xmlns:akn4eu="http://imfc.europa.eu/akn4eu">
+						<akn4eu:akn4euVersion value="4.1.1.0"/>
+						<akn4eu:akn4euDocumentation href="https://op.europa.eu/en/web/eu-vocabularies/dataset/-/resource?uri=http://publications.europa.eu/resource/dataset/akn4eu"/>
+					</preservation>
+				</FRBRManifestation>
+			</identification>
+			<references source="~COR">
+				<TLCReference name="language" href="http://publications.europa.eu/resource/authority/language/ENG" showAs="en"/>
+				<TLCOrganization xml:id="COR" href="http://publications.europa.eu/resource/authority/corporate-body/COR" showAs="European Committee of the Regions"/>
+				<TLCReference xml:id="OPIN_DRAFT_COR" name="docType" href="http://publications.europa.eu/resource/authority/resource-type/OPIN_DRAFT_COR" showAs="Draft opinion by the COR"/>
+				<TLCOrganization xml:id="PUBL" href="http://publications.europa.eu/resource/authority/corporate-body/PUBL" showAs="Publications Office"/>
+				<TLCOrganization xml:id="COR_GROUP_RENEW" href="http://publications.europa.eu/resource/authority/corporate-body/COR_GROUP_RENEW" showAs="Renew Europe"/>
+				<TLCReference xml:id="idCoR" name="identifier" href="http://publications.europa.eu/resource/authority/document-identifier-format/COR_IDENTIFIER" showAs="COTER–VII/026" shortForm="COTER/VII/26"/>
+				<TLCConcept xml:id="BACKGROUND" href="http://publications.europa.eu/resource/authority/subdivision-content/BACKGROUND" showAs="Background"/>
+			</references>
+			<proprietary source="~COM">
+				<leos:templateVersion>4.1.0</leos:templateVersion>
+				<leos:docVersion>0.1.0</leos:docVersion>
+				<leos:template>OPIN-002</leos:template>
+				<leos:docTemplate>OPINPR-002</leos:docTemplate>
+			</proprietary>
+		</meta>
+		<coverPage>
+			<container name="logo">
+				<p>
+					<img src="COR.png"/>
+				</p>
+			</container>
+			<container name="actingEntity">
+				<p>
+					<organization refersTo="~COR">European Committee of the
+                    Regions</organization>
+				</p>
+			</container>
+			<container name="mainDoc">
+				<block name="reference">
+					<docNumber refersTo="~idCoR">COTER–VII/026</docNumber>
+				</block>
+			</container>
+			<container name="sessionInfo">
+				<p>
+					<session>155th plenary session, 24-25 May 2023</session>
+				</p>
+			</container>
+			<longTitle>
+				<p>
+					<docType refersTo="~OPIN_DRAFT_COR">DRAFT OPINION</docType>
+					<docPurpose>Do no harm to cohesion – A cross-cutting principle contributing towards cohesion
+                    as an overall objective and value of the EU</docPurpose>
+				</p>
+			</longTitle>
+			<container name="rapporteur">
+				<p>
+					<inline name="label">Rapporteur:</inline>
+					<docIntroducer>
+						<person refersTo="">Michiel Rijsberman</person>
+                            (NL/<organization refersTo="~COR_GROUP_RENEW">Renew</organization>)
+                        Regional Minister of the Province of Flevoland</docIntroducer>
+				</p>
+			</container>
+			<container name="procedureInstructions">
+				<p>
+					<inline name="label">Deadline for tabling amendments:</inline>
+				</p>
+				<p>
+					<time time="15:00:00">3 p.m. (Brussels time)</time> on <date date="2023-05-10">Wednesday 10 May</date>. Amendments must be submitted using the online tool
+                    for tabling amendments (available through the Members' Portal at
+                    https://memportal.cor.europa.eu/).</p>
+				<p>
+					<inline name="label">Number of signatures required:</inline> 32</p>
+			</container>
+			<container name="mainDocReference">
+				<block name="reference">
+					<docNumber>COR-2023-00137-00-00-PAC-TRA
+                    </docNumber>
+				</block>
+			</container>
+			<container name="contactsAndSocialMediaHandlings">
+				<p>
+					<img src="contactsAndSocialMediaHandlings.svg"/>
+				</p>
+			</container>
+			<container name="mainDocLanguage">
+				<p>(<inline name="language" refersTo="~_FRBRlanguage">EN</inline>)</p>
+			</container>
+			<container name="otherReferences">
+				<p>
+					<inline name="label">Reference document</inline>
+					<ref href="http://data.europa.eu/eli/COM/2022/34">COM(2022) 34 final</ref>
+					<eol/>
+					<ref href="http://data.europa.eu/eli/SWD/2022/24">SWD(2022) 24 final</ref>
+				</p>
+			</container>
+		</coverPage>
+		<collectionBody>
+			<component>
+				<documentRef href="OPIN_COR-clpgy2xly001s2a6bjrhg7mh7-en.xml" showAs="Draft opinion of the European Committee of the Regions"/>
+			</component>
+			<component>
+				<documentRef href="BACKGROUND_DOCUMENT-cm6hjcmj400000cky3shy6juw-en.xml" showAs="Background document"/>
+			</component>
+		</collectionBody>
+	</documentCollection>
+</akomaNtoso>

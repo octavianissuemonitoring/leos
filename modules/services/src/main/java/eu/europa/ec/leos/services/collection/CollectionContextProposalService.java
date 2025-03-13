@@ -13,6 +13,7 @@
  */
 package eu.europa.ec.leos.services.collection;
 
+import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.domain.repository.LeosCategory;
 import eu.europa.ec.leos.domain.repository.LeosPackage;
 import eu.europa.ec.leos.domain.repository.common.VersionType;
@@ -23,7 +24,6 @@ import eu.europa.ec.leos.domain.repository.document.Opinion;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
 import eu.europa.ec.leos.domain.repository.document.Resolution;
 import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
-import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.security.SecurityContext;
@@ -44,11 +44,9 @@ import io.atlassian.fugue.Option;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Service;
 
 import javax.inject.Provider;
-
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
@@ -62,24 +60,21 @@ import static eu.europa.ec.leos.domain.repository.LeosCategory.RESOLUTION;
 import static eu.europa.ec.leos.domain.repository.LeosCategory.STAT_DIGIT_FINANC_LEGIS;
 
 @Service
-@Scope("prototype")
 @Instance(instances = {InstanceType.OS, InstanceType.COMMISSION})
 public class CollectionContextProposalService extends CollectionContextService {
     private static final Logger LOG = LoggerFactory.getLogger(CollectionContextProposalService.class);
 
-    CollectionContextProposalService(TemplateService templateService, PackageService packageService, ProposalService proposalService, CollectionUrlBuilder urlBuilder, Provider<MemorandumContextService> memorandumContextProvider, Provider<BillContextService> billContextProvider, SecurityContext securityContext, Provider<ExplanatoryContextService> explanatoryContextProvider, Provider<FinancialStatementContextService> financialStatementContextProvider, Provider<AnnexContextService> annexContextProvider, ExplanatoryService explanatoryService, MessageHelper messageHelper) {
-        super(templateService, packageService, proposalService, urlBuilder, memorandumContextProvider, billContextProvider, securityContext,
-                explanatoryContextProvider, financialStatementContextProvider, annexContextProvider, explanatoryService, messageHelper);
     CollectionContextProposalService(TemplateService templateService, PackageService packageService, ProposalService proposalService,
                                      CollectionUrlBuilder urlBuilder, Provider<MemorandumContextService> memorandumContextProvider,
                                      Provider<BillContextService> billContextProvider,
                                      Provider<CommitteeContextService> committeeContextProvider, SecurityContext securityContext,
                                      Provider<ExplanatoryContextService> explanatoryContextProvider,
                                      Provider<FinancialStatementContextService> financialStatementContextProvider,
-                                     ExplanatoryService explanatoryService, MessageHelper messageHelper) {
+                                     Provider<AnnexContextService> annexContextProvider, ExplanatoryService explanatoryService,
+                                     MessageHelper messageHelper) {
         super(templateService, packageService, proposalService, urlBuilder, memorandumContextProvider, billContextProvider,
-                committeeContextProvider,securityContext, explanatoryContextProvider, financialStatementContextProvider,
-                explanatoryService, messageHelper);
+                committeeContextProvider, securityContext,
+                explanatoryContextProvider, financialStatementContextProvider, annexContextProvider, explanatoryService, messageHelper);
     }
 
     @Override
@@ -141,7 +136,7 @@ public class CollectionContextProposalService extends CollectionContextService {
         }
 
         Bill bill = cast(categoryTemplateMap.get(BILL));
-        if(bill != null) {
+        if (bill != null) {
             BillContextService billContext = billContextProvider.get();
             billContext.usePackage(leosPackage);
             billContext.useTemplate(bill);
@@ -170,7 +165,7 @@ public class CollectionContextProposalService extends CollectionContextService {
         }
 
         Resolution resolution = cast(categoryTemplateMap.get(RESOLUTION));
-        if(resolution != null) {
+        if (resolution != null) {
             CommitteeContextService committeeContextService = committeeContextProvider.get();
             committeeContextService.usePackage(leosPackage);
             committeeContextService.useResolutionTemplate(resolution);
@@ -182,7 +177,7 @@ public class CollectionContextProposalService extends CollectionContextService {
         }
 
         Opinion opinion = cast(categoryTemplateMap.get(OPINION));
-        if(opinion != null) {
+        if (opinion != null) {
             CommitteeContextService committeeContextService = committeeContextProvider.get();
             committeeContextService.usePackage(leosPackage);
             committeeContextService.useOpinionTemplate(opinion);
