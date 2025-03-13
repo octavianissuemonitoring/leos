@@ -19,6 +19,7 @@ import eu.europa.ec.leos.domain.repository.metadata.ExplanatoryMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.FinancialStatementMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.MemorandumMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.OpinionMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.ResolutionMetadata;
 import eu.europa.ec.leos.repository.mapping.RepositoryProperties;
@@ -56,6 +57,8 @@ public class LeosMetadataExtensions {
             leosProperties = toLeosRepositoryProperties((FinancialStatementMetadata) leosMetadata);
         } else if (leosMetadata instanceof ResolutionMetadata) {
             leosProperties = toLeosRepositoryProperties((ResolutionMetadata) leosMetadata);
+        } else if (leosMetadata instanceof OpinionMetadata) {
+            leosProperties = toLeosRepositoryProperties((OpinionMetadata) leosMetadata);
         } else {
             throw new IllegalStateException("Unknown LEOS Metadata! [type=" + leosMetadata.getClass().getSimpleName() + ']');
         }
@@ -128,6 +131,14 @@ public class LeosMetadataExtensions {
                 .collect(Collectors.joining(" "));
 
         return buildCommonProperties(resolutionMetadata, title);
+    }
+
+    private static Map<String, ? extends Object> toLeosRepositoryProperties(OpinionMetadata opinionMetadata) {
+        String title = Stream.of(opinionMetadata.getStage(), opinionMetadata.getType(), opinionMetadata.getPurpose())
+                .filter(s -> s != null && !s.isEmpty())
+                .collect(Collectors.joining(" "));
+
+        return buildCommonProperties(opinionMetadata, title);
     }
 
     private static Map<String, ? extends Object> buildCommonProperties(LeosMetadata leosMetadata, String title) {

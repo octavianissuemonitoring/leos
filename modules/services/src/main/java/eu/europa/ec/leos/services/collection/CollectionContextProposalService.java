@@ -19,6 +19,7 @@ import eu.europa.ec.leos.domain.repository.common.VersionType;
 import eu.europa.ec.leos.domain.repository.document.Bill;
 import eu.europa.ec.leos.domain.repository.document.FinancialStatement;
 import eu.europa.ec.leos.domain.repository.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.document.Opinion;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
 import eu.europa.ec.leos.domain.repository.document.Resolution;
 import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
@@ -55,6 +56,7 @@ import java.util.Map;
 
 import static eu.europa.ec.leos.domain.repository.LeosCategory.BILL;
 import static eu.europa.ec.leos.domain.repository.LeosCategory.MEMORANDUM;
+import static eu.europa.ec.leos.domain.repository.LeosCategory.OPINION;
 import static eu.europa.ec.leos.domain.repository.LeosCategory.PROPOSAL;
 import static eu.europa.ec.leos.domain.repository.LeosCategory.RESOLUTION;
 import static eu.europa.ec.leos.domain.repository.LeosCategory.STAT_DIGIT_FINANC_LEGIS;
@@ -171,12 +173,24 @@ public class CollectionContextProposalService extends CollectionContextService {
         if(resolution != null) {
             CommitteeContextService committeeContextService = committeeContextProvider.get();
             committeeContextService.usePackage(leosPackage);
-            committeeContextService.useTemplate(resolution);
+            committeeContextService.useResolutionTemplate(resolution);
             committeeContextService.usePurpose(purpose);
             committeeContextService.useActionMessageMap(actionMsgMap);
             committeeContextService.usePackageRef(proposal.getMetadata().get().getRef());
             Resolution resolutionCreated = committeeContextService.executeCreateResolution();
             proposal = proposalService.addComponentRef(proposal, resolutionCreated.getName(), RESOLUTION);
+        }
+
+        Opinion opinion = cast(categoryTemplateMap.get(OPINION));
+        if(opinion != null) {
+            CommitteeContextService committeeContextService = committeeContextProvider.get();
+            committeeContextService.usePackage(leosPackage);
+            committeeContextService.useOpinionTemplate(opinion);
+            committeeContextService.usePurpose(purpose);
+            committeeContextService.useActionMessageMap(actionMsgMap);
+            committeeContextService.usePackageRef(proposal.getMetadata().get().getRef());
+            Opinion opinionCreated = committeeContextService.executeCreateOpinion();
+            proposal = proposalService.addComponentRef(proposal, opinionCreated.getName(), OPINION);
         }
 
         return proposalService.createVersion(proposal.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextActionService.DOCUMENT_CREATED));

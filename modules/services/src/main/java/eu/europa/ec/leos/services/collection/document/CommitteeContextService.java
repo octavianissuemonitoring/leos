@@ -13,10 +13,13 @@
  */
 package eu.europa.ec.leos.services.collection.document;
 
+import cool.graph.cuid.Cuid;
 import eu.europa.ec.leos.domain.repository.Content;
 import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.document.Opinion;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
 import eu.europa.ec.leos.domain.repository.document.Resolution;
+import eu.europa.ec.leos.domain.repository.metadata.OpinionMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.ResolutionMetadata;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.repository.mapping.RepositoryPropertiesMapper;
@@ -42,6 +45,8 @@ import org.springframework.stereotype.Component;
 import java.util.EnumMap;
 import java.util.Map;
 
+import static eu.europa.ec.leos.services.support.XmlHelper.DOC_FILE_NAME_SEPARATOR;
+
 @Component
 @Scope("prototype")
 public class CommitteeContextService {
@@ -66,6 +71,7 @@ public class CommitteeContextService {
 
     private LeosPackage leosPackage = null;
     private Resolution resolution;
+    private Opinion opinion;
     private String versionComment;
     private String milestoneComment;
     private String purpose = null;
@@ -110,10 +116,16 @@ public class CommitteeContextService {
         this.leosPackage = leosPackage;
     }
 
-    public void useTemplate(Resolution resolution) {
+    public void useResolutionTemplate(Resolution resolution) {
         Validate.notNull(resolution, DOCUMENT_TEMPLATE_IS_REQUIRED);
         LOG.trace("Using Resolution template... [id={}, name={}]", resolution.getId(), resolution.getName());
         this.resolution = resolution;
+    }
+
+    public void useOpinionTemplate(Opinion opinion) {
+        Validate.notNull(opinion, DOCUMENT_TEMPLATE_IS_REQUIRED);
+        LOG.trace("Using Opinion template... [id={}, name={}]", opinion.getId(), opinion.getName());
+        this.opinion = opinion;
     }
 
     public void useActionMessage(ContextActionService action, String actionMsg) {
@@ -162,18 +174,43 @@ public class CommitteeContextService {
 
         Option<ResolutionMetadata> metadataOption = resolution.getMetadata();
         Validate.isTrue(metadataOption.isDefined(), DOCUMENT_METADATA_IS_REQUIRED);
-
         Validate.notNull(purpose, DOCUMENT_PURPOSE_IS_REQUIRED);
+
+        String ref = generateDocumentReference(getResolutionContent(resolution), metadataOption.get().getLanguage());
         ResolutionMetadata metadata = metadataOption.get()
                 .builder()
                 .withPurpose(purpose)
                 .withPackageRef(packageRef)
+                .withRef(ref)
                 .build();
 
-        Resolution resolutionCreated = documentApiService.createResolution(resolution.getId(), leosPackage.getPath(), metadata,
+        Resolution resolutionCreated = documentApiService.createDocument(resolution.getId(), leosPackage.getPath(), metadata,
                 actionMsgMap.get(ContextActionService.METADATA_UPDATED),
-                getResolutionContent(resolution));
+                getResolutionContent(resolution), ref, Resolution.class);
         return resolutionCreated;
+    }
+
+    public Opinion executeCreateOpinion() {
+        LOG.trace("Executing 'Create Opinion' use case...");
+        Validate.notNull(leosPackage, DOCUMENT_PACKAGE_IS_REQUIRED);
+        Validate.notNull(opinion, DOCUMENT_TEMPLATE_IS_REQUIRED);
+
+        Option<OpinionMetadata> metadataOption = opinion.getMetadata();
+        Validate.isTrue(metadataOption.isDefined(), DOCUMENT_METADATA_IS_REQUIRED);
+        Validate.notNull(purpose, DOCUMENT_PURPOSE_IS_REQUIRED);
+
+        String ref = generateDocumentReference(getOpinionContent(opinion), metadataOption.get().getLanguage());
+        OpinionMetadata metadata = metadataOption.get()
+                .builder()
+                .withPurpose(purpose)
+                .withPackageRef(packageRef)
+                .withRef(ref)
+                .build();
+
+        Opinion opinionCreated = documentApiService.createDocument(opinion.getId(), leosPackage.getPath(), metadata,
+                actionMsgMap.get(ContextActionService.METADATA_UPDATED),
+                getOpinionContent(opinion), ref, Opinion.class);
+        return opinionCreated;
     }
 
 /*    public void executeUpdateResolution() {
@@ -223,7 +260,12 @@ public class CommitteeContextService {
     }
 
     private byte[] getResolutionContent(Resolution resolution) {
-        final Content content = resolution.getContent().getOrError(() -> "Bill content is required!");
+        final Content content = resolution.getContent().getOrError(() -> "Resolution content is required!");
+        return content.getSource().getBytes();
+    }
+
+    private byte[] getOpinionContent(Opinion opinion) {
+        final Content content = opinion.getContent().getOrError(() -> "Opinion content is required!");
         return content.getSource().getBytes();
     }
 
@@ -233,5 +275,11 @@ public class CommitteeContextService {
 
     public void useTranslated(boolean translated) {
         this.translated = translated;
+    }
+
+    private String generateDocumentReference(byte[] content, String language) {
+        String docName = xmlContentProcessor.getDocReference(content);
+        return docName.concat(DOC_FILE_NAME_SEPARATOR).concat(Cuid.createCuid())
+                .concat(DOC_FILE_NAME_SEPARATOR).concat(language.toLowerCase());
     }
 }

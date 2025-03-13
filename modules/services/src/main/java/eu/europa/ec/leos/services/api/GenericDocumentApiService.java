@@ -4,8 +4,10 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.sun.istack.NotNull;
 import eu.europa.ec.leos.domain.repository.LeosCategoryClass;
 import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.LeosDocument;
 import eu.europa.ec.leos.domain.repository.document.Resolution;
 import eu.europa.ec.leos.domain.repository.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.ResolutionMetadata;
 import eu.europa.ec.leos.domain.vo.SearchMatchVO;
 import eu.europa.ec.leos.model.action.VersionVO;
@@ -165,7 +167,8 @@ public interface GenericDocumentApiService {
 
     VersionVO getDocumentByVersion(LeosCategoryClass documentType, String docRef, String version);
 
-    Resolution createResolution(String templateId, String path, ResolutionMetadata metadata, String actionMsg, byte[] content);
+    <D extends LeosDocument> D createDocument(String templateId, String path, LeosMetadata metadata, String actionMsg,
+                                              byte[] content, String ref, Class<? extends D> type);
 
     String fetchUserGuidance(String documentRef);
 

@@ -692,7 +692,137 @@
             </item>
         </item>
     </item>
-    <item type="CATEGORY" id="c3" hidden="true" enabled="true" key="SUPPORTING_DOCUMENTS">
+    <item type="CATEGORY" id="c3" enabled="true" key="COMMITTEES_DOCUMENTS">
+        <names>
+            <name lang="EN">Committees documents</name>
+            <name lang="FR">Documents des comités</name>
+        </names>
+        <item type="CATEGORY" id="c3.1" enabled="true" key="EESC">
+            <names>
+                <name lang="EN">EES Committee documents</name>
+                <name lang="FR">Documents du Comité EES</name>
+            </names>
+            <item type="TEMPLATE" enabled="true" key="RES-001">
+                <names>
+                    <name lang="EN">RES-001 - Resolution from the EESC</name>
+                    <name lang="FR">RES-001 - Résolution du EESC</name>
+                </names>
+                <languages>
+                    <language lang="EN">English</language>
+                    <!--<language lang="FR">Français</language>-->
+                </languages>
+                <item type="TEMPLATE" id="RESPR-001" enabled="true" mandatory="true" default="true">
+                    <names>
+                        <name lang="EN">RESPR-001 - ....</name>
+                    </names>
+                    <descriptions>
+                        <description lang="EN">...</description>
+                    </descriptions>
+                    <item type="DOCUMENT" id="RESBL-001" enabled="true" mandatory="true" default="true">
+                        <names>
+                            <name lang="EN">RESBL-001 - ....</name>
+                        </names>
+                        <descriptions>
+                            <description lang="EN">...</description>
+                        </descriptions>
+                    </item>
+                </item>
+            </item>
+            <item type="TEMPLATE" enabled="true" key="OPIN-001">
+                <names>
+                    <name lang="EN">OPIN-001 - Opinion from the EESC</name>
+                    <name lang="FR">OPIN-001 - Avis du EESC</name>
+                </names>
+                <languages>
+                    <language lang="EN">English</language>
+                    <!--<language lang="FR">Français</language>-->
+                </languages>
+                <item type="TEMPLATE" id="OPINPR-001" enabled="true" mandatory="true">
+                    <names>
+                        <name lang="EN">OPINPR-001 - ....</name>
+                    </names>
+                    <descriptions>
+                        <description lang="EN">...</description>
+                    </descriptions>
+                    <item type="DOCUMENT" id="OPINBL-001" enabled="true" mandatory="true" default="true">
+                        <names>
+                            <name lang="EN">OPINBL-001 - ....</name>
+                        </names>
+                        <descriptions>
+                            <description lang="EN">...</description>
+                        </descriptions>
+                    </item>
+                </item>
+            </item>
+        </item>
+        <item type="CATEGORY" id="c3.2" enabled="true" key="COR">
+            <names>
+                <name lang="EN">Documents from Committee of regions</name>
+                <name lang="FR">Documents du Comité des régions</name>
+            </names>
+            <item type="TEMPLATE" enabled="true" key="RES-002">
+                <names>
+                    <name lang="EN">RES-002 - Resolution from the COR</name>
+                    <name lang="FR">RES-002 - Résolution du COR</name>
+                </names>
+                <languages>
+                    <language lang="EN">English</language>
+                    <!--<language lang="FR">Français</language>-->
+                </languages>
+                <item type="TEMPLATE" id="RESPR-002" enabled="true" mandatory="true">
+                    <names>
+                        <name lang="EN">RESPR-002 - ....</name>
+                    </names>
+                    <descriptions>
+                        <description lang="EN">...</description>
+                    </descriptions>
+                    <item type="DOCUMENT" id="RESBL-002" enabled="true" mandatory="true" default="true">
+                        <names>
+                            <name lang="EN">RESBL-002 - ....</name>
+                        </names>
+                        <descriptions>
+                            <description lang="EN">...</description>
+                        </descriptions>
+                    </item>
+                </item>
+            </item>
+            <item type="TEMPLATE" enabled="true" key="OPIN-002">
+                <names>
+                    <name lang="EN">OPIN-002 - Opinion from the COR</name>
+                    <name lang="FR">OPIN-002 - Avis du COR</name>
+                </names>
+                <languages>
+                    <language lang="EN">English</language>
+                    <!--<language lang="FR">Français</language>-->
+                </languages>
+                <item type="TEMPLATE" id="OPINPR-002" enabled="true" mandatory="true">
+                    <names>
+                        <name lang="EN">OPINPR-002 - ....</name>
+                    </names>
+                    <descriptions>
+                        <description lang="EN">...</description>
+                    </descriptions>
+                    <item type="DOCUMENT" id="OPINBL-002" enabled="true" mandatory="true" default="true">
+                        <names>
+                            <name lang="EN">OPINBL-002 - ....</name>
+                        </names>
+                        <descriptions>
+                            <description lang="EN">...</description>
+                        </descriptions>
+                        <item type="DOCUMENT" id="BGD-001" enabled="true" mandatory="false" default="false">
+                            <names>
+                                <name lang="EN">BGD-001 - Background document for the opinion of CoR</name>
+                            </names>
+                            <descriptions>
+                                <description lang="EN">Background document for the opinion of CoR</description>
+                            </descriptions>
+                        </item>
+                    </item>
+                </item>
+            </item>
+        </item>
+    </item>
+    <item type="CATEGORY" id="c4" hidden="true" enabled="true" key="SUPPORTING_DOCUMENTS">
         <names>
             <name lang="EN">Other supporting documents</name>
         </names>

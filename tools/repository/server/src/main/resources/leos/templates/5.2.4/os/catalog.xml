@@ -481,7 +481,7 @@
                     <language lang="EN">English</language>
                     <!--<language lang="FR">Français</language>-->
                 </languages>
-                <item type="DOCUMENT" id="RESPR-001" enabled="true" mandatory="true" default="true">
+                <item type="TEMPLATE" id="RESPR-001" enabled="true" mandatory="true" default="true">
                     <names>
                         <name lang="EN">RESPR-001 - ....</name>
                     </names>

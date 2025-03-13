@@ -758,21 +758,19 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
     }
 
     @Override
-    public Resolution createResolution(String templateId, String path, ResolutionMetadata metadata, String actionMsg, byte[] content) {
-        LOG.trace("Creating Bill... [templateId={}, path={}, metadata={}]", templateId, path, metadata);
-        String ref = generateResolutionReference(content, metadata.getLanguage());
-        metadata = metadata
-                .builder()
-                .withRef(ref)
-                .build();
-        Resolution resolution = leosRepository.createDocument(templateId, path, ref + XML_DOC_EXT, metadata, Resolution.class);
-        LOG.info("Created Resolution document with ref '{}' in path {}", ref, path);
-        byte[] updatedBytes = updateDataInXml((content == null) ? getContent(resolution) : content, metadata);
-        resolution = leosRepository.updateDocument(resolution.getId(), metadata, updatedBytes, VersionType.MINOR, actionMsg, Resolution.class);
-        trackChangesContext.setTrackChangesEnabled(resolution.isTrackChangesEnabled());
-        documentLanguageContext.setDocumentLanguage(resolution.getMetadata().get().getLanguage());
-        return createVersion(resolution.getId(), VersionType.INTERMEDIATE, messageHelper.getMessage("operation.document.created"),
-                Resolution.class);
+    public <D extends LeosDocument> D createDocument(String templateId, String path, LeosMetadata metadata, String actionMsg,
+                                     byte[] content, String ref, Class<? extends D> type) {
+        LOG.trace("Creating document... [templateId={}, path={}, metadata={}]", templateId, path, metadata);
+
+        XmlDocument document = (XmlDocument)leosRepository.createDocument(templateId, path, ref + XML_DOC_EXT, metadata, type);
+        LOG.info("Created document with ref '{}' in path {}", ref, path);
+        byte[] updatedBytes = updateDataInXml((content == null) ? getContent(document) : content, metadata);
+        document = (XmlDocument) leosRepository.updateDocument(document.getId(), metadata, updatedBytes, VersionType.MINOR,
+                actionMsg, type);
+        trackChangesContext.setTrackChangesEnabled(document.isTrackChangesEnabled());
+        documentLanguageContext.setDocumentLanguage(document.getMetadata().get().getLanguage());
+        return createVersion(document.getId(), VersionType.INTERMEDIATE, messageHelper.getMessage("operation.document.created"),
+                type);
     }
 
     @Override
@@ -823,16 +821,10 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
                 comment, type);
     }
 
-    private byte[] updateDataInXml(final byte[] content, ResolutionMetadata metadata) {
+    private byte[] updateDataInXml(final byte[] content, LeosMetadata metadata) {
         documentLanguageContext.setDocumentLanguage(metadata.getLanguage());
         byte[] updatedBytes = xmlNodeProcessor.setValuesInXml(content, createValueMap(metadata),
                 xmlNodeConfigProcessor.getConfig(metadata.getCategory()));
         return xmlContentProcessor.doXMLPostProcessing(updatedBytes);
-    }
-
-    private String generateResolutionReference(byte[] content, String language) {
-        String docName = xmlContentProcessor.getDocReference(content);
-        return docName.concat(DOC_FILE_NAME_SEPARATOR).concat(Cuid.createCuid())
-                .concat(DOC_FILE_NAME_SEPARATOR).concat(language.toLowerCase());
     }
 }

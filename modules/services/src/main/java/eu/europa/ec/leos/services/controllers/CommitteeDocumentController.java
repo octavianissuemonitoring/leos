@@ -8,6 +8,7 @@ import eu.europa.ec.leos.services.api.GenericDocumentTocApiService;
 import eu.europa.ec.leos.services.dto.coedition.CoEditionContext;
 import eu.europa.ec.leos.services.dto.request.SaveIntermediateVersionRequest;
 import eu.europa.ec.leos.services.dto.response.DocumentViewResponse;
+import eu.europa.ec.leos.services.dto.response.SaveElementResponse;
 import eu.europa.ec.leos.services.request.ReplaceAllMatchRequest;
 import eu.europa.ec.leos.services.request.ReplaceMatchRequest;
 import eu.europa.ec.leos.services.request.SaveAfterReplaceRequest;
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -247,7 +249,7 @@ public class CommitteeDocumentController {
     }
 
     @PutMapping(value = "/{documentType}/{documentRef}/element/{elementName}/{elementId}/save-element", produces = MediaType.APPLICATION_JSON_VALUE)
-/*    @ResponseBody
+    @ResponseBody
     @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<Object> saveElement(@PathVariable String documentType,
                                               @PathVariable("documentRef") String documentRef,
@@ -264,11 +266,11 @@ public class CommitteeDocumentController {
                     elementName, elementContent);
             coEditionContext.sendUpdatedElements(documentRef, presenterId, response, null);
             return ResponseEntity.ok(response);
-        } catch (CmisBaseException cmisBaseException) {
-            LOG.error("Error saving element : {} ", cmisBaseException.getMessage());
+        } catch (Exception e) {
+            LOG.error("Error saving element : {} ", e.getMessage());
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
-    }*/
+    }
 
     @GetMapping(value = "/{documentType}/{documentRef}/element/{elementId}/{elementTagName}", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody

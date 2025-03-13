@@ -238,6 +238,38 @@
   </eui-card-header>
 </eui-card>
 
+<!-- SECTION: OPINION DOCUMENTS -->
+<eui-card class="eui-u-mt-s eui-u-mb-l" *ngIf="opinion">
+  <eui-card-header>
+    <eui-card-header-title>
+      <div class="eui-u-display-flex eui-u-flex-row">
+        <app-co-edition-info
+          [isNotTocNodeLevel]="true"
+          *ngIf="coEditionMap"
+          [documentCoEditions]="
+            coEditionMap[opinion?.metadata.internalRef] ?? null
+          "
+        ></app-co-edition-info>
+        <a
+          [routerLink]="['/opinion', opinion.metadata.internalRef]"
+          (click)="$event.preventDefault()"
+        ><strong>{{
+            'page.collection.drafts.opinion' | translate
+          }}</strong></a
+        >
+      </div>
+    </eui-card-header-title>
+    <eui-card-header-subtitle
+      *ngIf="opinion.updatedOn && opinion.updatedBy"
+    >
+      <app-proposal-last-updated-on
+        [date]="opinion.updatedOn"
+        [name]="opinion.updatedBy"
+      ></app-proposal-last-updated-on>
+    </eui-card-header-subtitle>
+  </eui-card-header>
+</eui-card>
+
 <!-- SECTION: LEGAL ACT -->
 <eui-card
         class="eui-u-mt-s eui-u-mb-l"

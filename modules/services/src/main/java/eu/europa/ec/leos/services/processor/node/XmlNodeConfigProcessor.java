@@ -18,6 +18,7 @@ import eu.europa.ec.leos.domain.repository.metadata.AnnexMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.BillMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.ExplanatoryMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.FinancialStatementMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.MemorandumMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.ResolutionMetadata;
@@ -311,7 +312,7 @@ public interface XmlNodeConfigProcessor {
         return keyValueMap;
     }
 
-    static Map<String, String> createValueMap(ResolutionMetadata metadata) {
+    static Map<String, String> createValueMap(LeosMetadata metadata) {
         Map<String, String> keyValueMap = new HashMap<>();
 
         keyValueMap.put(DOC_STAGE_PREFACE, metadata.getStage());

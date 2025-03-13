@@ -115,10 +115,10 @@ public class LeosDocumentExtensions {
                 }
                 break;
             case OPINION:
-                if (type.isAssignableFrom(Resolution.class)) {
+                if (type.isAssignableFrom(Opinion.class)) {
                     leosDocument = (T) toLeosOpinion(document, fetchContent);
                 } else {
-                    throw new IllegalStateException("Incompatible types! [category=" + category + ", mappedType=" + Resolution.class.getSimpleName() + ", wantedType=" + type.getSimpleName() + ']');
+                    throw new IllegalStateException("Incompatible types! [category=" + category + ", mappedType=" + Opinion.class.getSimpleName() + ", wantedType=" + type.getSimpleName() + ']');
                 }
                 break;
             case MEDIA:

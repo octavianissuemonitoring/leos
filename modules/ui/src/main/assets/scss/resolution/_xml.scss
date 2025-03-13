@@ -21,7 +21,7 @@
     @extend %defaultBoxSizing;
     @extend %pageFont;
 
-    doc[name="RES_EESC" i], doc[name="RES_COR" i], doc[name="OPIN_EESC" i], doc[name="OPIN_COR" i] {
+    doc[name="RES_EESC" i], doc[name="RES_COR" i] {
       @extend %xmlCoverPage;
       @extend %xmlSecondPage;
 
@@ -36,7 +36,7 @@
   }
 
   // AKN styles
-  doc[name="RES_EESC" i], doc[name="RES_COR" i], doc[name="OPIN_EESC" i], doc[name="OPIN_COR" i] {
+  doc[name="RES_EESC" i], doc[name="RES_COR" i] {
     @extend %xmlAuthorialNote;
     @extend %elementActions;
     @extend %elementUserCoEdition;
@@ -67,7 +67,7 @@
   }
 
   div.leos-res-view div.leos-doc-content {
-    doc[name="RES_EESC" i], doc[name="RES_COR" i], doc[name="OPIN_EESC" i], doc[name="OPIN_COR" i] {
+    doc[name="RES_EESC" i], doc[name="RES_COR" i] {
       @extend %soft;
     }
   }
