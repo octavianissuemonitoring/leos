@@ -1,6 +1,8 @@
 package eu.europa.ec.leos.domain.vo;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -22,6 +24,8 @@ public class MilestonesVO {
     private Boolean isClone;
     private boolean isContributionChanged;
     private static final DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss").withZone(ZoneId.systemDefault());
+    private String versionLabel;
+
     public MilestonesVO(List<String> titles, Date createdDate, Date updatedDate, String status, String legDocumentName,
             String proposalRef, String documentTitle, String legFileId) {
         this.title = String.join(",", titles);
@@ -70,6 +74,7 @@ public class MilestonesVO {
         return updatedDate;
     }
 
+    @JsonIgnore
     public Date getUpdatedDateAsDate() {
         try {
             return Date.from(LocalDateTime.parse(updatedDate, dateFormat).atZone(ZoneId.systemDefault()).toInstant());
@@ -124,6 +129,14 @@ public class MilestonesVO {
 
     public void setContributionChanged(boolean contributionChanged) {
         isContributionChanged = contributionChanged;
+    }
+
+    public String getVersionLabel() {
+        return versionLabel;
+    }
+
+    public void setVersionLabel(String versionLabel) {
+        this.versionLabel = versionLabel;
     }
 
     @Override
