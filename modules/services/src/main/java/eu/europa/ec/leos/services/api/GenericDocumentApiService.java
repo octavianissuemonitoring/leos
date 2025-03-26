@@ -467,7 +467,7 @@ public class GenericDocumentApiService {
         elementContent = elementProcessor.updateReferences(elementContent, document);
         byte[] newXmlContent = this.elementProcessor.updateElement(document, elementContent, elementName, elementId,
                 true);
-        newXmlContent = this.xmlContentProcessor.doXMLPostProcessingWithoutRef(newXmlContent);
+        newXmlContent = this.xmlContentProcessor.doXMLPostProcessing(newXmlContent);
 
         document = this.leosRepository.updateDocument(
                 document.getId(),
@@ -713,7 +713,7 @@ public class GenericDocumentApiService {
         // we are combining two operations (get toc + get selected element ancestors)
         final Map<String, List<TableOfContentItemVO>> tocItemList = packageService.getTableOfContent(
                 xmlDocument, TocMode.SIMPLIFIED_CLEAN);
-        return new TocAndAncestorsResponse(tocItemList, elementAncestorsIds, messageHelper,
+        return new TocAndAncestorsResponse(tocItemList, this.structureContextProvider.get().getTocItems(), elementAncestorsIds, messageHelper,
                 context.getNumberingConfigs(), xmlDocument.getMetadata().get().getLanguage());
     }
 

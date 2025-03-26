@@ -35,7 +35,7 @@ public class TableOfContentHelperBillProposalTest extends TableOfXmlContentProce
     public void test_buildTableOfContent() {
         byte[] fileContent = TestUtils.getFileContent(FILE_PREFIX + "/bill_basic.xml");
 
-        List<TableOfContentItemVO> xercesTOC = tableOfContentProcessor.buildTableOfContent(BILL, fileContent, TocMode.NOT_SIMPLIFIED);
+        List<TableOfContentItemVO> xercesTOC = tableOfContentProcessor.buildTableOfContent(BILL, fileContent, TocMode.NOT_SIMPLIFIED, true);
         assertThat(xercesTOC, is(notNullValue()));
         assertThat(xercesTOC.size(), is(4));
 
@@ -59,9 +59,7 @@ public class TableOfContentHelperBillProposalTest extends TableOfXmlContentProce
                 )
                 .withChild(TocItemVOBuilder.getBuilder()
                         .withId("cits")
-                        .withTocItem(
-                                StructureConfigUtils.getTocItemByName(tocItems, "citations")
-                        )
+                        .withTocItem("citations")
                         .withChild(
                                 buildSingleTOCVo("cit_1", CITATION, null, null, null, null, "Citation 1 content with newLine")
                         )
@@ -75,9 +73,7 @@ public class TableOfContentHelperBillProposalTest extends TableOfXmlContentProce
                 )
                 .withChild(TocItemVOBuilder.getBuilder()
                         .withId("recs")
-                        .withTocItem(
-                                StructureConfigUtils.getTocItemByName(tocItems, "recitals")
-                        )
+                        .withTocItem("recitals")
                         .withChild(
                                 buildSingleTOCVo("rec_1", RECITAL, null, "(1)", "rec_1_num", null, "Recital 1 content")
                         )
@@ -99,9 +95,7 @@ public class TableOfContentHelperBillProposalTest extends TableOfXmlContentProce
 
         TableOfContentItemVO body = TocItemVOBuilder.getBuilder()
                 .withId("body")
-                .withTocItem(
-                        StructureConfigUtils.getTocItemByName(tocItems, "body")
-                )
+                .withTocItem("body")
                 .withContent("")
                 .withChild(TocItemVOBuilder.getBuilder()
                         .withId("akn_part_htJBP6")
@@ -140,9 +134,7 @@ public class TableOfContentHelperBillProposalTest extends TableOfXmlContentProce
     private TableOfContentItemVO buildSingleTOCVo(String id, String aknTag, String heading, String number, String numberId, String origin, String content) {
         return TocItemVOBuilder.getBuilder()
                 .withId(id)
-                .withTocItem(
-                        StructureConfigUtils.getTocItemByName(tocItems, aknTag)
-                )
+                .withTocItem(aknTag)
                 .withContent(content)
                 .withHeading(heading)
                 .withNumber(number)

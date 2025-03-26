@@ -107,10 +107,6 @@ public interface XmlContentProcessor {
 
     Pair<byte[], List<Element>> updateReferences(byte[] xmlContent) throws Exception;
 
-    byte[] doXMLPostProcessingWithoutRef(byte[] xmlContent);
-
-    void doXMLPostProcessingWithoutRef(Document document);
-
     Pair<byte[], String> updateSoftMovedElement(byte[] xmlContent, String elementContent);
 
     byte[] applyMoveActionOnElement(byte[] xmlContent, String elementId, boolean accept);

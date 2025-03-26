@@ -46,7 +46,7 @@ import {
   checkIfConfirmDeletion,
   convertArticle,
   findNodeById,
-  getNumberingTypeByLanguage,
+  getNumberingTypeByLanguage, getNumberingTypeByLanguageFromTocItem, getTocItemByName,
   isDeletableItem,
   isDeletedItem,
   isMoveToItem,
@@ -118,7 +118,7 @@ export abstract class TocInlineEditMenuService implements OnDestroy {
 
   public getDisplayableTocItem(tocItem: TocItem): string {
     if (
-      getNumberingTypeByLanguage(tocItem, this.documentConfig.langGroup) ===
+      getNumberingTypeByLanguageFromTocItem(tocItem, this.documentConfig.langGroup) ===
       BULLET_NUM
     ) {
       return this.translateService.instant('toc.item.type.bullet');
@@ -193,18 +193,18 @@ export abstract class TocInlineEditMenuService implements OnDestroy {
         ? this.flatten(
             initialToc.filter(
               (obj) =>
-                obj.tocItem.aknTag === 'BODY' ||
-                obj.tocItem.aknTag === MAIN_BODY,
+                obj.tagName === 'BODY' ||
+                obj.tagName === MAIN_BODY,
             )[0].childItems,
-          ).filter((obj) => obj.tocItem.aknTag === node.tocItem.aknTag)
+          ).filter((obj) => obj.tagName === node.tagName)
         : null;
     const toc = this.tocService.getCurrentToc();
     const chapterTocVos = this.flatten(
       toc.filter(
         (obj) =>
-          obj.tocItem.aknTag === 'BODY' || obj.tocItem.aknTag === MAIN_BODY,
+          obj.tagName === 'BODY' || obj.tagName === MAIN_BODY,
       )[0].childItems,
-    ).filter((obj) => obj.tocItem.aknTag === node.tocItem.aknTag);
+    ).filter((obj) => obj.tagName === node.tagName);
     const itemWithNumType =
       chapterTocVos != null
         ? chapterTocVos.find((value) => value.numberingType != null)
@@ -232,7 +232,7 @@ export abstract class TocInlineEditMenuService implements OnDestroy {
             'toc.edit.window.item.regular.chapter.num.roman',
           ),
           disabled:
-            node.tocItem.aknTag === 'CHAPTER' &&
+            node.tagName === 'CHAPTER' &&
             node.numberingType === 'ROMAN_UPPER',
           command: () =>
             this.handleHighSubdivChangeNumbering(
@@ -249,7 +249,7 @@ export abstract class TocInlineEditMenuService implements OnDestroy {
             'toc.edit.window.item.regular.chapter.num.arabic',
           ),
           disabled:
-            node.tocItem.aknTag === 'CHAPTER' &&
+            node.tagName === 'CHAPTER' &&
             node.numberingType === 'HIGHER_ELEMENT_NUM',
           command: () =>
             this.handleHighSubdivChangeNumbering(
@@ -283,12 +283,13 @@ export abstract class TocInlineEditMenuService implements OnDestroy {
     const currentType = selectedNode.tocItemType;
     const originalType = selectedNode.originalTocItemType;
     // Get the maxDepth for list
-    const parser = new DOMParser();
+    /*const parser = new DOMParser();
     const xmlDoc = parser.parseFromString(
       selectedNode.node.toString(),
       'application/xml',
     );
-    const currentMaxDepth = this.getMaxDepth(xmlDoc);
+    const currentMaxDepth = this.getMaxDepth(xmlDoc);*/
+    const currentMaxDepth = selectedNode.itemDepth;
     const pointConfig = this.documentConfig.numberingConfig.find(
       (obj) =>
         (newType.toUpperCase() === 'REGULAR'
@@ -397,9 +398,10 @@ export abstract class TocInlineEditMenuService implements OnDestroy {
   }
 
   private buildItemNameItem(node: TableOfContentItemVO): DropdownModel {
+    const tocItem: TocItem = getTocItemByName(this.tocService.getCurrentTocItems(), node.tagName);
     return {
       id: ITEM_NAME_ACTION_ID,
-      label: this.getDisplayableTocItem(node.tocItem),
+      label: this.getDisplayableTocItem(tocItem),
       disabled: true,
     };
   }
@@ -416,8 +418,9 @@ export abstract class TocInlineEditMenuService implements OnDestroy {
   private isDeleteButtonDisabled(node: TableOfContentItemVO) {
     const toc = this.tocService.getCurrentToc();
     const deletedItem = isDeletedItem(node) || isMoveToItem(node);
+    const tocItem: TocItem = getTocItemByName(this.tocService.getCurrentTocItems(), node.tagName);
     let isDeleteDisabled = (
-      node.tocItem.deletable &&
+      tocItem.deletable &&
       (deletedItem ? isUndeletableItem(toc, node) : isDeletableItem(toc, node))
     );
     isDeleteDisabled &&= !this.isNodeCoEdited(node);
@@ -567,11 +570,11 @@ export abstract class TocInlineEditMenuService implements OnDestroy {
       nodeTarget,
       nodeDragged,
       [nodeDragged.id],
-      nodeDragged.tocItem.aknTag,
+      nodeDragged.tagName,
       nodeTarget.id,
-      nodeTarget.tocItem.aknTag,
+      nodeTarget.tagName,
       parentNode.id,
-      parentNode.tocItem.aknTag,
+      parentNode.tagName,
       position,
       category,
       ref,

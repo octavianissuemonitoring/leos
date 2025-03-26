@@ -99,7 +99,7 @@ public class ExplanatoryProcessorImpl implements ExplanatoryProcessor {
                 throw new UnsupportedOperationException("Unsupported operation for tag: " + tagName);
         }
 
-        updatedContent = xmlContentProcessor.doXMLPostProcessingWithoutRef(updatedContent);
+        updatedContent = xmlContentProcessor.doXMLPostProcessing(updatedContent);
         return updatedContent;
     }
 
@@ -149,7 +149,7 @@ public class ExplanatoryProcessorImpl implements ExplanatoryProcessor {
         documentLanguageContext.setDocumentLanguage(language);
         if (xmlContentProcessor.needsToBeIndented(elementFragment)) {
             byte[] contentBytes = getContent(document);
-            List<TableOfContentItemVO> toc = tableOfContentProcessor.buildTableOfContent(DOC, contentBytes, TocMode.RAW);
+            List<TableOfContentItemVO> toc = tableOfContentProcessor.buildTableOfContent(DOC, contentBytes, TocMode.RAW, true);
             updatedContent = xmlContentProcessor.indentElement(contentBytes, tagName, elementId, elementFragment, toc);
         } else {
             updatedContent = elementProcessor.updateElement(document, elementFragment, tagName, elementId, false);
@@ -179,7 +179,7 @@ public class ExplanatoryProcessorImpl implements ExplanatoryProcessor {
         } else if (tagName.equals(ARTICLE)) {
             xmlContent = numberService.renumberArticles(xmlContent);
         }
-        return xmlContentProcessor.doXMLPostProcessingWithoutRef(xmlContent);
+        return xmlContentProcessor.doXMLPostProcessing(xmlContent);
     }
 
     private boolean hasDepth(String tagName) {

@@ -67,19 +67,19 @@ public class FinancialStatementProcessorImpl implements FinancialStatementProces
         Validate.notNull(elementFragment, "Element Fragment is required.");
         byte[] updatedContent = elementProcessor.updateElement(document, elementFragment, elementName, elementId, true);
 
-        return xmlContentProcessor.doXMLPostProcessingWithoutRef(updatedContent);
+        return xmlContentProcessor.doXMLPostProcessing(updatedContent);
     }
 
     @Override
     public byte[] repeatElement(FinancialStatement document, String idAttributeValue, boolean before) {
         byte[] updateContent = xmlContentProcessor.repeatElement(getContent(document), idAttributeValue, before, document.isTrackChangesEnabled());
-        return xmlContentProcessor.doXMLPostProcessingWithoutRef(updateContent);
+        return xmlContentProcessor.doXMLPostProcessing(updateContent);
     }
 
     @Override
     public byte[] repeatGroup(FinancialStatement document, String idAttributeValue, boolean before) {
         byte[] updateContent = xmlContentProcessor.repeatGroup(getContent(document), idAttributeValue, before, document.isTrackChangesEnabled());
-        return xmlContentProcessor.doXMLPostProcessingWithoutRef(updateContent);
+        return xmlContentProcessor.doXMLPostProcessing(updateContent);
     }
 
     @Override
@@ -108,7 +108,7 @@ public class FinancialStatementProcessorImpl implements FinancialStatementProces
             default:
                 throw new UnsupportedOperationException("Unsupported operation for tag: " + tagName);
         }
-        return xmlContentProcessor.doXMLPostProcessingWithoutRef(updatedContent);
+        return xmlContentProcessor.doXMLPostProcessing(updatedContent);
     }
 
     @Override
@@ -136,7 +136,7 @@ public class FinancialStatementProcessorImpl implements FinancialStatementProces
         } else {
             throw new UnsupportedOperationException("Unsupported operation for tag: " + tagName);
         }
-        return xmlContentProcessor.doXMLPostProcessingWithoutRef(updatedContent);
+        return xmlContentProcessor.doXMLPostProcessing(updatedContent);
     }
 
     private String convertToSubparagraph(Element contentElement, String template) {
@@ -161,7 +161,7 @@ public class FinancialStatementProcessorImpl implements FinancialStatementProces
         byte[] contentBytes = getContent(document);
         byte[] updatedContent = xmlContentProcessor.mergeElement(contentBytes, elementContent, elementName, elementId);
         if (updatedContent != null) {
-            updatedContent = xmlContentProcessor.doXMLPostProcessingWithoutRef(updatedContent);
+            updatedContent = xmlContentProcessor.doXMLPostProcessing(updatedContent);
         }
         return updatedContent;
     }

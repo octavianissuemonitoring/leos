@@ -667,14 +667,14 @@ define(function leosCrossReferenceDialog(require) {
             var that = this;
             var treePath = "";
             selectedNodes.forEach(function(node, index, nodes) {
-                var typeName = (node.original.number != null) ? that.getAknTagDescription(node.original.tocItem.aknTag) + " " + node.original.number : that.getAknTagDescription(node.original.tocItem.aknTag);
+                var typeName = (node.original.number != null) ? that.getAknTagDescription(node.original.tocItemInfo.aknTag) + " " + node.original.number : that.getAknTagDescription(node.original.tocItemInfo.aknTag);
                 treePath += typeName + (index < (nodes.length - 1) ? " - " : "");
             });
             return treePath;
         },
         populateContent: function populateContent(selectedNode, nbrOfSelectedNodes) {
             var higherElements = ["part", "title", "chapter", "section"];
-            var selectedNodeTypeName = selectedNode.original.tocItem.aknTag;
+            var selectedNodeTypeName = selectedNode.original.tocItemInfo.aknTag;
             if (this.contentRequired() && (nbrOfSelectedNodes === 1) && higherElements.indexOf(selectedNodeTypeName) === -1) {
                 var that = this;
                 this.editor.fire("requestElement", {

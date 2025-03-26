@@ -75,8 +75,8 @@ export class TableOfContentService {
         filter(Boolean),
         switchMap((options) => {
           if (!this.blockReloadOfToc) {
-            const toc = this.getToc(options.ref, options.category);
             const tocItems = this.getTocItems(options.ref, options.category);
+            const toc = this.getToc(options.ref, options.category);
 
             return toc.pipe(
               switchMap((tocResult) =>
@@ -104,9 +104,9 @@ export class TableOfContentService {
         }),
       )
       .subscribe(([tocResult, validationResult, tocItems]) => {
+        this.tocItemsBS.next(tocItems);
         this.tocBS.next(tocResult);
         this.tocValidationBS.next(validationResult);
-        this.tocItemsBS.next(tocItems);
       });
 
   }

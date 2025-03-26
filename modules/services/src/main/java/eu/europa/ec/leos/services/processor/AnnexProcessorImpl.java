@@ -145,7 +145,7 @@ class AnnexProcessorImpl implements AnnexProcessor {
                 throw new UnsupportedOperationException("Unsupported operation for tag: " + tagName);
         }
 
-        updatedContent = xmlContentProcessor.doXMLPostProcessingWithoutRef(updatedContent);
+        updatedContent = xmlContentProcessor.doXMLPostProcessing(updatedContent);
         return updatedContent;
     }
 
@@ -200,7 +200,7 @@ class AnnexProcessorImpl implements AnnexProcessor {
                 throw new UnsupportedOperationException("Unsupported operation for tag: " + tagName);
         }
 
-        updatedContent = xmlContentProcessor.doXMLPostProcessingWithoutRef(updatedContent);
+        updatedContent = xmlContentProcessor.doXMLPostProcessing(updatedContent);
         return updatedContent;
     }
 
@@ -228,7 +228,7 @@ class AnnexProcessorImpl implements AnnexProcessor {
         documentLanguageContext.setDocumentLanguage(language);
         if (xmlContentProcessor.needsToBeIndented(elementFragment)) {
             byte[] contentBytes = getContent(annex);
-            List<TableOfContentItemVO> toc = tableOfContentProcessor.buildTableOfContent(DOC, contentBytes, TocMode.RAW);
+            List<TableOfContentItemVO> toc = tableOfContentProcessor.buildTableOfContent(DOC, contentBytes, TocMode.RAW, true);
             updatedContent = xmlContentProcessor.indentElement(contentBytes, tagName, elementId, elementFragment, toc);
         } else {
             updatedContent = elementProcessor.updateElement(annex, elementFragment, tagName, elementId, false);
@@ -280,7 +280,7 @@ class AnnexProcessorImpl implements AnnexProcessor {
                 xmlContent = numberService.renumberLevel(xmlContent);
                 break;
         }
-        return xmlContentProcessor.doXMLPostProcessingWithoutRef(xmlContent);
+        return xmlContentProcessor.doXMLPostProcessing(xmlContent);
     }
 
     private boolean hasDepth(String tagName) {
@@ -336,7 +336,7 @@ class AnnexProcessorImpl implements AnnexProcessor {
         final byte[] contentBytes = getContent(document);
         byte[] updatedContent = xmlContentProcessor.mergeElement(contentBytes, elementContent, elementName, elementId);
         if (updatedContent != null) {
-            updatedContent = xmlContentProcessor.doXMLPostProcessingWithoutRef(updatedContent);
+            updatedContent = xmlContentProcessor.doXMLPostProcessing(updatedContent);
         }
         return updatedContent;
     }

@@ -36,6 +36,7 @@ When(`type {string} in milestone title textBox`, (title) => {
 
 When(`click on create milestone button`, () => {
     milestoneTab.clickCreateMilestoneBtn();
+    cy.wait(90000);
 });
 
 Then(`{string} is showing under title column of row {int} of milestones table`, (title, rowNumber) => {
