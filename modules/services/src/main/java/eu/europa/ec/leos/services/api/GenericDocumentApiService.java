@@ -2,6 +2,7 @@ package eu.europa.ec.leos.services.api;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.sun.istack.NotNull;
+import eu.europa.ec.leos.domain.common.TocMode;
 import eu.europa.ec.leos.domain.repository.LeosCategoryClass;
 import eu.europa.ec.leos.domain.repository.common.VersionType;
 import eu.europa.ec.leos.domain.repository.document.LeosDocument;
@@ -9,6 +10,7 @@ import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.vo.SearchMatchVO;
 import eu.europa.ec.leos.model.action.VersionVO;
+import eu.europa.ec.leos.services.dto.request.Position;
 import eu.europa.ec.leos.services.dto.response.DocumentViewResponse;
 import eu.europa.ec.leos.services.dto.response.SaveElementResponse;
 import eu.europa.ec.leos.services.dto.response.TocAndAncestorsResponse;
@@ -144,4 +146,9 @@ public interface GenericDocumentApiService {
                                     String elementId,
                                     String elementName,
                                     String elementContent) throws Exception;
+
+    XmlDocument saveToC(String documentRef, List<TableOfContentItemVO> toc, TocMode tocMode);
+
+    DocumentViewResponse insertElement(String documentRef, String elementName, String elementId,
+                                              Position position);
 }

@@ -1,17 +1,20 @@
 package eu.europa.ec.leos.services.controllers;
 
 import eu.europa.ec.leos.domain.common.TocMode;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.domain.vo.SearchMatchVO;
 import eu.europa.ec.leos.model.action.VersionVO;
 import eu.europa.ec.leos.services.api.GenericDocumentApiService;
 import eu.europa.ec.leos.services.api.GenericDocumentTocApiService;
 import eu.europa.ec.leos.services.dto.coedition.CoEditionContext;
+import eu.europa.ec.leos.services.dto.request.InsertElementRequest;
 import eu.europa.ec.leos.services.dto.request.SaveIntermediateVersionRequest;
 import eu.europa.ec.leos.services.dto.response.DocumentViewResponse;
 import eu.europa.ec.leos.services.dto.response.SaveElementResponse;
 import eu.europa.ec.leos.services.request.ReplaceAllMatchRequest;
 import eu.europa.ec.leos.services.request.ReplaceMatchRequest;
 import eu.europa.ec.leos.services.request.SaveAfterReplaceRequest;
+import eu.europa.ec.leos.services.request.SaveTocRequestEvent;
 import eu.europa.ec.leos.services.response.DocumentConfigResponse;
 import eu.europa.ec.leos.services.response.EditElementResponse;
 import eu.europa.ec.leos.vo.structure.TocItem;
@@ -352,7 +355,8 @@ public class CommitteeDocumentController {
         }
     }*/
 
-/*    @PutMapping(value = "/{documentType}/{documentRef}/element/{elementName}/{elementId}/insert-element", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(value = "/{documentType}/{documentRef}/element/{elementName}/{elementId}/insert-element",
+            produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Object> insertElement(@PathVariable("documentRef") String documentRef,
                                                 @PathVariable("elementName") String elementName,
@@ -362,13 +366,14 @@ public class CommitteeDocumentController {
             documentRef = encodeParam(documentRef);
             elementName = encodeParam(elementName);
             elementId = encodeParam(elementId);
-            DocumentViewResponse bill = this.financialStatementApiService.insertElement(documentRef, elementName, elementId, request.getPosition());
-            return ResponseEntity.ok().body(bill);
+            DocumentViewResponse document = this.genericDocumentApiService.insertElement(documentRef, elementName,
+                    elementId, request.getPosition());
+            return ResponseEntity.ok().body(document);
         } catch (Exception e) {
-            LOG.error("Error occurred while getting financial statement element - " + e.getMessage());
-            return new ResponseEntity<>("Unexpected error occurred while inserting financial statement element", HttpStatus.INTERNAL_SERVER_ERROR);
+            LOG.error("Error occurred while getting element - " + e.getMessage());
+            return new ResponseEntity<>("Unexpected error occurred while inserting element", HttpStatus.INTERNAL_SERVER_ERROR);
         }
-    }*/
+    }
 
     @PutMapping(value = "/{documentType}/{documentRef}/replace-one", produces = MediaType.TEXT_XML_VALUE)
     @ResponseBody
@@ -487,19 +492,20 @@ public class CommitteeDocumentController {
         }
     }*/
 
-/*    @PostMapping(value = "/{documentType}/{documentRef}/save-toc", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = "/{documentType}/{documentRef}/save-toc", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Object> saveToc(@PathVariable("documentRef") String documentRef,
-                                          @RequestBody SaveTocRequestEvent saveTocRequestEvent
-    ) {
+                                          @RequestBody SaveTocRequestEvent saveTocRequestEvent) {
         try {
             documentRef = encodeParam(documentRef);
-            List<TableOfContentItemVO> toc = this.billApiService.saveToC(documentRef,
+            XmlDocument document = this.genericDocumentApiService.saveToC(documentRef,
                     saveTocRequestEvent.getTableOfContentItemVOs(), TocMode.NOT_SIMPLIFIED);
+            List<TableOfContentItemVO> toc = this.genericDocumentTocApiService.getTableOfContent(document.getMetadata().get().getRef(),
+                    TocMode.NOT_SIMPLIFIED);
             return ResponseEntity.ok().body(toc);
         } catch (Exception e) {
             LOG.error("Error occurred while saving toc - " + e.getMessage());
             return new ResponseEntity<>("Unexpected error occurred while saving toc recent", HttpStatus.INTERNAL_SERVER_ERROR);
         }
-    }*/
+    }
 }

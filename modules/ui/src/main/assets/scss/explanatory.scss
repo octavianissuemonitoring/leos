@@ -44,10 +44,10 @@
 @import 'explanatory/modules/levelNumber';
 @import 'explanatory/modules/level';
 @import 'explanatory/modules/levelSubParagraph';
-@import 'explanatory/modules/crossHeading';
-@import 'explanatory/modules/crossHeadingNumber';
-@import 'explanatory/modules/division';
-@import 'explanatory/modules/divisionNumber';
+@import 'shared/crossHeading';
+@import 'shared/crossHeadingNumber';
+@import 'shared/division';
+@import 'shared/divisionNumber';
 @import 'explanatory/editor';
 @import 'explanatory/xml';
 

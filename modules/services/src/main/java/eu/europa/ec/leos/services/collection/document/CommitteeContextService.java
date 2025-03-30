@@ -16,9 +16,12 @@ package eu.europa.ec.leos.services.collection.document;
 import cool.graph.cuid.Cuid;
 import eu.europa.ec.leos.domain.repository.Content;
 import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.document.Annex;
 import eu.europa.ec.leos.domain.repository.document.Opinion;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
 import eu.europa.ec.leos.domain.repository.document.Resolution;
+import eu.europa.ec.leos.domain.repository.document.XmlDocument;
+import eu.europa.ec.leos.domain.repository.metadata.AnnexMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.OpinionMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.ResolutionMetadata;
 import eu.europa.ec.leos.i18n.MessageHelper;
@@ -72,6 +75,7 @@ public class CommitteeContextService {
     private LeosPackage leosPackage = null;
     private Resolution resolution;
     private Opinion opinion;
+    private Annex bgd;
     private String versionComment;
     private String milestoneComment;
     private String purpose = null;
@@ -126,6 +130,12 @@ public class CommitteeContextService {
         Validate.notNull(opinion, DOCUMENT_TEMPLATE_IS_REQUIRED);
         LOG.trace("Using Opinion template... [id={}, name={}]", opinion.getId(), opinion.getName());
         this.opinion = opinion;
+    }
+
+    public void useBGDTemplate(Annex bgd) {
+        Validate.notNull(bgd, DOCUMENT_TEMPLATE_IS_REQUIRED);
+        LOG.trace("Using BGD template... [id={}, name={}]", bgd.getId(), bgd.getName());
+        this.bgd = bgd;
     }
 
     public void useActionMessage(ContextActionService action, String actionMsg) {
@@ -199,7 +209,7 @@ public class CommitteeContextService {
         Validate.isTrue(metadataOption.isDefined(), DOCUMENT_METADATA_IS_REQUIRED);
         Validate.notNull(purpose, DOCUMENT_PURPOSE_IS_REQUIRED);
 
-        String ref = generateDocumentReference(getOpinionContent(opinion), metadataOption.get().getLanguage());
+        String ref = generateDocumentReference(getContent(opinion), metadataOption.get().getLanguage());
         OpinionMetadata metadata = metadataOption.get()
                 .builder()
                 .withPurpose(purpose)
@@ -209,8 +219,31 @@ public class CommitteeContextService {
 
         Opinion opinionCreated = documentApiService.createDocument(opinion.getId(), leosPackage.getPath(), metadata,
                 actionMsgMap.get(ContextActionService.METADATA_UPDATED),
-                getOpinionContent(opinion), ref, Opinion.class);
+                getContent(opinion), ref, Opinion.class);
         return opinionCreated;
+    }
+
+    public Annex executeCreateBackgroundDocument() {
+        LOG.trace("Executing 'Create BGD' use case...");
+        Validate.notNull(leosPackage, DOCUMENT_PACKAGE_IS_REQUIRED);
+        Validate.notNull(bgd, DOCUMENT_TEMPLATE_IS_REQUIRED);
+
+        Option<AnnexMetadata> metadataOption = bgd.getMetadata();
+        Validate.isTrue(metadataOption.isDefined(), DOCUMENT_METADATA_IS_REQUIRED);
+        Validate.notNull(purpose, DOCUMENT_PURPOSE_IS_REQUIRED);
+
+        String ref = generateDocumentReference(getContent(bgd), metadataOption.get().getLanguage());
+        AnnexMetadata metadata = metadataOption.get()
+                .builder()
+                .withPurpose(purpose)
+                .withPackageRef(packageRef)
+                .withRef(ref)
+                .build();
+
+        Annex annexCreated = documentApiService.createDocument(bgd.getId(), leosPackage.getPath(), metadata,
+                actionMsgMap.get(ContextActionService.METADATA_UPDATED),
+                getContent(bgd), ref, Annex.class);
+        return annexCreated;
     }
 
 /*    public void executeUpdateResolution() {
@@ -266,6 +299,11 @@ public class CommitteeContextService {
 
     private byte[] getOpinionContent(Opinion opinion) {
         final Content content = opinion.getContent().getOrError(() -> "Opinion content is required!");
+        return content.getSource().getBytes();
+    }
+
+    private byte[] getContent(XmlDocument document) {
+        final Content content = document.getContent().getOrError(() -> "Document content is required!");
         return content.getSource().getBytes();
     }
 

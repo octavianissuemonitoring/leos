@@ -62,6 +62,10 @@
     @extend %xmlReference;
     @extend %xmlChangeDetails;
     @extend %xmlTrackChanges;
+    @extend %xmlCrossHeading;
+    @extend %xmlCrossHeadingNumber;
+    @extend %xmlDivision;
+
     @include editor;
     display: block;
   }

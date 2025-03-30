@@ -19,6 +19,7 @@ import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.integration.rest.UserJSON;
 import eu.europa.ec.leos.model.action.VersionVO;
 import eu.europa.ec.leos.model.user.User;
+import eu.europa.ec.leos.model.xml.Element;
 import eu.europa.ec.leos.repository.LeosRepository;
 import eu.europa.ec.leos.repository.store.PackageRepository;
 import eu.europa.ec.leos.security.LeosPermission;
@@ -31,6 +32,7 @@ import eu.europa.ec.leos.services.document.DocumentContentService;
 import eu.europa.ec.leos.services.document.ProposalService;
 import eu.europa.ec.leos.services.document.util.DocumentVOProvider;
 import eu.europa.ec.leos.services.document.util.DocumentViewService;
+import eu.europa.ec.leos.services.dto.request.Position;
 import eu.europa.ec.leos.services.dto.response.DocumentViewResponse;
 import eu.europa.ec.leos.services.dto.response.SaveElementResponse;
 import eu.europa.ec.leos.services.dto.response.TocAndAncestorsResponse;
@@ -42,6 +44,7 @@ import eu.europa.ec.leos.services.export.ExportOptions;
 import eu.europa.ec.leos.services.export.ExportService;
 import eu.europa.ec.leos.services.export.ExportVersions;
 import eu.europa.ec.leos.services.export.FileHelper;
+import eu.europa.ec.leos.services.numbering.NumberService;
 import eu.europa.ec.leos.services.processor.ElementProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor;
@@ -102,7 +105,20 @@ import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
+import static eu.europa.ec.leos.services.processor.content.TableOfContentProcessor.getTagValueFromTocItemVo;
 import static eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor.createValueMap;
+import static eu.europa.ec.leos.services.support.XmlHelper.ARTICLE;
+import static eu.europa.ec.leos.services.support.XmlHelper.BLOCK;
+import static eu.europa.ec.leos.services.support.XmlHelper.CONTENT;
+import static eu.europa.ec.leos.services.support.XmlHelper.CROSSHEADING;
+import static eu.europa.ec.leos.services.support.XmlHelper.INDENT;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEVEL;
+import static eu.europa.ec.leos.services.support.XmlHelper.LIST;
+import static eu.europa.ec.leos.services.support.XmlHelper.MAIN_BODY;
+import static eu.europa.ec.leos.services.support.XmlHelper.PARAGRAPH;
+import static eu.europa.ec.leos.services.support.XmlHelper.POINT;
+import static eu.europa.ec.leos.services.support.XmlHelper.SUBPARAGRAPH;
+import static eu.europa.ec.leos.services.support.XmlHelper.SUBPOINT;
 import static eu.europa.ec.leos.services.support.XmlHelper.XML_DOC_EXT;
 
 @Service
@@ -125,6 +141,7 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
     private final TemplateConfigurationService templateConfigurationService;
     private final SearchService searchService;
     private final DocumentViewService documentViewService;
+    protected final NumberService numberService;
     private final Provider<StructureContext> structureContextProvider;
     private final Provider<CloneContext> cloneContextProvider;
     private final SecurityContext securityContext;
@@ -173,9 +190,9 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
                                          @NotNull TokenService tokenService,
                                          @NotNull ProfileService profileService,
                                          @NotNull Provider<StructureContext> structureContext,
-                                         @NotNull TrackChangesContext trackChangesContext) {
+                                         @NotNull TrackChangesContext trackChangesContext,
+                                         @NotNull NumberService numberService) {
         this.packageRepository = Objects.requireNonNull(packageRepository);
-        ;
         this.leosRepository = Objects.requireNonNull(leosRepository);
         this.elementProcessor = Objects.requireNonNull(elementProcessor);
         this.xmlContentProcessor = Objects.requireNonNull(xmlContentProcessor);
@@ -205,6 +222,7 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
         this.profileService = profileService;
         this.structureContext = structureContext;
         this.trackChangesContext = trackChangesContext;
+        this.numberService = numberService;
     }
 
     @Override
@@ -783,8 +801,6 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
         return templateConfigurationService.getTemplateConfiguration(xmlDocument.getMetadata().get().getDocTemplate());
     }
 
-    // -------------- ELEMENT METHODS
-    // This will work only for Financial Statement
     @Override
     public SaveElementResponse saveElement(String documentRef,
                                            String elementId,
@@ -815,6 +831,54 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
         return new SaveElementResponse(elementId, elementName, newContent);
     }
 
+    @Override
+    public XmlDocument saveToC(String documentRef, List<TableOfContentItemVO> toc, TocMode tocMode) {
+        XmlDocument document = this.findDocumentByRef(documentRef);
+        User user = securityContext.getUser();
+        StructureContext structure = this.getStructureContext();
+        structure.useDocumentTemplate(this.getDocTemplate(document));
+        this.populateCloneProposalMetadata(document);
+        setBlockOrCrossHeading(toc);
+        XmlDocument updatedDocument = this.saveTableOfContent(document, toc,
+                messageHelper.getMessage("operation.toc.updated"), user);
+        documentViewService.updateProposalAsync(updatedDocument);
+        return updatedDocument;
+    }
+
+    @Override
+    public DocumentViewResponse insertElement(String documentRef, String elementName, String elementId, Position position) {
+        XmlDocument document = this.findDocumentByRef(documentRef);
+        StructureContext structure = this.getStructureContext();
+        structure.useDocumentTemplate(this.getDocTemplate(document));
+        populateCloneProposalMetadata(document);
+        final String title = messageHelper.getMessage("operation.element.inserted",
+                org.apache.commons.lang3.StringUtils.capitalize(elementName));
+        byte[] updatedXmlContent = this.insertTemplateElement(document, elementId, elementName,
+                position.equals(Position.BEFORE));
+        document = leosRepository.updateDocument(document.getId(), document.getMetadata().get(),
+                updatedXmlContent, VersionType.MINOR, title, XmlDocument.class);
+
+        return documentViewService.updateDocumentView(document);
+    }
+
+    private XmlDocument saveTableOfContent(XmlDocument document, List<TableOfContentItemVO> tocList, String actionMsg, User user) {
+        Validate.notNull(document, "document is required");
+        Validate.notNull(tocList, "Table of content list is required");
+        byte[] newXmlContent;
+        String language = document.getMetadata().get().getLanguage();
+        documentLanguageContext.setDocumentLanguage(language);
+
+        newXmlContent = xmlContentProcessor.createDocumentContentWithNewTocList(tocList, getContent(document), user,
+                document.isTrackChangesEnabled());
+        newXmlContent = numberService.renumberLevel(newXmlContent);
+        newXmlContent = numberService.renumberParagraph(newXmlContent);
+        newXmlContent = numberService.renumberHigherSubDivisions(newXmlContent, tocList);
+        newXmlContent = xmlContentProcessor.doXMLPostProcessing(newXmlContent);
+
+        return this.leosRepository.updateDocument(document.getId(), document.getMetadata().get(), newXmlContent,
+                VersionType.MINOR, actionMsg, XmlDocument.class);
+    }
+
     private <D extends LeosDocument> D createVersion(String id, VersionType versionType, String comment, Class<? extends D> type) {
         LOG.trace("Creating document version... [id={}, versionType={}, comment={}]", id, versionType, comment);
         XmlDocument xmlDocument = findDocumentById(id);
@@ -830,5 +894,122 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
         byte[] updatedBytes = xmlNodeProcessor.setValuesInXml(content, createValueMap(metadata),
                 xmlNodeConfigProcessor.getConfig(metadata.getCategory()));
         return xmlContentProcessor.doXMLPostProcessing(updatedBytes);
+    }
+
+    private byte[] insertTemplateElement(XmlDocument document, String elementId, String tagName, boolean before) {
+        Validate.notNull(document, "Document is required.");
+        Validate.notNull(elementId, "Element id is required.");
+
+        Element parentElement;
+        String template;
+        byte[] updatedContent;
+        List<TocItem> items = structureContextProvider.get().getTocItems();
+        String language = document.getMetadata().get().getLanguage();
+        documentLanguageContext.setDocumentLanguage(language);
+        switch (tagName) {
+            case LEVEL:
+                template = XmlHelper.getTemplate(StructureConfigUtils.getTocItemByNameOrThrow(items, LEVEL), StructureConfigUtils.HASH_NUM_VALUE, messageHelper);
+                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), template, tagName, elementId, before, document.isTrackChangesEnabled());
+                updatedContent = xmlContentProcessor.insertDepthAttribute(updatedContent, tagName, elementId);
+                updatedContent = numberService.renumberLevel(updatedContent);
+                break;
+            case ARTICLE:
+                template = XmlHelper.getTemplate(StructureConfigUtils.getTocItemByNameOrThrow(items, ARTICLE), StructureConfigUtils.HASH_NUM_VALUE, "Article heading...", messageHelper);
+                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), template, tagName, elementId, before, document.isTrackChangesEnabled());
+                updatedContent = numberService.renumberArticles(updatedContent);
+                break;
+            case PARAGRAPH:
+                template = XmlHelper.getTemplate(StructureConfigUtils.getTocItemByNameOrThrow(items, tagName), messageHelper);
+                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), template, tagName, elementId, before, document.isTrackChangesEnabled());
+                break;
+            case SUBPARAGRAPH:
+                parentElement = getParentElementForSubParagraph(document, elementId);
+                if (isFirstSubParagraph(document, parentElement.getElementId(), parentElement.getElementTagName(), elementId)) {
+                    updatedContent = insertTemplateElement(document, parentElement.getElementId(), parentElement.getElementTagName(), before);
+                } else if (Arrays.asList(POINT, INDENT).contains(parentElement.getElementTagName())) {
+                    updatedContent = insertTemplateElement(document, parentElement.getElementId(), parentElement.getElementTagName(), before);
+                } else if (!Arrays.asList(PARAGRAPH).contains(parentElement.getElementTagName())) {
+                    template = XmlHelper.getTemplate(StructureConfigUtils.getTocItemByNameOrThrow(items, SUBPARAGRAPH), messageHelper);
+                    updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), template, tagName, elementId, before, document.isTrackChangesEnabled());
+                } else {
+                    throw new UnsupportedOperationException("Unsupported operation for tag: " + tagName);
+                }
+                break;
+            case POINT:
+            case INDENT:
+                template = XmlHelper.getTemplate(StructureConfigUtils.getTocItemByNameOrThrow(items, tagName), StructureConfigUtils.HASH_NUM_VALUE, messageHelper);
+                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), template, tagName, elementId, before, document.isTrackChangesEnabled());
+                updatedContent = xmlContentProcessor.insertAffectedAttributeIntoParentElements(updatedContent, elementId);
+                updatedContent = numberService.renumberLevel(updatedContent);
+                updatedContent = numberService.renumberParagraph(updatedContent);
+                break;
+            case CONTENT:
+            case SUBPOINT:
+                parentElement = xmlContentProcessor.getParentElement(getContent(document), elementId);
+                updatedContent = insertTemplateElement(document, parentElement.getElementId(),
+                        parentElement.getElementTagName(), before);
+                break;
+            default:
+                throw new UnsupportedOperationException("Unsupported operation for tag: " + tagName);
+        }
+
+        updatedContent = xmlContentProcessor.doXMLPostProcessing(updatedContent);
+        return updatedContent;
+    }
+
+    private boolean isFirstSubParagraph(XmlDocument annex, String elementId, String tagName, String subParElementId) {
+        Element firstSubParElement = xmlContentProcessor.getChildElement(getContent(annex), tagName, elementId, Arrays.asList(SUBPARAGRAPH, LIST), 1);
+        if (firstSubParElement.getElementTagName().equalsIgnoreCase(LIST)) {
+            firstSubParElement = xmlContentProcessor.getChildElement(getContent(annex), firstSubParElement.getElementTagName(), firstSubParElement.getElementId(),
+                    Arrays.asList(SUBPARAGRAPH), 1);
+        }
+        return firstSubParElement != null && subParElementId.equals(firstSubParElement.getElementId());
+    }
+
+    private Element getParentElementForSubParagraph(XmlDocument annex, String elementId) {
+        Element parentElement = xmlContentProcessor.getParentElement(getContent(annex), elementId);
+        if (parentElement.getElementTagName().equalsIgnoreCase(LIST)) {
+            parentElement = xmlContentProcessor.getParentElement(getContent(annex), parentElement.getElementId());
+        }
+        return parentElement;
+    }
+
+    private void setBlockOrCrossHeading(List<TableOfContentItemVO> toc) {
+        for (TableOfContentItemVO tocVO : toc) {
+            setBlockOrCrossHeading(tocVO);
+            if (tocVO.getChildItems() != null) {
+                setBlockOrCrossHeading(tocVO.getChildItems());
+            }
+        }
+    }
+
+    private void setBlockOrCrossHeading(TableOfContentItemVO sourceItem) {
+        boolean iscrossHeading =
+                getTagValueFromTocItemVo(sourceItem).equalsIgnoreCase(CROSSHEADING) || getTagValueFromTocItemVo(
+                        sourceItem).equalsIgnoreCase(BLOCK);
+        if (iscrossHeading && MAIN_BODY.equals(sourceItem.getParentItem().getTocItem().getAknTag().value())) {
+            sourceItem.setBlock(true);
+        } else if (iscrossHeading) {
+            sourceItem.setCrossHeading(true);
+        }
+        if (iscrossHeading && isInList(sourceItem)) {
+            sourceItem.setCrossHeadingInList(true);
+        }
+    }
+
+    private boolean isInList(TableOfContentItemVO sourceItem) {
+        TableOfContentItemVO parent = sourceItem.getParentItem();
+        if (parent != null) {
+            if (getTagValueFromTocItemVo(parent).equalsIgnoreCase(LIST)) {
+                return true;
+            }
+            for (TableOfContentItemVO item : parent.getChildItemsView()) {
+                if (getTagValueFromTocItemVo(item).equalsIgnoreCase(POINT)
+                        || getTagValueFromTocItemVo(item).equalsIgnoreCase(INDENT)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }

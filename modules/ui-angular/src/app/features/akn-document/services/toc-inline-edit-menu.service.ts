@@ -14,7 +14,15 @@ import {
   CHAPTER_NUMBER_ARABIC,
   CHAPTER_NUMBER_CHANGE_ID,
   CHAPTER_NUMBER_ROMAN,
+  CROSSHEADING_CHANGE_TYPE_ACTION_ID,
+  CROSSHEADING_CHANGE_TYPE_BULLET_NUM_ID,
+  CROSSHEADING_CHANGE_TYPE_INDENT_ID,
+  CROSSHEADING_CHANGE_TYPE_NO_GRAPHIC_ID,
   DELETE_ACTION_ID,
+  DIVISION_CHANGE_TYPE_1_ID,
+  DIVISION_CHANGE_TYPE_2_ID,
+  DIVISION_CHANGE_TYPE_3_ID, DIVISION_CHANGE_TYPE_4_ID,
+  DIVISION_CHANGE_TYPE_ACTION_ID,
   ITEM_NAME_ACTION_ID,
   MOVE_ACTION_ID,
   PART_NUMBER_CHANGE_ID,
@@ -32,7 +40,7 @@ import { CoEditionDetectedDialogComponent } from '@/shared/components/co-edition
 import {
   BULLET_NUM,
   CROSSHEADING,
-  DELETE,
+  DELETE, DIVISION, HASH_NUM_VALUE,
   LEOS_TC_DELETE_ACTION,
   MAIN_BODY,
   MOVE_FROM,
@@ -45,12 +53,12 @@ import {
   checkDeleteOnLastItemInList,
   checkIfConfirmDeletion,
   convertArticle,
-  findNodeById,
-  getNumberingTypeByLanguage,
+  findNodeById, getNumberingConfig,
+  getNumberingTypeByLanguage, getTocItemByNumberingType,
   isDeletableItem,
   isDeletedItem,
   isMoveToItem,
-  isUndeletableItem,
+  isUndeletableItem, updateDepthOfTocItems,
 } from '@/shared/utils/toc.utils';
 import { DropdownModel } from '@/shared/dropdown.model';
 import {CoEditionVO} from "@/shared/models/coEditionVO.model";
@@ -64,6 +72,9 @@ export abstract class TocInlineEditMenuService implements OnDestroy {
 
   private heading: string;
   private isReadyToMove = false;
+  private active_division_style = 'style_1';
+  private active_block_style = '';
+  private possibleDivisionType: any[];
 
   private itemsBS = new BehaviorSubject<DropdownModel[]>([]);
   private targetNodeBS = new BehaviorSubject<TableOfContentItemVO>(null);
@@ -264,6 +275,121 @@ export abstract class TocInlineEditMenuService implements OnDestroy {
     };
   }
 
+  protected buildCrossHeadingItem(node: TableOfContentItemVO): DropdownModel {
+    return {
+      id: CROSSHEADING_CHANGE_TYPE_ACTION_ID,
+      label: this.translateService.instant(
+        'toc.edit.window.item.list.type.change',
+      ),
+      children: [
+        {
+          id: CROSSHEADING_CHANGE_TYPE_NO_GRAPHIC_ID,
+          label: this.translateService.instant(
+            'toc.edit.window.item.list.type.none',
+          ),
+          command: () => this.handleListRadioButton('NONE'),
+        },
+        {
+          id: CROSSHEADING_CHANGE_TYPE_BULLET_NUM_ID,
+          label: this.translateService.instant(
+            'toc.edit.window.item.list.type.bullet_num',
+          ),
+          command: () => this.handleListRadioButton('BULLET_BLACK_CIRCLE'),
+        },
+        {
+          id: CROSSHEADING_CHANGE_TYPE_INDENT_ID,
+          label: this.translateService.instant(
+            'toc.edit.window.item.list.type.indent',
+          ),
+          command: () => this.handleListRadioButton('INDENT'),
+        },
+      ],
+    };
+  }
+
+  protected buildDivisionItem(node: TableOfContentItemVO): DropdownModel {
+    this.active_division_style = node.autoNumOverwritten ? null : node.style;
+    this.possibleDivisionType = this.getDivisionTypesToEnable(
+      this.getPreviousDivisionType(node),
+    );
+    return {
+      id: DIVISION_CHANGE_TYPE_ACTION_ID,
+      label: this.translateService.instant('toc.edit.window.item.list.type'),
+      children: [
+        {
+          id: DIVISION_CHANGE_TYPE_1_ID,
+          label: this.translateService.instant(
+            'toc.division.number.caption.type_1',
+          ),
+          command: () => this.handleDivisionChange('type_1'),
+          disabled: !this.isDivisionStyleEnabled('type_1'),
+        },
+        {
+          id: DIVISION_CHANGE_TYPE_2_ID,
+          label: this.translateService.instant(
+            'toc.division.number.caption.type_2',
+          ),
+          command: () => this.handleDivisionChange('type_2'),
+          disabled: !this.isDivisionStyleEnabled('type_2'),
+        },
+        {
+          id: DIVISION_CHANGE_TYPE_3_ID,
+          label: this.translateService.instant(
+            'toc.division.number.caption.type_3',
+          ),
+          command: () => this.handleDivisionChange('type_3'),
+          disabled: !this.isDivisionStyleEnabled('type_3'),
+        },
+        {
+          id: DIVISION_CHANGE_TYPE_4_ID,
+          label: this.translateService.instant(
+            'toc.division.number.caption.type_4',
+          ),
+          command: () => this.handleDivisionChange('type_4'),
+          disabled: !this.isDivisionStyleEnabled('type_4'),
+        },
+      ],
+    };
+  }
+
+  private isDivisionStyleEnabled(target: string) {
+    return this.possibleDivisionType.indexOf(target) !== -1;
+  }
+
+  private getDivisionTypesToEnable(previousDivisionType : number) {
+    const possibleDivisions = [];
+    while (previousDivisionType >= 0) {
+      possibleDivisions.push('type_' + previousDivisionType);
+      previousDivisionType--;
+    }
+    if (possibleDivisions.length <= 0) {
+      possibleDivisions.push('type_1');
+    }
+    return possibleDivisions;
+  }
+
+  private getPreviousDivisionType(node: TableOfContentItemVO) {
+    const toc = this.tocService.getCurrentToc();
+    const parentNode = findNodeById(toc, node.parentItem);
+    const divisionNodes = parentNode.childItems.filter(
+      (n) => n.tocItem.aknTag === DIVISION,
+    );
+    const index = divisionNodes.indexOf(node);
+    if (index > 0) {
+      const previousDivision = divisionNodes.at(index - 1);
+      const previousDivisionStyle = previousDivision.style;
+      return (
+        parseInt(
+          previousDivisionStyle.substring(
+            previousDivisionStyle.indexOf('_') + 1,
+          ),
+          10,
+        ) + 1
+      );
+    }
+    return -1;
+  }
+
   protected updateDropdownItems(selectedNode: TableOfContentItemVO) {
      if (!this.isReadyToMove) {
        this.itemsBS.next([
@@ -385,6 +511,45 @@ export abstract class TocInlineEditMenuService implements OnDestroy {
       }
       tocVO.numberingType = numberingType;
     }
+    this.tocEditService.handleNodeChanges(toc);
+  }
+
+  private handleListRadioButton(value: NumberingType) {
+    const selectedNode = this.getTargetNode();
+    const toc = this.tocService.getCurrentToc();
+    const tocItems = this.tocService.getCurrentTocItems();
+    const oldValue = getNumberingTypeByLanguage(
+      selectedNode.tocItem,
+      this.documentConfig.langGroup,
+    );
+    this.active_block_style = value;
+    //save snapshot of old tree
+    this.tocEditService.handleNodeChanges(toc, true);
+    const numberConfig = getNumberingConfig(
+      this.documentConfig.numberingConfig,
+      value,
+    );
+    const newTocItem = getTocItemByNumberingType(
+      tocItems,
+      value,
+      selectedNode.tocItem.aknTag,
+      this.documentConfig.langGroup,
+    );
+    selectedNode.tocItem = newTocItem;
+    selectedNode.number = numberConfig.sequence;
+    this.tocEditService.handleNodeChanges(toc);
+  }
+
+  private handleDivisionChange(value: string) {
+    const toc = this.tocService.getCurrentToc();
+    const selectedNode = this.getTargetNode();
+    //save snapshot of old tree
+    this.tocEditService.handleNodeChanges(toc, true);
+    selectedNode.style = value;
+    this.active_division_style = value;
+    selectedNode.autoNumOverwritten = false;
+    updateDepthOfTocItems(selectedNode.childItems, true);
+    selectedNode.number = HASH_NUM_VALUE;
     this.tocEditService.handleNodeChanges(toc);
   }
 

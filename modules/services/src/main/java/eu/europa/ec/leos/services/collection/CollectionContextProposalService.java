@@ -17,6 +17,7 @@ import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.domain.repository.LeosCategory;
 import eu.europa.ec.leos.domain.repository.LeosPackage;
 import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Annex;
 import eu.europa.ec.leos.domain.repository.document.Bill;
 import eu.europa.ec.leos.domain.repository.document.FinancialStatement;
 import eu.europa.ec.leos.domain.repository.document.Memorandum;
@@ -52,6 +53,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static eu.europa.ec.leos.domain.repository.LeosCategory.ANNEX;
 import static eu.europa.ec.leos.domain.repository.LeosCategory.BILL;
 import static eu.europa.ec.leos.domain.repository.LeosCategory.MEMORANDUM;
 import static eu.europa.ec.leos.domain.repository.LeosCategory.OPINION;
@@ -188,6 +190,17 @@ public class CollectionContextProposalService extends CollectionContextService {
             proposal = proposalService.addComponentRef(proposal, opinionCreated.getName(), OPINION);
         }
 
+        Annex annex = cast(categoryTemplateMap.get(ANNEX));
+        if (annex != null) {
+            CommitteeContextService committeeContextService = committeeContextProvider.get();
+            committeeContextService.usePackage(leosPackage);
+            committeeContextService.useBGDTemplate(annex);
+            committeeContextService.usePurpose(purpose);
+            committeeContextService.useActionMessageMap(actionMsgMap);
+            committeeContextService.usePackageRef(proposal.getMetadata().get().getRef());
+            Annex annexCreated = committeeContextService.executeCreateBackgroundDocument();
+            proposal = proposalService.addComponentRef(proposal, annexCreated.getName(), ANNEX);
+        }
         return proposalService.createVersion(proposal.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextActionService.DOCUMENT_CREATED));
     }
 
