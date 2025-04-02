@@ -50,6 +50,11 @@ const routes: Routes = [
     component: DocumentEditorComponent,
     data: { category: 'opinion' },
   },
+  {
+    path: 'procedure/:id',
+    component: DocumentEditorComponent,
+    data: { category: 'annex' },
+  },
 ];
 
 @NgModule({

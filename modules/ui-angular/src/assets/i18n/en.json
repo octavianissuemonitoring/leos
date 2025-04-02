@@ -260,6 +260,8 @@
   "page.collection.drafts.explanatory-memorandum": "Explanatory Memorandum",
   "page.collection.drafts.resolution": "Resolution",
   "page.collection.drafts.opinion": "Opinion",
+  "page.collection.drafts.procedure.title": "Procedure",
+  "page.collection.drafts.procedure.not-found": "There is no procedure document in this Opinion",
   "page.collection.drafts.explanatory.table.actions": "Actions",
   "page.collection.drafts.explanatory.table.actions.tooltip": "Explanatory Actions",
   "page.collection.drafts.explanatory.table.actions.delete-dialog.title": "Delete explanatory confirmation",

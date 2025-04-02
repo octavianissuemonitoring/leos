@@ -239,7 +239,8 @@
 </eui-card>
 
 <!-- SECTION: OPINION DOCUMENTS -->
-<eui-card class="eui-u-mt-s eui-u-mb-l" *ngIf="opinion">
+<eui-card class="eui-u-mt-s eui-u-mb-l"
+          #documentCard *ngIf="opinion">
   <eui-card-header>
     <eui-card-header-title>
       <div class="eui-u-display-flex eui-u-flex-row">
@@ -268,6 +269,83 @@
       ></app-proposal-last-updated-on>
     </eui-card-header-subtitle>
   </eui-card-header>
+  <eui-card-content>
+    <!-- BACKGROUND DOCUMENT SECTION   -->
+    <ng-container *appShowOnInstance="['ec', 'os']">
+      <div
+        class="eui-u-flex eui-u-pb-m"
+        style="border-bottom: 1px solid var(--eui-base-color-grey-15)"
+        *ngIf="!documentCard.euiCollapsed && this.createOptions['BGD-001']"
+      >
+        <div class="eui-u-flex-grow">
+          <div class="eui-u-display-flex eui-u-flex-row">
+            <div *ngIf="!procedure">
+              <strong>{{
+                  'page.collection.drafts.procedure.title' | translate
+                }}</strong>
+            </div>
+            <a
+              *ngIf="procedure"
+              [routerLink]="[
+                '/procedure',
+                procedure.metadata.internalRef
+              ]"
+              (click)="$event.stopPropagation()"
+            ><strong>{{
+                'page.collection.drafts.procedure.title' | translate
+              }}</strong></a
+            >
+          </div>
+          <div *ngIf="procedure">
+            <eui-card-header-subtitle
+              *ngIf="
+                procedure.updatedOn && procedure.updatedBy
+              "
+            >
+              <app-proposal-last-updated-on
+                [date]="procedure.updatedOn"
+                [name]="procedure.updatedBy"
+              ></app-proposal-last-updated-on>
+            </eui-card-header-subtitle>
+          </div>
+          <div *ngIf="!procedure">
+            {{
+              'page.collection.drafts.procedure.not-found' | translate
+            }}
+          </div>
+        </div>
+        <ng-container
+          *ngIf="!procedure && permissions.includes('CAN_UPDATE')"
+        >
+          <button
+            class="eui-u-ml-l"
+            euiButton
+            euiPrimary
+            [euiDisabled]="this.proposalState === 'active'"
+            [disabled]="this.proposalState === 'active'"
+            (click)="onFinancialStatementCreate()"
+          >
+            {{ 'global.actions.add' | translate }}
+          </button>
+        </ng-container>
+        <ng-container
+          *ngIf="procedure && permissions.includes('CAN_UPDATE') && this.createOptions['BGD-001'] !== 'MANDATORY'"
+        >
+          <button
+            class="eui-u-ml-l"
+            euiButton
+            euiDanger
+            euiOutline
+            [euiDisabled]="this.proposalState === 'active'"
+            [disabled]="this.proposalState === 'active'"
+            (click)="onFinancialStatementDelete()"
+          >
+            {{ 'global.actions.delete' | translate }}
+          </button>
+        </ng-container>
+      </div>
+    </ng-container>
+  </eui-card-content>
 </eui-card>
 
 <!-- SECTION: LEGAL ACT -->

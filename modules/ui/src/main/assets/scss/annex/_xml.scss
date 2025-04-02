@@ -21,7 +21,7 @@ $border: 1px solid black;
         @extend %defaultBoxSizing;
         @extend %pageFont;
 
-        doc[name="ANNEX" i] {
+        doc[name="ANNEX" i], doc[name="BACKGROUND_DOC" i] {
             @extend %xmlCoverPage;
             @extend %xmlSecondPage;
             @extend %xmlOrientation;
@@ -38,7 +38,7 @@ $border: 1px solid black;
     }
     
     // AKN styles
-    doc[name="ANNEX" i] {
+    doc[name="ANNEX" i], doc[name="BACKGROUND_DOC" i] {
         @extend %xmlAuthorialNote;
         @extend %elementActions;
         @extend %elementUserCoEdition;

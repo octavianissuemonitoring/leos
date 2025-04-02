@@ -46,6 +46,7 @@ export class ProposalDraftsComponent
   document: Document | null = null;
   resolution: Document | null = null;
   opinion: Document | null = null;
+  procedure: Document | null = null;
   financialStatement: Document | null;
   annexes: Document[] = [];
   annexToDelete: Document = null;
@@ -212,6 +213,10 @@ export class ProposalDraftsComponent
       });
   }
 
+  onProcedureCreate() {
+    this.proposalDetailsService.createFinancialStatement();
+  }
+
   onFinancialStatementCreate() {
     this.proposalDetailsService.createFinancialStatement();
   }
@@ -242,6 +247,7 @@ export class ProposalDraftsComponent
     this.document = getChildDocument('BILL');
     this.resolution = getChildDocument('RESOLUTION');
     this.opinion = getChildDocument('OPINION');
+    this.procedure = this.opinion ? getChildDocument("ANNEX") : null;
     this.explanatories = this.proposal.childDocuments.filter(
       (d) => d.category === 'COUNCIL_EXPLANATORY',
     );

@@ -608,6 +608,7 @@ public abstract class ApiServiceImpl implements ApiService {
         DocumentVO proposalVO = new DocumentVO(LeosCategory.PROPOSAL);
         List<DocumentVO> annexVOList = new ArrayList<>();
         Set<String> docVerSeriesIds = new HashSet<>();
+        boolean isOpinionExists = false;
         //We have the latest version of the document, no need to search for them again
         for (XmlDocument document : documents) {
             switch (document.getCategory()) {
@@ -723,6 +724,7 @@ public abstract class ApiServiceImpl implements ApiService {
                     opinionVO.setUpdatedBy(userHelper.convertToPresentation(opinionVO.getUpdatedBy()));
                     opinionVO.setCreatedBy(userHelper.convertToPresentation(opinionVO.getCreatedBy()));
                     docVerSeriesIds.add(opinion.getVersionSeriesId());
+                    isOpinionExists = true;
                     break;
                 }
                 default:
@@ -731,10 +733,16 @@ public abstract class ApiServiceImpl implements ApiService {
             }
         }
         annexVOList.sort(Comparator.comparingInt(DocumentVO::getDocNumber));
-        DocumentVO legalText = proposalVO.getChildDocument(LeosCategory.BILL);
-        if (legalText != null) {
+        if(isOpinionExists) {
             for (DocumentVO annexVO : annexVOList) {
-                legalText.addChildDocument(annexVO);
+                proposalVO.addChildDocument(annexVO);
+            }
+        } else {
+            DocumentVO legalText = proposalVO.getChildDocument(LeosCategory.BILL);
+            if (legalText != null) {
+                for (DocumentVO annexVO : annexVOList) {
+                    legalText.addChildDocument(annexVO);
+                }
             }
         }
         return proposalVO;

@@ -579,7 +579,7 @@
                         <descriptions>
                             <description lang="EN">...</description>
                         </descriptions>
-                        <item type="DOCUMENT" id="BGD-001" enabled="true" mandatory="false" default="false">
+                        <item type="DOCUMENT" id="BGD-001" enabled="true" mandatory="false" default="true">
                             <names>
                                 <name lang="EN">BGD-001 - Background document for the opinion of CoR</name>
                             </names>

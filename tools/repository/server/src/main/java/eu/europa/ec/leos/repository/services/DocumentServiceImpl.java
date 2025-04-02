@@ -1085,7 +1085,7 @@ public class DocumentServiceImpl implements DocumentService {
             content.setTitle((String) metadata.get(PropertiesMetadata.TITLE.getLeosName()));
         } else if (prevVersion != null) {
             content.setTitle(prevVersion.getTitle());
-        }
+        } else
         if (metadata.get(PropertiesMetadata.CATEGORY.getLeosName()) != null) {
             content.setCategoryCode((String) metadata.get(PropertiesMetadata.CATEGORY.getLeosName()));
         } else if (prevVersion != null) {

@@ -701,7 +701,7 @@ public class LeosApiController {
             AppConfigResponse appConfigResponse = configService.getApplicationConfig(clientContextToken);
             return new ResponseEntity<>(appConfigResponse, HttpStatus.OK);
         } catch (Exception e) {
-            LOG.error("Error occurred while getting application configuration - " + e.getMessage());
+            LOG.error("Error occurred while getting application configuration - " + e);
             return new ResponseEntity<>("Unexpected error occurred while getting application configuration", HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }

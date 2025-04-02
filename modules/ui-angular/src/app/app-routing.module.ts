@@ -52,7 +52,8 @@ const routes: Routes = [
         'memorandum',
         'financial-statement',
         'resolution',
-        'opinion'
+        'opinion',
+        'procedure'
       ];
       const isEditorRoute = url.length === 2 && paths.includes(url[0].path);
       return isEditorRoute ? { consumed: [] } : null;

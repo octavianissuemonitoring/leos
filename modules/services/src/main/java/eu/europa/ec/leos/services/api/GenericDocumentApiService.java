@@ -30,6 +30,7 @@ import eu.europa.ec.leos.vo.structure.TocItemTypeName;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import io.atlassian.fugue.Maybe;
 import io.atlassian.fugue.Option;
+import io.atlassian.fugue.Pair;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.Validate;
 
@@ -56,25 +57,6 @@ public interface GenericDocumentApiService {
 
     DocumentViewResponse getVersion(@NotNull String versionId);
 
-    public List<VersionVO> saveDocument(String documentRef, VersionType versionType, String versionComment) {
-        XmlDocument document = this.findDocumentByRef(documentRef);
-        document = this.leosRepository.findDocumentById(document.getId(), XmlDocument.class, true);
-        LeosMetadata metadata = this.getDocMetadata(document);
-        byte[] content = this.getDocumentContent(document);
-        document = this.leosRepository.updateDocument(document.getId(), metadata, content, versionType, versionComment,
-                XmlDocument.class);
-        return this.getMajorVersionsData(documentRef, 0, 1);
-    }
-    byte[] getXmlContent(@NotNull String versionId);
-
-    public boolean uploadDocument(String documentRef, VersionType versionType, String versionComment, byte[] updatedDocContent) {
-        XmlDocument document = this.findDocumentByRef(documentRef);
-        document = this.leosRepository.findDocumentById(document.getId(), XmlDocument.class, true);
-        LeosMetadata metadata = this.getDocMetadata(document);
-        document = this.leosRepository.updateDocument(document.getId(), metadata, updatedDocContent, versionType, versionComment,
-                XmlDocument.class);
-        return true;
-    }
     DocumentViewResponse showCleanVersion(String documentRef);
 
     void finaliseDocument(String documentRef) throws Exception;
@@ -115,7 +97,7 @@ public interface GenericDocumentApiService {
 
     byte[] replaceOneTextInDocument(ReplaceMatchRequest event) throws Exception;
 
-    byte[] replaceAllTextInDocument(ReplaceAllMatchRequest event) throws Exception;
+    Pair<byte[], Integer> replaceAllTextInDocument(ReplaceAllMatchRequest event) throws Exception;
 
     DocumentViewResponse saveAfterReplace(SaveAfterReplaceRequest event);
 
@@ -151,4 +133,6 @@ public interface GenericDocumentApiService {
 
     DocumentViewResponse insertElement(String documentRef, String elementName, String elementId,
                                               Position position);
+
+    byte[] getXmlContent(@NotNull String versionId);
 }
