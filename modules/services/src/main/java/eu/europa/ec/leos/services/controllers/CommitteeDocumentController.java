@@ -28,6 +28,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -340,7 +341,7 @@ public class CommitteeDocumentController {
 
     }
 
-/*    @DeleteMapping(value = "/{documentType}/{documentRef}/element/{elementName}/{elementId}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @DeleteMapping(value = "/{documentType}/{documentRef}/element/{elementName}/{elementId}", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Object> deleteDocumentElement(@PathVariable("documentRef") String documentRef,
                                                         @PathVariable("elementName") String elementName,
@@ -350,13 +351,13 @@ public class CommitteeDocumentController {
             documentRef = encodeParam(documentRef);
             elementName = encodeParam(elementName);
             elementId = encodeParam(elementId);
-            DocumentViewResponse financialStatement = this.genericDocumentApiService.deleteBlock(documentRef, elementName, elementId);
-            return ResponseEntity.ok().body(financialStatement);
+            DocumentViewResponse documentViewResponse = this.genericDocumentApiService.deleteBlock(documentRef, elementName, elementId);
+            return ResponseEntity.ok().body(documentViewResponse);
         } catch (Exception e) {
             LOG.error("Error occurred while getting financial statement element - " + e.getMessage());
             return new ResponseEntity<>("Unexpected error occurred while deleting financial statement element", HttpStatus.INTERNAL_SERVER_ERROR);
         }
-    }*/
+    }
 
     @PutMapping(value = "/{documentType}/{documentRef}/element/{elementName}/{elementId}/insert-element",
             produces = MediaType.APPLICATION_JSON_VALUE)

@@ -89,9 +89,8 @@ export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
     const items: DropdownModel[] = [];
     switch (node.tocItem.aknTag) {
       case CROSSHEADING:
-        items.push(this.buildCrossHeadingItem(node));
-        break;
       case BLOCK:
+        items.push(this.buildCrossHeadingItem(node));
         break;
       case DIVISION:
         items.push(this.buildDivisionItem(node));

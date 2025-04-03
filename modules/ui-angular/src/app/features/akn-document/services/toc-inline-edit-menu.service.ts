@@ -38,6 +38,7 @@ import { ValidateTocService } from '@/features/akn-document/services/validate-no
 import { DocumentConfig, NumberingType } from '@/shared';
 import { CoEditionDetectedDialogComponent } from '@/shared/components/co-edition-detected-dialog/co-edition-detected-dialog.component';
 import {
+  BLOCK,
   BULLET_NUM,
   CROSSHEADING,
   DELETE, DIVISION, HASH_NUM_VALUE,
@@ -137,7 +138,7 @@ export abstract class TocInlineEditMenuService implements OnDestroy {
     if (tocItem.aknTag === MAIN_BODY) {
       return this.translateService.instant('toc.item.type.mainbody');
     }
-    if (tocItem.aknTag === CROSSHEADING) {
+    if (tocItem.aknTag === CROSSHEADING || tocItem.aknTag === BLOCK) {
       return this.translateService.instant('toc.item.type.crossheading');
     }
     return this.translateService.instant(

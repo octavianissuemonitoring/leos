@@ -131,6 +131,8 @@ public interface GenericDocumentApiService {
 
     XmlDocument saveToC(String documentRef, List<TableOfContentItemVO> toc, TocMode tocMode);
 
+    DocumentViewResponse deleteBlock(String documentRef, String elementName, String elementId) throws Exception;
+
     DocumentViewResponse insertElement(String documentRef, String elementName, String elementId,
                                               Position position);
 

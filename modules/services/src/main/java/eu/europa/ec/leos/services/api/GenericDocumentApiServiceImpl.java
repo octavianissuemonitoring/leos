@@ -7,6 +7,7 @@ import eu.europa.ec.leos.domain.common.TocMode;
 import eu.europa.ec.leos.domain.repository.Content;
 import eu.europa.ec.leos.domain.repository.LeosCategoryClass;
 import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Annex;
 import eu.europa.ec.leos.domain.repository.document.FinancialStatement;
 import eu.europa.ec.leos.domain.repository.document.LeosDocument;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
@@ -847,6 +848,18 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
     }
 
     @Override
+    public DocumentViewResponse deleteBlock(String documentRef, String elementName, String elementId) throws Exception {
+        XmlDocument document = this.findDocumentByRef(documentRef);
+        StructureContext structure = this.getStructureContext();
+        structure.useDocumentTemplate(this.getDocTemplate(document));
+        populateCloneProposalMetadata(document);
+        byte[] updatedXmlContent = elementProcessor.deleteElement(document, elementId, elementName, false);
+        document = leosRepository.updateDocument(document.getId(), document.getMetadata().get(),
+                updatedXmlContent, VersionType.MINOR, messageHelper.getMessage("operation.document.block.deleted"), XmlDocument.class);
+        return documentViewService.updateDocumentView(document);
+    }
+
+    @Override
     public DocumentViewResponse insertElement(String documentRef, String elementName, String elementId, Position position) {
         XmlDocument document = this.findDocumentByRef(documentRef);
         StructureContext structure = this.getStructureContext();
@@ -949,6 +962,12 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
                 parentElement = xmlContentProcessor.getParentElement(getContent(document), elementId);
                 updatedContent = insertTemplateElement(document, parentElement.getElementId(),
                         parentElement.getElementTagName(), before);
+                break;
+            case BLOCK:
+            case CROSSHEADING:
+                template = XmlHelper.getTemplate(StructureConfigUtils.getTocItemByNameOrThrow(items, tagName), messageHelper);
+                updatedContent = xmlContentProcessor.insertElementByTagNameAndId(getContent(document), template, tagName, elementId, before, document.isTrackChangesEnabled());
+                updatedContent = xmlContentProcessor.insertCrossheadingAttributes(updatedContent, tagName, elementId, before);
                 break;
             default:
                 throw new UnsupportedOperationException("Unsupported operation for tag: " + tagName);

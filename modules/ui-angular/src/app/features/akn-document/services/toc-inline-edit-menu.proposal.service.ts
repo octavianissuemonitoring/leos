@@ -48,9 +48,8 @@ export class TocInlineEditMenuProposalService extends TocInlineEditMenuService {
         items.push(this.buildChapterItem(node));
         break;
       case CROSSHEADING:
-        items.push(this.buildCrossHeadingItem(node));
-        break;
       case BLOCK:
+        items.push(this.buildCrossHeadingItem(node));
         break;
       case DIVISION:
         items.push(this.buildDivisionItem(node));
