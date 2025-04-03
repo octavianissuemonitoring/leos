@@ -1,7 +1,7 @@
 package eu.europa.ec.leos.services.request;
 
 /*
- * Copyright 2024 European Union
+ * Copyright 2025 European Union
  *
  * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
  * You may not use this work except in compliance with the Licence.
@@ -15,11 +15,11 @@ package eu.europa.ec.leos.services.request;
  */
 
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
 
 import java.util.List;
 
+@Data
 public class SaveTocRequestEvent {
-    @Getter @Setter private List<TableOfContentItemVO> tableOfContentItemVOs;
+    private List<TableOfContentItemVO> tableOfContentItemVOs;
 }

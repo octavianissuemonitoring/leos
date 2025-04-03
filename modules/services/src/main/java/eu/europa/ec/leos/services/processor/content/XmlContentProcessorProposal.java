@@ -24,6 +24,7 @@ import eu.europa.ec.leos.services.clone.CloneContext;
 import eu.europa.ec.leos.services.numbering.NumberProcessorHandler;
 import eu.europa.ec.leos.services.numbering.config.NumberConfig;
 import eu.europa.ec.leos.services.numbering.config.NumberConfigFactory;
+import eu.europa.ec.leos.services.support.IdGenerator;
 import eu.europa.ec.leos.services.support.LeosXercesUtils;
 import eu.europa.ec.leos.services.support.XercesUtils;
 import eu.europa.ec.leos.services.support.XmlHelper;
@@ -62,6 +63,7 @@ import static eu.europa.ec.leos.services.processor.content.XmlContentProcessorHe
 import static eu.europa.ec.leos.services.processor.content.XmlContentProcessorHelper.updateTocItemTypeAttributes;
 import static eu.europa.ec.leos.services.support.MergeUtils.removeChildren;
 import static eu.europa.ec.leos.services.support.XercesUtils.addAttribute;
+import static eu.europa.ec.leos.services.support.XercesUtils.createElement;
 import static eu.europa.ec.leos.services.support.XercesUtils.createElementAsLastChildOfNode;
 import static eu.europa.ec.leos.services.support.XercesUtils.createXercesDocument;
 import static eu.europa.ec.leos.services.support.XercesUtils.getChildren;
@@ -74,17 +76,22 @@ import static eu.europa.ec.leos.services.support.XercesUtils.nodeToString;
 import static eu.europa.ec.leos.services.support.XercesUtils.removeAttribute;
 import static eu.europa.ec.leos.services.support.XercesUtils.updateXMLIDAttributeFullStructureNode;
 import static eu.europa.ec.leos.services.support.XmlHelper.ARTICLE;
+import static eu.europa.ec.leos.services.support.XmlHelper.BLOCK;
 import static eu.europa.ec.leos.services.support.XmlHelper.CITATION;
 import static eu.europa.ec.leos.services.support.XmlHelper.CONCLUSIONS;
 import static eu.europa.ec.leos.services.support.XmlHelper.CONTENT;
+import static eu.europa.ec.leos.services.support.XmlHelper.CROSSHEADING;
 import static eu.europa.ec.leos.services.support.XmlHelper.EC;
 import static eu.europa.ec.leos.services.support.XmlHelper.ELEMENTS_TO_BE_NUMBERED;
+import static eu.europa.ec.leos.services.support.XmlHelper.ELEMENTS_WITH_TEXT;
 import static eu.europa.ec.leos.services.support.XmlHelper.EMPTY_STRING;
 import static eu.europa.ec.leos.services.support.XmlHelper.HEADING;
 import static eu.europa.ec.leos.services.support.XmlHelper.INDENT;
 import static eu.europa.ec.leos.services.support.XmlHelper.INTRO;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_ACTION_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_ACTION_NUMBER;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_CROSSHEADING_TYPE;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_CROSS_HEADING_BLOCK_NAME;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_DELETABLE_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_DEPTH_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_EDITABLE_ATTR;
@@ -156,14 +163,14 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
         // 1. Get the corresponding node from the XML, or create a new one using the template
         Node node = getNode(document, tocVo);
         LOG.debug("buildTocItemContent for tocItemName '{}', tocItemId '{}', nodeName '{}', nodeId '{}', children {}", tocVo.getTocItem().getAknTag().value(), tocVo.getId(), node.getNodeName(), getId(node), tocVo.getChildItemsView().size());
-
         // 2. Store the node details in temp variables
         Node numNode = buildNumNode(node, tocVo);
         Node headingNode = buildHeadingNode(node, tocVo, user, isTrackChangesEnabled);
         Node introNode = getFirstChild(node, INTRO);  //recitals intro
         Node signatureLocationNode = null;
         List<Node> childrenNode = new ArrayList<>();
-        if (getTagValueFromTocItemVo(tocVo).equalsIgnoreCase(CONCLUSIONS) && tocItems.stream().filter(t ->
+        String tagName = getTagValueFromTocItemVo(tocVo);
+        if (tagName.equalsIgnoreCase(CONCLUSIONS) && tocItems.stream().filter(t ->
                 (t.getAknTag().value().equalsIgnoreCase(PERSON)
                 || t.getAknTag().value().equalsIgnoreCase(ROLE))).findAny().isPresent()) {
             signatureLocationNode = getFirstChild(node, P);  //Conclusions location paragraph
@@ -173,7 +180,9 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
                     XmlContentProcessorHelper.extractLevelNonTocItems(tocItems, tocRules, node, tocVo);
         }
         // 3. clean the node and build it again.
-        node.setTextContent(EMPTY_STRING);
+        if (!(tagName.equals(BLOCK) || tagName.equalsIgnoreCase(CROSSHEADING))) {
+            node.setTextContent(EMPTY_STRING);
+        }
         updateDepthAttribute(tocVo, node);
         addTrackChangeAttributes(tocVo, node, numNode, isTrackChangesEnabled);
         appendChildIfNotNull(numNode, node);
@@ -193,7 +202,11 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
             }
             appendChildrenIfNotNull(childrenNode, node); // only for part of the body which is not configured in structure.xml, like CLAUSE tag
         }
-        String tagName = tocVo.getTocItem().getAknTag().value();
+
+        //Node newNode = node.cloneNode(false);
+        if (tagName.equals(BLOCK) || tagName.equalsIgnoreCase(CROSSHEADING)) {
+            node = buildExistingNode(document, node, tocVo);
+        }
 
         if (isTrackChangesEnabled()) {
             if (SoftActionType.MOVE_TO.equals(tocVo.getSoftActionAttr())) {
@@ -846,5 +859,34 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
             XercesUtils.removeAttribute(numNode, LEOS_ORIGIN_ATTR);
         }
         return numNode;
+    }
+
+    private Node buildExistingNode(Document document, Node node, TableOfContentItemVO tocVo) {
+        Node existingNode = node;
+        String tagName = tocVo.getTocItem().getAknTag().value();
+        if (tagName.equals(BLOCK) && tocVo.isCrossHeading()) {
+            existingNode = XercesUtils.renameNode(document, node, CROSSHEADING);
+            XercesUtils.removeAttribute(existingNode, LEOS_CROSS_HEADING_BLOCK_NAME);
+        } else if (tagName.equalsIgnoreCase(CROSSHEADING) && tocVo.isBlock()) {
+            existingNode = XercesUtils.renameNode(document, node, BLOCK);
+            XercesUtils.insertOrUpdateAttributeValue(existingNode, LEOS_CROSS_HEADING_BLOCK_NAME, CROSSHEADING);
+        }
+        if (tocVo.getNode() == null) {
+            tableOfContentProcessor.setContentInNodeFromTocItem(tocVo, node);
+        }
+        if (tocVo.isCrossHeadingInList()) {
+            XercesUtils.insertOrUpdateAttributeValue(existingNode, LEOS_CROSSHEADING_TYPE, LIST);
+        }
+        XercesUtils.insertOrUpdateAttributeValue(existingNode, LEOS_ORIGIN_ATTR, tocVo.getOriginAttr());
+        return existingNode;
+    }
+
+    private Node wrapWithSubparagraph(Node node, TableOfContentItemVO tocVo) {
+        Node subparagraphNode = createElement(node.getOwnerDocument(), SUBPARAGRAPH, IdGenerator.generateId(), EMPTY_STRING);
+        XercesUtils.insertOrUpdateAttributeValue(subparagraphNode, LEOS_ORIGIN_ATTR, tocVo.getOriginAttr());
+        List<Node> listNode = new ArrayList<>();
+        listNode.add(node);
+        appendChildrenIfNotNull(listNode, subparagraphNode);
+        return subparagraphNode;
     }
 }

@@ -57,10 +57,8 @@ import { DropdownModel } from '@/shared/dropdown.model';
 
 @Injectable()
 export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
-  private active_division_style = 'style_1';
-  private possibleDivisionType: any[];
+
   private active_point_style = '';
-  private active_block_style = '';
   private active_paragraph_style = '';
 
   constructor(
@@ -91,9 +89,8 @@ export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
     const items: DropdownModel[] = [];
     switch (node.tocItem.aknTag) {
       case CROSSHEADING:
-        items.push(this.buildCrossHeadingItem(node));
-        break;
       case BLOCK:
+        items.push(this.buildCrossHeadingItem(node));
         break;
       case DIVISION:
         items.push(this.buildDivisionItem(node));
@@ -109,83 +106,6 @@ export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
         break;
     }
     return items;
-  }
-
-  private buildCrossHeadingItem(node: TableOfContentItemVO): DropdownModel {
-    return {
-      id: CROSSHEADING_CHANGE_TYPE_ACTION_ID,
-      label: this.translateService.instant(
-        'toc.edit.window.item.list.type.change',
-      ),
-      children: [
-        {
-          id: CROSSHEADING_CHANGE_TYPE_NO_GRAPHIC_ID,
-          label: this.translateService.instant(
-            'toc.edit.window.item.list.type.none',
-          ),
-          command: () => this.handleListRadioButton('NONE'),
-        },
-        {
-          id: CROSSHEADING_CHANGE_TYPE_BULLET_NUM_ID,
-          label: this.translateService.instant(
-            'toc.edit.window.item.list.type.bullet_num',
-          ),
-          command: () => this.handleListRadioButton('BULLET_BLACK_CIRCLE'),
-        },
-        {
-          id: CROSSHEADING_CHANGE_TYPE_INDENT_ID,
-          label: this.translateService.instant(
-            'toc.edit.window.item.list.type.indent',
-          ),
-          command: () => this.handleListRadioButton('INDENT'),
-        },
-      ],
-    };
-  }
-
-  private buildDivisionItem(node: TableOfContentItemVO): DropdownModel {
-    this.active_division_style = node.autoNumOverwritten ? null : node.style;
-    this.possibleDivisionType = this.getDivisionTypesToEnable(
-      this.getPreviousDivisionType(node),
-    );
-    return {
-      id: DIVISION_CHANGE_TYPE_ACTION_ID,
-      label: this.translateService.instant('toc.edit.window.item.list.type'),
-      children: [
-        {
-          id: DIVISION_CHANGE_TYPE_1_ID,
-          label: this.translateService.instant(
-            'toc.division.number.caption.type_1',
-          ),
-          command: () => this.handleDivisionChange('type_1'),
-          disabled: !this.isDivisionStyleEnabled('type_1'),
-        },
-        {
-          id: DIVISION_CHANGE_TYPE_2_ID,
-          label: this.translateService.instant(
-            'toc.division.number.caption.type_2',
-          ),
-          command: () => this.handleDivisionChange('type_2'),
-          disabled: !this.isDivisionStyleEnabled('type_2'),
-        },
-        {
-          id: DIVISION_CHANGE_TYPE_3_ID,
-          label: this.translateService.instant(
-            'toc.division.number.caption.type_3',
-          ),
-          command: () => this.handleDivisionChange('type_3'),
-          disabled: !this.isDivisionStyleEnabled('type_3'),
-        },
-        {
-          id: DIVISION_CHANGE_TYPE_4_ID,
-          label: this.translateService.instant(
-            'toc.division.number.caption.type_4',
-          ),
-          command: () => this.handleDivisionChange('type_4'),
-          disabled: !this.isDivisionStyleEnabled('type_4'),
-        },
-      ],
-    };
   }
 
   private buildPointItem(node: TableOfContentItemVO): DropdownModel {
@@ -246,45 +166,6 @@ export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
         },
       ],
     };
-  }
-
-  private handleListRadioButton(value: NumberingType) {
-    const selectedNode = this.getTargetNode();
-    const toc = this.tocService.getCurrentToc();
-    const tocItems = this.tocService.getCurrentTocItems();
-    const oldValue = getNumberingTypeByLanguage(
-      selectedNode.tocItem,
-      this.documentConfig.langGroup,
-    );
-    this.active_block_style = value;
-    //save snapshot of old tree
-    this.tocEditService.handleNodeChanges(toc, true);
-    const numberConfig = getNumberingConfig(
-      this.documentConfig.numberingConfig,
-      value,
-    );
-    const newTocItem = getTocItemByNumberingType(
-      tocItems,
-      value,
-      selectedNode.tocItem.aknTag,
-      this.documentConfig.langGroup,
-    );
-    selectedNode.tocItem = newTocItem;
-    selectedNode.number = numberConfig.sequence;
-    this.tocEditService.handleNodeChanges(toc);
-  }
-
-  private handleDivisionChange(value: string) {
-    const toc = this.tocService.getCurrentToc();
-    const selectedNode = this.getTargetNode();
-    //save snapshot of old tree
-    this.tocEditService.handleNodeChanges(toc, true);
-    selectedNode.style = value;
-    this.active_division_style = value;
-    selectedNode.autoNumOverwritten = false;
-    updateDepthOfTocItems(selectedNode.childItems, true);
-    selectedNode.number = HASH_NUM_VALUE;
-    this.tocEditService.handleNodeChanges(toc);
   }
 
   private handleIndentListRadioButtonGroupChange(value) {
@@ -417,41 +298,4 @@ export class TocInlineEditMenuMandateService extends TocInlineEditMenuService {
     );
   }
 
-  private getDivisionTypesToEnable(previousDivisionType) {
-    const possibleDivisions = [];
-    while (previousDivisionType >= 0) {
-      possibleDivisions.push('type_' + previousDivisionType);
-      previousDivisionType--;
-    }
-    if (possibleDivisions.length <= 0) {
-      possibleDivisions.push('type_1');
-    }
-    return possibleDivisions;
-  }
-
-  private getPreviousDivisionType(node: TableOfContentItemVO) {
-    const toc = this.tocService.getCurrentToc();
-    const parentNode = findNodeById(toc, node.parentItem);
-    const divisionNodes = parentNode.childItems.filter(
-      (n) => n.tocItem.aknTag === DIVISION,
-    );
-    const index = divisionNodes.indexOf(node);
-    if (index > 0) {
-      const previousDivision = divisionNodes.at(index - 1);
-      const previousDivisionStyle = previousDivision.style;
-      return (
-        parseInt(
-          previousDivisionStyle.substring(
-            previousDivisionStyle.indexOf('_') + 1,
-          ),
-          10,
-        ) + 1
-      );
-    }
-    return -1;
-  }
-
-  private isDivisionStyleEnabled(target: string) {
-    return this.possibleDivisionType.indexOf(target) !== -1;
-  }
 }

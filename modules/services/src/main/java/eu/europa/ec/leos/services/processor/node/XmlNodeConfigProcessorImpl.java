@@ -36,6 +36,8 @@ public class XmlNodeConfigProcessorImpl implements XmlNodeConfigProcessor {
         All_CONFIG_MAP.put(LeosCategory.ANNEX, createAnnexConfig());
         All_CONFIG_MAP.put(LeosCategory.COUNCIL_EXPLANATORY, createExplanatoryConfig());
         All_CONFIG_MAP.put(LeosCategory.STAT_DIGIT_FINANC_LEGIS, createFinancialStatementConfig());
+        All_CONFIG_MAP.put(LeosCategory.RESOLUTION, createCommitteeConfig());
+        All_CONFIG_MAP.put(LeosCategory.OPINION, createCommitteeConfig());
     }
 
     private static Map<String, XmlNodeConfig> createProposalConfig() {
@@ -134,6 +136,15 @@ public class XmlNodeConfigProcessorImpl implements XmlNodeConfigProcessor {
         financialStatementConfigMap.putAll(otherConfig);
 
         return financialStatementConfigMap;
+    }
+
+    private static Map<String, XmlNodeConfig> createCommitteeConfig() {
+        Map<String, XmlNodeConfig> resolutionConfigMap = populateMetadataConfigMap();
+
+        final Map<String, XmlNodeConfig> otherConfig = populateOtherConfig();
+        resolutionConfigMap.putAll(otherConfig);
+
+        return resolutionConfigMap;
     }
 
     public Map<String, XmlNodeConfig> getOldPrefaceOfAnnexConfig() {

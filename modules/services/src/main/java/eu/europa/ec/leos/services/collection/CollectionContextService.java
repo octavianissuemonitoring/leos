@@ -34,6 +34,7 @@ import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.collection.document.AnnexContextService;
 import eu.europa.ec.leos.services.collection.document.BillContextService;
+import eu.europa.ec.leos.services.collection.document.CommitteeContextService;
 import eu.europa.ec.leos.services.collection.document.ContextActionService;
 import eu.europa.ec.leos.services.collection.document.ExplanatoryContextService;
 import eu.europa.ec.leos.services.collection.document.FinancialStatementContextService;
@@ -92,6 +93,7 @@ public abstract class CollectionContextService {
     protected final Provider<ExplanatoryContextService> explanatoryContextProvider;
     protected final Provider<FinancialStatementContextService> financialStatementContextProvider;
     protected final Provider<AnnexContextService> annexContextProvider;
+    protected final Provider<CommitteeContextService> committeeContextProvider;
     private SecurityContext securityContext;
     protected final Map<LeosCategory, XmlDocument> categoryTemplateMap;
     protected final Map<ContextActionService, String> actionMsgMap;
@@ -118,7 +120,9 @@ public abstract class CollectionContextService {
 
     CollectionContextService(TemplateService templateService, PackageService packageService, ProposalService proposalService,
                              CollectionUrlBuilder urlBuilder, Provider<MemorandumContextService> memorandumContextProvider,
-                             Provider<BillContextService> billContextProvider, SecurityContext securityContext,
+                             Provider<BillContextService> billContextProvider,
+                             Provider<CommitteeContextService> committeeContextProvider,
+                             SecurityContext securityContext,
                              Provider<ExplanatoryContextService> explanatoryContextProvider,
                              Provider<FinancialStatementContextService> financialStatementContextProvider,
                              Provider<AnnexContextService> annexContextProvider,
@@ -133,6 +137,7 @@ public abstract class CollectionContextService {
         this.explanatoryContextProvider = explanatoryContextProvider;
         this.financialStatementContextProvider = financialStatementContextProvider;
         this.annexContextProvider = annexContextProvider;
+        this.committeeContextProvider = committeeContextProvider;
         this.securityContext = securityContext;
         this.categoryTemplateMap = new EnumMap<>(LeosCategory.class);
         this.actionMsgMap = new EnumMap<>(ContextActionService.class);
@@ -450,7 +455,7 @@ public abstract class CollectionContextService {
                     billContext.useMapOldAndNewRefs(idsAndUrlsHolder.getDocCloneAndOriginIdMap());
                     billContext.executeUpdateReferences();
                     for (DocumentVO annexChild : docChild.getChildDocuments()) {
-                        Annex annexDoc = (Annex)refsMatching.get(annexChild.getRef());
+                        Annex annexDoc = (Annex) refsMatching.get(annexChild.getRef());
                         AnnexContextService annexContext = annexContextProvider.get();
                         annexContext.useAnnex(annexDoc);
                         annexContext.useMapOldAndNewRefs(idsAndUrlsHolder.getDocCloneAndOriginIdMap());
@@ -717,7 +722,9 @@ public abstract class CollectionContextService {
         boolean skipItr = false;
         for (CatalogItem item : catalogItems) {
             tp = getTemplateProperties(tp, item.getItems(), templateId, isGetChildren);
-            if (tp.containsKey(TEMPLATE) && item.isEnabled() && (item.isMandatory() != null && item.isMandatory())) {
+            if (tp.containsKey(TEMPLATE) && tp.containsKey(PROCEDURE_TYPE) && !isGetChildren) {
+                skipItr = true;
+            } else if (tp.containsKey(TEMPLATE) && item.isEnabled() && (item.isMandatory() != null && item.isMandatory())) {
                 // This method adds in object tp
                 fillTemplate(tp, item, DOCUMENT_MANDATORY_TEMPLATES);
             } else if (tp.containsKey(TEMPLATE) && item.isEnabled() && (item.isDefaultDocument() != null && item.isDefaultDocument())) {
@@ -733,7 +740,7 @@ public abstract class CollectionContextService {
                 tp.put(PROCEDURE_TYPE, item.getKey());
                 skipItr = true;
             }
-            if(skipItr) {
+            if (skipItr) {
                 break;
             }
         }

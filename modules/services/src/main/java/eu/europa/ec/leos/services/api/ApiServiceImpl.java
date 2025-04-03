@@ -31,7 +31,9 @@ import eu.europa.ec.leos.domain.repository.document.FinancialStatement;
 import eu.europa.ec.leos.domain.repository.document.LegDocument;
 import eu.europa.ec.leos.domain.repository.document.LeosDocument;
 import eu.europa.ec.leos.domain.repository.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.document.Opinion;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.Resolution;
 import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.domain.repository.metadata.AnnexMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.BillMetadata;
@@ -606,6 +608,7 @@ public abstract class ApiServiceImpl implements ApiService {
         DocumentVO proposalVO = new DocumentVO(LeosCategory.PROPOSAL);
         List<DocumentVO> annexVOList = new ArrayList<>();
         Set<String> docVerSeriesIds = new HashSet<>();
+        boolean isOpinionExists = false;
         //We have the latest version of the document, no need to search for them again
         for (XmlDocument document : documents) {
             switch (document.getCategory()) {
@@ -697,16 +700,49 @@ public abstract class ApiServiceImpl implements ApiService {
                     docVerSeriesIds.add(financialStatement.getVersionSeriesId());
                     break;
                 }
+                case RESOLUTION: {
+                    Resolution resolution = (Resolution) document;
+                    DocumentVO resolutionVO = getResolutionVO(resolution);
+                    resolutionVO.setRef(resolution.getMetadata().get().getRef());
+                    proposalVO.addChildDocument(resolutionVO);
+                    resolutionVO.addCollaborators(resolution.getCollaborators());
+                    resolutionVO.getMetadata().setInternalRef(resolution.getMetadata().getOrError(() -> "Resolution document metadata is not available!").getRef());
+                    resolutionVO.setVersionSeriesId(resolution.getVersionSeriesId());
+                    resolutionVO.setUpdatedBy(userHelper.convertToPresentation(resolutionVO.getUpdatedBy()));
+                    resolutionVO.setCreatedBy(userHelper.convertToPresentation(resolutionVO.getCreatedBy()));
+                    docVerSeriesIds.add(resolution.getVersionSeriesId());
+                    break;
+                }
+                case OPINION: {
+                    Opinion opinion = (Opinion) document;
+                    DocumentVO opinionVO = getOpinionVO(opinion);
+                    opinionVO.setRef(opinion.getMetadata().get().getRef());
+                    proposalVO.addChildDocument(opinionVO);
+                    opinionVO.addCollaborators(opinion.getCollaborators());
+                    opinionVO.getMetadata().setInternalRef(opinion.getMetadata().getOrError(() -> "Opinion document metadata is not available!").getRef());
+                    opinionVO.setVersionSeriesId(opinion.getVersionSeriesId());
+                    opinionVO.setUpdatedBy(userHelper.convertToPresentation(opinionVO.getUpdatedBy()));
+                    opinionVO.setCreatedBy(userHelper.convertToPresentation(opinionVO.getCreatedBy()));
+                    docVerSeriesIds.add(opinion.getVersionSeriesId());
+                    isOpinionExists = true;
+                    break;
+                }
                 default:
                     LOG.debug("Do nothing for rest of the categories like MEDIA, CONFIG & LEG");
                     break;
             }
         }
         annexVOList.sort(Comparator.comparingInt(DocumentVO::getDocNumber));
-        DocumentVO legalText = proposalVO.getChildDocument(LeosCategory.BILL);
-        if (legalText != null) {
+        if(isOpinionExists) {
             for (DocumentVO annexVO : annexVOList) {
-                legalText.addChildDocument(annexVO);
+                proposalVO.addChildDocument(annexVO);
+            }
+        } else {
+            DocumentVO legalText = proposalVO.getChildDocument(LeosCategory.BILL);
+            if (legalText != null) {
+                for (DocumentVO annexVO : annexVOList) {
+                    legalText.addChildDocument(annexVO);
+                }
             }
         }
         return proposalVO;
@@ -758,6 +794,22 @@ public abstract class ApiServiceImpl implements ApiService {
                 LeosCategory.BILL,
                 bill.getLastModifiedBy(),
                 Date.from(bill.getLastModificationInstant()), bill.isTrackChangesEnabled());
+    }
+
+    private DocumentVO getResolutionVO(Resolution resolution) {
+        return new DocumentVO(resolution.getId(),
+                resolution.getMetadata().exists(m -> m.getLanguage() != null) ? resolution.getMetadata().get().getLanguage() : "EN",
+                LeosCategory.RESOLUTION,
+                resolution.getLastModifiedBy(),
+                Date.from(resolution.getLastModificationInstant()), resolution.isTrackChangesEnabled());
+    }
+
+    private DocumentVO getOpinionVO(Opinion opinion) {
+        return new DocumentVO(opinion.getId(),
+                opinion.getMetadata().exists(m -> m.getLanguage() != null) ? opinion.getMetadata().get().getLanguage() : "EN",
+                LeosCategory.OPINION,
+                opinion.getLastModifiedBy(),
+                Date.from(opinion.getLastModificationInstant()), opinion.isTrackChangesEnabled());
     }
 
     private DocumentVO createAnnexVO(Annex annex) {

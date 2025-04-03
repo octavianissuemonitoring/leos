@@ -4,7 +4,7 @@ import { cloneDeep } from 'lodash-es';
 import {
   ADD,
   CN,
-  DELETE,
+  DELETE, DIVISION,
   EC,
   LEOS_TC_DELETE_ACTION,
   LEOS_TC_INSERT_ACTION,
@@ -22,7 +22,7 @@ import {
 import { NodeValidation } from '@/shared/models/drop-response.model';
 import { TableOfContentItemVO } from '@/shared/models/toc.model';
 import { DocumentService } from '@/shared/services/document.service';
-import { findNodeById, softDeleteItem } from '@/shared/utils/toc.utils';
+import { findNodeById, softDeleteItem, setBlockOrCrossHeading } from '@/shared/utils/toc.utils';
 
 import { TableOfContentService } from './table-of-content.service';
 import { TableOfContentEditService } from './table-of-content-edit.service';
@@ -67,6 +67,9 @@ export class TableOfContentProposalEditService extends TableOfContentEditService
       if (this.tocService.isClonedProposal) {
         sourceItem.originAttr = LS;
       }
+      if (sourceItem.tocItem.aknTag === DIVISION) {
+        sourceItem.style = 'type_1';
+      }
       this.setNumber(tocTree, sourceItem, targetItem);
       if (this.tocService.isTrackChangesEnabled) {
         sourceItem.softActionAttr = ADD;
@@ -97,6 +100,7 @@ export class TableOfContentProposalEditService extends TableOfContentEditService
       this.restoreOriginState(tocTree, sourceItem, targetItem, position);
 
     this.updateDepthOfTocItems(paretnNode?.childItems ?? []);
+    setBlockOrCrossHeading(tocTree, sourceItem);
     this.resetUserInfo(sourceItem);
     this.setTree(tocTree);
   }

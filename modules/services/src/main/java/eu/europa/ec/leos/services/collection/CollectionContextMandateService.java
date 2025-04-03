@@ -13,17 +13,18 @@
  */
 package eu.europa.ec.leos.services.collection;
 
+import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.domain.repository.LeosPackage;
 import eu.europa.ec.leos.domain.repository.common.VersionType;
 import eu.europa.ec.leos.domain.repository.document.Explanatory;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
 import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
-import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.collection.document.AnnexContextService;
 import eu.europa.ec.leos.services.collection.document.BillContextService;
+import eu.europa.ec.leos.services.collection.document.CommitteeContextService;
 import eu.europa.ec.leos.services.collection.document.ContextActionService;
 import eu.europa.ec.leos.services.collection.document.ExplanatoryContextService;
 import eu.europa.ec.leos.services.collection.document.FinancialStatementContextService;
@@ -40,7 +41,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import javax.inject.Provider;
-
 import java.util.List;
 import java.util.Map;
 
@@ -54,10 +54,15 @@ public class CollectionContextMandateService extends CollectionContextService {
 
     CollectionContextMandateService(TemplateService templateService, PackageService packageService, ProposalService proposalService,
                                     CollectionUrlBuilder urlBuilder, Provider<MemorandumContextService> memorandumContextProvider,
-                                    Provider<BillContextService> billContextProvider, Provider<AnnexContextService> annexContextProvider, SecurityContext securityContext, Provider<ExplanatoryContextService> explanatoryContextProvider, Provider<FinancialStatementContextService> financialStatementContextProvider, ExplanatoryService explanatoryService, MessageHelper messageHelper) {
+                                    Provider<BillContextService> billContextProvider,
+                                    Provider<CommitteeContextService> committeeContextProvider,
+                                    Provider<AnnexContextService> annexContextProvider, SecurityContext securityContext,
+                                    Provider<ExplanatoryContextService> explanatoryContextProvider,
+                                    Provider<FinancialStatementContextService> financialStatementContextProvider,
+                                    ExplanatoryService explanatoryService, MessageHelper messageHelper) {
         super(templateService, packageService, proposalService, urlBuilder, memorandumContextProvider, billContextProvider,
-                securityContext,
-                explanatoryContextProvider, financialStatementContextProvider, annexContextProvider, explanatoryService, messageHelper);
+                committeeContextProvider, securityContext, explanatoryContextProvider, financialStatementContextProvider,
+                annexContextProvider, explanatoryService, messageHelper);
     }
 
     @Override

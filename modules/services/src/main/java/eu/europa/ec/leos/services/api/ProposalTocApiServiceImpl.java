@@ -24,10 +24,11 @@ public class ProposalTocApiServiceImpl extends TocApiServiceImpl {
 
     public ProposalTocApiServiceImpl(Provider<StructureContext> structureContextProvider, ProposalService proposalService,
                                      BillService billService, AnnexService annexService, MessageHelper messageHelper,
-                                     ExplanatoryService explanatoryService, DocumentLanguageContext documentLanguageContext,
-                                     XPathCatalog xPathCatalog, XmlContentProcessor xmlContentProcessor) {
-        super(structureContextProvider, proposalService, billService, annexService, messageHelper, explanatoryService, documentLanguageContext,
-                xPathCatalog, xmlContentProcessor);
+                                     ExplanatoryService explanatoryService, GenericDocumentApiService genericDocumentApiService,
+                                     DocumentLanguageContext documentLanguageContext, XPathCatalog xPathCatalog,
+                                     XmlContentProcessor xmlContentProcessor) {
+        super(structureContextProvider, proposalService, billService, annexService, messageHelper, explanatoryService,
+                genericDocumentApiService, documentLanguageContext, xPathCatalog, xmlContentProcessor);
     }
 
     @Override

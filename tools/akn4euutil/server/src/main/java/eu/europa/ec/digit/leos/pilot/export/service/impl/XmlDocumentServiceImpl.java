@@ -57,6 +57,10 @@ public class XmlDocumentServiceImpl implements XmlDocumentService {
     public static final String MEMORANDUM_FILE_PREFIX = "EXPL_MEMORANDUM";
     public static final String PROP_ACT_PREFIX = "PROP_ACT";
     public static final String STAT_DIGIT_FINANC_LEGIS_FILE_PREFIX = "STAT_DIGIT_FINANC_LEGIS";
+    public static final String RES_EESC_FILE_PREFIX = "RES_EESC";
+    public static final String RES_COR_FILE_PREFIX = "RES_COR";
+    public static final String OPIN_EESC_FILE_PREFIX = "OPIN_EESC";
+    public static final String OPIN_COR_FILE_PREFIX = "OPIN_COR";
 
     public XmlDocumentServiceImpl(TemplateEngineService templateEngineService) {
         this.templateEngineService = templateEngineService;

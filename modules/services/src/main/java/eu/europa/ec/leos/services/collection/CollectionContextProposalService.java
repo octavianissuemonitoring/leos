@@ -13,20 +13,24 @@
  */
 package eu.europa.ec.leos.services.collection;
 
+import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.domain.repository.LeosCategory;
 import eu.europa.ec.leos.domain.repository.LeosPackage;
 import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Annex;
 import eu.europa.ec.leos.domain.repository.document.Bill;
 import eu.europa.ec.leos.domain.repository.document.FinancialStatement;
 import eu.europa.ec.leos.domain.repository.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.document.Opinion;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.domain.repository.document.Resolution;
 import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
-import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.collection.document.AnnexContextService;
 import eu.europa.ec.leos.services.collection.document.BillContextService;
+import eu.europa.ec.leos.services.collection.document.CommitteeContextService;
 import eu.europa.ec.leos.services.collection.document.ContextActionService;
 import eu.europa.ec.leos.services.collection.document.ExplanatoryContextService;
 import eu.europa.ec.leos.services.collection.document.FinancialStatementContextService;
@@ -44,15 +48,17 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import javax.inject.Provider;
-
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static eu.europa.ec.leos.domain.repository.LeosCategory.ANNEX;
 import static eu.europa.ec.leos.domain.repository.LeosCategory.BILL;
 import static eu.europa.ec.leos.domain.repository.LeosCategory.MEMORANDUM;
+import static eu.europa.ec.leos.domain.repository.LeosCategory.OPINION;
 import static eu.europa.ec.leos.domain.repository.LeosCategory.PROPOSAL;
+import static eu.europa.ec.leos.domain.repository.LeosCategory.RESOLUTION;
 import static eu.europa.ec.leos.domain.repository.LeosCategory.STAT_DIGIT_FINANC_LEGIS;
 
 @Service
@@ -60,8 +66,16 @@ import static eu.europa.ec.leos.domain.repository.LeosCategory.STAT_DIGIT_FINANC
 public class CollectionContextProposalService extends CollectionContextService {
     private static final Logger LOG = LoggerFactory.getLogger(CollectionContextProposalService.class);
 
-    CollectionContextProposalService(TemplateService templateService, PackageService packageService, ProposalService proposalService, CollectionUrlBuilder urlBuilder, Provider<MemorandumContextService> memorandumContextProvider, Provider<BillContextService> billContextProvider, SecurityContext securityContext, Provider<ExplanatoryContextService> explanatoryContextProvider, Provider<FinancialStatementContextService> financialStatementContextProvider, Provider<AnnexContextService> annexContextProvider, ExplanatoryService explanatoryService, MessageHelper messageHelper) {
-        super(templateService, packageService, proposalService, urlBuilder, memorandumContextProvider, billContextProvider, securityContext,
+    CollectionContextProposalService(TemplateService templateService, PackageService packageService, ProposalService proposalService,
+                                     CollectionUrlBuilder urlBuilder, Provider<MemorandumContextService> memorandumContextProvider,
+                                     Provider<BillContextService> billContextProvider,
+                                     Provider<CommitteeContextService> committeeContextProvider, SecurityContext securityContext,
+                                     Provider<ExplanatoryContextService> explanatoryContextProvider,
+                                     Provider<FinancialStatementContextService> financialStatementContextProvider,
+                                     Provider<AnnexContextService> annexContextProvider, ExplanatoryService explanatoryService,
+                                     MessageHelper messageHelper) {
+        super(templateService, packageService, proposalService, urlBuilder, memorandumContextProvider, billContextProvider,
+                committeeContextProvider, securityContext,
                 explanatoryContextProvider, financialStatementContextProvider, annexContextProvider, explanatoryService, messageHelper);
     }
 
@@ -124,7 +138,7 @@ public class CollectionContextProposalService extends CollectionContextService {
         }
 
         Bill bill = cast(categoryTemplateMap.get(BILL));
-        if(bill != null) {
+        if (bill != null) {
             BillContextService billContext = billContextProvider.get();
             billContext.usePackage(leosPackage);
             billContext.useTemplate(bill);
@@ -150,6 +164,42 @@ public class CollectionContextProposalService extends CollectionContextService {
             financialStatementContext.useCollaborators(proposal.getCollaborators());
             FinancialStatement financialStatementCreated = financialStatementContext.executeCreateFinancialStatement();
             proposal = proposalService.addComponentRef(proposal, financialStatementCreated.getName(), LeosCategory.STAT_DIGIT_FINANC_LEGIS);
+        }
+
+        Resolution resolution = cast(categoryTemplateMap.get(RESOLUTION));
+        if (resolution != null) {
+            CommitteeContextService committeeContextService = committeeContextProvider.get();
+            committeeContextService.usePackage(leosPackage);
+            committeeContextService.useResolutionTemplate(resolution);
+            committeeContextService.usePurpose(purpose);
+            committeeContextService.useActionMessageMap(actionMsgMap);
+            committeeContextService.usePackageRef(proposal.getMetadata().get().getRef());
+            Resolution resolutionCreated = committeeContextService.executeCreateResolution();
+            proposal = proposalService.addComponentRef(proposal, resolutionCreated.getName(), RESOLUTION);
+        }
+
+        Opinion opinion = cast(categoryTemplateMap.get(OPINION));
+        if (opinion != null) {
+            CommitteeContextService committeeContextService = committeeContextProvider.get();
+            committeeContextService.usePackage(leosPackage);
+            committeeContextService.useOpinionTemplate(opinion);
+            committeeContextService.usePurpose(purpose);
+            committeeContextService.useActionMessageMap(actionMsgMap);
+            committeeContextService.usePackageRef(proposal.getMetadata().get().getRef());
+            Opinion opinionCreated = committeeContextService.executeCreateOpinion();
+            proposal = proposalService.addComponentRef(proposal, opinionCreated.getName(), OPINION);
+        }
+
+        Annex annex = cast(categoryTemplateMap.get(ANNEX));
+        if (annex != null) {
+            CommitteeContextService committeeContextService = committeeContextProvider.get();
+            committeeContextService.usePackage(leosPackage);
+            committeeContextService.useBGDTemplate(annex);
+            committeeContextService.usePurpose(purpose);
+            committeeContextService.useActionMessageMap(actionMsgMap);
+            committeeContextService.usePackageRef(proposal.getMetadata().get().getRef());
+            Annex annexCreated = committeeContextService.executeCreateBackgroundDocument();
+            proposal = proposalService.addComponentRef(proposal, annexCreated.getName(), ANNEX);
         }
         return proposalService.createVersion(proposal.getId(), VersionType.INTERMEDIATE, actionMsgMap.get(ContextActionService.DOCUMENT_CREATED));
     }

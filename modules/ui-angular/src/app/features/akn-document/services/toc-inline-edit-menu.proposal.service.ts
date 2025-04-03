@@ -6,7 +6,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { TableOfContentService } from '@/features/akn-document/services/table-of-content.service';
 import { TableOfContentEditService } from '@/features/akn-document/services/table-of-content-edit.service';
 import { ValidateTocService } from '@/features/akn-document/services/validate-node-drop.service';
-import { ARTICLE, CHAPTER, PART } from '@/shared/constants';
+import {ARTICLE, BLOCK, CHAPTER, CROSSHEADING, DIVISION, PART} from '@/shared/constants';
 import { TableOfContentItemVO } from '@/shared/models/toc.model';
 import { CoEditionServiceWS } from '@/shared/services/coEdition.websocket.service';
 import { DocumentService } from '@/shared/services/document.service';
@@ -46,6 +46,13 @@ export class TocInlineEditMenuProposalService extends TocInlineEditMenuService {
         break;
       case CHAPTER:
         items.push(this.buildChapterItem(node));
+        break;
+      case CROSSHEADING:
+      case BLOCK:
+        items.push(this.buildCrossHeadingItem(node));
+        break;
+      case DIVISION:
+        items.push(this.buildDivisionItem(node));
         break;
     }
     return items;

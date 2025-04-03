@@ -18,8 +18,10 @@ import eu.europa.ec.leos.domain.repository.metadata.AnnexMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.BillMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.ExplanatoryMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.FinancialStatementMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.MemorandumMetadata;
 import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.ResolutionMetadata;
 import org.apache.commons.lang3.Validate;
 
 import java.util.ArrayList;
@@ -105,8 +107,17 @@ public interface XmlNodeConfigProcessor {
                 showAs = "Legislative Financial Statement";
                 refersToList.add("~STAT_DIGIT_FINANC_LEGIS");
                 break;
+            case RESOLUTION:
+                showAs = "Resolution of the committee";
+                refersToList.add("~RES");
+                break;
+            case OPINION:
+                showAs = "Opinion of the committee";
+                refersToList.add("~OPIN");
+                break;
             default:
-                throw new IllegalArgumentException("Invalid configuration");
+                showAs = "Other supporting documents";
+                refersToList.add("~SUPPORTING_DOCUMENTS");
         }
         componentRefConfig.put(leosCategory.name() + "_" + attributeName,
                 new XmlNodeConfig(getCollectionBodyComponent(attributeName, refersToList), true,
@@ -291,6 +302,37 @@ public interface XmlNodeConfigProcessor {
         keyValueMap.put(DOC_TYPE_COVER, metadata.getType());
         keyValueMap.put(DOC_PURPOSE_COVER, metadata.getPurpose());
         keyValueMap.put(DOC_LANGUAGE_COVER, metadata.getLanguage().toUpperCase());
+        keyValueMap.put(DOC_VERSION, metadata.getDocVersion());
+
+        if (metadata.getPackageRef() != null) {
+            keyValueMap.put(FILE_CUID_PRESERVATION, metadata.getRef().split("-")[1]);
+            keyValueMap.put(DOC_CUID_PRESERVATION, metadata.getPackageRef().split("-")[1]);
+        }
+
+        return keyValueMap;
+    }
+
+    static Map<String, String> createValueMap(LeosMetadata metadata) {
+        Map<String, String> keyValueMap = new HashMap<>();
+
+        keyValueMap.put(DOC_STAGE_PREFACE, metadata.getStage());
+        keyValueMap.put(DOC_TYPE_PREFACE, metadata.getType());
+        keyValueMap.put(DOC_PURPOSE_PREFACE, metadata.getPurpose());
+        keyValueMap.put(DOC_EEA_RELEVANCE_PREFACE, String.valueOf(metadata.getEeaRelevance()));
+        keyValueMap.put(DOC_STAGE_META, metadata.getStage());
+        keyValueMap.put(DOC_TYPE_META, metadata.getType());
+        keyValueMap.put(DOC_PURPOSE_META, metadata.getPurpose());
+        keyValueMap.put(DOC_EEA_RELEVANCE_META, String.valueOf(metadata.getEeaRelevance()));
+        keyValueMap.put(DOC_LANGUAGE, metadata.getLanguage().toLowerCase());
+        keyValueMap.put(DOC_TEMPLATE, metadata.getTemplate());
+        keyValueMap.put(DOC_SPECIFIC_TEMPLATE, metadata.getDocTemplate());
+        keyValueMap.put(DOC_REF_META, metadata.getRef());
+        keyValueMap.put(DOC_OBJECT_ID, metadata.getObjectId());
+        keyValueMap.put(DOC_STAGE_COVER, metadata.getStage());
+        keyValueMap.put(DOC_TYPE_COVER, metadata.getType());
+        keyValueMap.put(DOC_PURPOSE_COVER, metadata.getPurpose());
+        keyValueMap.put(DOC_LANGUAGE_COVER, metadata.getLanguage().toUpperCase());
+
         keyValueMap.put(DOC_VERSION, metadata.getDocVersion());
 
         if (metadata.getPackageRef() != null) {

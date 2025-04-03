@@ -19,6 +19,8 @@ import eu.europa.ec.leos.domain.repository.LeosCategory;
 import eu.europa.ec.leos.domain.repository.document.Annex;
 import eu.europa.ec.leos.domain.repository.document.Bill;
 import eu.europa.ec.leos.domain.repository.document.Explanatory;
+import eu.europa.ec.leos.domain.repository.document.Opinion;
+import eu.europa.ec.leos.domain.repository.document.Resolution;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.action.SoftActionType;
 import eu.europa.ec.leos.model.action.TrackChangeActionType;
@@ -87,6 +89,7 @@ public abstract class TocApiServiceImpl implements TocApiService {
     private AnnexService annexService;
     private MessageHelper messageHelper;
     private ExplanatoryService explanatoryService;
+    private GenericDocumentApiService genericDocumentApiService;
     private DocumentLanguageContext documentLanguageContext;
     private final XPathCatalog xPathCatalog;
     private final XmlContentProcessor xmlContentProcessor;
@@ -94,14 +97,16 @@ public abstract class TocApiServiceImpl implements TocApiService {
     @Autowired
     protected TocApiServiceImpl(Provider<StructureContext> structureContextProvider, ProposalService proposalService,
                                 BillService billService, AnnexService annexService, MessageHelper messageHelper,
-                                ExplanatoryService explanatoryService, DocumentLanguageContext documentLanguageContext,
-                                XPathCatalog xPathCatalog, XmlContentProcessor xmlContentProcessor) {
+                                ExplanatoryService explanatoryService, GenericDocumentApiService genericDocumentApiService,
+                                DocumentLanguageContext documentLanguageContext, XPathCatalog xPathCatalog,
+                                XmlContentProcessor xmlContentProcessor) {
         this.structureContextProvider = structureContextProvider;
         this.proposalService = proposalService;
         this.billService = billService;
         this.annexService = annexService;
         this.messageHelper = messageHelper;
         this.explanatoryService = explanatoryService;
+        this.genericDocumentApiService = genericDocumentApiService;
         this.documentLanguageContext = documentLanguageContext;
         this.xPathCatalog = xPathCatalog;
         this.xmlContentProcessor = xmlContentProcessor;
@@ -156,6 +161,18 @@ public abstract class TocApiServiceImpl implements TocApiService {
                 xmlContent = explanatory.getContent().getOrError(() -> DOCUMENT_CONTENT_IS_REQUIRED).getSource().getBytes();
                 this.setStructureContext(explanatory.getMetadata().getOrError(() -> "Explanatory metadata is required!").getDocTemplate());
                 language = explanatory.getMetadata().get().getLanguage();
+                break;
+            case RESOLUTION:
+                Resolution resolution = genericDocumentApiService.findDocumentByRef(Resolution.class, documentRef);
+                xmlContent = resolution.getContent().getOrError(() -> DOCUMENT_CONTENT_IS_REQUIRED).getSource().getBytes();
+                this.setStructureContext(resolution.getMetadata().getOrError(() -> "Resolution doc metadata is required!").getDocTemplate());
+                language = resolution.getMetadata().get().getLanguage();
+                break;
+            case OPINION:
+                Opinion opinion = genericDocumentApiService.findDocumentByRef(Opinion.class, documentRef);
+                xmlContent = opinion.getContent().getOrError(() -> DOCUMENT_CONTENT_IS_REQUIRED).getSource().getBytes();
+                this.setStructureContext(opinion.getMetadata().getOrError(() -> "Opinion doc metadata is required!").getDocTemplate());
+                language = opinion.getMetadata().get().getLanguage();
                 break;
             default:
                 LOG.error("Invalid document type");

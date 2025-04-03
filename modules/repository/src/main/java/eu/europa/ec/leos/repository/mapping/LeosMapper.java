@@ -31,14 +31,18 @@ public class LeosMapper {
         documentCategoryMap = new HashMap<>();
 
         // FIXME move this mapping somewhere else or implement in better way?!!!
-        documentCategoryMap.put(LeosDocument.class, EnumSet.of(PROPOSAL, MEMORANDUM, COUNCIL_EXPLANATORY, BILL, ANNEX, MEDIA, CONFIG, LEG, EXPORT, STAT_DIGIT_FINANC_LEGIS));
-        documentCategoryMap.put(XmlDocument.class, EnumSet.of(PROPOSAL, MEMORANDUM, COUNCIL_EXPLANATORY, BILL, ANNEX, STAT_DIGIT_FINANC_LEGIS));
+        documentCategoryMap.put(LeosDocument.class, EnumSet.of(PROPOSAL, MEMORANDUM, COUNCIL_EXPLANATORY, BILL, ANNEX,
+                MEDIA, CONFIG, LEG, EXPORT, STAT_DIGIT_FINANC_LEGIS, RESOLUTION, OPINION));
+        documentCategoryMap.put(XmlDocument.class, EnumSet.of(PROPOSAL, MEMORANDUM, COUNCIL_EXPLANATORY, BILL,
+                ANNEX, STAT_DIGIT_FINANC_LEGIS, RESOLUTION, OPINION));
         documentCategoryMap.put(Proposal.class, singleton(PROPOSAL));
         documentCategoryMap.put(Memorandum.class, singleton(MEMORANDUM));
         documentCategoryMap.put(Explanatory.class, singleton(COUNCIL_EXPLANATORY));
         documentCategoryMap.put(Bill.class, singleton(BILL));
         documentCategoryMap.put(Annex.class, singleton(ANNEX));
         documentCategoryMap.put(FinancialStatement.class, singleton(STAT_DIGIT_FINANC_LEGIS));
+        documentCategoryMap.put(Resolution.class, singleton(RESOLUTION));
+        documentCategoryMap.put(Opinion.class, singleton(OPINION));
         documentCategoryMap.put(MediaDocument.class, singleton(MEDIA));
         documentCategoryMap.put(ConfigDocument.class, singleton(CONFIG));
         documentCategoryMap.put(LegDocument.class, singleton(LEG));
@@ -56,6 +60,8 @@ public class LeosMapper {
         categoryDocumentMap.put(CONFIG, ConfigDocument.class);
         categoryDocumentMap.put(LEG, LegDocument.class);
         categoryDocumentMap.put(EXPORT, ExportDocument.class);
+        categoryDocumentMap.put(RESOLUTION, Resolution.class);
+        categoryDocumentMap.put(OPINION, Opinion.class);
 
         // FIXME move this mapping somewhere else or implement in better way?!!!
         documentPrimaryTypeMap = new HashMap<>();
@@ -67,6 +73,8 @@ public class LeosMapper {
         documentPrimaryTypeMap.put(Bill.class, "leos:xml");
         documentPrimaryTypeMap.put(Annex.class, "leos:xml");
         documentPrimaryTypeMap.put(FinancialStatement.class, "leos:xml");
+        documentPrimaryTypeMap.put(Resolution.class, "leos:xml");
+        documentPrimaryTypeMap.put(Opinion.class, "leos:xml");
         documentPrimaryTypeMap.put(MediaDocument.class, "leos:media");
         documentPrimaryTypeMap.put(ConfigDocument.class, "leos:config");
         documentPrimaryTypeMap.put(LegDocument.class, "leos:leg");

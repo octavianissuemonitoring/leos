@@ -2,6 +2,7 @@ package eu.europa.ec.leos.services.controllers;
 
 import com.google.common.collect.ImmutableMap;
 import eu.europa.ec.leos.domain.common.TocMode;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
 import eu.europa.ec.leos.domain.vo.SearchMatchVO;
 import eu.europa.ec.leos.model.action.TrackChangeActionType;
 import eu.europa.ec.leos.model.action.VersionVO;
@@ -283,7 +284,7 @@ public class FinancialStatementController {
         elementId = encodeParam(elementId);
         elementTagName = encodeParam(elementTagName);
         EditElementResponse response = this.genericDocumentApiService.getElement(documentRef, elementId,
-                elementTagName);
+                elementTagName, LeosCategory.STAT_DIGIT_FINANC_LEGIS.name());
         return response;
     }
 

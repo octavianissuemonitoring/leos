@@ -5,7 +5,7 @@ import {
   ADD,
   BULLET_NUM,
   CN,
-  DELETE,
+  DELETE, DIVISION,
   EC,
   ELEMENTS_TO_BE_PROCESSED_FOR_NUMBERING,
   ELEMENTS_WITHOUT_CONTENT,
@@ -172,7 +172,7 @@ export class TableOfContentMandateEditService extends TableOfContentEditService 
         sourceItem.softActionAttr = ADD;
         sourceItem.softActionRoot = true;
       }
-      if (sourceItem.tocItem.aknTag === 'DIVISION') {
+      if (sourceItem.tocItem.aknTag === DIVISION) {
         sourceItem.style = 'type_1';
       }
     } else {
