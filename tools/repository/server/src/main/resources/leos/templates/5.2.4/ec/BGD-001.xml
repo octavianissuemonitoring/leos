@@ -82,7 +82,12 @@
         </meta>
         <preface>
             <block name="num">II.</block>
-            <block name="heading">PROCEDURE</block>
+            <!--<block name="heading">PROCEDURE</block>-->
+            <longTitle status="ignored">
+                <p>
+                    <docType refersTo="~OPIN_COR">PROCEDURE</docType>
+                </p>
+            </longTitle>
         </preface>
         <mainBody>
             <paragraph refersTo="~BACKGROUND_INFO">

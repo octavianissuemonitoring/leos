@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<akomaNtoso xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0" xmlns:leos="urn:eu:europa:ec:leos" xmlns:xml="http://www.w3.org/XML/1998/namespace">
+<akomaNtoso xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0" xmlns:leos="urn:eu:europa:ec:leos"
+            xmlns:xml="http://www.w3.org/XML/1998/namespace">
     <documentCollection name="OPIN_DRAFT_EESC">
         <meta>
             <identification source="~PUBL">
@@ -27,46 +28,48 @@
                     <preservation xmlns:akn4eu="http://imfc.europa.eu/akn4eu">
                         <akn4eu:akn4euVersion value="4.1.1.0"/>
                         <akn4eu:akn4euDocumentation
-                            href="https://op.europa.eu/en/web/eu-vocabularies/dataset/-/resource?uri=http://publications.europa.eu/resource/dataset/akn4eu"
+                                href="https://op.europa.eu/en/web/eu-vocabularies/dataset/-/resource?uri=http://publications.europa.eu/resource/dataset/akn4eu"
                         />
                     </preservation>
                 </FRBRManifestation>
             </identification>
             <references source="~PUBL">
                 <TLCReference name="language"
-                    href="http://publications.europa.eu/resource/authority/language/ENG" showAs="en"/>
+                              href="http://publications.europa.eu/resource/authority/language/ENG" showAs="en"/>
                 <TLCRole xml:id="RAPP"
-                    href="http://publications.europa.eu/resource/authority/role/RAPP"
-                    showAs="Rapporteur"/>
+                         href="http://publications.europa.eu/resource/authority/role/RAPP"
+                         showAs="Rapporteur"/>
                 <TLCRole xml:id="RAPP_CO"
-                    href="http://publications.europa.eu/resource/authority/role/RAPP_CO"
-                    showAs="Co-rapporteur"/>
+                         href="http://publications.europa.eu/resource/authority/role/RAPP_CO"
+                         showAs="Co-rapporteur"/>
                 <TLCOrganization xml:id="PUBL"
-                    href="http://publications.europa.eu/resource/authority/corporate-body/PUBL"
-                    showAs="Publications Office"/>
+                                 href="http://publications.europa.eu/resource/authority/corporate-body/PUBL"
+                                 showAs="Publications Office"/>
                 <TLCOrganization xml:id="EESC"
-                    href="http://publications.europa.eu/resource/authority/corporate-body/EESC"
-                    showAs="European Economic and Social Committee"/>
+                                 href="http://publications.europa.eu/resource/authority/corporate-body/EESC"
+                                 showAs="European Economic and Social Committee"/>
                 <TLCOrganization xml:id="EESC_CCMI"
-                    href="http://publications.europa.eu/resource/authority/corporate-body/EESC_CCMI"
-                    showAs="Consultative Commission on Industrial Change"/>
+                                 href="http://publications.europa.eu/resource/authority/corporate-body/EESC_CCMI"
+                                 showAs="Consultative Commission on Industrial Change"/>
                 <TLCOrganization xml:id="EP"
-                    href="http://publications.europa.eu/resource/authority/corporate-body/EP"
-                    showAs="European Parliament"/>
+                                 href="http://publications.europa.eu/resource/authority/corporate-body/EP"
+                                 showAs="European Parliament"/>
                 <TLCOrganization xml:id="CONSIL"
-                    href="http://publications.europa.eu/resource/authority/corporate-body/CONSIL"
-                    showAs="Council of the European Union"/>
+                                 href="http://publications.europa.eu/resource/authority/corporate-body/CONSIL"
+                                 showAs="Council of the European Union"/>
                 <TLCReference xml:id="OPIN_DRAFT_EESC" name="docType"
-                    href="http://publications.europa.eu/resource/authority/resource-type/OPIN_DRAFT_EESC"
-                    showAs="Draft opinion by the EESC"/>
+                              href="http://publications.europa.eu/resource/authority/resource-type/OPIN_DRAFT_EESC"
+                              showAs="Draft opinion by the EESC"/>
                 <TLCReference xml:id="idEESC" name="identifier"
-                    href="http://publications.europa.eu/resource/authority/document-identifier-format/EESC_IDENTIFIER"
-                    showAs="CCMI/201" shortForm="CCMI/201"/>
+                              href="http://publications.europa.eu/resource/authority/document-identifier-format/EESC_IDENTIFIER"
+                              showAs="CCMI/201" shortForm="CCMI/201"/>
                 <TLCReference xml:id="proc_2023_0042" name="procedureReference"
-                    href="http://eur-lex.europa.eu/procedure/EN/2023_42" showAs="2023/0042 (COD)"
-                    shortForm="2023/42/COD"/>
-                <TLCConcept xml:id="BACKGROUND" href="http://publications.europa.eu/resource/authority/subdivision-content/BACKGROUND" showAs="Background" />
-                
+                              href="http://eur-lex.europa.eu/procedure/EN/2023_42" showAs="2023/0042 (COD)"
+                              shortForm="2023/42/COD"/>
+                <TLCConcept xml:id="BACKGROUND"
+                            href="http://publications.europa.eu/resource/authority/subdivision-content/BACKGROUND"
+                            showAs="Background"/>
+
             </references>
             <proprietary source="~COM">
                 <leos:templateVersion>4.1.0</leos:templateVersion>
@@ -78,25 +81,26 @@
         <coverPage xml:id="d2e86">
             <container xml:id="d2e88" name="logo">
                 <p xml:id="d2e90">
-                    <img xml:id="d2e92" src="EESC.png"/>
+                    <img xml:id="d2e92"
+                         src="data:image/png;base64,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"
+                         alt="European Economic and Social Committee" title="European Economic and Social Committee"/>
                 </p>
             </container>
             <container xml:id="d2e96" name="actingEntity">
                 <p xml:id="d2e98">
                     <organization xml:id="d2e100" refersTo="~EESC">European Economic and Social
-                        Committee</organization>
+                        Committee
+                    </organization>
                 </p>
             </container>
             <container xml:id="d2e105" name="mainDoc">
                 <block xml:id="d2e107" name="reference">
-                        <docNumber xml:id="d2e109" refersTo="~idEESC">CCMI/201</docNumber>                        
+                    <docNumber xml:id="d2e109" refersTo="~idEESC">...</docNumber>
                 </block>
-                
             </container>
             <container name="shortTitleContainer">
                 <p>
-                <shortTitle xml:id="d2e115">Review of the CO2 emission standards for heavy-duty
-                    vehicles</shortTitle>
+                    <shortTitle xml:id="d2e115">Short title...</shortTitle>
                 </p>
             </container>
             <longTitle xml:id="d2e118">
@@ -104,18 +108,16 @@
                     <docTitle xml:id="d2e122">
                         <docType xml:id="d2e124" refersTo="~OPIN_DRAFT_EESC">OPINION</docType>
                         <docCommittee xml:id="d2e127">
-                            <organization xml:id="d2e129" refersTo="~EESC_CCMI">Consultative
-                                Commission on Industrial Change</organization>
+                            <organization xml:id="d2e129" refersTo="~EESC_CCMI">...</organization>
                         </docCommittee>
                         <docPurpose xml:id="d2e133">Proposal for a regulation of the European
-                            parliament and of the Council amending Regulation (EU) 2019/1242 as
-                            regards strengthening the CO₂ emission performance standards for new
-                            heavy-duty vehicles and integrating reporting obligations, and repealing
-                            Regulation (EU) 2018/956</docPurpose>
+                            parliament and of the Council...
+                        </docPurpose>
                     </docTitle>
-                    <inline xml:id="d2e136" name="relatedProc">(<docNumber xml:id="d2e138">COM(2023)
-                            88 final</docNumber> – <docketNumber xml:id="d2e140"
-                            refersTo="~proc_2023_0042">2023/0042 (COD)</docketNumber>)</inline>
+                    <inline xml:id="d2e136" name="relatedProc">(<docNumber xml:id="d2e138"></docNumber> – <docketNumber
+                            xml:id="d2e140"
+                            refersTo="~proc_2023_0042"></docketNumber>)
+                    </inline>
                 </p>
             </longTitle>
             <container xml:id="d2e146" name="rapporteur">
@@ -124,21 +126,29 @@
                         <inline xml:id="d2e152" name="label">
                             <role xml:id="d2e154" refersTo="~RAPP">Rapporteur:</role>
                         </inline>
-                        <person xml:id="d2e158" refersTo="">Dirk BERGRATH</person>
+                        <person xml:id="d2e158" refersTo="">
+                            <i>First name Last name</i>
+                        </person>
                     </docIntroducer>
                     <docIntroducer xml:id="d2e162">
                         <inline xml:id="d2e164" name="label">
                             <role xml:id="d2e166" refersTo="~RAPP_CO">Co-rapporteur:</role>
                         </inline>
-                        <person xml:id="d2e170" refersTo="">Alessandro BARTELLONI</person>
+                        <person xml:id="d2e170" refersTo="">
+                            <i>First name Last name</i>
+                        </person>
                     </docIntroducer>
                 </p>
             </container>
             <container xml:id="d2e177" name="mainDocReference">
-                <block xml:id="d2e179" name="reference"><docNumber xml:id="d2e180"
-                        refersTo="~idEESC">CCMI/201</docNumber> – <docNumber xml:id="d2e183"
-                        >EESC-2023-00325-00-00-AS-TRA (<inline xml:id="d2e185" name="language"
-                            refersTo="~FRBRlanguage">EN</inline>)</docNumber>
+                <block xml:id="d2e179" name="reference">
+                    <docNumber xml:id="d2e180"
+                               refersTo="~idEESC">...
+                    </docNumber>
+                    –
+                    <docNumber xml:id="d2e183">(<inline xml:id="d2e185" name="language"
+                                                        refersTo="~FRBRlanguage">EN</inline>)
+                    </docNumber>
                 </block>
             </container>
             <container xml:id="d2e191" name="backgroundInfo" refersTo="~BACKGROUND">
@@ -150,7 +160,7 @@
                             </p>
                         </td>
                         <td xml:id="d2e206">
-                            <p xml:id="d2e208">ccmi2@eesc.europa.eu</p>
+                            <p xml:id="d2e208"></p>
                         </td>
                     </tr>
                     <tr xml:id="d2e212">
@@ -160,9 +170,10 @@
                             </p>
                         </td>
                         <td xml:id="d2e223">
-                            <p xml:id="d2e225"><person xml:id="d2e226" refersTo="">Aleksandra
-                                    WIECZOREK</person>/<person xml:id="d2e229" refersTo=""
-                                    >Marie-Laurence DRILLON</person></p>
+                            <p xml:id="d2e225"><person xml:id="d2e226" refersTo=""></person>/
+                                <person xml:id="d2e229" refersTo=""
+                                ></person>
+                            </p>
                         </td>
                     </tr>
                     <tr xml:id="d2e234">
@@ -173,7 +184,7 @@
                         </td>
                         <td xml:id="d2e245">
                             <p xml:id="d2e247">
-                                <date xml:id="d2e249" date="2023-06-27">27/06/2023</date>
+                                <date xml:id="d2e249" date="">DD/MM/YYYY</date>
                             </p>
                         </td>
                     </tr>
@@ -185,11 +196,16 @@
                         </td>
                         <td xml:id="d2e266">
                             <p xml:id="d2e268"><organization xml:id="d2e269" refersTo="~EP">European
-                                    Parliament</organization>, <date xml:id="d2e272"
-                                    date="2023-03-29">29/03/2023</date></p>
+                                Parliament</organization>,
+                                <date xml:id="d2e272"
+                                      date=""></date>
+                            </p>
                             <p xml:id="d2e275"><organization xml:id="d2e276" refersTo="~CONSIL"
-                                    >Council of the European Union</organization>, <date
-                                    xml:id="d2e279" date="2023-04-03">03/04/2023</date></p>
+                            >Council of the European Union</organization>,
+                                <date
+                                        xml:id="d2e279" date="">DD/MM/YYYY
+                                </date>
+                            </p>
                         </td>
                     </tr>
                     <tr xml:id="d2e284">
@@ -200,7 +216,8 @@
                         </td>
                         <td xml:id="d2e295">
                             <p xml:id="d2e297">Articles 192(1) and 304 of the Treaty on the
-                                Functioning of the European Union</p>
+                                Functioning of the European Union
+                            </p>
                         </td>
                     </tr>
                     <tr xml:id="d2e302">
@@ -211,8 +228,7 @@
                         </td>
                         <td xml:id="d2e313">
                             <p xml:id="d2e315">
-                                <organization xml:id="d2e317" refersTo="~EESC_CCMI">Consultative
-                                    Commission on Industrial Change</organization>
+                                <organization xml:id="d2e317" refersTo="~EESC_CCMI">...</organization>
                             </p>
                         </td>
                     </tr>
@@ -224,7 +240,7 @@
                         </td>
                         <td xml:id="d2e334">
                             <p xml:id="d2e336">
-                                <date xml:id="d2e338" date="2023-06-22">22/06/2023</date>
+                                <date xml:id="d2e338" date="">DD/MM/YYYY</date>
                             </p>
                         </td>
                     </tr>
@@ -232,11 +248,12 @@
                         <td xml:id="d2e346">
                             <p xml:id="d2e348">
                                 <inline xml:id="d2e350" name="label">Outcome of vote<br
-                                        xml:id="d2e352"/>(for/against/abstentions)</inline>
+                                        xml:id="d2e352"/>(for/against/abstentions)
+                                </inline>
                             </p>
                         </td>
                         <td xml:id="d2e357">
-                            <p xml:id="d2e359">32/0/2</p>
+                            <p xml:id="d2e359"></p>
                         </td>
                     </tr>
                     <tr xml:id="d2e363">
@@ -267,12 +284,13 @@
                         <td xml:id="d2e405">
                             <p xml:id="d2e407">
                                 <inline xml:id="d2e409" name="label">Outcome of vote<br
-                                        xml:id="d2e411"/>(for/against/abstentions)</inline>
+                                        xml:id="d2e411"/>(for/against/abstentions)
+                                </inline>
                             </p>
                         </td>
                         <td xml:id="d2e416">
                             <p xml:id="d2e418">
-                                210/2/3
+
                             </p>
                         </td>
                     </tr>
@@ -281,8 +299,7 @@
         </coverPage>
         <collectionBody xml:id="d2e428">
             <component xml:id="d2e430">
-                <documentRef xml:id="d2e432" href="OPIN_EESC-clxir4is400020cibbddtb25r-en.xml"
-                    showAs="Draft opinion by the EESC"/>
+                <documentRef xml:id="d2e432" href="" showAs="Draft opinion by the EESC"/>
             </component>
         </collectionBody>
     </documentCollection>
