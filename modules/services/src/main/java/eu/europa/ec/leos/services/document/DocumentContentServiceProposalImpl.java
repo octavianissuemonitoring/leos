@@ -17,6 +17,7 @@ import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.security.SecurityContext;
+import eu.europa.ec.leos.services.api.GenericDocumentApiService;
 import eu.europa.ec.leos.services.clone.CloneContext;
 import eu.europa.ec.leos.services.collection.CollectionContextService;
 import eu.europa.ec.leos.services.compare.ContentComparatorContext;
@@ -46,13 +47,15 @@ public class DocumentContentServiceProposalImpl extends DocumentContentServiceIm
     @Autowired
     public DocumentContentServiceProposalImpl(TransformationService transformationService,
                                               ContentComparatorService compareService, AnnexService annexService, BillService billService,
-                                              MemorandumService memorandumService, ProposalService proposalService, FinancialStatementService financialStatementService,
+                                              MemorandumService memorandumService, GenericDocumentApiService genericDocumentApiService,
+                                              ProposalService proposalService, FinancialStatementService financialStatementService,
                                               XmlContentProcessor xmlContentProcessor, XmlDocumentService xmlDocumentService,
                                               XmlNodeProcessor xmlNodeProcessor,
                                               CloneContext cloneContext, XPathCatalog xPathCatalog,
                                               Properties applicationProperties, Provider<CollectionContextService> proposalContextProvider, PackageService packageService) {
-        super(transformationService, compareService, annexService, billService, memorandumService, null, financialStatementService, proposalService,
-                xmlContentProcessor, xmlDocumentService, xmlNodeProcessor, xPathCatalog, proposalContextProvider, packageService);
+        super(transformationService, compareService, annexService, billService, memorandumService, null,
+                financialStatementService, genericDocumentApiService, proposalService, xmlContentProcessor,
+                xmlDocumentService, xmlNodeProcessor, xPathCatalog, proposalContextProvider, packageService);
         this.cloneContext = cloneContext;
         this.applicationProperties = applicationProperties;
     }

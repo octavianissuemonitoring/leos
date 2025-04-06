@@ -21,6 +21,7 @@ import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.instance.Instance;
 import eu.europa.ec.leos.security.SecurityContext;
+import eu.europa.ec.leos.services.api.GenericDocumentApiService;
 import eu.europa.ec.leos.services.collection.CollectionContextService;
 import eu.europa.ec.leos.services.compare.ContentComparatorContext;
 import eu.europa.ec.leos.services.compare.ContentComparatorService;
@@ -51,11 +52,12 @@ public class DocumentContentServiceMandateImpl extends DocumentContentServiceImp
     public DocumentContentServiceMandateImpl(TransformationService transformationService,
                                              ContentComparatorService compareService, AnnexService annexService, BillService billService,
                                              MemorandumService memorandumService, ExplanatoryService explanatoryService,
+                                             GenericDocumentApiService genericDocumentApiService,
                                              ProposalService proposalService, FinancialStatementService financialStatementService,
                                              XmlContentProcessor xmlContentProcessor, XmlDocumentService xmlDocumentService,
-            XmlNodeProcessor xmlNodeProcessor, XPathCatalog xPathCatalog, Provider<CollectionContextService> proposalContextProvider,PackageService packageService) {
+                                             XmlNodeProcessor xmlNodeProcessor, XPathCatalog xPathCatalog, Provider<CollectionContextService> proposalContextProvider, PackageService packageService) {
         super(transformationService, compareService, annexService, billService, memorandumService, explanatoryService, financialStatementService,
-                proposalService, xmlContentProcessor, xmlDocumentService, xmlNodeProcessor, xPathCatalog, proposalContextProvider, packageService);
+                genericDocumentApiService, proposalService, xmlContentProcessor, xmlDocumentService, xmlNodeProcessor, xPathCatalog, proposalContextProvider, packageService);
     }
 
     @Override
