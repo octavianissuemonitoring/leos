@@ -538,7 +538,7 @@ public abstract class DocumentContentServiceImpl implements DocumentContentServi
                 document = financialStatementService.findFinancialStatementByRef(documentRef);
                 break;
             default:
-                throw new IllegalArgumentException("Invalid document type");
+                document = genericDocumentApiService.findDocumentByRef(documentRef);
         }
         return document;
     }
