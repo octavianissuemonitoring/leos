@@ -29,6 +29,7 @@ import eu.europa.ec.leos.model.messaging.UpdateInternalReferencesMessage;
 import eu.europa.ec.leos.model.xml.Element;
 import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.SecurityContext;
+import eu.europa.ec.leos.services.api.GenericDocumentApiService;
 import eu.europa.ec.leos.services.collection.CollectionContextService;
 import eu.europa.ec.leos.services.collection.document.ContextActionService;
 import eu.europa.ec.leos.services.compare.ContentComparatorService;
@@ -71,6 +72,7 @@ public abstract class DocumentContentServiceImpl implements DocumentContentServi
     protected MemorandumService memorandumService;
     protected ExplanatoryService explanatoryService;
     protected FinancialStatementService financialStatementService;
+    protected GenericDocumentApiService genericDocumentApiService;
     protected ProposalService proposalService;
     protected XmlContentProcessor xmlContentProcessor;
     private final XmlDocumentService xmlDocumentService;
@@ -78,13 +80,15 @@ public abstract class DocumentContentServiceImpl implements DocumentContentServi
     protected final XPathCatalog xPathCatalog;
     private Provider<CollectionContextService> proposalContextProvider;
     private PackageService packageService;
+
     @Autowired
     public DocumentContentServiceImpl(TransformationService transformationService,
                                       ContentComparatorService compareService, AnnexService annexService,
                                       BillService billService, MemorandumService memorandumService, ExplanatoryService explanatoryService,
-                                      FinancialStatementService financialStatementService, ProposalService proposalService,
-                                      XmlContentProcessor xmlContentProcessor, XmlDocumentService xmlDocumentService,
-                                        XmlNodeProcessor xmlNodeProcessor, XPathCatalog xPathCatalog, Provider<CollectionContextService> proposalContextProvider,
+                                      FinancialStatementService financialStatementService, GenericDocumentApiService genericDocumentApiService,
+                                      ProposalService proposalService, XmlContentProcessor xmlContentProcessor,
+                                      XmlDocumentService xmlDocumentService, XmlNodeProcessor xmlNodeProcessor,
+                                      XPathCatalog xPathCatalog, Provider<CollectionContextService> proposalContextProvider,
                                       PackageService packageService) {
         this.transformationService = transformationService;
         this.compareService = compareService;
@@ -564,7 +568,7 @@ public abstract class DocumentContentServiceImpl implements DocumentContentServi
                 document = financialStatementService.getFinancialStatementByRef(documentRef);
                 break;
             default:
-                throw new IllegalArgumentException("Invalid document type");
+                document = genericDocumentApiService.findDocumentByRef(documentRef);
         }
         return document;
     }
@@ -593,7 +597,7 @@ public abstract class DocumentContentServiceImpl implements DocumentContentServi
                 document = financialStatementService.findFinancialStatement(documentId);
                 break;
             default:
-                throw new IllegalArgumentException("Invalid document type");
+                document = genericDocumentApiService.findDocumentById(documentId);
         }
         return document;
     }

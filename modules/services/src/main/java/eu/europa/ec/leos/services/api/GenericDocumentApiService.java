@@ -101,6 +101,8 @@ public interface GenericDocumentApiService {
 
     DocumentViewResponse saveAfterReplace(SaveAfterReplaceRequest event);
 
+    XmlDocument findDocumentById(@NotNull String docId) throws NotFoundException;
+
     List<RecentPackageResponse> findRecentPackagesForUser();
 
     List<FavouritePackageResponse> findFavouritePackagesForUser();

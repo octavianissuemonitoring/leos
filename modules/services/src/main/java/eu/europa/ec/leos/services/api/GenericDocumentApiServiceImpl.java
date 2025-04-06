@@ -7,7 +7,6 @@ import eu.europa.ec.leos.domain.common.TocMode;
 import eu.europa.ec.leos.domain.repository.Content;
 import eu.europa.ec.leos.domain.repository.LeosCategoryClass;
 import eu.europa.ec.leos.domain.repository.common.VersionType;
-import eu.europa.ec.leos.domain.repository.document.Annex;
 import eu.europa.ec.leos.domain.repository.document.FinancialStatement;
 import eu.europa.ec.leos.domain.repository.document.LeosDocument;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
@@ -696,11 +695,13 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
                         () -> new NotFoundException(String.format("Not found document with %s reference", docRef)));
     }
 
+    @Override
     public XmlDocument findDocumentByRef(@NotNull String docRef) throws NotFoundException {
         return this.findDocumentByRef(XmlDocument.class, docRef);
     }
 
-    private XmlDocument findDocumentById(@NotNull String docId) throws NotFoundException {
+    @Override
+    public XmlDocument findDocumentById(@NotNull String docId) throws NotFoundException {
         return Optional.ofNullable(this.leosRepository.findDocumentById(docId, XmlDocument.class, false))
                 .map(leosDoc -> (XmlDocument) leosDoc)
                 .orElseThrow(() -> new NotFoundException(String.format("Not found document with %s id", docId)));
