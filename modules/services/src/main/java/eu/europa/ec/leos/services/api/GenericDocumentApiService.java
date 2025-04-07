@@ -25,14 +25,8 @@ import eu.europa.ec.leos.vo.light.Profile;
 import eu.europa.ec.leos.vo.response.FavouritePackageResponse;
 import eu.europa.ec.leos.vo.response.RecentPackageResponse;
 import eu.europa.ec.leos.vo.structure.TocItem;
-import eu.europa.ec.leos.vo.structure.TocItemType;
-import eu.europa.ec.leos.vo.structure.TocItemTypeName;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import io.atlassian.fugue.Maybe;
-import io.atlassian.fugue.Option;
 import io.atlassian.fugue.Pair;
-import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.lang3.Validate;
 
 import java.util.List;
 

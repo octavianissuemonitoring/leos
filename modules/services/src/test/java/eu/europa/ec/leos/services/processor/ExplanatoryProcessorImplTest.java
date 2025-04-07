@@ -11,14 +11,6 @@ import eu.europa.ec.leos.model.user.Collaborator;
 import eu.europa.ec.leos.repository.store.ConfigurationRepository;
 import eu.europa.ec.leos.services.clone.CloneContext;
 import eu.europa.ec.leos.services.compare.ContentComparatorService;
-import eu.europa.ec.leos.services.document.DocumentContentService;
-import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
-import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
-import eu.europa.ec.leos.services.structure.lang.LanguageGroupService;
-import eu.europa.ec.leos.services.structure.lang.LanguageMapHolder;
-import eu.europa.ec.leos.services.structure.profile.ProfileContext;
-import eu.europa.ec.leos.services.support.XPathCatalog;
-import eu.europa.ec.leos.services.template.TemplateStructureService;
 import eu.europa.ec.leos.services.numbering.NumberProcessorHandler;
 import eu.europa.ec.leos.services.numbering.NumberProcessorHandlerProposal;
 import eu.europa.ec.leos.services.numbering.NumberService;
@@ -27,15 +19,22 @@ import eu.europa.ec.leos.services.numbering.config.NumberConfigFactory;
 import eu.europa.ec.leos.services.numbering.depthBased.ParentChildConverter;
 import eu.europa.ec.leos.services.numbering.processor.NumberProcessor;
 import eu.europa.ec.leos.services.numbering.processor.NumberProcessorArticle;
+import eu.europa.ec.leos.services.numbering.processor.NumberProcessorDefault;
 import eu.europa.ec.leos.services.numbering.processor.NumberProcessorDepthBased;
 import eu.europa.ec.leos.services.numbering.processor.NumberProcessorDepthBasedDefault;
 import eu.europa.ec.leos.services.numbering.processor.NumberProcessorLevel;
 import eu.europa.ec.leos.services.numbering.processor.NumberProcessorParagraphAndPoint;
-import eu.europa.ec.leos.services.numbering.processor.NumberProcessorDefault;
 import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
+import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessorMandate;
 import eu.europa.ec.leos.services.structure.StructureContext;
 import eu.europa.ec.leos.services.structure.StructureServiceImpl;
+import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
+import eu.europa.ec.leos.services.structure.lang.LanguageGroupService;
+import eu.europa.ec.leos.services.structure.lang.LanguageMapHolder;
+import eu.europa.ec.leos.services.structure.profile.ProfileContext;
+import eu.europa.ec.leos.services.support.XPathCatalog;
+import eu.europa.ec.leos.services.template.TemplateStructureService;
 import eu.europa.ec.leos.services.tracking.TrackChangesContext;
 import eu.europa.ec.leos.services.util.TestUtils;
 import eu.europa.ec.leos.test.support.LeosTest;
@@ -53,7 +52,6 @@ import org.springframework.context.support.ClassPathXmlApplicationContext;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import javax.inject.Provider;
-
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -101,9 +99,6 @@ public class ExplanatoryProcessorImplTest extends LeosTest {
     private XPathCatalog xPathCatalog = spy(new XPathCatalog());
 
     @Mock
-    private DocumentContentService documentContentService;
-
-    @Mock
     private ContentComparatorService compareService;
 
     @Mock
@@ -117,7 +112,7 @@ public class ExplanatoryProcessorImplTest extends LeosTest {
 
     @InjectMocks
     private ElementProcessor<Explanatory> elementProcessor = new ElementProcessorImpl<>(xmlContentProcessor,
-            structureContextProvider, cloneContext, xPathCatalog, documentContentService, compareService);
+            structureContextProvider, cloneContext, xPathCatalog, compareService);
 
     protected ParentChildConverter parentChildConverter = new ParentChildConverter();
     @InjectMocks

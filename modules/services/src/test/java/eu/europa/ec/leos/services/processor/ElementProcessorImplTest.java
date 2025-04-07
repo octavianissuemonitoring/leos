@@ -22,12 +22,11 @@ import eu.europa.ec.leos.domain.repository.metadata.BillMetadata;
 import eu.europa.ec.leos.model.user.Collaborator;
 import eu.europa.ec.leos.services.clone.CloneContext;
 import eu.europa.ec.leos.services.compare.ContentComparatorService;
-import eu.europa.ec.leos.services.document.DocumentContentService;
-import eu.europa.ec.leos.services.support.XPathCatalog;
-import eu.europa.ec.leos.services.template.TemplateStructureService;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.structure.StructureContext;
 import eu.europa.ec.leos.services.structure.StructureServiceImpl;
+import eu.europa.ec.leos.services.support.XPathCatalog;
+import eu.europa.ec.leos.services.template.TemplateStructureService;
 import eu.europa.ec.leos.test.support.LeosTest;
 import eu.europa.ec.leos.vo.structure.TocItem;
 import io.atlassian.fugue.Option;
@@ -45,7 +44,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static eu.europa.ec.leos.services.support.XmlHelper.ARTICLE;
 import static eu.europa.ec.leos.services.support.XmlHelper.CITATIONS;
 import static eu.europa.ec.leos.services.support.XmlHelper.RECITALS;
@@ -82,14 +80,11 @@ public class ElementProcessorImplTest extends LeosTest {
     private XPathCatalog xPathCatalog;
 
     @Mock
-    private DocumentContentService documentContentService;
-
-    @Mock
     private ContentComparatorService compareService;
 
     @InjectMocks
     private ElementProcessorImpl elementServiceImpl = new ElementProcessorImpl(xmlContentProcessor, structureContextProvider,
-            cloneContext, xPathCatalog, documentContentService, compareService);
+            cloneContext, xPathCatalog, compareService);
 
     private List<TocItem> tocItems;
 

@@ -27,12 +27,13 @@ import eu.europa.ec.leos.domain.repository.document.Proposal;
 import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.model.messaging.UpdateInternalReferencesMessage;
 import eu.europa.ec.leos.model.xml.Element;
+import eu.europa.ec.leos.repository.LeosRepository;
 import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.SecurityContext;
-import eu.europa.ec.leos.services.api.GenericDocumentApiService;
 import eu.europa.ec.leos.services.collection.CollectionContextService;
 import eu.europa.ec.leos.services.collection.document.ContextActionService;
 import eu.europa.ec.leos.services.compare.ContentComparatorService;
+import eu.europa.ec.leos.services.exception.NotFoundException;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.processor.node.XmlNodeProcessor;
 import eu.europa.ec.leos.services.store.PackageService;
@@ -54,8 +55,8 @@ import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
-import static eu.europa.ec.leos.domain.repository.LeosCategory.STAT_DIGIT_FINANC_LEGIS;
 import static eu.europa.ec.leos.services.support.XPathCatalog.NAMESPACE_AKN4EU_URI;
 import static eu.europa.ec.leos.services.support.XercesUtils.createXercesDocument;
 import static eu.europa.ec.leos.services.support.XmlHelper.UTF_8;
@@ -72,7 +73,6 @@ public abstract class DocumentContentServiceImpl implements DocumentContentServi
     protected MemorandumService memorandumService;
     protected ExplanatoryService explanatoryService;
     protected FinancialStatementService financialStatementService;
-    protected GenericDocumentApiService genericDocumentApiService;
     protected ProposalService proposalService;
     protected XmlContentProcessor xmlContentProcessor;
     private final XmlDocumentService xmlDocumentService;
@@ -80,16 +80,17 @@ public abstract class DocumentContentServiceImpl implements DocumentContentServi
     protected final XPathCatalog xPathCatalog;
     private Provider<CollectionContextService> proposalContextProvider;
     private PackageService packageService;
+    private LeosRepository leosRepository;
 
     @Autowired
     public DocumentContentServiceImpl(TransformationService transformationService,
                                       ContentComparatorService compareService, AnnexService annexService,
                                       BillService billService, MemorandumService memorandumService, ExplanatoryService explanatoryService,
-                                      FinancialStatementService financialStatementService, GenericDocumentApiService genericDocumentApiService,
+                                      FinancialStatementService financialStatementService,
                                       ProposalService proposalService, XmlContentProcessor xmlContentProcessor,
                                       XmlDocumentService xmlDocumentService, XmlNodeProcessor xmlNodeProcessor,
                                       XPathCatalog xPathCatalog, Provider<CollectionContextService> proposalContextProvider,
-                                      PackageService packageService) {
+                                      PackageService packageService, LeosRepository leosRepository) {
         this.transformationService = transformationService;
         this.compareService = compareService;
         this.annexService = annexService;
@@ -104,6 +105,7 @@ public abstract class DocumentContentServiceImpl implements DocumentContentServi
         this.financialStatementService = financialStatementService;
         this.proposalContextProvider = proposalContextProvider;
         this.packageService = packageService;
+        this.leosRepository = leosRepository;
     }
 
     protected boolean isComparisonRequired(XmlDocument xmlDocument, SecurityContext securityContext) {
@@ -514,6 +516,17 @@ public abstract class DocumentContentServiceImpl implements DocumentContentServi
         return xmlContentProcessor.isRevisionAnnex(xmlDocument.getContent().get().getSource().getBytes());
     }
 
+    private XmlDocument findDocumentByRef(String docRef) {
+        return Optional.ofNullable(this.leosRepository.findDocumentByRef(docRef, XmlDocument.class))
+                .orElseThrow(
+                        () -> new NotFoundException(String.format("Not found document with %s reference", docRef)));
+    }
+
+    private XmlDocument findDocumentById(String docId) throws NotFoundException {
+        return Optional.ofNullable(this.leosRepository.findDocumentById(docId, XmlDocument.class, false))
+                .orElseThrow(() -> new NotFoundException(String.format("Not found document with %s id", docId)));
+    }
+
     @Override
     public XmlDocument getDocumentByRef(String documentRef, LeosCategoryClass category) {
         XmlDocument document;
@@ -538,11 +551,10 @@ public abstract class DocumentContentServiceImpl implements DocumentContentServi
                 document = financialStatementService.findFinancialStatementByRef(documentRef);
                 break;
             default:
-                document = genericDocumentApiService.findDocumentByRef(documentRef);
+                document = this.findDocumentByRef(documentRef);
         }
         return document;
     }
-
 
     @Override
     public XmlDocument findDocumentByRef(String documentRef, LeosCategoryClass category) {
@@ -568,7 +580,7 @@ public abstract class DocumentContentServiceImpl implements DocumentContentServi
                 document = financialStatementService.getFinancialStatementByRef(documentRef);
                 break;
             default:
-                document = genericDocumentApiService.findDocumentByRef(documentRef);
+                document = this.findDocumentByRef(documentRef);
         }
         return document;
     }
@@ -597,7 +609,7 @@ public abstract class DocumentContentServiceImpl implements DocumentContentServi
                 document = financialStatementService.findFinancialStatement(documentId);
                 break;
             default:
-                document = genericDocumentApiService.findDocumentById(documentId);
+                document = this.findDocumentById(documentId);
         }
         return document;
     }

@@ -19,12 +19,11 @@ import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.model.xml.Element;
 import eu.europa.ec.leos.services.clone.CloneContext;
 import eu.europa.ec.leos.services.compare.ContentComparatorService;
-import eu.europa.ec.leos.services.document.DocumentContentService;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
-import eu.europa.ec.leos.services.support.XPathCatalog;
 import eu.europa.ec.leos.services.structure.StructureContext;
-import eu.europa.ec.leos.vo.structure.OptionsType;
+import eu.europa.ec.leos.services.support.XPathCatalog;
 import eu.europa.ec.leos.services.utils.StructureConfigUtils;
+import eu.europa.ec.leos.vo.structure.OptionsType;
 import eu.europa.ec.leos.vo.structure.TocItem;
 import io.atlassian.fugue.Pair;
 import org.apache.commons.lang3.Validate;
@@ -44,18 +43,15 @@ public class ElementProcessorImpl<T extends XmlDocument> implements ElementProce
     private Provider<StructureContext> structureContextProvider;
     private CloneContext cloneContext;
     private XPathCatalog xPathCatalog;
-    private DocumentContentService documentContentService;
     private ContentComparatorService compareService;
 
     @Autowired
     public ElementProcessorImpl(XmlContentProcessor xmlContentProcessor, Provider<StructureContext> structureContextProvider,
-                                CloneContext cloneContext, XPathCatalog xPathCatalog, DocumentContentService documentContentService,
-                                ContentComparatorService compareService) {
+                                CloneContext cloneContext, XPathCatalog xPathCatalog, ContentComparatorService compareService) {
         this.xmlContentProcessor = xmlContentProcessor;
         this.structureContextProvider = structureContextProvider;
         this.cloneContext = cloneContext;
         this.xPathCatalog = xPathCatalog;
-        this.documentContentService = documentContentService;
         this.compareService = compareService;
     }
 

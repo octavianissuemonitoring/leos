@@ -61,7 +61,7 @@ public class CommitteeContextService {
     private static final String DOCUMENT_METADATA_IS_REQUIRED = "Document metadata is required!";
 
     private final ProposalService proposalService;
-    private final GenericDocumentApiService documentApiService;
+    private final GenericDocumentApiService genericDocumentApiService;
     private final PackageService packageService;
     private final TemplateService templateService;
     private final XmlContentProcessor xmlContentProcessor;
@@ -90,7 +90,7 @@ public class CommitteeContextService {
     @Autowired
     CommitteeContextService(PackageService packageService,
                             ProposalService proposalService,
-                            GenericDocumentApiService documentApiService,
+                            GenericDocumentApiService genericDocumentApiService,
                             TemplateService templateService,
                             XmlContentProcessor xmlContentProcessor,
                             XmlNodeProcessor xmlNodeProcessor,
@@ -101,7 +101,7 @@ public class CommitteeContextService {
                             DocumentLanguageContext documentLanguageContext) {
         this.packageService = packageService;
         this.proposalService = proposalService;
-        this.documentApiService = documentApiService;
+        this.genericDocumentApiService = genericDocumentApiService;
         this.templateService = templateService;
         this.xmlContentProcessor = xmlContentProcessor;
         this.xmlNodeProcessor = xmlNodeProcessor;
@@ -194,7 +194,7 @@ public class CommitteeContextService {
                 .withRef(ref)
                 .build();
 
-        Resolution resolutionCreated = documentApiService.createDocument(resolution.getId(), leosPackage.getPath(), metadata,
+        Resolution resolutionCreated = genericDocumentApiService.createDocument(resolution.getId(), leosPackage.getPath(), metadata,
                 actionMsgMap.get(ContextActionService.METADATA_UPDATED),
                 getResolutionContent(resolution), ref, Resolution.class);
         return resolutionCreated;
@@ -217,7 +217,7 @@ public class CommitteeContextService {
                 .withRef(ref)
                 .build();
 
-        Opinion opinionCreated = documentApiService.createDocument(opinion.getId(), leosPackage.getPath(), metadata,
+        Opinion opinionCreated = genericDocumentApiService.createDocument(opinion.getId(), leosPackage.getPath(), metadata,
                 actionMsgMap.get(ContextActionService.METADATA_UPDATED),
                 getContent(opinion), ref, Opinion.class);
         return opinionCreated;
@@ -240,7 +240,7 @@ public class CommitteeContextService {
                 .withRef(ref)
                 .build();
 
-        Annex annexCreated = documentApiService.createDocument(bgd.getId(), leosPackage.getPath(), metadata,
+        Annex annexCreated = genericDocumentApiService.createDocument(bgd.getId(), leosPackage.getPath(), metadata,
                 actionMsgMap.get(ContextActionService.METADATA_UPDATED),
                 getContent(bgd), ref, Annex.class);
         return annexCreated;
