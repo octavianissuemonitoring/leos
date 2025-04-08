@@ -1,6 +1,136 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <catalog lang="EN">
-    <item type="CATEGORY" id="c1" enabled="true" key="LAW_INITIATIVE">
+    <item type="CATEGORY" id="c3" enabled="true" key="COMMITTEES_DOCUMENTS">
+        <names>
+            <name lang="EN">Committees documents</name>
+            <name lang="FR">Documents des comités</name>
+        </names>
+        <item type="CATEGORY" id="c3.1" enabled="true" key="EESC">
+            <names>
+                <name lang="EN">EES Committee documents</name>
+                <name lang="FR">Documents du Comité EES</name>
+            </names>
+            <item type="TEMPLATE" enabled="false" hidden="true" key="RES-001">
+                <names>
+                    <name lang="EN">RES-001 - Resolution from the EESC</name>
+                    <name lang="FR">RES-001 - Résolution du EESC</name>
+                </names>
+                <languages>
+                    <language lang="EN">English</language>
+                    <!--<language lang="FR">Français</language>-->
+                </languages>
+                <item type="TEMPLATE" id="RESPR-001" enabled="true" mandatory="true" default="true">
+                    <names>
+                        <name lang="EN">RESPR-001 - ....</name>
+                    </names>
+                    <descriptions>
+                        <description lang="EN">...</description>
+                    </descriptions>
+                    <item type="DOCUMENT" id="RESBL-001" enabled="true" mandatory="true" default="true">
+                        <names>
+                            <name lang="EN">RESBL-001 - ....</name>
+                        </names>
+                        <descriptions>
+                            <description lang="EN">...</description>
+                        </descriptions>
+                    </item>
+                </item>
+            </item>
+            <item type="TEMPLATE" enabled="true" key="OPIN-001">
+                <names>
+                    <name lang="EN">OPIN-001 - Opinion from the EESC</name>
+                    <name lang="FR">OPIN-001 - Avis du EESC</name>
+                </names>
+                <languages>
+                    <language lang="EN">English</language>
+                    <!--<language lang="FR">Français</language>-->
+                </languages>
+                <item type="TEMPLATE" id="OPINPR-001" enabled="true" mandatory="true">
+                    <names>
+                        <name lang="EN">OPINPR-001 - ....</name>
+                    </names>
+                    <descriptions>
+                        <description lang="EN">...</description>
+                    </descriptions>
+                    <item type="DOCUMENT" id="OPINBL-001" enabled="true" mandatory="true" default="true">
+                        <names>
+                            <name lang="EN">OPINBL-001 - ....</name>
+                        </names>
+                        <descriptions>
+                            <description lang="EN">...</description>
+                        </descriptions>
+                    </item>
+                </item>
+            </item>
+        </item>
+        <item type="CATEGORY" id="c3.2" enabled="true" key="COR">
+            <names>
+                <name lang="EN">Documents from Committee of regions</name>
+                <name lang="FR">Documents du Comité des régions</name>
+            </names>
+            <item type="TEMPLATE" enabled="false" hidden="true" key="RES-002">
+                <names>
+                    <name lang="EN">RES-002 - Resolution from the COR</name>
+                    <name lang="FR">RES-002 - Résolution du COR</name>
+                </names>
+                <languages>
+                    <language lang="EN">English</language>
+                    <!--<language lang="FR">Français</language>-->
+                </languages>
+                <item type="TEMPLATE" id="RESPR-002" enabled="true" mandatory="true">
+                    <names>
+                        <name lang="EN">RESPR-002 - ....</name>
+                    </names>
+                    <descriptions>
+                        <description lang="EN">...</description>
+                    </descriptions>
+                    <item type="DOCUMENT" id="RESBL-002" enabled="true" mandatory="true" default="true">
+                        <names>
+                            <name lang="EN">RESBL-002 - ....</name>
+                        </names>
+                        <descriptions>
+                            <description lang="EN">...</description>
+                        </descriptions>
+                    </item>
+                </item>
+            </item>
+            <item type="TEMPLATE" enabled="true" key="OPIN-002">
+                <names>
+                    <name lang="EN">OPIN-002 - Opinion from the COR</name>
+                    <name lang="FR">OPIN-002 - Avis du COR</name>
+                </names>
+                <languages>
+                    <language lang="EN">English</language>
+                    <!--<language lang="FR">Français</language>-->
+                </languages>
+                <item type="TEMPLATE" id="OPINPR-002" enabled="true" mandatory="true">
+                    <names>
+                        <name lang="EN">OPINPR-002 - ....</name>
+                    </names>
+                    <descriptions>
+                        <description lang="EN">...</description>
+                    </descriptions>
+                    <item type="DOCUMENT" id="OPINBL-002" enabled="true" mandatory="true" default="true">
+                        <names>
+                            <name lang="EN">OPINBL-002 - ....</name>
+                        </names>
+                        <descriptions>
+                            <description lang="EN">...</description>
+                        </descriptions>
+                        <item type="DOCUMENT" id="BGD-001" enabled="true" mandatory="false" default="true">
+                            <names>
+                                <name lang="EN">BGD-001 - Background document for the opinion of CoR</name>
+                            </names>
+                            <descriptions>
+                                <description lang="EN">Background document for the opinion of CoR</description>
+                            </descriptions>
+                        </item>
+                    </item>
+                </item>
+            </item>
+        </item>
+    </item>
+    <item type="CATEGORY" id="c1" hidden="true" enabled="true" key="LAW_INITIATIVE">
         <names>
             <name lang="EN">Interinstitutional procedures - Law Initiative (COM/JOIN)</name>
             <name lang="FR">Procédure interinstitutionnelles - Droit d'initiative (COM/JOIN)</name>
@@ -446,99 +576,7 @@
             </item>
         </item>
     </item>
-    <item type="CATEGORY" id="c2" enabled="true" key="AUTONOMOUS_ACTS">
-        <names>
-            <name lang="EN">Autonomous acts (article 288, article 290, article 291 TFEU and internal decisions)</name>
-            <name lang="FR">Actes autonomes (article 288, article 290, article 291 TFUE et décisions internes)</name>
-        </names>
-        <item type="CATEGORY" id="c2.1" enabled="true" key="DELEGATED_AUTONOMOUS_ACTS">
-            <names>
-                <name lang="EN">Delegated Acts (article 290 TFEU)</name>
-                <name lang="FR">Actes délégués (article 290 TFUE)</name>
-            </names>
-            <item type="CATEGORY" id="c2.1.1" enabled="true" key="COMMISSION_DELEGATED_DECISION">
-                <names>
-                    <name lang="EN">Commission delegated Decision</name>
-                    <name lang="FR">Décision déléguée de la Commission</name>
-                </names>
-                <descriptions>
-                    <description lang="EN">Delegated Commission decisions are adopted following a delegation given by the legislator in the basic act (art. 290 TFUE). They take effect upon their publication in the Official Journal of the European Union or upon notification to their destinataries. Do not forget to check the relevant box in the tab "Destination - Actes autonomes"</description>
-                    <description lang="FR">Les décisions déléguées de la Commission sont adoptées suite à une délégation donnée par le législateur dans l'acte de base (art. 290 TFUE). Elles entrent en vigueur soit par leur publication au Journal officiel de l'Union européenne soit par leur notification aux destinataires. N'oubliez pas de cocher la case correspondante dans l'onglet "Destination" - "Actes autonomes"</description>
-                </descriptions>
-            </item>
-        </item>
-        <item type="CATEGORY" id="c2.2" enabled="true" key="IMPLEMENTING_ACTS">
-            <names>
-                <name lang="EN">Implementing Acts (article 291 TFEU) and Acts still under the former PRAC</name>
-                <name lang="FR">Actes d'exécution (article 291 TFUE) et Actes encore sous ancienne PRAC</name>
-            </names>
-            <item type="CATEGORY" id="c2.2.1" enabled="true" key="REGULATION_IMPLEMENTING_ACTS">
-                <names>
-                    <name lang="EN">Regulation</name>
-                    <name lang="FR">Règlement</name>
-                </names>
-                <descriptions>
-                    <description lang="EN">Regulation</description>
-                    <description lang="FR">Règlement</description>
-                </descriptions>
-            </item>
-            <item type="CATEGORY" id="c2.2.2" enabled="true" key="DIRECTIVE_IMPLEMENTING_ACTS">
-                <names>
-                    <name lang="EN">Directive</name>
-                    <name lang="FR">Directive</name>
-                </names>
-                <descriptions>
-                    <description lang="EN">Directive</description>
-                    <description lang="FR">Directive</description>
-                </descriptions>
-            </item>
-            <item type="CATEGORY" id="c2.2.3" enabled="true" key="DECISION_IMPLEMENTING_ACTS">
-                <names>
-                    <name lang="EN">Decision</name>
-                    <name lang="FR">Décision</name>
-                </names>
-                <descriptions>
-                    <description lang="EN">Decision</description>
-                    <description lang="FR">Décision</description>
-                </descriptions>
-                <item type="CATEGORY" id="c2.2.3.1" enabled="true" key="COMMISSION_IMPLEMENTING_DECISION">
-                    <names>
-                        <name lang="EN">Commission implementing Decision</name>
-                        <name lang="FR">Décision d'exécution de la Commission</name>
-                    </names>
-                </item>
-                <item type="CATEGORY" id="c2.2.3.2" enabled="true" key="COMMICCION_DECISION_FORMER_PRAC">
-                    <names>
-                        <name lang="EN">Commission Decision (former PRAC)</name>
-                        <name lang="FR">Décision de la Commission (ancienne PRAC)</name>
-                    </names>
-                </item>
-            </item>
-        </item>
-        <item type="CATEGORY" id="c2.3" enabled="true" key="OTHER_AUTONOMOUS_ACTS">
-            <names>
-                <name lang="EN">Other Autonomous Acts</name>
-                <name lang="FR">Autres Actes Autonomes</name>
-            </names>
-            <item type="CATEGORY" id="c2.3.1" enabled="true" key="OTHER_COMMISSION_DECISION">
-                <names>
-                    <name lang="EN">Commission Decision</name>
-                    <name lang="FR">Décision de la Commission</name>
-                </names>
-                <descriptions>
-                    <description lang="EN">Decisions take effect either upon their publication in the Official Journal of the European Union or upon notification to their destinataries (the last article in the text of the decision clearly specifies which of the two applies). Internal decisions are neither to be notified nor to be published (except for information purposes in some cases), they take effect upon their adoption. Do not forget to check the relevant box in the tab "Destination - Actes autonomes"</description>
-                    <description lang="FR">Les décisions entrent en vigueur soit par leur publication au Journal officiel de l'Union européenne  soit par leur notification aux destinataires (Le dernier article du texte de la décision vous indique clairement le choix à prendre).  Les décisions internes ne sont ni à notifier ni à publier (sauf pour information en certains cas), et entrent en vigueur par leur adoption  N'oubliez pas de cocher la case correspondante dans l'onglet "Destination" - "Actes autonomes"</description>
-                </descriptions>
-            </item>
-            <item type="CATEGORY" id="c2.3.2" enabled="true" key="CORRIGENDA">
-                <names>
-                    <name lang="EN">Corrigenda</name>
-                    <name lang="FR">Rectificatifs</name>
-                </names>
-            </item>
-        </item>
-    </item>
-    <item type="CATEGORY" id="c3" hidden="true" enabled="true" key="SUPPORTING_DOCUMENTS">
+    <item type="CATEGORY" id="c2" hidden="true" enabled="true" key="SUPPORTING_DOCUMENTS">
         <names>
             <name lang="EN">Other supporting documents</name>
         </names>

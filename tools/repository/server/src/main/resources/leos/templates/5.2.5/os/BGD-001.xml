@@ -96,7 +96,7 @@
                         <tr>
                             <td>
                                 <p>
-                                    <inline name="label">Title</inline>
+                                    Title
                                 </p>
                             </td>
                             <td>
@@ -108,7 +108,7 @@
                         <tr>
                             <td>
                                 <p>
-                                    <inline name="label">Reference(s)</inline>
+                                    Reference(s)
                                 </p>
                             </td>
                             <td>
@@ -118,7 +118,7 @@
                         <tr>
                             <td>
                                 <p>
-                                    <inline name="label">Legal basis</inline>
+                                    Legal basis
                                 </p>
                             </td>
                             <td>
@@ -128,7 +128,7 @@
                         <tr>
                             <td>
                                 <p>
-                                    <inline name="label">Procedural basis</inline>
+                                    Procedural basis
                                 </p>
                             </td>
                             <td>
@@ -164,7 +164,7 @@
                         <tr>
                             <td>
                                 <p>
-                                    <inline name="label">Commission responsible</inline>
+                                    Commission responsible
                                 </p>
                             </td>
                             <td>
@@ -178,7 +178,7 @@
                         <tr>
                             <td>
                                 <p>
-                                    <inline name="label">Rapporteur</inline>
+                                    Rapporteur
                                 </p>
                             </td>
                             <td>
@@ -228,9 +228,9 @@
                         <tr>
                             <td>
                                 <p>
-                                    <inline name="label">Result of the vote in commission (majority,
+                                    Result of the vote in commission (majority,
                                         unanimity)
-                                    </inline>
+                                    
                                 </p>
                             </td>
                             <td>
@@ -252,7 +252,7 @@
                         <tr>
                             <td>
                                 <p>
-                                    <inline name="label">Previous Committee opinions</inline>
+                                    Previous Committee opinions
                                 </p>
                             </td>
                             <td>
