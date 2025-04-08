@@ -156,7 +156,7 @@ public class BillProcessorImpl implements BillProcessor {
                 throw new UnsupportedOperationException("Unsupported operation for tag: " + tagName);
         }
 
-        updatedContent = xmlContentProcessor.doXMLPostProcessing(updatedContent);
+        updatedContent = xmlContentProcessor.doXMLPostProcessingWithoutRef(updatedContent);
         return updatedContent;
     }
 
@@ -234,7 +234,7 @@ public class BillProcessorImpl implements BillProcessor {
             default:
                 throw new UnsupportedOperationException("Unsupported operation for tag: " + tagName);
         }
-        updatedContent = xmlContentProcessor.doXMLPostProcessing(updatedContent);
+        updatedContent = xmlContentProcessor.doXMLPostProcessingWithoutRef(updatedContent);
         return updatedContent;
     }
 
@@ -287,7 +287,7 @@ public class BillProcessorImpl implements BillProcessor {
                 throw new UnsupportedOperationException("Unsupported operation for tag: " + tagName);
         }
 
-        updatedContent = xmlContentProcessor.doXMLPostProcessing(updatedContent);
+        updatedContent = xmlContentProcessor.doXMLPostProcessingWithoutRef(updatedContent);
         return updatedContent;
     }
 
@@ -337,7 +337,7 @@ public class BillProcessorImpl implements BillProcessor {
             if (updatedContent != null) {
                 updatedContent = numberService.renumberRecitals(updatedContent);
                 updatedContent = numberService.renumberArticles(updatedContent, true);
-                updatedContent = xmlContentProcessor.doXMLPostProcessing(updatedContent);
+                updatedContent = xmlContentProcessor.doXMLPostProcessingWithoutRef(updatedContent);
             }
         } else {
             updatedContent = elementProcessor.updateElement(document, elementContent, elementName, elementId, false);
@@ -365,7 +365,7 @@ public class BillProcessorImpl implements BillProcessor {
         byte[] updatedContent = xmlContentProcessor.mergeElement(contentBytes, elementContent, elementName, elementId
         );
         if (updatedContent != null) {
-            updatedContent = xmlContentProcessor.doXMLPostProcessing(updatedContent);
+            updatedContent = xmlContentProcessor.doXMLPostProcessingWithoutRef(updatedContent);
         }
         return updatedContent;
     }

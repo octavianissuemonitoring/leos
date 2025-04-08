@@ -467,7 +467,7 @@ public class GenericDocumentApiService {
         elementContent = elementProcessor.updateReferences(elementContent, document);
         byte[] newXmlContent = this.elementProcessor.updateElement(document, elementContent, elementName, elementId,
                 true);
-        newXmlContent = this.xmlContentProcessor.doXMLPostProcessing(newXmlContent);
+        newXmlContent = this.xmlContentProcessor.doXMLPostProcessingWithoutRef(newXmlContent);
 
         document = this.leosRepository.updateDocument(
                 document.getId(),

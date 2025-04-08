@@ -145,7 +145,7 @@ class AnnexProcessorImpl implements AnnexProcessor {
                 throw new UnsupportedOperationException("Unsupported operation for tag: " + tagName);
         }
 
-        updatedContent = xmlContentProcessor.doXMLPostProcessing(updatedContent);
+        updatedContent = xmlContentProcessor.doXMLPostProcessingWithoutRef(updatedContent);
         return updatedContent;
     }
 
@@ -200,7 +200,7 @@ class AnnexProcessorImpl implements AnnexProcessor {
                 throw new UnsupportedOperationException("Unsupported operation for tag: " + tagName);
         }
 
-        updatedContent = xmlContentProcessor.doXMLPostProcessing(updatedContent);
+        updatedContent = xmlContentProcessor.doXMLPostProcessingWithoutRef(updatedContent);
         return updatedContent;
     }
 
@@ -280,7 +280,7 @@ class AnnexProcessorImpl implements AnnexProcessor {
                 xmlContent = numberService.renumberLevel(xmlContent);
                 break;
         }
-        return xmlContentProcessor.doXMLPostProcessing(xmlContent);
+        return xmlContentProcessor.doXMLPostProcessingWithoutRef(xmlContent);
     }
 
     private boolean hasDepth(String tagName) {
@@ -336,7 +336,7 @@ class AnnexProcessorImpl implements AnnexProcessor {
         final byte[] contentBytes = getContent(document);
         byte[] updatedContent = xmlContentProcessor.mergeElement(contentBytes, elementContent, elementName, elementId);
         if (updatedContent != null) {
-            updatedContent = xmlContentProcessor.doXMLPostProcessing(updatedContent);
+            updatedContent = xmlContentProcessor.doXMLPostProcessingWithoutRef(updatedContent);
         }
         return updatedContent;
     }

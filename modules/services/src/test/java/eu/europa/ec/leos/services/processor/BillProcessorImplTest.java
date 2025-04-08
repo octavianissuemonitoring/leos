@@ -174,7 +174,7 @@ public class BillProcessorImplTest extends LeosTest {
                 articleTag, false)).thenReturn(updatedByteContent);
         when(xmlContentProcessor.insertAffectedAttributeIntoParentElements(argThat(is(updatedByteContent)), argThat(is(articleId)))).thenReturn(updatedByteContent);
         when(numberService.renumberArticles(argThat(is(updatedByteContent)))).thenReturn(renumberdContent);
-        when(xmlContentProcessor.doXMLPostProcessing(argThat(is(renumberdContent)))).thenReturn(renumberdContent);
+        when(xmlContentProcessor.doXMLPostProcessingWithoutRef(argThat(is(renumberdContent)))).thenReturn(renumberdContent);
 
         // DO THE ACTUAL CALL
         byte[] result = billProcessorImpl.deleteElement(originalDocument, articleId, articleTag, null);

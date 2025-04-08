@@ -99,7 +99,7 @@ public class ExplanatoryProcessorImpl implements ExplanatoryProcessor {
                 throw new UnsupportedOperationException("Unsupported operation for tag: " + tagName);
         }
 
-        updatedContent = xmlContentProcessor.doXMLPostProcessing(updatedContent);
+        updatedContent = xmlContentProcessor.doXMLPostProcessingWithoutRef(updatedContent);
         return updatedContent;
     }
 
@@ -179,7 +179,7 @@ public class ExplanatoryProcessorImpl implements ExplanatoryProcessor {
         } else if (tagName.equals(ARTICLE)) {
             xmlContent = numberService.renumberArticles(xmlContent);
         }
-        return xmlContentProcessor.doXMLPostProcessing(xmlContent);
+        return xmlContentProcessor.doXMLPostProcessingWithoutRef(xmlContent);
     }
 
     private boolean hasDepth(String tagName) {
