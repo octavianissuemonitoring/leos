@@ -44,6 +44,9 @@ public enum MetadataFieldType {
         if(MetadataFieldType.DOCUMENT_FINAL.getTypeName().equals(typeName)){
             return MetadataFieldType.DOCUMENT_FINAL;
         }
+        if(MetadataFieldType.STAMP.getTypeName().equals(typeName)){
+            return MetadataFieldType.STAMP;
+        }
         throw new IllegalArgumentException("Invalid metadata type name");
     }
 }
