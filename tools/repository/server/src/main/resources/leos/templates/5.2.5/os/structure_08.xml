@@ -1080,6 +1080,9 @@
                 <tocItem>title</tocItem>
                 <tocItem>chapter</tocItem>
                 <tocItem>section</tocItem>
+                <tocItem>crossHeading</tocItem>
+                <tocItem>block</tocItem>
+                <tocItem>division</tocItem>
             </exception>
             <errorMessage>toc.level.higher.division.validation.error.message</errorMessage>
         </rule>
