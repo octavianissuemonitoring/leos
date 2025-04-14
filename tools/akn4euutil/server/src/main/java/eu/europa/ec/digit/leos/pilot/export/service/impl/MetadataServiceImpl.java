@@ -249,6 +249,9 @@ class MetadataServiceImpl implements MetadataService {
                 case DOCUMENT_FINAL:
                     MetadataUtil.processDocumentFinal((ReferenceFieldInfo)fieldInfo, xmlFile);
                     break;
+                case ADOPTION_DATE:
+                    MetadataUtil.processAdoptionDate((ReferenceFieldInfo)fieldInfo, xmlFile);
+                    break;
             }
         }
     }

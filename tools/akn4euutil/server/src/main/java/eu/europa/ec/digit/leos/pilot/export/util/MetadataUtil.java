@@ -462,6 +462,8 @@ public class MetadataUtil {
                     return parseLinkedDocuments(fieldValue);
                 case DOCUMENT_FINAL:
                     return parseDocumentFinal(fieldValue);
+                case ADOPTION_DATE:
+                    return parseAdoptionDate(fieldValue);
                 default:
                     throw new MetadataUtilsException(FIELD_NOT_SUPPORTED_MESSAGE);
             }
@@ -505,6 +507,10 @@ public class MetadataUtil {
         };
 
         return new ReferenceFieldInfo(fieldValue, "", "", "", MetadataFieldType.EMISSION_DATE);
+    }
+
+    public static MetadataFieldInfo parseAdoptionDate(String fieldValue) throws MetadataUtilsException {
+        return ((ReferenceFieldInfo)parseEmissionDate(fieldValue)).withFieldType(MetadataFieldType.ADOPTION_DATE);
     }
 
     private static Date stringToDate(String strDate, String format) {
@@ -955,6 +961,26 @@ public class MetadataUtil {
             MetadataUtil.addFinalToIdentification(fieldInfo, xmlFile);
             MetadataUtil.addFinalToFilename(fieldInfo, xmlFile);
         }
+    }
+
+    public static void processAdoptionDate(ReferenceFieldInfo fieldInfo, XmlFile xmlFile) {
+        if (isMainDocumentFile(xmlFile) || isBillXmlDocument(xmlFile)) {
+            addAdoptionDate(fieldInfo, xmlFile);
+        }
+    }
+
+    private static void addAdoptionDate(ReferenceFieldInfo fieldInfo, XmlFile xmlFile) {
+        final Node longTitle = xmlFile.getElementByName("longTitle");
+        if (longTitle == null) return;
+
+        final Node pNode = XmlUtil.getChildNodeWithName(longTitle, "p");
+        if (pNode == null) return;
+
+        final Node dateNode = XmlUtil.getChildNodeWithName(pNode, DATE);
+        if (dateNode == null) return;
+
+        String displayValue = MetadataUtil.readEmissionDataDisplayValue(fieldInfo, xmlFile);
+        XmlUtil.setNodeAttributeValue(dateNode, DATE, displayValue);
     }
 
     private static void addFinalToFilename(ReferenceFieldInfo fieldInfo, XmlFile xmlFile)
