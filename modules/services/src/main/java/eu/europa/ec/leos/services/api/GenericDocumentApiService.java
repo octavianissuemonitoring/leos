@@ -6,8 +6,10 @@ import eu.europa.ec.leos.domain.common.TocMode;
 import eu.europa.ec.leos.domain.repository.LeosCategoryClass;
 import eu.europa.ec.leos.domain.repository.common.VersionType;
 import eu.europa.ec.leos.domain.repository.document.LeosDocument;
+import eu.europa.ec.leos.domain.repository.document.Opinion;
 import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.domain.repository.metadata.LeosMetadata;
+import eu.europa.ec.leos.domain.repository.metadata.OpinionMetadata;
 import eu.europa.ec.leos.domain.vo.SearchMatchVO;
 import eu.europa.ec.leos.model.action.VersionVO;
 import eu.europa.ec.leos.services.dto.request.Position;
@@ -118,8 +120,6 @@ public interface GenericDocumentApiService {
 
     String fetchUserGuidance(String documentRef);
 
-    // -------------- ELEMENT METHODS
-    // This will work only for Financial Statement
     SaveElementResponse saveElement(String documentRef,
                                     String elementId,
                                     String elementName,
@@ -133,4 +133,8 @@ public interface GenericDocumentApiService {
                                               Position position);
 
     byte[] getXmlContent(@NotNull String versionId);
+
+    <D extends XmlDocument> D findDocumentByPackagePath(String packagePath, Class<D> type);
+
+    void updateDocument(XmlDocument xmlDocument, LeosMetadata metadata, VersionType versionType, String comment, Class type);
 }

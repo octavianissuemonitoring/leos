@@ -16,6 +16,7 @@ package eu.europa.ec.leos.services.collection.document;
 import cool.graph.cuid.Cuid;
 import eu.europa.ec.leos.domain.repository.Content;
 import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.VersionType;
 import eu.europa.ec.leos.domain.repository.document.Annex;
 import eu.europa.ec.leos.domain.repository.document.Opinion;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
@@ -76,6 +77,7 @@ public class CommitteeContextService {
     private Resolution resolution;
     private Opinion opinion;
     private Annex bgd;
+    private Class<? extends XmlDocument> documentType;
     private String versionComment;
     private String milestoneComment;
     private String purpose = null;
@@ -130,6 +132,10 @@ public class CommitteeContextService {
         Validate.notNull(opinion, DOCUMENT_TEMPLATE_IS_REQUIRED);
         LOG.trace("Using Opinion template... [id={}, name={}]", opinion.getId(), opinion.getName());
         this.opinion = opinion;
+    }
+
+    public void useDocumentType(Class<? extends XmlDocument> documentType) {
+     this.documentType = documentType;
     }
 
     public void useBGDTemplate(Annex bgd) {
@@ -246,22 +252,41 @@ public class CommitteeContextService {
         return annexCreated;
     }
 
-/*    public void executeUpdateResolution() {
-        LOG.trace("Executing 'Update Resolution' use case...");
+    public void executeUpdateOpinion() {
+        LOG.trace("Executing 'Update committeeDocument' use case...");
         Validate.notNull(leosPackage, DOCUMENT_PACKAGE_IS_REQUIRED);
-        
-        Bill billByPackagePath = billService.findBillByPackagePath(leosPackage.getPath());
-        if(billByPackagePath != null) {
-            Option<BillMetadata> metadataOption = billByPackagePath.getMetadata();
+
+        Opinion opinion = genericDocumentApiService.findDocumentByPackagePath(leosPackage.getPath(), Opinion.class);
+        if(opinion != null) {
+            Option<OpinionMetadata> metadataOption = opinion.getMetadata();
             Validate.isTrue(metadataOption.isDefined(), DOCUMENT_METADATA_IS_REQUIRED);
             Validate.notNull(purpose, DOCUMENT_PURPOSE_IS_REQUIRED);
-            BillMetadata metadata = metadataOption.get()
+            OpinionMetadata metadata = metadataOption.get()
                     .builder()
                     .withPurpose(purpose)
                     .build();
-            billService.updateBill(billByPackagePath, metadata, VersionType.MINOR, actionMsgMap.get(ContextActionService.METADATA_UPDATED));
+            genericDocumentApiService.updateDocument(opinion, metadata, VersionType.MINOR,
+                    actionMsgMap.get(ContextActionService.METADATA_UPDATED), Opinion.class);
         }
-    }*/
+    }
+
+    public void executeUpdateResolution() {
+        LOG.trace("Executing 'Update committeeDocument' use case...");
+        Validate.notNull(leosPackage, DOCUMENT_PACKAGE_IS_REQUIRED);
+
+        Resolution resolution = genericDocumentApiService.findDocumentByPackagePath(leosPackage.getPath(), Resolution.class);
+        if(resolution != null) {
+            Option<ResolutionMetadata> metadataOption = resolution.getMetadata();
+            Validate.isTrue(metadataOption.isDefined(), DOCUMENT_METADATA_IS_REQUIRED);
+            Validate.notNull(purpose, DOCUMENT_PURPOSE_IS_REQUIRED);
+            ResolutionMetadata metadata = metadataOption.get()
+                    .builder()
+                    .withPurpose(purpose)
+                    .build();
+            genericDocumentApiService.updateDocument(resolution, metadata, VersionType.MINOR,
+                    actionMsgMap.get(ContextActionService.METADATA_UPDATED), Resolution.class);
+        }
+    }
 
 /*    public void executeCreateMilestone() {
         Bill billByPackagePath = billService.findBillByPackagePath(leosPackage.getPath());

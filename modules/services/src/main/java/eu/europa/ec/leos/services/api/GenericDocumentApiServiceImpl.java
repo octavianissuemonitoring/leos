@@ -7,6 +7,7 @@ import eu.europa.ec.leos.domain.common.TocMode;
 import eu.europa.ec.leos.domain.repository.Content;
 import eu.europa.ec.leos.domain.repository.LeosCategoryClass;
 import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Bill;
 import eu.europa.ec.leos.domain.repository.document.FinancialStatement;
 import eu.europa.ec.leos.domain.repository.document.LeosDocument;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
@@ -348,6 +349,31 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
     public byte[] getXmlContent(@NotNull String versionId) {
         XmlDocument document = this.findDocumentById(versionId);
         return document.getContent().get().getSource().getBytes();
+    }
+
+    @Override
+    public <D extends XmlDocument> D findDocumentByPackagePath(String packagePath, Class<D> type) {
+        LOG.trace("Finding document by package path... [path={}]", packagePath);
+        List<D> docs = packageRepository.findDocumentsByPackagePath(packagePath, type,false);
+        if (!docs.isEmpty()) {
+            return (D) findDocumentById(docs.get(0).getId());
+        }
+        return null;
+    }
+
+    @Override
+    public void updateDocument(XmlDocument xmlDocument, LeosMetadata metadata, VersionType versionType, String comment,
+                               Class type) {
+        LOG.trace("Updating document... [id={}, updatedMetadata={}]", xmlDocument.getId(), metadata);
+        Stopwatch stopwatch = Stopwatch.createStarted();
+        byte[] updatedBytes = updateDataInXml(getContent(xmlDocument), metadata);
+
+        xmlDocument = (XmlDocument) leosRepository.updateDocument(xmlDocument.getId(), metadata, updatedBytes, versionType, comment, type);
+        //call validation on document with updated content
+        validationService.validateDocumentAsync(documentVOProvider.createDocumentVO(xmlDocument,
+                xmlDocument.getContent().get().getSource().getBytes()));
+
+        LOG.trace("Updated document ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
     }
 
     @Override

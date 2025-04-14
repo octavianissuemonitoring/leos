@@ -22,6 +22,7 @@ import eu.europa.ec.leos.domain.repository.document.Bill;
 import eu.europa.ec.leos.domain.repository.document.Explanatory;
 import eu.europa.ec.leos.domain.repository.document.FinancialStatement;
 import eu.europa.ec.leos.domain.repository.document.Memorandum;
+import eu.europa.ec.leos.domain.repository.document.Opinion;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
 import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.domain.repository.metadata.ProposalMetadata;
@@ -615,6 +616,13 @@ public abstract class CollectionContextService {
         billContext.useActionMessageMap(actionMsgMap);
         billContext.setAnnexToBeUpdated(false);
         billContext.executeUpdateBill();
+
+        CommitteeContextService committeeContextService = committeeContextProvider.get();
+        committeeContextService.usePackage(leosPackage);
+        committeeContextService.usePurpose(purpose);
+        committeeContextService.useActionMessageMap(actionMsgMap);
+        committeeContextService.useDocumentType(Opinion.class);
+        committeeContextService.executeUpdateOpinion();
     }
 
     public void executeDeleteProposal() {
