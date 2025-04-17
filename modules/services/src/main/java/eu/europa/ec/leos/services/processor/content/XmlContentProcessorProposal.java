@@ -137,7 +137,6 @@ import static eu.europa.ec.leos.services.utils.StructureConfigUtils.getTocItemBy
 import static eu.europa.ec.leos.util.LeosDomainUtil.unWrapXmlFragment;
 import static eu.europa.ec.leos.util.LeosDomainUtil.wrapXmlFragment;
 
-
 @Service
 @Instance(instances = {InstanceType.OS, InstanceType.COMMISSION})
 public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
@@ -154,7 +153,7 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
     protected NumberConfigFactory numberConfigFactory;
 
     public Node buildTocItemContent(List<TocItem> tocItems, List<NumberingConfig> numberingConfigs, Map<TocItem, List<TocItem>> tocRules,
-                                    Document document, Node parentNode, TableOfContentItemVO tocVo, User user, boolean isTrackChangesEnabled) {
+            Document document, Node parentNode, TableOfContentItemVO tocVo, User user, boolean isTrackChangesEnabled) {
 
         // 1. Get the corresponding node from the XML, or create a new one using the template
         Node node = getNode(document, tocVo);
@@ -168,7 +167,7 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
         List<Node> childrenNode = new ArrayList<>();
         if (getTagValueFromTocItemVo(tocVo).equalsIgnoreCase(CONCLUSIONS) && tocItems.stream().anyMatch(t ->
                 (t.getAknTag().value().equalsIgnoreCase(PERSON)
-                || t.getAknTag().value().equalsIgnoreCase(ROLE)))) {
+                        || t.getAknTag().value().equalsIgnoreCase(ROLE)))) {
             signatureLocationNode = getFirstChild(node, P);  //Conclusions location paragraph
         } else {
             childrenNode = ELEMENTS_WITH_ONLY_TEXT.contains(tocVo.getTagName().value().toLowerCase()) ?

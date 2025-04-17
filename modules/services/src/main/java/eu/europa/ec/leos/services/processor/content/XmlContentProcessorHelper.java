@@ -191,6 +191,13 @@ public class XmlContentProcessorHelper {
                                            List<TableOfContentItemVO> itemVOList, TocMode mode, String language, MessageHelper messageHelper, boolean withNode) {
         TableOfContentItemVO tableOfContentItemVO = buildTableOfContentsItemVO(numberingConfigs, tocItems, node, language, messageHelper, withNode);
         if (tableOfContentItemVO != null) {
+            if (tableOfContentItemVO.getTocItem() != null
+                    && tableOfContentItemVO.getTocItem().isRootItemDeletable() != null
+                    && !tableOfContentItemVO.getTocItem().isRootItemDeletable()
+                    && node != null && node.getParentNode() != null
+                    && !node.getParentNode().getNodeName().equals(node.getNodeName())) {
+                tableOfContentItemVO.setDeletable(false);
+            }
             boolean isList = getTagValueFromTocItemVo(tableOfContentItemVO).equals(LIST);
             List<TableOfContentItemVO> itemVOChildrenList = getAllChildTableOfContentItems(node, tocItems, tocRules, numberingConfigs, mode, language,
                     messageHelper, withNode);
@@ -667,7 +674,7 @@ public class XmlContentProcessorHelper {
         return node;
     }
     
-    public static List<Node> extractLevelNonTocItems(List<TocItem> tocItems, Map<TocItem, List<TocItem>> tocRules, Node node, TableOfContentItemVO tocVo) {
+    public static List<Node> extractLevelNonTocItems(List<TocItem> tocItems, Map<TocItem, List<TocItem>> tocRules, Node node) {
         List<Node> childrenToAppend = new ArrayList<>();
         List<Node> children = getChildren(node);
         for (int i = 0; i < children.size(); i++) {
@@ -679,7 +686,7 @@ public class XmlContentProcessorHelper {
         return childrenToAppend;
     }
 
-    public static List<Node> extractLevelNonTocItemsKeepingTextNodes(List<TocItem> tocItems, Map<TocItem, List<TocItem>> tocRules, Node node, TableOfContentItemVO tocVo) {
+    public static List<Node> extractLevelNonTocItemsKeepingTextNodes(List<TocItem> tocItems, Map<TocItem, List<TocItem>> tocRules, Node node) {
         List<Node> childrenToAppend = new ArrayList<>();
         NodeList children = node.getChildNodes();
         for (int i = 0; i < children.getLength(); i++) {
@@ -699,6 +706,19 @@ public class XmlContentProcessorHelper {
             return node;
         }
         return null;
+    }
+
+    public static List<Node> extractChildrenNotNumHeadingIntro(Node node) {
+        List<Node> childrenToAppend = new ArrayList<>();
+        List<Node> children = getChildren(node);
+        for (int i = 0; i < children.size(); i++) {
+            Node childNode = children.get(i);
+            String tagName = childNode.getNodeName();
+            if (!tagName.equals(NUM) && !isCrossheadingNum(node) && !tagName.equals(HEADING) && !tagName.equals(INTRO)) {
+                childrenToAppend.add(childNode);
+            }
+        }
+        return childrenToAppend;
     }
 
     private static boolean isCrossheadingNum(Node node) {
