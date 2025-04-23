@@ -12,8 +12,8 @@
             </names>
             <item type="TEMPLATE" enabled="false" hidden="true" key="RES-001">
                 <names>
-                    <name lang="EN">RES-001 - Resolution from the EESC</name>
-                    <name lang="FR">RES-001 - Résolution du EESC</name>
+                    <name lang="EN">RES-001 - Draft Resolution from the EESC</name>
+                    <name lang="FR">RES-001 - Projet de résolution du CESE</name>
                 </names>
                 <languages>
                     <language lang="EN">English</language>
@@ -38,8 +38,8 @@
             </item>
             <item type="TEMPLATE" enabled="true" key="OPIN-001">
                 <names>
-                    <name lang="EN">OPIN-001 - Opinion from the EESC</name>
-                    <name lang="FR">OPIN-001 - Avis du EESC</name>
+                    <name lang="EN">OPIN-001 - Draft Opinion from the EESC</name>
+                    <name lang="FR">OPIN-001 - Projet d'avis du CESE</name>
                 </names>
                 <languages>
                     <language lang="EN">English</language>
@@ -70,8 +70,8 @@
             </names>
             <item type="TEMPLATE" enabled="false" hidden="true" key="RES-002">
                 <names>
-                    <name lang="EN">RES-002 - Resolution from the COR</name>
-                    <name lang="FR">RES-002 - Résolution du COR</name>
+                    <name lang="EN">RES-002 - Draft Resolution from the COR</name>
+                    <name lang="FR">RES-002 - Projet de résolution du COR</name>
                 </names>
                 <languages>
                     <language lang="EN">English</language>
@@ -96,8 +96,8 @@
             </item>
             <item type="TEMPLATE" enabled="true" key="OPIN-002">
                 <names>
-                    <name lang="EN">OPIN-002 - Opinion from the COR</name>
-                    <name lang="FR">OPIN-002 - Avis du COR</name>
+                    <name lang="EN">OPIN-002 - Draft Opinion from the COR</name>
+                    <name lang="FR">OPIN-002 - Projet d'avis du CdR</name>
                 </names>
                 <languages>
                     <language lang="EN">English</language>

@@ -111,7 +111,13 @@
         <conclusions>
             <p><location xml:id="d2e1029" refersTo="~BEL_BRU"><i>Location</i></location>,
             </p>
-            <block name="signatory"></block>
+            <block name="signatory">
+                <signature xml:id="d2e1049">
+                    <person xml:id="d2e1051" refersTo=""><i>Person name</i></person>
+                    <role xml:id="d2e1054" refersTo="~PRESID">The President<organization xml:id="d2e1056" refersTo="~COR_CCMI"> of the
+                        <i> Committee of the regions</i></organization></role>
+                </signature>
+            </block>
         </conclusions>
     </doc>
 </akomaNtoso>
