@@ -58,6 +58,7 @@ define(function leosPluginUtilsModule(require) {
     var NUM = "num";
     var SUBPARAGRAPH = "subparagraph";
     var PARAGRAPH = "paragraph";
+    var RECITAL = "recital";
     var ARTICLE = "article";
     var LEVEL = "level";
     var CROSSHEADING = "crossHeading";
@@ -189,6 +190,10 @@ define(function leosPluginUtilsModule(require) {
 
     function _isOrderedList(element) {
         return !!element && AKN_ORDERED_LIST === element.getAttribute(DATA_AKN_NAME);
+    }
+
+    function _isRecital(element) {
+        return !!element && element.getAscendant('ol', true)?.getAttribute(DATA_AKN_NAME) === RECITAL;
     }
 
     function _isUnnumberedCNParagraph(el) {
@@ -1680,6 +1685,7 @@ define(function leosPluginUtilsModule(require) {
         isAnnexList: _isAnnexList,
         isOrderedAnnexList: _isOrderedAnnexList,
         isOrderedList: _isOrderedList,
+        isRecital: _isRecital,
 		isUnnumberedCNParagraph: _isUnnumberedCNParagraph,
 		isAnnexUnnumberedCNParagraph: _isAnnexUnnumberedCNParagraph,
 		isAnnexSubparagraphElement: _isAnnexSubparagraphElement,
