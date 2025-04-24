@@ -69,9 +69,7 @@
                     <docType refersTo="~OPIN_COR">Draft opinion of the European Committee of the
                         Regions
                     </docType>
-                    -
-                    <docPurpose> on...
-                    </docPurpose>
+                    <docPurpose>on...</docPurpose>
                 </p>
             </longTitle>
         </preface>
