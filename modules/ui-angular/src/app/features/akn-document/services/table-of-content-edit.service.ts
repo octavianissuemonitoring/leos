@@ -629,6 +629,10 @@ export abstract class TableOfContentEditService {
     } else {
       parentNode.childItems.splice(targetIndex, 0, eventItem);
     }
+    this.tocService.sendEditEvent({tree: tree,
+      target: target,
+      eventItem: eventItem,
+      event: "before"});
   }
 
   protected insertChild(

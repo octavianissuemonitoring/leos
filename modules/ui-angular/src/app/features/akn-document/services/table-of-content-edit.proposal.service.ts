@@ -98,7 +98,7 @@ export class TableOfContentProposalEditService extends TableOfContentEditService
 
     this.updateDepthOfTocItems(paretnNode?.childItems ?? []);
     this.resetUserInfo(sourceItem);
-    this.setTree(tocTree);
+    //this.setTree(tocTree);
   }
 
   public handleMoveAction(

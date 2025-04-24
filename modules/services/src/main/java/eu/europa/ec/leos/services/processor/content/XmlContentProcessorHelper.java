@@ -417,18 +417,12 @@ public class XmlContentProcessorHelper {
         TocItemTypeName tocItemType = StructureConfigUtils.getTocItemTypeFromTagNameAndAttributes(tocItems, tagName, XercesUtils.getAttributes(node));
 
         // build the table of content item and return it
-        /*TableOfContentItemVO item =  new TableOfContentItemVO(tocItem, elementId, originAttr, number, originNumAttr, heading, originalHeading,
+        TableOfContentItemVO item =  new TableOfContentItemVO(tocItem, elementId, originAttr, number, originNumAttr, heading, originalHeading,
                 originalTocItemType, originHeadingAttr, node, list, content,
                 softActionAttr, isSoftActionRoot, softUserAttr, softDateAttr, softMovedFrom, softMovedTo, softTransFrom, false,
                 numSoftActionAttribute, headingSoftActionAttribute, elementDepth,
                 indentLevel, numId, indentOriginType, indentOriginDepth, indentOriginNumId, indentOriginNumValue, indentOriginNumOrigin,
-                style, isAutoNumOverwrite);*/
-        TableOfContentItemVO item =  new TableOfContentItemVO(tocItem, elementId, null, null, null, null, null, null,
-                null, null, null, null,
-                null, null, null, null, null, null, null, false,
-                null, null, 0,
-                0, null, null, null, null, null, null,
-                null, false);
+                style, isAutoNumOverwrite);
         item.setCrossHeadingInList(isCrossheadingInList);
         item.setInitialNum(initialNumber);
         item.setTocItemType(tocItemType);

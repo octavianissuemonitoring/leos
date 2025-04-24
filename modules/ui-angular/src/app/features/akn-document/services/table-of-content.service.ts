@@ -29,6 +29,12 @@ export class TableOfContentService {
   tocItems$: Observable<TocItem[]>;
   documentRefAndCategory$: Observable<DocumentRefAndCategory>;
   selectedNode$: Observable<TableOfContentItemVO>;
+  editEvent$: Observable<{
+    tree: TableOfContentItemVO[],
+    target: TableOfContentItemVO,
+    eventItem: TableOfContentItemVO,
+    event: string
+  }>;
   isEditMode$: Observable<boolean>;
   isTocDraft$: Observable<boolean>;
   isTocLoading$: Observable<boolean>;
@@ -50,6 +56,12 @@ export class TableOfContentService {
   private isEditModeBS = new BehaviorSubject<boolean>(false);
   private isTocDraftBS = new BehaviorSubject<boolean>(false);
   private isTocLoadingBS = new BehaviorSubject<boolean>(false);
+  private editEventBS = new BehaviorSubject<{
+    tree: TableOfContentItemVO[],
+    target: TableOfContentItemVO,
+    eventItem: TableOfContentItemVO,
+    event: string
+  }>(null);
 
   private blockReloadOfToc = false;
 
@@ -68,6 +80,7 @@ export class TableOfContentService {
     this.isTocDraft$ = this.isTocDraftBS.asObservable();
     this.isTocLoading$ = this.isTocLoadingBS.asObservable();
     this.isEditMode$ = this.isEditModeBS.asObservable();
+    this.editEvent$ = this.editEventBS.asObservable();
 
     this.documentRefAndCategory$
       .pipe(
@@ -109,6 +122,15 @@ export class TableOfContentService {
         this.tocItemsBS.next(tocItems);
       });
 
+  }
+
+  sendEditEvent(event: {
+    tree: TableOfContentItemVO[],
+    target: TableOfContentItemVO,
+    eventItem: TableOfContentItemVO,
+    event: string
+  }) {
+    this.editEventBS.next(event)
   }
 
   setIsClonedProposal(isClonedProposal: boolean) {

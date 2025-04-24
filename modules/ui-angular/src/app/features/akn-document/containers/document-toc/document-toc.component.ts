@@ -181,6 +181,18 @@ export class DocumentTocComponent
       .subscribe((isDraft) => {
         this.isToCDraft = isDraft;
       });
+    this.tocService.editEvent$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((event) => {
+        if (event && event.event === "before") {
+          const target = document.querySelector("mat-nested-tree-node[data-id='" + event.target.id + "']");
+          const source = document.querySelector("mat-nested-tree-node[data-id='" + event.eventItem.id + "']");
+          if (target && source) {
+            const parent = target.parentNode;
+            parent.insertBefore(source, target);
+          }
+        }
+      });
   }
 
   ngOnDestroy(): void {
@@ -199,8 +211,7 @@ export class DocumentTocComponent
       .subscribe(([toc, config]) => {
         //expand the default nodes if the expanded state is empty
 
-          this.setByDefaultExpandedNodes(toc);
-
+        this.setByDefaultExpandedNodes(toc);
         this.expandNodesFromHistory(toc);
         this.setTree(toc);
       });
@@ -552,12 +563,16 @@ export class DocumentTocComponent
 
   setTree(toc: TableOfContentItemVO[] | null) {
     if (!Array.isArray(toc)) toc = [];
-    this.persistTreeHeight(); // hack to maintain scroll position
-    this.prepareTreeForDisplay(toc);
-    this.checkNodesToRender(toc);
-    this.dataSource.data = toc;
-    this.treeControl.dataNodes = toc;
-    this.clearNodeTooltips();
+    if (!this.dataSource.data || this.dataSource.data.length === 0) {
+      this.persistTreeHeight(); // hack to maintain scroll position
+      this.prepareTreeForDisplay(toc);
+      this.checkNodesToRender(toc);
+      this.dataSource.data = null;
+      this.dataSource.data = toc;
+      this.treeControl.dataNodes = null;
+      this.treeControl.dataNodes = toc;
+      this.clearNodeTooltips();
+    }
 
     this.checkForDraft();
     this.restoreExpanded(toc);
