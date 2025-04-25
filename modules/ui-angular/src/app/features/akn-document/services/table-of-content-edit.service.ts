@@ -339,7 +339,7 @@ export abstract class TableOfContentEditService {
         LEVEL !== sourceItem.tagName &&
         targetTocAllowedItems != null &&
         targetTocAllowedItems.length > 0 &&
-        targetTocAllowedItems.includes(sourceTocItem)
+        this.isIncluded(targetTocAllowedItems, sourceTocItem)
       ) {
         /*
          * This if is when we add level as child or after a Part, Title, Chapter or Section,
@@ -369,6 +369,10 @@ export abstract class TableOfContentEditService {
     this.setItemLevel(tocTree, sourceItem, targetItem, position);
   }
 
+  private isIncluded(tocItems: TocItem[], tocItem: TocItem): boolean {
+    return tocItems.filter(item => item.aknTag.toString() === tocItem.aknTag.toString()).length > 0;
+  }
+
   public performAddOrMoveAction(
     isAdd: boolean,
     tocTree: TableOfContentItemVO[],
@@ -379,7 +383,6 @@ export abstract class TableOfContentEditService {
   ) {
     const targetTocItem: TocItem = getTocItemByName(this.tocService.getCurrentTocItems(), targetItem.tagName);
     if (targetTocItem.childrenAllowed) {
-      const targetTocItem: TocItem = getTocItemByName(this.tocService.getCurrentTocItems(), targetItem.tagName);
       const sourceTocItem: TocItem = getTocItemByName(this.tocService.getCurrentTocItems(), sourceItem.tagName);
       const targetRules = [
         targetTocItem.aknTag.toUpperCase(),
@@ -394,7 +397,7 @@ export abstract class TableOfContentEditService {
         !(
           targetTocAllowedItems != null &&
           targetTocAllowedItems.length > 0 &&
-          targetTocAllowedItems.includes(sourceTocItem)
+          this.isIncluded(targetTocAllowedItems, sourceTocItem)
         )
       ) {
         // If items have the same type or if child elements are not allowed in target add it to its parent
