@@ -411,7 +411,7 @@ public class XmlContentProcessorHelper {
         Boolean isAutoNumOverwrite = Boolean.parseBoolean(getAttributeValue(node, LEOS_AUTO_NUM_OVERWRITE));
 
         //get track changes action
-        String trackChangeAction = getAttributeValue(node, LEOS_ACTION_ATTR);
+        String trackChangeAction = getAttributeValue(node, LEOS_ACTION_ATTR); 
 
         //get attribute set to determine if article is a definition article
         TocItemTypeName tocItemType = StructureConfigUtils.getTocItemTypeFromTagNameAndAttributes(tocItems, tagName, XercesUtils.getAttributes(node));
