@@ -1532,3 +1532,10 @@ export const getInstanceType = (instance: string) => {
     return 'OS';
   }
 };
+
+export const toCamelCaseEnum = (value: string) => {
+  return value
+    .toLowerCase()
+    .replace(/_([a-z])/g, (_, char) => char.toUpperCase());
+};
+

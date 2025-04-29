@@ -14,13 +14,13 @@ import {
 } from 'rxjs';
 import {apiBaseUrl} from 'src/config';
 
-import {TableOfContentItemVO} from '@/shared/models/toc.model';
+import {TableOfContentItemVO, TocItem} from '@/shared/models/toc.model';
 import {DocumentRefAndCategory} from '@/shared/services/document.service';
 import {LoadingService} from '@/shared/services/loading.service';
 
-import {TocItem} from '../models/ckeditor';
 import {NodeValidation, NodeValidationResponse} from "@/shared/models/drop-response.model";
 import {cloneDeep} from "lodash-es";
+import {toCamelCaseEnum} from "@/shared/utils/toc.utils";
 
 @Injectable({providedIn: 'root'})
 export class TableOfContentService {
@@ -75,7 +75,16 @@ export class TableOfContentService {
         filter(Boolean),
         switchMap((options) => {
           if (!this.blockReloadOfToc) {
-            const tocItems = this.getTocItems(options.ref, options.category);
+            const tocItems = this.getTocItems(options.ref, options.category).pipe(
+              map((items) =>
+                items.map(item => ({
+                  ...item,
+                  aknTag: toCamelCaseEnum(item.aknTag),
+                }))
+              ),
+              map(items => items as TocItem[]) // safe final cast
+            );
+
             const toc = this.getToc(options.ref, options.category);
 
             return toc.pipe(
@@ -108,7 +117,6 @@ export class TableOfContentService {
         this.tocBS.next(tocResult);
         this.tocValidationBS.next(validationResult);
       });
-
   }
 
   setIsClonedProposal(isClonedProposal: boolean) {
