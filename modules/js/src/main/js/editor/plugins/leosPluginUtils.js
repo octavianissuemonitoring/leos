@@ -59,6 +59,7 @@ define(function leosPluginUtilsModule(require) {
     var SUBPARAGRAPH = "subparagraph";
     var PARAGRAPH = "paragraph";
     var RECITAL = "recital";
+    var SUBFLOW_NAME = "structuredContent"
     var ARTICLE = "article";
     var LEVEL = "level";
     var CROSSHEADING = "crossHeading";
@@ -1507,6 +1508,10 @@ define(function leosPluginUtilsModule(require) {
         return element && $(element).children() && $(element).children().length > 0 && $(element).children().get(0).nodeName.ignoreCase === BOGUS.ignoreCase;
     }
 
+    function _isEmptyWithBogus(element) {
+        return element && $(element).children() && $(element).children().length > 0 && $(element).children().get(0).nodeName.toLowerCase() === BOGUS;
+    }
+
     function _isInsideTable(element) {
         return element && element.hasAscendant('table');
     }
@@ -1754,6 +1759,7 @@ define(function leosPluginUtilsModule(require) {
         selectCorrectPathForList: _selectCorrectPathForList,
         getRefConfig: _getRefConfig,
         isEmpty: _isEmpty,
+        isEmptyWithBogus: _isEmptyWithBogus,
         isInsideTable: _isInsideTable,
         findLastEditable: _findLastEditable,
         commonAttributes: commonAttributes,
@@ -1813,6 +1819,7 @@ define(function leosPluginUtilsModule(require) {
         INLINE_FROM_MATCH: INLINE_FROM_MATCH,
         BOGUS: BOGUS,
         TD: TD,
-        WRP: WRP
+        WRP: WRP,
+        SUBFLOW_NAME: SUBFLOW_NAME
     };
 });
