@@ -259,7 +259,7 @@ public class MetadataServiceImpl implements MetadataService {
         return metadataLanguageFormats.formatDate(MetadataUtil.convertIsoDateToLanguageDateFormat(fieldInfo.getId(), metadataLanguageFormats));
     }
 
-    private MetadataLanguageFormats getMetadataLanguageDateFormat(XmlUtil.XmlFile xmlFile) {
+    private MetadataLanguageFormats getMetadataLanguageDateFormat(XmlUtil.XmlFile xmlFile){
         Node xmlNodeLanguageReference = MetadataUtil.getLanguageReferenceNode(xmlFile);
         if (xmlNodeLanguageReference == null) {
             return MetadataLanguageFormats.EN;
@@ -271,31 +271,35 @@ public class MetadataServiceImpl implements MetadataService {
     @Override
     public void processFinalCote(ReferenceFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile) {
         processCote(fieldInfo, xmlFile);
-        addFinalToCoverPage(xmlFile);
-        addFinalToIdentification(xmlFile);
-        addFinalToFilename(xmlFile);
+        final ReferenceFieldInfo finalFieldInfo = fieldInfo.withFieldType(MetadataFieldType.FINAL_COTE);
+        addFinalToCoverPage(finalFieldInfo, xmlFile);
+        addFinalToIdentification(finalFieldInfo, xmlFile);
+        addFinalToFilename(finalFieldInfo, xmlFile);
     }
 
-    private void addFinalToFilename(XmlUtil.XmlFile xmlFile) {
+    private void addFinalToFilename(ReferenceFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile)
+    {
         final String fileName = xmlFile.getName();
         if (MetadataUtil.isMainDocumentFile(xmlFile)) {
             final String[] splitFileName = fileName.split("-");
-            final String newFileName = Arrays.stream(splitFileName).reduce("", (a, b) -> b.endsWith(".xml") ? a + MetadataUtil.FINAL_VALUE + "-" + b : a + b + "-");
+            final String newFileName = Arrays.stream(splitFileName).reduce("", (a, b) -> b.endsWith(".xml") ? a + "final-" + b : a + b + "-");
             xmlFile.setName(newFileName);
         }
     }
 
-    private void addFinalToIdentification(XmlUtil.XmlFile xmlFile) {
+    private void addFinalToIdentification(ReferenceFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile) {
         final Node frbrExpression = xmlFile.getElementByName("FRBRExpression");
         if (frbrExpression == null) {
             return;
         }
         final Element frbrVersionNumber = xmlFile.newElement("FRBRversionNumber");
-        XmlUtil.setNodeAttributeValue(frbrVersionNumber, MetadataUtil.VALUE, MetadataUtil.FINAL_VALUE);
+        XmlUtil.setNodeAttributeValue(frbrVersionNumber, MetadataUtil.VALUE, fieldInfo.getDisplayValue());
+
         frbrExpression.insertBefore(frbrVersionNumber, XmlUtil.getChildNodeWithName(frbrExpression,"FRBRlanguage"));
     }
 
-    private void addFinalToCoverPage(XmlUtil.XmlFile xmlFile) {
+    private void addFinalToCoverPage(ReferenceFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile)
+    {
         Node xmlNodeCoverpage = xmlFile.getElementByName(MetadataUtil.COVERPAGE);
         if (xmlNodeCoverpage == null) {
             return;
@@ -310,7 +314,7 @@ public class MetadataServiceImpl implements MetadataService {
         final Element inline = xmlFile.newElement("inline");
         XmlUtil.setNodeAttributeValue(inline, MetadataUtil.XMLID, IdGenerator.generateId());
         XmlUtil.setNodeAttributeValue(inline, MetadataUtil.NAME, "version");
-        inline.setTextContent(MetadataUtil.FINAL_VALUE);
+        inline.setTextContent(fieldInfo.getDisplayValue());
         xmlNodeDocNumber.appendChild(inline);
     }
 
@@ -565,14 +569,12 @@ public class MetadataServiceImpl implements MetadataService {
         if (conclusions == null) return;
 
         final Node blockNode = xmlFile.newElement("block");
-        XmlUtil.setNodeAttributeValue(blockNode, MetadataUtil.XMLID, IdGenerator.generateId());
         XmlUtil.setNodeAttributeValue(blockNode, MetadataUtil.NAME, "stamp");
 
         final String language = readLanguageValue(xmlFile);
         final String b64Stamp = getLanguageStampAsBase64(language);
 
         final Node imgNode = xmlFile.newElement("img");
-        XmlUtil.setNodeAttributeValue(imgNode, MetadataUtil.XMLID, IdGenerator.generateId());
         XmlUtil.setNodeAttributeValue(imgNode, "src", "data:image/gif;base64," + b64Stamp);
         blockNode.appendChild(imgNode);
         conclusions.appendChild(blockNode);
