@@ -7,8 +7,8 @@
         </names>
         <item type="CATEGORY" id="c3.1" enabled="true" key="EESC">
             <names>
-                <name lang="EN">EES Committee documents</name>
-                <name lang="FR">Documents du Comité EES</name>
+                <name lang="EN">EESC</name>
+                <name lang="FR">EESC</name>
             </names>
             <item type="TEMPLATE" enabled="false" hidden="true" key="RES-001">
                 <names>
@@ -38,8 +38,8 @@
             </item>
             <item type="TEMPLATE" enabled="true" key="OPIN-001">
                 <names>
-                    <name lang="EN">OPIN-001 - Opinion from the EESC</name>
-                    <name lang="FR">OPIN-001 - Avis du EESC</name>
+                    <name lang="EN">Draft Opinion</name>
+                    <name lang="FR">Draft Avis</name>
                 </names>
                 <languages>
                     <language lang="EN">English</language>
@@ -65,8 +65,8 @@
         </item>
         <item type="CATEGORY" id="c3.2" enabled="true" key="COR">
             <names>
-                <name lang="EN">Documents from Committee of regions</name>
-                <name lang="FR">Documents du Comité des régions</name>
+                <name lang="EN">COR</name>
+                <name lang="FR">COR</name>
             </names>
             <item type="TEMPLATE" enabled="false" hidden="true" key="RES-002">
                 <names>
@@ -96,8 +96,8 @@
             </item>
             <item type="TEMPLATE" enabled="true" key="OPIN-002">
                 <names>
-                    <name lang="EN">OPIN-002 - Opinion from the COR</name>
-                    <name lang="FR">OPIN-002 - Avis du COR</name>
+                    <name lang="EN">Draft Opinion</name>
+                    <name lang="FR">Draft Opinion</name>
                 </names>
                 <languages>
                     <language lang="EN">English</language>

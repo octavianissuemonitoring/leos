@@ -3,7 +3,7 @@
             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
             xsi:schemaLocation="http://docs.oasis-open.org/legaldocml/ns/akn/3.0"
             xmlns:leos="urn:eu:europa:ec:leos" xmlns:xml="http://www.w3.org/XML/1998/namespace">
-    <doc name="OPIN_COR">
+    <doc name="OPIN_DRAFT_COR">
         <meta>
             <identification source="~PUBL">
                 <FRBRWork>
@@ -66,7 +66,7 @@
         <preface>
             <longTitle>
                 <p>
-                    <docType refersTo="~OPIN_COR">Draft opinion of the European Committee of the
+                    <docType refersTo="~OPIN_DRAFT_COR">Draft opinion of the European Committee of the
                         Regions
                     </docType>
                     <docPurpose> on...</docPurpose>
