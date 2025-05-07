@@ -10,7 +10,7 @@ import java.util.List;
 
 public class TocItemVOBuilder {
 
-    private TocItem tocItem;
+    private String tocItem;
     private String id;
     private String originAttr;
     private String number;
@@ -32,6 +32,7 @@ public class TocItemVOBuilder {
     private String softMoveTo;
     private boolean affected;
     private String list;
+    private boolean newNode;
 
     private TocItemVOBuilder() {
     }
@@ -51,6 +52,11 @@ public class TocItemVOBuilder {
     }
 
     public TocItemVOBuilder withTocItem(TocItem tocItem) {
+        this.tocItem = tocItem.getAknTag().value();
+        return this;
+    }
+
+    public TocItemVOBuilder withTocItem(String tocItem) {
         this.tocItem = tocItem;
         return this;
     }
@@ -155,6 +161,11 @@ public class TocItemVOBuilder {
         return this;
     }
 
+    public TocItemVOBuilder withNewNode(boolean newNode) {
+        this.newNode = newNode;
+        return this;
+    }
+
     public TableOfContentItemVO build() {
         TableOfContentItemVO tocVO = new TableOfContentItemVO(tocItem, id, originAttr, number, originNumAttr,
                 heading, originalHeading, originalTocItemType, node, content);
@@ -170,6 +181,7 @@ public class TocItemVOBuilder {
         tocVO.setParentItem(parentItem);
         tocVO.setAffected(affected);
         tocVO.setList(list);
+        tocVO.setNewNode(newNode);
         return tocVO;
     }
 }

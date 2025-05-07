@@ -63,7 +63,13 @@ import { LeosLightService } from '@/shared/services/leos-light.service';
 import { LoadingService } from '@/shared/services/loading.service';
 import {ProposalMilestonesService} from "@/shared/services/proposal-milestones.service";
 import { capitalizeFirstLetter } from '@/shared/utils/string.utils';
-import {findNodeById, getNumberingTypeByLanguage, updateDepthOfTocItems} from '@/shared/utils/toc.utils';
+import {
+  findNodeById,
+  getNumberingTypeByLanguage,
+  getNumberingTypeByLanguageFromTocItem,
+  getTocItemByName,
+  updateDepthOfTocItems
+} from '@/shared/utils/toc.utils';
 
 import { BlockDocumentEditorService } from '../../services/block-document-editor.service';
 import { CKEditorService } from '../../services/ckeditor.service';
@@ -291,6 +297,9 @@ export class DocumentEditorComponent
         this.documentService.setDidDocumentLoadAndRender(true);
         this.loadDocument = true;
         this.proposalRef = documentView.proposalRef;
+        if(this.tocService.refreshWarning) {
+          this.documentTocComponent.refreshWarningIcon = true;
+        }
       });
 
     this.documentService.hasUpdatePermission().subscribe(value => this.hasUpdatePermission = value);
@@ -472,6 +481,13 @@ export class DocumentEditorComponent
     return false;
   }
 
+  showRefreshWarningIcon() {
+    if(this.documentTocComponent) {
+      return this.documentTocComponent.refreshWarningIcon;
+    }
+    return false;
+  }
+
   getWarningMessages() {
     if(this.documentTocComponent) {
       return this.documentTocComponent.warningMessagesFromValidation;
@@ -493,6 +509,17 @@ export class DocumentEditorComponent
     }
   }
 
+  showRefreshWarning() {
+    if(this.documentTocComponent && !this.isEditMode) {
+      return this.translateService.instant('toc.refresh.generic.warning.message');
+    }
+  }
+
+  refreshToc() {
+      this.tocService.reloadToc();
+      this.documentTocComponent.refreshWarningIcon = false;
+      this.tocService.refreshWarning = false;
+  }
 
   handleListItemDragged(event, isAdd) {
     this.documentTocComponent.dragMoved(event, isAdd);
@@ -556,6 +583,9 @@ export class DocumentEditorComponent
     //set the styling for the toc
     this.documentService.setAnnotationMode('READ_ONLY');
     this.coEditionWSService.sendTocInlineEdit(this.documentRef);
+    if(this.tocService.refreshWarning) {
+      this.refreshToc();
+    }
   }
 
   handleUndo() {
@@ -612,16 +642,16 @@ export class DocumentEditorComponent
     }
   }
 
-  getTocItemDisplayTitle(item: TocItem) {
-    const numType = getNumberingTypeByLanguage(item,  this.documentConfig.langGroup);
+  getTocItemDisplayTitle(item: Partial<TableOfContentItemVO>) {
+    const numType = getNumberingTypeByLanguage(this.tocItems, item.tagName, this.documentConfig.langGroup);
     if (numType === 'BULLET_NUM') {
       return this.translateService.instant('toc.item.type.bullet');
     }
-    if (item.aknTag === 'CROSS_HEADING') {
+    if (item.tagName === 'CROSS_HEADING') {
       return this.translateService.instant('toc.item.type.crossheading');
     } else {
       return this.translateService.instant(
-        'toc.item.type.' + item.aknTag.toLowerCase(),
+        'toc.item.type.' + item.tagName.toLowerCase(),
       );
     }
   }
@@ -907,7 +937,7 @@ export class DocumentEditorComponent
               : 'Text...';
         }
         dragItems.push({
-          tocItem: item,
+          tagName: item.aknTag.toString(),
           heading,
           number,
           content,

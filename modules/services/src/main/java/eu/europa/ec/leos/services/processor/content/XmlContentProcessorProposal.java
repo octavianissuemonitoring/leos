@@ -155,7 +155,7 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
 
         // 1. Get the corresponding node from the XML, or create a new one using the template
         Node node = getNode(document, tocVo);
-        LOG.debug("buildTocItemContent for tocItemName '{}', tocItemId '{}', nodeName '{}', nodeId '{}', children {}", tocVo.getTocItem().getAknTag().value(), tocVo.getId(), node.getNodeName(), getId(node), tocVo.getChildItemsView().size());
+        LOG.debug("buildTocItemContent for tocItemName '{}', tocItemId '{}', nodeName '{}', nodeId '{}', children {}", tocVo.getTagName(), tocVo.getId(), node.getNodeName(), getId(node), tocVo.getChildItemsView().size());
 
         // 2. Store the node details in temp variables
         Node numNode = buildNumNode(node, tocVo);
@@ -168,7 +168,7 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
                 || t.getAknTag().value().equalsIgnoreCase(ROLE))).findAny().isPresent()) {
             signatureLocationNode = getFirstChild(node, P);  //Conclusions location paragraph
         } else {
-            childrenNode = ELEMENTS_WITH_ONLY_TEXT.contains(tocVo.getTocItem().getAknTag().value().toLowerCase()) ?
+            childrenNode = ELEMENTS_WITH_ONLY_TEXT.contains(tocVo.getTagName().toLowerCase()) ?
                     XmlContentProcessorHelper.extractLevelNonTocItemsKeepingTextNodes(tocItems, tocRules, node, tocVo) :
                     XmlContentProcessorHelper.extractLevelNonTocItems(tocItems, tocRules, node, tocVo);
         }
@@ -178,7 +178,7 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
         addTrackChangeAttributes(tocVo, node, numNode, isTrackChangesEnabled);
         appendChildIfNotNull(numNode, node);
 
-        if (!(ELEMENTS_WITHOUT_CONTENT.contains(tocVo.getTocItem().getAknTag().value().toLowerCase()) &&
+        if (!(ELEMENTS_WITHOUT_CONTENT.contains(tocVo.getTagName().toLowerCase()) &&
                 TableOfContentHelper.hasTocItemTrackChangeAction(tocVo, TrackChangeActionType.DELETE) &&
                 tocVo.getId().startsWith(SOFT_MOVE_PLACEHOLDER_ID_PREFIX))) {
             appendChildIfNotNull(headingNode, node);
@@ -193,7 +193,7 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
             }
             appendChildrenIfNotNull(childrenNode, node); // only for part of the body which is not configured in structure.xml, like CLAUSE tag
         }
-        String tagName = tocVo.getTocItem().getAknTag().value();
+        String tagName = tocVo.getTagName();
 
         if (isTrackChangesEnabled()) {
             if (SoftActionType.MOVE_TO.equals(tocVo.getSoftActionAttr())) {
@@ -840,7 +840,7 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
     }
 
     private Node buildNumNode(Node node, TableOfContentItemVO tocVo) {
-        Node numNode = XmlContentProcessorHelper.extractOrBuildNumElement(node, tocVo);
+        Node numNode = XmlContentProcessorHelper.extractOrBuildNumElement(structureContextProvider, node, tocVo);
         if (!isTrackChangesEnabled() && XercesUtils.containsAttributeWithValue(numNode, LEOS_ORIGIN_ATTR, LS)) {
             // On TOC drag & drop there´s no clone context (request scope) and then items are added with
             // soft action ADD and origin LS on no cloned proposals.

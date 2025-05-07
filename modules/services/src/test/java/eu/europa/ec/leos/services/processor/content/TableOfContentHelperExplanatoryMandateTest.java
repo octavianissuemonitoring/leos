@@ -44,7 +44,7 @@ public class TableOfContentHelperExplanatoryMandateTest extends TableOfXmlConten
     public void test_buildTableOfContent() {
         byte[] fileContent = TestUtils.getFileContent(FILE_PREFIX + "/explanatory_basic.xml");
 
-        List<TableOfContentItemVO> xercesTOC = tableOfContentProcessor.buildTableOfContent(DOC, fileContent, TocMode.NOT_SIMPLIFIED);
+        List<TableOfContentItemVO> xercesTOC = tableOfContentProcessor.buildTableOfContent(DOC, fileContent, TocMode.NOT_SIMPLIFIED, true);
         assertThat(xercesTOC, is(notNullValue()));
         assertThat(xercesTOC.size(), is(1));
 
@@ -113,9 +113,7 @@ public class TableOfContentHelperExplanatoryMandateTest extends TableOfXmlConten
     private TableOfContentItemVO buildSingleTOCVo(String id, String aknTag, String heading, String number, String numberId, String origin, String content, int indentLevel) {
         return TocItemVOBuilder.getBuilder()
                 .withId(id)
-                .withTocItem(
-                        StructureConfigUtils.getTocItemByName(tocItems, aknTag)
-                )
+                .withTocItem(aknTag)
                 .withContent(content)
                 .withHeading(heading)
                 .withNumber(number)

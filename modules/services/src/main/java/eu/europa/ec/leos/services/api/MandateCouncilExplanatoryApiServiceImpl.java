@@ -536,7 +536,8 @@ public class MandateCouncilExplanatoryApiServiceImpl implements CouncilExplanato
         final Map<String, List<TableOfContentItemVO>> tocItemList = packageService.getTableOfContent(
                 explanatory,
                 TocMode.SIMPLIFIED_CLEAN);
-        return new TocAndAncestorsResponse(tocItemList, elementAncestorsIds, messageHelper, ctxt.getNumberingConfigs(),
+        return new TocAndAncestorsResponse(tocItemList, this.structureContext.get().getTocItems(), elementAncestorsIds, messageHelper,
+                ctxt.getNumberingConfigs(),
                 explanatory.getMetadata().get().getLanguage());
     }
 
@@ -558,7 +559,7 @@ public class MandateCouncilExplanatoryApiServiceImpl implements CouncilExplanato
         boolean iscrossHeading =
                 getTagValueFromTocItemVo(sourceItem).equalsIgnoreCase(CROSSHEADING) || getTagValueFromTocItemVo(
                         sourceItem).equalsIgnoreCase(BLOCK);
-        if (iscrossHeading && MAIN_BODY.equals(sourceItem.getParentItem().getTocItem().getAknTag().value())) {
+        if (iscrossHeading && MAIN_BODY.equals(sourceItem.getParentItem().getTagName())) {
             sourceItem.setBlock(true);
         } else if (iscrossHeading) {
             sourceItem.setCrossHeading(true);

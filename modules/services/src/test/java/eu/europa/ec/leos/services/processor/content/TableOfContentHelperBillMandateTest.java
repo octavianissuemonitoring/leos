@@ -3,7 +3,6 @@ package eu.europa.ec.leos.services.processor.content;
 import eu.europa.ec.leos.domain.common.TocMode;
 import eu.europa.ec.leos.services.util.TestUtils;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
-import eu.europa.ec.leos.services.utils.StructureConfigUtils;
 import eu.europa.ec.leos.vo.toc.TocItemVOBuilder;
 import org.junit.Ignore;
 import org.junit.Test;
@@ -37,7 +36,7 @@ public class TableOfContentHelperBillMandateTest extends TableOfXmlContentProces
     public void test_buildTableOfContent() {
         byte[] fileContent = TestUtils.getFileContent(FILE_PREFIX + "/bill_basic.xml");
 
-        List<TableOfContentItemVO> xercesTOC = tableOfContentProcessor.buildTableOfContent(BILL, fileContent, TocMode.NOT_SIMPLIFIED);
+        List<TableOfContentItemVO> xercesTOC = tableOfContentProcessor.buildTableOfContent(BILL, fileContent, TocMode.NOT_SIMPLIFIED, true);
         assertThat(xercesTOC, is(notNullValue()));
         assertThat(xercesTOC.size(), is(4));
 
@@ -52,9 +51,7 @@ public class TableOfContentHelperBillMandateTest extends TableOfXmlContentProces
 
         TableOfContentItemVO preamble = TocItemVOBuilder.getBuilder()
                 .withId("preamble")
-                .withTocItem(
-                        StructureConfigUtils.getTocItemByName(tocItems, "preamble")
-                )
+                .withTocItem("preamble")
                 .withContent("")
                 .withChild(
                         buildSingleTOCVo("preamble__formula_1", FORMULA, null, null, null, null,
@@ -62,9 +59,7 @@ public class TableOfContentHelperBillMandateTest extends TableOfXmlContentProces
                 )
                 .withChild(TocItemVOBuilder.getBuilder()
                         .withId("cits")
-                        .withTocItem(
-                                StructureConfigUtils.getTocItemByName(tocItems, "citations")
-                        )
+                        .withTocItem("citations")
                         .withChild(
                                 buildSingleTOCVo("cit_1", CITATION, null, null, null, null, "Citation 1 content with newLine")
                         )
@@ -78,9 +73,7 @@ public class TableOfContentHelperBillMandateTest extends TableOfXmlContentProces
                 )
                 .withChild(TocItemVOBuilder.getBuilder()
                         .withId("recs")
-                        .withTocItem(
-                                StructureConfigUtils.getTocItemByName(tocItems, "recitals")
-                        )
+                        .withTocItem("recitals")
                         .withChild(
                                 buildSingleTOCVo("rec_1", RECITAL, null, "(1)", "rec_1_num", null, "Recital 1 content")
                         )
@@ -102,15 +95,11 @@ public class TableOfContentHelperBillMandateTest extends TableOfXmlContentProces
 
         TableOfContentItemVO body = TocItemVOBuilder.getBuilder()
                 .withId("body")
-                .withTocItem(
-                        StructureConfigUtils.getTocItemByName(tocItems, "body")
-                )
+                .withTocItem("body")
                 .withContent("")
                 .withChild(TocItemVOBuilder.getBuilder()
                         .withId("akn_part_htJBP6")
-                        .withTocItem(
-                                StructureConfigUtils.getTocItemByName(tocItems, "part")
-                        )
+                        .withTocItem( "part")
                         .withHeading("100 [...] Articles(bold Article) text in header")
                         .withContent("Article 1 Article 1 Heading 1. Article 1 paragraph 1 content 2. Article 1 paragraph 2 content")
                         .withChild(
@@ -143,9 +132,7 @@ public class TableOfContentHelperBillMandateTest extends TableOfXmlContentProces
     private TableOfContentItemVO buildSingleTOCVo(String id, String aknTag, String heading, String number, String numberId, String origin, String content) {
         return TocItemVOBuilder.getBuilder()
                 .withId(id)
-                .withTocItem(
-                        StructureConfigUtils.getTocItemByName(tocItems, aknTag)
-                )
+                .withTocItem(aknTag)
                 .withContent(content)
                 .withHeading(heading)
                 .withNumber(number)

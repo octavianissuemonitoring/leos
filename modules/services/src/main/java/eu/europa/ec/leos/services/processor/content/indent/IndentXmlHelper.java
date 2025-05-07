@@ -88,7 +88,7 @@ public class IndentXmlHelper {
                 insertOrUpdateAttributeValue(content, LEOS_INDENT_ORIGIN_NUM_ID_ATTR, item.getIndentOriginNumId());
             }
             insertOrUpdateAttributeValue(content, LEOS_INDENT_ORIGIN_NUM_ORIGIN_ATTR, item.getIndentOriginNumOrigin());
-            if (item.getTocItem().getAknTag().name().equalsIgnoreCase(PARAGRAPH) && StringUtils.isEmpty(item.getNumber())) {
+            if (item.getTagName().equalsIgnoreCase(PARAGRAPH) && StringUtils.isEmpty(item.getNumber())) {
                 insertOrUpdateAttributeValue(content, LEOS_INDENT_UNUMBERED_PARAGRAPH, "true");
             }
         }

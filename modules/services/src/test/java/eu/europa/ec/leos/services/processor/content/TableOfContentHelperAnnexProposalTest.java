@@ -2,7 +2,6 @@ package eu.europa.ec.leos.services.processor.content;
 
 import eu.europa.ec.leos.domain.common.TocMode;
 import eu.europa.ec.leos.services.util.TestUtils;
-import eu.europa.ec.leos.services.utils.StructureConfigUtils;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import eu.europa.ec.leos.vo.toc.TocItemVOBuilder;
 import org.junit.Test;
@@ -33,7 +32,7 @@ public class TableOfContentHelperAnnexProposalTest extends TableOfXmlContentProc
     @Test
     public void test_numbering_level_wrongDepthStructure() {
         final byte[] xmlInput = TestUtils.getFileContent("/numbering/annex/", "test_numbering_level_wrongDepthStructure_fromToc.xml");
-        TableOfContentItemVO mainBody = tableOfContentProcessor.buildTableOfContent(DOC, xmlInput, TocMode.SIMPLIFIED).get(0);
+        TableOfContentItemVO mainBody = tableOfContentProcessor.buildTableOfContent(DOC, xmlInput, TocMode.SIMPLIFIED, true).get(0);
         List<TableOfContentItemVO> mainBodyChildren = mainBody.getChildItems();
         assertEquals(5, mainBodyChildren.get(1).getChildItems().get(1).getChildItems().get(0).getItemDepth());//mainBody/chapter/section/level
         updateDepthOfTocItems(mainBodyChildren);
@@ -44,7 +43,7 @@ public class TableOfContentHelperAnnexProposalTest extends TableOfXmlContentProc
     public void test_buildTableOfContent() {
         byte[] fileContent = TestUtils.getFileContent(FILE_PREFIX + "/annex_basic.xml");
 
-        List<TableOfContentItemVO> xercesTOC = tableOfContentProcessor.buildTableOfContent(DOC, fileContent, TocMode.NOT_SIMPLIFIED);
+        List<TableOfContentItemVO> xercesTOC = tableOfContentProcessor.buildTableOfContent(DOC, fileContent, TocMode.NOT_SIMPLIFIED, true);
         assertThat(xercesTOC, is(notNullValue()));
         assertThat(xercesTOC.size(), is(2));
 
@@ -58,18 +57,14 @@ public class TableOfContentHelperAnnexProposalTest extends TableOfXmlContentProc
         TableOfContentItemVO mainBody = TocItemVOBuilder.getBuilder()
                 .withId("mainBody")
                 .withContent("")
-                .withTocItem(
-                        StructureConfigUtils.getTocItemByName(tocItems, MAIN_BODY)
-                )
+                .withTocItem(MAIN_BODY)
                 .withChild(
                         buildSingleTOCVo("level_1", LEVEL, null, "1.", "level_1_num", null, 1, null, "Without heading - only short content")
                 )
                 .withChild(
                         TocItemVOBuilder.getBuilder()
                                 .withId("level_2")
-                                .withTocItem(
-                                        StructureConfigUtils.getTocItemByName(tocItems, LEVEL)
-                                )
+                                .withTocItem(LEVEL)
                                 .withHeading("Level with List")
                                 .withNumber("2.")
                                 .withElementNumberId("level_2_num")
@@ -81,9 +76,7 @@ public class TableOfContentHelperAnnexProposalTest extends TableOfXmlContentProc
                 )
                 .withChild(
                         TocItemVOBuilder.getBuilder()
-                                .withTocItem(
-                                        StructureConfigUtils.getTocItemByName(tocItems, PART)
-                                )
+                                .withTocItem(PART)
                                 .withId("part_1")
                                 .withHeading("Part heading.")
                                 .withNumber("I")
@@ -116,9 +109,7 @@ public class TableOfContentHelperAnnexProposalTest extends TableOfXmlContentProc
     private TableOfContentItemVO buildSingleTOCVo(String id, String aknTag, String heading, String number, String numberId, String origin, int depth, String list, String content) {
         return TocItemVOBuilder.getBuilder()
                 .withId(id)
-                .withTocItem(
-                        StructureConfigUtils.getTocItemByName(tocItems, aknTag)
-                )
+                .withTocItem(aknTag)
                 .withContent(content)
                 .withHeading(heading)
                 .withNumber(number)
