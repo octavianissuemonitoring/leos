@@ -106,7 +106,7 @@
             <longTitle xml:id="d2e118">
                 <p xml:id="d2e120">
                     <docTitle xml:id="d2e122">
-                        <docType xml:id="d2e124" refersTo="~OPIN_DRAFT_EESC">OPINION</docType>
+                        <docType xml:id="d2e124" refersTo="~OPIN_DRAFT_EESC">DRAFT OPINION</docType>
                         <docCommittee xml:id="d2e127">
                             <organization xml:id="d2e129" refersTo="~EESC_CCMI">...</organization>
                         </docCommittee>
