@@ -260,4 +260,13 @@ export interface CollaboratorsBulkRequest {
   collaborators: CollaboratorRequest[];
 }
 
+export interface Displayable {
+  containers: Container[];
+}
+
+export interface Container {
+  containerName: string;
+  displayName: string;
+}
+
 export type SecurityLevel = 'STANDARD' | 'SENSITIVE';

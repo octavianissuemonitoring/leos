@@ -112,6 +112,7 @@ public class XmlHelper {
     public static final String PART = "part";
     public static final String TITLE = "title";
     public static final String DIVISION = "division";
+    public static final String CONTAINER = "container";
     public static final String CHAPTER = "chapter";
     public static final String SECTION = "section";
     public static final String ARTICLE = "article";

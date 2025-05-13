@@ -79,6 +79,7 @@ import javax.inject.Provider;
 import java.nio.charset.StandardCharsets;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -185,20 +186,29 @@ public class CoverPageApiServiceImpl implements CoverPageApiService {
     @Override
     public SaveElementResponse saveElement(String documentRef, String elementId, String elementName,
                                            String elementFragment, boolean isSplit, String alternateElementId) {
-        String docPurpose = proposalService.getPurposeFromXml(elementFragment.getBytes());
+        boolean isDocPurpose = elementName.equals("docPurpose");
+        String elementContent = isDocPurpose ? proposalService.getPurposeFromXml(elementFragment.getBytes()) : elementFragment;
 
         Proposal proposal = this.proposalService.findProposalByRef(documentRef);
         this.populateCloneProposalMetadata(proposal);
         byte[] proposalContent = proposal.getContent().get().getSource().getBytes();
-        List<Element> docPurposeElements = xmlContentProcessor.getElementsByTagName(proposalContent,
-                Arrays.asList("docPurpose"), false);
+        List<Element> coverPageElement = new ArrayList<>();
+        List<Element> docPurposeElement = xmlContentProcessor.getElementsByTagName(proposalContent,
+                Arrays.asList("docPurpose"), true);
+        if (isDocPurpose) {
+            coverPageElement.addAll(docPurposeElement);
+        } else {
+            coverPageElement.add(xmlContentProcessor.getElementById(proposalContent, elementId));
+        }
+
         // Check if new doc purpose is not empty
-        if (docPurpose != null && docPurpose.trim().replaceAll("(^\\h*)|(\\h*$)", "").length() > 0) {
+        if (elementContent != null && elementContent.trim().replaceAll("(^\\h*)|(\\h*$)", "").length() > 0) {
+
 
             byte[] newXmlContent =
-                    !docPurposeElements.isEmpty() ? xmlContentProcessor.replaceElementById(proposalContent,
+                    !coverPageElement.isEmpty() ? xmlContentProcessor.replaceElementById(proposalContent,
                             elementFragment,
-                            docPurposeElements.get(0).getElementId()) : null;
+                            coverPageElement.get(0).getElementId()) : null;
 
             if (newXmlContent == null) {
                 return null;
@@ -208,9 +218,10 @@ public class CoverPageApiServiceImpl implements CoverPageApiService {
 
             CollectionContextService context = proposalContextProvider.get();
             context.useProposal(proposal);
+            String docPurpose = isDocPurpose ? elementContent : proposalService.getPurposeFromXml(docPurposeElement.get(0).getElementFragment().getBytes());
             context.usePurpose(docPurpose);
             context.useEeaRelevance(proposal.getMetadata().get().getEeaRelevance());
-            String comment = messageHelper.getMessage("operation.docpurpose.updated");
+            String comment = messageHelper.getMessage(isDocPurpose? "operation.docpurpose.updated" : "operation.coverpage.element.updated");
             context.useActionMessage(ContextActionService.METADATA_UPDATED, comment);
             context.useActionComment(comment);
             context.executeUpdateDocumentsAssociatedToProposal();

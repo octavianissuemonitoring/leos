@@ -131,9 +131,32 @@
 
     }
 
+    container[name=rapporteur],
+    container[name=procedureInstructions],
+    container[name=mainDocReference],
+    {
+        display: block;
+        margin-bottom: 5px;
+    }
+
 }
 
 //--------------------------------Editor table--------------------------------/
+
+%editorCoverPageCoR {
+
+    div[data-akn-name=rapporteur],
+    div[data-akn-name=procedureInstructions],
+    div[data-akn-name=mainDocReference],
+    {
+        * {
+            display: inline;
+        }
+    }
+
+}
+
+
 
 //--------------------------------Showblock table-----------------------------/
 

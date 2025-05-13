@@ -9,6 +9,60 @@
 
     <tocItems>
         <tocItem>
+            <aknTag>container</aknTag>
+            <root>true</root>
+            <draggable>false</draggable>
+            <childrenAllowed>false</childrenAllowed>
+            <display>true</display>
+            <itemNumber>none</itemNumber>
+            <itemHeading>none</itemHeading>
+            <itemDescription>true</itemDescription>
+            <numberEditable>false</numberEditable>
+            <contentDisplayed>false</contentDisplayed>
+            <deletable>false</deletable>
+            <numWithType>false</numWithType>
+            <expandedByDefault>true</expandedByDefault>
+            <sameParentAsChild>false</sameParentAsChild>
+            <profiles>
+                <profile>
+                    <elementSelector>container[name="rapporteur"]</elementSelector>
+                    <profileName>inlineAknCoRCoverpage</profileName>
+                </profile>
+                <profile>
+                    <elementSelector>container[name="procedureInstructions"]</elementSelector>
+                    <profileName>inlineAknCoRCoverpage</profileName>
+                </profile>
+                <profile>
+                    <elementSelector>container[name="mainDocReference"]</elementSelector>
+                    <profileName>inlineAknCoRCoverpage</profileName>
+                </profile>
+                <profile>
+                    <elementSelector>container[name="otherReferences"]</elementSelector>
+                    <profileName>inlineAknCoRCoverpage</profileName>
+                </profile>
+            </profiles>
+            <displayable>
+                <container>
+                    <containerName>rapporteur</containerName>
+                    <displayName>Rapporteur</displayName>
+                </container>
+                <container>
+                    <containerName>procedureInstructions</containerName>
+                    <displayName>Procedure Instructions</displayName>
+                </container>
+                <container>
+                    <containerName>mainDocReference</containerName>
+                    <displayName>Main Doc Reference</displayName>
+                </container>
+                <container>
+                    <containerName>otherReferences</containerName>
+                    <displayName>Other References</displayName>
+                </container>
+            </displayable>
+            <editable>true</editable>
+        </tocItem>
+
+        <tocItem>
             <aknTag>longTitle</aknTag>
             <root>true</root>
             <draggable>false</draggable>

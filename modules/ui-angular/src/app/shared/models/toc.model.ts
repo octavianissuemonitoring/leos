@@ -1,4 +1,4 @@
-import {AutoNumbering, NumberingType} from './document.model';
+import {AutoNumbering, Displayable, NumberingType} from './document.model';
 
 export class TableOfContentItemVO {
   tocItem: TocItem;
@@ -55,6 +55,7 @@ export class TableOfContentItemVO {
   tocStyling?: string;
   trackChangeAction: string;
   numberingType: NumberingType;
+  containerName: string;
 }
 
 export type AknTag =
@@ -127,6 +128,7 @@ export class TocItem {
   template: string;
   maxDepth: string;
   actionsPosition: any;
+  displayable: Displayable;
 }
 
 export class Node {}

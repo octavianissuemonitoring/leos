@@ -1,5 +1,5 @@
 import { LeosJavaScriptExtensionState } from '@/features/leos-legacy/models';
-import {LeosMetadata, LevelItemVO, Permission, Role} from '@/shared';
+import {Displayable, LeosMetadata, LevelItemVO, Permission, Role} from '@/shared';
 
 export type CkeditorConnectorState = LeosJavaScriptExtensionState & {
   instanceType: string;
@@ -46,6 +46,7 @@ export interface TocItem {
   maxDepth: string | null;
   actionsPosition: ActionPositions | null;
   dapInfos: DapInfos | null;
+  displayable: Displayable;
 }
 
 export type DapInfos = {

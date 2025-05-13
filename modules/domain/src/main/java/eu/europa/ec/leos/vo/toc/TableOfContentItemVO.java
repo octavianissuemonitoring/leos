@@ -92,6 +92,7 @@ public class TableOfContentItemVO implements Serializable {
     private Boolean isAutoNumOverwritten = false;
     private NumberingType numberingType;
     private boolean isSoleNumbered;
+    private String containerName;
 
     public TableOfContentItemVO() {
         super();
@@ -727,4 +728,12 @@ public class TableOfContentItemVO implements Serializable {
     public boolean isSoleNumbered() { return isSoleNumbered; }
 
     public void setSoleNumbered(boolean soleNumbered) { isSoleNumbered = soleNumbered; }
+
+    public String getContainerName() {
+        return containerName;
+    }
+
+    public void setContainerName(String containerName) {
+        this.containerName = containerName;
+    }
 }

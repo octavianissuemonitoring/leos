@@ -307,6 +307,8 @@ export class DocumentTocComponent
         return this.translateService.instant(
           'toc.item.type.signatory',
         );
+      } else if(node.tocItem.aknTag.toLowerCase() === 'container') {
+        return node.containerName;
       } else {
         return this.translateService.instant(
           'toc.item.type.' + node.tocItem.aknTag.toLowerCase(),
@@ -314,6 +316,11 @@ export class DocumentTocComponent
       }
     }
   }
+
+  capitalize(str) {
+  if (!str) return '';
+  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+}
 
   handleNodeChanges(event) {
     if (event.saveSnapshot) {

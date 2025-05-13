@@ -21,6 +21,7 @@ import eu.europa.ec.leos.services.support.IdGenerator;
 import eu.europa.ec.leos.services.support.XercesUtils;
 import eu.europa.ec.leos.services.support.XmlHelper;
 import eu.europa.ec.leos.vo.structure.Attribute;
+import eu.europa.ec.leos.vo.structure.Container;
 import eu.europa.ec.leos.vo.structure.NumberingConfig;
 import eu.europa.ec.leos.vo.structure.NumberingType;
 import eu.europa.ec.leos.vo.structure.TocItem;
@@ -43,6 +44,7 @@ import java.util.Arrays;
 import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static eu.europa.ec.leos.model.action.SoftActionType.DELETE;
@@ -70,6 +72,7 @@ import static eu.europa.ec.leos.services.support.XmlHelper.ARTICLE;
 import static eu.europa.ec.leos.services.support.XmlHelper.BLOCK;
 import static eu.europa.ec.leos.services.support.XmlHelper.CLASS_ATTR;
 import static eu.europa.ec.leos.services.support.XmlHelper.CN;
+import static eu.europa.ec.leos.services.support.XmlHelper.CONTAINER;
 import static eu.europa.ec.leos.services.support.XmlHelper.CROSSHEADING;
 import static eu.europa.ec.leos.services.support.XmlHelper.EC;
 import static eu.europa.ec.leos.services.support.XmlHelper.ELEMENTS_TO_HIDE_CONTENT;
@@ -139,9 +142,30 @@ public class XmlContentProcessorHelper {
                 tocItems.stream()
                 .map(tocItem -> tocItem.getAknTag().value().toLowerCase()).collect(Collectors.toList());
             nodeList = node.getChildNodes();
+            TocItem containerTocItem = StructureConfigUtils.getTocItemByName(tocItems, CONTAINER);
+            List<Container> displayable = containerTocItem.getDisplayable().getContainers();
+            List<String> displayableContainerNames = displayable.stream()
+                    .map(Container::getContainerName)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
             for (int i = 0; i < nodeList.getLength(); i++) {
                 child = nodeList.item(i);
-                if (child.getNodeType() == Node.ELEMENT_NODE
+
+                if (child.getNodeName().equals(CONTAINER)) {
+                    final String containerName = child.getAttributes().getLength() > 0
+                            ? child.getAttributes().getNamedItem("name").getNodeValue() : null;
+                    if (containerName!= null && displayableContainerNames.contains(containerName)) {
+                        addTocItemVoToList(tocItems, tocRules, numberingConfigs, child, itemVOList, mode, language, messageHelper);
+                        String containerDisplayName = displayable.stream()
+                                .filter(container -> containerName.equals(container.getContainerName()))
+                                .map(Container::getDisplayName)
+                                .filter(Objects::nonNull)
+                                .findFirst()
+                                .orElse(null);
+                        itemVOList.get(itemVOList.size()-1).setContainerName(containerDisplayName);
+
+                    }
+                } else if (child.getNodeType() == Node.ELEMENT_NODE
                         && (elementsName.contains(child.getNodeName().toLowerCase()) || elementsName.isEmpty())) {
                     addTocItemVoToList(tocItems, tocRules, numberingConfigs, child, itemVOList, mode, language, messageHelper);
                 }

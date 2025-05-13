@@ -49,6 +49,7 @@
             <xs:element name="tocItemTypes" type="tocItemTypes" minOccurs="0"/>
             <xs:element name="parentNameNumberingTypeDependency" type="aknTag" minOccurs="0"/>
             <xs:element name="profiles" type="profiles" minOccurs="0"/>
+            <xs:element name="displayable" type="displayable" minOccurs="0"/>
             <xs:element name="editable" type="xs:boolean" default="false"/>
             <xs:element name="addSoftAttr" type="xs:boolean" default="true" minOccurs="0"/>
             <xs:element name="template" type="xs:string" minOccurs="0"/>
@@ -196,6 +197,20 @@
         </xs:sequence>
     </xs:complexType>
 
+    <xs:complexType name="displayable">
+        <xs:sequence minOccurs="0" maxOccurs="unbounded">
+            <xs:element name="container" type="container"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="container">
+        <xs:sequence>
+            <xs:element name="containerName" minOccurs="0" type="xs:string"/>
+            <xs:element name="displayName" type="xs:string" default=""/>
+        </xs:sequence>
+    </xs:complexType>
+
+
     <xs:complexType name="levels">
         <xs:sequence minOccurs="0" maxOccurs="unbounded">
             <xs:element name="level" type="level"/>
@@ -295,6 +310,7 @@
             <xs:documentation>All toc tags</xs:documentation>
         </xs:annotation>
         <xs:restriction base="xs:string">
+            <xs:enumeration value="container"/>
             <xs:enumeration value="preface"/>
             <xs:enumeration value="docstage"/>
             <xs:enumeration value="doctype"/>
