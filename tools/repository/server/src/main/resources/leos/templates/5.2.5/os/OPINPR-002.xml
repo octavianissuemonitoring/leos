@@ -77,12 +77,12 @@
             </container>
             <container name="mainDoc">
                 <block name="reference">
-                    <docNumber refersTo="~idCoR">...</docNumber>
+                    <docNumber refersTo="~idCoR">Doc#</docNumber>
                 </block>
             </container>
             <container name="sessionInfo">
                 <p>
-                    <session>...</session>
+                    <session>Session...</session>
                 </p>
             </container>
             <longTitle>

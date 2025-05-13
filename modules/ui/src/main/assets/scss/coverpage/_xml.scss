@@ -20,6 +20,7 @@
     akomaNtoso {
         @extend %defaultBoxSizing;
         @extend %pageFont;
+        @extend %xmlDocumentCollection;
 
         coverPage {
             @extend %xmlCoverPage;
