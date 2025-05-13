@@ -15,20 +15,21 @@
 
 //--------------------------------XML aknbody--------------------------------/
 %xmlDocumentCollection {
-  documentcollection[name="OPIN_DRAFT_COR"] coverPage container[name="logo"] aknp img {
-    width: 200px;
-    height: auto;
-    display: block;
-    margin-bottom: 10px;
-    padding-bottom: 29px;
-  }
+  documentcollection[name="OPIN_DRAFT_COR"] coverPage {
+    container[name="logo"] {
+      padding-bottom: 0;
 
-  documentcollection[name="OPIN_DRAFT_COR"] coverPage container[name=mainDoc] {
-    margin-left: 14.80cm;
-  }
+      aknp img {
+        width: 200px;
+        height: auto;
+        display: block;
+        margin-bottom: 10px;
+      }
+    }
 
-  documentcollection[name="OPIN_DRAFT_COR"] coverPage container[name=actingEntity] aknp organization{
-    width: 200px;
+    container[name="mainDoc"] {
+      margin-left: 14.80cm;
+    }
   }
 
 

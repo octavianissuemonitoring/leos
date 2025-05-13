@@ -68,21 +68,21 @@
                          alt="European Committee of the Regions" title="European Committee of the Regions"/>
                 </p>
             </container>
-            <container name="actingEntity">
+            <!--container name="actingEntity">
                 <p>
                     <organization refersTo="~COR">European Committee of the
                         Regions
                     </organization>
                 </p>
-            </container>
+            </container-->
             <container name="mainDoc">
                 <block name="reference">
-                    <docNumber refersTo="~idCoR">Doc#</docNumber>
+                    <docNumber refersTo="~idCoR">COTER–XXX/000</docNumber>
                 </block>
             </container>
             <container name="sessionInfo">
                 <p>
-                    <session>Session...</session>
+                    <session>XXXth plenary session, DD-MMM-YYYY</session>
                 </p>
             </container>
             <longTitle>
