@@ -13,7 +13,7 @@
             <root>true</root>
             <draggable>false</draggable>
             <childrenAllowed>false</childrenAllowed>
-            <display>true</display>
+            <display>false</display>
             <itemNumber>none</itemNumber>
             <itemHeading>none</itemHeading>
             <itemDescription>true</itemDescription>
@@ -25,10 +25,6 @@
             <sameParentAsChild>false</sameParentAsChild>
             <profiles>
                 <profile>
-                    <elementSelector>container[name="rapporteur"]</elementSelector>
-                    <profileName>inlineAknCoRCoverpage</profileName>
-                </profile>
-                <profile>
                     <elementSelector>container[name="procedureInstructions"]</elementSelector>
                     <profileName>inlineAknCoRCoverpage</profileName>
                 </profile>
@@ -38,6 +34,10 @@
                 </profile>
                 <profile>
                     <elementSelector>container[name="otherReferences"] aknp inline ref</elementSelector>
+                    <profileName>inlineAknCoRCoverpage</profileName>
+                </profile>
+                <profile>
+                    <elementSelector>container[name="backgroundInfo"]</elementSelector>
                     <profileName>inlineAknCoRCoverpage</profileName>
                 </profile>
             </profiles>
@@ -107,6 +107,52 @@
                     <dapInfoURL>https://webgate.ec.europa.eu/fpfis/wikis/display/dap/Title</dapInfoURL>
                 </dapInfo>
             </dapInfos>
+        </tocItem>
+
+        <tocItem>
+            <aknTag>docCommittee</aknTag>
+            <root>false</root>
+            <draggable>false</draggable>
+            <childrenAllowed>false</childrenAllowed>
+            <display>false</display>
+            <itemNumber>none</itemNumber>
+            <itemHeading>none</itemHeading>
+            <itemDescription>false</itemDescription>
+            <numberEditable>false</numberEditable>
+            <contentDisplayed>false</contentDisplayed>
+            <deletable>false</deletable>
+            <numWithType>false</numWithType>
+            <expandedByDefault>true</expandedByDefault>
+            <sameParentAsChild>false</sameParentAsChild>
+            <profiles>
+                <profile>
+                    <profileName>inlineAknDocPurpose</profileName>
+                </profile>
+            </profiles>
+            <editable>true</editable>
+        </tocItem>
+
+        <tocItem>
+            <aknTag>docintroducer</aknTag>
+            <root>false</root>
+            <draggable>false</draggable>
+            <childrenAllowed>false</childrenAllowed>
+            <display>false</display>
+            <itemNumber>none</itemNumber>
+            <itemHeading>none</itemHeading>
+            <itemDescription>false</itemDescription>
+            <numberEditable>false</numberEditable>
+            <contentDisplayed>false</contentDisplayed>
+            <deletable>false</deletable>
+            <numWithType>false</numWithType>
+            <expandedByDefault>true</expandedByDefault>
+            <sameParentAsChild>false</sameParentAsChild>
+            <profiles>
+                <profile>
+                    <profileName>inlineAknDocPurpose</profileName>
+                </profile>
+            </profiles>
+            <editable>true</editable>
         </tocItem>
     </tocItems>
 

@@ -1383,6 +1383,9 @@ export class DocumentService {
 
   private getDocumentConfig(documentRef: string, documentType: string) {
     documentType = documentType === 'coverpage' ? 'coverPage' : documentType;
+    if(documentRef.startsWith("BACKGROUND_DOC")) {
+
+    }
     return this.http
       .get<DocumentConfig>(
         `${apiBaseUrl}/secured/${documentType}/${documentRef}/document-config`,

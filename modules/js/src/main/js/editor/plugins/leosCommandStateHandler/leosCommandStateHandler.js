@@ -21,12 +21,14 @@ define(function leosCommandStateHandler(require) {
     //for which command is to be disabled.
     var changeCommandState = function changeCommandState(editor, commandName, changeStateElements, overrideState) {
         var command = editor.getCommand(commandName);
-        var selection = editor.getSelection();
-        if (!selection) return;
-        if (shouldDisable(selection, changeStateElements)) {
-            command.disable();
-        } else if (overrideState) {
-            command.enable();
+        if(command) {
+            var selection = editor.getSelection();
+            if (!selection) return;
+            if (shouldDisable(selection, changeStateElements)) {
+                command.disable();
+            } else if (overrideState) {
+                command.enable();
+            }
         }
     };
 

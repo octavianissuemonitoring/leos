@@ -143,31 +143,40 @@ public class XmlContentProcessorHelper {
                 .map(tocItem -> tocItem.getAknTag().value().toLowerCase()).collect(Collectors.toList());
             nodeList = node.getChildNodes();
             TocItem containerTocItem = StructureConfigUtils.getTocItemByName(tocItems, CONTAINER);
-            List<Container> displayable = containerTocItem.getDisplayable().getContainers();
-            List<String> displayableContainerNames = displayable.stream()
-                    .map(Container::getContainerName)
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.toList());
-            for (int i = 0; i < nodeList.getLength(); i++) {
-                child = nodeList.item(i);
+            if(containerTocItem != null) {
+                List<Container> displayable = containerTocItem.getDisplayable().getContainers();
+                List<String> displayableContainerNames = displayable.stream()
+                        .map(Container::getContainerName)
+                        .filter(Objects::nonNull)
+                        .collect(Collectors.toList());
+                for (int i = 0; i < nodeList.getLength(); i++) {
+                    child = nodeList.item(i);
 
-                if (child.getNodeName().equals(CONTAINER)) {
-                    final String containerName = child.getAttributes().getLength() > 0
-                            ? child.getAttributes().getNamedItem("name").getNodeValue() : null;
-                    if (containerName!= null && displayableContainerNames.contains(containerName)) {
+                    if (child.getNodeName().equals(CONTAINER)) {
+                        final String containerName = child.getAttributes().getLength() > 0
+                                ? child.getAttributes().getNamedItem("name").getNodeValue() : null;
+                        if (containerName != null && displayableContainerNames.contains(containerName)) {
+                            addTocItemVoToList(tocItems, tocRules, numberingConfigs, child, itemVOList, mode, language, messageHelper);
+                            String containerDisplayName = displayable.stream()
+                                    .filter(container -> containerName.equals(container.getContainerName()))
+                                    .map(Container::getDisplayName)
+                                    .filter(Objects::nonNull)
+                                    .findFirst()
+                                    .orElse(null);
+                            itemVOList.get(itemVOList.size() - 1).setContainerName(containerDisplayName);
+                        }
+                    } else if (child.getNodeType() == Node.ELEMENT_NODE
+                            && (elementsName.contains(child.getNodeName().toLowerCase()) || elementsName.isEmpty())) {
                         addTocItemVoToList(tocItems, tocRules, numberingConfigs, child, itemVOList, mode, language, messageHelper);
-                        String containerDisplayName = displayable.stream()
-                                .filter(container -> containerName.equals(container.getContainerName()))
-                                .map(Container::getDisplayName)
-                                .filter(Objects::nonNull)
-                                .findFirst()
-                                .orElse(null);
-                        itemVOList.get(itemVOList.size()-1).setContainerName(containerDisplayName);
-
                     }
-                } else if (child.getNodeType() == Node.ELEMENT_NODE
-                        && (elementsName.contains(child.getNodeName().toLowerCase()) || elementsName.isEmpty())) {
-                    addTocItemVoToList(tocItems, tocRules, numberingConfigs, child, itemVOList, mode, language, messageHelper);
+                }
+            } else {
+                for (int i = 0; i < nodeList.getLength(); i++) {
+                    child = nodeList.item(i);
+                    if (child.getNodeType() == Node.ELEMENT_NODE
+                            && (elementsName.contains(child.getNodeName().toLowerCase()) || elementsName.isEmpty())) {
+                        addTocItemVoToList(tocItems, tocRules, numberingConfigs, child, itemVOList, mode, language, messageHelper);
+                    }
                 }
             }
         } else {

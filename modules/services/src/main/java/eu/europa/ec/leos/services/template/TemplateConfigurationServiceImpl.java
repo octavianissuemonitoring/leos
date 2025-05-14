@@ -92,9 +92,6 @@ class TemplateConfigurationServiceImpl implements TemplateConfigurationService {
                 return rootNode;
             }
         } catch (Exception exception) {
-            if (exception instanceof IllegalArgumentException) {
-                throw (IllegalArgumentException) exception;
-            }
             LOG.error("Error occurred while fetching the conf for templateId: {}, Error: {} ", templateId, exception.getMessage());
             throw new IllegalArgumentException("Error occurred while fetching the conf for templateId: " + templateId + "-CONF.json, Error: " + exception.getMessage());
         }

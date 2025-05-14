@@ -40,7 +40,7 @@
     }
 
     container[name=logo] {
-      padding-bottom: 4.65cm; // did it because in this case missing information from metadata (Brussels 2017 draft)
+      //padding-bottom: 4.65cm; // did it because in this case missing information from metadata (Brussels 2017 draft)
       display: inline-block;
       // Style for logo image
       & > * > img {

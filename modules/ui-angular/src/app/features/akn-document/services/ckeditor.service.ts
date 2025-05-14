@@ -487,6 +487,9 @@ export class CKEditorService {
         if (i.aknTag.toLowerCase() === 'doc_purpose') {
           i.aknTag = 'docpurpose';
         }
+        if (i.aknTag.toLowerCase() === 'doc_committee') {
+          i.aknTag = 'doccommittee';
+        }
       }
       if (this.documentService.documentType === 'memorandum') {
         if (i.aknTag === 'main_body') {

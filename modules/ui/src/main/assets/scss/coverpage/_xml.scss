@@ -21,10 +21,8 @@
         @extend %defaultBoxSizing;
         @extend %pageFont;
         @extend %xmlDocumentCollection;
+        @extend %xmlCoverPage;
 
-        coverPage {
-            @extend %xmlCoverPage;
-        }
         meta *{
             display: none;
         }
@@ -47,6 +45,7 @@
 
         @include editor;
         @extend %xmlTrackChanges;
+        @extend %xmlTable;
         display: block;
     }
 

@@ -311,10 +311,12 @@
         </xs:annotation>
         <xs:restriction base="xs:string">
             <xs:enumeration value="container"/>
+            <xs:enumeration value="docintroducer"/>
             <xs:enumeration value="preface"/>
             <xs:enumeration value="docstage"/>
             <xs:enumeration value="doctype"/>
             <xs:enumeration value="docpurpose"/>
+            <xs:enumeration value="docCommittee"/>
             <xs:enumeration value="preamble"/>
             <xs:enumeration value="citations"/>
             <xs:enumeration value="citation"/>
@@ -353,6 +355,7 @@
             <xs:enumeration value="coverPage"/>
             <xs:enumeration value="longTitle"/>
             <xs:enumeration value="docPurpose"/>
+            <xs:enumeration value="docCommittee"/>
             <xs:enumeration value="inline"/>
 
             <xs:enumeration value="signature"/>

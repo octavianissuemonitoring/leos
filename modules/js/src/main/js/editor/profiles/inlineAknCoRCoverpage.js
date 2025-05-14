@@ -27,6 +27,7 @@ define(function aknCoRCoverpageModule(require) {
     plugins.push(require("plugins/leosInlineEditor/leosInlineEditorPlugin"));
     plugins.push(require("plugins/aknHtmlAnchor/aknHtmlAnchorPlugin"));
     plugins.push(require("plugins/aknArticle/aknArticlePlugin"));
+    plugins.push(require("plugins/leosTable/leosTablePlugin"));
     plugins.push(require("plugins/aknParagraph/aknParagraphPlugin"));
     plugins.push(require("plugins/leosShowblocks/leosShowblocksPlugin"));
     plugins.push(require("plugins/aknAuthorialNote/aknAuthorialNotePlugin"));
@@ -49,6 +50,7 @@ define(function aknCoRCoverpageModule(require) {
     plugins.push(require("plugins/leosTrackChanges/leosTrackChangesPlugin"));
     plugins.push(require("plugins/leosDapInfo/leosDapInfo"));
     plugins.push(require("plugins/aknCoRCoverpageContainers/aknCoRCoverpageContainersPlugin"));
+    plugins.push(require("plugins/aknBackgroundContainers/aknBackgroundContainerPlugin"));
     plugins.push(require("plugins/aknAKNP/aknAKNPPlugin"));
     plugins.push(require("plugins/aknInline/aknInlinePlugin"));
     plugins.push(require("plugins/aknCoRCoverpageDocIntroducer/aknCoRCoverpageDocIntroducerPlugin"));
@@ -59,6 +61,7 @@ define(function aknCoRCoverpageModule(require) {
     plugins.push(require("plugins/aknRef/aknRefPlugin"));
     plugins.push(require("plugins/aknTime/aknTimePlugin"));
     plugins.push(require("plugins/aknPreventBKSPElementDeletion/aknPreventBKSPElementDeletionPlugin"));
+
 
     var pluginNames=[];
     var specificConfig={};

@@ -138,9 +138,9 @@
                         <tr>
                             <td>
                                 <p>
-                                    <event refersTo="~COU_EP_REF_COM_LET">Date of Council/EP referral/Date of
+                                    <inline refersTo="~COU_EP_REF_COM_LET" name="event">Date of Council/EP referral/Date of
                                         Commission letter
-                                    </event>
+                                    </inline>
                                 </p>
                             </td>
                             <td>
@@ -150,14 +150,14 @@
                         <tr>
                             <td>
                                 <p>
-                                    <event refersTo="~DEC_byBUREAU_byPRESIDENT">Date of Bureau/President's
+                                    <inline refersTo="~DEC_byBUREAU_byPRESIDENT" name="event">Date of Bureau/President's
                                         decision
-                                    </event>
+                                    </inline>
                                 </p>
                             </td>
                             <td>
                                 <p>
-                                    <date date="2022-11-29">29/11/2022</date>
+                                    <inline name="date">29/11/2022</inline>
                                 </p>
                             </td>
                         </tr>
@@ -169,9 +169,9 @@
                             </td>
                             <td>
                                 <p>
-                                    <organization refersTo="~COR_COTER">Commission for Territorial
+                                    <inline refersTo="~COR_COTER" name="organization">Commission for Territorial
                                         Cohesion Policy and the EU Budget
-                                    </organization>
+                                    </inline>
                                 </p>
                             </td>
                         </tr>
@@ -183,45 +183,45 @@
                             </td>
                             <td>
                                 <p>
-                                    <person refersTo="">Michiel Rijsberman</person>
-                                    (NL/Renew),
-                                    Regional Minister of the Province of Flevoland
+                                    <inline refersTo="" name="person">Michiel Rijsberman</inline>
+                                    <inline name="paragraph">(NL/Renew),
+                                        Regional Minister of the Province of Flevoland</inline>
                                 </p>
                             </td>
                         </tr>
                         <tr>
                             <td>
                                 <p>
-                                    <event refersTo="~ANALYSIS">Analysis</event>
+                                    <inline refersTo="~ANALYSIS" name="event">Analysis</inline>
                                 </p>
                             </td>
                             <td>
                                 <p>
-                                    <date date="2023-03-09">09/03/2023</date>
-                                </p>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <event refersTo="~DIS_byCOM">Discussed in commission</event>
-                                </p>
-                            </td>
-                            <td>
-                                <p>
-                                    <date date="2023-04-24">24/04/2023</date>
+                                    <inline name="date">09/03/2023</inline>
                                 </p>
                             </td>
                         </tr>
                         <tr>
                             <td>
                                 <p>
-                                    <event refersTo="~ADP_byCOM">Date adopted by commission</event>
+                                    <inline refersTo="~DIS_byCOM" name="event">Discussed in commission</inline>
                                 </p>
                             </td>
                             <td>
                                 <p>
-                                    <date date="2023-04-24">24/04/2023</date>
+                                    <inline name="date">24/04/2023</inline>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <p>
+                                    <inline refersTo="~ADP_byCOM" name="event">Date adopted by commission</inline>
+                                </p>
+                            </td>
+                            <td>
+                                <p>
+                                    <inline name="date">24/04/2023</inline>
                                 </p>
                             </td>
                         </tr>
@@ -240,12 +240,12 @@
                         <tr>
                             <td>
                                 <p>
-                                    <event refersTo="~ADP_byPLE">Date adopted in plenary</event>
+                                    <inline refersTo="~ADP_byPLE" name="event">Date adopted in plenary</inline>
                                 </p>
                             </td>
                             <td>
                                 <p>
-                                    <date date="2023-05-24">24/05/2023</date>
+                                    <inline name="date">24/05/2023</inline>
                                 </p>
                             </td>
                         </tr>
@@ -256,38 +256,24 @@
                                 </p>
                             </td>
                             <td>
-                                <block name="complexContent">
-                                    <subFlow name="structuredContent">
-                                        <list>
-                                            <indent>
-                                                <num>•</num>
-                                                <content>
-                                                    <p>Eighth report on economic, social and
-                                                        territorial cohesion, rapporteur Nathalie
-                                                        Sarrabezolles, 12 October 2022
-                                                    </p>
-                                                </content>
-                                            </indent>
-                                            <indent>
-                                                <num>•</num>
-                                                <content>
-                                                    <p>Better regulation: Joining forces to make
-                                                        better laws, rapporteur Piero Mauro Zanin, 1
-                                                        December 2021
-                                                    </p>
-                                                </content>
-                                            </indent>
-                                        </list>
-                                    </subFlow>
-                                </block>
+
+                                <p>Eighth report on economic, social and
+                                    territorial cohesion, rapporteur Nathalie
+                                    Sarrabezolles, 12 October 2022
+                                </p>
+
+                                <p>Better regulation: Joining forces to make
+                                    better laws, rapporteur Piero Mauro Zanin, 1
+                                    December 2021
+                                </p>
                             </td>
                         </tr>
                         <tr>
                             <td>
                                 <p>
-                                    <event refersTo="~SUB_MON_CON">Date of subsidiarity monitoring
+                                    <inline name="event" refersTo="~SUB_MON_CON">Date of subsidiarity monitoring
                                         consultation
-                                    </event>
+                                    </inline>
                                 </p>
                             </td>
                             <td>

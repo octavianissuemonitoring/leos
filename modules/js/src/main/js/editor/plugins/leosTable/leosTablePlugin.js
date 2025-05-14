@@ -71,8 +71,10 @@ define(function leosTablePluginModule(require) {
                 ck.editor.removeMenuItem('tablecell_insertBefore'); 
                 ck.editor.removeMenuItem('tablecell_insertAfter'); 
                 ck.editor.removeMenuItem('tablecell_delete'); 
-                ck.editor.removeMenuItem('tablecell_properties'); 
-                ck.editor.getCommand('tableDelete').exec = _tableDelete.bind(undefined, ck.editor);
+                ck.editor.removeMenuItem('tablecell_properties');
+                if(ck.editor.getCommand('tableDelete')) {
+                    ck.editor.getCommand('tableDelete').exec = _tableDelete.bind(undefined, ck.editor);
+                }
 
                 if (ck.editor.contextMenu) {
                     ck.editor.contextMenu.addListener(function(element) {

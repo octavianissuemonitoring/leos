@@ -14,16 +14,17 @@
 */
 
 //------------------------------- XML Styles --------------------------------//
-%xmlResCoverPage {
-     container {
-        display: block;
-        margin-bottom: 2cm;
-        margin-left:70%;
-        & > * {
-            display: block;
-            @extend %paddedText;
-        }
+%xmlOpinionCoverPage {
+  container {
+    display: block;
+    margin-bottom: 2cm;
+    margin-left: 70%;
+
+    & > * {
+      display: block;
+      @extend %paddedText;
     }
+  }
 }
 
 //--------------------------------Editor Styles--------------------------------/

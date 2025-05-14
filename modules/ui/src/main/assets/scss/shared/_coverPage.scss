@@ -28,6 +28,7 @@
         display: block;
 
         @extend %pageLayout;
+        @extend %xmlTable;
 
         // AKN4EU 4.0: mainDocLanguage, language for compatibility reasons
         container[name=language],
@@ -50,7 +51,7 @@
         }
 
         container[name=logo] {
-            padding-bottom: 4.65cm; // did it because in this case missing information from metadata (Brussels 2017 draft) 
+            //padding-bottom: 4.65cm; // did it because in this case missing information from metadata (Brussels 2017 draft)
             display: inline-block;
             // Style for logo image
             & > * > img {
@@ -117,7 +118,7 @@
             }
         }
 		
-		container[name=associatedReferences] {
+		container[name=associatedReferences], container[name=shortTitleContainer] {
             display: block;
             text-align: center;
             margin-top: 10pt;
@@ -127,8 +128,23 @@
 			}
 		}
 
-        @extend %xmlLongTitle;
+        container[name=rapporteur] docIntroducer {
+            display: block;
+            @extend %paddedText;
+        }
 
+        docCommittee {
+            display: block;
+            @extend %paddedText;
+        }
+
+        docType {
+            display: block;
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+
+        @extend %xmlLongTitle;
     }
 
     container[name=rapporteur],
@@ -136,15 +152,13 @@
     container[name=mainDocReference],
     {
         display: block;
-        margin-bottom: 5px;
+        margin-bottom: 15px;
     }
 
     container[name=procedureInstructions] {
         border: 1px solid #000;
     }
-
 }
-
 //--------------------------------Editor table--------------------------------/
 
 %editorCoverPageCoR {

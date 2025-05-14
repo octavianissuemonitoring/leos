@@ -21,7 +21,7 @@
     @extend %defaultBoxSizing;
     @extend %pageFont;
 
-    doc[name="OPIN_EESC" i], doc[name="OPIN_COR" i] {
+    doc[name="OPIN_EESC" i], doc[name="OPIN_DRAFT_COR" i] {
       @extend %xmlCoverPage;
       @extend %xmlSecondPage;
 
@@ -36,7 +36,7 @@
   }
 
   // AKN styles
-  doc[name="OPIN_EESC" i], doc[name="OPIN_COR" i] {
+  doc[name="OPIN_EESC" i], doc[name="OPIN_DRAFT_COR" i] {
     @extend %xmlAuthorialNote;
     @extend %elementActions;
     @extend %elementUserCoEdition;
@@ -47,7 +47,7 @@
     @extend %xmlPreface;
     @extend %xmlList;
     @extend %xmlTable;
-    @extend %xmlResCoverPage;
+    @extend %xmlOpinionCoverPage;
     @extend %compare;
     @extend %xmlHigherElements;
     @extend %xmlImage;
@@ -71,7 +71,7 @@
   }
 
   div.leos-opin-view div.leos-doc-content {
-    doc[name="OPIN_EESC" i], doc[name="OPIN_COR" i] {
+    doc[name="OPIN_EESC" i], doc[name="OPIN_DRAFT_COR" i] {
       @extend %soft;
     }
   }

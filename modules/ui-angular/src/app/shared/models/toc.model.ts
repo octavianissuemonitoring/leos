@@ -63,6 +63,7 @@ export type AknTag =
   | 'DOCSTAGE'
   | 'DOCTYPE'
   | 'DOCPURPOSE'
+  | 'DOCCOMMITTEE'
   | 'BODY'
   | 'PREAMBLE'
   | 'CITATIONS'
