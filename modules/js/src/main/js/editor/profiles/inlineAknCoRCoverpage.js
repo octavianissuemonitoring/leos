@@ -61,7 +61,7 @@ define(function aknCoRCoverpageModule(require) {
     plugins.push(require("plugins/aknRef/aknRefPlugin"));
     plugins.push(require("plugins/aknTime/aknTimePlugin"));
     plugins.push(require("plugins/aknPreventBKSPElementDeletion/aknPreventBKSPElementDeletionPlugin"));
-
+    plugins.push(require("plugins/aknShortTitle/aknShortTitlePlugin"));
 
     var pluginNames=[];
     var specificConfig={};

@@ -25,6 +25,10 @@
             <sameParentAsChild>false</sameParentAsChild>
             <profiles>
                 <profile>
+                    <elementSelector>container[name="shortTitleContainer"]</elementSelector>
+                    <profileName>inlineAknCoRCoverpage</profileName>
+                </profile>
+                <profile>
                     <elementSelector>container[name="procedureInstructions"]</elementSelector>
                     <profileName>inlineAknCoRCoverpage</profileName>
                 </profile>
