@@ -91,33 +91,51 @@
                     <docPurpose>...</docPurpose>
                 </p>
             </longTitle>
+
+            <container name="separator">
+                <p>
+                    <inline name="label">_____________</inline>
+                </p>
+            </container>
+
             <container name="rapporteur">
                 <p>
                     <inline name="label">Rapporteur:</inline>
                     <docIntroducer>
                         <person refersTo="">
-                            <i>First name Last name</i>
+                            First name Last name
                         </person>
-                        (NL/<organization refersTo="~COR_GROUP_RENEW">Renew</organization>)
-                        ...
+                        <organization refersTo="~COR_GROUP_RENEW">(NL/Renew)</organization>
+                        <inline name="label">Regional Minister of the Province of ...</inline>
                     </docIntroducer>
                 </p>
             </container>
-            <container name="procedureInstructions">
+
+            <container name="separator">
                 <p>
+                    <inline name="label">_____________</inline>
+                </p>
+            </container>
+
+            <container name="procedureInstructions">
+                <p style="text-decoration: underline;">
                     <inline name="label">Deadline for tabling amendments:</inline>
                 </p>
                 <p>
                     <time time="">...</time>
-                    on <date date=""></date>. Amendments must be submitted using the online tool
+                    on <date date=""> DD_MMM_YYYY</date>. Amendments must be submitted using the online tool
                     for tabling amendments (available through the Members' Portal at
-                    https://memportal.cor.europa.eu/).
+
+                    <ref href="https://memportal.cor.europa.eu/" style="text-decoration: underline;">
+                        https://memportal.cor.europa.eu/
+                    </ref>
+                    ).
                 </p>
-                <p>
+                <p style="text-decoration: underline;">
                     <inline name="label">Number of signatures required:</inline>
                 </p>
             </container>
-            <container name="mainDocReference">
+            <!--container name="mainDocReference">
                 <block name="reference">
                     <docNumber>...</docNumber>
                 </block>
@@ -126,17 +144,16 @@
                 <p>
                     <img src="contactsAndSocialMediaHandlings.svg"/>
                 </p>
-            </container>
-            <container name="mainDocLanguage">
-                <p>(<inline name="language" refersTo="~_FRBRlanguage">EN</inline>)
-                </p>
-            </container>
+            </container-->
             <container name="otherReferences">
                 <p>
                     <inline name="label">Reference document</inline>
-                    <ref href="http://data.europa.eu/eli/COM/2022/34"></ref>
-                    <eol/>
-                    <ref href="http://data.europa.eu/eli/SWD/2022/24"></ref>
+                    <ref href="http://data.europa.eu/eli/COM/2022/34">COM/YYYY/00</ref>
+                    <ref href="http://data.europa.eu/eli/SWD/2022/24">SWD/YYYY/00</ref>
+                </p>
+            </container>
+            <container name="mainDocLanguage">
+                <p>(<inline name="language" refersTo="~_FRBRlanguage">EN</inline>)
                 </p>
             </container>
         </coverPage>

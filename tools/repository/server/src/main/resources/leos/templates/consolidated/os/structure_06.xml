@@ -38,7 +38,7 @@
                     <profileName>inlineAknCoRCoverpage</profileName>
                 </profile>
                 <profile>
-                    <elementSelector>container[name="otherReferences"]</elementSelector>
+                    <elementSelector>container[name="otherReferences"] aknp inline ref</elementSelector>
                     <profileName>inlineAknCoRCoverpage</profileName>
                 </profile>
             </profiles>

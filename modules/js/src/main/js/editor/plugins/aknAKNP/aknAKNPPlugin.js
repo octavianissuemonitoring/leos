@@ -54,6 +54,10 @@ define(function aknAKNPPluginModule(require) {
             },
             {
                 html: ["data-element-name", "aknp"].join("=")
+            },
+            {
+                akn: "style",
+                html: "style"
             }
         ]
     }

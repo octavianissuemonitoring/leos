@@ -17,7 +17,7 @@
 %xmlDocumentCollection {
   documentcollection[name="OPIN_DRAFT_COR"] coverPage {
     container[name="logo"] {
-      padding-bottom: 0;
+      padding-bottom: 0 !important;
 
       aknp img {
         width: 200px;
@@ -28,10 +28,74 @@
     }
 
     container[name="mainDoc"] {
-      margin-left: 14.80cm;
+      margin-left: 79%;
+      margin-top: 0;
+      margin-bottom: 10%;
     }
+
+    container[name="rapporteur"] {
+      margin-left: 27%;
+      margin-top: 5%;
+      aknp docintroducer inline {
+        display: block;
+      }
+    }
+
+    container[name="sessionInfo"] {
+      margin-left: 30%;
+    }
+
+    container[name="separator"] {
+      margin-left: 40%;
+    }
+
+    container[name="procedureInstructions"]  {
+      margin-top: 11%;
+      aknp:first-of-type {
+        display: block;
+        margin-top: 0;
+      }
+
+      aknp:last-of-type {
+        display: block;
+        margin-bottom: 0;
+      }
+      ref {
+        color: blue;
+      }
+    }
+
+    container[name="otherReferences"]  {
+      margin-top: 15%;
+      aknp inline,ref {
+        display: block;
+      }
+
+    }
+
+    //--------------------------------editor --------------------------------/
+
+    div[data-akn-name="procedureInstructions"] {
+      p:first-of-type {
+        display: block;
+        margin-top: 0;
+      }
+
+      p:last-of-type {
+        display: block;
+        margin-bottom: 0;
+      }
+
+      ref {
+        color: blue;
+      }
+    }
+
+
   }
 
 
 
 }
+
+
