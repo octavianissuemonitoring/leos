@@ -72,10 +72,7 @@ define(function leosCrossReferenceDialog(require) {
                                 && documentMetadata.category !== "STAT_DIGIT_FINANC_LEGIS") {
                         tabHandlers.addHandler(documentMetadata.ref);
                         var htmlTocTemplate = '<div id="treeContainer' + documentMetadata.ref + '" class="crTableOfContent"></div>';
-                        var htmlContentTemplate = '<div><div id="contentContainer' + documentMetadata.ref + '"  class="selected-content'
-                            + docType
-                            + '"></div>'
-                            + '<div id="referenceElement" class="selected-content"><label id="lblRefElement"><strong>Selected element(s): </strong></lable><label id="pathLabel' + documentMetadata.ref + '"> </label></div>'
+                        var htmlContentTemplate = '<div><div id="contentContainer' + documentMetadata.ref + '""></div>'
                             + '<div id="refAs"><label id="lblRefAs"><strong>Reference shown as: </strong></label><input id="refrenceTextLabel' + documentMetadata.ref + '" type="text" readonly="true"><div id="brokenRefLabel' + documentMetadata.ref + '"></div><div id="errorLabel' + documentMetadata.ref + '"></div></div></div>';
                         var elements = [
                             {
@@ -89,6 +86,9 @@ define(function leosCrossReferenceDialog(require) {
                                     let tabRef = widget?.element?.find('ref')?.getItem(0)?.getAttribute('href');
                                     if (tabRef && tabRef.lastIndexOf('.') > 0) {
                                         tabRef = tabRef.substring(0, tabRef.lastIndexOf('.'));
+                                        this.getDialog().selectPage(tabRef);
+                                    } else if (tabRef && tabRef.startsWith('docNodeRef_')) {
+                                        tabRef =  tabRef.replace('docNodeRef_', '');
                                         this.getDialog().selectPage(tabRef);
                                     }
 
@@ -226,11 +226,9 @@ define(function leosCrossReferenceDialog(require) {
             this.PATH_SEPARATOR = "/";
             // this is right-upper div container, which holds the data for selected node
             this.$contentContainer = $('#contentContainer' + documentRef);
-            this.$pathLabel = $("#pathLabel" + documentRef);
             this.$refrenceTextLabel = $("#refrenceTextLabel" + documentRef);
             this.$errorLabel = $("#errorLabel" + documentRef);
             this.$brokenRefLabel = $("#brokenRefLabel" + documentRef);
-            this.fullPath = "";
             this.treePath = "";
             this.treeNodeIds = new Set();
             this.elementIds = new Set();
@@ -238,6 +236,7 @@ define(function leosCrossReferenceDialog(require) {
             this.articleHeadingAknName = 'data-akn-name';
             this.articleHeadingId = 'data-akn-heading-id';
             this.contentParagraphId = 'data-akn-mp-id';
+            this.docNodeRef = "";
 
             var that = this;
             editor.on("receiveElement", function(event) {
@@ -291,7 +290,6 @@ define(function leosCrossReferenceDialog(require) {
             $element.addClass("selectable-element-selected");
             this.addSelectedElementId($element.attr("id"));
 
-            this.setFullPathToPathLabel($element);
             $element.get(0).scrollIntoView(true);
         },
         deSelectElementInContent: function deSelectElementInContent($element) {
@@ -299,16 +297,9 @@ define(function leosCrossReferenceDialog(require) {
             $element.removeClass("selectable-element-selected");
             this.removeSelectedElementId($element.attr("id"));
 
-            this.fullPath = this.treePath;
             var $remainingSelectedElements = this.$contentContainer.find(".selectable-element-selected");
-            if ($remainingSelectedElements.length > 0) {
-                var that = this;
-                $remainingSelectedElements.each(function(index) {
-                    that.setFullPathToPathLabel($(this));
-                });
-            } else { // None is selected clear the node id list
+            if ($remainingSelectedElements.length === 0) { // None is selected clear the node id list
                 this.getSelectedElementIds().clear();
-                this.setPathLabel(this.fullPath);
             }
         },
         handleSingleSelection: function handleSingleSelection($element) {
@@ -319,7 +310,6 @@ define(function leosCrossReferenceDialog(require) {
                 // deselect already selected element if any
                 this.$contentContainer.find(this.SELECTABLE_ELEMENTS).removeClass("selectable-element-selected");
                 this.getSelectedElementIds().clear();
-                this.fullPath = this.treePath;
                 this.selectElementInContent($element);
             }
         },
@@ -332,33 +322,6 @@ define(function leosCrossReferenceDialog(require) {
                 result ? this.selectElementInContent($element) : 
                                              this.showWarnings("selectionNotAllowed");
             }
-        },
-        // Display the path label for the selected node(s)
-        setFullPathToPathLabel: function setFullPathToPathLabel($element) {
-            this.fullPath = (this.fullPath === this.treePath) ? "" : this.fullPath;
-            this.fullPath += this.calculatePathForElement($element);
-            this.fullPath.lastIndexOf(" - ") != -1 ? this.setPathLabel(this.fullPath.substring(0, this.fullPath.lastIndexOf(" - "))) : this
-                    .setPathLabel(this.fullPath);
-        },
-        calculatePathForElement: function calculatePathForElement($element) {
-            var that = this;
-            // calculate path: selected node in tree plus element in content
-            var $num = $element.children("num");
-            var parents = $element.parentsUntil("#" + Array.from(this.getTreeNodeIds())[0]);
-            var parentPath = "";
-
-            for (var index = parents.length - 1; index >= 0; index--) {
-                var $parentNum = $(parents[index]).children("num");
-                if ($parentNum != null && $parentNum.length > 0) {
-                    parentPath += parents[index].localName + " " + $parentNum.text().replace(".", "") + that.PATH_SEPARATOR;
-                }
-            }
-            return this.treePath + this.PATH_SEPARATOR + parentPath + $element.prop("localName") + " "
-                    + (($num.length > 0) ? $num.text().replace(".", "") : ($element.index() + 1)) + " - ";
-        },
-        /* Display the path for the selected node. */
-        setPathLabel: function setPathLabel(path) {
-            this.$pathLabel.html(path);
         },
         /* Display content for the selected node in the table of content. */
         setContent: function setContent(htmlText, editor) {
@@ -376,8 +339,7 @@ define(function leosCrossReferenceDialog(require) {
         },
         /* Set the path for currently selected node in the table of content. */
         setTreePath: function setTreePath(path) {
-            this.fullPath = this.treePath = path;
-            this.setPathLabel(this.treePath);
+            this.treePath = path;
         },
         getSelectedElementIds: function getSelectedElementIds() {
             return this.elementIds;
@@ -411,18 +373,18 @@ define(function leosCrossReferenceDialog(require) {
         },
         reset: function reset(editor) {
             this.refrenceText = "";
-            this.fullPath = "";
             this.getSelectedElementIds().clear();
             this.getTreeNodeIds().clear();
             this.setTreePath("");
-            this.setPathLabel("");
             this.setContent("", editor);
             this.setRefrenceTextLabel("");
             this.clearErrorLabel();
             this.setExistingValues(undefined);
         },
         checkIfValid: function checkIfValid() {
-            if(this.treePath.trim().length === 0) {
+            if (this.docNodeRef) {
+                return true;
+            } else if(this.treePath.trim().length === 0) {
                 this.showErrors("refElementRequired");
                 return false;
             } else if (this.getRefrenceText().trim().length === 0) {
@@ -471,6 +433,12 @@ define(function leosCrossReferenceDialog(require) {
         setRefrenceTextLabel: function setRefrenceTextLabel(label) {
             this.$refrenceTextLabel.val(this.parseRefLabel(label));
         },
+        setDocNodeRefTextLabel: function setDocNodeRefTextLabel(label) {
+            this.$refrenceTextLabel.val(this.setDocNodeReferenceText(label));
+        },
+        setDocNodeRef: function setDocNodeRef() {
+            this.docNodeRef = this.documentRef;
+        },
         parseRefLabel: function parseRefLabel(label) {
             var el = $('<div>');
             el.html(label);
@@ -481,6 +449,12 @@ define(function leosCrossReferenceDialog(require) {
                 this.refrenceText = "";
                 return "";
             }
+        },
+        setDocNodeReferenceText: function setDocNodeReferenceText(label) {
+            var el = $('<div>');
+            el.html(label);
+            this.refrenceText = '<ref href="' + 'docNodeRef_' + this.documentRef + '">' +label+ '</ref>';
+            return el.text();
         },
         setUpExisting: function setUpExisting(label) {
             this.setExistingValues(label);
@@ -628,7 +602,10 @@ define(function leosCrossReferenceDialog(require) {
             }
             var that = this;
             tocItems.forEach(function(item) {
-                if (selectedIds.indexOf(item.id) !== -1) {
+                if(selectedIds[0].startsWith('docNodeRef_') && item.tagName === 'DOC') {
+                    item.id = selectedIds[0]
+                    currentItem.push(item);
+                } else if (selectedIds.indexOf(item.id) !== -1) {
                     if (item.children.length > 0) {
                         var childCurrentItem = that._matchSelectedTreeItem(item.children, selectedIds.slice(1));
                         if (childCurrentItem && childCurrentItem.length > 0) {
@@ -651,25 +628,28 @@ define(function leosCrossReferenceDialog(require) {
                     var treeInstance = data.instance;
                     var selectedNodes = treeInstance.get_selected(true);
                     var firstSelectedNode = selectedNodes[0];
-                    var result = leosCrossReferenceRuleResolver.isSelectionAllowed(data.node, firstSelectedNode, true);
-                    
-                    if (result) {
-                        that.nodeContentHandler.setTreeNodeIds(selectedNodes);
-                        that.nodeContentHandler.setTreePath(that.calculateTreePath(selectedNodes));
-                        
-                        if(data.event && data.event.type === "click") {
-                            var treeNodeIds = that.nodeContentHandler.getTreeNodeIds();
-                            that.nodeContentHandler.requestRefLabel(treeNodeIds);
-                            that.NbrOfSelectedNodes = treeNodeIds.size;
-                            tabHandlers.resetOthers(that.documentRef);
-                        }
-
-                        that.populateContent(data.node, selectedNodes.length);
+                    var isDocNode = firstSelectedNode.original.tagName === 'DOC';
+                    if (isDocNode) {
+                        that.nodeContentHandler.setDocNodeRefTextLabel(firstSelectedNode.text);
+                        that.nodeContentHandler.setDocNodeRef();
+                        that.nodeContentHandler.$contentContainer.text(firstSelectedNode.text);
                     } else {
-                        treeInstance.deselect_node(data.node, true); // If not sibling de-select currently selected element
-                        that.nodeContentHandler.showWarnings("selectionNotAllowed");
+                        var result = leosCrossReferenceRuleResolver.isSelectionAllowed(data.node, firstSelectedNode, true);
+                        if (result) {
+                            that.nodeContentHandler.setTreeNodeIds(selectedNodes);
+                            that.nodeContentHandler.setTreePath(that.calculateTreePath(selectedNodes));
+                            if (data.event && data.event.type === "click") {
+                                var treeNodeIds = that.nodeContentHandler.getTreeNodeIds();
+                                that.nodeContentHandler.requestRefLabel(treeNodeIds);
+                                that.NbrOfSelectedNodes = treeNodeIds.size;
+                                tabHandlers.resetOthers(that.documentRef);
+                            }
+                            that.populateContent(data.node, selectedNodes.length);
+                        } else {
+                            treeInstance.deselect_node(data.node, true); // If not sibling de-select currently selected element
+                            that.nodeContentHandler.showWarnings("selectionNotAllowed");
+                        }
                     }
-
                     if (data.selected.length == 0) {
                         that.nodeContentHandler.reset(that.editor);
                     }
@@ -687,14 +667,14 @@ define(function leosCrossReferenceDialog(require) {
             var that = this;
             var treePath = "";
             selectedNodes.forEach(function(node, index, nodes) {
-                var typeName = (node.original.number != null) ? that.getAknTagDescription(node.original.tocItem.aknTag) + " " + node.original.number : that.getAknTagDescription(node.original.tocItem.aknTag);
+                var typeName = (node.original.number != null) ? that.getAknTagDescription(node.original.tagName) + " " + node.original.number : that.getAknTagDescription(node.original.tagName);
                 treePath += typeName + (index < (nodes.length - 1) ? " - " : "");
             });
             return treePath;
         },
         populateContent: function populateContent(selectedNode, nbrOfSelectedNodes) {
             var higherElements = ["part", "title", "chapter", "section"];
-            var selectedNodeTypeName = selectedNode.original.tocItem.aknTag;
+            var selectedNodeTypeName = selectedNode.original.tagName;
             if (this.contentRequired() && (nbrOfSelectedNodes === 1) && higherElements.indexOf(selectedNodeTypeName) === -1) {
                 var that = this;
                 this.editor.fire("requestElement", {

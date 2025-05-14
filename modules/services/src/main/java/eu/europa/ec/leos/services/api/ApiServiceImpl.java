@@ -74,6 +74,7 @@ import eu.europa.ec.leos.services.dto.response.MilestoneDocumentView;
 import eu.europa.ec.leos.services.dto.response.MilestonePDFDownloadResponse;
 import eu.europa.ec.leos.services.dto.response.MilestoneViewResponse;
 import eu.europa.ec.leos.services.dto.response.WorkspaceProposalResponse;
+import eu.europa.ec.leos.services.exception.NotFoundException;
 import eu.europa.ec.leos.services.exception.XmlValidationException;
 import eu.europa.ec.leos.services.export.ExportLW;
 import eu.europa.ec.leos.services.export.ExportOptions;
@@ -532,9 +533,6 @@ public abstract class ApiServiceImpl implements ApiService {
         Set<MilestonesVO> milestonesVOs = new TreeSet<>(Comparator.comparing(MilestonesVO::getUpdatedDateAsDate).reversed());
         Proposal proposal = null;
         byte[] proposalXmlContent = new byte[0];
-        boolean isClonedProposal = false;
-        Set<String> docVersionSeriesIds = new HashSet<>();
-        String proposalVersionSeriesId = null;
         if (proposalRef != null) {
             proposal = this.proposalService.findProposalByRef(proposalRef);
             if (LOG.isTraceEnabled())
@@ -915,9 +913,8 @@ public abstract class ApiServiceImpl implements ApiService {
         legDocuments.sort(Comparator.comparing(LegDocument::getLastModificationInstant).reversed());
         try {
             String finalProposalId = proposalId;
-            final String milestoneImported = messageHelper.getMessage("leoslight.document.milestone.imported");
             legDocuments.forEach(document -> {
-                if (!document.getStatus().equals(LeosLegStatus.IMPORTED) || !document.getVersionComment().equals(milestoneImported)) {
+                if (!document.getStatus().equals(LeosLegStatus.IMPORTED)) {
                     milestonesVOS.add(getMilestonesVO(document, finalProposalId, proposalRef));
                 }
             });
@@ -948,32 +945,49 @@ public abstract class ApiServiceImpl implements ApiService {
             populateCloneProposalMetadataVO(proposalXmlContent);
         }
         LeosPackage leosPackage = packageService.findPackageByDocumentRef(proposalRef, Proposal.class);
-        List<LinkedPackage> linkedPackageList = packageService.findLinkedPackagesByPackageId(leosPackage.getId());
-        if (linkedPackageList != null && linkedPackageList.size() > 0) {
-            Optional<LinkedPackage> languagePackage = linkedPackageList.stream().filter(linkedPackage -> {
-                LeosPackage importedPackage = packageService.findPackageByPackageId(linkedPackage.getLinkedPackageId());
-                return (importedPackage.getLanguage().equalsIgnoreCase(language));
-            }).findAny();
-            if (languagePackage.isPresent()) {
-                List<LegDocument> legDocuments = packageService.findDocumentsByPackageId(languagePackage.get().getLinkedPackageId(), LegDocument.class, false, true);
-                legDocuments.sort(Comparator.comparing(LegDocument::getLastModificationInstant).reversed());
-                final String milestoneImported = messageHelper.getMessage("leoslight.document.milestone.imported");
-                try {
-                    String finalProposalId = proposalId;
-                    legDocuments.forEach(document -> {
-                        if (!document.getStatus().equals(LeosLegStatus.FILE_ERROR)
-                                && (!document.getStatus().equals(LeosLegStatus.IMPORTED) || !document.getVersionComment().equals(milestoneImported))) {
-                            milestonesVOS.add(getMilestonesVO(document, finalProposalId, proposalRef));
-                        }
-                    });
-                } catch (Exception e) {
-                    LOG.error("Error while getting milestones for proposal " + e);
-                    throw e;
+        if (leosPackage.getTranslated()) {
+            LinkedPackage linkedPackage = packageService.findLinkedPackageByLinkedPkgId(leosPackage.getId());
+            leosPackage = packageService.findPackageByPackageId(linkedPackage.getPackageId());
+        }
+        List<LegDocument> legDocuments = new ArrayList<>();
+        String translatedProposalRef = proposalRef;
+        if (leosPackage.getLanguage().equalsIgnoreCase(language)) {
+            legDocuments = packageService.findDocumentsByPackageId(leosPackage.getId(), LegDocument.class, false, true);
+        } else {
+            List<LinkedPackage> linkedPackageList = packageService.findLinkedPackagesByPackageId(leosPackage.getId());
+
+            if (linkedPackageList != null && linkedPackageList.size() > 0) {
+                Optional<LinkedPackage> languagePackage = linkedPackageList.stream().filter(linkedPackage -> {
+                    LeosPackage importedPackage = packageService.findPackageByPackageId(linkedPackage.getLinkedPackageId());
+                    return (importedPackage.getLanguage().equalsIgnoreCase(language));
+                }).findAny();
+                if (languagePackage.isPresent()) {
+                    LeosPackage translatedPackage = packageService.findPackageByPackageId(languagePackage.get().getLinkedPackageId());
+                    legDocuments = packageService.findDocumentsByPackageId(languagePackage.get().getLinkedPackageId(), LegDocument.class, false, true);
+                    Proposal translatedProposal = proposalService.findProposalByPackagePath(translatedPackage.getPath());
+                    if (translatedProposal != null) {
+                        translatedProposalRef = translatedProposal.getMetadata().get().getRef();
+                    }
+                } else {
+                    LOG.debug("The linguistic version for the required language does not exists");
+                    throw new NotFoundException("The linguistic version for the required language does not exists");
                 }
-            } else {
-                LOG.error("The linguistic version for the required language does not exists");
-                throw new Exception("The linguistic version for the required language does not exists");
             }
+        }
+
+        legDocuments.sort(Comparator.comparing(LegDocument::getLastModificationInstant).reversed());
+        try {
+            String finalProposalId = proposalId;
+            String finalTranslatedProposalRef = translatedProposalRef;
+            legDocuments.forEach(document -> {
+                if (!document.getStatus().equals(LeosLegStatus.FILE_ERROR)
+                        && !document.getStatus().equals(LeosLegStatus.IMPORTED)) {
+                    milestonesVOS.add(getMilestonesVO(document, finalProposalId, finalTranslatedProposalRef));
+                }
+            });
+        } catch (Exception e) {
+            LOG.error("Error while getting milestones for proposal " + e);
+            throw e;
         }
 
         return milestonesVOS;
@@ -982,7 +996,7 @@ public abstract class ApiServiceImpl implements ApiService {
     private MilestonesVO getMilestonesVO(LegDocument legDocument, String proposalId, String proposalRef) {
         Proposal proposal = proposalService.findProposalByRef(proposalRef);
         LeosPackage leosPackage = packageService.findPackageByDocumentRef(proposalRef, Proposal.class);
-        String docVersion = userHelper.getPropVersion(legDocument);
+        String docVersion = userHelper.fetchMilestoneVersion(legDocument);
         List<CloneProposalMetadataVO> cloneProposalMetadataVOs = proposalService.getClonedProposalMetadataVOs(proposalId, legDocument.getName(), docVersion);
         MilestonesVO milestonesVO = new MilestonesVO(legDocument.getMilestoneComments(),
                 Date.from(legDocument.getCreationInstant()),
@@ -990,6 +1004,8 @@ public abstract class ApiServiceImpl implements ApiService {
                 legDocument.getStatus().name(),
                 legDocument.getName(), proposalRef, proposal.getTitle(), legDocument.getId());
         milestonesVO.setCreatedBy(userHelper.convertToPresentation(legDocument.getInitialCreatedBy()));
+        milestonesVO.setVersionLabel(docVersion);
+        milestonesVO.setLanguage(leosPackage.getLanguage());
         if (cloneProposalMetadataVOs != null && !cloneProposalMetadataVOs.isEmpty()) {
             List<MilestonesVO> clonedMilestonesVOS = new ArrayList<>();
             cloneProposalMetadataVOs.forEach(cpmVo -> {
@@ -1001,6 +1017,7 @@ public abstract class ApiServiceImpl implements ApiService {
                         cpmVo.getLegFileName(), cpmVo.getCloneProposalRef(), proposal.getTitle(), legDocument.getId());
                 milestoneVO.setClone(true);
                 milestoneVO.setCreatedBy(cpmVo.getTargetUser());
+                milestoneVO.setLanguage(leosPackage.getLanguage());
                 if (cpmVo.getRevisionStatus().equalsIgnoreCase(
                         messageHelper.getMessage("clone.proposal.status.contribution.done")) &&
                         identifyContributionChanges(cpmVo.getCloneProposalRef(), leosPackage, legDocument, cpmVo.getLegFileName())) {

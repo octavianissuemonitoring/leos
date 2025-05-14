@@ -49,7 +49,7 @@ public class XmlContentProcessorMandate_createDocumentWithNewTocTest extends Xml
     @Test
     public void test_createDocumentContentWithNewTocList() {
         byte[] xmlDocument = TestUtils.getFileContent(FILE_PREFIX + "/test_explanatory_createDocumentContentWithNewTocList.xml");
-        List<TableOfContentItemVO> tocList = tableOfContentProcessor.buildTableOfContent(DOC, xmlDocument, TocMode.NOT_SIMPLIFIED);
+        List<TableOfContentItemVO> tocList = tableOfContentProcessor.buildTableOfContent(DOC, xmlDocument, TocMode.NOT_SIMPLIFIED, true);
 
         byte[] xmlResult = xercesXmlContentProcessor.createDocumentContentWithNewTocList(tocList, xmlDocument, getJohnTestUser(), false);
 
@@ -83,7 +83,7 @@ public class XmlContentProcessorMandate_createDocumentWithNewTocTest extends Xml
         List<TableOfContentItemVO> tocList = (List<TableOfContentItemVO>) TestUtils.getDeserializeObject(FILE_PREFIX + "/test_addSubParagraphInPointAUsingTOC_TocObject.obj");
 
         byte[] xmlResult = xercesXmlContentProcessor.createDocumentContentWithNewTocList(tocList, xmlDocument, getJohnTestUser(), false);
-        xmlResult = xercesXmlContentProcessor.doXMLPostProcessing(xmlResult);
+        xmlResult = xercesXmlContentProcessor.doXMLPostProcessingWithInternalRefs(xmlResult);
         byte[] xmlExpected = TestUtils.getFileContent(FILE_PREFIX + "/test_addSubParagraphInPointAUsingTOC_expected.xml");
 
         String result = new String(xmlResult);

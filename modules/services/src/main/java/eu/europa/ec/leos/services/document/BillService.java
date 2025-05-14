@@ -45,11 +45,11 @@ public interface BillService {
     // FIXME temporary workaround
     Bill findBillByPackagePath(String path);
 
-    Bill updateBill(String id, byte[] updatedContent);
+    Bill updateBill(String id, byte[] updatedContent, boolean updateInternalRefs);
 
-    Bill updateBill(Bill bill, BillMetadata metadata, VersionType versionType, String actionMsg);
+    Bill updateBill(Bill bill, BillMetadata metadata, VersionType versionType, String actionMsg, boolean updateInternalRefs);
 
-    Bill updateBill(Bill bill, byte[] updatedBillContent, String comments);
+    Bill updateBill(Bill bill, byte[] updatedBillContent, String comments, boolean updateInternalRefs);
 
     Bill updateBill(String ref, String id, Map<String, Object> properties, boolean latest);
 
@@ -69,7 +69,7 @@ public interface BillService {
     
     List<VersionVO> getAllVersions(String documentId, String docRef, int pageIndex, int pageSize);
 
-    List<TableOfContentItemVO> getTableOfContent(Bill bill, TocMode mode, List<TocItem> tocItems);
+    List<TableOfContentItemVO> getTableOfContent(Bill bill, TocMode mode, List<TocItem> tocItems, boolean withNode);
 
     Bill saveTableOfContent(Bill bill, List<TableOfContentItemVO> tocList, String actionMsg, User user);
 

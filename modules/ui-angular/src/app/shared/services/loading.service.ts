@@ -17,6 +17,22 @@ export class LoadingService {
     });
   }
 
+  showPostProcessingStarted() {
+    this.showOrHideTask('post-processing', null, true);
+    setTimeout(() => {
+      this.showOrHideTask('post-processing', null, false);
+    }, 2000);
+  }
+
+  showPostProcessingEnded() {
+    this.appShellService.growl({
+      severity: 'success',
+      summary: this.translate.instant('task.over'),
+      detail: this.translate.instant('task.post-processing.done'),
+      life: 2000,
+    });
+  }
+
   showOrHideTask(taskName: string, key: string, ongoing: boolean) {
     if (ongoing) {
       if (
@@ -36,7 +52,7 @@ export class LoadingService {
     ) {
       this.tasksOngoing = this.tasksOngoing.filter(
         (item) =>
-          item.name !== taskName && item.key !== key,
+          item.name !== taskName || item.key !== key,
       );
     }
     let target = '';
@@ -55,18 +71,18 @@ export class LoadingService {
       );
     if (this.tasksOngoing.length > 0) {
       this.appShellService.growl({
-        severity: 'info',
-        summary: 'Tasks ongoing',
-        detail: target,
-        sticky: true,
-      });
+          severity: 'info',
+          summary: this.translate.instant('task.ongoing'),
+          detail: target,
+          sticky: true,
+        }, true);
     } else {
-      this.appShellService.growl({
-        severity: 'info',
-        summary: 'Tasks over',
-        detail: target,
-        life: 1,
-      });
+        this.appShellService.growl({
+          severity: 'info',
+          summary: this.translate.instant('task.over'),
+          detail: target,
+          life: 1,
+        });
     }
   }
 

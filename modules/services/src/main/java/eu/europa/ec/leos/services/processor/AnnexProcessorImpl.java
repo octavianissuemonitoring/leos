@@ -228,7 +228,7 @@ class AnnexProcessorImpl implements AnnexProcessor {
         documentLanguageContext.setDocumentLanguage(language);
         if (xmlContentProcessor.needsToBeIndented(elementFragment)) {
             byte[] contentBytes = getContent(annex);
-            List<TableOfContentItemVO> toc = tableOfContentProcessor.buildTableOfContent(DOC, contentBytes, TocMode.RAW);
+            List<TableOfContentItemVO> toc = tableOfContentProcessor.buildTableOfContent(DOC, contentBytes, TocMode.RAW, true);
             updatedContent = xmlContentProcessor.indentElement(contentBytes, tagName, elementId, elementFragment, toc);
         } else {
             updatedContent = elementProcessor.updateElement(annex, elementFragment, tagName, elementId, false);
@@ -251,7 +251,7 @@ class AnnexProcessorImpl implements AnnexProcessor {
                 updatedContent = numberService.renumberParagraph(updatedContent);
                 break;
         }
-        updatedContent = xmlContentProcessor.doXMLPostProcessing(updatedContent);
+        updatedContent = xmlContentProcessor.doXMLPostProcessingWithInternalRefs(updatedContent);
         return updatedContent;
     }
 
@@ -347,7 +347,7 @@ class AnnexProcessorImpl implements AnnexProcessor {
         byte [] updatedContent = numberService.renumberLevel(docContent);
         updatedContent = numberService.renumberParagraph(updatedContent);
         updatedContent = numberService.renumberArticles(updatedContent);
-        return xmlContentProcessor.doXMLPostProcessing(updatedContent);
+        return xmlContentProcessor.doXMLPostProcessingWithInternalRefs(updatedContent);
     }
 
     @Override

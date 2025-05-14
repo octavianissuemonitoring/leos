@@ -90,7 +90,6 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigInteger;
-import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -126,6 +125,7 @@ import static eu.europa.ec.leos.services.support.XmlHelper.DOC_FILE_NAME_SEPARAT
 import static eu.europa.ec.leos.services.support.XmlHelper.MAIN_BODY;
 import static eu.europa.ec.leos.services.support.XmlHelper.PREFACE;
 import static eu.europa.ec.leos.services.support.XmlHelper.XML_DOC_EXT;
+import static eu.europa.ec.leos.services.support.XmlHelper.isValidDocumentRef;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 @Service
@@ -960,7 +960,7 @@ public class LegServiceImpl implements LegService {
         if (!exportOptions.isComparisonMode() && exportOptions.isWithRenditions()) {
             addResourceToZipContent(contentToZip, billStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
             structureContextProvider.get().useDocumentTemplate(bill.getMetadata().get().getDocTemplate());
-            final String billTocJson = getTocAsJson(billService.getTableOfContent(bill, TocMode.SIMPLIFIED_CLEAN, structureContextProvider.get().getTocItems()));
+            final String billTocJson = getTocAsJson(billService.getTableOfContent(bill, TocMode.SIMPLIFIED_CLEAN, structureContextProvider.get().getTocItems(), true));
             final String coverPage = exportProposalResource.getComponentId(XmlNodeConfigProcessor.DOC_REF_COVER);
             addHtmlRendition(contentToZip, bill.getName(), xmlContent, billStyleSheet, billTocJson, proposal.getMetadata().getOrNull().getRef());
         }
@@ -1114,7 +1114,9 @@ public class LegServiceImpl implements LegService {
     private List<TableOfContentItemHtmlVO> buildTocHtml(List<TableOfContentItemVO> tableOfContents) {
         List<TableOfContentItemHtmlVO> tocHtml = new ArrayList<>();
         for (TableOfContentItemVO item : tableOfContents) {
-            String name = TableOfContentHelper.buildItemCaption(item, TableOfContentHelper.DEFAULT_CAPTION_MAX_SIZE, messageHelper,
+            String name = TableOfContentHelper.buildItemCaption(item, structureContextProvider.get().getTocItems(),
+                    TableOfContentHelper.DEFAULT_CAPTION_MAX_SIZE,
+                    messageHelper,
                     documentLanguageContext.getDocumentLanguage());
             TableOfContentItemHtmlVO itemHtml = new TableOfContentItemHtmlVO(name, "#" + item.getId());
             if (item.getChildItems().size() > 0) {
@@ -1552,7 +1554,7 @@ public class LegServiceImpl implements LegService {
 
     @Override
     public String removePermissionsStoredAnnotationsFromId(String storedFeedbackAnnotations, String documentRef, String legFileId) {
-        if (storedFeedbackAnnotations == null || storedFeedbackAnnotations.equals("")) {
+        if (storedFeedbackAnnotations == null || storedFeedbackAnnotations.equals("") || !isValidDocumentRef(documentRef)) {
             return storedFeedbackAnnotations;
         }
         try {
@@ -1885,7 +1887,7 @@ public class LegServiceImpl implements LegService {
             addResourceToZipContent(contentToZip, billStyleSheet, STYLES_SOURCE_PATH, STYLE_DEST_DIR);
             structureContextProvider.get().useDocumentTemplate(bill.getMetadata().get().getDocTemplate());
             final String billTocJson = getTocAsJson(billService.getTableOfContent(bill, TocMode.SIMPLIFIED_CLEAN,
-                    structureContextProvider.get().getTocItems()));
+                    structureContextProvider.get().getTocItems(), true));
 
             addHtmlRendition(contentToZip, bill.getName(), xmlContent, billStyleSheet, billTocJson, proposal.getMetadata().getOrNull().getRef());
         }

@@ -118,7 +118,7 @@ public abstract class AnnexServiceImpl implements AnnexService {
         return annex;
     }
 
-    private Annex updateInternalReferencesAsync(Annex annex) {
+    private void updateInternalReferencesAsync(Annex annex) {
         try {
             xmlDocumentService.updateInternalReferencesAsync(new UpdateInternalReferencesMessage(annex.getId(),
                     annex.getMetadata().get().getRef()));
@@ -126,8 +126,6 @@ public abstract class AnnexServiceImpl implements AnnexService {
             LOG.error("Error while updating internal references", e);
         }
         LOG.debug("updateInternalReferences processed for {}: ", annex.getMetadata().get().getRef());
-        //fetch updated version
-        return findAnnex(annex.getId(), true);
     }
 
     @Override
@@ -135,7 +133,7 @@ public abstract class AnnexServiceImpl implements AnnexService {
         LOG.trace("Updating Annex Xml Content... [id={}]", annex.getId());
 
         annex = annexRepository.updateAnnex(annex.getId(), updatedAnnexContent, versionType, comment);
-        annex = updateInternalReferencesAsync(annex);
+        updateInternalReferencesAsync(annex);
         //call validation on document with updated content
         validationService.validateDocumentAsync(documentVOProvider.createDocumentVO(annex, updatedAnnexContent));
 
@@ -146,21 +144,23 @@ public abstract class AnnexServiceImpl implements AnnexService {
     public Annex updateAnnex(Annex annex, AnnexMetadata updatedMetadata, VersionType versionType, String comment) {
         LOG.trace("Updating Annex... [id={}, updatedMetadata={}, versionType={}, comment={}]", annex.getId(), updatedMetadata, versionType, comment);
         Stopwatch stopwatch = Stopwatch.createStarted();
-        byte[] updatedBytes = updateDataInXml(getContent(annex), updatedMetadata);
-        return updateAnnex(annex, updatedMetadata, updatedBytes, versionType, comment, stopwatch);
+        byte[] updatedBytes = updateDataInXml(getContent(annex), updatedMetadata, true);
+        return updateAnnex(annex, updatedMetadata, updatedBytes, versionType, comment, stopwatch, true);
     }
 
     @Override
-    public Annex updateAnnex(Annex annex, byte[] updatedAnnexContent, AnnexMetadata metadata, VersionType versionType, String comment) {
+    public Annex updateAnnex(Annex annex, byte[] updatedAnnexContent, AnnexMetadata metadata, VersionType versionType, String comment, boolean updateInternalRefs) {
         LOG.trace("Updating Annex... [id={}, updatedMetadata={}, versionType={}, comment={}]", annex.getId(), metadata, versionType, comment);
         Stopwatch stopwatch = Stopwatch.createStarted();
-        updatedAnnexContent = updateDataInXml(updatedAnnexContent, metadata);
-        return updateAnnex(annex, metadata, updatedAnnexContent, versionType, comment, stopwatch);
+        updatedAnnexContent = updateDataInXml(updatedAnnexContent, metadata, updateInternalRefs);
+        return updateAnnex(annex, metadata, updatedAnnexContent, versionType, comment, stopwatch, false);
     }
 
-    private Annex updateAnnex(Annex annex, AnnexMetadata updatedMetadata, byte[] updatedBytes, VersionType versionType, String comment, Stopwatch stopwatch) {
+    private Annex updateAnnex(Annex annex, AnnexMetadata updatedMetadata, byte[] updatedBytes, VersionType versionType, String comment, Stopwatch stopwatch, boolean updateInternalRefs) {
         annex = annexRepository.updateAnnex(annex.getId(), updatedMetadata, updatedBytes, versionType, comment);
-        annex = updateInternalReferencesAsync(annex);
+        if (updateInternalRefs) {
+            updateInternalReferencesAsync(annex);
+        }
         //call validation on document with updated content
         validationService.validateDocumentAsync(documentVOProvider.createDocumentVO(annex, updatedBytes));
 
@@ -173,23 +173,27 @@ public abstract class AnnexServiceImpl implements AnnexService {
         LOG.trace("Updating Annex... [id={}, updatedMetadata={} , comment={}]", annex.getId(), updatedAnnexContent, comment);
         Stopwatch stopwatch = Stopwatch.createStarted();
         annex = annexRepository.updateAnnex(annex.getId(), updatedAnnexContent, VersionType.MINOR, comment);
-        annex = updateInternalReferencesAsync(annex);
+        updateInternalReferencesAsync(annex);
         LOG.trace("Updated Annex ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
         return annex;
     }
 
     @Override
-    public Annex updateAnnex(String id, byte[] updatedAnnexContent) {
+    public Annex updateAnnex(String id, byte[] updatedAnnexContent, boolean updateInternalRefs) {
         LOG.trace("Updating Annex content ... [id={}]", id);
         Annex annex = annexRepository.updateAnnex(id, updatedAnnexContent, VersionType.MINOR, "Content updated.");
-        return updateInternalReferencesAsync(annex);
+        if (updateInternalRefs) {
+            updateInternalReferencesAsync(annex);
+        }
+        return annex;
     }
 
     @Override
     public Annex updateAnnex(String ref, String id, Map<String, Object> properties, boolean latest) {
         LOG.trace("Updating Annex metadata properties... [id={}]", id);
         Annex annex = annexRepository.updateAnnex(ref, id, properties, latest);
-        return updateInternalReferencesAsync(annex);
+        updateInternalReferencesAsync(annex);
+        return annex;
     }
 
     @Override
@@ -234,7 +238,7 @@ public abstract class AnnexServiceImpl implements AnnexService {
         Validate.notNull(annex, "Annex is required");
         final Content content = annex.getContent().getOrError(() -> "Annex content is required!");
         final byte[] annexContent = content.getSource().getBytes();
-        return tableOfContentProcessor.buildTableOfContent(DOC, annexContent, mode);
+        return tableOfContentProcessor.buildTableOfContent(DOC, annexContent, mode, true);
     }
 
     @Override
@@ -266,11 +270,16 @@ public abstract class AnnexServiceImpl implements AnnexService {
         return content.getSource().getBytes();
     }
 
-    protected byte[] updateDataInXml(final byte[] content, AnnexMetadata dataObject) {
+    protected byte[] updateDataInXml(final byte[] content, AnnexMetadata dataObject, boolean updateInternalRefs) {
         documentLanguageContext.setDocumentLanguage(dataObject.getLanguage());
         byte[] updatedBytes = xmlNodeProcessor.setValuesInXml(content, createValueMap(dataObject), xmlNodeConfigProcessor.getConfig(dataObject.getCategory()),
                 xmlNodeConfigProcessor.getOldPrefaceOfAnnexConfig());
-        return xmlContentProcessor.doXMLPostProcessing(updatedBytes);
+        if (updateInternalRefs) {
+            updatedBytes = xmlContentProcessor.doXMLPostProcessingWithInternalRefs(updatedBytes);
+        } else {
+            updatedBytes = xmlContentProcessor.doXMLPostProcessing(updatedBytes);
+        }
+        return updatedBytes;
     }
 
     @Override
@@ -358,7 +367,7 @@ public abstract class AnnexServiceImpl implements AnnexService {
                 .build();
         Annex annex = annexRepository.createAnnex(templateId, path, ref + XML_DOC_EXT, metadata);
         LOG.info("Created Annex with ref '{}' in path {}", ref, path);
-        byte[] updatedBytes = updateDataInXml((content == null) ? getContent(annex) : content, metadata);
+        byte[] updatedBytes = updateDataInXml((content == null) ? getContent(annex) : content, metadata, false);
         annex = annexRepository.updateAnnex(annex.getId(), metadata, updatedBytes, VersionType.MINOR, actionMessage);
         trackChangesContext.setTrackChangesEnabled(annex.isTrackChangesEnabled());
         documentLanguageContext.setDocumentLanguage(annex.getMetadata().get().getLanguage());
@@ -375,7 +384,7 @@ public abstract class AnnexServiceImpl implements AnnexService {
                 .build();
         Annex annex = annexRepository.createClonedAnnex(templateId, path, ref + XML_DOC_EXT, metadata, cloneDocumentMetadataVO);
         LOG.info("Created Annex with ref '{}' in path {}", ref, path);
-        byte[] updatedBytes = updateDataInXml((content == null) ? getContent(annex) : content, metadata);
+        byte[] updatedBytes = updateDataInXml((content == null) ? getContent(annex) : content, metadata, false);
         updatedBytes = xmlContentProcessor.addTrackChangesAttributes(updatedBytes);
         annex = annexRepository.updateAnnex(annex.getId(), metadata, updatedBytes, VersionType.MINOR, actionMessage);
         trackChangesContext.setTrackChangesEnabled(annex.isTrackChangesEnabled());

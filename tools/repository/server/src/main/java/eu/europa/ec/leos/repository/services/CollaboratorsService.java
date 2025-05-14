@@ -14,6 +14,7 @@
 package eu.europa.ec.leos.repository.services;
 
 import eu.europa.ec.leos.repository.entities.Package;
+import eu.europa.ec.leos.repository.entities.PackageCollaborators;
 import eu.europa.ec.leos.repository.exceptions.RepositoryException;
 import eu.europa.ec.leos.repository.model.Collaborator;
 
@@ -24,6 +25,10 @@ public interface CollaboratorsService {
     List<Collaborator> getCollaborators(Package pkg);
 
     List<Collaborator> getCollaborators(BigDecimal pkgId);
+
+    void addCollaborators(BigDecimal pkgId, List<Collaborator> collaboratorList, String userId);
+
+    void deleteCollaborators(BigDecimal pkgId, List<Collaborator> collaboratorList);
 
     void updateCollaborators(Package pkg, List<Collaborator> collaboratorList, String userId);
 

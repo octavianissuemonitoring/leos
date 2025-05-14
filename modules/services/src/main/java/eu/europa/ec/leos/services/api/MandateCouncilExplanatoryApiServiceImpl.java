@@ -58,6 +58,7 @@ import eu.europa.ec.leos.services.structure.StructureContext;
 import eu.europa.ec.leos.services.structure.lang.LanguageGroupService;
 import eu.europa.ec.leos.services.template.TemplateConfigurationService;
 import eu.europa.ec.leos.services.user.UserHelper;
+import eu.europa.ec.leos.vo.structure.AknTag;
 import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import io.atlassian.fugue.Pair;
@@ -169,6 +170,7 @@ public class MandateCouncilExplanatoryApiServiceImpl implements CouncilExplanato
         Explanatory explanatory = this.explanatoryService.findExplanatoryByRef(documentRef);
         this.setStructureContext(
                 explanatory.getMetadata().getOrError(() -> EXPLANATORY_METADATA_IS_REQUIRED).getDocTemplate());
+        elementFragment = elementProcessor.updateReferences(elementFragment, explanatory);
         byte[] updatedXmlContent = explanatoryProcessor.updateElement(explanatory, elementId, elementName,
                 elementFragment);
 
@@ -194,6 +196,7 @@ public class MandateCouncilExplanatoryApiServiceImpl implements CouncilExplanato
         explanatory = explanatoryService.updateExplanatory(explanatory, updatedXmlContent, VersionType.MINOR,
                 checkinCommentJson);
         String newContent = elementProcessor.getElement(explanatory, elementName, elementId);
+
         if (splittedContent == null) {
             splittedContentIsEmpty = true;
         }
@@ -394,17 +397,17 @@ public class MandateCouncilExplanatoryApiServiceImpl implements CouncilExplanato
     }
 
     @Override
-    public byte[] replaceAllTextInDocument(ReplaceAllMatchRequest event) throws Exception {
+    public Pair<byte[], Integer> replaceAllTextInDocument(ReplaceAllMatchRequest event) throws Exception {
         Explanatory explanatory = explanatoryService.findExplanatoryByRef(event.getDocumentRef());
         byte[] contentForReplace = getContentForReplaceProcess(event.getTempUpdatedContentXML(), explanatory);
         List<SearchMatchVO> searchMatchVOS = this.searchService.searchText(contentForReplace, event.getSearchText(),
                 event.isCaseSensitive(), event.isCompleteWords());
-        return searchService.replaceText(
+        return new Pair<>(searchService.replaceText(
                 contentForReplace,
                 event.getSearchText(),
                 event.getReplaceText(),
                 searchMatchVOS,
-                explanatory.isTrackChangesEnabled());
+                explanatory.isTrackChangesEnabled()), searchMatchVOS.size());
     }
 
     @Override
@@ -532,9 +535,10 @@ public class MandateCouncilExplanatoryApiServiceImpl implements CouncilExplanato
         }
         // we are combining two operations (get toc + get selected element ancestors)
         final Map<String, List<TableOfContentItemVO>> tocItemList = packageService.getTableOfContent(
-                explanatory.getMetadata().get().getRef(),
+                explanatory,
                 TocMode.SIMPLIFIED_CLEAN);
-        return new TocAndAncestorsResponse(tocItemList, elementAncestorsIds, messageHelper, ctxt.getNumberingConfigs(),
+        return new TocAndAncestorsResponse(tocItemList, this.structureContext.get().getTocItems(), elementAncestorsIds, messageHelper,
+                ctxt.getNumberingConfigs(),
                 explanatory.getMetadata().get().getLanguage());
     }
 
@@ -556,7 +560,7 @@ public class MandateCouncilExplanatoryApiServiceImpl implements CouncilExplanato
         boolean iscrossHeading =
                 getTagValueFromTocItemVo(sourceItem).equalsIgnoreCase(CROSSHEADING) || getTagValueFromTocItemVo(
                         sourceItem).equalsIgnoreCase(BLOCK);
-        if (iscrossHeading && MAIN_BODY.equals(sourceItem.getParentItem().getTocItem().getAknTag().value())) {
+        if (iscrossHeading && AknTag.MAIN_BODY.equals(sourceItem.getParentItem().getTagName())) {
             sourceItem.setBlock(true);
         } else if (iscrossHeading) {
             sourceItem.setCrossHeading(true);

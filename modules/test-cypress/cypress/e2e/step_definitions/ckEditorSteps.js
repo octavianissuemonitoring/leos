@@ -330,6 +330,10 @@ When('move the cursor position to offset {int} in pTag {int} of level in edition
     ckEditorWindow.moveCursorToSpecificOffsetInLevel(offset, pTagNumber);
 });
 
+When('move the cursor position to offset {int} in pTag {int} of fs level in edition mode', (offset, pTagNumber) => {
+    ckEditorWindow.moveCursorToSpecificOffsetInFSLevel(offset, pTagNumber);
+});
+
 Then('pTag {int} of level contains {string} in edition mode', (pTagNumber, text) =>{
     ckEditorWindow.getElementPTagOfLevel(pTagNumber).should('include.text', text);
 });
@@ -592,4 +596,12 @@ Then('check content inside ckeditor is greater than {int}', function (size) {
         expect(focusedElement.length).to.equal(1);
         expect(focusedElement[0].innerHTML.length).to.greaterThan(size);
     });
+});
+
+When('click at offset {int} of pTag {int} with data-akn-element {string} of li {int} with data-akn-element {string} of article in edition mode', function (offset, pTagNumber, pTagDataAknElement, paragraphLi, paragraphDataAknElement) {
+    ckEditorWindow.clickAtSpecificOffsetInSubparagraphOfParagraphOfArticle(offset, pTagNumber, pTagDataAknElement, paragraphLi, paragraphDataAknElement);
+});
+
+Then('level contains attribute name {string} with attribute value {string} in edition mode', function (attributeName, attributeValue) {
+    ckEditorWindow.getElementLiTagOfLevel().should('have.attr', attributeName).and('equal', attributeValue);
 });

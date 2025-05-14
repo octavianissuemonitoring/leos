@@ -76,26 +76,32 @@ define(function leosTrackChangesPluginModule(require) {
 
                     onClick: function (value) {
                         if(value === 'acceptAll') {
-                            editor.execCommand( 'acceptAllChanges' );
+                            actions.acceptAllChanges(editor);
                         } else {
-                            editor.execCommand( 'rejectAllChanges' );
+                            actions.rejectAllChanges(editor);
                         }
                     },
                 });
-                editor.addCommand("acceptAllChanges", {
+                editor.addCommand("acceptElement", {
                     canUndo: true,
                     editorFocus: false,
-                    exec: function(editor) {
-                        var editorContent = editor.document.find('.leos-placeholder').getItem(0);
-                        actions.acceptAllChanges(editor, editorContent, numberModule);
+                    exec: function(editor, element) {
+                        if(element.getName() === 'tr') {
+                            actions.acceptRowChange(editor, element);
+                        } else {
+                        actions.acceptChange(editor, element, numberModule);
+                    }
                     }
                 });
-                editor.addCommand("rejectAllChanges", {
+                editor.addCommand("rejectElement", {
                     canUndo: true,
                     editorFocus: false,
-                    exec: function(editor) {
-                        var editorContent = editor.document.find('.leos-placeholder').getItem(0);
-                        actions.rejectAllChanges(editor, editorContent, numberModule);
+                    exec: function(editor, element) {
+                        if(element.getName() === 'tr') {
+                            actions.rejectRowChange(editor, element, numberModule);
+                        } else {
+                        actions.rejectChange(editor, element, numberModule);
+                    }
                     }
                 });
             }
@@ -180,7 +186,7 @@ define(function leosTrackChangesPluginModule(require) {
                 editor.addCommand("rejectRowChange", {
                     canUndo: true,
                     exec: function(editor) {
-                        actions.rejectRowChange(editor, selectedElement);
+                        actions.rejectRowChange(editor, selectedElement, numberModule);
                     }
                 });
                 editor.contextMenu.addListener(function(element) {
@@ -191,6 +197,13 @@ define(function leosTrackChangesPluginModule(require) {
                         editor.getSelection().fake(new CKEDITOR.dom.element(elementWithPseudoElt));
                         if ((elementWithPseudoElt.getAttribute(core.DATA_AKN_ACTION_NUMBER) && elementWithPseudoElt.getAttribute(leosPluginUtils.DATA_AKN_NUM))
                             || elementWithPseudoElt.getAttribute(core.DATA_AKN_ACTION_ENTER)) {
+                            return {
+                                acceptOneChangeItem: canUserAcceptChanges ? CKEDITOR.TRISTATE_OFF : CKEDITOR.TRISTATE_DISABLED,
+                                rejectOneChangeItem: canUserRejectChanges ? CKEDITOR.TRISTATE_OFF : CKEDITOR.TRISTATE_DISABLED
+                            };
+                        } else if (elementWithPseudoElt.getAttribute(core.DATA_AKN_ACTION_NUMBER)
+                            && (elementWithPseudoElt.getAttribute(leosPluginUtils.DATA_INDENT_ORIGIN_NUMBER)
+                                || elementWithPseudoElt.getAttribute(leosPluginUtils.DATA_AKN_TC_ORIGINAL_NUMBER))){
                             return {
                                 acceptOneChangeItem: canUserAcceptChanges ? CKEDITOR.TRISTATE_OFF : CKEDITOR.TRISTATE_DISABLED,
                                 rejectOneChangeItem: canUserRejectChanges ? CKEDITOR.TRISTATE_OFF : CKEDITOR.TRISTATE_DISABLED
@@ -287,6 +300,55 @@ define(function leosTrackChangesPluginModule(require) {
                         core.removeTrackChangesAttributesForAlternative(currentElement);
                     }
                     changeOption(newOption, callback);
+                }
+            });
+
+            editor.on("handleTcEnter", function(event) {
+                if(isTrackChangesEnabled) {
+                    var element = event.data.data;
+                    if (element.$.attributes && element.$.attributes[leosPluginUtils.DATA_REJECT_INSERTED_ENTER] && !element.$.attributes[leosPluginUtils.DATA_AKN_NUM]) {
+                        element.getChildren().toArray().forEach(function(child) {
+                            if (!child.getText().trim()) {
+                                child.remove();
+                            }
+                        });
+
+                        if(element.getChildCount() > 0) {
+                            var previousSibling = element.getPrevious();
+
+                            if (!previousSibling) {
+                                var parent = element.getParent();
+                                var prevParent = parent.getPrevious();
+
+                                if (prevParent) {
+                                    // Get the last child of the previous parent
+                                    previousSibling = prevParent.getLast();
+                                }
+                            }
+                            if(previousSibling) {
+                                element.moveChildren(previousSibling, false);
+                                var commonParent = element.getCommonAncestor( previousSibling ),
+                                    node = element,
+                                    removableParent = node;
+
+                                while ( ( node = node.getParent() ) && !commonParent.equals( node ) && node.getChildCount() == 1 )
+                                    removableParent = node;
+
+                                removableParent.remove();
+                            }
+                        }
+
+                        if (element && !element.getText().trim()) {
+                            element.remove();
+                        }
+
+                        leosPluginUtils.manageParagraphs(editor);
+                        leosPluginUtils.manageEmptyLists(editor);
+                        leosPluginUtils.managePoints(editor);
+                        leosPluginUtils.manageEmptySubparagraphs(editor);
+                        leosPluginUtils.manageCrossheadings(editor);
+                        leosPluginUtils.manageSiblingLists(editor);
+                    }
                 }
             });
 
@@ -507,12 +569,12 @@ define(function leosTrackChangesPluginModule(require) {
                                     editor.fire("saveSnapshot");
                                     style.apply(editor, deleteTcStyle);
 
-                                    range = editor.getSelection().getRanges()[0];
                                     if(!rangeWasCollapsed){
                                         // insert here code to delete the empty elements
                                         _removeEmptyElements(initialCommonAncestor);
                                     }
                                     editor.fire("saveSnapshot");
+                                    range = editor.getSelection().getRanges()[0];
                                     range.collapse(!deleteKey);
                                     range.select();
 
@@ -957,19 +1019,24 @@ define(function leosTrackChangesPluginModule(require) {
     }
 
     function  _checkEmptyOLAndRemove(elem, idToExit ){
-        var $elmnt = $(elem);
-        if ($elmnt.children().length == 0 ||
-            ($elmnt.children().length == 1 && $elmnt.children()[0].getAttribute("data-akn-element") !== "point")) {
-
-            if($elmnt.children().length > 0) {
-                for (var i = 0; i < $elmnt.children()[0].children.length; i++) {
-                    $elmnt.parent().appendChild($elmnt.children()[0].children([i]));
+        if (elem.childNodes.length === 0 ||
+            (elem.childNodes.length === 1 && elem.childNodes[0].getAttribute("data-akn-element") !== "point")) {
+            var parent = elem.parentNode;
+            if(parent.getAttribute('id') === idToExit){
+                return;
+            }
+            var doRemove = true;
+            if(elem.childNodes.length > 0 ) {
+                if(parent.tagName !== 'OL' && elem.tagName !== 'LI') {
+                    for (var i = 0; i < elem.childNodes[0].childNodes.length; i++) {
+                        parent.appendChild(elem.childNodes[0].childNodes[i]);
+                    }
+                }else{
+                    doRemove = false;
                 }
             }
-            var parent = $elmnt.parent();
-            $elmnt.remove();
-            if(parent.attr('id') == idToExit){
-                return;
+            if(doRemove) {
+                elem.remove();
             }
             _checkEmptyOLAndRemove(parent, idToExit );
         }

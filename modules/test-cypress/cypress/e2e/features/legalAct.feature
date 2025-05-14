@@ -162,21 +162,6 @@ Feature: Legal Act Page Regression Features
     Then user is on legal act page
     And  annotation side bar is present
     And  ribbon toolbar is maximized
-    And  toc editing button is displayed and enabled
-    When click search button in ribbon toolbar
-    Then document search bar is displayed
-    When put keyword "regard" in document search input box
-    Then search result is showing "1 of 7"
-    And  number of focus search result is 1
-    And  number of other search results are 6
-    When click next button in document search bar
-    Then search result is showing "2 of 7"
-    When click next button in document search bar
-    Then search result is showing "3 of 7"
-    When click previous button in document search bar
-    Then search result is showing "2 of 7"
-    When click on cancel button in document search bar
-    Then document search bar is not present
     When click on toc edit button
     Then cancel button is displayed and enabled in navigation pane
     Then below element lists are displayed in Elements menu
@@ -199,8 +184,8 @@ Feature: Legal Act Page Regression Features
     When click on insert before icon of article 2
     Then heading of article 2 contains "Article heading..."
     And  2 paragraphs are present in article 2
-    When click on "Article 3 - Article heading... 1.Text..." link in navigation pane
-    Then article 3 is displayed
+    When click on "Article 2 - Article heading... 1.Text..." link in navigation pane
+    Then article 2 is displayed
     When click on insert after icon of article 3
     Then heading of article 4 contains "Article heading..."
     And  2 paragraphs are present in article 4
@@ -532,7 +517,7 @@ Feature: Legal Act Page Regression Features
     When click close button of ck editor
     Then ck editor window is not displayed
 
-  @internalReference @local
+  @internalReference @local @focus
   Scenario: test internal reference by uploading existing leg file
     Given navigate to edit drafting application with "User1"
     Then user is on home page
@@ -610,11 +595,11 @@ Feature: Legal Act Page Regression Features
     When click on internal reference link 1 of citation 2
     Then point 2 of list 1 of paragraph 3 of article 3 is displayed
     When click on right angle icon of preamble link
-    When click on "(1) Recital...Article 11" link in navigation pane
+    When click on "(1) Recital..." link in navigation pane
     Then recital 1 is displayed
     When click on internal reference link 1 of recital 1
     Then article 11 is displayed
-    When click on "(2) Recital...Article 9(1), point (b)" link in navigation pane
+    When click on "(2) Recital..." link in navigation pane
     Then recital 2 is displayed
     When click on internal reference link 1 of recital 2
     Then point 2 of list 1 of paragraph 1 of article 9 is displayed
@@ -626,90 +611,120 @@ Feature: Legal Act Page Regression Features
     Then article 4 is displayed
     When click on internal reference link 1 of point 8 of list 1 of paragraph 1 of article 4
     Then recital 1 is displayed
-    When click on "Article 8 - Article heading... 1.Text...Article 11(2)" link in navigation pane
+    When click on "Article 8 - Article heading... 1.Text..." link in navigation pane
     Then article 8 is displayed
     When click on internal reference link 1 of paragraph 1 of article 8
     Then paragraph 2 of article 11 is displayed
 
-    @importOfficeJournal @local
-    Scenario: import from office journal
-        Given navigate to edit drafting application with "User1"
-        Then user is on home page
-        When click on Create act button
-        Then user is on create new legislative document window
-        When click on template "SJ-023" in create new legislative document window
-        When click on next button in create document page
-        And  provide document title "Automation import OJ Testing" in create document page
-        And  click on create button
-        Then user is on act viewer page
-        When click on legal act link present in act viewer page
-        Then user is on legal act page
-        And  annotation side bar is present
-        And  ribbon toolbar is maximized
-        When click on import from oj button in ribbon toolbar
-        Then "Import from the Official Journal of the European Union" dialog box window is displayed
-        And  close button in import office journal window is displayed and enabled
-        And  select all recitals button is disabled
-        And  select all articles button is disabled
-        And  "REGULATION" option is selected by default for type field
-        And  current year is selected by default for year field
-        And  blank input box is present for Nr. field
-        When click on type field
-        And  below options are displayed in type dropdown
-            | TypeOptions |
-            | REGULATION |
-            | DIRECTIVE  |
-            | DECISION   |
-        When click on search button in import office journal window
-        Then exclamation mark is appeared with "rgb(48, 48, 48)" color
-        When select option "DIRECTIVE" for type field
-        And  select option "2016" for year field
-        And  provide value "2102" in Nr. field
-        And  click on search button in import office journal window
-        Then bill content is appeared in import office journal window
-        And  select all recitals button is enabled
-        And  select all articles button is enabled
-        When click on checkbox of recital 1
-        When click on checkbox of recital 2
-        When click on checkbox of recital 3
-        When click on checkbox of article 1
-        When click on checkbox of article 2
-        When click on checkbox of article 3
-        When click on import button
-        Then 3 recitals are added in legal act by import oj
-        Then 3 articles are added in legal act by import oj
-        When click on import from oj button in ribbon toolbar
-        Then "Import from the Official Journal of the European Union" dialog box window is displayed
-        When select option "REGULATION" for type field
-        And  select option "2014" for year field
-        And  provide value "9999" in Nr. field
-        And  click on search button in import office journal window
-        Then warning message contains "Search returned with no result! Please modify the search parameters"
-        When select option "REGULATION" for type field
-        And  select option "2016" for year field
-        And  provide value "679" in Nr. field
-        And  click on search button in import office journal window
-        Then bill content is appeared in import office journal window
-        When click on select all recitals button in import office journal window
-        Then checkboxes of all the recitals are selected
-        And  number of recitals selected is 173
-        When click on import button
-        Then 176 recitals are added in legal act by import oj
-        When click on import from oj button in ribbon toolbar
-        Then "Import from the Official Journal of the European Union" dialog box window is displayed
-        When select option "REGULATION" for type field
-        And  select option "2016" for year field
-        And  provide value "679" in Nr. field
-        And  click on search button in import office journal window
-        Then bill content is appeared in import office journal window
-        When click on select all articles button in import office journal window
-        Then checkboxes of all the articles are selected
-        And  number of articles selected is 125
-        When click on import button
-        Then 102 articles are added in legal act by import oj
-        When click on versions pane accordion
-        When click on show more button in "Recent changes" eui-card
-        Then title of last 3 minor versions from recent changes eui-card contains "Import element(s) inserted"
+  @importOfficeJournal @local
+  Scenario: import from office journal
+    Given navigate to edit drafting application with "User1"
+    Then user is on home page
+    When click on Create act button
+    Then user is on create new legislative document window
+    When click on template "SJ-023" in create new legislative document window
+    When click on next button in create document page
+    And  provide document title "Automation import OJ Testing" in create document page
+    And  click on create button
+    Then user is on act viewer page
+    When click on legal act link present in act viewer page
+    Then user is on legal act page
+    And  annotation side bar is present
+    And  ribbon toolbar is maximized
+    When click on import from oj button in ribbon toolbar
+    Then "Import from the Official Journal of the European Union" dialog box window is displayed
+    And  close button in import office journal window is displayed and enabled
+    And  select all recitals button is disabled
+    And  select all enacting items button is disabled
+    And  "REGULATION" option is selected by default for type field
+    And  current year is selected by default for year field
+    And  blank input box is present for Nr. field
+    When click on type field
+    And  below options are displayed in type dropdown
+      | TypeOptions |
+      | REGULATION  |
+      | DIRECTIVE   |
+      | DECISION    |
+    When click on search button in import office journal window
+    Then exclamation mark is appeared with "rgb(48, 48, 48)" color
+    When select option "DIRECTIVE" for type field
+    And  select option "2016" for year field
+    And  provide value "2102" in Nr. field
+    And  click on search button in import office journal window
+    Then bill content is appeared in import office journal window
+    And  select all recitals button is enabled
+    And  select all enacting items button is enabled
+    When click on checkbox of recital 1
+    When click on checkbox of recital 2
+    When click on checkbox of recital 3
+    When click on checkbox of article 1
+    When click on checkbox of article 2
+    When click on checkbox of article 3
+    When click on import button
+    Then 3 recitals are added in legal act by import oj
+    Then 3 articles are added in legal act by import oj
+    When click on import from oj button in ribbon toolbar
+    Then "Import from the Official Journal of the European Union" dialog box window is displayed
+    When select option "REGULATION" for type field
+    And  select option "2014" for year field
+    And  provide value "9999" in Nr. field
+    And  click on search button in import office journal window
+    Then warning message contains "Search returned with no result! Please modify the search parameters"
+    When select option "REGULATION" for type field
+    And  select option "2013" for year field
+    And  provide value "1303" in Nr. field
+    And  click on search button in import office journal window
+    Then bill content is appeared in import office journal window
+    When click on select all recitals button in import office journal window
+    Then checkboxes of all the recitals are selected
+    And  number of recitals selected is 130
+    When click on import button
+    Then 133 recitals are added in legal act by import oj
+    When click on import from oj button in ribbon toolbar
+    Then "Import from the Official Journal of the European Union" dialog box window is displayed
+    When select option "REGULATION" for type field
+    And  select option "2013" for year field
+    And  provide value "1303" in Nr. field
+    And  click on search button in import office journal window
+    Then bill content is appeared in import office journal window
+    When click on select all enacting items button in import office journal window
+    Then checkboxes of all the articles are selected
+    And  number of articles selected is 154
+    And  checkboxes of all the parts are selected
+    And  number of parts selected is 5
+    And  checkboxes of all the titles are selected
+    And  number of titles selected is 17
+    And  checkboxes of all the chapters are selected
+    And  number of chapters selected is 33
+    And  checkboxes of all the sections are selected
+    And  number of sections selected is 7
+    When click on import button
+    Then 5 parts are added in legal act by import oj
+    And  17 titles are added in legal act by import oj
+    And  33 chapters are added in legal act by import oj
+    And  7 sections are added in legal act by import oj
+    And  157 articles are added in legal act by import oj
+    When click on import from oj button in ribbon toolbar
+    Then "Import from the Official Journal of the European Union" dialog box window is displayed
+    When select option "REGULATION" for type field
+    And  select option "2013" for year field
+    And  provide value "1303" in Nr. field
+    And  click on search button in import office journal window
+    When click on checkbox of higher division part 2
+    Then number of articles selected is 85
+    And  number of parts selected is 1
+    And  number of titles selected is 9
+    And  number of chapters selected is 18
+    And  number of sections selected is 2
+    When click on import button
+    Then 6 parts are added in legal act by import oj
+    And  26 titles are added in legal act by import oj
+    And  51 chapters are added in legal act by import oj
+    And  9 sections are added in legal act by import oj
+    And  242 articles are added in legal act by import oj
+    When click on versions pane accordion
+    When click on show more button in "Recent changes" eui-card
+    Then title of last 4 minor versions from recent changes eui-card contains "Import element(s) inserted"
 
   @numberedToUnnumbered @local
   Scenario: changing article from numbered to unnumbered with List creates an empty paragraph
@@ -766,71 +781,71 @@ Feature: Legal Act Page Regression Features
     When click close button of ck editor
     Then ck editor window is not displayed
 
-    @checksForStory1703And2060And2208 @local
-    Scenario: Checks related to specific stories: 1703, 2060 and 2208. Tests for alternatives and some track changes related to paragraph mode
-        Given navigate to edit drafting application with "User1"
-        Then user is on home page
-        When click on upload button
-        Then active upload window label contains "Upload a legislative document"
-        When upload a leg file from a relative location "PROP_ACT-cm65ct0qm005tzg88xg9uph7b-en.leg"
-        Then active upload window label contains "Document metadata"
-        And  document title input field is displayed
-        When click on create button in upload document page
-        Then user is on act viewer page
-        When click on legal act link present in act viewer page
-        Then user is on legal act page
-        When mouseover and click on article 3
-        Then ck editor window is displayed
-        When click on alternative 2 icon present in ck editor panel
-        And click dialog ok button
-        Then check content inside ckeditor is of size 3202
-        When click source button
-        And click on cancel button in source dialog
-        Then check content inside ckeditor is of size 3202
-        When mouseover and click on article 3
-        Then ck editor window is displayed
-        When append "Text" at offset 7 in numbered paragraph 1 of article in edition mode
-        Then alternative 1 and alternative 2 are present
-        When click save and close button of ck editor
-        Then ck editor window is not displayed
-        Then enable track changes
-        When mouseover and click on article 5
-        Then ck editor window is displayed
-        When click on alternative 2 icon present in ck editor panel
-        And click dialog ok button
-        Then check content inside ckeditor is greater than 100
-        When click save and close button of ck editor
-        Then ck editor window is not displayed
-        And num tag of paragraph 1 of article 5 should not exist
-        And num tag of paragraph 2 of article 5 should not exist
-        When mouseover and click on article 1
-        Then ck editor window is displayed
-        Then move the cursor position to offset 0 in paragraph 1 of article in edition mode
-        Then click on paragraph mode icon two times present in ck editor panel
-        When click save and close button of ck editor
-        Then ck editor window is not displayed
-        And  del tag with attribute "leos\:action-number" and value "delete" of num tag of paragraph 1 of article 1 contains value "1."
-        And  del tag with attribute "leos\:action-number" and value "delete" of num tag of paragraph 2 of article 1 contains value "2."
-        When mouseover and click on article 1
-        Then ck editor window is displayed
-        And  move the cursor position to offset 0 in paragraph 1 of article in edition mode
-        When click on paragraph mode icon present in ck editor panel
-        And  click save and close button of ck editor
-        Then ck editor window is not displayed
-        And num tag of paragraph 1 of article 1 does not contain html '<del id=".*" leos:action-number="delete" leos:title="DOE Jane'
-        And num tag of paragraph 1 of article 1 does not contain html '</del>'
-        And num tag of paragraph 1 of article 1 contains html '1.'
-        And num tag of paragraph 2 of article 1 does not contain html '<del id=".*" leos:action-number="delete" leos:title="DOE Jane'
-        And num tag of paragraph 2 of article 1 does not contain html '</del>'
-        And num tag of paragraph 2 of article 1 contains html '2.'
-        When mouseover and click on article 6
-        Then ck editor window is displayed
-        And add content "test" to li 1 with data-akn-element "paragraph" of article in edition mode
-        And content inside ckeditor contains 'data-akn-tc-original-number="UNNUMBERED"'
-        When click save and close button of ck editor
-        Then ck editor window is not displayed
-        And num tag of paragraph 1 of article 6 should not exist
-        And num tag of paragraph 2 of article 6 should not exist
+  @checksForStory1703And2060And2208 @local
+  Scenario: Checks related to specific stories: 1703, 2060 and 2208. Tests for alternatives and some track changes related to paragraph mode
+    Given navigate to edit drafting application with "User1"
+    Then user is on home page
+    When click on upload button
+    Then active upload window label contains "Upload a legislative document"
+    When upload a leg file from a relative location "PROP_ACT-cm65ct0qm005tzg88xg9uph7b-en.leg"
+    Then active upload window label contains "Document metadata"
+    And  document title input field is displayed
+    When click on create button in upload document page
+    Then user is on act viewer page
+    When click on legal act link present in act viewer page
+    Then user is on legal act page
+    When mouseover and click on article 3
+    Then ck editor window is displayed
+    When click on alternative 2 icon present in ck editor panel
+    And click dialog ok button
+    Then check content inside ckeditor is of size 3202
+    When click source button
+    And click on cancel button in source dialog
+    Then check content inside ckeditor is of size 3202
+    When mouseover and click on article 3
+    Then ck editor window is displayed
+    When append "Text" at offset 7 in numbered paragraph 1 of article in edition mode
+    Then alternative 1 and alternative 2 are present
+    When click save and close button of ck editor
+    Then ck editor window is not displayed
+    Then enable track changes
+    When mouseover and click on article 5
+    Then ck editor window is displayed
+    When click on alternative 2 icon present in ck editor panel
+    And click dialog ok button
+    Then check content inside ckeditor is greater than 100
+    When click save and close button of ck editor
+    Then ck editor window is not displayed
+    And num tag of paragraph 1 of article 5 should not exist
+    And num tag of paragraph 2 of article 5 should not exist
+    When mouseover and click on article 1
+    Then ck editor window is displayed
+    Then move the cursor position to offset 0 in paragraph 1 of article in edition mode
+    Then click on paragraph mode icon two times present in ck editor panel
+    When click save and close button of ck editor
+    Then ck editor window is not displayed
+    And  del tag with attribute "leos\:action-number" and value "delete" of num tag of paragraph 1 of article 1 contains value "1."
+    And  del tag with attribute "leos\:action-number" and value "delete" of num tag of paragraph 2 of article 1 contains value "2."
+    When mouseover and click on article 1
+    Then ck editor window is displayed
+    And  move the cursor position to offset 0 in paragraph 1 of article in edition mode
+    When click on paragraph mode icon present in ck editor panel
+    And  click save and close button of ck editor
+    Then ck editor window is not displayed
+    And num tag of paragraph 1 of article 1 does not contain html '<del id=".*" leos:action-number="delete" leos:title="DOE Jane'
+    And num tag of paragraph 1 of article 1 does not contain html '</del>'
+    And num tag of paragraph 1 of article 1 contains html '1.'
+    And num tag of paragraph 2 of article 1 does not contain html '<del id=".*" leos:action-number="delete" leos:title="DOE Jane'
+    And num tag of paragraph 2 of article 1 does not contain html '</del>'
+    And num tag of paragraph 2 of article 1 contains html '2.'
+    When mouseover and click on article 6
+    Then ck editor window is displayed
+    And add content "test" to li 1 with data-akn-element "paragraph" of article in edition mode
+    And content inside ckeditor contains 'data-akn-tc-original-number="UNNUMBERED"'
+    When click save and close button of ck editor
+    Then ck editor window is not displayed
+    And num tag of paragraph 1 of article 6 should not exist
+    And num tag of paragraph 2 of article 6 should not exist
 
   @versionPane @archiveFunctionality @local
   Scenario: VersionPane Archive functionality
@@ -873,3 +888,147 @@ Feature: Legal Act Page Regression Features
     Then "Archive Version" dialog box window is displayed
     And  click on archive button
     Then subversion of recent changes version card doesn't contain "Article 1 updated"
+
+  # Ticket LEOS#2446 : Error with functionality 'Add Subparagraph' in article edition
+  @addSubParagraph @local
+  Scenario: test add subparagraph functionality for first subparagraph inside article
+    Given navigate to edit drafting application with "User1"
+    Then user is on home page
+    When click on Create act button
+    Then user is on create new legislative document window
+    When click on template "SJ-023" in create new legislative document window
+    When click on next button in create document page
+    And  provide document title "Automation test add subparagraph plugin for article" in create document page
+    And  click on create button
+    Then user is on act viewer page
+    When click on legal act link present in act viewer page
+    Then user is on legal act page
+    When mouseover and click on article 1
+    Then ck editor window is displayed
+    When click at offset 7 of li 1 with data-akn-element "paragraph" of article in edition mode
+    And  click on add subparagraph icon present in ck editor panel
+    And  add "subparagraph 1" at current cursor position in edition mode
+    And  click save and close button of ck editor
+    Then ck editor window is not displayed
+    And  content of subparagraph 1 of paragraph 1 of article 1 contains "Text..."
+    And  content of subparagraph 2 of paragraph 1 of article 1 contains "subparagraph 1"
+    When mouseover and click on article 1
+    Then ck editor window is displayed
+    When click at offset 7 of pTag 1 with data-akn-element "subparagraph" of li 1 with data-akn-element "paragraph" of article in edition mode
+    And  click on add subparagraph icon present in ck editor panel
+    And  add "subparagraph 2" at current cursor position in edition mode
+    And  click save and close button of ck editor
+    Then ck editor window is not displayed
+    And  content of subparagraph 1 of paragraph 1 of article 1 contains "Text..."
+    And  content of subparagraph 2 of paragraph 1 of article 1 contains "subparagraph 2"
+    And  content of subparagraph 3 of paragraph 1 of article 1 contains "subparagraph 1"
+
+  @searchAndReplaceLimitNumbers @local
+  Scenario: search and limit numbers and replace search word
+    Given navigate to edit drafting application with "User1"
+    Then user is on home page
+    When click on Create act button
+    Then user is on create new legislative document window
+    When click on template "SJ-023" in create new legislative document window
+    When click on next button in create document page
+    And  provide document title "Automation search and replace testing" in create document page
+    And  click on create button
+    Then user is on act viewer page
+    When click on legal act link present in act viewer page
+    Then user is on legal act page
+    And  annotation side bar is present
+    And  ribbon toolbar is maximized
+    And  search button is displayed in ribbon toolbar
+    When click search button in ribbon toolbar
+    Then document search bar is displayed
+    When put keyword "the" in document search input box
+    Then search result is showing "1 of 26"
+    Then total occurrences of keyword "the" is "26"
+    When click on the replace button from search bar
+    Then document replace bar is displayed
+    When put keyword "that" in replace document search input box
+    When click on replace all button from document replace bar
+    Then "Replace all text" dialog box window is displayed
+    When click on ok button in dialog box window
+    And  click on save and close button from search bar
+    And  click search button in ribbon toolbar
+    Then document search bar is displayed
+    When put keyword "the" in document search input box
+    Then total occurrences of keyword "the" is "0"
+    And  search result is showing "Not Found"
+    When put keyword "regard" in document search input box
+    Then search result is showing "1 of 4"
+    And  number of focus search result is 1
+    And  number of other search results are 3
+    When click next button in document search bar
+    Then search result is showing "2 of 4"
+    When click next button in document search bar
+    Then search result is showing "3 of 4"
+    When click previous button in document search bar
+    Then search result is showing "2 of 4"
+    When click on cancel button in document search bar
+    Then document search bar is not present
+
+  @multiDragAndDrop @higherDivisionValidation @local
+  Scenario: user is able to drag and drop multiple element with same type
+    Given navigate to edit drafting application with "User1"
+    Then user is on home page
+    When click on Create act button
+    Then user is on create new legislative document window
+    When click on template "SJ-023" in create new legislative document window
+    When click on next button in create document page
+    And  provide document title "Automation multi drag and drop testing" in create document page
+    And  click on create button
+    Then user is on act viewer page
+    When click on legal act link present in act viewer page
+    Then user is on legal act page
+    And  annotation side bar is present
+    And  ribbon toolbar is maximized
+    When click on toc edit button
+    Then cancel button is displayed and enabled in navigation pane
+    When drag element "Chapter" from element tree list and drop before node label "Article 1 - Scope 1. Text..." in navigation pane
+    Then success message "Chapter has been added successfully!" is displayed in navigation pane
+    And  success message disappears from table of content
+    And  ngContent "Chapter # Chapter heading..." is showing as bold in toc
+    When drag element "Section" from element tree list and drop before node label "Article 1 - Scope 1. Text..." in navigation pane
+    Then ngContent "Section # Section heading..." is showing as bold in toc
+    And  warning symbol is displayed in navigation pane
+    And  below warning message is displayed in navigation pane
+      | warning                                                                                                |
+      | Higher divisions have a hierarchy, cannot place two hierarchically different element at the same level |
+      | A higher division must contain at least one sub-element                                                |
+    When click on save and close button in navigation pane
+    Then toc editing button is displayed and enabled
+    And  warning symbol is displayed in navigation pane
+    And  below warning message is displayed in navigation pane
+      | warning                                                                                                |
+      | Higher divisions have a hierarchy, cannot place two hierarchically different element at the same level |
+      | A higher division must contain at least one sub-element                                                |
+      | A lower division cannot exist outside a higher division element                                        |
+    When click on toc edit button
+    And  click on ngContent "Section 1 Section heading..." from navigation pane along with control button from keyboard
+    And  click on ngContent "Article 1 - Scope 1. Text..." from navigation pane along with control button from keyboard
+    Then below warning message is displayed in navigation pane
+      | warning                                                                                                |
+      | Higher divisions have a hierarchy, cannot place two hierarchically different element at the same level |
+      | A higher division must contain at least one sub-element                                                |
+      | A lower division cannot exist outside a higher division element                                        |
+      | Only elements of the same type can be selected together.                                               |
+    When click on ngContent "Article 1 - Scope 1. Text..." from navigation pane
+    And  click on ngContent "Article 2 - Definitions Text..." from navigation pane along with control button from keyboard
+    And  drag node label "Article 1 - Scope 1. Text..." and drop to node label "Section 1 Section heading..." in navigation pane
+    And  wait for 5000 milliseconds
+    Then below warning message is displayed in navigation pane
+      | warning                                                                                                |
+      | Higher divisions have a hierarchy, cannot place two hierarchically different element at the same level |
+      | A higher division must contain at least one sub-element                                                |
+    And  node label "Section 1 Section heading..." contains node label "Article 2 -"
+    When click on save and close button in navigation pane
+    Then toc editing button is displayed and enabled
+    And  below warning message is displayed in navigation pane
+      | warning                                                                                                |
+      | Higher divisions have a hierarchy, cannot place two hierarchically different element at the same level |
+      | A higher division must contain at least one sub-element                                                |
+      | A lower division cannot exist outside a higher division element                                        |
+    And  node label "Section 1 - Section heading..." contains node label "Article 1 -"
+    And  node label "Section 1 - Section heading..." contains node label "Article 2 -"

@@ -366,7 +366,7 @@ public class FinancialStatementServiceImpl implements FinancialStatementService 
         Validate.notNull(financialStatement, "financialStatement is required");
         final Content content = financialStatement.getContent().getOrError(() -> "financialStatement content is required!");
         final byte[] financialStatementContent = content.getSource().getBytes();
-        return tableOfContentProcessor.buildTableOfContent(DOC, financialStatementContent, mode);
+        return tableOfContentProcessor.buildTableOfContent(DOC, financialStatementContent, mode, true);
     }
 
     @Override
@@ -383,7 +383,7 @@ public class FinancialStatementServiceImpl implements FinancialStatementService 
         }
         newXmlContent = numberService.renumberParagraph(newXmlContent);
         newXmlContent = numberService.renumberDivisions(newXmlContent);
-        newXmlContent = xmlContentProcessor.doXMLPostProcessing(newXmlContent);
+        newXmlContent = xmlContentProcessor.doXMLPostProcessingWithInternalRefs(newXmlContent);
 
         return updateFinancialStatement(financialStatement, newXmlContent, VersionType.MINOR, actionMsg);
     }
@@ -396,7 +396,7 @@ public class FinancialStatementServiceImpl implements FinancialStatementService 
     private byte[] updateDataInXml(final byte[] content, FinancialStatementMetadata dataObject) {
         documentLanguageContext.setDocumentLanguage(dataObject.getLanguage());
         byte[] updatedBytes = xmlNodeProcessor.setValuesInXml(content, createValueMap(dataObject), xmlNodeConfigProcessor.getConfig(dataObject.getCategory()));
-        return xmlContentProcessor.doXMLPostProcessing(updatedBytes);
+        return xmlContentProcessor.doXMLPostProcessingWithInternalRefs(updatedBytes);
     }
 
     @Override

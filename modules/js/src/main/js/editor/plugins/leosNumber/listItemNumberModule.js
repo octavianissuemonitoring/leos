@@ -18,6 +18,7 @@ define(function listItemNumberModule(require) {
     var UTILS = require("core/leosUtils");
     var leosPluginUtils = require("plugins/leosPluginUtils");
     var leosTrackChanges = require("plugins/leosTrackChanges/leosTrackChanges");
+    var lodash = require('lodash');
     var ckEditor;
     var defaultList = [];
     var listNumberConfig;
@@ -144,7 +145,7 @@ define(function listItemNumberModule(require) {
 
     function getNumberingTypeByLang(elementName) {
         var tocItem = ckEditor.LEOS.tocItemsList.find(function (e) {
-            return e.aknTag === elementName
+            return lodash.camelCase(e.aknTag).toLowerCase() === lodash.camelCase(elementName).toLowerCase()
         });
         return tocItem.autoNumbering.langNumConfigs
             .find(config => config.langGroup.toLowerCase() === ckEditor.LEOS.langGroup.toLowerCase())
@@ -222,143 +223,106 @@ define(function listItemNumberModule(require) {
     /*
      * Returns the array containing literals for alpha points
      */
-    function generateAlpha(sequenceNumber) {
-        var startOfAlfaNumerical = 97;
-        var endOfAlfaNumerical = 123;
-        var sequenceBase = endOfAlfaNumerical - startOfAlfaNumerical;
-        var currentSequenceBase = 0;
-        var sequence = [];
-        while (true) {
-            var currentLetter;
-            if (currentSequenceBase > 0) {
-                var currentBaseCount = parseInt(sequenceNumber / (Math.pow(sequenceBase, currentSequenceBase)));
-                if (currentBaseCount === 0) {
-                    break;
-                }
-                currentLetter = String.fromCharCode(currentBaseCount + startOfAlfaNumerical - 1);
-            }
+    function generateAlpha(index) {
+        let length = 1;
+        let startIndex = 0;
+        const latinBaseUniCode = 97;
+        const latinLettersCount = 26;
 
-            if (currentSequenceBase === 0) {
-                currentLetter = String.fromCharCode((sequenceNumber % sequenceBase) + startOfAlfaNumerical);
-            }
-            currentSequenceBase++;
-            sequence.unshift(currentLetter);
+        while (index >= startIndex + latinLettersCount) {
+            startIndex += latinLettersCount;
+            length++;
         }
-        return sequence.join("");
+
+        let ch = String.fromCharCode(latinBaseUniCode + (index - startIndex));
+        return ch.repeat(length);
     }
 
     /*
      * Returns the index of an alpha number
      */
-    function generateAlphaIndex(number) {
-        var mult = 1;
-        var cumulator = 0;
-        for (var idxLetter = number.length-1; idxLetter >= 0; idxLetter--) {
-            var letterValue = number.charCodeAt(idxLetter)-96;
-            if (letterValue <= 0 || letterValue >= 27) {
-                return -1;
-            }
-            cumulator += (letterValue) * mult;
-            mult *= 26;
+    function generateAlphaIndex(label) {
+        let length = label.length;
+        let startIndex = 0;
+        const latinBaseUniCode = 97;
+        const latinLettersCount = 26;
+
+        for (let i = 1; i < length; i++) {
+            startIndex += latinLettersCount;
         }
-        return cumulator;
+
+        let firstChar = label.charCodeAt(0);
+        return startIndex + (firstChar - latinBaseUniCode);
     }
 
     /*
      * Returns the array containing literals for alpha points
      */
-    function generateGreekAlpha(sequenceNumber) {
-        var startOfAlfaNumerical = 945;
-        var endOfAlfaNumerical = 969;
-        var sequenceBase = 24;
-        var currentSequenceBase = 0;
-        var sequence = [];
-        while (true) {
-            var currentLetter;
-            if (currentSequenceBase > 0) {
-                var currentBaseCount = parseInt(sequenceNumber / (Math.pow(sequenceBase, currentSequenceBase)));
-                if (currentBaseCount === 0) {
-                    break;
-                }
-                currentLetter = String.fromCharCode(currentBaseCount + startOfAlfaNumerical - 1);
-            }
+    function generateGreekAlpha(index) {
+        let length = 1;
+        let startIndex = 0;
+        const greekBaseUniCode = 945;
+        const greekLettersCount = 25;
 
-            if (currentSequenceBase === 0) {
-                var decimalCodePoint = (sequenceNumber % sequenceBase) + startOfAlfaNumerical;
-                if(decimalCodePoint >= 962) {
-                    decimalCodePoint = decimalCodePoint + 1;
-                }
-                currentLetter = String.fromCharCode(decimalCodePoint);
-            }
-            currentSequenceBase++;
-            sequence.unshift(currentLetter);
+        while (index >= startIndex + greekLettersCount) {
+            startIndex += greekLettersCount; // Move to the next category
+            length++;
         }
-        return sequence.join("");
+
+        let ch = String.fromCharCode(greekBaseUniCode + (index - startIndex));
+        return ch.repeat(length);
     }
 
     /*
      * Returns the index of a cyrillic alpha number
      */
-    function generateGreekAlphaIndex(number) {
-        var mult = 1;
-        var cumulator = 0;
-        for (var idxLetter = number.length-1; idxLetter >= 0; idxLetter--) {
-            var letterValue = number.charCodeAt(idxLetter)-944;
-            if(letterValue > 18) {
-                letterValue = letterValue - 1;
-            }
-            if (letterValue <= 0 || letterValue >= 25) {
-                return -1;
-            }
-            cumulator += (letterValue) * mult;
-            mult *= 24;
+    function generateGreekAlphaIndex(label) {
+        let length = label.length;
+        let startIndex = 0;
+        const greekBaseUniCode = 945;
+        const greekLettersCount = 25;
+
+        for (let i = 1; i < length; i++) {
+            startIndex += greekLettersCount;
         }
-        return cumulator;
+
+        let firstChar = label.charCodeAt(0);
+        return startIndex + (firstChar - greekBaseUniCode); // Convert 'α' to 0, 'β' to 1, ..., 'ω' to 23
     }
 
     /*
      * Returns the array containing literals for alpha points
      */
-    function generateCyrillicAlpha(sequenceNumber) {
-        var startOfAlfaNumerical = 1072;
-        var endOfAlfaNumerical = 1104;
-        var sequenceBase = endOfAlfaNumerical - startOfAlfaNumerical;
-        var currentSequenceBase = 0;
-        var sequence = [];
-        while (true) {
-            var currentLetter;
-            if (currentSequenceBase > 0) {
-                var currentBaseCount = parseInt(sequenceNumber / (Math.pow(sequenceBase, currentSequenceBase)));
-                if (currentBaseCount === 0) {
-                    break;
-                }
-                currentLetter = String.fromCharCode(currentBaseCount + startOfAlfaNumerical - 1);
-            }
+    function generateCyrillicAlpha(index) {
+        let length = 1;
+        let startIndex = 0;
+        const cyrillicBaseUniCode = 1072;
+        const cyrillicLettersCount = 32;
 
-            if (currentSequenceBase === 0) {
-                currentLetter = String.fromCharCode((sequenceNumber % sequenceBase) + startOfAlfaNumerical);
-            }
-            currentSequenceBase++;
-            sequence.unshift(currentLetter);
+        while (index >= startIndex + cyrillicLettersCount) {
+            startIndex += cyrillicLettersCount; // Move to the next category
+            length++;
         }
-        return sequence.join("");
+
+        let ch = String.fromCharCode(cyrillicBaseUniCode + (index - startIndex));
+        return ch.repeat(length);
     }
 
     /*
      * Returns the index of a cyrillic alpha number
      */
-    function generateCyrillicAlphaIndex(number) {
-        var mult = 1;
-        var cumulator = 0;
-        for (var idxLetter = number.length-1; idxLetter >= 0; idxLetter--) {
-            var letterValue = number.charCodeAt(idxLetter)-1071;
-            if (letterValue <= 0 || letterValue >= 33) {
-                return -1;
-            }
-            cumulator += (letterValue) * mult;
-            mult *= 32;
+    function generateCyrillicAlphaIndex(label) {
+        let length = label.length;
+        let startIndex = 0;
+        const cyrillicBaseUniCode = 1072;
+        const cyrillicLettersCount = 32;
+
+        for (let i = 1; i < length; i++) {
+            startIndex += cyrillicLettersCount;
         }
-        return cumulator;
+
+        let firstChar = label.charCodeAt(0);
+        return startIndex + (firstChar - cyrillicBaseUniCode);
     }
 
     /*
@@ -382,15 +346,13 @@ define(function listItemNumberModule(require) {
         var articleType = leosPluginUtils.getArticleType(editor.element, editor.LEOS.articleTypesConfig);
         listNumberConfig = editor.LEOS.listNumberConfig[articleType];
         numberingConfigs = editor.LEOS.numberingConfigs;
-        if (listNumberConfig) {
-            for (var i = 0; i < listNumberConfig.length; i++) {
-                if (sequences[i].inDefault) {
-                    var numberType = numberingConfigs.find(function(e){return e.type === listNumberConfig[i].numberingType});
-                    var defaultListItem = sequences.find(function(e){return e.type ===  numberType.type});
-                    defaultListItem.prefix = numberType.prefix;
-                    defaultListItem.suffix = numberType.suffix;
-                    defaultList[listNumberConfig[i].depth-1] = defaultListItem;
-                }
+        for (var i = 0; i < listNumberConfig.length; i++) {
+            if (sequences[i].inDefault) {
+                var numberType = numberingConfigs.find(function(e){return e.type === listNumberConfig[i].numberingType});
+                var defaultListItem = sequences.find(function(e){return e.type ===  numberType.type});
+                defaultListItem.prefix = numberType.prefix;
+                defaultListItem.suffix = numberType.suffix;
+                defaultList[listNumberConfig[i].depth-1] = defaultListItem;
             }
         }
     }
@@ -524,6 +486,7 @@ define(function listItemNumberModule(require) {
                     listItems[idx].removeAttribute("data-akn-content-id");
                     listItems[idx].removeAttribute("data-akn-mp-id");
                     listItems[idx].removeAttribute("data-akn-tc-original-number");
+                    listItems[idx].removeAttribute("data-akn-tc-original-indent-action");
                     var softAttributes = ["data-akn-attr-softuser", "data-akn-attr-softdate", "data-akn-attr-softaction",
                         "data-akn-attr-softactionroot", "data-akn-attr-softmove_label", "data-akn-attr-softmove_from", "data-akn-attr-softmove_to"];
                     for (var attrName of softAttributes) {
@@ -534,7 +497,7 @@ define(function listItemNumberModule(require) {
                     for (var attrName of tcAttributes) {
                         listItems[idx].removeAttribute(attrName);
                     }
-                    var tcNumberingAttributes= ["data-akn-action-number", "data-akn-uid-number", "title-number", "data-akn-tc-original-number"];
+                    var tcNumberingAttributes= ["data-akn-action-number", "data-akn-uid-number", "title-number", "data-akn-tc-original-number", "data-akn-tc-original-indent-action"];
                     for (var attrName of tcNumberingAttributes) {
                         listItems[idx].removeAttribute(attrName);
                     }

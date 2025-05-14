@@ -286,6 +286,22 @@ Then(`{int} articles are added in legal act by import oj`, (articleNumber) => {
     legalActPage.elements.articleFromImportOj().should('have.length', articleNumber);
 });
 
+Then(/^(\d+) parts are added in legal act by import oj$/, function (partNumber) {
+    legalActPage.elements.partFromImportOj().should('have.length', partNumber);
+});
+
+Then(/^(\d+) titles are added in legal act by import oj$/, function (titleNumber) {
+    legalActPage.elements.titleFromImportOj().should('have.length', titleNumber);
+});
+
+Then(/^(\d+) chapters are added in legal act by import oj$/, function (chapterNumber) {
+    legalActPage.elements.chapterFromImportOj().should('have.length', chapterNumber);
+});
+
+Then(/^(\d+) sections are added in legal act by import oj$/, function (sectionNumber) {
+    legalActPage.elements.sectionFromImportOj().should('have.length', sectionNumber);
+});
+
 When(`click on edit icon of citation {int}`, (citationNumber) => {
     legalActPage.clickEditIconOfCitation(citationNumber);
 });
@@ -296,6 +312,10 @@ When('click on insert after icon of citation {int}', function (citationNumber) {
 
 When('click on insert before icon of recital {int}', function (recitalNumber) {
     legalActPage.clickInsertBeforeIconOfRecital(recitalNumber);
+});
+
+When('click on insert after icon of recital {int}', function (recitalNumber) {
+    legalActPage.clickInsertAfterIconOfRecital(recitalNumber);
 });
 
 Then(`{string} is added as internal reference {int} of citation {int}`, (text, mReferenceNumber, citationNumber) => {
@@ -588,4 +608,46 @@ When(/^right click on article (\d+)$/, function (articleNumber) {
 
 When(/^click on delete icon of article (\d+)$/, function (articleNumber) {
     legalActPage.clickDeleteIconOfArticle(articleNumber);
+});
+
+And('all recitals has {string} tag', (tagName) => {
+    legalActPage.elements.recital().find(tagName).should('exist');
+    legalActPage.elements.recital().children().first().each((el, i) => {
+        cy.wrap(el).invoke('text')
+            .should('match', new RegExp(`\\s*\\(${i + 1}\\)`));
+    });
+});
+
+Then ('the total number of recital is {int}',function (expectedCount){
+    legalActPage.elements.recital().should('have.length',expectedCount)
+});
+
+Then('the document contains {int} recital which does not contain the {string} tag', (expectedCount, tagName) => {
+    legalActPage.elements.recital().filter((i, el) => !el.innerText.includes(tagName)).should('have.length', expectedCount);
+});
+
+Then(/^sole recital doesn't contain num tag$/, function () {
+    legalActPage.elements.recital()
+        .filter((i, el) => !el.innerText.includes("num"))
+        .should('have.length', 1);
+});
+
+When('mouseover on recital {int}', (recitalNumber) => {
+    legalActPage.mouseHoverOnRecital(recitalNumber);
+})
+
+When(/^click on delete icon of recital (\d+)$/, function (recitalNumber) {
+    legalActPage.clickDeleteIconOfRecital(recitalNumber);
+});
+
+Then(/^chapter (\d+) contains attribute "([^"]*)" with value "([^"]*)"$/, function (chapterNumber, attributeName, attributeValue) {
+    legalActPage.getChapter(chapterNumber).should('have.attr', attributeName).and('equal', attributeValue);
+});
+
+Then(/^article (\d+) doesn't contain attribute "([^"]*)"$/, function (articleNumber, attributeName) {
+    legalActPage.getArticle(articleNumber).should('not.have.attr', attributeName);
+});
+
+Then ('the document does not contain recital {int}',function (recitalNumber){
+    legalActPage.getRecital(recitalNumber).should('not.exist');
 });

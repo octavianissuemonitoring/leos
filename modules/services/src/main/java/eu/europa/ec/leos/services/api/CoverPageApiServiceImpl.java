@@ -68,6 +68,7 @@ import eu.europa.ec.leos.services.tracking.TrackChangesContext;
 import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import eu.europa.ec.leos.vo.structure.TocItem;
+import io.atlassian.fugue.Pair;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -194,6 +195,7 @@ public class CoverPageApiServiceImpl implements CoverPageApiService {
         // Check if new doc purpose is not empty
         if (docPurpose != null && docPurpose.trim().replaceAll("(^\\h*)|(\\h*$)", "").length() > 0) {
 
+            elementFragment = elementProcessor.updateReferences(elementFragment, proposal);
             byte[] newXmlContent =
                     !docPurposeElements.isEmpty() ? xmlContentProcessor.replaceElementById(proposalContent,
                             elementFragment,
@@ -356,16 +358,16 @@ public class CoverPageApiServiceImpl implements CoverPageApiService {
     }
 
     @Override
-    public byte[] replaceAllTextInDocument(ReplaceAllMatchRequest event) throws Exception {
+    public Pair<byte[], Integer> replaceAllTextInDocument(ReplaceAllMatchRequest event) throws Exception {
         Proposal proposal = this.proposalService.findProposalByRef(event.getDocumentRef());
         List<SearchMatchVO> searchMatchVOS = this.searchService.searchText(getContent(proposal), event.getSearchText(),
                 event.isCaseSensitive(), event.isCompleteWords());
-        return searchService.replaceText(
+        return new Pair<>(searchService.replaceText(
                 getContent(proposal),
                 event.getSearchText(),
                 event.getReplaceText(),
                 searchMatchVOS,
-                false);
+                false), searchMatchVOS.size());
     }
 
     @Override
