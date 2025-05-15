@@ -34,6 +34,9 @@
                 text-transform: uppercase;
             }
         }
+        & > inline[name=relatedProc] {
+            font-weight: normal;
+        }
     }
 }
 

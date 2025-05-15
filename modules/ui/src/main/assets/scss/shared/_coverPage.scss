@@ -56,7 +56,7 @@
             // Style for logo image
             & > * > img {
                 width: 180px;
-                height: 90px;
+                height: 110px;
             }
         }
         
@@ -72,8 +72,10 @@
 
         container[name=mainDoc] {
             display: block;
-            margin-top: 52pt;
+            margin-top: 30pt;
             margin-left: 8.99cm;
+            text-align: right;
+            font-weight: bold;
 
             & > block[name=placeAndDate] {
                 display: inline;
@@ -118,7 +120,7 @@
             }
         }
 		
-		container[name=associatedReferences], container[name=shortTitleContainer] {
+		container[name=associatedReferences] {
             display: block;
             text-align: center;
             margin-top: 10pt;
@@ -128,13 +130,21 @@
 			}
 		}
 
-        container[name=rapporteur] docIntroducer {
+        container[name=shortTitleContainer] {
             display: block;
+            text-align: right;
+            margin-top: 5pt;
+            font-weight: bold;
+        }
+
+        container[name=rapporteur] docIntroducer {
+            font-weight: bold;
             @extend %paddedText;
         }
 
         docCommittee {
             display: block;
+            font-weight: normal;
             @extend %paddedText;
         }
 
@@ -153,6 +163,7 @@
     {
         display: block;
         margin-bottom: 15px;
+        text-align: center;
     }
 
     container[name=procedureInstructions] {
