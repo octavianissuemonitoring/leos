@@ -122,14 +122,14 @@
                     <inline name="label">Deadline for tabling amendments:</inline>
                 </p>
                 <p>
-                    <time time="">...</time>
-                    on <date date=""> DD_MMM_YYYY</date>. Amendments must be submitted using the online tool
-                    for tabling amendments (available through the Members' Portal at
-
+                    <time time="">HH:MM </time>
+                    <date date="">on : DD_MMM_YYYY</date>
+                    <inline name="label">. Amendments must be submitted using the online tool
+                        for tabling amendments (available through the Members' Portal at</inline>
                     <ref href="https://memportal.cor.europa.eu/" style="text-decoration: underline;">
                         https://memportal.cor.europa.eu/
                     </ref>
-                    ).
+                    <inline name="label">).</inline>
                 </p>
                 <p style="text-decoration: underline;">
                     <inline name="label">Number of signatures required:</inline>
@@ -148,8 +148,8 @@
             <container name="otherReferences">
                 <p>
                     <inline name="label">Reference document</inline>
-                    <ref href="http://data.europa.eu/eli/COM/2022/34">COM/YYYY/00</ref>
-                    <ref href="http://data.europa.eu/eli/SWD/2022/24">SWD/YYYY/00</ref>
+                    <ref href="http://data.europa.eu/eli/COM/2022/34">COM(YYYY) 00 final</ref>
+                    <ref href="http://data.europa.eu/eli/SWD/2022/24">SWD(YYYY) 00 final</ref>
                 </p>
             </container>
             <container name="mainDocLanguage">

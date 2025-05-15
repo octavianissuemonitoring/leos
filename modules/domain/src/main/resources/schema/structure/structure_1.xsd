@@ -311,6 +311,7 @@
         </xs:annotation>
         <xs:restriction base="xs:string">
             <xs:enumeration value="container"/>
+            <xs:enumeration value="ref"/>
             <xs:enumeration value="docintroducer"/>
             <xs:enumeration value="preface"/>
             <xs:enumeration value="docstage"/>

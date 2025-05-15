@@ -25,6 +25,14 @@
             <sameParentAsChild>false</sameParentAsChild>
             <profiles>
                 <profile>
+                    <elementSelector>container[name="mainDoc"]</elementSelector>
+                    <profileName>inlineAknCoRCoverpage</profileName>
+                </profile>
+                <profile>
+                    <elementSelector>container[name="sessionInfo"]</elementSelector>
+                    <profileName>inlineAknCoRCoverpage</profileName>
+                </profile>
+                <profile>
                     <elementSelector>container[name="shortTitleContainer"]</elementSelector>
                     <profileName>inlineAknCoRCoverpage</profileName>
                 </profile>
@@ -37,7 +45,7 @@
                     <profileName>inlineAknCoRCoverpage</profileName>
                 </profile>
                 <profile>
-                    <elementSelector>container[name="otherReferences"] aknp inline ref</elementSelector>
+                    <elementSelector>container[name="otherReferences"] aknp ref</elementSelector>
                     <profileName>inlineAknCoRCoverpage</profileName>
                 </profile>
                 <profile>
@@ -63,6 +71,30 @@
                     <displayName>Other References</displayName>
                 </container>
             </displayable>
+            <editable>true</editable>
+        </tocItem>
+
+        <tocItem>
+            <aknTag>ref</aknTag>
+            <root>true</root>
+            <draggable>false</draggable>
+            <childrenAllowed>false</childrenAllowed>
+            <display>false</display>
+            <itemNumber>none</itemNumber>
+            <itemHeading>none</itemHeading>
+            <itemDescription>true</itemDescription>
+            <numberEditable>false</numberEditable>
+            <contentDisplayed>false</contentDisplayed>
+            <deletable>false</deletable>
+            <numWithType>false</numWithType>
+            <expandedByDefault>true</expandedByDefault>
+            <sameParentAsChild>false</sameParentAsChild>
+            <profiles>
+                <profile>
+                    <elementSelector>container[name="otherReferences"] aknp ref</elementSelector>
+                    <profileName>inlineAknCoRCoverpage</profileName>
+                </profile>
+            </profiles>
             <editable>true</editable>
         </tocItem>
 
