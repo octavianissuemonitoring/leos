@@ -57,12 +57,14 @@
         display: block;
         margin-top: 0;
         margin-bottom: 5%;
+        text-decoration: underline;
       }
 
       inline:last-of-type {
         display: block;
         margin-top: 5%;
         margin-bottom: 0;
+        text-decoration: underline;
       }
       ref {
         color: blue;
@@ -71,7 +73,7 @@
 
     container[name="otherReferences"]  {
       display: block;
-      margin-top: 15%;
+      margin-top: 12%;
       aknp inline,ref {
         display: block;
       }
