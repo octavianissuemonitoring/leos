@@ -275,13 +275,12 @@
                         <td xml:id="d2e405">
                             <p xml:id="d2e407">
                                 Outcome of vote<br>
-                                        xml:id="d2e411"/>(for/against/abstentions)
+                                (for/against/abstentions)
                                 </br>
                             </p>
                         </td>
                         <td xml:id="d2e416">
-                            <p xml:id="d2e418">
-                            </p>
+                            <p xml:id="d2e418"></p>
                         </td>
                     </tr>
                 </table>
