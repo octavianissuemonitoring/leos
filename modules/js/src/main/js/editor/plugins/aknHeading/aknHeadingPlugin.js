@@ -102,6 +102,9 @@ define(function aknChapterPluginModule(require) {
             },{
                 akn : "class",
                 html : "data-akn-class"
+            }, {
+                akn : "leos:editable",
+                html : "data-akn-attr-editable"
             } ],
             sub : {
                 akn : "text",
