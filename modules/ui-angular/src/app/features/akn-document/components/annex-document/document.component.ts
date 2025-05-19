@@ -122,6 +122,7 @@ export class DocumentComponent
   }
 
   ngOnDestroy(): void {
+    this.loadingService.reset('post-processing');
     this.documentService.setIsEditorOpen(false);
     this.bookmarkMutationObserver?.disconnect();
     if (!this.readonly) {
@@ -144,6 +145,7 @@ export class DocumentComponent
   }
 
   ngOnInit(): void {
+    this.loadingService.reset('post-processing');
     if (!this.readonly) {
       this.documentService.refreshView$
         .pipe(takeUntil(this.destroy$))
