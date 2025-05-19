@@ -136,7 +136,6 @@ import static eu.europa.ec.leos.services.utils.StructureConfigUtils.getTocItemBy
 import static eu.europa.ec.leos.util.LeosDomainUtil.unWrapXmlFragment;
 import static eu.europa.ec.leos.util.LeosDomainUtil.wrapXmlFragment;
 
-
 @Service
 @Instance(instances = {InstanceType.OS, InstanceType.COMMISSION})
 public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
