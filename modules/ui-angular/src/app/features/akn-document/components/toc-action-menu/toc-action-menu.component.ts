@@ -21,7 +21,6 @@ import {getTocItemByAknTag} from "@/shared/utils/toc.utils";
 })
 export class TocActionMenuComponent implements OnInit, OnDestroy {
   @Input() node: TableOfContentItemVO;
-  @Input() blockMoveOrDelete: boolean;
 
   menuItems: DropdownModel[] = [];
   isEditMode: boolean;
@@ -59,6 +58,6 @@ export class TocActionMenuComponent implements OnInit, OnDestroy {
 
   isDropDown() {
     const tocItem : TocItem = getTocItemByAknTag(this.tocService.getCurrentTocItems(), this.node.tagName);
-    return this.isEditMode && tocItem.draggable && !tocItem.root && tocItem.deletable !== false && !this.blockMoveOrDelete;
+    return this.isEditMode && tocItem.draggable && !tocItem.root && tocItem.deletable !== false;
   }
 }
