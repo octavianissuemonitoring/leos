@@ -38,7 +38,7 @@ export class LoadingService {
       if (
         !this.tasksOngoing.some(
           (i) => i.name === taskName && i.key === key,
-        )
+        ) || taskName === 'post-processing'
       ) {
         this.tasksOngoing.push({
           name: taskName,
@@ -70,6 +70,31 @@ export class LoadingService {
             ' '),
       );
     if (this.tasksOngoing.length > 0) {
+      if (target.trim() === this.translate.instant('task.post-processing.ongoing')) {
+        this.appShellService.growl({
+          severity: 'info',
+          summary: 'Tasks ongoing',
+          detail: target,
+          life: 3000,
+        });
+
+      } else {
+        this.appShellService.growl({
+          severity: 'info',
+          summary: 'Tasks ongoing',
+          detail: target,
+          sticky: true,
+        }, true);
+      }
+    } else if (taskName !== 'post-processing') {
+        this.appShellService.growl({
+          severity: 'info',
+          summary: 'Tasks over',
+          detail: target,
+          life: 1,
+        });
+    }
+    if (taskName === 'post-processing' && !ongoing) {
       this.appShellService.growl({
           severity: 'info',
           summary: this.translate.instant('task.ongoing'),
@@ -83,6 +108,16 @@ export class LoadingService {
           detail: target,
           life: 1,
         });
+    }
+  }
+
+  reset(task: string) {
+    this.tasksOngoing = this.tasksOngoing.filter(
+      (item) =>
+        item.name !== task,
+    );
+    if (this.tasksOngoing.length === 0) {
+      this.appShellService.clearGrowl();
     }
   }
 

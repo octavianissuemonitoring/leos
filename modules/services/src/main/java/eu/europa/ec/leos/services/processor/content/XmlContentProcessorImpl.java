@@ -1598,6 +1598,65 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
                         String updatedMrefContent = labelResult.get();
                         if (!updatedMrefContent.replaceAll("\\s+", "").equals(childXml.replaceAll("\\s+", ""))) {
                             mref = XercesUtils.addContentToNode(mref, updatedMrefContent);
+                            updatedMrefs.add(new Element(XercesUtils.getId(mref), MREF, nodeToString(mref)));
+                        }
+                        XercesUtils.removeAttribute(mref, LEOS_REF_BROKEN_ATTR);
+                    } else if (!XercesUtils.hasAttribute(mref, LEOS_REF_BROKEN_ATTR)
+                            || !XercesUtils.getAttributeValue(mref, LEOS_REF_BROKEN_ATTR).equals("true")) {
+                        XercesUtils.addAttribute(mref, LEOS_REF_BROKEN_ATTR, "true");
+                        updatedMrefs.add(new Element(XercesUtils.getId(mref), MREF, nodeToString(mref)));
+                    }
+                }
+            }
+        }
+        return updatedMrefs;
+    }
+
+    private boolean updateReferences(Document eltDoc, Document wholeDoc) {
+        boolean updated = false;
+        String sourceRef = getContentByTagName(wholeDoc, LEOS_REF);
+        NodeList mrefList = XercesUtils.getElementsByName(eltDoc, MREF);
+        boolean isRefConfigEnabled = isRefConfigEnabled(wholeDoc, mrefList);
+
+        HashMap<String, String> parentStatementsOfReferences = new HashMap<>();
+        for (int i = 0; i < mrefList.getLength(); i++) {
+            Node mref = mrefList.item(i);
+            List<Ref> refs = findReferences(mref, sourceRef);
+            if (!refs.isEmpty()) {
+                boolean capital = false;
+                String id = XercesUtils.getAttributeValue(mref.getParentNode(), XMLID);
+                String completeStatement = "";
+                if (parentStatementsOfReferences.get(id) == null) {
+                    completeStatement = mref.getParentNode().getTextContent();
+                    parentStatementsOfReferences.put(id, completeStatement);
+                } else {
+                    completeStatement = parentStatementsOfReferences.get(id);
+                }
+                String pieceForCrossReference = mref.getTextContent();
+                int positionOfCrossReference = completeStatement.indexOf(pieceForCrossReference);
+                if (positionOfCrossReference <= 0) {
+                    capital = true;
+                } else {
+                    int indexPositionBefore = positionOfCrossReference-1;
+                    int charPositionBefore = completeStatement.charAt(indexPositionBefore);
+                    while((charPositionBefore == 32 || charPositionBefore == 160) && indexPositionBefore > 0) {
+                        indexPositionBefore--;
+                        charPositionBefore = completeStatement.charAt(indexPositionBefore);
+                    }
+                    if (charPositionBefore == 32 || charPositionBefore == 160 || charPositionBefore == '.') {
+                        capital = true;
+                    }
+                }
+                completeStatement = StringUtils.replaceOnce(completeStatement, pieceForCrossReference, StringUtils.repeat("-", pieceForCrossReference.length()));
+                parentStatementsOfReferences.put(id, completeStatement);
+
+                if (isRefConfigEnabled) {
+                    Result<String> labelResult = referenceLabelService.generateLabel(refs, sourceRef, getParentId(mref), wholeDoc, capital);
+                    if (labelResult.isOk()) {
+                        String childXml = XercesUtils.getContentNodeAsXmlFragment(mref);
+                        String updatedMrefContent = labelResult.get();
+                        if (!updatedMrefContent.replaceAll("\\s+", "").equals(childXml.replaceAll("\\s+", ""))) {
+                            mref = XercesUtils.addContentToNode(mref, updatedMrefContent);
                             updated = true;
                         } else {
                             updated = hasAttributeWithValue(mref, LEOS_REF_BROKEN_ATTR, "true");
