@@ -588,7 +588,8 @@ public abstract class TocApiServiceImpl implements TocApiService {
 
     private boolean checkElementIsEmpty(TableOfContentItemVO tableOfContentItemVO, DocumentRules.Rule rule) {
         String elementName = rule.getTocItem().value();
-        if (tableOfContentItemVO.getTocItem().getAknTag().value().equals(elementName)) {
+        TocItem tocItem = StructureConfigUtils.getTocItemByName(this.structureContextProvider, tableOfContentItemVO.getTagName());
+        if (tocItem.getAknTag().value().equals(elementName)) {
             if (tableOfContentItemVO.getChildItems() != null
                     && (tableOfContentItemVO.getChildItems().isEmpty()
                         || tableOfContentItemVO.getChildItems().stream()
@@ -729,7 +730,7 @@ public abstract class TocApiServiceImpl implements TocApiService {
         } else if (CollectionUtils.isNotEmpty(targetTocItems) && targetTocItems.contains(sourceTocItem)) {
             //If target item type is root, source item will be added as child, else validate dropping item at dragged location
             if (targetTocItem.isRoot()
-                    && (sourceItem.getTocItem().isOnlySameParentAsChild() == null || !sourceItem.getTocItem().isOnlySameParentAsChild())) {
+                    && (sourceTocItem.isOnlySameParentAsChild() == null || !sourceTocItem.isOnlySameParentAsChild())) {
                 return true;
             }
             isTocItemSibling = false;
@@ -876,7 +877,7 @@ public abstract class TocApiServiceImpl implements TocApiService {
                 sourceItem.getTagName());
         if (CollectionUtils.isEmpty(parentTocItems) || !parentTocItems.stream().anyMatch(tocItem -> tocItem.getAknTag().equals(sourceItem.getTagName()))
                 || (!sourceTocItem.isSameParentAsChild() && parentTocItem.getAknTag().equals(sourceItem.getTagName()))
-                || (sourceItem.getTocItem().isOnlySameParentAsChild() != null && sourceItem.getTocItem().isOnlySameParentAsChild() && !parentTocItem.getAknTag().value().equals(sourceItem.getTocItem().getAknTag().value()))) {
+                || (sourceTocItem.isOnlySameParentAsChild() != null && sourceTocItem.isOnlySameParentAsChild() && !parentTocItem.getAknTag().value().equals(sourceTocItem.getAknTag().value()))) {
             result.setSuccess(false);
             result.setMessageKey("toc.edit.window.drop.error.message");
             result.setSourceItem(sourceItem);
