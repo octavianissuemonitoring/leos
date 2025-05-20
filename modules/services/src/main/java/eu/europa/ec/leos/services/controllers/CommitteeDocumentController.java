@@ -354,8 +354,8 @@ public class CommitteeDocumentController {
             DocumentViewResponse documentViewResponse = this.genericDocumentApiService.deleteBlock(documentRef, elementName, elementId);
             return ResponseEntity.ok().body(documentViewResponse);
         } catch (Exception e) {
-            LOG.error("Error occurred while getting financial statement element - " + e.getMessage());
-            return new ResponseEntity<>("Unexpected error occurred while deleting financial statement element", HttpStatus.INTERNAL_SERVER_ERROR);
+            LOG.error("Error occurred while deleting element - " + e.getMessage());
+            return new ResponseEntity<>("Unexpected error occurred while deleting element", HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 

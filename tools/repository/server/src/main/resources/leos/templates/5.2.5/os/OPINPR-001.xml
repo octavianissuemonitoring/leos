@@ -114,11 +114,8 @@
                             parliament and of the Council...
                         </docPurpose>
                     </docTitle>
-                    <inline xml:id="d2e136" name="relatedProc">[<docNumber xml:id="d2e138">2018/956
-                        [COM(2023) 88 final
-                    </docNumber> – <docketNumber
-                            xml:id="d2e140"
-                            refersTo="~proc_2023_0042">2023/0042 (COD)</docketNumber>]
+                    <inline xml:id="d2e136" name="relatedProc">
+                        [COM(2023) 88 final– 2023/0042 (COD)]
                     </inline>
                 </p>
             </longTitle>

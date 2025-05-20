@@ -880,7 +880,10 @@ public class GenericDocumentApiServiceImpl implements GenericDocumentApiService 
         StructureContext structure = this.getStructureContext();
         structure.useDocumentTemplate(this.getDocTemplate(document));
         populateCloneProposalMetadata(document);
+        String language = document.getMetadata().get().getLanguage();
+        documentLanguageContext.setDocumentLanguage(language);
         byte[] updatedXmlContent = elementProcessor.deleteElement(document, elementId, elementName, false);
+        updatedXmlContent = numberService.renumberLevel(updatedXmlContent);
         document = leosRepository.updateDocument(document.getId(), document.getMetadata().get(),
                 updatedXmlContent, VersionType.MINOR, messageHelper.getMessage("operation.document.block.deleted"), XmlDocument.class);
         return documentViewService.updateDocumentView(document);
