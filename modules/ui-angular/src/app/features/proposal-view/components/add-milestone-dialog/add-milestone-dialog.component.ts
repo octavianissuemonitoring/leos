@@ -151,7 +151,7 @@ export class AddMilestoneDialogComponent implements OnInit, OnDestroy {
       ];
     } else {
       return [
-        option(
+        /*option(
           'page.collection.milestones.type.proposal1',
           'For Interservice Consultation',
         ),
@@ -159,7 +159,7 @@ export class AddMilestoneDialogComponent implements OnInit, OnDestroy {
         option(
           'page.collection.milestones.type.proposal3',
           'Revision after Interservice Consultation',
-        ),
+        ),*/
         option('page.collection.milestones.type.other', OTHER_VALUE),
       ];
     }

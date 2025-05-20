@@ -11,7 +11,7 @@
       <eui-icon-svg icon="eui-ellipsis-vertical"></eui-icon-svg>
     </button>
     <eui-dropdown-content>
-      <ng-container *ngIf="permissions?.includes('CAN_DOWNLOAD_PROPOSAL')">
+      <!--<ng-container *ngIf="permissions?.includes('CAN_DOWNLOAD_PROPOSAL')">
         <button euiDropdownItem (click)="handleDownload()">
           {{ 'page.collection.actions-dropdown.download' | translate }}
         </button>
@@ -26,7 +26,7 @@
         <button euiDropdownItem (click)="handleValidation()" *ngIf="canValidate">
           {{ 'page.collection.actions-dropdown.validate' | translate }}
         </button>
-      </ng-container>
+      </ng-container>-->
       <a euiDropdownItem target="_blank" [href]="getStringifiedMailTo()">{{
           'page.collection.actions-dropdown.share' | translate
         }}</a>
