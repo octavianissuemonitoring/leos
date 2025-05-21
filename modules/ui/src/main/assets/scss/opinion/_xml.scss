@@ -49,11 +49,13 @@
     @extend %xmlTable;
     @extend %xmlOpinionCoverPage;
     @extend %compare;
-    @extend %xmlHigherElements;
+    //@extend %xmlHigherElements;
     @extend %xmlImage;
     @extend %documentFooter;
     @extend %xmlGuidance;
     @extend %xmlMainbody;
+
+    @extend %xmlConclusion;
 
     @extend %xmlArticle;
     @extend %xmlArticleParagraph;

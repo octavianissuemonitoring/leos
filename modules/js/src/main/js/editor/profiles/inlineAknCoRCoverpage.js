@@ -56,6 +56,7 @@ define(function aknCoRCoverpageModule(require) {
     plugins.push(require("plugins/aknCoRCoverpageDocIntroducer/aknCoRCoverpageDocIntroducerPlugin"));
     plugins.push(require("plugins/aknPerson/aknPersonPlugin"));
     plugins.push(require("plugins/aknOrganization/aknOrganizationPlugin"));
+    plugins.push(require("plugins/aknHtmlBold/aknHtmlBoldPlugin"));
     plugins.push(require("plugins/aknHtmlItalic/aknHtmlItalicPlugin"));
     plugins.push(require("plugins/aknDate/aknDatePlugin"));
     plugins.push(require("plugins/aknRef/aknRefPlugin"));
@@ -107,7 +108,7 @@ define(function aknCoRCoverpageModule(require) {
         toolbar: [
             {name: 'save', items: ['leosInlineSave', 'leosInlineSaveClose', 'leosInlineCancel']},
             {name: 'clipboard', items: ['Cut', 'Copy', 'Paste', '-', 'Undo', 'Redo']},
-            {name: 'basicstyles', items: ['Subscript', 'Superscript', 'TransformTextSwitcher']},
+            {name: 'basicstyles', items: ['Bold', 'Italic','Subscript', 'Superscript', 'TransformTextSwitcher']},
             {name: 'insert', items: ['Mathjax', 'SpecialChar']},
             {name: 'tools', items: ['LeosShowBlocks']},
             {name: "mode", items: ['Sourcedialog', 'spellchecker']},
