@@ -999,15 +999,16 @@
             <levels>
                 <level>
                     <depth>1</depth>
-                    <numberingType>ALPHA_LOWER_PARENTHESIS</numberingType>
+                    <numberingType>BULLET_BLACK_SQUARE</numberingType>
                 </level>
                 <level>
                     <depth>2</depth>
-                    <numberingType>ROMAN_LOWER_PARENTHESIS</numberingType>
+                    <numberingType>BULLET_WHITE_CIRCLE</numberingType>
+
                 </level>
                 <level>
                     <depth>3</depth>
-                    <numberingType>ARABIC_PARENTHESIS</numberingType>
+                    <numberingType>BULLET_BLACK_CIRCLE</numberingType>
                 </level>
                 <level>
                     <depth>4</depth>

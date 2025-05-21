@@ -139,7 +139,47 @@ define(function listItemNumberModule(require) {
             getIndex: function getIndexForIndent(number) {
                 return -1;
             }
+        }, {
+            type: "BULLET_BLACK_SQUARE",
+            inDefault: true,
+            format: "▪",
+            prefix: "",
+            suffix: "",
+            name: 'BulletBlackSquare',
+            generator: function generateSequenceForIndent(list, item, idx) {
+                return this.prefix+this.format.replace('x', '▪')+this.suffix;
+            },
+            getIndex: function getIndexForIndent(number) {
+                return -1;
+            }
+        }, {
+            type: "BULLET_BLACK_CIRCLE",
+            inDefault: true,
+            format: "•",
+            prefix: "",
+            suffix: "",
+            name: 'BulletBlackCircle',
+            generator: function generateSequenceForIndent(list, item, idx) {
+                return this.prefix+this.format.replace('x', '•')+this.suffix;
+            },
+            getIndex: function getIndexForIndent(number) {
+                return -1;
+            }
+        }, {
+            type: "BULLET_WHITE_CIRCLE",
+            inDefault: true,
+            format: "◦",
+            prefix: "",
+            suffix: "",
+            name: 'IndentDash',
+            generator: function generateSequenceForIndent(list, item, idx) {
+                return this.prefix+this.format.replace('x', '◦')+this.suffix;
+            },
+            getIndex: function getIndexForIndent(number) {
+                return -1;
+            }
         }
+
     ];
 
     function getNumberingTypeByLang(elementName) {

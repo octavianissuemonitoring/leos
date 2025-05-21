@@ -50,17 +50,16 @@
     }
 
     container[name="procedureInstructions"]  {
-      font-size: 11pt;
       margin-top: 11%;
       padding: 1%;
-      inline:first-of-type {
+      aknp:first-of-type {
         display: block;
         margin-top: 0;
         margin-bottom: 5%;
         text-decoration: underline;
       }
 
-      inline:last-of-type {
+      aknp:last-of-type {
         display: block;
         margin-top: 5%;
         margin-bottom: 0;
