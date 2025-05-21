@@ -555,7 +555,7 @@ export abstract class DocumentActionsService {
     if (
       this.isDocumentTypeTheSame(this.documentService.documentType, 'ANNEX')
         && this.leosSwitchLevelArticle) {
-      section.children.push(this.buildChangeAnnexStructure());
+      //section.children.push(this.buildChangeAnnexStructure());
     }
 
     return section;
