@@ -9,6 +9,96 @@
 
     <tocItems>
         <tocItem>
+            <aknTag>container</aknTag>
+            <root>true</root>
+            <draggable>false</draggable>
+            <childrenAllowed>false</childrenAllowed>
+            <display>false</display>
+            <itemNumber>none</itemNumber>
+            <itemHeading>none</itemHeading>
+            <itemDescription>true</itemDescription>
+            <numberEditable>false</numberEditable>
+            <contentDisplayed>false</contentDisplayed>
+            <deletable>false</deletable>
+            <numWithType>false</numWithType>
+            <expandedByDefault>true</expandedByDefault>
+            <sameParentAsChild>false</sameParentAsChild>
+            <profiles>
+                <profile>
+                    <elementSelector>container[name="mainDoc"]</elementSelector>
+                    <profileName>inlineAknCoRCoverpage</profileName>
+                </profile>
+                <profile>
+                    <elementSelector>container[name="sessionInfo"]</elementSelector>
+                    <profileName>inlineAknCoRCoverpage</profileName>
+                </profile>
+                <profile>
+                    <elementSelector>container[name="shortTitleContainer"]</elementSelector>
+                    <profileName>inlineAknCoRCoverpage</profileName>
+                </profile>
+                <profile>
+                    <elementSelector>container[name="procedureInstructions"]</elementSelector>
+                    <profileName>inlineAknCoRCoverpage</profileName>
+                </profile>
+                <profile>
+                    <elementSelector>container[name="mainDocReference"]</elementSelector>
+                    <profileName>inlineAknCoRCoverpage</profileName>
+                </profile>
+                <profile>
+                    <elementSelector>container[name="otherReferences"] aknp ref</elementSelector>
+                    <profileName>inlineAknCoRCoverpage</profileName>
+                </profile>
+                <profile>
+                    <elementSelector>container[name="backgroundInfo"]</elementSelector>
+                    <profileName>inlineAknCoRCoverpage</profileName>
+                </profile>
+            </profiles>
+            <displayable>
+                <container>
+                    <containerName>rapporteur</containerName>
+                    <displayName>Rapporteur</displayName>
+                </container>
+                <container>
+                    <containerName>procedureInstructions</containerName>
+                    <displayName>Procedure Instructions</displayName>
+                </container>
+                <container>
+                    <containerName>mainDocReference</containerName>
+                    <displayName>Main Doc Reference</displayName>
+                </container>
+                <container>
+                    <containerName>otherReferences</containerName>
+                    <displayName>Other References</displayName>
+                </container>
+            </displayable>
+            <editable>true</editable>
+        </tocItem>
+
+        <tocItem>
+            <aknTag>ref</aknTag>
+            <root>true</root>
+            <draggable>false</draggable>
+            <childrenAllowed>false</childrenAllowed>
+            <display>false</display>
+            <itemNumber>none</itemNumber>
+            <itemHeading>none</itemHeading>
+            <itemDescription>true</itemDescription>
+            <numberEditable>false</numberEditable>
+            <contentDisplayed>false</contentDisplayed>
+            <deletable>false</deletable>
+            <numWithType>false</numWithType>
+            <expandedByDefault>true</expandedByDefault>
+            <sameParentAsChild>false</sameParentAsChild>
+            <profiles>
+                <profile>
+                    <elementSelector>container[name="otherReferences"] aknp ref</elementSelector>
+                    <profileName>inlineAknCoRCoverpage</profileName>
+                </profile>
+            </profiles>
+            <editable>true</editable>
+        </tocItem>
+
+        <tocItem>
             <aknTag>longTitle</aknTag>
             <root>true</root>
             <draggable>false</draggable>
@@ -53,6 +143,75 @@
                     <dapInfoURL>https://webgate.ec.europa.eu/fpfis/wikis/display/dap/Title</dapInfoURL>
                 </dapInfo>
             </dapInfos>
+        </tocItem>
+
+        <tocItem>
+            <aknTag>inline</aknTag>
+            <root>false</root>
+            <draggable>false</draggable>
+            <childrenAllowed>false</childrenAllowed>
+            <display>false</display>
+            <itemNumber>none</itemNumber>
+            <itemHeading>none</itemHeading>
+            <itemDescription>false</itemDescription>
+            <numberEditable>false</numberEditable>
+            <contentDisplayed>false</contentDisplayed>
+            <deletable>false</deletable>
+            <numWithType>false</numWithType>
+            <expandedByDefault>true</expandedByDefault>
+            <sameParentAsChild>false</sameParentAsChild>
+            <profiles>
+                <profile>
+                    <profileName>inlineAknDocPurpose</profileName>
+                </profile>
+            </profiles>
+            <editable>true</editable>
+        </tocItem>
+
+        <tocItem>
+            <aknTag>docCommittee</aknTag>
+            <root>false</root>
+            <draggable>false</draggable>
+            <childrenAllowed>false</childrenAllowed>
+            <display>false</display>
+            <itemNumber>none</itemNumber>
+            <itemHeading>none</itemHeading>
+            <itemDescription>false</itemDescription>
+            <numberEditable>false</numberEditable>
+            <contentDisplayed>false</contentDisplayed>
+            <deletable>false</deletable>
+            <numWithType>false</numWithType>
+            <expandedByDefault>true</expandedByDefault>
+            <sameParentAsChild>false</sameParentAsChild>
+            <profiles>
+                <profile>
+                    <profileName>inlineAknDocPurpose</profileName>
+                </profile>
+            </profiles>
+            <editable>true</editable>
+        </tocItem>
+
+        <tocItem>
+            <aknTag>docintroducer</aknTag>
+            <root>false</root>
+            <draggable>false</draggable>
+            <childrenAllowed>false</childrenAllowed>
+            <display>false</display>
+            <itemNumber>none</itemNumber>
+            <itemHeading>none</itemHeading>
+            <itemDescription>false</itemDescription>
+            <numberEditable>false</numberEditable>
+            <contentDisplayed>false</contentDisplayed>
+            <deletable>false</deletable>
+            <numWithType>false</numWithType>
+            <expandedByDefault>true</expandedByDefault>
+            <sameParentAsChild>false</sameParentAsChild>
+            <profiles>
+                <profile>
+                    <profileName>inlineAknDocPurpose</profileName>
+                </profile>
+            </profiles>
+            <editable>true</editable>
         </tocItem>
     </tocItems>
 

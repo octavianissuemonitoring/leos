@@ -138,9 +138,7 @@
                         <tr>
                             <td>
                                 <p>
-                                    <event refersTo="~COU_EP_REF_COM_LET">Date of Council/EP referral/Date of
-                                        Commission letter
-                                    </event>
+                                    Date of Council/EP referral/Date of Commission letter
                                 </p>
                             </td>
                             <td>
@@ -150,14 +148,12 @@
                         <tr>
                             <td>
                                 <p>
-                                    <event refersTo="~DEC_byBUREAU_byPRESIDENT">Date of Bureau/President's
-                                        decision
-                                    </event>
+                                    Date of Bureau/President's decision
                                 </p>
                             </td>
                             <td>
                                 <p>
-                                    <date date="2022-11-29">29/11/2022</date>
+                                    29/11/2022
                                 </p>
                             </td>
                         </tr>
@@ -169,9 +165,7 @@
                             </td>
                             <td>
                                 <p>
-                                    <organization refersTo="~COR_COTER">Commission for Territorial
-                                        Cohesion Policy and the EU Budget
-                                    </organization>
+                                    Commission for Territorial Cohesion Policy and the EU Budget
                                 </p>
                             </td>
                         </tr>
@@ -183,45 +177,45 @@
                             </td>
                             <td>
                                 <p>
-                                    <person refersTo="">Michiel Rijsberman</person>
+                                    Michiel Rijsberman
                                     (NL/Renew),
-                                    Regional Minister of the Province of Flevoland
+                                        Regional Minister of the Province of Flevoland
                                 </p>
                             </td>
                         </tr>
                         <tr>
                             <td>
                                 <p>
-                                    <event refersTo="~ANALYSIS">Analysis</event>
+                                    Analysis
                                 </p>
                             </td>
                             <td>
                                 <p>
-                                    <date date="2023-03-09">09/03/2023</date>
-                                </p>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <event refersTo="~DIS_byCOM">Discussed in commission</event>
-                                </p>
-                            </td>
-                            <td>
-                                <p>
-                                    <date date="2023-04-24">24/04/2023</date>
+                                    09/03/2023
                                 </p>
                             </td>
                         </tr>
                         <tr>
                             <td>
                                 <p>
-                                    <event refersTo="~ADP_byCOM">Date adopted by commission</event>
+                                    Discussed in commission
                                 </p>
                             </td>
                             <td>
                                 <p>
-                                    <date date="2023-04-24">24/04/2023</date>
+                                    24/04/2023
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <p>
+                                    Date adopted by commission
+                                </p>
+                            </td>
+                            <td>
+                                <p>
+                                    24/04/2023
                                 </p>
                             </td>
                         </tr>
@@ -240,12 +234,12 @@
                         <tr>
                             <td>
                                 <p>
-                                    <event refersTo="~ADP_byPLE">Date adopted in plenary</event>
+                                    Date adopted in plenary
                                 </p>
                             </td>
                             <td>
                                 <p>
-                                    <date date="2023-05-24">24/05/2023</date>
+                                    24/05/2023
                                 </p>
                             </td>
                         </tr>
@@ -256,38 +250,21 @@
                                 </p>
                             </td>
                             <td>
-                                <block name="complexContent">
-                                    <subFlow name="structuredContent">
-                                        <list>
-                                            <indent>
-                                                <num>•</num>
-                                                <content>
-                                                    <p>Eighth report on economic, social and
-                                                        territorial cohesion, rapporteur Nathalie
-                                                        Sarrabezolles, 12 October 2022
-                                                    </p>
-                                                </content>
-                                            </indent>
-                                            <indent>
-                                                <num>•</num>
-                                                <content>
-                                                    <p>Better regulation: Joining forces to make
-                                                        better laws, rapporteur Piero Mauro Zanin, 1
-                                                        December 2021
-                                                    </p>
-                                                </content>
-                                            </indent>
-                                        </list>
-                                    </subFlow>
-                                </block>
+                                <p>Eighth report on economic, social and
+                                    territorial cohesion, rapporteur Nathalie
+                                    Sarrabezolles, 12 October 2022
+                                </p>
+
+                                <p>Better regulation: Joining forces to make
+                                    better laws, rapporteur Piero Mauro Zanin, 1
+                                    December 2021
+                                </p>
                             </td>
                         </tr>
                         <tr>
                             <td>
                                 <p>
-                                    <event refersTo="~SUB_MON_CON">Date of subsidiarity monitoring
-                                        consultation
-                                    </event>
+                                    Date of subsidiarity monitoring consultation
                                 </p>
                             </td>
                             <td>
