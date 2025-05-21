@@ -62,6 +62,7 @@
             & > aknP,
             & > p { //for XML styling
                 padding: 5px;
+                text-align: left;
             }
         }
     }
@@ -83,6 +84,7 @@
 %editorTable {
     table p[data-akn-name="aknParagraph"] {
         @extend %simpleText;
+        text-align: left;
     }
 }
 

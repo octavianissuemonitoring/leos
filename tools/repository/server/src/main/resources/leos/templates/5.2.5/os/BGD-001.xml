@@ -138,9 +138,7 @@
                         <tr>
                             <td>
                                 <p>
-                                    <inline refersTo="~COU_EP_REF_COM_LET" name="event">Date of Council/EP referral/Date of
-                                        Commission letter
-                                    </inline>
+                                    Date of Council/EP referral/Date of Commission letter
                                 </p>
                             </td>
                             <td>
@@ -150,14 +148,12 @@
                         <tr>
                             <td>
                                 <p>
-                                    <inline refersTo="~DEC_byBUREAU_byPRESIDENT" name="event">Date of Bureau/President's
-                                        decision
-                                    </inline>
+                                    Date of Bureau/President's decision
                                 </p>
                             </td>
                             <td>
                                 <p>
-                                    <inline name="date">29/11/2022</inline>
+                                    29/11/2022
                                 </p>
                             </td>
                         </tr>
@@ -169,9 +165,7 @@
                             </td>
                             <td>
                                 <p>
-                                    <inline refersTo="~COR_COTER" name="organization">Commission for Territorial
-                                        Cohesion Policy and the EU Budget
-                                    </inline>
+                                    Commission for Territorial Cohesion Policy and the EU Budget
                                 </p>
                             </td>
                         </tr>
@@ -183,45 +177,45 @@
                             </td>
                             <td>
                                 <p>
-                                    <inline refersTo="" name="person">Michiel Rijsberman</inline>
-                                    <inline name="paragraph">(NL/Renew),
-                                        Regional Minister of the Province of Flevoland</inline>
+                                    Michiel Rijsberman
+                                    (NL/Renew),
+                                        Regional Minister of the Province of Flevoland
                                 </p>
                             </td>
                         </tr>
                         <tr>
                             <td>
                                 <p>
-                                    <inline refersTo="~ANALYSIS" name="event">Analysis</inline>
+                                    Analysis
                                 </p>
                             </td>
                             <td>
                                 <p>
-                                    <inline name="date">09/03/2023</inline>
-                                </p>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <p>
-                                    <inline refersTo="~DIS_byCOM" name="event">Discussed in commission</inline>
-                                </p>
-                            </td>
-                            <td>
-                                <p>
-                                    <inline name="date">24/04/2023</inline>
+                                    09/03/2023
                                 </p>
                             </td>
                         </tr>
                         <tr>
                             <td>
                                 <p>
-                                    <inline refersTo="~ADP_byCOM" name="event">Date adopted by commission</inline>
+                                    Discussed in commission
                                 </p>
                             </td>
                             <td>
                                 <p>
-                                    <inline name="date">24/04/2023</inline>
+                                    24/04/2023
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <p>
+                                    Date adopted by commission
+                                </p>
+                            </td>
+                            <td>
+                                <p>
+                                    24/04/2023
                                 </p>
                             </td>
                         </tr>
@@ -240,12 +234,12 @@
                         <tr>
                             <td>
                                 <p>
-                                    <inline refersTo="~ADP_byPLE" name="event">Date adopted in plenary</inline>
+                                    Date adopted in plenary
                                 </p>
                             </td>
                             <td>
                                 <p>
-                                    <inline name="date">24/05/2023</inline>
+                                    24/05/2023
                                 </p>
                             </td>
                         </tr>
@@ -256,7 +250,6 @@
                                 </p>
                             </td>
                             <td>
-
                                 <p>Eighth report on economic, social and
                                     territorial cohesion, rapporteur Nathalie
                                     Sarrabezolles, 12 October 2022
@@ -271,9 +264,7 @@
                         <tr>
                             <td>
                                 <p>
-                                    <inline name="event" refersTo="~SUB_MON_CON">Date of subsidiarity monitoring
-                                        consultation
-                                    </inline>
+                                    Date of subsidiarity monitoring consultation
                                 </p>
                             </td>
                             <td>
