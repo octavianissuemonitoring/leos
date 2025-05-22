@@ -53,7 +53,7 @@ import javax.persistence.Transient;
         @NamedQuery(name = "Document.findByAuditCDate", query = "SELECT d FROM Document d WHERE d.auditCDate = :auditCDate"),
         @NamedQuery(name = "Document.findByAuditLastMDate", query = "SELECT d FROM Document d WHERE d.auditLastMDate = :auditLastMDate"),
         @NamedQuery(name = "Document.findByAuditLastMBy", query = "SELECT d FROM Document d WHERE d.auditLastMBy = :auditLastMBy"),
-        @NamedQuery(name = "Document.findByCategoryCode", query = "SELECT d FROM Document d WHERE d.categoryCode = :categoryCode")})
+        @NamedQuery(name = "Document.findByCategoryCode", query = "SELECT d FROM Document d WHERE d.categoryId.categoryCode = :categoryCode")})
 public class Document implements Serializable {
 
     private static final long serialVersionUID = 1L;
