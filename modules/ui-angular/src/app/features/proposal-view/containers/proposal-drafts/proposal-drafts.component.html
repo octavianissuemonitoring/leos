@@ -331,7 +331,7 @@
         <ng-container
           *ngIf="procedure && permissions.includes('CAN_UPDATE') && this.createOptions['BGD-001'] !== 'MANDATORY'"
         >
-          <button
+          <!--<button
             class="eui-u-ml-l"
             euiButton
             euiDanger
@@ -341,7 +341,7 @@
             (click)="onFinancialStatementDelete()"
           >
             {{ 'global.actions.delete' | translate }}
-          </button>
+          </button>-->
         </ng-container>
       </div>
     </ng-container>
