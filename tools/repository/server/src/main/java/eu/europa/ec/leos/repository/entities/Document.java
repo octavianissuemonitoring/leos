@@ -28,6 +28,7 @@ import javax.persistence.ManyToOne;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 @Entity
 @Table(name = "DOCUMENT")
@@ -109,6 +110,7 @@ public class Document implements Serializable {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private DocumentCategories categoryId;
 
+    @Transient
     @Column(name = "CATEGORY_CODE", nullable = false, length = 20)
     private String categoryCode;
 
