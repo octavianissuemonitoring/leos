@@ -95,7 +95,7 @@
             </container>-->
             <container xml:id="d2e105" name="mainDoc">
                 <block xml:id="d2e107" name="reference">
-                    <docNumber xml:id="d2e109" refersTo="~idEESC">CCMI/201</docNumber>
+                    <inline xml:id="d2e109" refersTo="~idEESC" name="docNumber">CCMI/201</inline>
                 </block>
             </container>
             <container name="shortTitleContainer">

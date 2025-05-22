@@ -146,7 +146,7 @@
         </tocItem>
 
         <tocItem>
-            <aknTag>inline</aknTag>
+            <aknTag>docNumber</aknTag>
             <root>false</root>
             <draggable>false</draggable>
             <childrenAllowed>false</childrenAllowed>
