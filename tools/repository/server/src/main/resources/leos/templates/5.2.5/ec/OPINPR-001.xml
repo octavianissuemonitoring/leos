@@ -114,9 +114,9 @@
                             parliament and of the Council...
                         </docPurpose>
                     </docTitle>
-                    <inline xml:id="d2e136" name="relatedProc">
+                    <docNumber xml:id="d2e136">
                         [COM(2023) 88 final– 2023/0042 (COD)]
-                    </inline>
+                    </docNumber>
                 </p>
             </longTitle>
             <container xml:id="d2e146" name="rapporteur">

@@ -29,6 +29,7 @@ define(function aknCoRCoverpageDocIntroducerPluginModule(require) {
     var pluginDefinition = {
         requires : "widget,leosWidget",
         init : function init(editor) {
+            editor.on("toHtml", removeInitialSnapshot, null, null, 100);
             $(editor.element.$).on("keyup mouseup", null, [editor], _handleClickEvent);
 
             leosKeyHandler.on({
@@ -67,6 +68,17 @@ define(function aknCoRCoverpageDocIntroducerPluginModule(require) {
             });
         }
     };
+
+    /*
+ * Removes the initial snapshot which don't have 'level' as top level element
+ */
+    function removeInitialSnapshot(event) {
+        if (event.editor.undoManager.snapshots.length > 0) {
+            if (event.editor.undoManager.snapshots[0].contents.indexOf("level") < 0) {
+                event.editor.undoManager.snapshots.shift();
+            }
+        }
+    }
 
     function _onShiftEnterKey(context) {
         context.event.cancel();

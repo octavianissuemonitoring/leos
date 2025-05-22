@@ -49,6 +49,7 @@ define(function aknDocPurposeModule(require) {
     plugins.push(require("plugins/leosTrackChanges/config/leosTrackChangesDelPlugin"));
     plugins.push(require("plugins/leosTrackChanges/leosTrackChangesPlugin"));
     plugins.push(require("plugins/leosDapInfo/leosDapInfo"));
+    plugins.push(require("plugins/aknCoRCoverpageDocIntroducer/aknCoRCoverpageDocIntroducerPlugin"));
 
     var pluginNames=[];
     var specificConfig={};
