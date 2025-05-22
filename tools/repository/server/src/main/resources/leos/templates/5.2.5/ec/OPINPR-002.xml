@@ -102,11 +102,8 @@
                 <p>
                     <inline name="label">Rapporteur:</inline>
                     <docIntroducer>
-                        <person refersTo="">
-                            First name Last name
-                        </person>
-                        <organization refersTo="~COR_GROUP_RENEW">(NL/Renew)</organization>
-                        <inline name="label">Regional Minister of the Province of ...</inline>
+                        First name Last name (NL/Renew)
+                        Regional Minister of the Province of ...
                     </docIntroducer>
                 </p>
             </container>
