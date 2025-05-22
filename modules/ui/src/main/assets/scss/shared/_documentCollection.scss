@@ -28,7 +28,7 @@
     }
 
     container[name="mainDoc"] {
-      margin-left: 79%;
+      //margin-left: 79%;
       margin-top: 0;
       margin-bottom: 10%;
     }
@@ -37,7 +37,7 @@
       margin-left: 4%;
       margin-top: 5%;
       margin-right: 4%;
-      aknp docintroducer inline {
+      docintroducer inline {
         display: block;
       }
     }
@@ -83,6 +83,13 @@
 
     //--------------------------------editor --------------------------------/
 
+    div[data-akn-name="rapporteur"] {
+      p:last-of-type {
+        display: block;
+        margin-block: 0;
+      }
+    }
+
     div[data-akn-name="procedureInstructions"] {
       font-size: 11pt;
       p:first-of-type {
@@ -100,10 +107,7 @@
       }
     }
 
-
   }
-
-
 
 }
 

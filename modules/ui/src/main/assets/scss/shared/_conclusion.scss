@@ -17,14 +17,12 @@
 //--------------------------------XML conclusions--------------------------------/
 %xmlConclusion {
   conclusions {
-    block[name="signatory"]{
-
+    block[name="signatory"] {
       margin-top: 10%;
 
-
-    signature person {
-      display: block;
+      signature person {
+        display: block;
+      }
     }
-  }
   }
 }
