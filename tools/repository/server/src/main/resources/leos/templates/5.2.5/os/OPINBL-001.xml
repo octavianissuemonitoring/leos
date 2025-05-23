@@ -86,9 +86,11 @@
                     2023</date></p>
             <block xml:id="d2e1047" name="signatory">
                 <signature xml:id="d2e1049">
-                    <person xml:id="d2e1051" refersTo=""><i>Person name</i></person>
-                    <role xml:id="d2e1054" refersTo="~PRESID">The President<organization xml:id="d2e1056" refersTo="~EESC_CCMI"> of the
-                            <i> Organization name</i></organization></role>
+                    <person xml:id="d2e1051" refersTo="" style="font-style: italic;">
+                        Person name</person>
+                    <role xml:id="d2e1054" refersTo="~PRESID" >The President  of the
+                        <organization xml:id="d2e1056" refersTo="~EESC_CCMI" style="font-style: italic;"> Organization name</organization>
+                    </role>
                 </signature>
             </block>
         </conclusions>

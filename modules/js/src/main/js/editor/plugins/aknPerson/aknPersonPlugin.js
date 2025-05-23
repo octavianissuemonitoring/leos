@@ -72,7 +72,10 @@ define(function aknPersonPluginModule(require) {
         html: "p[data-akn-name=" + PERSON_NAME + "]",
         attr: [...pluginUtils.commonAttributes, {
             html: ["data-akn-name", PERSON_NAME].join("=")
-        }],
+        }, {
+            akn: "style",
+            html: "style"
+        },],
         sub: {
             akn: "text",
             html: "p/text"

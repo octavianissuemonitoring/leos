@@ -73,6 +73,9 @@ define(function aknOrganizationPluginModule(require) {
             akn: "xml:id",
             html: "id"
         }, {
+            akn: "style",
+            html: "style"
+        }, {
             akn: "refersTo",
             html : "refersto"
         }, {

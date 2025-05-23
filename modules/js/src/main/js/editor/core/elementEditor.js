@@ -340,7 +340,7 @@ define(function elementEditorModule(require) {
     function _canBeSaved(connector, elementId, event) {
         var editor = event.editor;
         _removeZeroWidthSpaces(elementId);
-        return !_isArticleWithOneNumberedParagraph(elementId, editor) && !_isEmptyElement(elementId, editor);
+        return !_isArticleWithOneNumberedParagraph(elementId, editor)/* && !_isEmptyElement(elementId, editor)*/;
     }
 
     function _removeZeroWidthSpaces(elementId) {
