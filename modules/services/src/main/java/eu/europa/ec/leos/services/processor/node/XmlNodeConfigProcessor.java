@@ -76,6 +76,8 @@ public interface XmlNodeConfigProcessor {
     String DOC_TITLE_META = "docTitleMeta";
 
     List<String> docEEATagList = Arrays.asList(DOC_EEA_RELEVANCE_COVER, DOC_EEA_RELEVANCE_PREFACE, DOC_EEA_RELEVANCE_META);
+    //KLUGE:Only for Committee documents. To be removed
+    List<String> docCoverTags = Arrays.asList(DOC_TYPE_COVER, DOC_PURPOSE_COVER);
 
     Map<String, XmlNodeConfig> getConfig(LeosCategory proposal);
     Map<String, XmlNodeConfig> getOldPrefaceOfAnnexConfig();
@@ -388,5 +390,9 @@ public interface XmlNodeConfigProcessor {
 
     static List<String> getDocEEATagList() {
         return docEEATagList;
+    }
+
+    static List<String> getDocCoverTagsList() {
+        return docCoverTags;
     }
 }
