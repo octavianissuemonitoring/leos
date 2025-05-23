@@ -32,5 +32,5 @@ public interface MetadataService {
     void processLinkedDocuments(MultipleReferencesFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile);
     void processEmissionDate(ReferenceFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile);
     void processAdoptionLocation(ReferenceFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile);
-    void processStamp(ReferenceFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile);
 }
+

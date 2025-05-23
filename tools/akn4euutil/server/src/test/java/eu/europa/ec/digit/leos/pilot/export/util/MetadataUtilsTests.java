@@ -1,3 +1,16 @@
+/*
+ * Copyright 2021-2025 European Commission
+ *
+ * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+ * You may not use this work except in compliance with the Licence.
+ * You may obtain a copy of the Licence at:
+ *
+ *     https://joinup.ec.europa.eu/software/page/eupl
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the Licence for the specific language governing permissions and limitations under the Licence.
+ */
 package eu.europa.ec.digit.leos.pilot.export.util;
 
 import eu.europa.ec.digit.leos.pilot.export.util.XmlUtil.XmlFile;
@@ -11,15 +24,14 @@ import eu.europa.ec.digit.leos.pilot.export.model.metadata.fieldInfo.ReferenceFi
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
 
-import java.util.Arrays;
 import java.util.Collections;
 
 /**
  * tests on parsing the linked documents
  */
 public class MetadataUtilsTests {
+
     @Test
     public void testLinkedDocumentsSwdWithDraft() throws MetadataUtilsException {
 
@@ -100,7 +112,7 @@ public class MetadataUtilsTests {
     @Test
     public void testParseCote_spaceLeft() throws MetadataUtilsException {
 
-        final MetadataFieldInfo actual = MetadataUtil.parseInsertCote("COM(2013) 2456");
+        final MetadataFieldInfo actual = MetadataUtil.parseCote("COM(2013) 2456", MetadataFieldType.COTE);
 
         Assertions.assertNotNull(actual);
 
@@ -111,7 +123,7 @@ public class MetadataUtilsTests {
     @Test
     public void testParseCote_noSpaceLeft() throws MetadataUtilsException {
 
-        final MetadataFieldInfo actual = MetadataUtil.parseInsertCote("COM(2013)2456");
+        final MetadataFieldInfo actual = MetadataUtil.parseCote("COM(2013)2456", MetadataFieldType.COTE);
 
         Assertions.assertNotNull(actual);
 
@@ -122,7 +134,7 @@ public class MetadataUtilsTests {
     @Test
     public void testParseCote_spaceLeftWithSuffix() throws MetadataUtilsException {
 
-        final MetadataFieldInfo actual = MetadataUtil.parseInsertCote("COM(2013) 2456 final");
+        final MetadataFieldInfo actual = MetadataUtil.parseCote("COM(2013) 2456 final", MetadataFieldType.FINAL_COTE);
 
         Assertions.assertNotNull(actual);
 
@@ -133,7 +145,7 @@ public class MetadataUtilsTests {
     @Test
     public void testParseCote_noSpaceLeftWithSuffix() throws MetadataUtilsException {
 
-        final MetadataFieldInfo actual = MetadataUtil.parseInsertCote("COM(2013)2456 final");
+        final MetadataFieldInfo actual = MetadataUtil.parseCote("COM(2013)2456 final", MetadataFieldType.FINAL_COTE);
 
         Assertions.assertNotNull(actual);
 
@@ -142,145 +154,33 @@ public class MetadataUtilsTests {
     }
 
     @Test
-    public void testAddInsertCoteToCuidInMainXml() throws XmlUtilException, MetadataUtilsException {
-        XmlFile xmlFile = createCuidXmlFile("main-cm29gm7v600276e56hvqz1k4g-en.xml", "cm29gm7v600276e56hvqz1k4g");
-        ReferenceFieldInfo insertCoteFieldInfo = createInsertCoteFieldInfo("COM(2024) 1811");
-        MetadataUtil.processInsertCote(insertCoteFieldInfo, xmlFile);
-
-        Node fileCuidNode = xmlFile.getElementByName("akn4eu:fileCUID");
-        Assertions.assertNull(fileCuidNode);
-
-        Node docCuidNode = xmlFile.getElementByName("akn4eu:docCUID");
-        Assertions.assertNull(docCuidNode);
-    }
-
-    @Test
-    public void testAddInsertCoteToCuidInNotMainXml() throws XmlUtilException, MetadataUtilsException {
-        XmlFile xmlFile = createCuidXmlFile("notMain-cm29gm7v600276e56hvqz1k4g-en.xml", "cm29gm7v600276e56hvqz1k4g");
-        ReferenceFieldInfo insertCoteFieldInfo = createInsertCoteFieldInfo("COM(2024) 1811");
-        MetadataUtil.processInsertCote(insertCoteFieldInfo, xmlFile);
-
-        Node fileCuidNode = xmlFile.getElementByName("akn4eu:fileCUID");
-        Assertions.assertNotNull(fileCuidNode);
-        Assertions.assertEquals("cm29gm7v600276e56hvqz1k4g", XmlUtil.getNodeAttributeValue(fileCuidNode, "value"));
-
-        Node docCuidNode = xmlFile.getElementByName("akn4eu:docCUID");
-        Assertions.assertNull(docCuidNode);
-    }
-
-    private XmlFile createCuidXmlFile(String filename, String cuid) throws XmlUtilException {
-        XmlFile xmlFile = XmlUtil.newXmlFile();
-        xmlFile.setName(filename);
-        Node rootNode = xmlFile.createRoot("doc");
-
-        Node metaNode = xmlFile.newElement("meta");
-        rootNode.appendChild(metaNode);
-
-        Node identiciationNode = xmlFile.newElement("identification");
-        metaNode.appendChild(identiciationNode);
-
-        Node frbrWorkNode = xmlFile.newElement("FRBRWork");
-        identiciationNode.appendChild(frbrWorkNode);
-
-        Node preservationNode = xmlFile.newElement("preservation");
-        frbrWorkNode.appendChild(preservationNode);
-
-        Node fileCuidNode = xmlFile.newElement("akn4eu:fileCUID");
-        XmlUtil.setNodeAttributeValue(fileCuidNode, "value", cuid);
-        preservationNode.appendChild(fileCuidNode);
-
-        Node docCuidNode = xmlFile.newElement("akn4eu:docCUID");
-        XmlUtil.setNodeAttributeValue(docCuidNode, "value", cuid);
-        preservationNode.appendChild(docCuidNode);
-
-        return xmlFile;
-    }
-
-    @Test
-    public void testAssociatedReferences() throws MetadataUtilsException,XmlUtilException {
-        final MultipleReferencesFieldInfo referencesFieldInfo = (MultipleReferencesFieldInfo) MetadataUtil.parseLinkedDocuments("{SEC(2021) 11 jcwtest5} - {SWD(2021) 42 final} - {SWD(2021) 43 final}");
-        final XmlFile xmlFile = createAssociatedReferencesXmlFile("main.xml");
-        MetadataUtil.processLinkedDocuments(referencesFieldInfo, xmlFile);
-
-        Node referencesContainer = xmlFile.getElementByName("container");
-        Assertions.assertFalse(XmlUtil.isNodeEmpty(referencesContainer));
-        Assertions.assertFalse(XmlUtil.nodeHasAttribute(referencesContainer, "class"));
-        Assertions.assertTrue(referencesContainer.hasChildNodes());
-
-        NodeList childNodes = referencesContainer.getChildNodes();
-        Assertions.assertEquals(3, childNodes.getLength());
-        for (int i=0; i<childNodes.getLength(); i++) {
-            final Node referenceNode = childNodes.item(i);
-            String xmlId = XmlUtil.getNodeAttributeValue(referenceNode, "xml:id");
-            Assertions.assertNotNull(xmlId);
-            Assertions.assertFalse(xmlId.isEmpty());
-            Assertions.assertFalse(xmlId.startsWith("_"));
-        }
-    }
-
-    @Test
-    public void testMissingAssociatedReferences() throws MetadataUtilsException,XmlUtilException {
-        final MultipleReferencesFieldInfo referencesFieldInfo = (MultipleReferencesFieldInfo) MetadataUtil.parseLinkedDocuments("");
-        final XmlFile xmlFile = createAssociatedReferencesXmlFile("main.xml");
-        MetadataUtil.processLinkedDocuments(referencesFieldInfo, xmlFile);
-
-        Node referencesContainer = xmlFile.getElementByName("container");
-        Assertions.assertTrue(XmlUtil.isNodeEmpty(referencesContainer));
-    }
-
-    private XmlFile createAssociatedReferencesXmlFile(String filename) throws XmlUtilException {
-        XmlFile xmlFile = XmlUtil.newXmlFile();
-        xmlFile.setName(filename);
-        Node rootNode = xmlFile.createRoot("doc");
-
-        Node coverpageNode = xmlFile.newElement("coverPage");
-        XmlUtil.setNodeAttributeValue(coverpageNode, "xml:id", "coverpage__container");
-        rootNode.appendChild(coverpageNode);
-
-        Node referencesContainerNode = xmlFile.newElement("container");
-        XmlUtil.setNodeAttributeValue(referencesContainerNode, "name", "associatedReferences");
-        XmlUtil.setNodeAttributeValue(referencesContainerNode, "class", "template");
-        XmlUtil.setNodeAttributeValue(referencesContainerNode, "xml:id", "coverpage__container_associatedReferences");
-        coverpageNode.appendChild(referencesContainerNode);
-
-        Node referenceNode = xmlFile.newElement("p");
-        XmlUtil.setNodeAttributeValue(referenceNode, "xml:id", "coverpage__container_2__p");
-
-        return xmlFile;
-    }
-
-    private ReferenceFieldInfo createInsertCoteFieldInfo(String fieldValue) throws MetadataUtilsException {
-        return (ReferenceFieldInfo)MetadataUtil.parseInsertCote(fieldValue);
-    }
-
-    @Test
     public void testPreFinalizationLegNameWithoutInstitutionalReference() {
         ApplyMetadataRequest.ActionNode actionNode = getDummyActionNode();
-        actionNode.setFields(Collections.singletonList(createIsFinalNode("true")));
+        actionNode.setFields(Collections.singletonList(createFinalCoteNode("COM(2022) 666")));
 
         ApplyMetadataRequest.TaskNode taskNode = getDummyTaskNode();
         taskNode.setActions(Collections.singletonList(actionNode));
         ApplyMetadataRequest.DocumentNode documentNode = getDummyDocumentNode();
+        taskNode.setDocument(documentNode);
 
         ApplyMetadataRequest request = getDummyMetadataRequest();
-        request.setDocument(documentNode);
         request.setTasks(Collections.singletonList(taskNode));
 
         String legName = MetadataUtil.buildPrefinalizationLegName(request);
-        Assertions.assertEquals(documentNode.getFilename(), legName);
+        Assertions.assertEquals("PROP_ACT-COM(2022)_666-final-en.leg", legName);
     }
 
     @Test
     public void testPreFinalizationLegNameWithInstitutionalReference() {
         ApplyMetadataRequest.ActionNode actionNode = getDummyActionNode();
-        actionNode.setFields(Arrays.asList(createInsertCoteNode("COM(2022) 666"), createIsFinalNode("0")));
+        actionNode.setFields(Collections.singletonList(createCoteNode("COM(2022) 666")));
 
         ApplyMetadataRequest.TaskNode taskNode = getDummyTaskNode();
         taskNode.setActions(Collections.singletonList(actionNode));
         ApplyMetadataRequest.DocumentNode documentNode = getDummyDocumentNode();
+        taskNode.setDocument(documentNode);
 
         ApplyMetadataRequest request = getDummyMetadataRequest();
-        request.setDocument(documentNode);
         request.setTasks(Collections.singletonList(taskNode));
 
         String legName = MetadataUtil.buildPrefinalizationLegName(request);
@@ -288,16 +188,16 @@ public class MetadataUtilsTests {
     }
 
     @Test
-    public void testPreFinalizationLegNameWithInstitutionalReferenceAndIsFinal() {
+    public void testPreFinalizationLegNameWithInstitutionalReferenceAndFinalCote() {
         ApplyMetadataRequest.ActionNode actionNode = getDummyActionNode();
-        actionNode.setFields(Arrays.asList(createInsertCoteNode("COM(2022) 666"), createIsFinalNode("1")));
+        actionNode.setFields(Collections.singletonList(createFinalCoteNode("COM(2022) 666")));
 
         ApplyMetadataRequest.TaskNode taskNode = getDummyTaskNode();
         taskNode.setActions(Collections.singletonList(actionNode));
         ApplyMetadataRequest.DocumentNode documentNode = getDummyDocumentNode();
+        taskNode.setDocument(documentNode);
 
         ApplyMetadataRequest request = getDummyMetadataRequest();
-        request.setDocument(documentNode);
         request.setTasks(Collections.singletonList(taskNode));
 
         String legName = MetadataUtil.buildPrefinalizationLegName(request);
@@ -401,11 +301,11 @@ public class MetadataUtilsTests {
         return new ApplyMetadataRequest.ActionNode("InsertData", "true");
     }
 
-    private ApplyMetadataRequest.FieldNode createInsertCoteNode(final String value) {
-        return new ApplyMetadataRequest.FieldNode("insertCote", value);
+    private ApplyMetadataRequest.FieldNode createCoteNode(final String value) {
+        return new ApplyMetadataRequest.FieldNode("cote", value);
     }
 
-    private ApplyMetadataRequest.FieldNode createIsFinalNode(final String value) {
-        return new ApplyMetadataRequest.FieldNode("isFinal", value);
+    private ApplyMetadataRequest.FieldNode createFinalCoteNode(final String value) {
+        return new ApplyMetadataRequest.FieldNode("finalCote", value);
     }
 }
