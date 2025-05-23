@@ -158,15 +158,15 @@
     }
 
     container[name=rapporteur],
-    container[name=procedureInstructions],
-    container[name=mainDocReference],
-    {
+    container[name=mainDocReference] {
         display: block;
         margin-bottom: 15px;
         text-align: center;
     }
 
     container[name=procedureInstructions] {
+        display: block;
+        margin-bottom: 15px;
         border: 1px solid #000;
     }
 }
