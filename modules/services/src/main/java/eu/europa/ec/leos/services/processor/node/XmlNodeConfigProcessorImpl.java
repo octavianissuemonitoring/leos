@@ -142,6 +142,7 @@ public class XmlNodeConfigProcessorImpl implements XmlNodeConfigProcessor {
         Map<String, XmlNodeConfig> resolutionConfigMap = populateMetadataConfigMap();
 
         final Map<String, XmlNodeConfig> otherConfig = populateOtherConfig();
+        otherConfig.put(DOC_PURPOSE_COVER, new XmlNodeConfig("/akn:akomaNtoso//akn:preface/akn:longTitle/akn:p/akn:docPurpose", false, Collections.emptyList()));
         resolutionConfigMap.putAll(otherConfig);
 
         return resolutionConfigMap;
