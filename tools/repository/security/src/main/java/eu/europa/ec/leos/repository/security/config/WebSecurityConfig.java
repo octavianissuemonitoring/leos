@@ -29,7 +29,7 @@ import eu.europa.ec.leos.repository.security.service.JwtUserDetailsService;
 
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity(prePostEnabled = true) // replaces EnableGlobalMethodSecurity
+@EnableMethodSecurity
 @ImportResource("classpath:eu/europa/ec/leos/repository/configContext.xml")
 public class WebSecurityConfig {
 
