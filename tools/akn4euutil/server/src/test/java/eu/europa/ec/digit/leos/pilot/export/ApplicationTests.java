@@ -19,7 +19,7 @@ import eu.europa.ec.digit.leos.pilot.export.util.ConstantsTestsUtil;
 import eu.europa.ec.digit.leos.pilot.export.util.MetadataTestsUtil;
 import eu.europa.ec.digit.leos.pilot.export.util.MetadataTestsUtil.MetadataTestConfiguration;
 import eu.europa.ec.digit.leos.pilot.export.model.metadata.MetadataLocationType;
-import jdk.nashorn.internal.ir.annotations.Ignore;
+import org.junit.Ignore;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
