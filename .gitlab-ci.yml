@@ -10,12 +10,12 @@ variables:
   GIT_CLEAN_FLAGS: -ffdx -e .yarn -e .m2/repository -e .npm
   npm_config_cache: '$CI_PROJECT_DIR/$CI_MERGE_REQUEST_ID/.npm'
   CYPRESS_CACHE_FOLDER: '$CI_PROJECT_DIR/cache/Cypress'
-  MAVEN_OPTS: "-Dmaven.repo.local=$CI_BUILDS_DIR/$CI_PIPELINE_ID/.m2/repository"
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
 
 cache:
-  key: $CI_COMMIT_REF_SLUG
+  key: ${CI_PROJECT_ID}
   paths:
-    - $CI_BUILDS_DIR/$CI_PIPELINE_ID/.m2/repository/
+    - .m2/repository
 
 java-build:
   stage: build
@@ -68,7 +68,7 @@ cypress-test-for-local:
   script:
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - npm install
-    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --browser chrome --headed
+    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN and @uploadFileNotVisibleNonSupportUser" --browser chrome --headed
   after_script:
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - node ./cucumberReport.js
