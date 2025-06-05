@@ -12,7 +12,7 @@ import {
   ErrorCode,
   LeosAppConfig,
   Permission,
-  User
+  User, AuthenticLanguage
 } from '@leos/shared';
 import { TranslateService } from '@ngx-translate/core';
 import { parse as parseContentDisposition } from 'content-disposition-attachment';
@@ -193,12 +193,16 @@ export class ProposalDetailsService implements OnDestroy {
       )
   }
 
-  updateProposalMetadata(docPurpose: string, eeaRelevance: boolean) {
+  updateProposalMetadata(docPurpose: string, eeaRelevance: boolean, packageTitle?: string, isAuthenticLang?: AuthenticLanguage, authenticLang?: string[]) {
+    const internalRef = null;
     this.http
       .put<any>(`${apiBaseUrl}/secured/proposal/${this.proposalRef}`, {
         docPurpose,
         eeaRelevance,
-        title: '',
+        packageTitle,
+        internalRef,
+        isAuthenticLang,
+        authenticLang
       })
       .subscribe((val) => {
         this.proposalRefBS.next([this.proposalRef, true]);
