@@ -10,10 +10,10 @@ variables:
   GIT_CLEAN_FLAGS: -ffdx -e .yarn -e .m2/repository -e .npm
   npm_config_cache: '$CI_PROJECT_DIR/$CI_MERGE_REQUEST_ID/.npm'
   CYPRESS_CACHE_FOLDER: '$CI_PROJECT_DIR/cache/Cypress'
-  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+  MAVEN_OPTS: "-Dmaven.repo.local=/cache/.m2/repository"
 
 cache:
-  key: ${CI_PROJECT_ID}
+  key: "shared-cache"
   paths:
     - .m2/repository
 
