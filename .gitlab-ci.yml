@@ -40,7 +40,10 @@ java-build:
       - if: $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web"
 
 .buildAndDeploy:
-  script:
+  variables:
+    TAGS_TO_RUN: "@local"
+  stage: test
+  before_script:
     - cd $CI_PROJECT_DIR/tools/user-repo
     - mvn clean install
     - cd $CI_PROJECT_DIR/tools/repository
@@ -60,6 +63,15 @@ java-build:
     - sleep 40
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - npm install
+  after_script:
+    - cd $CI_PROJECT_DIR/modules/test-cypress
+    - node ./cucumberReport.js
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
+      when: never
+
 cypress-test-1:
   variables:
     TAGS_TO_RUN: "@local"
@@ -75,8 +87,6 @@ cypress-test-1:
   extends: .buildAndDeploy
   script:
     - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/actViewer.feature,cypress/e2e/features/annex.feature,cypress/e2e/features/ckEditor.feature" --browser chrome --headed
-    - cd $CI_PROJECT_DIR/modules/test-cypress
-    - node ./cucumberReport.js
   artifacts:
     expire_in: 2 day
     when: always
@@ -100,8 +110,6 @@ cypress-test-2:
   extends: .buildAndDeploy
   script:
     - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/collaborators.feature,cypress/e2e/features/coverPage.feature,cypress/e2e/features/createAct.feature" --browser chrome --headed
-    - cd $CI_PROJECT_DIR/modules/test-cypress
-    - node ./cucumberReport.js
   artifacts:
     expire_in: 2 day
     when: always
@@ -125,8 +133,6 @@ cypress-test-3:
   extends: .buildAndDeploy
   script:
     - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/expMemo.feature,cypress/e2e/features/financialStatement.feature,cypress/e2e/features/homePage.feature" --browser chrome --headed
-    - cd $CI_PROJECT_DIR/modules/test-cypress
-    - node ./cucumberReport.js
   artifacts:
     expire_in: 2 day
     when: always
