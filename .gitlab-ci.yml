@@ -86,7 +86,7 @@ cypress-test-1:
       when: never
   extends: .buildAndDeploy
   script:
-    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/actViewer.feature,cypress/e2e/features/annex.feature,cypress/e2e/features/ckEditor.feature" --browser chrome --headed
+    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/actViewer.feature,cypress/e2e/features/annex.feature,cypress/e2e/features/ckEditor.feature,cypress/e2e/features/forkAndMerge.feature,cypress/e2e/features/milestones.feature" --browser chrome --headed
   artifacts:
     expire_in: 2 day
     when: always
@@ -109,7 +109,7 @@ cypress-test-2:
       when: never
   extends: .buildAndDeploy
   script:
-    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/collaborators.feature,cypress/e2e/features/coverPage.feature,cypress/e2e/features/createAct.feature" --browser chrome --headed
+    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/collaborators.feature,cypress/e2e/features/coverPage.feature,cypress/e2e/features/createAct.feature,cypress/e2e/features/legalAct.feature" --browser chrome --headed
   artifacts:
     expire_in: 2 day
     when: always
@@ -132,7 +132,7 @@ cypress-test-3:
       when: never
   extends: .buildAndDeploy
   script:
-    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/expMemo.feature,cypress/e2e/features/financialStatement.feature,cypress/e2e/features/homePage.feature" --browser chrome --headed
+    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/expMemo.feature,cypress/e2e/features/financialStatement.feature,cypress/e2e/features/homePage.feature,cypress/e2e/features/trackChanges.feature" --browser chrome --headed
   artifacts:
     expire_in: 2 day
     when: always
