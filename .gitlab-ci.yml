@@ -39,7 +39,7 @@ java-build:
   rules:
       - if: $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web"
 
-.common_template:
+.buildAndDeploy:
   script:
     - cd $CI_PROJECT_DIR/tools/user-repo
     - mvn clean install
@@ -61,7 +61,6 @@ java-build:
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - npm install
 cypress-test-1:
-  extends: .common_template
   variables:
     TAGS_TO_RUN: "@local"
     GIT_CLEAN_FLAGS: none
@@ -73,6 +72,7 @@ cypress-test-1:
     - if: $CI_PIPELINE_SOURCE == "web"
     - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
       when: never
+  extends: .buildAndDeploy
   script:
     - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/actViewer.feature,cypress/e2e/features/annex.feature,cypress/e2e/features/ckEditor.feature" --browser chrome --headed
     - cd $CI_PROJECT_DIR/modules/test-cypress
@@ -86,7 +86,6 @@ cypress-test-1:
   interruptible: true
 
 cypress-test-2:
-  extends: .common_template
   variables:
     TAGS_TO_RUN: "@local"
     GIT_CLEAN_FLAGS: none
@@ -98,6 +97,7 @@ cypress-test-2:
     - if: $CI_PIPELINE_SOURCE == "web"
     - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
       when: never
+  extends: .buildAndDeploy
   script:
     - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/collaborators.feature,cypress/e2e/features/coverPage.feature,cypress/e2e/features/createAct.feature" --browser chrome --headed
     - cd $CI_PROJECT_DIR/modules/test-cypress
@@ -111,7 +111,6 @@ cypress-test-2:
   interruptible: true
 
 cypress-test-3:
-  extends: .common_template
   variables:
     TAGS_TO_RUN: "@local"
     GIT_CLEAN_FLAGS: none
@@ -123,6 +122,7 @@ cypress-test-3:
     - if: $CI_PIPELINE_SOURCE == "web"
     - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
       when: never
+  extends: .buildAndDeploy
   script:
     - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/expMemo.feature,cypress/e2e/features/financialStatement.feature,cypress/e2e/features/homePage.feature" --browser chrome --headed
     - cd $CI_PROJECT_DIR/modules/test-cypress
