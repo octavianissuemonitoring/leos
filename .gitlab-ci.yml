@@ -82,7 +82,7 @@ java-build:
     expire_in: 2 day
     when: always
     paths:
-      - $CI_PROJECT_DIR/${CI_JOB_ID}modules/test-cypress/cypress/screenshots/**/*.png
+      - $CI_PROJECT_DIR/${CI_JOB_ID}/modules/test-cypress/cypress/screenshots/**/*.png
       - $CI_PROJECT_DIR/${CI_JOB_ID}/modules/test-cypress/cypress/report/**/*.*
   interruptible: true
 
