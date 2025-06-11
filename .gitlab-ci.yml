@@ -20,9 +20,6 @@ cache:
 java-build:
   stage: build
   script:
-    - echo "CI_PROJECT_DIR is $CI_PROJECT_DIR"
-    - pwd
-    - ls -la
     - cd $CI_PROJECT_DIR/tools/user-repo
     - mvn clean install
     - cd $CI_PROJECT_DIR/tools/repository
@@ -48,6 +45,9 @@ java-build:
     GIT_CLEAN_FLAGS: none
   stage: test
   before_script:
+    - echo "CI_PROJECT_DIR is $CI_PROJECT_DIR"
+    - pwd
+    - ls -la
     - ls -R $CI_PROJECT_DIR/modules/test-cypress/cypress/report
     - cd $CI_PROJECT_DIR/tools/user-repo
     - mvn clean install
