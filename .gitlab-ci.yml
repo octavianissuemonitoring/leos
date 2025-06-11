@@ -45,6 +45,7 @@ java-build:
     GIT_CLEAN_FLAGS: none
   stage: test
   before_script:
+    - ls -R $CI_PROJECT_DIR/modules/test-cypress/cypress/report
     - cd $CI_PROJECT_DIR/tools/user-repo
     - mvn clean install
     - cd $CI_PROJECT_DIR/tools/repository
