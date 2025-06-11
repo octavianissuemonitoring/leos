@@ -20,6 +20,9 @@ cache:
 java-build:
   stage: build
   script:
+    - echo "CI_PROJECT_DIR is $CI_PROJECT_DIR"
+    - pwd
+    - ls -la
     - cd $CI_PROJECT_DIR/tools/user-repo
     - mvn clean install
     - cd $CI_PROJECT_DIR/tools/repository
