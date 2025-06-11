@@ -42,6 +42,7 @@ java-build:
 .buildAndDeploy:
   variables:
     TAGS_TO_RUN: "@local"
+    GIT_CLEAN_FLAGS: none
   stage: test
   before_script:
     - cd $CI_PROJECT_DIR/tools/user-repo
@@ -64,82 +65,39 @@ java-build:
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - npm install
   after_script:
+#    - ARTIFACT_DIR="$CI_PROJECT_DIR/${CI_JOB_ID}"
+#    - mkdir -p "$ARTIFACT_DIR"
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - node ./cucumberReport.js
+    - cp -r $CI_PROJECT_DIR/modules/test-cypress/cypress/report/* $CI_PROJECT_DIR/${CI_JOB_ID}/modules/test-cypress/cypress/report/
+    - cp -r $CI_PROJECT_DIR/modules/test-cypress/cypress/screenshots/* $CI_PROJECT_DIR/${CI_JOB_ID}/modules/test-cypress/cypress/screenshots/
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
     - if: $CI_PIPELINE_SOURCE == "web"
     - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
       when: never
+  artifacts:
+    expire_in: 2 day
+    when: always
+    paths:
+      - $CI_PROJECT_DIR/${CI_JOB_ID}modules/test-cypress/cypress/screenshots/**/*.png
+      - $CI_PROJECT_DIR/${CI_JOB_ID}/modules/test-cypress/cypress/report/**/*.*
+  interruptible: true
 
 cypress-test-1:
-  variables:
-    TAGS_TO_RUN: "@local"
-    GIT_CLEAN_FLAGS: none
-  stage: test
-  #  dependencies:
-  #    - java-build
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
-    - if: $CI_PIPELINE_SOURCE == "web"
-    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
-      when: never
   extends: .buildAndDeploy
   script:
     - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/actViewer.feature,cypress/e2e/features/annex.feature,cypress/e2e/features/ckEditor.feature,cypress/e2e/features/forkAndMerge.feature,cypress/e2e/features/milestones.feature" --browser chrome --headed
-  artifacts:
-    expire_in: 2 day
-    when: always
-    paths:
-      - $CI_PROJECT_DIR/modules/test-cypress/cypress/screenshots/**/*.png
-      - $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.*
-  interruptible: true
 
 cypress-test-2:
-  variables:
-    TAGS_TO_RUN: "@local"
-    GIT_CLEAN_FLAGS: none
-  stage: test
-  #  dependencies:
-  #    - java-build
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
-    - if: $CI_PIPELINE_SOURCE == "web"
-    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
-      when: never
   extends: .buildAndDeploy
   script:
     - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/collaborators.feature,cypress/e2e/features/coverPage.feature,cypress/e2e/features/createAct.feature,cypress/e2e/features/legalAct.feature" --browser chrome --headed
-  artifacts:
-    expire_in: 2 day
-    when: always
-    paths:
-      - $CI_PROJECT_DIR/modules/test-cypress/cypress/screenshots/**/*.png
-      - $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.*
-  interruptible: true
 
 cypress-test-3:
-  variables:
-    TAGS_TO_RUN: "@local"
-    GIT_CLEAN_FLAGS: none
-  stage: test
-  #  dependencies:
-  #    - java-build
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
-    - if: $CI_PIPELINE_SOURCE == "web"
-    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
-      when: never
   extends: .buildAndDeploy
   script:
     - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/expMemo.feature,cypress/e2e/features/financialStatement.feature,cypress/e2e/features/homePage.feature,cypress/e2e/features/trackChanges.feature" --browser chrome --headed
-  artifacts:
-    expire_in: 2 day
-    when: always
-    paths:
-      - $CI_PROJECT_DIR/modules/test-cypress/cypress/screenshots/**/*.png
-      - $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.*
-  interruptible: true
 
 #cypress-test-for-non-local:
 #  variables:
