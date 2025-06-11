@@ -69,8 +69,10 @@ java-build:
 #    - mkdir -p "$ARTIFACT_DIR"
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - node ./cucumberReport.js
-    - cp -r $CI_PROJECT_DIR/modules/test-cypress/cypress/report/* $CI_PROJECT_DIR/${CI_JOB_ID}/modules/test-cypress/cypress/report/
-    - cp -r $CI_PROJECT_DIR/modules/test-cypress/cypress/screenshots/* $CI_PROJECT_DIR/${CI_JOB_ID}/modules/test-cypress/cypress/screenshots/
+    - mkdir -p $CI_PROJECT_DIR/${CI_JOB_ID}/modules/test-cypress/cypress/report/
+    - mkdir -p $CI_PROJECT_DIR/${CI_JOB_ID}/modules/test-cypress/cypress/screenshots/
+    - cp -r $CI_PROJECT_DIR/modules/test-cypress/cypress/report/**/*.* $CI_PROJECT_DIR/${CI_JOB_ID}/modules/test-cypress/cypress/report/
+    - cp -r $CI_PROJECT_DIR/modules/test-cypress/cypress/screenshots/**/*.png $CI_PROJECT_DIR/${CI_JOB_ID}/modules/test-cypress/cypress/screenshots/
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
     - if: $CI_PIPELINE_SOURCE == "web"
