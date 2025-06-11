@@ -71,6 +71,7 @@ java-build:
     - node ./cucumberReport.js
     - mkdir -p $CI_PROJECT_DIR/${CI_JOB_ID}/modules/test-cypress/cypress/report/
     - mkdir -p $CI_PROJECT_DIR/${CI_JOB_ID}/modules/test-cypress/cypress/screenshots/
+    - ls -R $CI_PROJECT_DIR/modules/test-cypress/cypress/report
     - cp -r $CI_PROJECT_DIR/modules/test-cypress/cypress/report/* $CI_PROJECT_DIR/${CI_JOB_ID}/modules/test-cypress/cypress/report/
     - cp -r $CI_PROJECT_DIR/modules/test-cypress/cypress/screenshots/**/*.png $CI_PROJECT_DIR/${CI_JOB_ID}/modules/test-cypress/cypress/screenshots/
   rules:
@@ -79,7 +80,7 @@ java-build:
     - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
       when: never
   artifacts:
-    expire_in: 2 day
+    expire_in: 2 hrs
     when: always
     paths:
       - $CI_PROJECT_DIR/${CI_JOB_ID}/modules/test-cypress/cypress/screenshots/**/*.png
