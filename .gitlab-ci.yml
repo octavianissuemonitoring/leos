@@ -55,9 +55,9 @@ java-build:
     - ls -la
     - cd $WORKSPACE/core/tools/user-repo
     - mvn clean install
-    - cd $CI_PROJECT_DIR/core/tools/repository
+    - cd $WORKSPACE/core/tools/repository
     - mvn clean install
-    - cd $CI_PROJECT_DIR/core/tools/akn4euutil
+    - cd $WORKSPACE/core/tools/akn4euutil
     - mvn clean install
     - cd $WORKSPACE/core
     - mvn clean install -DskipKarmaTests
