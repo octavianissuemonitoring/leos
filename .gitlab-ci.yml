@@ -50,8 +50,8 @@ java-build:
   before_script:
     - mkdir -p "$WORKSPACE"
     - cd "$WORKSPACE"
-    - git clone "$CORE_REPO_URL" .
-    - git clone "$ANNOTATE_REPO_URL" .
+    - git clone "$CORE_REPO_URL"
+    - git clone "$ANNOTATE_REPO_URL"
     - ls -la
     - cd $WORKSPACE/core/tools/user-repo
     - mvn clean install
