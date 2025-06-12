@@ -45,7 +45,7 @@ java-build:
     GIT_CLEAN_FLAGS: none
   stage: test
   before_script:
-    - echo "Hostname: $(hostname)"
+    - echo "Hostname is $(hostname)"
     - cat /etc/os-release
     - ps aux | grep docker
     - echo "CI_PROJECT_DIR is $CI_PROJECT_DIR"
