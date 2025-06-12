@@ -1,10 +1,10 @@
-image: $CI_REGISTRY_IMAGE/image-for-tests:1.0.3
-
 stages:
   - build
   - test
 
 variables:
+  CORE_REPO_URL: "https://code.europa.eu/leos/core.git"
+  ANNOTATE_REPO_URL: "https://code.europa.eu/leos/annotate.git"
   MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version"
   YARN_CACHE_FOLDER: "$CI_PROJECT_DIR/$CI_MERGE_REQUEST_ID/.yarn/cache"
   GIT_CLEAN_FLAGS: -ffdx -e .yarn -e .m2/repository -e .npm
@@ -19,6 +19,7 @@ cache:
 
 java-build:
   stage: build
+  image: $CI_REGISTRY_IMAGE/image-for-tests:1.0.3
   script:
     - cd $CI_PROJECT_DIR/tools/user-repo
     - mvn clean install
@@ -44,9 +45,8 @@ java-build:
     TAGS_TO_RUN: "@local"
     GIT_STRATEGY: none
     WORKSPACE: "$CI_PROJECT_DIR/${CI_JOB_ID}"
-    CORE_REPO_URL: "https://code.europa.eu/leos/core.git"
-    ANNOTATE_REPO_URL: "https://code.europa.eu/leos/annotate.git"
   stage: test
+  image: $CI_REGISTRY_IMAGE/image-for-tests:1.0.3
   before_script:
     - mkdir -p "$WORKSPACE"
     - cd "$WORKSPACE"
@@ -73,15 +73,8 @@ java-build:
     - cd $WORKSPACE/core/modules/test-cypress
     - npm install
   after_script:
-#    - ARTIFACT_DIR="$CI_PROJECT_DIR/${CI_JOB_ID}"
-#    - mkdir -p "$ARTIFACT_DIR"
     - cd $WORKSPACE/core/modules/test-cypress
     - node ./cucumberReport.js
-#    - mkdir -p $CI_PROJECT_DIR/${CI_JOB_ID}/modules/test-cypress/cypress/report/
-#    - mkdir -p $CI_PROJECT_DIR/${CI_JOB_ID}/modules/test-cypress/cypress/screenshots/
-#    - ls -R $CI_PROJECT_DIR/modules/test-cypress/cypress/report
-#    - cp -r $CI_PROJECT_DIR/modules/test-cypress/cypress/report/* $CI_PROJECT_DIR/${CI_JOB_ID}/modules/test-cypress/cypress/report/
-#    - cp -r $CI_PROJECT_DIR/modules/test-cypress/cypress/screenshots/**/*.png $CI_PROJECT_DIR/${CI_JOB_ID}/modules/test-cypress/cypress/screenshots/
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
     - if: $CI_PIPELINE_SOURCE == "web"
@@ -98,17 +91,17 @@ java-build:
 cypress-test-1:
   extends: .buildAndDeploy
   script:
-    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/actViewer.feature" --browser chrome --headed
+    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/actViewer.feature,cypress/e2e/features/annex.feature,cypress/e2e/features/ckEditor.feature,cypress/e2e/features/forkAndMerge.feature,cypress/e2e/features/milestones.feature" --browser chrome --headed
 
 cypress-test-2:
   extends: .buildAndDeploy
   script:
-    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/collaborators.feature" --browser chrome --headed
+    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/collaborators.feature,cypress/e2e/features/coverPage.feature,cypress/e2e/features/createAct.feature,cypress/e2e/features/legalAct.feature" --browser chrome --headed
 
 cypress-test-3:
   extends: .buildAndDeploy
   script:
-    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/expMemo.feature" --browser chrome --headed
+    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/expMemo.feature,cypress/e2e/features/financialStatement.feature,cypress/e2e/features/homePage.feature,cypress/e2e/features/trackChanges.feature" --browser chrome --headed
 
 #cypress-test-for-non-local:
 #  variables:
