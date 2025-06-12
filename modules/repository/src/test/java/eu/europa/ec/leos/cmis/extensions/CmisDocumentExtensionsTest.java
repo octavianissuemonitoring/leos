@@ -29,9 +29,8 @@ import org.apache.chemistry.opencmis.client.api.Document;
 import org.apache.chemistry.opencmis.client.api.Property;
 import org.apache.chemistry.opencmis.commons.data.ContentStream;
 import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -53,10 +52,7 @@ import static org.junit.Assert.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static org.powermock.api.mockito.PowerMockito.mockStatic;
 
-@RunWith(PowerMockRunner.class)
-@PrepareForTest(CmisMetadataExtensions.class)
 public class CmisDocumentExtensionsTest {
 
     private final static String DOC_ID = "DOCUMENT_ID";
@@ -71,7 +67,7 @@ public class CmisDocumentExtensionsTest {
     private final static VersionType DOC_VERSION_TYPE = VersionType.MINOR;
     private final static Boolean DOC_IS_LATEST_VERSION = Boolean.TRUE;
     private final static String DOC_TITLE = "DOCUMENT_TITLE";
-    private final static List<Collaborator> DOC_COLLABORATORS = ImmutableList.of(new Collaborator("LOGIN","ROLE", "ENTITY"));
+    private final static List<Collaborator> DOC_COLLABORATORS = ImmutableList.of(new Collaborator("LOGIN", "ROLE", "ENTITY"));
     private final static List<String> DOC_MILESTONE_COMMENTS = Arrays.asList("COMM_1", "COMM_2", "COMM3");
     private final static List<String> DOC_CONTAINED_DOCUMENTS = Arrays.asList("DOC_1", "DOC_2", "DOC_3");
     private final static String DOC_INITIAL_CREATED_BY = "DOCUMENT_INITIAL_CREATED_BY_";
@@ -81,16 +77,13 @@ public class CmisDocumentExtensionsTest {
 
     @Test
     public void test_getCollaborators_MapIsCorrect() {
-        //setup
         Property<Object> property = mock(Property.class);
         when(property.getValues()).thenReturn(Arrays.asList("testUser1::OWNER::SG", "testUser2::OWNER::SJ", "testUser3::CONTRIBUTOR::AGRI"));
         Document cmisDocument = mock(Document.class);
         when(cmisDocument.getProperty(eq(repositoryPropertiesMapper.getId(RepositoryProperties.COLLABORATORS)))).thenReturn(property);
 
-        //make call
         List<Collaborator> resultUsers = CmisDocumentExtensions.getCollaborators(cmisDocument);
 
-        //verify
         assertThat(resultUsers.size(), is(3));
         assertThat(resultUsers.get(0).getLogin(), equalTo("testUser1"));
         assertThat(resultUsers.get(0).getRole(), equalTo("OWNER"));
@@ -107,32 +100,25 @@ public class CmisDocumentExtensionsTest {
 
     @Test
     public void test_getCollaborators_IfIncorrectValuesAreIgnored() {
-        //setup
         Property<Object> property = mock(Property.class);
         when(property.getValues()).thenReturn(Arrays.asList("testUser1::OWNER", "testUser2::INCORRECT"));
         Document cmisDocument = mock(Document.class);
         when(cmisDocument.getProperty(eq(repositoryPropertiesMapper.getId(RepositoryProperties.COLLABORATORS)))).thenReturn(property);
 
-        //make call
         List<Collaborator> resultUsers = CmisDocumentExtensions.getCollaborators(cmisDocument);
 
-        //verify
         assertThat(resultUsers.size(), is(2));
-        //ssertThat(resultUsers.get("testUser1"), equalTo("OWNER"));
     }
 
     @Test
     public void test_getCollaborators_IfIncorrectFormatIgnored() {
-        //setup
         Property<Object> property = mock(Property.class);
         when(property.getValues()).thenReturn(Arrays.asList("testUser1::OWNER::SG", "XYZ"));
         Document cmisDocument = mock(Document.class);
         when(cmisDocument.getProperty(eq(repositoryPropertiesMapper.getId(RepositoryProperties.COLLABORATORS)))).thenReturn(property);
 
-        //make call
         List<Collaborator> resultUsers = CmisDocumentExtensions.getCollaborators(cmisDocument);
 
-        //verify
         assertThat(resultUsers.size(), is(1));
         assertThat(resultUsers.get(0).getLogin(), equalTo("testUser1"));
         assertThat(resultUsers.get(0).getRole(), equalTo("OWNER"));
@@ -141,177 +127,140 @@ public class CmisDocumentExtensionsTest {
 
     @Test
     public void test_toLeosDocument_IfProposalType() throws IOException {
-        //setup
         Document cmisDocument = setupLeosDocument(LeosCategory.PROPOSAL);
         addXmlDocumentProperties(cmisDocument);
         when(cmisDocument.getPropertyValue(repositoryPropertiesMapper.getId(RepositoryProperties.INITIAL_CREATED_BY))).thenReturn(DOC_INITIAL_CREATED_BY);
         when(cmisDocument.getPropertyValue(repositoryPropertiesMapper.getId(RepositoryProperties.INITIAL_CREATION_DATE))).thenReturn(GregorianCalendar.from(DOC_INITIAL_CREATION_INSTANT.atZone(ZoneId.of("UTC"))));
 
         Option<ProposalMetadata> proposalMetadata = Option.none();
-        mockStatic(CmisMetadataExtensions.class);
-        when(CmisMetadataExtensions.getProposalMetadataOption(cmisDocument)).thenReturn(proposalMetadata);
+        try (MockedStatic<CmisMetadataExtensions> mocked = Mockito.mockStatic(CmisMetadataExtensions.class)) {
+            mocked.when(() -> CmisMetadataExtensions.getProposalMetadataOption(cmisDocument)).thenReturn(proposalMetadata);
 
-        //make call
-        Proposal proposal = CmisDocumentExtensions.toLeosDocument(cmisDocument, Proposal.class, true, Collections.emptyMap());
+            Proposal proposal = CmisDocumentExtensions.toLeosDocument(cmisDocument, Proposal.class, true, Collections.emptyMap());
 
-        //verify
-        assertThat(proposal, is(notNullValue()));
-        checkLeosDocument(proposal);
-        checkXmlDocument(proposal);
+            assertThat(proposal, is(notNullValue()));
+            checkLeosDocument(proposal);
+            checkXmlDocument(proposal);
 
-        assertThat(proposal.getInitialCreatedBy(), is(DOC_INITIAL_CREATED_BY));
-        assertThat(proposal.getInitialCreationInstant(), is(DOC_INITIAL_CREATION_INSTANT));
-        assertThat(proposal.getMetadata(), is(sameInstance(proposalMetadata)));
+            assertThat(proposal.getInitialCreatedBy(), is(DOC_INITIAL_CREATED_BY));
+            assertThat(proposal.getInitialCreationInstant(), is(DOC_INITIAL_CREATION_INSTANT));
+            assertThat(proposal.getMetadata(), is(sameInstance(proposalMetadata)));
+        }
     }
 
     @Test(expected = IllegalStateException.class)
     public void test_toLeosDocument_IfProposalType_when_IncompatibleTypes() {
-        //setup
         Document cmisDocument = setupLeosDocument(LeosCategory.PROPOSAL);
-
-        //make call
         CmisDocumentExtensions.toLeosDocument(cmisDocument, Annex.class, true, Collections.emptyMap());
     }
 
     @Test
     public void test_toLeosDocument_IfMemorandumType() throws IOException {
-        //setup
         Document cmisDocument = setupLeosDocument(LeosCategory.MEMORANDUM);
         addXmlDocumentProperties(cmisDocument);
         Option<MemorandumMetadata> memorandumMetadata = Option.none();
-        mockStatic(CmisMetadataExtensions.class);
-        when(CmisMetadataExtensions.getMemorandumMetadataOption(cmisDocument)).thenReturn(memorandumMetadata);
+        try (MockedStatic<CmisMetadataExtensions> mocked = Mockito.mockStatic(CmisMetadataExtensions.class)) {
+            mocked.when(() -> CmisMetadataExtensions.getMemorandumMetadataOption(cmisDocument)).thenReturn(memorandumMetadata);
 
-        //make call
-        Memorandum memorandum = CmisDocumentExtensions.toLeosDocument(cmisDocument, Memorandum.class, true, Collections.emptyMap());
+            Memorandum memorandum = CmisDocumentExtensions.toLeosDocument(cmisDocument, Memorandum.class, true, Collections.emptyMap());
 
-        //verify
-        assertThat(memorandum, is(notNullValue()));
-        checkLeosDocument(memorandum);
-        checkXmlDocument(memorandum);
+            assertThat(memorandum, is(notNullValue()));
+            checkLeosDocument(memorandum);
+            checkXmlDocument(memorandum);
 
-        assertThat(memorandum.getMetadata(), is(sameInstance(memorandumMetadata)));
+            assertThat(memorandum.getMetadata(), is(sameInstance(memorandumMetadata)));
+        }
     }
 
     @Test(expected = IllegalStateException.class)
     public void test_toLeosDocument_IfMemorandum_when_IncompatibleTypes() {
-        //setup
         Document cmisDocument = setupLeosDocument(LeosCategory.MEMORANDUM);
-
-        //make call
         CmisDocumentExtensions.toLeosDocument(cmisDocument, Annex.class, true, Collections.emptyMap());
     }
 
     @Test
     public void test_toLeosDocument_IfBillType() throws IOException {
-        //setup
         Document cmisDocument = setupLeosDocument(LeosCategory.BILL);
         addXmlDocumentProperties(cmisDocument);
         Option<BillMetadata> billMetadata = Option.none();
-        mockStatic(CmisMetadataExtensions.class);
-        when(CmisMetadataExtensions.getBillMetadataOption(cmisDocument)).thenReturn(billMetadata);
+        try (MockedStatic<CmisMetadataExtensions> mocked = Mockito.mockStatic(CmisMetadataExtensions.class)) {
+            mocked.when(() -> CmisMetadataExtensions.getBillMetadataOption(cmisDocument)).thenReturn(billMetadata);
 
-        //make call
-        Bill bill = CmisDocumentExtensions.toLeosDocument(cmisDocument, Bill.class, true, Collections.emptyMap());
+            Bill bill = CmisDocumentExtensions.toLeosDocument(cmisDocument, Bill.class, true, Collections.emptyMap());
 
-        //verify
-        assertThat(bill, is(notNullValue()));
-        checkLeosDocument(bill);
-        checkXmlDocument(bill);
+            assertThat(bill, is(notNullValue()));
+            checkLeosDocument(bill);
+            checkXmlDocument(bill);
 
-        assertThat(bill.getMetadata(), is(sameInstance(billMetadata)));
+            assertThat(bill.getMetadata(), is(sameInstance(billMetadata)));
+        }
     }
 
     @Test(expected = IllegalStateException.class)
     public void test_toLeosDocument_IfBill_when_IncompatibleTypes() {
-        //setup
         Document cmisDocument = setupLeosDocument(LeosCategory.BILL);
-
-        //make call
         CmisDocumentExtensions.toLeosDocument(cmisDocument, Annex.class, true, Collections.emptyMap());
     }
 
     @Test
     public void test_toLeosDocument_IfAnnexType() throws IOException {
-        //setup
         Document cmisDocument = setupLeosDocument(LeosCategory.ANNEX);
         addXmlDocumentProperties(cmisDocument);
         Option<AnnexMetadata> annexMetadata = Option.none();
-        mockStatic(CmisMetadataExtensions.class);
-        when(CmisMetadataExtensions.getAnnexMetadataOption(cmisDocument)).thenReturn(annexMetadata);
+        try (MockedStatic<CmisMetadataExtensions> mocked = Mockito.mockStatic(CmisMetadataExtensions.class)) {
+            mocked.when(() -> CmisMetadataExtensions.getAnnexMetadataOption(cmisDocument)).thenReturn(annexMetadata);
 
-        //make call
-        Annex annex = CmisDocumentExtensions.toLeosDocument(cmisDocument, Annex.class, true, Collections.emptyMap());
+            Annex annex = CmisDocumentExtensions.toLeosDocument(cmisDocument, Annex.class, true, Collections.emptyMap());
 
-        //verify
-        assertThat(annex, is(notNullValue()));
-        checkLeosDocument(annex);
-        checkXmlDocument(annex);
+            assertThat(annex, is(notNullValue()));
+            checkLeosDocument(annex);
+            checkXmlDocument(annex);
 
-        assertThat(annex.getMetadata(), is(sameInstance(annexMetadata)));
+            assertThat(annex.getMetadata(), is(sameInstance(annexMetadata)));
+        }
     }
 
     @Test(expected = IllegalStateException.class)
     public void test_toLeosDocument_IfAnnex_when_IncompatibleTypes() {
-        //setup
         Document cmisDocument = setupLeosDocument(LeosCategory.ANNEX);
-
-        //make call
         CmisDocumentExtensions.toLeosDocument(cmisDocument, Memorandum.class, true, Collections.emptyMap());
     }
 
     @Test
     public void test_toLeosDocument_IfMediaDocumentType() throws IOException {
-        //setup
         Document cmisDocument = setupLeosDocument(LeosCategory.MEDIA);
-
-        //make call
         MediaDocument mediaDocument = CmisDocumentExtensions.toLeosDocument(cmisDocument, MediaDocument.class, true, Collections.emptyMap());
-
-        //verify
         assertThat(mediaDocument, is(notNullValue()));
         checkLeosDocument(mediaDocument);
     }
 
     @Test(expected = IllegalStateException.class)
     public void test_toLeosDocument_IfMediaDocument_when_IncompatibleTypes() {
-        //setup
         Document cmisDocument = setupLeosDocument(LeosCategory.MEDIA);
-
-        //make call
         CmisDocumentExtensions.toLeosDocument(cmisDocument, Annex.class, true, Collections.emptyMap());
     }
 
     @Test
     public void test_toLeosDocument_IfConfigDocumentType() throws IOException {
-        //setup
         Document cmisDocument = setupLeosDocument(LeosCategory.CONFIG);
-
-        //make call
         ConfigDocument configDocument = CmisDocumentExtensions.toLeosDocument(cmisDocument, ConfigDocument.class, true, Collections.emptyMap());
-
-        //verify
         assertThat(configDocument, is(notNullValue()));
         checkLeosDocument(configDocument);
     }
 
     @Test(expected = IllegalStateException.class)
     public void test_toLeosDocument_IfConfigDocument_when_IncompatibleTypes() {
-        //setup
         Document cmisDocument = setupLeosDocument(LeosCategory.CONFIG);
-
-        //make call
         CmisDocumentExtensions.toLeosDocument(cmisDocument, Annex.class, true, Collections.emptyMap());
     }
 
     @Test
     public void test_toLeosDocument_IfLegDocumentType() throws IOException {
-        //setup
         Document cmisDocument = setupLeosDocument(LeosCategory.LEG);
         String jobId = "DOCUMENT_JOB_ID";
         when(cmisDocument.getPropertyValue(repositoryPropertiesMapper.getId(RepositoryProperties.JOB_ID))).thenReturn(jobId);
 
-        Instant jobDate = LocalDateTime.of(2019, 05, 28, 23, 30).toInstant(ZoneOffset.UTC);
+        Instant jobDate = LocalDateTime.of(2019, 5, 28, 23, 30).toInstant(ZoneOffset.UTC);
         when(cmisDocument.getPropertyValue(repositoryPropertiesMapper.getId(RepositoryProperties.JOB_DATE))).thenReturn(GregorianCalendar.from(jobDate.atZone(ZoneId.of("UTC"))));
 
         when(cmisDocument.getPropertyValue(repositoryPropertiesMapper.getId(RepositoryProperties.STATUS))).thenReturn(LeosLegStatus.IN_CONSULTATION.name());
@@ -324,10 +273,8 @@ public class CmisDocumentExtensionsTest {
         when(containedDocuments.getValues()).thenReturn(DOC_CONTAINED_DOCUMENTS);
         when(cmisDocument.getProperty(eq(repositoryPropertiesMapper.getId(RepositoryProperties.CONTAINED_DOCUMENTS)))).thenReturn(containedDocuments);
 
-        //make call
         LegDocument legDocument = CmisDocumentExtensions.toLeosDocument(cmisDocument, LegDocument.class, true, Collections.emptyMap());
 
-        //verify
         assertThat(legDocument, is(notNullValue()));
         checkLeosDocument(legDocument);
         assertThat(legDocument.getJobId(), is(jobId));
@@ -339,19 +286,14 @@ public class CmisDocumentExtensionsTest {
 
     @Test(expected = IllegalStateException.class)
     public void test_toLeosDocument_IfLegDocument_when_IncompatibleTypes() {
-        //setup
         Document cmisDocument = setupLeosDocument(LeosCategory.LEG);
-
-        //make call
         CmisDocumentExtensions.toLeosDocument(cmisDocument, Annex.class, true, Collections.emptyMap());
     }
 
     @Test
     public void test_getCreationInstant_IfNull() {
-        //setup
         Document cmisDocument = mock(Document.class);
 
-        //make call
         Instant instant = CmisDocumentExtensions.getCreationInstant(cmisDocument);
 
         assertThat(instant, is(Instant.MIN));
@@ -359,10 +301,8 @@ public class CmisDocumentExtensionsTest {
 
     @Test
     public void test_getLastModificationInstant_IfNull() {
-        //setup
         Document cmisDocument = mock(Document.class);
 
-        //make call
         Instant instant = CmisDocumentExtensions.getLastModificationInstant(cmisDocument);
 
         assertThat(instant, is(Instant.MIN));
@@ -370,10 +310,8 @@ public class CmisDocumentExtensionsTest {
 
     @Test
     public void test_getInitialCreationInstant_IfNull() {
-        //setup
         Document cmisDocument = mock(Document.class);
 
-        //make call
         Instant instant = CmisDocumentExtensions.getInitialCreationInstant(cmisDocument);
 
         assertThat(instant, is(Instant.MIN));
@@ -381,28 +319,24 @@ public class CmisDocumentExtensionsTest {
 
     @Test
     public void test_getInitialCreatedBy_IfInitialCreatedBy_Provided() {
-        //setup
         Document cmisDocument = mock(Document.class);
         when(cmisDocument.getPropertyValue(repositoryPropertiesMapper.getId(RepositoryProperties.INITIAL_CREATED_BY))).thenReturn(DOC_INITIAL_CREATED_BY);
         when(cmisDocument.getCreatedBy()).thenReturn(DOC_CREATED_BY);
 
-        //make call
-        String initialCReatedBy = CmisDocumentExtensions.getInitialCreatedBy(cmisDocument);
+        String initialCreatedBy = CmisDocumentExtensions.getInitialCreatedBy(cmisDocument);
 
-        assertThat(initialCReatedBy, is(DOC_INITIAL_CREATED_BY));
+        assertThat(initialCreatedBy, is(DOC_INITIAL_CREATED_BY));
     }
 
     @Test
     public void test_getInitialCreatedBy_IfInitialCreatedBy_Null() {
-        //setup
         Document cmisDocument = mock(Document.class);
         when(cmisDocument.getPropertyValue(repositoryPropertiesMapper.getId(RepositoryProperties.INITIAL_CREATED_BY))).thenReturn(null);
         when(cmisDocument.getCreatedBy()).thenReturn(DOC_CREATED_BY);
 
-        //make call
-        String initialCReatedBy = CmisDocumentExtensions.getInitialCreatedBy(cmisDocument);
+        String initialCreatedBy = CmisDocumentExtensions.getInitialCreatedBy(cmisDocument);
 
-        assertThat(initialCReatedBy, is(DOC_CREATED_BY));
+        assertThat(initialCreatedBy, is(DOC_CREATED_BY));
     }
 
     private void checkLeosDocument(LeosDocument leosDocument) throws IOException {
@@ -468,5 +402,4 @@ public class CmisDocumentExtensionsTest {
         when(milestoneProperty.getValues()).thenReturn(DOC_MILESTONE_COMMENTS);
         when(cmisDocument.getProperty(eq(repositoryPropertiesMapper.getId(RepositoryProperties.MILESTONE_COMMENTS)))).thenReturn(milestoneProperty);
     }
-
 }

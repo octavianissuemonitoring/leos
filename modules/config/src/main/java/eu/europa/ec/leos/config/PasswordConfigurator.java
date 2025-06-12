@@ -17,21 +17,38 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.BeanInitializationException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
 
 import java.io.IOException;
 import java.util.Properties;
 
+@Configuration
 public class PasswordConfigurator extends PropertySourcesPlaceholderConfigurer implements BeanFactoryPostProcessor {
 
     private static final Properties PROPERTIES = new Properties();
     private static final Logger LOG = LoggerFactory.getLogger(PasswordConfigurator.class);
 
+    @Value("classpath:config.properties")
+    public void setLocation(Resource location) {
+        super.setLocation(location);
+    }
+
+    @Value("@null")
+    public void setNullValue(String nullValue) {
+        super.setNullValue(nullValue);
+    }
+
     @Override
     public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) throws BeansException {
         try {
+            Resource resource = new ClassPathResource("config.properties");
+            super.setLocation(resource);
             this.loadProperties(PROPERTIES);
         } catch (IOException e) {
             LOG.error("Could not load property file. Error: {}", e.getMessage());

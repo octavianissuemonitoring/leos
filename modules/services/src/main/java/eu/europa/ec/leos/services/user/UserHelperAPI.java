@@ -51,7 +51,7 @@ public class UserHelperAPI {
         if(user == null)
         {
             //If we don't find the user we return an instance of the user tagged as unavailable.
-            user = new User(RandomUtils.nextLong(), login, messageHelper.getMessage("collection.caption.unavailable.user",login), null, "", null);
+            user = new User(RandomUtils.nextLong(), login, null, messageHelper.getMessage("collection.caption.unavailable.user",login), null, "", null);
         }
         return user;
     }

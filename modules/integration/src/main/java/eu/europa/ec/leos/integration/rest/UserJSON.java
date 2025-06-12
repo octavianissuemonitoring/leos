@@ -20,18 +20,19 @@ import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.SecurityUser;
 import org.apache.commons.lang3.StringUtils;
 
+import java.io.Serializable;
 import java.util.List;
 
-public class UserJSON extends User implements SecurityUser {
+public class UserJSON extends User implements SecurityUser, Serializable {
 
     private String lastName;
     private String firstName;
     private List<String> roles;
 
     @JsonCreator
-    public UserJSON(@JsonProperty("login") String login, @JsonProperty("perId") Long perId, @JsonProperty("firstName") String firstName, @JsonProperty("lastName") String lastName,
+    public UserJSON(@JsonProperty("login") String login, @JsonProperty("password") String password, @JsonProperty("perId") Long perId, @JsonProperty("firstName") String firstName, @JsonProperty("lastName") String lastName,
             @JsonProperty("entities") List<Entity> entities, @JsonProperty("email") String email, @JsonProperty("roles") List<String> roles) {
-        super(perId, login, StringUtils.isEmpty(lastName) ? firstName : lastName + " " + firstName, entities, email, roles);
+        super(perId, login, password, StringUtils.isEmpty(lastName) ? firstName : lastName + " " + firstName, entities, email, roles);
 
         this.lastName = lastName;
         this.firstName = firstName;

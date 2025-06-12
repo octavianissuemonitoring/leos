@@ -59,14 +59,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import static eu.europa.ec.leos.services.support.XmlHelper.encodeParam;
 
 @RestController
-@RequestMapping("/secured/bill/")
+@RequestMapping("/api/secured/bill/")
 public class BillController {
 
     private static final Logger LOG = LoggerFactory.getLogger(BillController.class);

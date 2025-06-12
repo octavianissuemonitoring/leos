@@ -101,9 +101,6 @@ public class MergeContributionServiceTest extends NumberServiceTest {
     @Mock
     private SecurityContext securityContext;
 
-    @InjectMocks
-    protected MessageHelper messageHelper = Mockito.spy(getMessageHelper());
-
     @Mock
     private RepositoryPropertiesMapper repositoryPropertiesMapper;
 

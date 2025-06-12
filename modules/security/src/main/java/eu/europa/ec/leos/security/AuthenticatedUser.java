@@ -29,9 +29,15 @@ public class AuthenticatedUser extends User implements UserDetails {
 
     // In this class, authorities in only extra attribute and others are hardcoded.
     private Set<GrantedAuthority> authorities;
+    private String password;
+
+    public AuthenticatedUser(User user, String password) {
+        super(user.getId(), user.getLogin(), user.getPassword(), user.getName(), user.getEntities(), user.getEmail(), user.getRoles());
+        this.password = password;
+    }
 
     public AuthenticatedUser(User user) {
-        super(user.getId(), user.getLogin(), user.getName(), user.getEntities(), user.getEmail(), user.getRoles());
+        this(user, null);
     }
 
     @Override
@@ -45,7 +51,7 @@ public class AuthenticatedUser extends User implements UserDetails {
 
     @Override
     public String getPassword() {
-        return null;
+        return password;
     }
 
     @Override

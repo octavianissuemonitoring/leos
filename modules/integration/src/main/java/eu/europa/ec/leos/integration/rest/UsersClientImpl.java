@@ -31,7 +31,7 @@ import org.springframework.web.client.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
 @Component
-class UsersClientImpl implements UsersProvider {
+public class UsersClientImpl implements UsersProvider {
     private static final String SEARCH_KEY_MUST_NOT_BE_NULL = "Search Key must not be null!";
     private static final String SEARCH_KEY = "searchKey";
     private static final Logger LOG = LoggerFactory.getLogger(UsersClientImpl.class);

@@ -35,7 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping(value = "/secured")
+@RequestMapping(value = "/api/secured")
 public class WorkspaceApiController {
 
     private static final Logger LOG = LoggerFactory.getLogger(WorkspaceApiController.class);

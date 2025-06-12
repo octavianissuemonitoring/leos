@@ -18,7 +18,7 @@ import static org.junit.Assert.assertEquals;
 public class DivisionTypesTest extends TableOfXmlContentProcessorTest {
 
     @InjectMocks
-    private TableOfContentProcessor tableOfContentProcessor = Mockito.spy(new TableOfContentProcessorImpl());
+    private TableOfContentProcessor tableOfContentProcessor = new TableOfContentProcessorImpl();
     @InjectMocks
     protected XmlContentProcessor xmlContentProcessor = Mockito.spy(new XmlContentProcessorMandate());
 

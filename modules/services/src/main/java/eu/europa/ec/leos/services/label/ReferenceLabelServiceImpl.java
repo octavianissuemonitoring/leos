@@ -39,7 +39,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.context.annotation.ScopedProxyMode;
 import org.w3c.dom.Node;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -232,7 +232,7 @@ abstract class ReferenceLabelServiceImpl implements ReferenceLabelService {
      * Reads the docType from the XML. Options: Regulation, Decision, Directive, Annex, etc.
      * In case of an Annex, check if there is more than one annex, and in that case append the annex index.
      */
-    @Cacheable(value = "referenceLabelTargetDocumentTypeCache", key = "#targetDocumentRef")
+    @Cacheable(value = "referenceLabelTargetDocumentTypeCache", key = "#p0")
     public String getTargetDocumentType(String targetDocumentRef, Node node) {
         String docType = getDocType(node);
         if (ANNEX.equals(docType)) {

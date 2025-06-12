@@ -81,126 +81,22 @@
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
         </dependency>
-        <dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>jul-to-slf4j</artifactId>
-            <scope>compile</scope>
-            <optional>true</optional>
-        </dependency>
+<!--        <dependency>-->
+<!--            <groupId>org.slf4j</groupId>-->
+<!--            <artifactId>jul-to-slf4j</artifactId>-->
+<!--            <scope>compile</scope>-->
+<!--            <optional>true</optional>-->
+<!--        </dependency>-->
         <!-- Spring framework -->
         <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-core</artifactId>
-            <exclusions>
-                <exclusion>
-                    <artifactId>commons-logging</artifactId>
-                    <groupId>commons-logging</groupId>
-                </exclusion>
-            </exclusions>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-beans</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-context</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-web</artifactId>
-            <scope>compile</scope>
-        </dependency>
-        <!-- Vaadin framework -->
-        <dependency>
-            <groupId>com.vaadin</groupId>
-            <artifactId>vaadin-server</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.vaadin</groupId>
-            <artifactId>vaadin-shared</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.vaadin</groupId>
-            <artifactId>vaadin-client</artifactId>
-            <exclusions>
-                <exclusion>
-                    <groupId>javax.validation</groupId>
-                    <artifactId>validation-api</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-        <dependency>
-            <groupId>javax.validation</groupId>
-            <artifactId>validation-api</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.vaadin</groupId>
-            <artifactId>vaadin-themes</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.vaadin</groupId>
-            <artifactId>vaadin-sass-compiler</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.vaadin</groupId>
-            <artifactId>vaadin-spring</artifactId>
-        </dependency>
-        <!-- Vaadin 7 compatibility packages -->
-        <dependency>
-            <groupId>com.vaadin</groupId>
-            <artifactId>vaadin-compatibility-server</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.vaadin</groupId>
-            <artifactId>vaadin-compatibility-shared</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.vaadin</groupId>
-            <artifactId>vaadin-compatibility-client</artifactId>
-        </dependency>
-        <!-- Vaadin add-ons -->
-        <dependency>
-            <groupId>org.vaadin.addon</groupId>
-            <artifactId>confirmdialog</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>de.datenhahn.vaadin</groupId>
-            <artifactId>componentrenderer</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.vaadin.addon</groupId>
-            <artifactId>vaadin-onoffswitch</artifactId>
-        </dependency>
-        <dependency>
-           <groupId>org.vaadin.anna</groupId>
-           <artifactId>dndscroll</artifactId>
-        </dependency>
-        <dependency>
-           <groupId>org.vaadin.teemusa</groupId>
-           <artifactId>gridextensionpack</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.vaadin.addons</groupId>
-            <artifactId>vaadin-sliderpanel</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.vaadin.addons</groupId>
-            <artifactId>autocomplete</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.vaadin.olli</groupId>
-            <artifactId>v8-client-storage</artifactId>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
         </dependency>
         <!-- Libraries -->
-        <dependency>
-            <groupId>javax.servlet</groupId>
-            <artifactId>javax.servlet-api</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>javax.inject</groupId>
-            <artifactId>javax.inject</artifactId>
-        </dependency>
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-lang3</artifactId>
@@ -222,8 +118,8 @@
 		    <artifactId>commons-text</artifactId>
 		</dependency>
         <dependency>
-            <groupId>org.vaadin</groupId>
-            <artifactId>simplefiledownloader</artifactId>
+            <groupId>jakarta.xml.ws</groupId>
+            <artifactId>jakarta.xml.ws-api</artifactId>
         </dependency>
     </dependencies>
 
@@ -294,48 +190,45 @@
                 </executions>
             </plugin>
             <!-- VAADIN -->
-            <plugin>
-                <groupId>com.vaadin</groupId>
-                <artifactId>vaadin-maven-plugin</artifactId>
-                <configuration>
-                    <extraJvmArgs>-Xmx1G -Xss1024k</extraJvmArgs>
-                    <noServer>true</noServer>
-                    <draftCompile>${project.vaadin.draftCompile}</draftCompile>
-                    <persistentunitcache>false</persistentunitcache>
-                    <style>OBF</style>
-                    <webappDirectory>${basedir}/target/classes/VAADIN/widgetsets</webappDirectory>
-                    <compileReport>false</compileReport>
-                    <strict>true</strict>
-                </configuration>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>resources</goal>
-                            <goal>update-theme</goal>
-                            <goal>compile-theme</goal>
-                            <goal>update-widgetset</goal>
-                            <goal>compile</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-jar-plugin</artifactId>
-                <configuration>
-                    <archive>
-                        <manifestEntries>
-                            <Vaadin-Package-Version>1</Vaadin-Package-Version>
-                            <Vaadin-Widgetsets>eu.europa.ec.leos.ui.LeosWidgetSet</Vaadin-Widgetsets>
-                        </manifestEntries>
-                    </archive>
-                    <!-- Exclude some unnecessary files generated by the GWT compiler. -->
-                    <excludes>
-                        <exclude>VAADIN/gwt-unitCache/**</exclude>
-                        <exclude>VAADIN/widgetsets/WEB-INF/**</exclude>
-                    </excludes>
-                </configuration>
-            </plugin>
+<!--            <plugin>-->
+<!--                <groupId>com.vaadin</groupId>-->
+<!--                <artifactId>vaadin-maven-plugin</artifactId>-->
+<!--                <configuration>-->
+<!--                    <extraJvmArgs>-Xmx1G -Xss1024k</extraJvmArgs>-->
+<!--                    <noServer>true</noServer>-->
+<!--                    <draftCompile>${project.vaadin.draftCompile}</draftCompile>-->
+<!--                    <persistentunitcache>false</persistentunitcache>-->
+<!--                    <style>OBF</style>-->
+<!--                    <webappDirectory>${basedir}/target/classes/VAADIN/widgetsets</webappDirectory>-->
+<!--                    <compileReport>false</compileReport>-->
+<!--                    <strict>true</strict>-->
+<!--                </configuration>-->
+<!--                <executions>-->
+<!--                    <execution>-->
+<!--                        <goals>-->
+<!--                            <goal>prepare-frontend</goal>-->
+<!--                            <goal>build-frontend</goal>-->
+<!--                        </goals>-->
+<!--                    </execution>-->
+<!--                </executions>-->
+<!--            </plugin>-->
+<!--            <plugin>-->
+<!--                <groupId>org.apache.maven.plugins</groupId>-->
+<!--                <artifactId>maven-jar-plugin</artifactId>-->
+<!--                <configuration>-->
+<!--                    <archive>-->
+<!--                        <manifestEntries>-->
+<!--                            <Vaadin-Package-Version>1</Vaadin-Package-Version>-->
+<!--                            <Vaadin-Widgetsets>eu.europa.ec.leos.ui.LeosWidgetSet</Vaadin-Widgetsets>-->
+<!--                        </manifestEntries>-->
+<!--                    </archive>-->
+<!--                    &lt;!&ndash; Exclude some unnecessary files generated by the GWT compiler. &ndash;&gt;-->
+<!--                    <excludes>-->
+<!--                        <exclude>VAADIN/gwt-unitCache/**</exclude>-->
+<!--                        <exclude>VAADIN/widgetsets/WEB-INF/**</exclude>-->
+<!--                    </excludes>-->
+<!--                </configuration>-->
+<!--            </plugin>-->
             <plugin>
                 <groupId>nl.geodienstencentrum.maven</groupId>
                 <artifactId>sass-maven-plugin</artifactId>

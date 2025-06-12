@@ -109,7 +109,7 @@ public class Document implements Serializable {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private DocumentCategories categoryId;
 
-    @Column(name = "CATEGORY_CODE", nullable = false, length = 20)
+    @Column(name = "CATEGORY_CODE", nullable = false, length = 25)
     private String categoryCode;
 
     public Document() {

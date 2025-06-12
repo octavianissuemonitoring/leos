@@ -59,6 +59,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -78,9 +79,9 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.w3c.dom.Document;
 
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -101,7 +102,7 @@ import static eu.europa.ec.leos.services.support.XmlHelper.encodeParam;
 import static eu.europa.ec.leos.services.support.XmlHelper.validatePath;
 
 @RestController
-@RequestMapping
+@RequestMapping("/api")
 public class LeosApiController {
     private static final Logger LOG = LoggerFactory.getLogger(LeosApiController.class);
     private static final String ERROR_OCCURRED_WHILE_GETTING_DOCUMENT = "Error occurred while getting document ";
@@ -142,7 +143,7 @@ public class LeosApiController {
     public LeosApiController(LegService legService, WorkspaceService workspaceService, TokenService tokenService,
                              TransformationService transformationService, ContentComparatorService comparatorService,
                              EventBus leosApplicationEventBus, ExportService exportService,
-                             CreateCollectionService createCollectionService, Properties applicationProperties,
+                             CreateCollectionService createCollectionService, @Qualifier("applicationProperties") Properties applicationProperties,
                              ExportPackageService exportPackageService, ApiService apiService, ConfigService configService,
                              SecurityContext securityContext, UserService userService, CoEditionInfoHandler coEditionInfoHandler) {
         this.legService = legService;
@@ -537,7 +538,7 @@ public class LeosApiController {
 
     @RequestMapping(value = "/secured/proposals/{proposalRef}", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<Object> getProposalDetails(@PathVariable String proposalRef) {
+    public ResponseEntity<Object> getProposalDetails(@PathVariable("proposalRef") String proposalRef) {
         proposalRef = encodeParam(proposalRef);
         String userId = securityContext.getUser().getLogin();
         Optional<DocumentVO> requestedProposal = apiService.getProposalDetails(proposalRef, userId);

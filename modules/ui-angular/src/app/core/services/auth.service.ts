@@ -250,6 +250,7 @@ export class AuthService implements OnDestroy {
    */
   private renewAccessToken() {
     const headers = {};
+    console.log()
     if (process.env.NG_APP_REFRESH_TOKEN) {
       headers['grant-type'] = 'jwt-bearer';
       headers['assertion'] = process.env.NG_APP_REFRESH_TOKEN;
@@ -303,6 +304,7 @@ export class AuthService implements OnDestroy {
     this.monitorExpirySub?.unsubscribe();
     if (requestError.status === 403) {
       setTimeout(() => {
+        console.log('AQUI');
         this.showExpiredTokenPopup();
       });
     } else if (requestError.status >= 400) {

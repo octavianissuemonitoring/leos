@@ -25,7 +25,7 @@
 
     <!-- This would generate a warning but it is needed to generate different artifact for cn/os/ec till we find a better way-->
     <artifactId>leos-web-${leos.build.instance}</artifactId>
-    <packaging>war</packaging>
+    <packaging>jar</packaging>
 
     <name>Web</name>
 
@@ -37,6 +37,14 @@
     </properties>
 
     <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
         <!-- Leos modules -->
         <dependency>
             <groupId>eu.europa.ec.leos.pilot</groupId>
@@ -194,69 +202,30 @@
                     </execution>
                 </executions>
             </plugin>
-
-            <!-- WAR -->
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-war-plugin</artifactId>
-                <configuration>
-                    <webResources>
-                        <resource>
-                            <filtering>true</filtering>
-                            <directory>src/main/webapp/WEB-INF</directory>
-                            <includes>
-                                <include>weblogic.xml</include>
-                                <include>dispatcher-servlet.xml</include>
-                            </includes>
-                            <targetPath>WEB-INF</targetPath>
-                        </resource>
-                        <resource>
-                            <filtering>true</filtering>
-                            <directory>${leos.web.descriptor.folder}</directory>
-                            <includes>
-                                <include>web.xml</include>
-                            </includes>
-                            <targetPath>WEB-INF</targetPath>
-                        </resource>
-                    </webResources>
-                    <overlays>
-                        <overlay>
-                            <!-- empty overlay represents the current build -->
-                        </overlay>
-                    </overlays>
-                </configuration>
-            </plugin>
-
-            <!-- JETTY -->
-            <plugin>
-                <groupId>org.eclipse.jetty</groupId>
-                <artifactId>jetty-maven-plugin</artifactId>
-                <configuration>
-                    <httpConnector>
-                        <port>8080</port>
-                    </httpConnector>
-                    <jettyXml>src/etc/jetty/jetty.xml</jettyXml>
-                    <contextXml>src/etc/jetty/jetty-context.xml</contextXml>
-                    <webApp>
-                        <contextPath>/${leos.web.context.path}</contextPath>
-                        <extraClasspath>../config/target/generated-config</extraClasspath>
-                        <descriptor>target/${project.build.finalName}/WEB-INF/web.xml</descriptor>
-                    </webApp>
-                    <war>target/${project.build.finalName}</war>
-                </configuration>
-            </plugin>
-
-            <!-- TOMCAT -->
-            <plugin>
-                <groupId>org.apache.tomcat.maven</groupId>
-                <artifactId>tomcat7-maven-plugin</artifactId>
-                <configuration>
-                    <path>/${leos.web.context.path}</path>
-                    <server>leosServer</server>
-                    <contextFile>src/etc/tomcat/context.xml</contextFile>
-                    <tomcatUsers>src/etc/tomcat/tomcat-users.xml</tomcatUsers>
-                    <additionalClasspathDirs>../config/target/generated-config</additionalClasspathDirs>
-                </configuration>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>3.3.1</version>
+                <executions>
+                    <execution>
+                        <id>copy-leos-config-to-classes</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>../config/target/generated-config</directory>
+                                    <includes>
+                                        <include>**/*</include>
+                                    </includes>
+                                    <filtering>false</filtering>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
         <extensions>

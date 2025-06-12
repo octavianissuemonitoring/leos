@@ -52,7 +52,7 @@ public class UserServiceImplTest extends LeosTest {
         String userId = "smithj";
         List<String> roles= new ArrayList<String>();
         roles.add("ADMIN");
-        User user1 = new User(1l, user1Login, user1LastName + " " + user1FirstName, entities, user1Mail,roles);
+        User user1 = new User(1l, user1Login, null, user1LastName + " " + user1FirstName, entities, user1Mail,roles);
 
         when(usersClient.getUserByLogin(userId)).thenReturn(user1);
 
@@ -86,8 +86,8 @@ public class UserServiceImplTest extends LeosTest {
         String searchKey = "smith";
 
         String key = searchKey;
-        UserJSON user1 = new UserJSON(user1Login, 1l, user1FirstName, user1LastName, entities, user1Mail, user1Roles);
-        UserJSON user2 = new UserJSON(user2Login, 0l, user2FirstName, user2LastName, entities, user2Mail, user2Roles);
+        UserJSON user1 = new UserJSON(user1Login, null,  1l, user1FirstName, user1LastName, entities, user1Mail, user1Roles);
+        UserJSON user2 = new UserJSON(user2Login, null,  0l, user2FirstName, user2LastName, entities, user2Mail, user2Roles);
 
         List<UserJSON> users = new ArrayList<UserJSON>();
         users.add(user1);

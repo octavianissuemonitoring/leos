@@ -54,7 +54,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
@@ -62,7 +62,7 @@ import static eu.europa.ec.leos.services.support.XmlHelper.encodeParam;
 
 
 @RestController
-@RequestMapping("/secured/coverPage/")
+@RequestMapping("/api/secured/coverPage/")
 public class CoverPageController {
     private static final Logger LOG = LoggerFactory.getLogger(CoverPageController.class);
     private static final String ERROR_OCCURED_WHILE_GETTING_ANEX_ELEMENT = "Error occured while getting anex element - ";

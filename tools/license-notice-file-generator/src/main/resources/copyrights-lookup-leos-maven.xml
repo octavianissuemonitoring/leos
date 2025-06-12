@@ -308,16 +308,6 @@
         <copyright>Copyright 2001-2022 The Jaxen Project</copyright>
     </artifact>
     <artifact>
-        <groupId>javax.validation</groupId>
-        <artifactId>validation-api</artifactId>
-        <version>1.1.0.Final</version>
-        <url>http://beanvalidation.org</url>
-        <license>
-            <name>The Apache Software License, Version 2.0</name>
-        </license>
-        <copyright>Copyright © Red Hat, Inc.</copyright>
-    </artifact>
-    <artifact>
         <groupId>jakarta.jms</groupId>
         <artifactId>jakarta.jms-api</artifactId>
         <version>2.0.3</version>
@@ -348,16 +338,6 @@
             <name>Apache License 2.0</name>
         </license>
         <copyright>Copyright 2012 The Netty Project</copyright>
-    </artifact>
-    <artifact>
-        <groupId>org.springframework</groupId>
-        <artifactId>spring-expression</artifactId>
-        <version>5.3.19</version>
-        <url>https://github.com/spring-projects/spring-framework</url>
-        <license>
-            <name>Apache License, Version 2.0</name>
-        </license>
-        <copyright>Copyright (c) 2012-2022 Pivotal, Inc.</copyright>
     </artifact>
 
     <artifact>
@@ -437,17 +417,6 @@
             <name>Apache License 2.0</name>
         </license>
         <copyright>datenhahn</copyright>
-    </artifact>
-
-    <artifact>
-        <groupId>javax.inject</groupId>
-        <artifactId>javax.inject</artifactId>
-        <version>1</version>
-        <url>https://code.google.com/archive/p/atinject/</url>
-        <license>
-            <name>The Apache Software License, Version 2.0</name>
-        </license>
-        <copyright>Copyright (C) 2009 The JSR-330 Expert Group</copyright>
     </artifact>
 
     <artifact>

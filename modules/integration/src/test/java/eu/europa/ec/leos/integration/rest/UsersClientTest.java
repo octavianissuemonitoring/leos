@@ -76,8 +76,8 @@ public class UsersClientTest extends LeosTest{
         
         List<String> roles = new ArrayList<>();
 
-        UserJSON user1 = new UserJSON(user1Login, 1l, user1FirstName, user1LastName, entities, user1Mail, roles);
-        UserJSON user2 = new UserJSON(user2Login, 0l, user2FirstName, user2LastName, entities, user2Mail, roles);
+        UserJSON user1 = new UserJSON(user1Login, null, 1l, user1FirstName, user1LastName, entities, user1Mail, roles);
+        UserJSON user2 = new UserJSON(user2Login, null, 0l, user2FirstName, user2LastName, entities, user2Mail, roles);
 
         List<UserJSON> users = new ArrayList<UserJSON>();
         users.add(user1);
@@ -122,7 +122,7 @@ public class UsersClientTest extends LeosTest{
 
         List<String> roles = new ArrayList<>();
         
-        UserJSON user1 = new UserJSON(user1Login, 1l, user1FirstName, user1LastName, entities, user1Mail, roles);
+        UserJSON user1 = new UserJSON(user1Login, null, 1l, user1FirstName, user1LastName, entities, user1Mail, roles);
 
         String uri = testServerUrl + "/users/{userId}";
 

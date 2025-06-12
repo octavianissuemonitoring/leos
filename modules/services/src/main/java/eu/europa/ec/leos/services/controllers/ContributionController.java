@@ -21,14 +21,14 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.util.List;
 
 import static eu.europa.ec.leos.services.support.XmlHelper.encodeParam;
 
 @RestController
-@RequestMapping(path = "/secured/contribution")
+@RequestMapping(path = "/api/secured/contribution")
 public class ContributionController {
 
     private static final Logger LOG = LoggerFactory.getLogger(ContributionController.class);

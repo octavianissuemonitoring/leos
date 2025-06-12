@@ -24,6 +24,8 @@ public class User implements Serializable {
 
     private String login;
 
+    private String password;
+
     private String name;
 
     private List<Entity> entities;
@@ -34,9 +36,10 @@ public class User implements Serializable {
 
     private Entity connectedEntity;
 
-    public User(Long id, String login, String name, List<Entity> entities, String email, List<String> roles) {
+    public User(Long id, String login, String password, String name, List<Entity> entities, String email, List<String> roles) {
         this.id = id;
         this.login = login;
+        this.password = password;
         this.name = name;
         this.entities = entities;
         this.email = email;
@@ -54,6 +57,8 @@ public class User implements Serializable {
     public String getLogin() {
         return login;
     }
+
+    public String getPassword() {return password;}
 
     public String getName() {
         return name;

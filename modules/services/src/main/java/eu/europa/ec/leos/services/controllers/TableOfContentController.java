@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 
 @RestController
-@RequestMapping("/secured/toc/")
+@RequestMapping("/api/secured/toc/")
 public class TableOfContentController {
     private static final Logger LOG = LoggerFactory.getLogger(TableOfContentController.class);
 

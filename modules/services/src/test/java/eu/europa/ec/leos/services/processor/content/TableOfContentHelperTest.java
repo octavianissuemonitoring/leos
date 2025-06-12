@@ -33,7 +33,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 
-import javax.inject.Provider;
+import jakarta.inject.Provider;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -130,7 +130,7 @@ public class TableOfContentHelperTest extends LeosTest {
         when(structureContext.getNumberingConfigs()).thenReturn(numberingConfigs);
         when(structureContext.getTocRules()).thenReturn(tocRules);
 
-        User user = new User(new Long(3), "demo", "demo", Arrays.asList(new Entity("7", "DGT.R.3", "DGT")), "demo@mail.com", Arrays.asList("SUPPORT", "USER"));
+        User user = new User(new Long(3), "demo", null,  "demo", Arrays.asList(new Entity("7", "DGT.R.3", "DGT")), "demo@mail.com", Arrays.asList("SUPPORT", "USER"));
         AuthenticatedUser authenticatedUser = new AuthenticatedUser(user);
         when(userDetails.getUsername()).thenReturn("demo");
         when(authentication.getPrincipal()).thenReturn(authenticatedUser);

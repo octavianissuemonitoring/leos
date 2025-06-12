@@ -40,6 +40,6 @@ public class CollaboratorUtilsTest {
         return new Collaborator(login, "OWNER", entity, systemClientId);
     }
     private static User getUser(String login) {
-        return new User(1L,login, login, null, null, null);
+        return new User(1L,login, null, login, null, null, null);
     }
 }

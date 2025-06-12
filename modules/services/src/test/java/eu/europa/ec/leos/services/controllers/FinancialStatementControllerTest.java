@@ -11,20 +11,20 @@ import eu.europa.ec.leos.services.dto.response.VersionInfoVO;
 import eu.europa.ec.leos.services.response.DocumentConfigResponse;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import eu.europa.ec.leos.vo.structure.TocItem;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class FinancialStatementControllerTest {
 
     @Mock
@@ -39,27 +39,27 @@ public class FinancialStatementControllerTest {
     private FinancialStatementController financialStatementController;
 
     @Test
-    public void getDocumentByRef() {
+    void getDocumentByRef() {
         final String TEST_DOC_REF = "testDocRef";
         final String TEST_PROPOSAL_REF = "testProposalRef";
         final String TEST_XML = "testXml";
         final VersionInfoVO TEST_VERSION_INFO = new VersionInfoVO(null, null, null, null, null);
 
         Mockito.when(this.genericDocumentApiService.getDocumentByRef(Mockito.anyString()))
-                .thenReturn(new DocumentViewResponse(TEST_PROPOSAL_REF,TEST_XML,TEST_VERSION_INFO, null, null));
+                .thenReturn(new DocumentViewResponse(TEST_PROPOSAL_REF, TEST_XML, TEST_VERSION_INFO, null, null));
 
         DocumentViewResponse response = this.financialStatementController.getDocumentByRef(TEST_DOC_REF);
 
-        Assert.assertNotNull(response);
-        Assert.assertEquals(TEST_PROPOSAL_REF, response.getProposalRef());
-        Assert.assertEquals(TEST_XML, response.getEditableXml());
-        Assert.assertEquals(TEST_VERSION_INFO, response.getVersionInfoVO());
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(TEST_PROPOSAL_REF, response.getProposalRef());
+        Assertions.assertEquals(TEST_XML, response.getEditableXml());
+        Assertions.assertEquals(TEST_VERSION_INFO, response.getVersionInfoVO());
 
-        Mockito.spy(this.genericDocumentApiService).getDocumentByRef(Mockito.eq(TEST_DOC_REF));
+        Mockito.verify(this.genericDocumentApiService).getDocumentByRef(Mockito.eq(TEST_DOC_REF));
     }
 
     @Test
-    public void getToc() {
+    void getToc() {
         final String TEST_DOC_REF = "testDocRef";
         final TocMode TEST_TOC_MODE = TocMode.SIMPLIFIED;
 
@@ -68,14 +68,14 @@ public class FinancialStatementControllerTest {
 
         List<TableOfContentItemVO> response = this.financialStatementController.getToc(TEST_DOC_REF, TEST_TOC_MODE);
 
-        Assert.assertNotNull(response);
-        Assert.assertTrue(response.isEmpty());
+        Assertions.assertNotNull(response);
+        Assertions.assertTrue(response.isEmpty());
 
-        Mockito.spy(this.genericDocumentTocApiService).getTableOfContent(Mockito.eq(TEST_DOC_REF), Mockito.eq(TEST_TOC_MODE));
+        Mockito.verify(this.genericDocumentTocApiService).getTableOfContent(Mockito.eq(TEST_DOC_REF), Mockito.eq(TEST_TOC_MODE));
     }
 
     @Test
-    public void getTocItems() {
+    void getTocItems() {
         final String TEST_DOC_REF = "testDocRef";
 
         Mockito.when(this.genericDocumentApiService.getTocItems(Mockito.anyString()))
@@ -83,14 +83,14 @@ public class FinancialStatementControllerTest {
 
         List<TocItem> response = this.financialStatementController.getTocItems(TEST_DOC_REF);
 
-        Assert.assertNotNull(response);
-        Assert.assertTrue(response.isEmpty());
+        Assertions.assertNotNull(response);
+        Assertions.assertTrue(response.isEmpty());
 
-        Mockito.spy(this.genericDocumentApiService).getTocItems(Mockito.eq(TEST_DOC_REF));
+        Mockito.verify(this.genericDocumentApiService).getTocItems(Mockito.eq(TEST_DOC_REF));
     }
 
     @Test
-    public void getVersionData() {
+    void getVersionData() {
         final String TEST_DOC_REF = "testDocRef";
 
         Mockito.when(this.genericDocumentApiService.getMajorVersionsData(Mockito.anyString(), Mockito.eq(0), Mockito.eq(9999)))
@@ -98,16 +98,16 @@ public class FinancialStatementControllerTest {
 
         List<VersionVO> response = this.financialStatementController.getMajorVersionsData(TEST_DOC_REF, 0, 9999);
 
-        Assert.assertNotNull(response);
-        Assert.assertTrue(response.isEmpty());
+        Assertions.assertNotNull(response);
+        Assertions.assertTrue(response.isEmpty());
 
-        Mockito.spy(this.genericDocumentApiService).getMajorVersionsData(Mockito.eq(TEST_DOC_REF), Mockito.eq(0), Mockito.eq(9999));
+        Mockito.verify(this.genericDocumentApiService).getMajorVersionsData(Mockito.eq(TEST_DOC_REF), Mockito.eq(0), Mockito.eq(9999));
     }
 
     @Test
-    public void getDocumentConfig() {
+    void getDocumentConfig() {
         final String TEST_DOC_REF = "testDocRef";
-        ProposalMetadata proposalMetadata= new ProposalMetadata("", "REGULATION for EC", "",
+        ProposalMetadata proposalMetadata = new ProposalMetadata("", "REGULATION for EC", "",
                 "PR-00.xml", "EN", "", "proposal-id", "", "0.1.0", false);
         final DocumentConfigResponse TEST_RESPONSE = new DocumentConfigResponse(
                 new ArrayList<>(),
@@ -122,7 +122,7 @@ public class FinancialStatementControllerTest {
                 new HashMap<>(),
                 false,
                 false,
-                false, "latin", "en",null, null);
+                false, "latin", "en", null, null);
 
         Mockito.when(this.financialStatementApiService.getDocumentConfig(Mockito.anyString(), Mockito.anyString())).thenReturn(TEST_RESPONSE);
 
@@ -130,14 +130,16 @@ public class FinancialStatementControllerTest {
 
         DocumentConfigResponse response = this.financialStatementController.getDocumentConfig(TEST_DOC_REF, this.request);
 
-        Assert.assertNotNull(response);
-        Assert.assertEquals(TEST_RESPONSE, response);
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(TEST_RESPONSE, response);
 
-        Mockito.spy(this.genericDocumentApiService).getTocItems(Mockito.eq(TEST_DOC_REF));
+        // This verification was originally Mockito.spy, which is generally not needed for
+        // verifying interactions on mocks. We'll verify the actual interaction that happens.
+        Mockito.verify(this.financialStatementApiService).getDocumentConfig(Mockito.eq(TEST_DOC_REF), Mockito.anyString());
     }
 
     @Test
-    public void getRecentChanges() {
+    void getRecentChanges() {
         final String TEST_DOC_REF = "testDocRef";
 
         Mockito.when(this.genericDocumentApiService.getRecentMinorVersions(Mockito.anyString(), Mockito.eq(0), Mockito.eq(Integer.MAX_VALUE)))
@@ -145,9 +147,9 @@ public class FinancialStatementControllerTest {
 
         List<VersionVO> response = this.financialStatementController.getRecentChanges(TEST_DOC_REF, 0, Integer.MAX_VALUE);
 
-        Assert.assertNotNull(response);
-        Assert.assertTrue(response.isEmpty());
+        Assertions.assertNotNull(response);
+        Assertions.assertTrue(response.isEmpty());
 
-        Mockito.spy(this.genericDocumentApiService).getRecentMinorVersions(Mockito.eq(TEST_DOC_REF), Mockito.eq(0), Mockito.eq(Integer.MAX_VALUE));
+        Mockito.verify(this.genericDocumentApiService).getRecentMinorVersions(Mockito.eq(TEST_DOC_REF), Mockito.eq(0), Mockito.eq(Integer.MAX_VALUE));
     }
 }

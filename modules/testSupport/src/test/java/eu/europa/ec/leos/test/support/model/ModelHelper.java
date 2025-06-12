@@ -39,11 +39,11 @@ public class ModelHelper {
     }
 
     public static User buildUser(Long id, String login, String name){
-        return new User(id, login, name, null, null, null);
+        return new User(id, login, null, name, null, null, null);
     }
 
     public static User buildUser(Long id, String login, String name, List<Entity> entities){
-        return new User(id, login, name, entities, null, null);
+        return new User(id, login, null,  name, entities, null, null);
     }
 
     public static Bill createBillForBytes(byte[] xmlBytes) {

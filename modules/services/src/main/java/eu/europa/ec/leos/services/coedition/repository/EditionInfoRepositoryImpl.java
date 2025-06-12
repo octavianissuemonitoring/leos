@@ -13,23 +13,16 @@
  */
 package eu.europa.ec.leos.services.coedition.repository;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
-
-import javax.annotation.PostConstruct;
-
+import com.hazelcast.map.IMap;
+import eu.europa.ec.leos.vo.coedition.CoEditionVO;
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.stereotype.Component;
 
-import eu.europa.ec.leos.vo.coedition.CoEditionVO;
-import net.sf.ehcache.Ehcache;
-import net.sf.ehcache.Element;
+import java.util.*;
+import java.util.function.Predicate;
 
 @Component
 public class EditionInfoRepositoryImpl implements EditionInfoRepository {
@@ -52,23 +45,29 @@ public class EditionInfoRepositoryImpl implements EditionInfoRepository {
 
     @Override
     public CoEditionVO removeInfo(CoEditionVO editionVo) {
-        Ehcache cache = (Ehcache)coEditionCache.getNativeCache();
-        Map<Object, Element> cacheElements = cache.getAll(cache.getKeys());
-        List<Element> infoToRemove = cacheElements.values().stream()
-                .filter(c -> ((String)c.getObjectKey()).startsWith(editionVo.getDocumentId() + "_") &&
-                        c.getObjectValue().equals(editionVo)).collect(Collectors.toList());
-        infoToRemove.forEach(c -> coEditionCache.evict(c.getObjectKey()));
-        return infoToRemove.size() > 0 ? editionVo : null;
+        IMap<String, CoEditionVO> hazelcastMap = (IMap<String, CoEditionVO>) coEditionCache.getNativeCache();
+
+        // Now iterate and remove
+        String prefix = editionVo.getDocumentId() + "_";
+        List<String> keysToRemove = new ArrayList<>();
+        for (Map.Entry<String, CoEditionVO> entry : hazelcastMap) {
+            if (entry.getKey().startsWith(prefix) && editionVo.equals(entry.getValue())) {
+                keysToRemove.add(entry.getKey());
+            }
+        }
+        keysToRemove.forEach(hazelcastMap::remove);
+
+        return !keysToRemove.isEmpty() ? editionVo : null;
     }
 
     @Override
     public List<CoEditionVO> getCurrentEditInfo(String docId) {
-        return this.getEditInfo(c -> ((String)c.getObjectKey()).startsWith(docId + "_"));
+        return this.getEditInfo(c -> ((String)c.getKey()).startsWith(docId + "_"));
     }
 
     @Override
     public List<CoEditionVO> getSessionEditInfo(String sessionId) {
-        return this.getEditInfo(c -> ((CoEditionVO)c.getObjectValue()).getSessionId() != null && ((CoEditionVO)c.getObjectValue()).getSessionId().equals(sessionId));
+        return this.getEditInfo(c -> ((CoEditionVO)c.getValue()).getSessionId() != null && ((CoEditionVO)c.getValue()).getSessionId().equals(sessionId));
     }
 
     @Override
@@ -76,13 +75,13 @@ public class EditionInfoRepositoryImpl implements EditionInfoRepository {
         return this.getEditInfo(c -> true);
     }
 
-    private List<CoEditionVO> getEditInfo(Predicate<Element> infoFilter) {
-        Ehcache cache = (Ehcache)coEditionCache.getNativeCache();
-        Map<Object, Element> cacheElements = cache.getAll(cache.getKeys());
-        List<CoEditionVO> infoCoEdition = cacheElements.values().stream()
-                .filter(infoFilter)
-                .map(c -> ((CoEditionVO)c.getObjectValue())).collect(Collectors.toList());
-        return Collections.unmodifiableList(infoCoEdition);
+    private List<CoEditionVO> getEditInfo(Predicate<Map.Entry<String, CoEditionVO>> filter) {
+        IMap<String, CoEditionVO> hazelcastMap = (IMap<String, CoEditionVO>) coEditionCache.getNativeCache();
+
+        return hazelcastMap.entrySet().stream()
+                .filter(filter)
+                .map(Map.Entry::getValue)
+                .toList();
     }
 
 }

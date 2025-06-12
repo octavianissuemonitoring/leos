@@ -26,7 +26,7 @@ public class TestVOCreatorUtils {
         entities.add(new Entity("1", "A1", organizationName));
         List<String> roles = new ArrayList<String>();
         roles.add("ADMIN");
-        User user1 = new User(1l, userLogin, lastName + " " + firstName, entities, firstName +"@gmail.com", roles);
+        User user1 = new User(1l, userLogin, null, lastName + " " + firstName, entities, firstName +"@gmail.com", roles);
         return user1;
     }
 }

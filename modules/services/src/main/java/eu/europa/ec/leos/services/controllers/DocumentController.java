@@ -53,7 +53,7 @@ import java.util.List;
 import static eu.europa.ec.leos.services.support.XmlHelper.encodeParam;
 
 @RestController
-@RequestMapping("/secured/document")
+@RequestMapping("/api/secured/document")
 public class DocumentController {
 
     private static final Logger LOG = LoggerFactory.getLogger(DocumentController.class);

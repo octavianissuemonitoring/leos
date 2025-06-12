@@ -31,7 +31,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/secured/home/")
+@RequestMapping("/api/secured/home/")
 public class HomePageController {
     private static final Logger LOG = LoggerFactory.getLogger(HomePageController.class);
 

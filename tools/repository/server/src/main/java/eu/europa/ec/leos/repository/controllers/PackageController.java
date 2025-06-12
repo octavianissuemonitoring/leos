@@ -36,9 +36,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -214,21 +211,6 @@ public class PackageController {
         Package pkg = packageService.findPackageByDocumentRef(docRef);
         pkg =  RestPreconditions.checkFound(pkg, HttpStatus.NOT_FOUND ,"No packages found");
         return ResponseEntity.ok(pkg);
-    }
-
-    @RequestMapping(value = {"/test"}, produces = {MediaType.APPLICATION_JSON_VALUE})
-    public ResponseEntity<?> test() {
-        ObjectNode response = new ObjectMapper().createObjectNode();
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null) {
-            UserDetails userDetails = (UserDetails)authentication.getPrincipal();
-            response.put("username", userDetails.getUsername());
-            response.put("description", "Test RESTful service. User authenticated.");
-        } else {
-            response.put("description", "Test RESTful service. No user authenticated.");
-        }
-        response.put("timestamp", System.currentTimeMillis());
-        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @GetMapping(path = "/package/find-recent-packages-by-user/{userName}/{numberOfRecentPackages}")

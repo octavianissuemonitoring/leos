@@ -661,7 +661,7 @@ public class LeosRestRepositoryImpl implements LeosRepository {
 
     @Override
     @PerformanceLogger
-    @CacheEvict(value = "restRepositoryFolderCache", key = "#name")
+    @CacheEvict(value = "restRepositoryFolderCache", key="#p1")
     public LeosPackage createPackage(String path, String name, String originRef, String language, Boolean isTranslated) {
         logger.trace("Creating package... [path=" + path + ", name=" + name + ']');
 
@@ -681,7 +681,7 @@ public class LeosRestRepositoryImpl implements LeosRepository {
             @CacheEvict(value = "documentByNameCache", allEntries = true),
             @CacheEvict(value = "documentByVersionCache", allEntries = true),
             @CacheEvict(value = "documentCache", allEntries = true),
-            @CacheEvict(value = "restRepositoryFolderCache", key = "#path") })
+            @CacheEvict(value = "restRepositoryFolderCache", key = "#p0") })
     public void deletePackage(String path) {
         logger.trace("Deleting package... [path=" + path + ']');
         repository.deletePackage(extractPackageNameFromPath(path));
@@ -689,7 +689,7 @@ public class LeosRestRepositoryImpl implements LeosRepository {
 
     @Override
     @PerformanceLogger
-    @Cacheable(value="restRepositoryFolderCache", key="#documentId", condition = "#root.target.cacheEnabled")
+    @Cacheable(value="restRepositoryFolderCache", key="#p0", condition = "#root.target.cacheEnabled")
     public LeosPackage findPackageByDocumentId(String documentId) {
         Package pkg =  repository.findPackageByDocumentId(documentId);
         if (pkg != null) {
@@ -700,7 +700,7 @@ public class LeosRestRepositoryImpl implements LeosRepository {
 
     @Override
     @PerformanceLogger
-    @Cacheable(value="restRepositoryFolderCache", key="#packageId", condition = "#root.target.cacheEnabled")
+    @Cacheable(value="restRepositoryFolderCache", key="#p0", condition = "#root.target.cacheEnabled")
     public LeosPackage findPackageByPackageId(String packageId) {
         Package pkg =  repository.findPackageByPackageId(packageId);
         if (pkg != null) {
@@ -711,7 +711,7 @@ public class LeosRestRepositoryImpl implements LeosRepository {
 
     @Override
     @PerformanceLogger
-    @Cacheable(value="restRepositoryFolderCache", key="#documentRef", condition = "#root.target.cacheEnabled")
+    @Cacheable(value="restRepositoryFolderCache", key="#p0", condition = "#root.target.cacheEnabled")
     public <D extends LeosDocument> LeosPackage findPackageByDocumentRef(String documentRef, Class<? extends D> type) {
         Package pkg =  repository.findPackageByDocumentRef(documentRef);
         if (pkg != null) {
@@ -822,7 +822,7 @@ public class LeosRestRepositoryImpl implements LeosRepository {
 
     @Override
     @PerformanceLogger
-    @Cacheable(value = "configCache", key ="#name", condition = "#root.target.cacheEnabled")
+    @Cacheable(value = "configCache", key ="#p0", condition = "#root.target.cacheEnabled")
     public LeosDocument findConfigByName(String name) {
         logger.trace("Finding config with name... [name=" + name + ']');
         eu.europa.ec.leos.rest.support.model.LeosDocument config = repository.findConfigByName(name);
@@ -902,7 +902,7 @@ public class LeosRestRepositoryImpl implements LeosRepository {
 
     @Override
     @PerformanceLogger
-    @Cacheable(value = "documentFirstVersionCache", key = "#documentRef", condition = "#root.target.cacheEnabled")
+    @Cacheable(value = "documentFirstVersionCache", key = "#p1", condition = "#root.target.cacheEnabled")
     public <D extends LeosDocument> D findFirstVersion(Class<? extends D> type, String documentRef) {
         logger.trace("Finding document with ref... [ref=" + documentRef + ']');
 
@@ -913,7 +913,7 @@ public class LeosRestRepositoryImpl implements LeosRepository {
 
     @Override
     @PerformanceLogger
-    @Cacheable(value = "documentByVersionCache", key = "{#documentRef, #versionLabel}", condition = "#root.target.cacheEnabled")
+    @Cacheable(value = "documentByVersionCache", key = "{#p1, #p2}", condition = "#root.target.cacheEnabled")
     public <D extends LeosDocument> D findDocumentByVersion(Class<? extends D> type, String documentRef, String versionLabel) {
         logger.trace("Finding document with ref... [ref=" + documentRef + ']');
         eu.europa.ec.leos.rest.support.model.LeosDocument doc = repository.findDocumentByVersion(documentRef, versionLabel);
@@ -1004,7 +1004,7 @@ public class LeosRestRepositoryImpl implements LeosRepository {
 
     @Override
     @PerformanceLogger
-    @CacheEvict(value = "restRepositoryFolderCache", key = "#name")
+    @CacheEvict(value = "restRepositoryFolderCache", key = "#p1")
     public Object createFolder(String path, String name) {
         return repository.createPackage(name, securityContext!=null && securityContext.hasAuthenticationInContext() ? securityContext.getUserName() : ADMIN_USER,
                 null, "EN", false);
@@ -1012,14 +1012,14 @@ public class LeosRestRepositoryImpl implements LeosRepository {
 
     @Override
     @PerformanceLogger
-    @Cacheable(value = "restRepositoryFolderCache", key = "#path", condition = "#root.target.cacheEnabled")
+    @Cacheable(value = "restRepositoryFolderCache", key = "#p0", condition = "#root.target.cacheEnabled")
     public Object findFolderByPath(String path) {
         return repository.findPackageByName(extractPackageNameFromPath(path));
     }
 
     @Override
     @PerformanceLogger
-    @Cacheable(value = "restRepositoryFolderCache", key = "#path", condition = "#root.target.cacheEnabled")
+    @Cacheable(value = "restRepositoryFolderCache", key = "#p0", condition = "#root.target.cacheEnabled")
     public List<eu.europa.ec.leos.domain.repository.LinkedPackage> findLinkedPackageByPkgId(String pkgId) {
         LinkedPackageList linkedPackageList = repository.findLinkedPackageByPkgId(pkgId);
         if (linkedPackageList != null) {
@@ -1030,7 +1030,7 @@ public class LeosRestRepositoryImpl implements LeosRepository {
 
     @Override
     @PerformanceLogger
-    @Cacheable(value = "restRepositoryFolderCache", key = "#path", condition = "#root.target.cacheEnabled")
+    @Cacheable(value = "restRepositoryFolderCache", key = "#p0", condition = "#root.target.cacheEnabled")
     public eu.europa.ec.leos.domain.repository.LinkedPackage findLinkedPackageByLinkedPkgId(String linkedPkgId) {
         LinkedPackageList linkedPackageList = repository.findLinkedPackageByLinkedPkgId(linkedPkgId);
         if (linkedPackageList != null) {

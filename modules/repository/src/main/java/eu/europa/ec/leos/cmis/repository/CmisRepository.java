@@ -47,7 +47,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.context.annotation.ScopedProxyMode;
 import org.springframework.stereotype.Repository;
 
-import javax.inject.Provider;
+import jakarta.inject.Provider;
 import java.io.ByteArrayInputStream;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -300,7 +300,7 @@ public class CmisRepository {
         return documents;
     }
 
-    @Cacheable(value = "cmisRepositoryFolderCache", key = "#path")
+    @Cacheable(value = "cmisRepositoryFolderCache", key = "#p0")
     public String findFolderIdByPath(String path) {
         return findFolderByPath(path).getId();
     }

@@ -56,14 +56,14 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import static eu.europa.ec.leos.services.support.XmlHelper.encodeParam;
 
 @RestController
-@RequestMapping("/secured/annex/")
+@RequestMapping("/api/secured/annex/")
 public class AnnexController {
 
     private static final Logger LOG = LoggerFactory.getLogger(AnnexController.class);

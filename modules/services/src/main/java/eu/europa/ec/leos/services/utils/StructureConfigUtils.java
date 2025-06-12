@@ -29,7 +29,7 @@ import eu.europa.ec.leos.vo.structure.TocItemType;
 import eu.europa.ec.leos.vo.structure.TocItemTypeName;
 import org.apache.commons.lang3.StringUtils;
 
-import javax.inject.Provider;
+import jakarta.inject.Provider;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;

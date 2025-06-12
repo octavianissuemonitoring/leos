@@ -42,7 +42,7 @@ import java.util.List;
 import static eu.europa.ec.leos.services.support.XmlHelper.encodeParam;
 
 @RestController
-@RequestMapping(path = "/secured/proposal")
+@RequestMapping(path = "/api/secured/proposal")
 public class CollaboratorController {
 
     private static final Logger LOG = LoggerFactory.getLogger(CollaboratorController.class);

@@ -23,7 +23,8 @@ import org.apache.jena.query.Query;
 import org.apache.jena.query.QueryExecutionFactory;
 import org.apache.jena.query.ResultSet;
 import org.apache.jena.query.ResultSetFormatter;
-import org.apache.jena.sparql.engine.http.QueryEngineHTTP;
+import org.apache.jena.sparql.exec.http.QueryExecutionHTTP;
+import org.apache.jena.sparql.exec.http.QueryExecutionHTTPBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -98,20 +99,22 @@ class OJDocumentProviderImpl implements ExternalDocumentProvider {
             queryStr.append("cdm:manifestation_type ?type filter(regex(str(?type),'fmx4'))");
             queryStr.append("}");
             Query query = queryStr.asQuery();
-            QueryEngineHTTP qexec = QueryExecutionFactory.createServiceRequest(uri, query);
-            try(ByteArrayOutputStream outputStream = new ByteArrayOutputStream();) {
-            	String uuid = UUID.randomUUID().toString();
+            QueryExecutionHTTPBuilder builder = QueryExecutionHTTP.service(uri).query(query);
+            String uuid = UUID.randomUUID().toString();
+            builder.addDefaultGraphURI("");
+            builder.param("debug", PARAM_DEBUG_VALUE);
+            builder.param("timeout", String.valueOf(PARAM_TIMEOUT_VALUE));
+            builder.param("format", PARAM_FORMAT_VALUE);
+            builder.param("uuid", uuid);
+            builder.timeout(PARAM_TIMEOUT_VALUE);
+            try(ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+                QueryExecutionHTTP queryExecution = builder.build()) {
                 LOG.info("Calling OJ with Sparql query at URL: {} with uuid: {}", uri, uuid);
-                qexec.addDefaultGraph("");
-                qexec.addParam("debug", PARAM_DEBUG_VALUE);
-                qexec.addParam("timeout", String.valueOf(PARAM_TIMEOUT_VALUE));
-                qexec.addParam("format", PARAM_FORMAT_VALUE);
-                qexec.addParam("uuid", uuid);
-                qexec.setTimeout(PARAM_TIMEOUT_VALUE, PARAM_TIMEOUT_VALUE);
+
                 if(LOG.isDebugEnabled()){
-                    LOG.debug("OJ Sparql Query: {}", qexec.getQuery().toString(qexec.getQuery().getSyntax()));
+                    LOG.debug("OJ Sparql Query: {}", queryExecution.getQuery().toString(queryExecution.getQuery().getSyntax()));
                 }
-                ResultSet results = qexec.execSelect();
+                ResultSet results = queryExecution.execSelect();
                 ResultSetFormatter.outputAsJSON(outputStream, results);
                 String json = new String(outputStream.toByteArray());
                 LOG.debug("OJ Sparql Response: {}", json);                
@@ -119,8 +122,6 @@ class OJDocumentProviderImpl implements ExternalDocumentProvider {
                 unsetProxy();
                 
                 return getDocumentUrl(json);
-            } finally {
-                qexec.close();
             }
         } catch (Exception e) {
             throw new RuntimeException("Unable to perform the getOJFormexDocumentUrl operation. Failed calling: " + uri, e);

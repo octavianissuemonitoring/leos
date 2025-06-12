@@ -59,7 +59,7 @@ import static eu.europa.ec.leos.services.support.XmlHelper.isValidFileName;
 import static eu.europa.ec.leos.services.support.XmlHelper.validateBasePath;
 
 @RestController
-@RequestMapping(value = "/secured/proposal")
+@RequestMapping(value = "/api/secured/proposal")
 public class ProposalApiController {
 
     private static final Logger LOG = LoggerFactory.getLogger(ProposalApiController.class);

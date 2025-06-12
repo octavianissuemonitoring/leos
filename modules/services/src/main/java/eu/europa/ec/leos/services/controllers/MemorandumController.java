@@ -45,14 +45,14 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import static eu.europa.ec.leos.services.support.XmlHelper.encodeParam;
 
 @RestController
-@RequestMapping("/secured/memorandum/")
+@RequestMapping("/api/secured/memorandum/")
 public class MemorandumController {
     private static final Logger LOG = LoggerFactory.getLogger(MemorandumController.class);
     private static  final String CLIENT_CONTEXT_PARAMETER = "Client-Context";

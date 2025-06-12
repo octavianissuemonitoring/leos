@@ -16,8 +16,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
-import javax.servlet.http.Cookie;
+import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.Cookie;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -37,7 +37,7 @@ import static org.springframework.util.StringUtils.hasLength;
  * Default class to generate and validate tokens.
  */
 @Component
-class JwtTokenService implements TokenService {
+public class JwtTokenService implements TokenService {
     private static final Logger LOG = LoggerFactory.getLogger(JwtTokenService.class);
     private static final String VALIDATION_ERROR = "Error occurred while token validation. Error: {}";
 
@@ -85,13 +85,12 @@ class JwtTokenService implements TokenService {
     private Map<String, String> accessTokenSessionMap = Collections.synchronizedMap(new HashMap<>());
     
     @Autowired
-    @Qualifier("applicationProperties")
     private Properties applicationProperties;
 
     PasswordConfigurator passwordConfigurator = new PasswordConfigurator();
     
     @Autowired
-    JwtTokenService() {
+    public JwtTokenService() {
         LOG.debug("Using jwt security tokens");
     }
     
@@ -175,7 +174,7 @@ class JwtTokenService implements TokenService {
         // with HTTPS in front but that sends to server behind requests on HTTP and not HTTPS
         boolean isSecureConnection = leosMappingUrl.startsWith("https://");
         if (!isSecureConnection) {
-            LOG.warn("Authorization cookie created is not secure. Application is under a HTTP connection!");
+            LOG.debug("Authorization cookie created is not secure. Application is under a HTTP connection!");
         }
         return isSecureConnection;
     }

@@ -15,11 +15,11 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.web.authentication.AbstractAuthenticationProcessingFilter;
 import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
 
-import javax.servlet.FilterChain;
-import javax.servlet.ServletException;
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+
 
 public class LeosApiAuthenticationFilter extends AbstractAuthenticationProcessingFilter {
     
@@ -42,6 +43,11 @@ public class LeosApiAuthenticationFilter extends AbstractAuthenticationProcessin
         super(filterProcessorUrl);
         this.tokenService = tokenService;
         this.securityUserProvider = securityUserProvider;
+    }
+
+    public LeosApiAuthenticationFilter(String filterProcessorUrl, TokenService tokenService) {
+        super(filterProcessorUrl);
+        this.tokenService = tokenService;
     }
     
     @Override

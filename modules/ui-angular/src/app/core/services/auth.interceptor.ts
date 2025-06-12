@@ -82,12 +82,12 @@ export class AuthInterceptor implements HttpInterceptor {
     requestError: HttpErrorResponse,
     accessToken: string | null,
   ) {
-    console.debug(
+    console.log(
       '[auth.interceptor] errorHandler - request failed',
       requestError,
     ); // DEBUG
     if (requestError?.status === 401) {
-      console.debug(
+      console.log(
         '[auth.interceptor] errorHandler - 401 markTokenAsExpired',
         accessToken,
       ); // DEBUG

@@ -51,6 +51,7 @@
     <logger name="org.apache.activemq" level="WARN"/>
     <logger name="org.apache.cxf" level="WARN"/>
     <logger name="net.sf.ehcache" level="WARN"/>
+    <logger name="com.hazelcast" level="DEBUG"/>
 
     <logger name="org.apache.chemistry" level="${leos.chemistry.log.level}" additivity="false">
         <appender-ref ref="FILE" />

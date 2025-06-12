@@ -19,6 +19,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.preauth.PreAuthenticatedGrantedAuthoritiesUserDetailsService;
 import org.springframework.stereotype.Service;
@@ -28,7 +29,7 @@ import java.util.Collection;
 import java.util.List;
 
 @Service
-public class LeosSecurityUserService extends PreAuthenticatedGrantedAuthoritiesUserDetailsService {
+public class LeosSecurityUserService implements UserDetailsService {
 
     private final SecurityUserProvider userProvider;
 
@@ -37,28 +38,29 @@ public class LeosSecurityUserService extends PreAuthenticatedGrantedAuthoritiesU
         this.userProvider = userProvider;
     }
 
-    /**
-     * Overridden method to allow population of user details in Security context
-     * @param token the authentication request token
-     * @param authorities the pre-authenticated authorities.
-     */
     @Override
-    protected UserDetails createUserDetails(Authentication token, Collection<? extends GrantedAuthority> roles) {
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         try {
-            User user = userProvider.getUserByLogin(token.getName());
-            AuthenticatedUser authenticatedUser = new AuthenticatedUser(user);
-            List<GrantedAuthority> allRoles = new ArrayList<>();
-            // Add all the authorities (application specific + ecas specific) to the AuthenticatedUser object
-            // as a collection of  GrantedAuthority
-            if(user instanceof SecurityUser) {
-                List<String> leosRoles = ((SecurityUser) user).getRoles();
-                leosRoles.forEach(auth -> allRoles.add(new SimpleGrantedAuthority(auth)));
+            User user = userProvider.getUserByLogin(username);
+            if (user == null) {
+                throw new UsernameNotFoundException("User not found: " + username);
             }
-            allRoles.addAll(roles);
-            authenticatedUser.setAuthorities(allRoles);
+
+            AuthenticatedUser authenticatedUser = new AuthenticatedUser(user, "demo");
+
+            List<GrantedAuthority> authorities = new ArrayList<>();
+            if (user instanceof SecurityUser securityUser) {
+                authorities.add(new SimpleGrantedAuthority("LEOS_USER"));
+//                for (String role : securityUser.getRoles()) {
+//                    authorities.add(new SimpleGrantedAuthority(role));
+//                }
+            }
+
+            authenticatedUser.setAuthorities(authorities);
             return authenticatedUser;
+
         } catch (Exception ex) {
-            throw new UsernameNotFoundException("Cannot retrieve the userDetails", ex);
+            throw new UsernameNotFoundException("Failed to load user: " + username, ex);
         }
     }
 }

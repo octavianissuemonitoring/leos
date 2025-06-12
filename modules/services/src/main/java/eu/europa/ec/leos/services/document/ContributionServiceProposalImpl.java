@@ -70,7 +70,7 @@ public class ContributionServiceProposalImpl<T> implements ContributionService {
     private final XmlContentProcessor xmlContentProcessor;
     private final RepositoryPropertiesMapper repositoryPropertiesMapper;
 
-    List<String> BILL_DOC_TYPES = new ArrayList<>(Arrays.asList("REG", "DIR", "DEC"));
+    final List<String> BILL_DOC_TYPES = new ArrayList<>(Arrays.asList("REG", "DIR", "DEC"));
     private static final String ANNEX_DOC_TYPE = "ANNEX";
     private static final String MEMORANDUM_DOC_TYPE = "EXPL_MEMORANDUM";
 

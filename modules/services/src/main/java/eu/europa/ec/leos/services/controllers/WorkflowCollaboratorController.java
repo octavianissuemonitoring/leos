@@ -36,7 +36,7 @@ import static eu.europa.ec.leos.services.utils.LogUtils.logDebug;
 import static eu.europa.ec.leos.services.utils.LogUtils.logInfo;
 
 @RestController
-@RequestMapping("/secured/proposal")
+@RequestMapping("/api/secured/proposal")
 @Slf4j
 @RequiredArgsConstructor
 public class WorkflowCollaboratorController {
