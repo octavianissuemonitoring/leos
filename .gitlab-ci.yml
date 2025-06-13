@@ -5,12 +5,13 @@ stages:
 variables:
   CORE_REPO_URL: "https://code.europa.eu/leos/core.git"
   ANNOTATE_REPO_URL: "https://code.europa.eu/leos/annotate.git"
+  CI_CUSTOM_BUILD_DIR: "/builds/${CI_JOB_ID}"
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2"
   MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version"
   YARN_CACHE_FOLDER: "$CI_PROJECT_DIR/$CI_MERGE_REQUEST_ID/.yarn/cache"
   GIT_CLEAN_FLAGS: -ffdx -e .yarn -e .m2/repository -e .npm
   npm_config_cache: '$CI_PROJECT_DIR/$CI_MERGE_REQUEST_ID/.npm'
   CYPRESS_CACHE_FOLDER: '$CI_PROJECT_DIR/cache/Cypress'
-  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2"
 
 default:
   cache:
@@ -46,35 +47,35 @@ java-build:
   variables:
     TAGS_TO_RUN: "@local"
     GIT_STRATEGY: none
-    WORKSPACE: "$CI_PROJECT_DIR/${CI_JOB_ID}"
+#    WORKSPACE: "$CI_PROJECT_DIR/${CI_JOB_ID}"
   stage: test
   image: $CI_REGISTRY_IMAGE/image-for-tests:1.0.3
   before_script:
-    - mkdir -p "$WORKSPACE"
-    - cd "$WORKSPACE"
+#    - mkdir -p "$WORKSPACE"
+#    - cd "$WORKSPACE"
     - git clone "$CORE_REPO_URL"
     - git clone "$ANNOTATE_REPO_URL"
-    - cd $WORKSPACE/core/tools/user-repo
+    - cd $CI_PROJECT_DIR/core/tools/user-repo
     - mvn clean install
-    - cd $WORKSPACE/core/tools/repository
+    - cd $CI_PROJECT_DIR/core/tools/repository
     - mvn clean install
-    - cd $WORKSPACE/core/tools/akn4euutil
+    - cd $CI_PROJECT_DIR/core/tools/akn4euutil
     - mvn clean install
-    - cd $WORKSPACE/core
+    - cd $CI_PROJECT_DIR/core
     - mvn clean install -DskipKarmaTests
-    - cd $WORKSPACE/core/tools/user-repo/web
+    - cd $CI_PROJECT_DIR/core/tools/user-repo/web
     - mvn spring-boot:run -Dspring-boot.run.profiles=h2 &
-    - cd $WORKSPACE/core/tools/repository/web
+    - cd $CI_PROJECT_DIR/core/tools/repository/web
     - mvn spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &
-    - cd $WORKSPACE/core/tools/akn4euutil/web
+    - cd $CI_PROJECT_DIR/core/tools/akn4euutil/web
     - mvn spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &
-    - cd $WORKSPACE/core/modules/web
+    - cd $CI_PROJECT_DIR/core/modules/web
     - mvn -Djava.net.preferIPv4Stack=true -Djava.net.preferIPv6Addresses=false -Djetty.jvmArgs="-Xms512m -Xmx2g" jetty:run-war &
     - sleep 40
-    - cd $WORKSPACE/core/modules/test-cypress
+    - cd $CI_PROJECT_DIR/core/modules/test-cypress
     - npm install
   after_script:
-    - cd $WORKSPACE/core/modules/test-cypress
+    - cd $CI_PROJECT_DIR/core/modules/test-cypress
     - node ./cucumberReport.js
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
@@ -85,8 +86,8 @@ java-build:
     expire_in: 2 hrs
     when: always
     paths:
-      - $WORKSPACE/core/modules/test-cypress/cypress/screenshots/**/*.png
-      - $WORKSPACE/core/modules/test-cypress/cypress/report/**/*.*
+      - $CI_PROJECT_DIR/core/modules/test-cypress/cypress/screenshots/**/*.png
+      - $CI_PROJECT_DIR/core/modules/test-cypress/cypress/report/**/*.*
   interruptible: true
 
 cypress-test-1:
