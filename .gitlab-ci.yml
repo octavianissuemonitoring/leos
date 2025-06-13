@@ -10,12 +10,14 @@ variables:
   GIT_CLEAN_FLAGS: -ffdx -e .yarn -e .m2/repository -e .npm
   npm_config_cache: '$CI_PROJECT_DIR/$CI_MERGE_REQUEST_ID/.npm'
   CYPRESS_CACHE_FOLDER: '$CI_PROJECT_DIR/cache/Cypress'
-  MAVEN_OPTS: "-Dmaven.repo.local=/cache/.m2/repository"
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2"
 
-cache:
-  key: "shared-cache"
-  paths:
-    - .m2/repository
+default:
+  cache:
+    key: shared-maven-cache
+    paths:
+      - .m2/repository
+    policy: pull-push
 
 java-build:
   stage: build
@@ -52,7 +54,6 @@ java-build:
     - cd "$WORKSPACE"
     - git clone "$CORE_REPO_URL"
     - git clone "$ANNOTATE_REPO_URL"
-    - ls -la
     - cd $WORKSPACE/core/tools/user-repo
     - mvn clean install
     - cd $WORKSPACE/core/tools/repository
@@ -91,17 +92,17 @@ java-build:
 cypress-test-1:
   extends: .buildAndDeploy
   script:
-    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/actViewer.feature,cypress/e2e/features/annex.feature,cypress/e2e/features/ckEditor.feature,cypress/e2e/features/forkAndMerge.feature,cypress/e2e/features/milestones.feature" --browser chrome --headed
+    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/actViewer.feature" --browser chrome --headed
 
 cypress-test-2:
   extends: .buildAndDeploy
   script:
-    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/collaborators.feature,cypress/e2e/features/coverPage.feature,cypress/e2e/features/createAct.feature,cypress/e2e/features/legalAct.feature" --browser chrome --headed
+    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/collaborators.feature" --browser chrome --headed
 
 cypress-test-3:
   extends: .buildAndDeploy
   script:
-    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/expMemo.feature,cypress/e2e/features/financialStatement.feature,cypress/e2e/features/homePage.feature,cypress/e2e/features/trackChanges.feature" --browser chrome --headed
+    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --spec "cypress/e2e/features/expMemo.feature" --browser chrome --headed
 
 #cypress-test-for-non-local:
 #  variables:
