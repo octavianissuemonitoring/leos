@@ -6,7 +6,7 @@ variables:
   CORE_REPO_URL: "https://code.europa.eu/leos/core.git"
   ANNOTATE_REPO_URL: "https://code.europa.eu/leos/annotate.git"
   CI_CUSTOM_BUILD_DIR: "/builds/${CI_JOB_ID}"
-  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2"
+  MAVEN_OPTS: "-Dmaven.repo.local=/builds/.m2"
   MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version"
   YARN_CACHE_FOLDER: "$CI_PROJECT_DIR/$CI_MERGE_REQUEST_ID/.yarn/cache"
   GIT_CLEAN_FLAGS: -ffdx -e .yarn -e .m2/repository -e .npm
@@ -53,6 +53,8 @@ java-build:
   before_script:
 #    - mkdir -p "$WORKSPACE"
 #    - cd "$WORKSPACE"
+    - echo "CUSTOM BUILD DIR is $CI_CUSTOM_BUILD_DIR"
+    - echo "PROJECT DIR is $CI_PROJECT_DIR"
     - git clone "$CORE_REPO_URL"
     - git clone "$ANNOTATE_REPO_URL"
     - cd $CI_PROJECT_DIR/core/tools/user-repo
