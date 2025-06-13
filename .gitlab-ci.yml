@@ -47,37 +47,37 @@ java-build:
   variables:
     TAGS_TO_RUN: "@local"
     GIT_STRATEGY: none
-#    WORKSPACE: "$CI_PROJECT_DIR/${CI_JOB_ID}"
+    WORKSPACE: "$CI_CUSTOM_BUILD_DIR"
   stage: test
   image: $CI_REGISTRY_IMAGE/image-for-tests:1.0.3
   before_script:
-#    - mkdir -p "$WORKSPACE"
-#    - cd "$WORKSPACE"
+    - mkdir -p "$WORKSPACE"
+    - cd "$WORKSPACE"
     - echo "CUSTOM BUILD DIR is $CI_CUSTOM_BUILD_DIR"
-    - echo "PROJECT DIR is $CI_PROJECT_DIR"
+    - echo "$WORKSPACE is $WORKSPACE"
     - git clone "$CORE_REPO_URL"
     - git clone "$ANNOTATE_REPO_URL"
-    - cd $CI_PROJECT_DIR/core/tools/user-repo
+    - cd $WORKSPACE/core/tools/user-repo
     - mvn clean install
-    - cd $CI_PROJECT_DIR/core/tools/repository
+    - cd $WORKSPACE/core/tools/repository
     - mvn clean install
-    - cd $CI_PROJECT_DIR/core/tools/akn4euutil
+    - cd $WORKSPACE/core/tools/akn4euutil
     - mvn clean install
-    - cd $CI_PROJECT_DIR/core
+    - cd $WORKSPACE/core
     - mvn clean install -DskipKarmaTests
-    - cd $CI_PROJECT_DIR/core/tools/user-repo/web
+    - cd $WORKSPACE/core/tools/user-repo/web
     - mvn spring-boot:run -Dspring-boot.run.profiles=h2 &
-    - cd $CI_PROJECT_DIR/core/tools/repository/web
+    - cd $WORKSPACE/core/tools/repository/web
     - mvn spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &
-    - cd $CI_PROJECT_DIR/core/tools/akn4euutil/web
+    - cd $WORKSPACE/core/tools/akn4euutil/web
     - mvn spring-boot:run -Dspring-boot.run.directories=../config/target/generated-config &
-    - cd $CI_PROJECT_DIR/core/modules/web
+    - cd $WORKSPACE/core/modules/web
     - mvn -Djava.net.preferIPv4Stack=true -Djava.net.preferIPv6Addresses=false -Djetty.jvmArgs="-Xms512m -Xmx2g" jetty:run-war &
     - sleep 40
-    - cd $CI_PROJECT_DIR/core/modules/test-cypress
+    - cd $WORKSPACE/core/modules/test-cypress
     - npm install
   after_script:
-    - cd $CI_PROJECT_DIR/core/modules/test-cypress
+    - cd $WORKSPACE/core/modules/test-cypress
     - node ./cucumberReport.js
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TAGS_TO_RUN == "@local"
@@ -88,8 +88,8 @@ java-build:
     expire_in: 2 hrs
     when: always
     paths:
-      - $CI_PROJECT_DIR/core/modules/test-cypress/cypress/screenshots/**/*.png
-      - $CI_PROJECT_DIR/core/modules/test-cypress/cypress/report/**/*.*
+      - $WORKSPACE/core/modules/test-cypress/cypress/screenshots/**/*.png
+      - $WORKSPACE/core/modules/test-cypress/cypress/report/**/*.*
   interruptible: true
 
 cypress-test-1:
