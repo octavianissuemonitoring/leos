@@ -57,9 +57,7 @@ define(function leosSubElementMovePluginModule(require) {
                     element.hasAttribute('data-akn-element') &&
                     element.getAttribute("data-akn-attr-softaction") !== "move_to" &&
                     element.getAttribute('data-akn-content-id') &&
-                    (element.getAttribute('data-akn-element') !== 'subparagraph' ||
-                        (element.getAttribute('data-akn-element') === 'subparagraph')
-                        && element.getAttribute('refersto') && element.getAttribute('refersto') === '~WRP')) {
+                    element.getAttribute('data-akn-element') !== 'subparagraph') {
                     var selection = editor.getSelection();
                     if (selection.isCollapsed()) {
                         editor.getMenuItem("moveTo").label = 'Move this '.concat(element.getAttribute('data-akn-element'))

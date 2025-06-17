@@ -17,7 +17,9 @@ import com.google.common.base.Stopwatch;
 import com.sun.istack.NotNull;
 import eu.europa.ec.leos.domain.common.TocMode;
 import eu.europa.ec.leos.domain.repository.Content;
+import eu.europa.ec.leos.domain.repository.LeosPackage;
 import eu.europa.ec.leos.domain.repository.common.VersionType;
+import eu.europa.ec.leos.domain.repository.document.Annex;
 import eu.europa.ec.leos.domain.repository.document.Bill;
 import eu.europa.ec.leos.domain.repository.metadata.BillMetadata;
 import eu.europa.ec.leos.i18n.MessageHelper;
@@ -187,6 +189,18 @@ public abstract class BillServiceImpl implements BillService {
         return bill;
     }
 
+    @Override
+    public void updateExternalReferencesAsync(LeosPackage leosPackage) {
+        try {
+            Bill bill = findBillByPackagePath(leosPackage.getPath());
+            xmlDocumentService.updateExternalReferencesAsync(new UpdateInternalReferencesMessage(bill.getId(),
+                    bill.getMetadata().get().getRef()));
+            LOG.debug("updateExternalReferences processed for {}: ", bill.getMetadata().get().getRef());
+        } catch (Exception e) {
+            LOG.error("Error while updating external references", e);
+        }
+    }
+
     private void updateInternalReferencesAsync(Bill bill) {
         try {
             xmlDocumentService.updateInternalReferencesAsync(new UpdateInternalReferencesMessage(bill.getId(),
@@ -271,7 +285,27 @@ public abstract class BillServiceImpl implements BillService {
         trackChangesContext.setTrackChangesEnabled(bill.isTrackChangesEnabled());
         return bill;
     }
-    
+
+    @Override
+    public Bill updateAllAttachments(Bill bill, LeosPackage leosPackage, String actionMsg) {
+        LOG.trace("Update all attachments in bill ... [id={}]", bill.getId());
+        Stopwatch stopwatch = Stopwatch.createStarted();
+
+        documentLanguageContext.setDocumentLanguage(bill.getMetadata().get().getLanguage());
+
+        List<Annex> annexes = packageRepository.findDocumentsByPackagePath(leosPackage.getPath(), Annex.class, false);
+        //Do the xml update
+        byte[] xmlBytes = getContent(bill);
+        byte[] updatedBytes = attachmentProcessor.updateAllAttachmentsInBill(xmlBytes, annexes);
+
+        //save updated xml
+        bill = billRepository.updateBill(bill.getId(), bill.getMetadata().get(), updatedBytes, VersionType.MINOR, actionMsg);
+
+        LOG.trace("Update attachments in Bill ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
+        trackChangesContext.setTrackChangesEnabled(bill.isTrackChangesEnabled());
+        return bill;
+    }
+
     @Override
     public Bill createVersion(String id, VersionType versionType, String comment) {
         LOG.trace("Creating Bill version... [id={}, versionType={}, comment={}]", id, versionType, comment);
