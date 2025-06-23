@@ -11,16 +11,19 @@ import eu.europa.ec.digit.leos.pilot.export.model.metadata.fieldInfo.ReferenceFi
 import eu.europa.ec.digit.leos.pilot.export.service.MetadataService;
 import eu.europa.ec.digit.leos.pilot.export.util.IdGenerator;
 import eu.europa.ec.digit.leos.pilot.export.util.MetadataUtil;
+import eu.europa.ec.digit.leos.pilot.export.util.ResourcesUtil;
 import eu.europa.ec.digit.leos.pilot.export.util.XmlUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.List;
 
 @Service
@@ -63,6 +66,8 @@ public class MetadataServiceImpl implements MetadataService {
         try {
             MetadataFieldType fieldType = MetadataFieldType.valueOfTypeName(field);
             switch(fieldType){
+                case ADOPTION_DATE:
+                    return MetadataUtil.parseAdoptionDate(fieldValue);
                 case ADOPTION_LOCATION:
                     return MetadataUtil.parseAdoptionLocation(fieldValue);
                 case EMISSION_DATE:
@@ -75,6 +80,8 @@ public class MetadataServiceImpl implements MetadataService {
                     return MetadataUtil.parseLinkedDocuments(fieldValue);
                 case FINAL_COTE:
                     return MetadataUtil.parseCote(fieldValue, MetadataFieldType.FINAL_COTE);
+                case STAMP:
+                    return MetadataUtil.parseStamp(fieldValue);
                 default:
                     throw new MetadataUtilsException(MetadataUtil.FIELD_NOT_SUPPORTED_MESSAGE);
             }
@@ -91,6 +98,33 @@ public class MetadataServiceImpl implements MetadataService {
         addAdoptionLocationToMetaReference(locationToLanguage, xmlFile);
         addAdoptionLocationToCoverPage(locationToLanguage, xmlFile);
         addAdoptionLocationToConclusion(locationToLanguage, xmlFile);
+    }
+
+    @Override
+    public void processAdoptionDate(ReferenceFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile) {
+        if (MetadataUtil.isMainDocumentFile(xmlFile) || MetadataUtil.isBillXmlDocument(xmlFile)) {
+            addAdoptionDate(fieldInfo, xmlFile);
+        }
+    }
+
+    private void addAdoptionDate(ReferenceFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile) {
+        final Node longTitle = xmlFile.getElementByName("longTitle");
+        if (longTitle == null) return;
+
+        final Node pNode = XmlUtil.getChildNodeWithName(longTitle, "p");
+        if (pNode == null) return;
+
+        final Node dateNode = XmlUtil.getChildNodeWithName(pNode, MetadataUtil.DATE);
+        if (dateNode == null) return;
+
+
+        XmlUtil.setNodeAttributeValue(dateNode, MetadataUtil.DATE, fieldInfo.getId());
+        final String displayValue = this.readAdoptionDateDisplayValue(fieldInfo, xmlFile);
+        dateNode.setTextContent(displayValue);
+    }
+
+    private String readAdoptionDateDisplayValue(ReferenceFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile) {
+        return this.readEmissionDataDisplayValue(fieldInfo, xmlFile);
     }
 
     private ReferenceFieldInfo adaptLocationToLanguage(ReferenceFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile) {
@@ -225,7 +259,7 @@ public class MetadataServiceImpl implements MetadataService {
         return metadataLanguageFormats.formatDate(MetadataUtil.convertIsoDateToLanguageDateFormat(fieldInfo.getId(), metadataLanguageFormats));
     }
 
-    private MetadataLanguageFormats getMetadataLanguageDateFormat(XmlUtil.XmlFile xmlFile){
+    private MetadataLanguageFormats getMetadataLanguageDateFormat(XmlUtil.XmlFile xmlFile) {
         Node xmlNodeLanguageReference = MetadataUtil.getLanguageReferenceNode(xmlFile);
         if (xmlNodeLanguageReference == null) {
             return MetadataLanguageFormats.EN;
@@ -237,35 +271,31 @@ public class MetadataServiceImpl implements MetadataService {
     @Override
     public void processFinalCote(ReferenceFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile) {
         processCote(fieldInfo, xmlFile);
-        final ReferenceFieldInfo finalFieldInfo = new ReferenceFieldInfo("", "", "final", "final", MetadataFieldType.FINAL_COTE);
-        addFinalToCoverPage(finalFieldInfo, xmlFile);
-        addFinalToIdentification(finalFieldInfo, xmlFile);
-        addFinalToFilename(finalFieldInfo, xmlFile);
+        addFinalToCoverPage(xmlFile);
+        addFinalToIdentification(xmlFile);
+        addFinalToFilename(xmlFile);
     }
 
-    private void addFinalToFilename(ReferenceFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile)
-    {
+    private void addFinalToFilename(XmlUtil.XmlFile xmlFile) {
         final String fileName = xmlFile.getName();
         if (MetadataUtil.isMainDocumentFile(xmlFile)) {
             final String[] splitFileName = fileName.split("-");
-            final String newFileName = Arrays.stream(splitFileName).reduce("", (a, b) -> b.endsWith(".xml") ? a + "final-" + b : a + b + "-");
+            final String newFileName = Arrays.stream(splitFileName).reduce("", (a, b) -> b.endsWith(".xml") ? a + MetadataUtil.FINAL_VALUE + "-" + b : a + b + "-");
             xmlFile.setName(newFileName);
         }
     }
 
-    private void addFinalToIdentification(ReferenceFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile) {
+    private void addFinalToIdentification(XmlUtil.XmlFile xmlFile) {
         final Node frbrExpression = xmlFile.getElementByName("FRBRExpression");
         if (frbrExpression == null) {
             return;
         }
         final Element frbrVersionNumber = xmlFile.newElement("FRBRversionNumber");
-        XmlUtil.setNodeAttributeValue(frbrVersionNumber, MetadataUtil.VALUE, fieldInfo.getDisplayValue());
-
+        XmlUtil.setNodeAttributeValue(frbrVersionNumber, MetadataUtil.VALUE, MetadataUtil.FINAL_VALUE);
         frbrExpression.insertBefore(frbrVersionNumber, XmlUtil.getChildNodeWithName(frbrExpression,"FRBRlanguage"));
     }
 
-    private void addFinalToCoverPage(ReferenceFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile)
-    {
+    private void addFinalToCoverPage(XmlUtil.XmlFile xmlFile) {
         Node xmlNodeCoverpage = xmlFile.getElementByName(MetadataUtil.COVERPAGE);
         if (xmlNodeCoverpage == null) {
             return;
@@ -280,7 +310,7 @@ public class MetadataServiceImpl implements MetadataService {
         final Element inline = xmlFile.newElement("inline");
         XmlUtil.setNodeAttributeValue(inline, MetadataUtil.XMLID, IdGenerator.generateId());
         XmlUtil.setNodeAttributeValue(inline, MetadataUtil.NAME, "version");
-        inline.setTextContent(fieldInfo.getDisplayValue());
+        inline.setTextContent(MetadataUtil.FINAL_VALUE);
         xmlNodeDocNumber.appendChild(inline);
     }
 
@@ -524,6 +554,47 @@ public class MetadataServiceImpl implements MetadataService {
             final Element referenceElement = createLinkedDocumentElement(reference, xmlFile);
             xmlNodeAssociatedReferences.appendChild(referenceElement);
         }
+    }
+
+    @Override
+    public void processStamp(ReferenceFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile) {
+        if (!MetadataUtil.ONE.equals(fieldInfo.getDisplayValue())) return;
+        if (MetadataUtil.isMainDocumentFile(xmlFile)) return;
+
+        final Node conclusions = xmlFile.getElementByName(MetadataUtil.CONCLUSIONS);
+        if (conclusions == null) return;
+
+        final Node blockNode = xmlFile.newElement("block");
+        XmlUtil.setNodeAttributeValue(blockNode, MetadataUtil.XMLID, IdGenerator.generateId());
+        XmlUtil.setNodeAttributeValue(blockNode, MetadataUtil.NAME, "stamp");
+
+        final String language = readLanguageValue(xmlFile);
+        final String b64Stamp = getLanguageStampAsBase64(language);
+
+        final Node imgNode = xmlFile.newElement("img");
+        XmlUtil.setNodeAttributeValue(imgNode, MetadataUtil.XMLID, IdGenerator.generateId());
+        XmlUtil.setNodeAttributeValue(imgNode, "src", "data:image/gif;base64," + b64Stamp);
+        blockNode.appendChild(imgNode);
+        conclusions.appendChild(blockNode);
+    }
+
+    private String readLanguageValue(XmlUtil.XmlFile xmlFile) {
+        final Node frbrLanguage = xmlFile.getElementByName(MetadataUtil.FRBRLANGUAGE);
+        if (frbrLanguage == null) {
+            return MetadataUtil.LANGUAGE_EN;
+        }
+
+        final String value = XmlUtil.getNodeAttributeValue(frbrLanguage, MetadataUtil.LANGUAGE);
+        if (!StringUtils.hasLength(value)) {
+            return MetadataUtil.LANGUAGE_EN;
+        }
+        return value.toUpperCase();
+    }
+
+    private String getLanguageStampAsBase64(final String languageShortValue) {
+        final String stampPath = String.format("stamp/%s.gif", languageShortValue);
+        final byte[] stampBytes = ResourcesUtil.readResourceFile(stampPath);
+        return Base64.getEncoder().encodeToString(stampBytes);
     }
 
     private Element createLinkedDocumentElement(final ReferenceFieldInfo reference, XmlUtil.XmlFile xmlFile) {
