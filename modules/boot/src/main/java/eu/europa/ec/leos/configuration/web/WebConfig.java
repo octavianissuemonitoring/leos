@@ -1,5 +1,6 @@
 package eu.europa.ec.leos.configuration.web;
 
+import eu.europa.ec.leos.configuration.dispatcher.ApiDispatcherConfig;
 import eu.europa.ec.leos.configuration.dispatcher.UiDispatcherConfig;
 import eu.europa.ec.leos.services.filter.LeosCorsFilter;
 import eu.europa.ec.leos.services.filter.ForwardSlashFilter;
@@ -32,9 +33,8 @@ public class WebConfig {
         // Create dispatcher servlet
         DispatcherServlet servlet = new DispatcherServlet();
 
-        // Create XML context for dispatcher-servlet.xml
-        XmlWebApplicationContext context = new XmlWebApplicationContext();
-        context.setConfigLocation("/WEB-INF/dispatcher-servlet.xml");
+        AnnotationConfigWebApplicationContext context = new AnnotationConfigWebApplicationContext();
+        context.register(ApiDispatcherConfig.class);
         servlet.setApplicationContext(context);
 
         // Register servlet
@@ -49,10 +49,6 @@ public class WebConfig {
 
     @Bean
     public ServletRegistrationBean<DispatcherServlet> uiDispatcherServlet(WebApplicationContext parentContext) {
-        // Create dispatcher servlet
-
-
-        // Create XML context for ui-dispatcher-servlet.xml
         AnnotationConfigWebApplicationContext context = new AnnotationConfigWebApplicationContext();
         context.setParent(parentContext);
         context.register(UiDispatcherConfig.class);

@@ -249,15 +249,6 @@
                     <webResources>
                         <resource>
                             <filtering>true</filtering>
-                            <directory>src/main/webapp/WEB-INF</directory>
-                            <includes>
-                                <include>weblogic.xml</include>
-                                <include>dispatcher-servlet.xml</include>
-                            </includes>
-                            <targetPath>WEB-INF</targetPath>
-                        </resource>
-                        <resource>
-                            <filtering>true</filtering>
                             <directory>${leos.web.descriptor.folder}</directory>
                             <includes>
                                 <include>web.xml</include>
