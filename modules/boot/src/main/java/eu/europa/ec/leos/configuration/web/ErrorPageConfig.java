@@ -1,4 +1,4 @@
-package eu.europa.ec.leos.services.config.web;
+package eu.europa.ec.leos.configuration.web;
 
 import org.springframework.boot.web.server.ErrorPage;
 import org.springframework.boot.web.server.ErrorPageRegistrar;

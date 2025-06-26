@@ -1,4 +1,4 @@
-package eu.europa.ec.leos.services.config.web;
+package eu.europa.ec.leos.configuration.web;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.web.servlet.ServletContextInitializer;

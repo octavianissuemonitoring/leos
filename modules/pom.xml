@@ -40,5 +40,6 @@
         <module>js</module>
         <module>config</module>
         <module>web</module>
+        <module>boot</module>
     </modules>
 </project>

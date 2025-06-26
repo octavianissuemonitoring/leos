@@ -10,7 +10,7 @@ import org.springframework.boot.web.servlet.support.SpringBootServletInitializer
 import org.springframework.context.annotation.ImportResource;
 import org.springframework.context.annotation.PropertySource;
 
-@SpringBootApplication(scanBasePackages = {}, exclude = {
+@SpringBootApplication(exclude = {
         SecurityAutoConfiguration.class,
         UserDetailsServiceAutoConfiguration.class,
         SecurityFilterAutoConfiguration.class
@@ -26,6 +26,7 @@ public class LeosApplication extends SpringBootServletInitializer {
         // Enable debug logging for Spring context loading
         System.setProperty("logging.level.org.springframework", "DEBUG");
         System.setProperty("logging.level.org.springframework.beans", "DEBUG");
+        System.setProperty("logging.level.org.springframework.web.servlet.handler", "DEBUG");
 
         return application.sources(LeosApplication.class);
     }

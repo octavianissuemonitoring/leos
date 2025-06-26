@@ -1,4 +1,4 @@
-package eu.europa.ec.leos.services.config.web;
+package eu.europa.ec.leos.configuration.web;
 
 import org.springframework.boot.web.servlet.ServletContextInitializer;
 import org.springframework.context.annotation.Bean;
@@ -6,7 +6,6 @@ import org.springframework.context.annotation.Configuration;
 
 import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
-import javax.servlet.SessionCookieConfig;
 
 @Configuration
 public class SessionConfig {
