@@ -1,6 +1,7 @@
 package eu.europa.ec.leos;
 
 import org.springframework.boot.SpringApplication;
+import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
 import org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAutoConfiguration;
@@ -28,11 +29,14 @@ public class LeosApplication extends SpringBootServletInitializer {
         System.setProperty("logging.level.org.springframework.beans", "DEBUG");
         System.setProperty("logging.level.org.springframework.web.servlet.handler", "DEBUG");
 
-        return application.sources(LeosApplication.class);
+        //TODO ANDRE REMOVE THIS AND USE PROFILES TO RUN WITH EMBEDDED SERVERS
+        return application.sources(LeosApplication.class).web(WebApplicationType.NONE);
     }
 
     public static void main(String[] args) {
-        System.out.println("*** Main method called ***");
-        SpringApplication.run(LeosApplication.class, args);
+        SpringApplication app = new SpringApplication(LeosApplication.class);
+        // Only use embedded server when running main method
+        app.setWebApplicationType(WebApplicationType.SERVLET);
+        app.run(args);
     }
 }
