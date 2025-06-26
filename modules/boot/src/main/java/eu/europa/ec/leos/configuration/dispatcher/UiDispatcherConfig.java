@@ -10,6 +10,7 @@ import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.handler.SimpleUrlHandlerMapping;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -24,7 +25,10 @@ public class UiDispatcherConfig implements WebMvcConfigurer {
     public CustomResourceHttpRequestHandler resourceHttpRequestHandler(ApplicationContext context) {
         CustomResourceHttpRequestHandler handler = new CustomResourceHttpRequestHandler();
         handler.setApplicationContext(context);
-        handler.setLocations(Collections.singletonList(context.getResource("classpath:/ui/")));
+        handler.setLocations(Arrays.asList(
+                context.getResource("classpath:/ui/"),
+                context.getResource("classpath:/META-INF/resources/")
+        ));
         return handler;
     }
 
