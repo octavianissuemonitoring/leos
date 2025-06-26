@@ -1,12 +1,16 @@
-package eu.europa.ec.leos.services.config.web;
+package eu.europa.ec.leos.configuration.web;
 
+import eu.europa.ec.leos.configuration.dispatcher.UiDispatcherConfig;
 import eu.europa.ec.leos.services.filter.LeosCorsFilter;
 import eu.europa.ec.leos.services.filter.ForwardSlashFilter;
 import eu.europa.ec.leos.services.filter.MilestoneCssFilter;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
 import org.springframework.web.context.support.XmlWebApplicationContext;
 import org.springframework.web.filter.DelegatingFilterProxy;
 import org.springframework.web.filter.RequestContextFilter;
@@ -44,14 +48,16 @@ public class WebConfig {
     }
 
     @Bean
-    public ServletRegistrationBean<DispatcherServlet> uiDispatcherServlet() {
+    public ServletRegistrationBean<DispatcherServlet> uiDispatcherServlet(WebApplicationContext parentContext) {
         // Create dispatcher servlet
-        DispatcherServlet servlet = new DispatcherServlet();
+
 
         // Create XML context for ui-dispatcher-servlet.xml
-        XmlWebApplicationContext context = new XmlWebApplicationContext();
-        context.setConfigLocation("/WEB-INF/ui-dispatcher-servlet.xml");
-        servlet.setApplicationContext(context);
+        AnnotationConfigWebApplicationContext context = new AnnotationConfigWebApplicationContext();
+        context.setParent(parentContext);
+        context.register(UiDispatcherConfig.class);
+
+        DispatcherServlet servlet = new DispatcherServlet(context);
 
         // Register servlet
         ServletRegistrationBean<DispatcherServlet> registration = new ServletRegistrationBean<>(servlet);

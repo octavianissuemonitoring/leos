@@ -11,7 +11,7 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the Licence for the specific language governing permissions and limitations under the Licence.
  */
-package eu.europa.ec.leos.services.config.web;
+package eu.europa.ec.leos.configuration.web;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,7 +30,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
-@Controller
+//@Controller
 public class CustomResourceHttpRequestHandler extends ResourceHttpRequestHandler implements BeanFactoryPostProcessor {
 
     private static final Logger logger = LoggerFactory.getLogger(CustomResourceHttpRequestHandler.class);
