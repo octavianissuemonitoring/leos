@@ -25,9 +25,9 @@ public class LeosApplication extends SpringBootServletInitializer {
         System.out.println("*** SpringBootServletInitializer.configure() called! ***");
 
         // Enable debug logging for Spring context loading
-        System.setProperty("logging.level.org.springframework", "DEBUG");
-        System.setProperty("logging.level.org.springframework.beans", "DEBUG");
-        System.setProperty("logging.level.org.springframework.web.servlet.handler", "DEBUG");
+//        System.setProperty("logging.level.org.springframework", "DEBUG");
+//        System.setProperty("logging.level.org.springframework.beans", "DEBUG");
+//        System.setProperty("logging.level.org.springframework.web.servlet.handler", "DEBUG");
 
         //TODO ANDRE REMOVE THIS AND USE PROFILES TO RUN WITH EMBEDDED SERVERS
         return application.sources(LeosApplication.class).web(WebApplicationType.NONE);
