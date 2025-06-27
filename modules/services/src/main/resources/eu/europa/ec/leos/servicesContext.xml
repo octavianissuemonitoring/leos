@@ -9,10 +9,10 @@
             http://www.springframework.org/schema/cache http://www.springframework.org/schema/cache/spring-cache.xsd">
 
     <!-- Cmis Context -->
-    <import resource="classpath:eu/europa/ec/leos/cmisContext.xml"/>
+<!--    <import resource="classpath:eu/europa/ec/leos/cmisContext.xml"/>-->
 
     <!-- FreeMarker Context -->
-    <import resource="classpath:eu/europa/ec/leos/freemarker/freemarkerContext.xml"/>
+<!--    <import resource="classpath:eu/europa/ec/leos/freemarker/freemarkerContext.xml"/>-->
 	
     <!-- XSLT Context -->
     <import resource="classpath:eu/europa/ec/leos/xslt/xsltContext.xml"/>
