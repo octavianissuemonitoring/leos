@@ -240,7 +240,6 @@
                 <groupId>org.apache.chemistry.opencmis</groupId>
                 <artifactId>chemistry-opencmis-client-impl</artifactId>
                 <version>${chemistry-opencmis.version}</version>
-                <scope>runtime</scope>
                 <exclusions>
                     <exclusion>
                         <groupId>asm</groupId>
