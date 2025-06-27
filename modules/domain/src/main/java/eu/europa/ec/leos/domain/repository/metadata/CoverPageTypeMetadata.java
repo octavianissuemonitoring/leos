@@ -2,14 +2,12 @@ package eu.europa.ec.leos.domain.repository.metadata;
 
 import lombok.Getter;
 import lombok.Setter;
-import lombok.ToString;
 
-import javax.xml.bind.JAXB;
-import java.io.StringWriter;
+import java.io.Serializable;
 
 @Getter
 @Setter
-public class CoverPageTypeMetadata {
+public class CoverPageTypeMetadata implements Serializable {
     LeosCoverPageType coverPageType;
 
     boolean logo;
@@ -45,12 +43,5 @@ public class CoverPageTypeMetadata {
                 this.verticalShift = verticalShift;
                 break;
         }
-    }
-
-    @Override
-    public String toString() {
-        StringWriter sw = new StringWriter();
-        JAXB.marshal(this, sw);
-        return sw.toString();
     }
 }
