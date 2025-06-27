@@ -45,7 +45,7 @@
     <bean id="leosApplicationEventBus" class="com.google.common.eventbus.EventBus" />
 
     <!-- Integration Context -->
-    <import resource="classpath:eu/europa/ec/leos/integrationContext.xml"/>
+<!--    <import resource="classpath:eu/europa/ec/leos/integrationContext.xml"/>-->
 
     <!-- Services Context -->
     <import resource="classpath:eu/europa/ec/leos/servicesContext.xml"/>
