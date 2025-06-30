@@ -48,7 +48,7 @@
 <!--    <import resource="classpath:eu/europa/ec/leos/integrationContext.xml"/>-->
 
     <!-- Services Context -->
-    <import resource="classpath:eu/europa/ec/leos/servicesContext.xml"/>
+<!--    <import resource="classpath:eu/europa/ec/leos/servicesContext.xml"/>-->
 
     <!-- Security Context -->
     <import resource="classpath:eu/europa/ec/leos/securityContext.xml"/>
