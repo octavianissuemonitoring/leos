@@ -15,7 +15,13 @@ public class ApiDispatcherConfig implements WebMvcConfigurer {
 
     @Override
     public void configureDefaultServletHandling(DefaultServletHandlerConfigurer configurer) {
-        configurer.enable();
+        // Only enable for external containers, not embedded
+        try {
+            configurer.enable();
+        } catch (IllegalStateException e) {
+            // Ignore - embedded server doesn't have default servlet
+            // This is normal for Spring Boot embedded containers
+        }
     }
 
     @Bean

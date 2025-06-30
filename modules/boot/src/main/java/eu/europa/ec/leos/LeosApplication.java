@@ -8,7 +8,6 @@ import org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAut
 import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
-import org.springframework.context.annotation.ImportResource;
 import org.springframework.context.annotation.PropertySource;
 
 @SpringBootApplication(exclude = {
@@ -16,8 +15,7 @@ import org.springframework.context.annotation.PropertySource;
         UserDetailsServiceAutoConfiguration.class,
         SecurityFilterAutoConfiguration.class
 })
-@ImportResource("classpath:eu/europa/ec/leos/applicationContext.xml")
-@PropertySource("classpath:application_leos.properties")
+@PropertySource(value = "classpath:application_leos.properties", ignoreResourceNotFound = true)
 public class LeosApplication extends SpringBootServletInitializer {
 
     @Override
@@ -30,13 +28,13 @@ public class LeosApplication extends SpringBootServletInitializer {
 //        System.setProperty("logging.level.org.springframework.web.servlet.handler", "DEBUG");
 
         //TODO ANDRE REMOVE THIS AND USE PROFILES TO RUN WITH EMBEDDED SERVERS
-        return application.sources(LeosApplication.class).web(WebApplicationType.NONE);
+        return application.sources(LeosApplication.class);
     }
 
     public static void main(String[] args) {
         SpringApplication app = new SpringApplication(LeosApplication.class);
         // Only use embedded server when running main method
-        app.setWebApplicationType(WebApplicationType.SERVLET);
+//        app.setWebApplicationType(WebApplicationType.NONE);
         app.run(args);
     }
 }
