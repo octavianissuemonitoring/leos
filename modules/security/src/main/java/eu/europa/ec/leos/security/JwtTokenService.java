@@ -37,7 +37,7 @@ import static org.springframework.util.StringUtils.hasLength;
  * Default class to generate and validate tokens.
  */
 @Component
-class JwtTokenService implements TokenService {
+public class JwtTokenService implements TokenService {
     private static final Logger LOG = LoggerFactory.getLogger(JwtTokenService.class);
     private static final String VALIDATION_ERROR = "Error occurred while token validation. Error: {}";
 
@@ -91,7 +91,7 @@ class JwtTokenService implements TokenService {
     PasswordConfigurator passwordConfigurator = new PasswordConfigurator();
     
     @Autowired
-    JwtTokenService() {
+    public JwtTokenService() {
         LOG.debug("Using jwt security tokens");
     }
     

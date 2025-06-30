@@ -51,8 +51,8 @@
 <!--    <import resource="classpath:eu/europa/ec/leos/servicesContext.xml"/>-->
 
     <!-- Security Context -->
-    <import resource="classpath:eu/europa/ec/leos/securityContext.xml"/>
+<!--    <import resource="classpath:eu/europa/ec/leos/securityContext.xml"/>-->
 
     <!-- Config Context -->
-    <import resource="classpath:eu/europa/ec/leos/configContext.xml"/>
+<!--    <import resource="classpath:eu/europa/ec/leos/configContext.xml"/>-->
 </beans>
