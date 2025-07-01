@@ -125,7 +125,7 @@
         <spring-security.version>5.8.9</spring-security.version>
         <spring-data.version>Codd-SR3</spring-data.version>
         <hibernate-orm.version>4.2.10.Final</hibernate-orm.version><!--UPGRADE PENDING-->
-        <auth0.version>3.2.0</auth0.version>
+        <auth0.version>4.5.0</auth0.version> <!--UPDATED-->
         <jboss-logging.version>3.3.0.Final</jboss-logging.version>
         <chemistry-opencmis.version>1.1.0</chemistry-opencmis.version>
         <servlet.version>3.1.0</servlet.version>
@@ -137,25 +137,20 @@
         <jsr305.version>3.0.2</jsr305.version> <!--UPDATED BUT SHOULD BE MIGRATED TO spotbugs-annotations-->
         <google-diffutils.version>1.3.0</google-diffutils.version>  <!--SHOULD BE MIGRATED TO io.github.java-diff-utils » java-diff-utils-->
         <freemarker.version>2.3.34</freemarker.version> <!--UPDATED-->
-        <xstream.version>1.4.20</xstream.version>
+        <xstream.version>1.4.21</xstream.version> <!--UPDATED-->
         <cachefilter.version>2.0</cachefilter.version>
-        <cuid.version>0.1.1</cuid.version>
-        <jsoup.version>1.17.2</jsoup.version>
-        <sass-maven-plugin.version>2.22</sass-maven-plugin.version>
-        <cxf-maven-plugin.version>3.1.10</cxf-maven-plugin.version>
-        <jaxb2-maven-plugin.version>2.3.1</jaxb2-maven-plugin.version>
-        <jaxb.version>2.3.1</jaxb.version>
-        <jaxb2-basics.version>0.11.1</jaxb2-basics.version>
+        <cuid.version>0.1.1</cuid.version>  <!--SHOULD BE MIGRATED TO SOMETHING NEWER LIKE NANOID-JAVA-->
+        <jsoup.version>1.21.1</jsoup.version> <!--UPDATED-->
+        <jaxb2-basics.version>0.13.1</jaxb2-basics.version> <!--UPDATED-->
         <jvnet-jaxb2-plugin.version>0.15.3</jvnet-jaxb2-plugin.version>
-        <fugue.version>4.4.0</fugue.version>
-        <okhttp.version>3.7.0</okhttp.version>
-        <saxon.version>9.8.0-3</saxon.version>
-        <jena.version>3.3.0</jena.version>
-        <icu4j.version>74.2</icu4j.version>
-        <jaxen-version>1.2.0</jaxen-version>
-        <commons-text.version>1.4</commons-text.version>
-        <javax-validation.version>1.1.0.Final</javax-validation.version>
-        <bouncycastle.version>1.70</bouncycastle.version>
+        <fugue.version>6.1.2</fugue.version> <!--UPDATED-->
+        <okhttp.version>4.12.0</okhttp.version> <!--UPDATED-->
+        <saxon.version>12.7</saxon.version> <!--UPDATED-->
+        <jena.version>3.17.0</jena.version>  <!--UPDATED BUT VERSION 4 REQUIRES JAVA 11 AND VERSION 5 JAVA 17-->
+        <icu4j.version>77.1</icu4j.version> <!--UPDATED-->
+        <jaxen-version>2.0.0</jaxen-version> <!--UPDATED-->
+        <commons-text.version>1.13.1</commons-text.version> <!--UPDATED-->
+        <bouncycastle.version>1.70</bouncycastle.version> <!--BLOCKED BY SAML CORE-->
         <!-- JUnit 5 -->
         <junit-jupiter.version>5.0.2</junit-jupiter.version>
         <junit-platform.version>1.0.2</junit-platform.version>
@@ -442,11 +437,6 @@
                 <artifactId>slf4j-api</artifactId>
                 <version>${slf4j.version}</version>
             </dependency>
-            <dependency>
-                <groupId>javax.validation</groupId>
-                <artifactId>validation-api</artifactId>
-                <version>${javax-validation.version}</version>
-            </dependency>
             <!-- Hazelcast -->
             <dependency>
                 <groupId>com.hazelcast</groupId>
@@ -462,11 +452,6 @@
                 <groupId>org.apache.logging.log4j</groupId>
                 <artifactId>log4j-core</artifactId>
                 <version>${log4j.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>javax.xml.bind</groupId>
-                <artifactId>jaxb-api</artifactId>
-                <version>${jaxb.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.projectlombok</groupId>
