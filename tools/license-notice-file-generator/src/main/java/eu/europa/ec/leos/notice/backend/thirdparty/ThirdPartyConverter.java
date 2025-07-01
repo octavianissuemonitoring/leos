@@ -1,7 +1,7 @@
 package eu.europa.ec.leos.notice.backend.thirdparty;
 
 import eu.europa.ec.leos.notice.common.TxtLinesReader;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import java.io.IOException;
 import java.nio.file.Files;

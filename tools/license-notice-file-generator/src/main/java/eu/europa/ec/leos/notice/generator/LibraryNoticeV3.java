@@ -1,6 +1,6 @@
 package eu.europa.ec.leos.notice.generator;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

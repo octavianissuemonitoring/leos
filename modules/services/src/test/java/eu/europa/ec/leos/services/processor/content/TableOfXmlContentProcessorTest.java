@@ -33,7 +33,7 @@ import java.util.Map;
 
 import static eu.europa.ec.leos.services.support.XmlHelper.ELEMENTS_TO_HIDE_CONTENT;
 import static eu.europa.ec.leos.services.support.XmlHelper.removeTag;
-import static org.apache.commons.lang.StringEscapeUtils.escapeHtml;
+import static org.apache.commons.lang3.StringEscapeUtils.escapeHtml4;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.mockito.Mockito.when;
@@ -145,7 +145,7 @@ public abstract class TableOfXmlContentProcessorTest extends LeosTest {
         assertEquals(expectedElement.getOriginHeadingAttr(), actualElement.getOriginHeadingAttr());
         if (compare) {
             if (!ELEMENTS_TO_HIDE_CONTENT.contains(expectedElement.getTagName())) {
-                assertEquals(escapeHtml(removeTag(expectedElement.getContent())), escapeHtml(actualElement.getContent()));
+                assertEquals(escapeHtml4(removeTag(expectedElement.getContent())), escapeHtml4(actualElement.getContent()));
             }
         } else {
             assertEquals(expectedElement.getContent(), actualElement.getContent());
