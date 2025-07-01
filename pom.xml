@@ -145,7 +145,8 @@
         <jvnet-jaxb2-plugin.version>0.15.3</jvnet-jaxb2-plugin.version>
         <fugue.version>6.1.2</fugue.version> <!--UPDATED-->
         <okhttp.version>4.12.0</okhttp.version> <!--UPDATED-->
-        <saxon.version>12.7</saxon.version> <!--UPDATED-->
+        <saxon.version>9.8.0-3</saxon.version>
+<!--        <saxon.version>12.7</saxon.version> &lt;!&ndash;UPDATED&ndash;&gt;-->
         <jena.version>3.17.0</jena.version>  <!--UPDATED BUT VERSION 4 REQUIRES JAVA 11 AND VERSION 5 JAVA 17-->
         <icu4j.version>77.1</icu4j.version> <!--UPDATED-->
         <jaxen-version>2.0.0</jaxen-version> <!--UPDATED-->
