@@ -121,12 +121,7 @@
         <mockito.version>2.7.22</mockito.version>
         <mathjax.version>2.7.0</mathjax.version>
         <spring-boot.version>2.7.18</spring-boot.version>
-        <spring.version>5.3.39</spring.version>
-        <spring-security.version>5.8.9</spring-security.version>
-        <spring-data.version>Codd-SR3</spring-data.version>
-        <hibernate-orm.version>4.2.10.Final</hibernate-orm.version><!--UPGRADE PENDING-->
         <auth0.version>4.5.0</auth0.version> <!--UPDATED-->
-        <jboss-logging.version>3.3.0.Final</jboss-logging.version>
         <chemistry-opencmis.version>1.1.0</chemistry-opencmis.version>
         <servlet.version>3.1.0</servlet.version>
         <javax-inject.version>1</javax-inject.version>
@@ -145,17 +140,16 @@
         <jvnet-jaxb2-plugin.version>0.15.3</jvnet-jaxb2-plugin.version>
         <fugue.version>6.1.2</fugue.version> <!--UPDATED-->
         <okhttp.version>4.12.0</okhttp.version> <!--UPDATED-->
-        <saxon.version>9.8.0-3</saxon.version>
-<!--        <saxon.version>12.7</saxon.version> &lt;!&ndash;UPDATED&ndash;&gt;-->
+        <saxon.version>9.8.0-3</saxon.version> <!--DO NOT TOUCH-->
         <jena.version>3.17.0</jena.version>  <!--UPDATED BUT VERSION 4 REQUIRES JAVA 11 AND VERSION 5 JAVA 17-->
         <icu4j.version>77.1</icu4j.version> <!--UPDATED-->
         <jaxen-version>2.0.0</jaxen-version> <!--UPDATED-->
         <commons-text.version>1.13.1</commons-text.version> <!--UPDATED-->
         <bouncycastle.version>1.70</bouncycastle.version> <!--BLOCKED BY SAML CORE-->
         <!-- JUnit 5 -->
-        <junit-jupiter.version>5.0.2</junit-jupiter.version>
-        <junit-platform.version>1.0.2</junit-platform.version>
-        <junit-vintage.version>4.12.2</junit-vintage.version>
+<!--        <junit-jupiter.version>5.0.2</junit-jupiter.version>-->
+<!--        <junit-platform.version>1.0.2</junit-platform.version>-->
+<!--        <junit-vintage.version>4.12.2</junit-vintage.version>-->
         <!-- httpclient -->
        <httpclient.version>4.5.13</httpclient.version> <!--  5.4-alpha1 4.5.3-->
         <!-- Sonar -->
@@ -209,19 +203,6 @@
                 <groupId>com.auth0</groupId>
                 <artifactId>java-jwt</artifactId>
                 <version>${auth0.version}</version>
-            </dependency>
-            <!-- Persistence framework -->
-            <dependency>
-                <groupId>org.hibernate</groupId>
-                <artifactId>hibernate-entitymanager</artifactId>
-                <version>${hibernate-orm.version}</version>
-                <scope>runtime</scope>
-            </dependency>
-            <dependency>
-                <groupId>org.jboss.logging</groupId>
-                <artifactId>jboss-logging</artifactId>
-                <version>${jboss-logging.version}</version>
-                <scope>runtime</scope>
             </dependency>
             <!-- Apache Chemistry framework -->
             <dependency>
@@ -621,23 +602,6 @@
                             <include>**/*Test_IT.java</include>
                         </includes>
                     </configuration>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.junit.platform</groupId>
-                            <artifactId>junit-platform-surefire-provider</artifactId>
-                            <version>${junit-platform.version}</version>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.junit.jupiter</groupId>
-                            <artifactId>junit-jupiter-engine</artifactId>
-                            <version>${junit-jupiter.version}</version>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.junit.vintage</groupId>
-                            <artifactId>junit-vintage-engine</artifactId>
-                            <version>${junit-vintage.version}</version>
-                        </dependency>
-                    </dependencies>
                 </plugin>
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
