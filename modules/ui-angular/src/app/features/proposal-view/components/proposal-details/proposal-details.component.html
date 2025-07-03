@@ -146,43 +146,15 @@
 
     </eui-card>
   </div>
-  <div class="col-md-6">
-    <div class="row confidentiality-row">
-      <div class="col-sm-1 label-column"></div>
-      <div class="col-sm-3 label-column">
-        <label>{{ 'page.collection.confidentiality-level' | translate }}</label>
-      </div>
-      <div class="col-sm-8">{{ proposal.metadata.securityLevel }}</div>
-    </div>
-    <div class="row">
-      <div class="col-sm-1 label-column"></div>
-      <div class="col-sm-3 label-column">
-        <label>{{ 'page.collection.internal-reference' | translate }}</label>
-      </div>
-      <div class="col-sm-8">{{ proposal.metadata.internalRef }}</div>
-    </div>
-    <div class="row">
-      <div class="col-sm-1 label-column"></div>
-      <div class="col-sm-3 eui-u-flex eui-u-flex-align-items-center">
-        <input
-          name="checkbox-en"
-          euiInputCheckBox
-          label="EEA Relevance"
-          [(ngModel)]="eeaRelevance"
-          [disabled]="!permissions.includes('CAN_ADD_REMOVE_COLLABORATOR')"
-          (ngModelChange)="handleEEAChange($event)"
-        />
-        <label>{{ 'page.workspace.create-form.document.eea-relevance' | translate }}</label>
-      </div>
-      <div class="col-sm-8"></div>
-    </div>
 
   <div class="col-md-1 d-flex align-items-start pt-2">
     <button euiButton euiPrimary (click)="saveGeneralDetails()" [disabled]="!enableSave">
       {{ 'global.actions.save' | translate }}
     </button>
   </div>
+
 </div>
+
 
 <div class="row eui-u-mt-l d-flex align-items-start" *ngIf="isAutononousAct">
 
@@ -293,3 +265,4 @@
     </eui-card>
   </div>
 </div>
+
