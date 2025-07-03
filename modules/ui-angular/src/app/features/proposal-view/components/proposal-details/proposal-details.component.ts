@@ -13,7 +13,7 @@ export class ProposalDetailsComponent implements OnInit, OnDestroy {
   @Input() proposal: Document;
   permissions: Permission[];
   @Output() eeaRelevanceChanged: EventEmitter<boolean> =
-  new EventEmitter<boolean>();
+    new EventEmitter<boolean>();
   eeaRelevance: boolean;
   isAuthenticLang: boolean;
   isVerticalShift: boolean;
@@ -37,6 +37,7 @@ export class ProposalDetailsComponent implements OnInit, OnDestroy {
     this.detailsService.permissions$
       .pipe(takeUntil(this.destroy$))
       .subscribe((perms) => (this.permissions = perms));
+    this.languages.forEach(lang => this.selectedLanguages[lang] = false);
   }
 
   ngOnInit(): void {
