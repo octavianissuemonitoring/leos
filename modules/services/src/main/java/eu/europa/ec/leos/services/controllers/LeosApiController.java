@@ -22,7 +22,6 @@ import eu.europa.ec.leos.domain.repository.document.LegDocument;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
 import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
-import eu.europa.ec.leos.domain.vo.ProposalDetailsVO;
 import eu.europa.ec.leos.model.event.MilestoneUpdatedEvent;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.AuthClient;
@@ -541,7 +540,7 @@ public class LeosApiController {
     public ResponseEntity<Object> getProposalDetails(@PathVariable String proposalRef) {
         proposalRef = encodeParam(proposalRef);
         String userId = securityContext.getUser().getLogin();
-        Optional<ProposalDetailsVO> requestedProposal = apiService.getProposalDetails(proposalRef, userId);
+        Optional<DocumentVO> requestedProposal = apiService.getProposalDetails(proposalRef, userId);
         if (requestedProposal.isPresent()) {
             return ResponseEntity.ok(requestedProposal.get());
         } else {

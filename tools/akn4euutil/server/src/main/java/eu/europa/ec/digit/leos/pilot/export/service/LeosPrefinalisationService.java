@@ -13,9 +13,13 @@
  */
 package eu.europa.ec.digit.leos.pilot.export.service;
 
-import java.util.Map;
+import eu.europa.ec.digit.leos.pilot.export.exception.MetadataUtilsException;
+import eu.europa.ec.digit.leos.pilot.export.model.metadata.fieldInfo.MetadataFieldInfo;
+import eu.europa.ec.digit.leos.pilot.export.util.XmlUtil;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 public interface LeosPrefinalisationService {
-    byte[] applyMetadata(Map<String, Object> zipContent);
-    String applyMetadataAsync(Map<String, Object> zipContent, String callbackUrl);
+    void processMetadataFieldInfo(MetadataFieldInfo fieldInfo, List<XmlUtil.XmlFile> documentXmlFiles) throws MetadataUtilsException;
 }

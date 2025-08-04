@@ -12,7 +12,7 @@ import {
   ErrorCode,
   LeosAppConfig,
   Permission,
-  User, AuthenticLanguage, CoverPageType, ProposalDetails
+  User, AuthenticLanguage, CoverPageType
 } from '@leos/shared';
 import { TranslateService } from '@ngx-translate/core';
 import { parse as parseContentDisposition } from 'content-disposition-attachment';
@@ -44,7 +44,7 @@ import {EuiDialogService} from "@eui/components/eui-dialog";
 export class ProposalDetailsService implements OnDestroy {
   collaborators$: Observable<Collaborator[]>;
   userAutocompleteData$: Observable<User[]>;
-  proposalDetails$: Observable<ProposalDetails>;
+  proposalDetails$: Observable<Document>;
   userInputFieldChange$: Observable<string>;
   milestones$: Observable<Milestone[]>;
   exportedDocuments$: Observable<ExportPackageVO[]>;
@@ -196,9 +196,7 @@ export class ProposalDetailsService implements OnDestroy {
   updateProposalMetadata(docPurpose: string, eeaRelevance: boolean, packageTitle?: string, isAuthenticLang?: AuthenticLanguage,
                          authenticLang?: string[], coverPageType?: CoverPageType, verticalShift?: string, showCorrigendumAddendum?: boolean,
                          proposalType?: string, targetProposalReference?: string, targetProposalDate?: string, proposalTargetLang?: string[],
-                         correctionInformation?: string, finalVersion?: boolean, crossReferences?: string[],
-                         adoptionPlace?: string, adoptionDate?: Date, institutionalReference?: string,
-                         institutionalReferenceFinalVersion?: Boolean,interInstitutionalReference?: string) {
+                         correctionInformation?: string, finalVersion?: boolean, crossReferences?: string[]) {
     const internalRef = null;
     return this.http
       .put<any>(`${apiBaseUrl}/secured/proposal/${this.proposalRef}`, {
@@ -217,12 +215,7 @@ export class ProposalDetailsService implements OnDestroy {
         proposalTargetLang,
         correctionInformation,
         finalVersion,
-        crossReferences,
-        adoptionPlace,
-        adoptionDate,
-        institutionalReference,
-        institutionalReferenceFinalVersion,
-        interInstitutionalReference
+        crossReferences
       });
   }
 
@@ -669,9 +662,9 @@ export class ProposalDetailsService implements OnDestroy {
       });
   }
 
-  public getProposalDetails(loading = true, ref : string): Observable<ProposalDetails> {
+  public getProposalDetails(loading = true, ref : string): Observable<Document> {
     if (loading) this.loadingService.setLoading(true);
-    return this.http.get<ProposalDetails>(
+    return this.http.get<Document>(
       `${apiBaseUrl}/secured/proposals/${ref}`,
     );
   }
