@@ -160,6 +160,7 @@ Feature: Annex Page Regression Features
     Then total number of annexes present in act viewer page is 2
 #        And  title of annex 1 contains "Annex 2"
 #        And  title of annex 2 contains "Annex 3"
+#        And  title of annex 2 contains "Annex 3"
     When click on annex 1 link
     Then user is on annex page
     And  annex title is "Annex I"
