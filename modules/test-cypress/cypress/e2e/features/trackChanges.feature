@@ -1932,3 +1932,32 @@ Feature: Track Changes Feature
       | Sole Article - Article heading... 1.Text... |
     When click on cancel button in cke dialog window
     And  click close button of ck editor
+
+  @DeleteRepeatSubparagraph @local
+  Scenario: Deleletion of repeat subparagraph
+    Given navigate to edit drafting application with "User1"
+    Then user is on home page
+    When click on Create act button
+    Then user is on create new legislative document window
+    When click on template "SJ-023" in create new legislative document window
+    When click on next button in create document page
+    And  provide document title "Automation Testing FS" in create document page
+    And  click on create button
+    Then user is on act viewer page
+    And  title of the act contains "Automation Testing FS" keyword
+    When click on financial statement link present in act viewer page
+    Then user is on financial statement page
+    When user navigate to level "3.2.1.1."
+    And delete the repeat subparagraph number 1 inside it
+    Then "Delete Element: confirmation" dialog confirm box window is displayed
+    When click on ok button in dialog box window
+    Then deleted  repeat subparagraph contains the attribute leos:softaction= "del"
+    When right click on repeat subparagraph 1
+    And  click on accept this change option under track changes action
+    Then "Optional element: accept deletion not allowed" dialog confirm box window is displayed
+    When click on ok button in dialog box window
+    Then deleted  repeat subparagraph contains the attribute leos:softaction= "del"
+    When right click on repeat subparagraph 1
+    And  click on reject this change option under track changes action
+    Then  repeat subparagraph does not contains the attribute leos:softaction= "del"
+
