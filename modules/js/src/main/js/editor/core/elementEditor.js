@@ -600,6 +600,48 @@ define(function elementEditorModule(require) {
         return isSiblingWithContent;
     }
 
+    function hasNoValidLiContent(el) {
+        var parent = $(el).parent()[0];
+        if($(el).is("li") && el.hasAttribute('data-akn-num') && (($(parent).attr("data-akn-name") == "NumberedBlockList") || ($(parent).attr("data-akn-name") == "UnNumberedBlockList"))){
+           for (const node of el.childNodes) {
+                if (node && node.nodeType === Node.TEXT_NODE) {
+                    if (node.textContent.trim() !== '') {
+                        return false;
+                    }
+                }
+                if (node && node.nodeType === Node.ELEMENT_NODE) {
+                    return node.nodeName === "BR" || node.nodeName === "OL" || node.nodeName === "UL";
+                }
+            }
+        }
+        if($(el).is("li") && el.hasAttribute('data-akn-num') && (($(parent).attr("data-akn-name") == "aknUnorderedList"))){
+            for (const node of el.childNodes) {
+                if (node && node.nodeType === Node.TEXT_NODE) {
+                    if (node.textContent.trim() !== '') {
+                        return false;
+                    }
+                }
+                if (node && node.nodeType === Node.ELEMENT_NODE) {
+                    if(node.nodeName === "BR"){
+                        return true;
+                    }
+                    if(node.nodeName === "OL" || node.nodeName === "UL"){
+                        return false
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    function hasEmptyAllListItem(elementId) {
+        var emptyLiElements = $("#" + elementId)
+            .find("li").is(function () {
+                return hasNoValidLiContent(this);
+            });
+        return emptyLiElements;
+    }
+
     function _isEmptyContentInElement(elementId) {
         var isEmptyElementFound = false;
 
@@ -607,6 +649,16 @@ define(function elementEditorModule(require) {
             + ", li[refersto]").find("*").addBack().filter(function() {
             return UTILS.isEmptyElement(this);
         });
+
+        // Element is completely empty and is the last editable block
+        var $el = $("#" + elementId);
+        if (
+            $el.text().trim() === '' &&             // no text
+            $el.children().length === 0 &&          // no children
+            isLastEditableElement($el)              // passes structural check
+        ) {
+            isEmptyElementFound = true;
+        }
 
         var bogus = $("#" + elementId).find(leosPluginUtils.BOGUS);
         var sibling;
@@ -630,10 +682,14 @@ define(function elementEditorModule(require) {
 
         var hasOnlyEmptyLines = false;
         for(var ele of emptyElements){
+            var parent = $(ele).parent()[0];
             if(!_hasSiblingWithContent(ele)) {
                 var parent = $(ele).parent()[0];
                 if(($(ele).is("p") && $(ele).attr("data-akn-element") == "subparagraph" && $(parent).attr("data-akn-element") == "level")
-                    || ($(ele).is("li") && $(ele).attr("data-akn-element") == "paragraph" && $(parent).parent()[0].localName == 'article')) {
+                    || ($(ele).is("li") && $(ele).attr("data-akn-element") == "paragraph" && $(parent).parent()[0].localName == 'article')
+                    || ($(ele).is("p") && $(ele).attr("data-akn-name") == "aknParagraph" && $(parent).attr("data-akn-name") == "blockContainer")
+                    // || ($(ele).is("li") && (($(parent).attr("data-akn-name") == "NumberedBlockList") || ($(parent).attr("data-akn-name") == "UnNumberedBlockList")))
+                ) {
                     hasOnlyEmptyLines = true;
                     break;
                 }
@@ -665,6 +721,9 @@ define(function elementEditorModule(require) {
             }
         });
 
+        if(hasEmptyAllListItem(elementId)){
+            isEmptyList = true;
+        }
 
         var isEmptyRefersToElement = false;
         var aknOrderedList = $("#" + elementId).find("ol[data-akn-name='aknOrderedList']");
