@@ -86,6 +86,24 @@ Then('content of subparagraph {int} of level {int} contains a table with {int} r
     financialStatementPage.getRowFromTableOfSubparagraphFromLevel(subparagraphNumber, levelNumber).should('have.length', rowNumber);
     financialStatementPage.getColumnFromTableOfSubparagraphFromLevel(subparagraphNumber, levelNumber).should('have.length', columnNumber);
 });
+And('click on {int} calender field inside level {string}', (index, levelNumber) => {
+
+    financialStatementPage.clickCalendarField(index, levelNumber)
+
+});
+
+When('user selects {string} from the calendar field {int}', (dateStr, indexNumner) => {
+
+    financialStatementPage.selectCalendarField(dateStr, indexNumner);
+
+})
+
+Then('level {string} calendar field {int} should have value {string}',(levelNumber,index,expectedDate) => {
+
+    financialStatementPage.getAllDatePicker(levelNumber).eq(index - 1).should('have.value', expectedDate);
+
+});
+
 
 When(/^user selects checkbox (\d+) of level "([^"]*)"$/, function (checkboxIndex, levelName) {
     financialStatementPage.selectCheckboxInLevel(checkboxIndex, levelName);
