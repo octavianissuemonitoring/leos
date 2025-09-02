@@ -1,5 +1,6 @@
 import {When, And, Then} from "cypress-cucumber-preprocessor/steps";
 import ckEditorWindow from "../pages/ckEditorWindow";
+import internalReferenceWindow from "../pages/internalReferenceWindow";
 
 And('click delete button from keyboard in edition mode', () => {
     ckEditorWindow.clickDeleteFromKeyboardWhenCKEditorOpen();
@@ -811,3 +812,20 @@ When(/^right click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)
 When(/^click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of level in edition mode$/, function (liThirdLayerTag, thirdLayerAttributeName, thirdLayerAttributeValue, liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue) {
     ckEditorWindow.clickOnThirdLayerElementOfLevel(liThirdLayerTag, thirdLayerAttributeName, thirdLayerAttributeValue, liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue);
 });
+
+Then('authorial note with marker {string} and title {string} is not present inside level in edition mode', function (markerNumber, title) {
+    ckEditorWindow.getAuthorialNoteWithMarkerNumber(markerNumber).should('not.have.attr', 'title', title);
+});
+
+
+Then('level should not contain span tag with attribute name {string} with value {string} in edition mode', (attrName, attrValue) => {
+    ckEditorWindow.elements.level().find('span[data-akn-name="aknAuthorialNote"]').should('not.exist');
+})
+
+Then('level should contain span tag with attribute name {string} with value {string} in edition mode', (attrName, attrValue) => {
+    ckEditorWindow.elements.level().find('span[data-akn-name="aknAuthorialNote"]').should('exist');
+})
+
+And ('click on ok button in internal reference window',() => {
+   internalReferenceWindow.ClickOkButton()
+})

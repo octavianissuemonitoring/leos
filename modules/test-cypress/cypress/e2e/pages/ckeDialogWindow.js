@@ -10,6 +10,7 @@ class ckeDialogWindow {
         dialogTextArea: () => cy.get('.cke_dialog_ui_input_textarea textarea'),
         dialogUIHBoxTable: () => cy.get('.cke_dialog_ui_hbox_first table tbody'),
         cancelButton:()=>cy.get("tr.cke_dialog_ui_hbox span").contains("Cancel")
+
     }
 
     clickCancelButton(){

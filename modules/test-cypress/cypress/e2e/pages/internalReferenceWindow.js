@@ -47,5 +47,9 @@ class internalReferenceWindow {
     clickAnnexLink(link){
         this.elements.levelList().contains(link).click();
     }
+
+    ClickOkButton(){
+        this.elements.okButton().contains('OK').click();
+    }
 }
 export default new internalReferenceWindow();
