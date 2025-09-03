@@ -100,8 +100,8 @@ public final class MetadataTestsUtil {
         Node taskNode =  XmlUtil.getChildNodeWithName(rootNode, "task");
         Assert.notNull(taskNode, "content.xml task node is null");
 
-        Node documentNode =  XmlUtil.getChildNodeWithName(rootNode, "document");
-        Assert.notNull(documentNode, "content.xml document node is null");
+        Node documentNode =  XmlUtil.getChildNodeWithName(taskNode, "document");
+        Assert.notNull(documentNode, "Task document node is null");
 
         Node validationResultNode = XmlUtil.getChildNodeWithName(taskNode, "validationResult");
         Assert.notNull(validationResultNode, "content.xml validation result is null");
@@ -132,8 +132,8 @@ public final class MetadataTestsUtil {
         }
     }
 
-    private static void checkProcessedXml(byte [] xmlData, String filename, MetadataTestConfiguration configuration) throws Exception {
-        XmlFile xmlFile = bytesToXmlFile(xmlData, filename);
+    private static void checkProcessedXml(byte [] xmlData, String fileName, MetadataTestConfiguration configuration) throws Exception {
+        XmlFile xmlFile = bytesToXmlFile(xmlData, fileName);
         checkAdoptionLocation(xmlFile, configuration);
         checkEmissionDate(xmlFile, configuration);
         checkInsertCote(xmlFile);
@@ -286,8 +286,9 @@ public final class MetadataTestsUtil {
 
     private static String readContentXmlDocumentName(XmlFile xmlFile) throws Exception {
         Node rootNode = xmlFile.getRootNode();
-        Node documentNode = XmlUtil.getChildNodeWithName(rootNode, "document");
-        String documentName = XmlUtil.getNodeAttributeValue(documentNode, "filename");
+        Node taskNode = XmlUtil.getChildNodeWithName(rootNode, "task");
+        Node documentNode = XmlUtil.getChildNodeWithName(taskNode, "document");
+        String documentName = XmlUtil.getNodeAttributeValue(documentNode, "fileName");
         Assert.notNull(documentName, "content.xml document name is null");
         return documentName;
     }

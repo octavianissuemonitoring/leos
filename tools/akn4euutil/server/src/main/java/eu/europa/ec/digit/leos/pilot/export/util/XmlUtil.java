@@ -1,3 +1,16 @@
+/*
+ * Copyright 2021-2025 European Commission
+ *
+ * Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+ * You may not use this work except in compliance with the Licence.
+ * You may obtain a copy of the Licence at:
+ *
+ *     https://joinup.ec.europa.eu/software/page/eupl
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the Licence for the specific language governing permissions and limitations under the Licence.
+ */
 package eu.europa.ec.digit.leos.pilot.export.util;
 
 import org.springframework.util.xml.SimpleNamespaceContext;
@@ -53,6 +66,7 @@ public class XmlUtil {
     public static final String NAMESPACE_AKN4EU_NAME = "akn4eu";
     public static final String NAMESPACE_AKN4EU_URI = "http://imfc.europa.eu/akn4eu";
     public static final String TAG_AKN4EU_NAME = "akn4eu:akn4euVersion";
+    private static final int NO_MATCH_INDEX_VALUE = -1;
 
     public static class XmlFile {
         private Document xmlDocument;
@@ -362,6 +376,17 @@ public class XmlUtil {
         }
 
         return result;
+    }
+
+    public static int indexOfChildNode(Node node, String childName) {
+        if (node == null) return NO_MATCH_INDEX_VALUE;
+        final NodeList childNodes = node.getChildNodes();
+        for (int i = 0; i < childNodes.getLength(); i++){
+            if (nodeNameEquals(childNodes.item(i), childName)){
+                return i;
+            }
+        }
+        return NO_MATCH_INDEX_VALUE;
     }
 
     public static boolean parentNodeNameEquals(Node node, String name){

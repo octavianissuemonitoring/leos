@@ -12,14 +12,16 @@ export class ProposalDetailsComponent implements OnInit, OnDestroy {
   @Input() proposal: Document;
   permissions: Permission[];
   @Output() eeaRelevanceChanged: EventEmitter<boolean> =
-    new EventEmitter<boolean>();
+  new EventEmitter<boolean>();
   eeaRelevance: boolean;
   destroy$: Subject<any> = new Subject();
+
   constructor(protected detailsService: ProposalDetailsService,) {
     this.detailsService.permissions$
       .pipe(takeUntil(this.destroy$))
       .subscribe((perms) => (this.permissions = perms));
   }
+
   ngOnInit(): void {
     this.eeaRelevance = this.proposal.metadata.eeaRelevance;
   }

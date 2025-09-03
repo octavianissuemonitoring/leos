@@ -537,6 +537,7 @@ public abstract class ApiServiceImpl implements ApiService {
             proposal = this.proposalService.findProposalByRef(proposalRef);
             if (LOG.isTraceEnabled())
                 LOG.trace(proposal.toString());
+            proposal = proposalService.populateProposalMetadataFromXml(proposal);
         }
         if (proposal != null) {
             String proposalId = proposal.getId();
@@ -555,6 +556,7 @@ public abstract class ApiServiceImpl implements ApiService {
                 FavouritePackageResponse favouritePackageResponse = packageService.getFavouritePackage(proposalRef, userId);
                 legDocuments.sort(Comparator.comparing(LegDocument::getLastModificationInstant).reversed());
                 DocumentVO proposalVO = this.createViewObject(documents, proposalXmlContent, favouritePackageResponse.isFavourite());
+                proposalVO.getMetadata().setDocumentCollectionName(proposal.getMetadata().get().getDocumentCollectionName());
                 proposalVO.setCreationOptions(documents.stream().filter(doc -> doc.getCategory().name().equals("PROPOSAL")).findFirst().get().getMetadata().get().getCreationOptions());
                 List<LinkedPackage> linkedPackageList = packageService.findLinkedPackagesByPackageId(leosPackage.getId());
                 if (linkedPackageList != null && linkedPackageList.size() > 0) {
@@ -836,6 +838,7 @@ public abstract class ApiServiceImpl implements ApiService {
                 billContext.useOriginRef(cloneOriginRef);
                 billContext.usePackageRef(proposalRef);
                 billContext.executeCreateBillAnnex();
+                billService.updateExternalReferencesAsync(leosPackage);
             } catch (Exception e) {
                 LOG.error("Unexpected error occurred while creating new annex", e);
                 throw e;
@@ -1057,6 +1060,7 @@ public abstract class ApiServiceImpl implements ApiService {
                 LOG.error("Error while using archive service {}", e.getMessage());
             }
             billContext.executeRemoveBillAnnex();
+            billService.updateExternalReferencesAsync(leosPackage);
         }
     }
 
@@ -1064,8 +1068,8 @@ public abstract class ApiServiceImpl implements ApiService {
     public void updateAnnexOrder(String proposalRef, String annexRef, String moveDirection, Integer timesToMove) {
         Proposal proposal = this.proposalService.findProposalByRef(proposalRef);
         if (proposal != null) {
+            LeosPackage leosPackage = packageService.findPackageByDocumentRef(proposal.getMetadata().get().getRef(), Proposal.class);
             for (int i = 0; i < timesToMove; i++) {
-                LeosPackage leosPackage = packageService.findPackageByDocumentRef(proposal.getMetadata().get().getRef(), Proposal.class);
                 BillContextService billContext = billContextProvider.get();
                 billContext.useAnnexwithRef(annexRef);
                 billContext.usePackage(leosPackage);
@@ -1073,6 +1077,22 @@ public abstract class ApiServiceImpl implements ApiService {
                 billContext.useActionMessage(ContextActionService.ANNEX_METADATA_UPDATED, messageHelper.getMessage(COLLECTION_BLOCK_ANNEX_METADATA_UPDATED));
                 billContext.executeMoveAnnex();
             }
+            this.billService.updateExternalReferencesAsync(leosPackage);
+        }
+    }
+
+    @Override
+    public void updateAnnexPosition(String proposalRef, Integer previousIndex, Integer nextIndex) {
+        Proposal proposal = this.proposalService.findProposalByRef(proposalRef);
+        if (proposal != null) {
+            LeosPackage leosPackage = packageService.findPackageByDocumentRef(proposal.getMetadata().get().getRef(), Proposal.class);
+            BillContextService billContext = billContextProvider.get();
+            billContext.useAnnexPreviousIndex(previousIndex);
+            billContext.useAnnexNextIndex(nextIndex);
+            billContext.usePackage(leosPackage);
+            billContext.useActionMessage(ContextActionService.ANNEX_METADATA_UPDATED, messageHelper.getMessage(COLLECTION_BLOCK_ANNEX_METADATA_UPDATED));
+            billContext.executeChangePositionAnnex();
+            this.billService.updateExternalReferencesAsync(leosPackage);
         }
     }
 
@@ -1081,7 +1101,7 @@ public abstract class ApiServiceImpl implements ApiService {
         Annex annex = annexService.findAnnex(annexId, true);
         AnnexMetadata metadata = annex.getMetadata().getOrError(() -> "Annex metadata not found!");
         AnnexMetadata updatedMetadata = metadata.builder().withTitle(annexTitle).build();
-        annexService.updateAnnex(annex, updatedMetadata, VersionType.MINOR, messageHelper.getMessage(COLLECTION_BLOCK_ANNEX_METADATA_UPDATED));
+        annexService.updateAnnex(annex, updatedMetadata, VersionType.MINOR, messageHelper.getMessage(COLLECTION_BLOCK_ANNEX_METADATA_UPDATED), false);
         documentViewService.updateDocumentView(annex);
     }
 

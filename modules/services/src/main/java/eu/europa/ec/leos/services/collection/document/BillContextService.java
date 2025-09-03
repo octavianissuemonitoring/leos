@@ -50,11 +50,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import javax.inject.Provider;
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static eu.europa.ec.leos.domain.repository.LeosCategory.ANNEX;
 import static eu.europa.ec.leos.services.processor.node.XmlNodeConfigProcessor.createValueMap;
@@ -92,6 +88,8 @@ public class BillContextService {
     private String milestoneComment;
     private String purpose = null;
     private String moveDirection = null;
+    private Integer annexPreviousIndex = 0;
+    private Integer annexNextIndex = 0;
     private String annexId;
     private String annexRef;
     private boolean cloneProposal;
@@ -181,6 +179,18 @@ public class BillContextService {
         this.moveDirection = moveDirection;
     }
 
+    public void useAnnexPreviousIndex(Integer previousIndex) {
+        Validate.notNull(previousIndex, "Bill 'previousIndex' is required!");
+        LOG.trace("Using Bill 'previous index'... [annexPreviousIndex={}]", previousIndex);
+        this.annexPreviousIndex = previousIndex;
+    }
+
+    public void useAnnexNextIndex(Integer nextIndex) {
+        Validate.notNull(nextIndex, "Bill 'nextIndex' is required!");
+        LOG.trace("Using Bill 'next index'... [annexNextIndex={}]", nextIndex);
+        this.annexNextIndex = nextIndex;
+    }
+
     public void useAnnex(String annexId) {
         Validate.notNull(annexId, "Bill 'annexId' is required!");
         LOG.trace("Using Bill 'move direction'... [annexId={}]", annexId);
@@ -267,6 +277,7 @@ public class BillContextService {
                 .builder()
                 .withPurpose(purpose)
                 .withPackageRef(packageRef)
+                .withEeaRelevance(eeaRelevance)
                 .build();
 
         Bill billCreated = billService.createBill(bill.getId(), leosPackage.getPath(), metadata, actionMsgMap.get(ContextActionService.METADATA_UPDATED),
@@ -422,6 +433,43 @@ public class BillContextService {
                     .withEeaRelevance(eeaRelevance)
                     .build();
             billService.updateBill(billByPackagePath, metadata, VersionType.MINOR, actionMsgMap.get(ContextActionService.METADATA_UPDATED), false);
+            if(isAnnexToBeUpdated) {
+                // We dont need to fetch the content here, the executeUpdateAnnexMetadata gets the latest version of the annex by id
+                List<Annex> annexes = packageService.findDocumentsByPackagePath(leosPackage.getPath(), Annex.class, false);
+                annexes.forEach(annex -> {
+                    AnnexContextService annexContext = annexContextProvider.get();
+                    annexContext.usePurpose(purpose);
+                    annexContext.useAnnexId(annex.getId());
+                    annexContext.useActionMessageMap(actionMsgMap);
+                    annexContext.useEeaRelevance(eeaRelevance);
+                    annexContext.executeUpdateAnnexMetadata();
+                });
+            }
+        }
+    }
+
+    public void executeUpdateMetadataBill() {
+        LOG.trace("Executing 'Update Bill' use case...");
+        Validate.notNull(leosPackage, BILL_PACKAGE_IS_REQUIRED);
+
+        Bill billByPackagePath = billService.findBillByPackagePath(leosPackage.getPath());
+        if(billByPackagePath != null) {
+            Option<BillMetadata> metadataOption = billByPackagePath.getMetadata();
+            Validate.isTrue(metadataOption.isDefined(), BILL_METADATA_IS_REQUIRED);
+            Validate.notNull(purpose, BILL_PURPOSE_IS_REQUIRED);
+            BillMetadata metadata = metadataOption.get()
+                    .builder()
+                    .withPurpose(purpose)
+                    .withEeaRelevance(eeaRelevance)
+                    .build();
+
+            if (billByPackagePath.getMetadata().get().getEeaRelevance() != eeaRelevance){
+                billService.updateBill(billByPackagePath, metadata, VersionType.MINOR, actionMsgMap.get(ContextActionService.METADATA_UPDATED), false);
+            }
+            else{
+                billService.updateBill(billByPackagePath, metadata, VersionType.TECHNICAL, actionMsgMap.get(ContextActionService.METADATA_UPDATED), false);
+            }
+
             if(isAnnexToBeUpdated) {
                 // We dont need to fetch the content here, the executeUpdateAnnexMetadata gets the latest version of the annex by id
                 List<Annex> annexes = packageService.findDocumentsByPackagePath(leosPackage.getPath(), Annex.class, false);
@@ -611,8 +659,8 @@ public class BillContextService {
 
         Validate.notNull(leosPackage, BILL_PACKAGE_IS_REQUIRED);
         Validate.notNull(moveDirection, "Bill moveDirection is required");
-        Bill billByPackagePath = billService.findBillByPackagePath(leosPackage.getPath());
-        Annex operatedAnnex = annexService.findAnnex(annexRef, true);
+        Bill bill = billService.findBillByPackagePath(leosPackage.getPath());
+        Annex operatedAnnex = annexService.findAnnex(annexId, true);
         int currentIndex = operatedAnnex.getMetadata().get().getIndex();
         Annex affectedAnnex = findAffectedAnnex(moveDirection.equalsIgnoreCase("UP"), currentIndex);
 
@@ -637,7 +685,59 @@ public class BillContextService {
         attachments.put(operatedAnnex.getName(), operatedAnnexNumber);
         attachments.put(affectedAnnex.getName(), affectedAnnexNumber);
 
-        billService.updateAttachments(billByPackagePath, attachments, actionMsgMap.get(ContextActionService.ANNEX_BLOCK_UPDATED));
+        billService.updateAttachments(bill, attachments, actionMsgMap.get(ContextActionService.ANNEX_BLOCK_UPDATED));
+    }
+
+    public void executeChangePositionAnnex() {
+        LOG.trace("Executing 'Update Bill Change Position Annex' use case...");
+        Validate.notNull(leosPackage, BILL_PACKAGE_IS_REQUIRED);
+        Validate.notNull(annexPreviousIndex, "Bill annexPreviousIndex is required");
+        Validate.notNull(annexNextIndex, "Bill annexNextIndex is required");
+
+        List<Annex> annexes = packageService.findDocumentsByPackagePath(leosPackage.getPath(), Annex.class, false);
+        Annex operatedAnnex = findAnnexFromIndex(annexes, annexPreviousIndex);
+        String operatedAnnexNumber  = AnnexNumberGenerator.getAnnexNumber(annexNextIndex);
+
+        moveDirection = annexPreviousIndex < annexNextIndex ? "UP" : "DOWN";
+        HashMap<String, String> attachments = new HashMap<>();
+        if (moveDirection.equalsIgnoreCase("UP")) {
+            // Updating annexes between previous position and next position => Decrease them by one
+            for (int i = annexPreviousIndex + 1 ; i <= annexNextIndex; i++) {
+                Annex affectedAnnex = findAnnexFromIndex(annexes, i);
+                String affectedAnnexNewNumber  = AnnexNumberGenerator.getAnnexNumber(i-1);
+                AnnexContextService affectedAnnexContext = annexContextProvider.get();
+                affectedAnnexContext.useAnnexId(affectedAnnex.getId());
+                affectedAnnexContext.useIndex(i-1);
+                affectedAnnexContext.useActionMessageMap(actionMsgMap);
+                affectedAnnexContext.useAnnexNumber(affectedAnnexNewNumber);
+                affectedAnnexContext.executeUpdateAnnexIndex();
+                attachments.put(affectedAnnex.getName(), affectedAnnexNewNumber);
+            }
+        } else {
+            // Updating annexes between next position and previous position => Increase them by one
+            for (int i = annexPreviousIndex - 1; i >= annexNextIndex; i--) {
+                Annex affectedAnnex = findAnnexFromIndex(annexes, i);
+                String affectedAnnexNewNumber  = AnnexNumberGenerator.getAnnexNumber(i+1);
+                AnnexContextService affectedAnnexContext = annexContextProvider.get();
+                affectedAnnexContext.useAnnexId(affectedAnnex.getId());
+                affectedAnnexContext.useIndex(i+1);
+                affectedAnnexContext.useActionMessageMap(actionMsgMap);
+                affectedAnnexContext.useAnnexNumber(affectedAnnexNewNumber);
+                affectedAnnexContext.executeUpdateAnnexIndex();
+                attachments.put(affectedAnnex.getName(), affectedAnnexNewNumber);
+            }
+        }
+
+        AnnexContextService operatedAnnexContext = annexContextProvider.get();
+        operatedAnnexContext.useAnnexId(operatedAnnex.getId());
+        operatedAnnexContext.useIndex(annexNextIndex);
+        operatedAnnexContext.useActionMessageMap(actionMsgMap);
+        operatedAnnexContext.useAnnexNumber(operatedAnnexNumber);
+        operatedAnnexContext.executeUpdateAnnexIndex();
+        attachments.put(operatedAnnex.getName(), operatedAnnexNumber);
+
+        Bill billByPackagePath = billService.findBillByPackagePath(leosPackage.getPath());
+        billService.updateAllAttachments(billByPackagePath, leosPackage, actionMsgMap.get(ContextActionService.ANNEX_BLOCK_UPDATED));
     }
 
     private Annex findAffectedAnnex(boolean before, int index) {
@@ -645,10 +745,9 @@ public class BillContextService {
         // We dont need to fetch the content here, the executeUpdateAnnexMetadata gets the latest version of the annex by id
         List<Annex> annexes = packageService.findDocumentsByPackagePath(leosPackage.getPath(), Annex.class, false);
         int targetIndex = index + (before ? -1 : 1); //index start with 0
-        if (targetIndex < 0 || targetIndex > annexes.size()) {
+        if (targetIndex < 1 || targetIndex > annexes.size()) {
             throw new UnsupportedOperationException("Invalid index requested");
         }
-
         for (Annex annex : annexes) {//assuming unsorted annex list
             annex = annexService.findAnnex(annex.getId(), true);
             if (annex.getMetadata().get().getIndex() == targetIndex) {
@@ -658,6 +757,19 @@ public class BillContextService {
         throw new UnsupportedOperationException("Invalid index for annex");
     }
 
+    private Annex findAnnexFromIndex(List<Annex> annexes, int index) {
+        if (index < 1 || index > annexes.size()) {
+            throw new UnsupportedOperationException("Invalid index requested");
+        }
+
+        for (Annex annex : annexes) {//assuming unsorted annex list
+            annex = annexService.findAnnex(annex.getId(), true);
+            if (annex.getMetadata().get().getIndex() == index) {
+                return annex;
+            }
+        }
+        throw new UnsupportedOperationException("Invalid index for annex");
+    }
 
     /**
      * @param annexes list of Annexes currently added

@@ -42,6 +42,20 @@ define(function elementEditorModule(require) {
         connector.receiveToc = _receiveToc;
         connector.receiveRefLabel = _receiveRefLabel;
         connector.closeElement = _closeElement;
+        connector.saveElementWithConfirmation = _saveElementWithConfirmation;
+    }
+
+
+    function _saveElementWithConfirmation() {
+        const editor = _getEditor();
+        if (editor.fire("canBeSaved")) {
+            editor.readOnly = false;
+            editor.fire("save", {
+                data: editor.getData(),
+                isSaveAndClose: true
+            });
+            editor.fire("close");
+        }
     }
 
     function _editElement(elementId, elementType, elementFragment, docType, instanceType, alternatives, levelItemVo,
@@ -364,9 +378,25 @@ define(function elementEditorModule(require) {
             pluginTools.addDialog(dialogDefinition.dialogName, dialogDefinition.initializeDialog);
             var dialogCommand = editor.addCommand(dialogDefinition.dialogName, new CKEDITOR.dialogCommand(dialogDefinition.dialogName));
             dialogCommand.exec();
+            _selectRangeForElementId(elementId, editor);
             return true;
         }
         return false;
+    }
+
+    function _selectRangeForElementId(elementId, editor){
+        var nativeEditable = editor.editable().$;
+        var el = nativeEditable.querySelector('#' + elementId);
+        if (el) {
+            var element = new CKEDITOR.dom.element(el);
+            var lastEditable = leosPluginUtils.findLastEditable(element);
+            if (lastEditable) {
+                var range = editor.createRange();
+                range.selectNodeContents(lastEditable);
+                range.collapse();
+                editor.getSelection().selectRanges([range]);
+            }
+        }
     }
 
     function _createEditorPlaceholder(rootElement, elementId) {
@@ -503,7 +533,7 @@ define(function elementEditorModule(require) {
             var eventData = _removeNonBreakingSpaceFromElement(elementId,  event.data.data);
             // set read-only to prevent changes
             editor.setReadOnly(true);
-            const alternateElementId = editor.config.isAlternativeArticle ? editor.element.getFirst().getId() : null;
+            const alternateElementId = editor.config.isAlternative ? editor.element.getFirst().getId() : null;
 
             // save the element being edited
             var data = {
@@ -599,6 +629,33 @@ define(function elementEditorModule(require) {
         }
         return isSiblingWithContent;
     }
+    function hasNoValidLiContent(el) {
+        var parent = $(el).parent()[0];
+        if($(el).is("li") && el.hasAttribute('data-akn-num') && (($(parent).attr("data-akn-name") == "NumberedBlockList") || ($(parent).attr("data-akn-name") == "UnNumberedBlockList"))){
+            for (const node of el.childNodes) {
+                if (node && node.nodeType === Node.TEXT_NODE) {
+                    if (node.textContent.trim() !== '') {
+                        return false;
+                    }
+                }
+                if (node && node.nodeType === Node.ELEMENT_NODE) {
+                    return node.nodeName === "BR" || node.nodeName === "OL" || node.nodeName === "UL";
+                }
+            }
+        }
+        return false;
+    }
+
+
+    function hasEmptyAllListItem(elementId) {
+        var emptyLiElements = $("#" + elementId)
+            .find("li").is(function () {
+                return hasNoValidLiContent(this);
+            });
+        return emptyLiElements;
+
+    }
+
 
     function _isEmptyContentInElement(elementId) {
         var isEmptyElementFound = false;
@@ -607,6 +664,15 @@ define(function elementEditorModule(require) {
             + ", li[refersto]").find("*").addBack().filter(function() {
             return UTILS.isEmptyElement(this);
         });
+        // Element is completely empty and is the last editable block
+        var $el = $("#" + elementId);
+        if (
+            $el.text().trim() === '' &&             // no text
+            $el.children().length === 0 &&          // no children
+            isLastEditableElement($el)              // passes structural check
+        ) {
+            isEmptyElementFound = true;
+        }
 
         var bogus = $("#" + elementId).find(leosPluginUtils.BOGUS);
         var sibling;
@@ -621,8 +687,9 @@ define(function elementEditorModule(require) {
         if (emptyElements.length > 0 || (bogus.length > 0 && !(sibling && (sibling.nodeType === Node.TEXT_NODE
             || sibling.nodeType === Node.ELEMENT_NODE))) && (bogus.parents('table').length === 0)) {
             emptyElements.each(function(){
+                var isAknParagraph = ($(this).is("p") && $(this).attr("data-akn-name") == "aknParagraph");
                 var isSubparagraph = ($(this).is("p") && $(this).attr("data-akn-element") == "subparagraph");
-                if(!$(this).is("li,br") && !isSubparagraph ){
+                if(!$(this).is("li,br") && !isSubparagraph && !isAknParagraph){
                     isEmptyElementFound = true;
                 }
             })
@@ -630,10 +697,14 @@ define(function elementEditorModule(require) {
 
         var hasOnlyEmptyLines = false;
         for(var ele of emptyElements){
+            var parent = $(ele).parent()[0];
             if(!_hasSiblingWithContent(ele)) {
                 var parent = $(ele).parent()[0];
                 if(($(ele).is("p") && $(ele).attr("data-akn-element") == "subparagraph" && $(parent).attr("data-akn-element") == "level")
-                    || ($(ele).is("li") && $(ele).attr("data-akn-element") == "paragraph" && $(parent).parent()[0].localName == 'article')) {
+                    || ($(ele).is("li") && $(ele).attr("data-akn-element") == "paragraph" && $(parent).parent()[0].localName == 'article')
+                    || ($(ele).is("p") && $(ele).attr("data-akn-name") == "aknParagraph" && $(parent).attr("data-akn-name") == "blockContainer")
+                   // || ($(ele).is("li") && (($(parent).attr("data-akn-name") == "NumberedBlockList") || ($(parent).attr("data-akn-name") == "UnNumberedBlockList")))
+                ) {
                     hasOnlyEmptyLines = true;
                     break;
                 }
@@ -665,6 +736,10 @@ define(function elementEditorModule(require) {
             }
         });
 
+        if(hasEmptyAllListItem(elementId)){
+            isEmptyList = true;
+        }
+
 
         var isEmptyRefersToElement = false;
         var aknOrderedList = $("#" + elementId).find("ol[data-akn-name='aknOrderedList']");
@@ -679,8 +754,8 @@ define(function elementEditorModule(require) {
             if(newRefersToElement
                 && newRefersToElement.nodeType === Node.ELEMENT_NODE
                 && newRefersToElement.tagName.toLowerCase() == "br" ){
-                var beforeBr = newRefersToElement.previousSibling;
-                brElementIsFirstChild = !beforeBr || (!!beforeBr && isEmpty(beforeBr));
+
+                brElementIsFirstChild = areAllPreviousSiblingsEmpty(newRefersToElement);
             }
 
             var containsNewRefersToElement = !containsRefersToElement
@@ -693,12 +768,36 @@ define(function elementEditorModule(require) {
             }
         });
 
+
         return isEmptyElementFound || isEmptyList || hasOnlyEmptyLines || isEmptyRefersToElement;
     }
 
+    function areAllPreviousSiblingsEmpty(newRefersToElement) {
+        let node = newRefersToElement.previousSibling;
+        // Check all previous siblings (both elements and text nodes)
+        while (node) {
+            if (node.nodeType === CKEDITOR.NODE_ELEMENT) { // Element node
+                if (!isEmpty(node)) return false;
+            } else if (node.nodeType === CKEDITOR.NODE_TEXT && node.textContent.trim() !== "") { // Text node
+                return false;
+            }
+            node = node.previousSibling;
+        }
+
+        return true;
+    }
+
     function isEmpty(element) {
-        return element && !$(element).children(":not(br)").length &&
-            !$(element).contents().filter(function() { return this.nodeType == Node.TEXT_NODE && CKEDITOR.tools.trim(this.textContent).length > 0; }).length;
+        if (!element) {
+            return true;
+        }
+        if (element.nodeType === CKEDITOR.NODE_TEXT) {
+            return CKEDITOR.tools.trim(element.textContent).length == 0;
+        }
+        return !$(element).children(":not(br)").length &&
+            !$(element).contents().filter(function() {
+                return this.nodeType == Node.TEXT_NODE && CKEDITOR.tools.trim(this.textContent).length > 0;
+            }).length;
     }
 
     function isLastEditableElement(elementToTest){

@@ -3,12 +3,29 @@ package eu.europa.ec.digit.leos.pilot.export.model.metadata;
 import java.lang.IllegalArgumentException;
 
 public enum MetadataFieldType {
+    ADOPTION_DATE("adoptionDate"),
     ADOPTION_LOCATION("adoptionLocation"),
     EMISSION_DATE("emissionDate"),
     INTERINSTITUTIONAL_COTE("interinstitutionalCote"),
-    INSERT_COTE("insertCote"),
+    COTE("cote"),
+    FINAL_COTE("finalCote"),
     LINKED_DOCUMENTS("linkedDocuments"),
-    DOCUMENT_FINAL("isFinal");
+    STAMP("stamp"),
+    COMMISSIONER("commissioner"),
+    // Following keys will be ignored at the moment
+    STATUS("status"),
+    DELETE_INTERNAL_REFERENCE("deleteInternalReference"),
+    START_PAGE_NUMBER("startPageNumber"),
+    CLEANUP_HEADER_AND_FOOTER("cleanupHeaderAndFooter"),
+    FREEZE_NUMBERING("freezeNumbering"),
+    DELETE_COMMENTS("deleteComments"),
+    DELETE_VERSIONS("deleteVersions"),
+    DELETE_HIDDEN_TEXT("deleteHiddenText"),
+    DELETE_USER_PROPERTIES("deleteUserProperties"),
+    CLEAR_MARKER("clearMarker"),
+    ADJUST_SIGNATURE_LAYOUT("adjustSignatureLayout"),
+    REMOVE_SENSITIVITY("removeSensitivity"),
+    UPDATE_COVER_PAGE("updateCoverPage");
 
     private final String typeName;
 
@@ -25,9 +42,29 @@ public enum MetadataFieldType {
         return this.typeName;
     }
 
-    public static MetadataFieldType valueOfTypeName(String typeName) throws IllegalArgumentException {
+    public static boolean isValidTypeName(final String typeName) {
+        try {
+            MetadataFieldType.valueOfTypeName(typeName);
+            return true;
+        } catch(IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    public static boolean isCommissioner(final String value) {
+        try {
+            return valueOfTypeName(value).equals(MetadataFieldType.COMMISSIONER);
+        } catch(IllegalArgumentException ex) {
+            return false;
+        }
+    }
+
+    public static MetadataFieldType valueOfTypeName(final String typeName) throws IllegalArgumentException {
         if (MetadataFieldType.ADOPTION_LOCATION.getTypeName().equals(typeName)){
             return MetadataFieldType.ADOPTION_LOCATION;
+        }
+        if (MetadataFieldType.ADOPTION_DATE.getTypeName().equals(typeName)){
+            return MetadataFieldType.ADOPTION_DATE;
         }
         if (MetadataFieldType.EMISSION_DATE.getTypeName().equals(typeName)){
             return MetadataFieldType.EMISSION_DATE;
@@ -35,14 +72,59 @@ public enum MetadataFieldType {
         if (MetadataFieldType.INTERINSTITUTIONAL_COTE.getTypeName().equals(typeName)){
             return MetadataFieldType.INTERINSTITUTIONAL_COTE;
         }
-        if (MetadataFieldType.INSERT_COTE.getTypeName().equals(typeName)){
-            return MetadataFieldType.INSERT_COTE;
+        if (MetadataFieldType.COTE.getTypeName().equals(typeName)){
+            return MetadataFieldType.COTE;
         }
         if (MetadataFieldType.LINKED_DOCUMENTS.getTypeName().equals(typeName)){
             return MetadataFieldType.LINKED_DOCUMENTS;
         }
-        if(MetadataFieldType.DOCUMENT_FINAL.getTypeName().equals(typeName)){
-            return MetadataFieldType.DOCUMENT_FINAL;
+        if(MetadataFieldType.FINAL_COTE.getTypeName().equals(typeName)){
+            return MetadataFieldType.FINAL_COTE;
+        }
+        if(MetadataFieldType.STAMP.getTypeName().equals(typeName)){
+            return MetadataFieldType.STAMP;
+        }
+        if(MetadataFieldType.STATUS.getTypeName().equals(typeName)){
+            return MetadataFieldType.STATUS;
+        }
+        if(MetadataFieldType.COMMISSIONER.getTypeName().equals(typeName)){
+            return MetadataFieldType.COMMISSIONER;
+        }
+        if(MetadataFieldType.DELETE_INTERNAL_REFERENCE.getTypeName().equals(typeName)){
+            return MetadataFieldType.DELETE_INTERNAL_REFERENCE;
+        }
+        if(MetadataFieldType.START_PAGE_NUMBER.getTypeName().equals(typeName)){
+            return MetadataFieldType.START_PAGE_NUMBER;
+        }
+        if(MetadataFieldType.CLEANUP_HEADER_AND_FOOTER.getTypeName().equals(typeName)){
+            return MetadataFieldType.CLEANUP_HEADER_AND_FOOTER;
+        }
+        if(MetadataFieldType.FREEZE_NUMBERING.getTypeName().equals(typeName)){
+            return MetadataFieldType.FREEZE_NUMBERING;
+        }
+        if(MetadataFieldType.DELETE_COMMENTS.getTypeName().equals(typeName)){
+            return MetadataFieldType.DELETE_COMMENTS;
+        }
+        if(MetadataFieldType.DELETE_VERSIONS.getTypeName().equals(typeName)){
+            return MetadataFieldType.DELETE_VERSIONS;
+        }
+        if(MetadataFieldType.DELETE_HIDDEN_TEXT.getTypeName().equals(typeName)){
+            return MetadataFieldType.DELETE_HIDDEN_TEXT;
+        }
+        if(MetadataFieldType.DELETE_USER_PROPERTIES.getTypeName().equals(typeName)){
+            return MetadataFieldType.DELETE_USER_PROPERTIES;
+        }
+        if(MetadataFieldType.CLEAR_MARKER.getTypeName().equals(typeName)){
+            return MetadataFieldType.CLEAR_MARKER;
+        }
+        if(MetadataFieldType.ADJUST_SIGNATURE_LAYOUT.getTypeName().equals(typeName)){
+            return MetadataFieldType.ADJUST_SIGNATURE_LAYOUT;
+        }
+        if(MetadataFieldType.REMOVE_SENSITIVITY.getTypeName().equals(typeName)){
+            return MetadataFieldType.REMOVE_SENSITIVITY;
+        }
+        if(MetadataFieldType.UPDATE_COVER_PAGE.getTypeName().equals(typeName)){
+            return MetadataFieldType.UPDATE_COVER_PAGE;
         }
         throw new IllegalArgumentException("Invalid metadata type name");
     }

@@ -70,6 +70,8 @@ public interface DocumentService {
 
     List<LeosDocument> findDocumentsByUserId(final String userName, final String role, String category);
 
+    List<LeosDocument> findDocumentsByUserIdOrEntity(final String userName, final String entities, final String role, String category);
+
     Optional<LeosDocument> findDocumentByRef(final String ref, String category, boolean withContent);
 
     List<LeosDocument> findDocumentsByStatus(final String status);
@@ -81,6 +83,8 @@ public interface DocumentService {
     List<LeosDocument> searchVersionsByRef(final String ref, final List<String> logins, final String versionType);
 
     List<LeosDocument> findAllVersionsByRef(final String ref);
+
+    List<LeosDocument> findVersionsBetween(String docRef, String fromVersion);
 
     List<LeosDocument> findDocumentsUsingFilter(final String packageName, final Set<String> categories, final QueryFilter queryFilter, final int startIndex, final int maxResults, final boolean fetchContent);
 

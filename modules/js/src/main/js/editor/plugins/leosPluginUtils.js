@@ -97,7 +97,7 @@ define(function leosPluginUtilsModule(require) {
     var DELETED = "deletedX";
     var MOVED = "movedX";
     var DATA_AKN_ACTION = 'data-akn-action';
-
+    var BLOCKCONTAINER = 'blockcontainer';
     var REG_EXP_FOR_UNICODE_ZERO_WIDTH_SPACE_IN_HEX = /\u200B/g;
 
     var COUNCIL_INSTANCE = "COUNCIL";
@@ -164,7 +164,7 @@ define(function leosPluginUtilsModule(require) {
         var level = 0;
         var actualEL = selected;
         while (_isListElement(actualEL)) {
-            if (!_isListIntro(actualEL)) {
+            if (!_isListIntro(actualEL) && !_isListWrapper(actualEL)) {
                 level++;
             }
             actualEL = actualEL.getAscendant(ORDER_LIST_ELEMENT);
@@ -220,12 +220,15 @@ define(function leosPluginUtilsModule(require) {
             && !element.is("table"));
     }
 
+    function _isTable(element) {
+        return (!!element && element.type === CKEDITOR.NODE_ELEMENT && element.is("table"));
+    }
+
     function _isParagraph(element) {
         return (!!element && element.type === CKEDITOR.NODE_ELEMENT
             && element.is(HTML_POINT)
             && !!element.getAttribute(DATA_AKN_ELEMENT)
-            && element.getAttribute(DATA_AKN_ELEMENT) === PARAGRAPH
-            && !element.is("table"));
+            && element.getAttribute(DATA_AKN_ELEMENT) === PARAGRAPH);
     }
 
     function _isPointOrIndent(element) {
@@ -238,13 +241,30 @@ define(function leosPluginUtilsModule(require) {
     }
 
     function _isSubParaButNotListIntroOrFirstSubparaOfPointOrPara(element) {
-        return _isSubparagraph(element) && (!_isListIntroAndFirstSubparaOfPointOrPara(element) || !(element.getPrevious()));
+        return _isSubparagraph(element) && (!_isListIntro(element) || !(element.getPrevious()));
+    }
+
+    function _isSubParaAndFirst(element) {
+        return _isSubparagraph(element) && !element.getPrevious();
+    }
+
+    function _isSubParaAndNextIsPorINP(element) {
+        return _isSubparagraph(element) && (element.getNext().$.nodeName === 'P' ||
+            (element.getNext().$.nodeName === 'OL' && element.getNext().getFirst() && element.getNext().getFirst().getAttribute('refersto') === '~INP'));
     }
 
     function _isListIntro(element) {
         if (!!element && element instanceof CKEDITOR.dom.element
             && (_isOrderedAnnexList(element.getParent()) || _isOrderedList(element.getParent()))
             && element.getParent().getFirst(liOrp).equals(element)) {
+            return _isSubparagraph(element);
+        }
+    }
+
+    function _isListWrapper(element) {
+        if (!!element && element instanceof CKEDITOR.dom.element
+            && (_isOrderedAnnexList(element.getParent()) || _isOrderedList(element.getParent()))
+            && element.getParent().getLast(liOrp).equals(element)) {
             return _isSubparagraph(element);
         }
     }
@@ -993,6 +1013,19 @@ define(function leosPluginUtilsModule(require) {
         }
     }
 
+    function _isNumberedHtmlParagraph(element) {
+        var paragraphElement = element.getAscendant(function(el) {
+            return el.is(LIST_ELEMENT) && el.hasAttribute(DATA_AKN_ELEMENT) && el.getAttribute(DATA_AKN_ELEMENT) === PARAGRAPH
+        }, true);
+        if (paragraphElement) {
+            var elementToCheck = paragraphElement.getParent().getFirst();
+            if (elementToCheck && elementToCheck.getAttribute(DATA_AKN_NUM) && !elementToCheck.getAttribute('data-akn-action-number') !== 'delete') {
+                return true;
+            }
+        }
+        return false;
+    }
+
     function _isUnumberedparagraph(paragraph) {
         return (paragraph && paragraph.prop("tagName").toLocaleLowerCase() == PARAGRAPH && !_hasNum(paragraph));
     }
@@ -1190,7 +1223,7 @@ define(function leosPluginUtilsModule(require) {
             var hasPrevious = subElem.hasPrevious() && !_hasEmptyTextAsPrevSibling(subElem);
             // Previous n'est pas nul mais est text vide-> trouver solution
             var isParentSubParagraph = !!parent && _isSubparagraph(parent);
-            if (isParentSubParagraph && !hasNext && !hasPrevious) {
+            if (isParentSubParagraph && !hasNext && !hasPrevious && !_isTable(subElem)) {
                 _moveChildrenToParent(subElem);
             } else if (parent) {
                 var newParentElement = new CKEDITOR.dom.element(HTML_POINT);
@@ -1384,12 +1417,6 @@ define(function leosPluginUtilsModule(require) {
         var newElement = element;
         if (!liOrp(element)) {
              newElement = element.getAscendant(liOrp);
-        }
-        if (_isSubparagraph(newElement) && !indent) {
-            var parentElement = !_isInsideList(newElement) ? newElement.getParent() : newElement.getParent().getParent();
-            if (_isPointOrIndent(parentElement) || _isParagraph(parentElement)) {
-                return parentElement.getFirst();
-            }
         }
         return !!newElement ? newElement : element;
     }
@@ -1631,6 +1658,51 @@ define(function leosPluginUtilsModule(require) {
     }
 
 
+    function _findLastEditable(element) {
+        let result = null;
+
+        function search(node) {
+            if (!node) return;
+
+            // If node is <p> or <li>, remember it
+            if (node.getName && (node.getName() === 'p' || node.getName() === 'li'
+                || (node.getName() === 'div' && !!node.getAttribute(DATA_AKN_NAME)
+                    && node.getAttribute(DATA_AKN_NAME).toLowerCase() === BLOCKCONTAINER ))) {
+                result = node;
+            }
+
+            // If node is <li> and contains <ul> or <ol>, search deeply inside
+            if (node.getName && node.getName() === 'li' && node.getChildren) {
+                const children = node.getChildren();
+                for (let i = 0; i < children.count(); i++) {
+                    const child = children.getItem(i);
+                    if (child.getName && (child.getName() === 'ul' || child.getName() === 'ol')) {
+                        search(child); // Dive into nested lists inside <li>
+                    }
+                }
+            }
+
+            // Always search normal children (outside <li> context too)
+            if (node.getChildren) {
+                const children = node.getChildren();
+                for (let i = 0; i < children.count(); i++) {
+                    search(children.getItem(i));
+                }
+            }
+        }
+
+        search(element);
+
+        return result;
+    }
+
+    function _isLeaf(element) {
+        return element.$.nodeName === 'LI'
+            && element.find('ol').count() === 0
+            && element.find('p').count() === 0
+            && (element.getAttribute('data-akn-element') === 'point' || element.getAttribute('data-akn-element') === 'indent' || element.getAttribute('data-akn-element') === 'paragraph');
+    }
+
     return {
         hasTextOrBogusAsNextSibling: _hasTextOrBogusAsNextSibling,
         getElementName: _getElementName,
@@ -1711,6 +1783,12 @@ define(function leosPluginUtilsModule(require) {
         getRefConfig: _getRefConfig,
         isEmpty: _isEmpty,
         isInsideTable: _isInsideTable,
+        findLastEditable: _findLastEditable,
+        isParagraph: _isParagraph,
+        isSubParaAndFirst: _isSubParaAndFirst,
+        isSubParaAndNextIsPorINP: _isSubParaAndNextIsPorINP,
+        isLeaf: _isLeaf,
+        isNumberedHtmlParagraph: _isNumberedHtmlParagraph,
         commonAttributes: commonAttributes,
         MAX_LEVEL_DEPTH: MAX_LEVEL_DEPTH,
         MAX_LIST_LEVEL: MAX_LIST_LEVEL,
@@ -1758,6 +1836,7 @@ define(function leosPluginUtilsModule(require) {
         DELETED: DELETED,
         MOVED: MOVED,
         REFERS_TO: REFERS_TO,
+        INP: INP,
         DATA_AKN_CONTENT_ID: DATA_AKN_CONTENT_ID,
         CROSSHEADING_LIST_ATTR: CROSSHEADING_LIST_ATTR,
         DATA_INDENT_LEVEL_ATTR: DATA_INDENT_LEVEL_ATTR,
@@ -1768,6 +1847,7 @@ define(function leosPluginUtilsModule(require) {
         INLINE_FROM_MATCH: INLINE_FROM_MATCH,
         BOGUS: BOGUS,
         TD: TD,
-        WRP: WRP
+        WRP: WRP,
+        AKN_ORDERED_LIST: AKN_ORDERED_LIST
     };
 });

@@ -51,6 +51,10 @@ When('mouseover and click on article {int}', articleNumber => {
     legalActPage.mouseHoverAndClickOnArticle(articleNumber);
 })
 
+When(/^mouseover and click on clause (\d+)$/, function (clauseNumber) {
+    legalActPage.mouseHoverAndClickOnClause(clauseNumber);
+});
+
 When('click on edit icon of article {int}', articleNumber => {
     legalActPage.clickEditIconOfArticle(articleNumber);
 })
@@ -650,4 +654,29 @@ Then(/^article (\d+) doesn't contain attribute "([^"]*)"$/, function (articleNum
 
 Then ('the document does not contain recital {int}',function (recitalNumber){
     legalActPage.getRecital(recitalNumber).should('not.exist');
+});
+
+Then(/^recital number (\d+) contains mref tag with attribute "([^"]*)" and value "([^"]*)"$/, function (recitalNumber, attributeName, attributeValue) {
+    legalActPage.getRecital(recitalNumber).find('mref').invoke('attr', attributeName).should('eq', attributeValue);
+});
+
+And('all articles has {string} tag', (tagName) => {
+    legalActPage.elements.article().find(tagName).should('exist');
+});
+
+And('{string} tag of article {int} contains {string}', function (tagName, articleNumber, expectedText) {
+    legalActPage.getTagFromArticle(articleNumber, tagName)
+        .should('have.text', expectedText);
+});
+
+Then('the total number of article is {int}', function (expectedCount) {
+    legalActPage.elements.article().should('have.length', expectedCount)
+});
+
+Then('the total number of article is {int}', function (expectedCount) {
+    legalActPage.elements.article().should('have.length', expectedCount)
+});
+
+And(/^content of clause (\d+) is "([^"]*)"$/, function (clauseNumber, content) {
+    legalActPage.elements.clauseContent().should('have.text', content);
 });
