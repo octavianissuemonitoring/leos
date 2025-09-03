@@ -126,6 +126,12 @@ Then(/^checkbox (\d+) of level "([^"]*)" is selected$/, function (checkboxIndex,
     financialStatementPage.getCheckBoxInLevel(checkboxIndex, levelName).should('have.attr', 'name', 'checked');
 });
 
+Then('total number of checkboxes inside level {string} is {int} should be selected', (levelNum, totalNumberOfChkBoxes) => {
+    financialStatementPage.getLevelByNumber(levelNum).should('exist')
+        .find('inline[name="checked"]')
+        .should('have.length', totalNumberOfChkBoxes);
+});
+
 When('user deselects checkbox {int} of level {string}', (checkboxIndex, levelNum) => {
     financialStatementPage.unSelectCheckboxInLevel(checkboxIndex, levelNum);
 });
