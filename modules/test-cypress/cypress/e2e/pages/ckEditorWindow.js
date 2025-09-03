@@ -509,7 +509,7 @@ class ckEditorWindow {
     }
 
     clickAtSpecificOffsetInPTagOfLevel(offSet, pTagNumber) {
-        this.elements.level().children('p').eq(pTagNumber-1).invoke('attr', 'id').then(id => this.moveCursor(offSet, "[id='" + id + "']"));
+        this.elements.level().children('p').eq(pTagNumber-1).invoke('attr', 'data-akn-mp-id').then(id => this.moveCursor(offSet, "p[data-akn-mp-id='" + id + "']"));
     }
 
     clickAtSpecificOffsetInParagraph(offSet, paragraphLi, dataAknElement) {
