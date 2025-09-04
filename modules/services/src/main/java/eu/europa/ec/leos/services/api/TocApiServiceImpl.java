@@ -97,9 +97,9 @@ public abstract class TocApiServiceImpl implements TocApiService {
 
     @Autowired
     protected TocApiServiceImpl(Provider<StructureContext> structureContextProvider, ProposalService proposalService,
-                                BillService billService, AnnexService annexService, MessageHelper messageHelper,
-                                ExplanatoryService explanatoryService, DocumentLanguageContext documentLanguageContext,
-                                XPathCatalog xPathCatalog, XmlContentProcessor xmlContentProcessor) {
+            BillService billService, AnnexService annexService, MessageHelper messageHelper,
+            ExplanatoryService explanatoryService, DocumentLanguageContext documentLanguageContext,
+            XPathCatalog xPathCatalog, XmlContentProcessor xmlContentProcessor) {
         this.structureContextProvider = structureContextProvider;
         this.proposalService = proposalService;
         this.billService = billService;
@@ -182,9 +182,9 @@ public abstract class TocApiServiceImpl implements TocApiService {
                 for (String documentRulesKey : tableOfContentDocumentRules.keySet()) {
                     DocumentRules.Rule rule = tableOfContentDocumentRules.get(documentRulesKey);
                     for (TableOfContentItemVO tableOfContentItemVO : request.getTableOfContentItemVOs()) {
-                        if (tableOfContentItemVO.getTocItem().getAknTag().value().equals(BODY)
-                                || tableOfContentItemVO.getTocItem().getAknTag().value().equals(PREAMBLE)
-                                || tableOfContentItemVO.getTocItem().getAknTag().value().equals(BLOCK)) {
+                        if (tableOfContentItemVO.getTagName().equals(AknTag.BODY)
+                                || tableOfContentItemVO.getTagName().equals(AknTag.PREAMBLE)
+                                || tableOfContentItemVO.getTagName().equals(AknTag.BLOCK)) {
                             validateTocStructure(rule, tableOfContentItemVO, checkDocumentRulesVO);
                         }
                     }
@@ -242,9 +242,9 @@ public abstract class TocApiServiceImpl implements TocApiService {
     }
 
     private void validateDocumentRules(final TocDropResult result, final Map<String, DocumentRules.Rule> tableOfContentDocumentRules,
-                                       TableOfContentItemVO sourceItem, final TableOfContentItemVO targetTocItemVO,
-                                       TableOfContentItemVO parentTocItemVO, final TocItemPosition position,
-                                       final List<TableOfContentItemVO> tableOfContentItemVOs) {
+            TableOfContentItemVO sourceItem, final TableOfContentItemVO targetTocItemVO,
+            TableOfContentItemVO parentTocItemVO, final TocItemPosition position,
+            final List<TableOfContentItemVO> tableOfContentItemVOs) {
 
         CheckDocumentRulesVO checkDocumentRulesVO = new CheckDocumentRulesVO();
 
@@ -300,7 +300,7 @@ public abstract class TocApiServiceImpl implements TocApiService {
     }
 
     private void validateTocStructure(DocumentRules.Rule rule, TableOfContentItemVO tableOfContentItemVO,
-                                      CheckDocumentRulesVO checkDocumentRulesVO) {
+            CheckDocumentRulesVO checkDocumentRulesVO) {
         AknTag tocItem = rule.getTocItem();
         String ruleTypeString = rule.getType(); // Get the string
         DocumentRuleType ruleType = Arrays.stream(DocumentRuleType.values())
@@ -342,12 +342,12 @@ public abstract class TocApiServiceImpl implements TocApiService {
     }
 
     private void validateOnlyOneOccurenceElementStructure(final TocDropResult result, DocumentRules.Rule rule,
-                                                          List<TableOfContentItemVO> tableOfContentItemVOs,
-                                                          CheckDocumentRulesVO checkDocumentRulesVO,
-                                                          TableOfContentItemVO sourceItem,
-                                                          TableOfContentItemVO targetItem,
-                                                          TableOfContentItemVO parentTocItemVO,
-                                                          TocItemPosition position) {
+            List<TableOfContentItemVO> tableOfContentItemVOs,
+            CheckDocumentRulesVO checkDocumentRulesVO,
+            TableOfContentItemVO sourceItem,
+            TableOfContentItemVO targetItem,
+            TableOfContentItemVO parentTocItemVO,
+            TocItemPosition position) {
         AknTag tocItem = rule.getTocItem();
         String ruleTypeString = rule.getType(); // Get the string
         DocumentRuleType ruleType = Arrays.stream(DocumentRuleType.values())
@@ -383,9 +383,9 @@ public abstract class TocApiServiceImpl implements TocApiService {
     }
 
     private void validateHigherDivisionStructure(DocumentRules.Rule rule, TableOfContentItemVO tableOfContentItemVO,
-                                                 CheckDocumentRulesVO checkDocumentRulesVO, TableOfContentItemVO sourceItem,
-                                                 TableOfContentItemVO targetItem, TableOfContentItemVO parentTocItemVO,
-                                                 TocItemPosition position) {
+            CheckDocumentRulesVO checkDocumentRulesVO, TableOfContentItemVO sourceItem,
+            TableOfContentItemVO targetItem, TableOfContentItemVO parentTocItemVO,
+            TocItemPosition position) {
         AknTag tocItem = rule.getTocItem();
         String ruleTypeString = rule.getType(); // Get the string
         DocumentRuleType ruleType = Arrays.stream(DocumentRuleType.values())
@@ -454,7 +454,7 @@ public abstract class TocApiServiceImpl implements TocApiService {
             List<TableOfContentItemVO> childItems =
                     tableOfContentItemVO.getChildItems().stream().filter(t -> (t.getSoftActionAttr() == null ||
                             (!t.getSoftActionAttr().equals(SoftActionType.DELETE)
-                            && !t.getSoftActionAttr().equals(SoftActionType.MOVE_TO)))
+                                    && !t.getSoftActionAttr().equals(SoftActionType.MOVE_TO)))
                             && (t.getTrackChangeAction() == null
                             || !t.getTrackChangeAction().equals(TrackChangeActionType.DELETE))).collect(Collectors.toList());
             return !childItems.stream()
@@ -500,7 +500,7 @@ public abstract class TocApiServiceImpl implements TocApiService {
     }
 
     private boolean isInHierarchy(TableOfContentItemVO sourceItem, TableOfContentItemVO tableOfContentItemVO,
-                                  List<HigherDivisionType> higherDivisionTypes, AknTag tocItem, TocItemPosition position) {
+            List<HigherDivisionType> higherDivisionTypes, AknTag tocItem, TocItemPosition position) {
         boolean addedInHierarchy = true;
         if (sourceItem.getTagName().equals(tocItem)) {
             String higherDivision = getHigherDivisionFromTree(tableOfContentItemVO);
@@ -520,7 +520,7 @@ public abstract class TocApiServiceImpl implements TocApiService {
     }
 
     private boolean isHierarchyValid(TableOfContentItemVO tableOfContentItemVO, AknTag tocItem,
-                                     List<HigherDivisionType> higherDivisionTypes) {
+            List<HigherDivisionType> higherDivisionTypes) {
         List<TableOfContentItemVO> higherDivisions = getAllHigherDivisionsFromTree(tableOfContentItemVO);
         boolean isHierarchyValid = true;
         List<String> matchedHigherDivisionsWithRule = new ArrayList<>();
@@ -588,16 +588,12 @@ public abstract class TocApiServiceImpl implements TocApiService {
 
     private boolean checkElementIsEmpty(TableOfContentItemVO tableOfContentItemVO, DocumentRules.Rule rule) {
         String elementName = rule.getTocItem().value();
-        if (tableOfContentItemVO.getTocItem().getAknTag().value().equals(elementName)) {
+        TocItem tocItem = StructureConfigUtils.getTocItemByName(this.structureContextProvider, tableOfContentItemVO.getTagName());
+        if (tocItem.getAknTag().value().equals(elementName)) {
             if (tableOfContentItemVO.getChildItems() != null
                     && (tableOfContentItemVO.getChildItems().isEmpty()
-                        || tableOfContentItemVO.getChildItems().stream().filter(elem ->
-                                rule.getLowerElements().getTypes().stream()
-                                        .map(elemType -> elemType.value())
-                                        .collect(Collectors.toList())
-                                        .contains(elem.getTocItem().getAknTag().value())
-                           ).filter(elem -> elem.getTrackChangeAction() == null || !elem.getTrackChangeAction().equals("delete")).count() == 0)
-                    && tableOfContentItemVO.getSoftActionAttr() == null) {
+                    || tableOfContentItemVO.getChildItems().stream()
+                    .filter(elem -> elem.getTrackChangeAction() == null || !elem.getTrackChangeAction().equals("delete")).count() == 0)) {
                 return true;
             }
         }
@@ -618,7 +614,7 @@ public abstract class TocApiServiceImpl implements TocApiService {
     }
 
     private void checkLevelStructureInItem(DocumentRules.Rule rule, TableOfContentItemVO tableOfContentItemVOToCheck, CheckDocumentRulesVO checkDocumentRulesVO,
-                                           TableOfContentItemVO sourceItem, TableOfContentItemVO targetTocItemVO, TocItemPosition position) {
+            TableOfContentItemVO sourceItem, TableOfContentItemVO targetTocItemVO, TocItemPosition position) {
 
         if (!checkDocumentRulesVO.isValidStructure()) {
             return;
@@ -706,7 +702,7 @@ public abstract class TocApiServiceImpl implements TocApiService {
     }
 
     private boolean isItemDroppedOnSameTarget(final TocDropResult result, final TableOfContentItemVO sourceItem,
-                                              final TableOfContentItemVO targetItem) {
+            final TableOfContentItemVO targetItem) {
         if (sourceItem.equals(targetItem)) {
             result.setSuccess(false);
             result.setMessageKey("toc.edit.window.drop.error.same.item.message");
@@ -733,7 +729,8 @@ public abstract class TocApiServiceImpl implements TocApiService {
             isTocItemSibling = true;
         } else if (CollectionUtils.isNotEmpty(targetTocItems) && targetTocItems.contains(sourceTocItem)) {
             //If target item type is root, source item will be added as child, else validate dropping item at dragged location
-            if (targetTocItem.isRoot()) {
+            if (targetTocItem.isRoot()
+                    && (sourceTocItem.isOnlySameParentAsChild() == null || !sourceTocItem.isOnlySameParentAsChild())) {
                 return true;
             }
             isTocItemSibling = false;
@@ -748,7 +745,7 @@ public abstract class TocApiServiceImpl implements TocApiService {
     }
 
     protected TableOfContentItemVO getActualTargetItem(final TableOfContentItemVO sourceItem, final TableOfContentItemVO targetItem, final TableOfContentItemVO parentItem,
-                                                       final TocItemPosition position, boolean isTocItemSibling) {
+            final TocItemPosition position, boolean isTocItemSibling) {
         TocItem tocItem = StructureConfigUtils.getTocItemByName(this.structureContextProvider, targetItem.getTagName());
         switch (position) {
             case AS_CHILDREN:
@@ -786,13 +783,13 @@ public abstract class TocApiServiceImpl implements TocApiService {
     }
 
     protected boolean validateAddingToActualTargetItem(final TocDropResult result,
-                                                       final TableOfContentItemVO sourceItem,
-                                                       final TableOfContentItemVO targetItem,
-                                                       final TableOfContentItemVO parentItem,
-                                                       final Map<TocItem, List<TocItem>> tableOfContentRules,
-                                                       final Map<TocItem, List<List<TocItem>>> tableOfContentOrderRules,
-                                                       final TableOfContentItemVO actualTargetItem,
-                                                       final TocItemPosition position, String language) {
+            final TableOfContentItemVO sourceItem,
+            final TableOfContentItemVO targetItem,
+            final TableOfContentItemVO parentItem,
+            final Map<TocItem, List<TocItem>> tableOfContentRules,
+            final Map<TocItem, List<List<TocItem>>> tableOfContentOrderRules,
+            final TableOfContentItemVO actualTargetItem,
+            final TocItemPosition position, String language) {
 
         TocItem parentTocItem = actualTargetItem != null ? StructureConfigUtils.getTocItemByName(this.structureContextProvider,
                 actualTargetItem.getTagName()) : null;
@@ -805,11 +802,11 @@ public abstract class TocApiServiceImpl implements TocApiService {
     }
 
     protected boolean validateOnOrderRule(final TocDropResult result,
-                                          final TableOfContentItemVO sourceItem,
-                                          final TableOfContentItemVO targetItem,
-                                          final TableOfContentItemVO parentItem,
-                                          final Map<TocItem, List<List<TocItem>>> tableOfContentOrderRules,
-                                          final TocItemPosition position) {
+            final TableOfContentItemVO sourceItem,
+            final TableOfContentItemVO targetItem,
+            final TableOfContentItemVO parentItem,
+            final Map<TocItem, List<List<TocItem>>> tableOfContentOrderRules,
+            final TocItemPosition position) {
         TableOfContentItemVO actualTargetItem;
         switch (position) {
             case AS_CHILDREN:
@@ -870,7 +867,8 @@ public abstract class TocApiServiceImpl implements TocApiService {
     }
 
     protected abstract boolean validateAddingToItem(final TocDropResult result, final TableOfContentItemVO sourceItem, final TableOfContentItemVO targetItem,
-                                                    final TableOfContentItemVO actualTargetItem, final TocItemPosition position, String language);
+            final TableOfContentItemVO actualTargetItem, final TocItemPosition position, String language);
+
 
     private boolean validateParentAndSourceTypeCompatibility(final TocDropResult result, final TableOfContentItemVO sourceItem, final TableOfContentItemVO parentItem,
             final TocItem parentTocItem, final List<TocItem> parentTocItems) {
