@@ -872,21 +872,14 @@ public abstract class TocApiServiceImpl implements TocApiService {
     protected abstract boolean validateAddingToItem(final TocDropResult result, final TableOfContentItemVO sourceItem, final TableOfContentItemVO targetItem,
                                                     final TableOfContentItemVO actualTargetItem, final TocItemPosition position, String language);
 
-
     private boolean validateParentAndSourceTypeCompatibility(final TocDropResult result, final TableOfContentItemVO sourceItem, final TableOfContentItemVO parentItem,
-                                                             final TocItem parentTocItem, final List<TocItem> parentTocItems) {
+            final TocItem parentTocItem, final List<TocItem> parentTocItems) {
 
-<<<<<<< HEAD
         TocItem sourceTocItem = StructureConfigUtils.getTocItemByName(this.structureContextProvider,
                 sourceItem.getTagName());
         if (CollectionUtils.isEmpty(parentTocItems) || !parentTocItems.stream().anyMatch(tocItem -> tocItem.getAknTag().equals(sourceItem.getTagName()))
-                || (!sourceTocItem.isSameParentAsChild() && parentTocItem.getAknTag().equals(sourceItem.getTagName()))) {
-=======
-        if (CollectionUtils.isEmpty(parentTocItems) || !parentTocItems.stream().anyMatch(tocItem -> tocItem.getAknTag().equals(sourceItem.getTocItem().getAknTag()))
-                || (!sourceItem.getTocItem().isSameParentAsChild() && parentTocItem.getAknTag().value().equals(sourceItem.getTocItem().getAknTag().value())
-                    && !sourceItem.getTocItem().getAknTag().value().equals(RECITALS)
-                    )) {
->>>>>>> 1e03555fb (Merge branch '2473-autonomous-acts-akn4eu-4-2-aa-nested-recitals' into 'EPIC_autonomous_acts')
+                || (!sourceTocItem.isSameParentAsChild() && parentTocItem.getAknTag().equals(sourceItem.getTagName()))
+                || (sourceTocItem.isOnlySameParentAsChild() != null && sourceTocItem.isOnlySameParentAsChild() && !parentTocItem.getAknTag().value().equals(sourceTocItem.getAknTag().value()))) {
             result.setSuccess(false);
             result.setMessageKey("toc.edit.window.drop.error.message");
             result.setSourceItem(sourceItem);
