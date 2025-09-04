@@ -167,7 +167,7 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
         List<Node> childrenNode = new ArrayList<>();
         if (getTagValueFromTocItemVo(tocVo).equalsIgnoreCase(CONCLUSIONS) && tocItems.stream().anyMatch(t ->
                 (t.getAknTag().value().equalsIgnoreCase(PERSON)
-                        || t.getAknTag().value().equalsIgnoreCase(ROLE)))) {
+                || t.getAknTag().value().equalsIgnoreCase(ROLE)))) {
             signatureLocationNode = getFirstChild(node, P);  //Conclusions location paragraph
         } else if (getChildren(node).size() > 0) {
             childrenNode = ELEMENTS_WITH_ONLY_TEXT.contains(tocVo.getTagName().value().toLowerCase()) ?
