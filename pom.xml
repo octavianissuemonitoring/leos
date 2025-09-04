@@ -20,7 +20,7 @@
 
     <groupId>eu.europa.ec.leos.pilot</groupId>
     <artifactId>leos</artifactId>
-    <version>5.2.3-SNAPSHOT</version>
+    <version>5.2.5-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>LEOS Pilot</name>
@@ -43,10 +43,6 @@
 
     <repositories>
         <repository>
-            <id>vaadin-addons</id>
-            <url>https://maven.vaadin.com/vaadin-addons</url>
-        </repository>
-        <repository>
             <id>shibboleth</id>
             <url>https://build.shibboleth.net/nexus/content/repositories/releases</url>
         </repository>
@@ -64,7 +60,6 @@
         <project.java.optimize>true</project.java.optimize>
         <project.java.showWarnings>true</project.java.showWarnings>
         <project.java.showDeprecation>true</project.java.showDeprecation>
-        <project.vaadin.draftCompile>false</project.vaadin.draftCompile>
         <skipTests>false</skipTests>
         <js.skipTests>true</js.skipTests>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -162,20 +157,6 @@
         <jaxen-version>1.2.0</jaxen-version>
         <commons-text.version>1.4</commons-text.version>
         <javax-validation.version>1.1.0.Final</javax-validation.version>
-        <!-- Vaadin -->
-        <vaadin.version>8.14.3</vaadin.version>
-        <vaadin-sass-compiler.version>0.9.13</vaadin-sass-compiler.version>
-        <vaadin-plugin.version>${vaadin.version}</vaadin-plugin.version>
-        <vaadin-spring.version>3.2.1</vaadin-spring.version>
-        <vaadin-confirmdialog.version>3.2.0</vaadin-confirmdialog.version>
-        <vaadin-commponent-renderer.version>2.0.0</vaadin-commponent-renderer.version>
-        <vaadin-onoffswitch.version>1.1.0</vaadin-onoffswitch.version>
-        <vaadin-dndscroll.version>2.0.2</vaadin-dndscroll.version>
-        <vaadin-gridextensionpack.version>2.0.0</vaadin-gridextensionpack.version>
-        <vaadin-sliderpanel.version>2.2.1</vaadin-sliderpanel.version>
-        <vaadin-simplefiledownloader-version>2.1</vaadin-simplefiledownloader-version>
-        <vaadin-autocomplete.version>0.2.4</vaadin-autocomplete.version>
-        <vaadin-client-storage.version>0.1</vaadin-client-storage.version>
         <!-- JUnit 5 -->
         <junit-jupiter.version>5.0.2</junit-jupiter.version>
         <junit-platform.version>1.0.2</junit-platform.version>
@@ -465,95 +446,6 @@
                 <artifactId>icu4j</artifactId>
                 <version>${icu4j.version}</version>
             </dependency>
-            <!-- Vaadin framework -->
-            <dependency>
-                <groupId>com.vaadin</groupId>
-                <artifactId>vaadin-bom</artifactId>
-                <version>${vaadin.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-            <dependency>
-                <groupId>com.vaadin</groupId>
-                <artifactId>vaadin-spring</artifactId>
-                <version>${vaadin-spring.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.vaadin</groupId>
-                <artifactId>vaadin-sass-compiler</artifactId>
-                <version>${vaadin-sass-compiler.version}</version>
-            </dependency>
-            <!-- Vaadin 7 compatibility packages -->
-            <dependency>
-                <groupId>com.vaadin</groupId>
-                <artifactId>vaadin-compatibility-server</artifactId>
-                <version>${vaadin.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.vaadin</groupId>
-                <artifactId>vaadin-compatibility-shared</artifactId>
-                <version>${vaadin.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.vaadin</groupId>
-                <artifactId>vaadin-compatibility-client</artifactId>
-                <version>${vaadin.version}</version>
-            </dependency>
-            <!-- Vaadin add-ons -->
-            <dependency>
-                <groupId>org.vaadin.addon</groupId>
-                <artifactId>confirmdialog</artifactId>
-                <version>${vaadin-confirmdialog.version}</version>
-                <exclusions>
-                    <exclusion>
-                        <groupId>com.vaadin</groupId>
-                        <artifactId>vaadin-server</artifactId>
-                    </exclusion>
-                    <exclusion>
-                        <groupId>com.vaadin</groupId>
-                        <artifactId>vaadin-client-compiled</artifactId>
-                    </exclusion>
-                    <exclusion>
-                        <groupId>com.vaadin</groupId>
-                        <artifactId>vaadin-themes</artifactId>
-                    </exclusion>
-                </exclusions>
-            </dependency>
-            <dependency>
-                <groupId>de.datenhahn.vaadin</groupId>
-                <artifactId>componentrenderer</artifactId>
-                <version>${vaadin-commponent-renderer.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.vaadin.addon</groupId>
-                <artifactId>vaadin-onoffswitch</artifactId>
-                <version>${vaadin-onoffswitch.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.vaadin.anna</groupId>
-                <artifactId>dndscroll</artifactId>
-                <version>${vaadin-dndscroll.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.vaadin.teemusa</groupId>
-                <artifactId>gridextensionpack</artifactId>
-                <version>${vaadin-gridextensionpack.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.vaadin.addons</groupId>
-                <artifactId>vaadin-sliderpanel</artifactId>
-                <version>${vaadin-sliderpanel.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.vaadin.addons</groupId>
-                <artifactId>autocomplete</artifactId>
-                <version>${vaadin-autocomplete.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.vaadin.olli</groupId>
-                <artifactId>v8-client-storage</artifactId>
-                <version>${vaadin-client-storage.version}</version>
-            </dependency>
             <!-- Testing frameworks -->
             <dependency>
                 <groupId>junit</groupId>
@@ -600,11 +492,6 @@
                 <groupId>org.jvnet.jaxb2_commons</groupId>
                 <artifactId>jaxb2-basics</artifactId>
                 <version>${jaxb2-basics.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.vaadin</groupId>
-                <artifactId>simplefiledownloader</artifactId>
-                <version>${vaadin-simplefiledownloader-version}</version>
             </dependency>
             <dependency>
                 <groupId>jaxen</groupId>
@@ -960,11 +847,6 @@
                     <version>${build-number-plugin.version}</version>
                 </plugin>
                 <plugin>
-                    <groupId>com.vaadin</groupId>
-                    <artifactId>vaadin-maven-plugin</artifactId>
-                    <version>${vaadin-plugin.version}</version>
-                </plugin>
-                <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>properties-maven-plugin</artifactId>
                     <version>${properties-maven-plugin.version}</version>
@@ -1116,7 +998,6 @@
                 <leos.build.env>local</leos.build.env>
                 <project.java.debug>true</project.java.debug>
                 <project.java.optimize>false</project.java.optimize>
-                <project.vaadin.draftCompile>true</project.vaadin.draftCompile>
                 <js.skipTests>false</js.skipTests>
                 <skipTests>false</skipTests>
             </properties>
