@@ -609,7 +609,7 @@ public abstract class CollectionContextService {
         billContext.useEeaRelevance(eeaRelevance);
         billContext.useActionMessageMap(actionMsgMap);
         billContext.setAnnexToBeUpdated(false);
-        billContext.executeUpdateMetadataBill();
+        billContext.executeUpdateBill();
     }
 
     public void executeDeleteProposal() {

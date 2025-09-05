@@ -15,7 +15,7 @@ package eu.europa.ec.leos.repository.common;
 
 public enum VersionType {
 
-    MAJOR(1), INTERMEDIATE(2), MINOR(3), TECHNICAL(4);
+    MAJOR(1), INTERMEDIATE(2), MINOR(3);
     private final int value;
 
     VersionType(int v) {
