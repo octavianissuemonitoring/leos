@@ -819,3 +819,18 @@ When(/^right click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)
 When(/^click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of level in edition mode$/, function (liThirdLayerTag, thirdLayerAttributeName, thirdLayerAttributeValue, liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue) {
     ckEditorWindow.clickOnThirdLayerElementOfLevel(liThirdLayerTag, thirdLayerAttributeName, thirdLayerAttributeValue, liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue);
 });
+
+Then('newly added text contains span tag with attribute name {string} with value {string} in edition mode',
+    (attrName, attrValue) => {
+        ckEditorWindow.elements
+            .pTag()
+            .find(`span[${attrName}="${attrValue}"]`)
+            .should('exist');
+    });
+Then('level should not contain span tag with attribute name {string} with value {string} in edition mode', (attrName, attrValue) => {
+    ckEditorWindow.elements.level().find('span[data-akn-name="aknAuthorialNote"]').should('not.exist');
+})
+
+Then('level should contain span tag with attribute name {string} with value {string} in edition mode', (attrName, attrValue) => {
+    ckEditorWindow.elements.level().find('span[data-akn-name="aknAuthorialNote"]').should('exist');
+})

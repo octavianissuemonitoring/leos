@@ -10,48 +10,48 @@ class financialStatementPage {
         repeatedSubparagraphGroupBefore: () => cy.get('subparagraph[leos\\:repeated="true"][leos\\:group="4"]'),
     }
 
-    clickCloseBtn(){
+    clickCloseBtn() {
         this.elements.closeBtn().click();
     }
 
-    mouseHoverAndClickOnLevel(levelNumber){
-        cy.xpath("//mainbody//level[" + levelNumber + "]").invoke('attr', 'id').then(id => cy.get("#" + id).realHover().click({ force: true }));
+    mouseHoverAndClickOnLevel(levelNumber) {
+        cy.xpath("//mainbody//level[" + levelNumber + "]").invoke('attr', 'id').then(id => cy.get("#" + id).realHover().click({force: true}));
     }
 
-    getLevel(levelNumber){
+    getLevel(levelNumber) {
         return cy.xpath("(//mainbody//level)[" + levelNumber + "]");
     }
 
-    getLevelByNum(levelName){
-        return cy.xpath("//mainbody//level/num[text()='"+levelName+"']").parent();
+    getLevelByNum(levelName) {
+        return cy.xpath("//mainbody//level/num[text()='" + levelName + "']").parent();
     }
 
-    getLandscapeLevel(levelNumber){
-        return cy.get('mainbody div.landscape level').eq(levelNumber-1);
+    getLandscapeLevel(levelNumber) {
+        return cy.get('mainbody div.landscape level').eq(levelNumber - 1);
     }
 
     getContentOfLevel(levelNumber) {
         return this.getLevel(levelNumber).find('content aknp');
     }
 
-    getMRefTextFromContentOfLevel(mReferenceNumber, levelNumber){
-        return this.getContentOfLevel(levelNumber).find('mref').eq(mReferenceNumber-1);
+    getMRefTextFromContentOfLevel(mReferenceNumber, levelNumber) {
+        return this.getContentOfLevel(levelNumber).find('mref').eq(mReferenceNumber - 1);
     }
 
     getSubparagraphOfLevel(subparagraphNumber, levelNumber) {
-        return this.getLevel(levelNumber).find('subparagraph').eq(subparagraphNumber-1);
+        return this.getLevel(levelNumber).find('subparagraph').eq(subparagraphNumber - 1);
     }
 
     getSubparagraphOfLandscapeLevel(subparagraphNumber, levelNumber) {
-        return this.getLandscapeLevel(levelNumber).find('subparagraph').eq(subparagraphNumber-1);
+        return this.getLandscapeLevel(levelNumber).find('subparagraph').eq(subparagraphNumber - 1);
     }
 
     getContentOfSubparagraphOfLevel(subparagraphNumber, levelNumber) {
-        return this.getSubparagraphOfLevel(subparagraphNumber, levelNumber) .find('content aknp');
+        return this.getSubparagraphOfLevel(subparagraphNumber, levelNumber).find('content aknp');
     }
 
     clickEditIconOfLevel(levelNumber) {
-        this.getLevel(levelNumber).realHover().invoke('attr', 'id').then(id => cy.get("#" + id).realHover().next('div.leos-actions').realHover().wait(2000).find("span[data-widget-type='edit']").click({force:true}));
+        this.getLevel(levelNumber).realHover().invoke('attr', 'id').then(id => cy.get("#" + id).realHover().next('div.leos-actions').realHover().wait(2000).find("span[data-widget-type='edit']").click({force: true}));
     }
 
     clickEditIconOfSubparagraphOfLandscapeLevel(subparagraphNumber, levelNumber) {
@@ -59,19 +59,19 @@ class financialStatementPage {
     }
 
     duplicateRepeatableSubparagraph() {
-        this.elements.repeatableSubparagraph().first().invoke('attr', 'id').then(id => cy.get("#" + id).trigger('mouseover').next('div .leos-actions').find('.leos-actions-icon').realHover({ position: "top" }).click('top', { force: true }).parent().find("span[data-widget-type='insert.after']").click({ force: true }).wait(500));
+        this.elements.repeatableSubparagraph().first().invoke('attr', 'id').then(id => cy.get("#" + id).trigger('mouseover').next('div .leos-actions').find('.leos-actions-icon').realHover({position: "top"}).click('top', {force: true}).parent().find("span[data-widget-type='insert.after']").click({force: true}).wait(500));
     }
 
     deleteRepeatedSubparagraph() {
-        this.elements.repeatedSubparagraph().first().invoke('attr', 'id').then(id => cy.get("#" + id).trigger('mouseover').next('div .leos-actions').find('.leos-actions-icon').realHover({ position: "top" }).click('top', { force: true }).parent().find("span[data-widget-type='delete']").click({ force: true }).wait(500));
+        this.elements.repeatedSubparagraph().first().invoke('attr', 'id').then(id => cy.get("#" + id).trigger('mouseover').next('div .leos-actions').find('.leos-actions-icon').realHover({position: "top"}).click('top', {force: true}).parent().find("span[data-widget-type='delete']").click({force: true}).wait(500));
     }
 
     duplicateRepeatableSubparagraphGroupAfter() {
-        this.elements.repeatableSubparagraphGroup().first().invoke('attr', 'id').then(id => cy.get("#" + id).trigger('mouseover').next('div .leos-actions').find('.leos-actions-icon').realHover({ position: "top" }).click('top', { force: true }).parent().find("span[data-widget-type='insert.group.after']").click({ force: true }).wait(500));
+        this.elements.repeatableSubparagraphGroup().first().invoke('attr', 'id').then(id => cy.get("#" + id).trigger('mouseover').next('div .leos-actions').find('.leos-actions-icon').realHover({position: "top"}).click('top', {force: true}).parent().find("span[data-widget-type='insert.group.after']").click({force: true}).wait(500));
     }
 
     duplicateRepeatableSubparagraphGroupBefore() {
-        this.elements.repeatableSubparagraphGroup().first().invoke('attr', 'id').then(id => cy.get("#" + id).trigger('mouseover').next('div .leos-actions').find('.leos-actions-icon').realHover({ position: "top" }).click('top', { force: true }).parent().find("span[data-widget-type='insert.group.before']").click({ force: true }).wait(500));
+        this.elements.repeatableSubparagraphGroup().first().invoke('attr', 'id').then(id => cy.get("#" + id).trigger('mouseover').next('div .leos-actions').find('.leos-actions-icon').realHover({position: "top"}).click('top', {force: true}).parent().find("span[data-widget-type='insert.group.before']").click({force: true}).wait(500));
     }
 
     getRowFromTableOfSubparagraphFromLevel(subparagraphNumber, levelNumber) {
@@ -79,23 +79,23 @@ class financialStatementPage {
     }
 
     getColumnFromTableOfSubparagraphFromLevel(subparagraphNumber, levelNumber) {
-        return this.getSubparagraphFromLevel(subparagraphNumber,  levelNumber).find('table tbody tr').eq(0).find('td');
+        return this.getSubparagraphFromLevel(subparagraphNumber, levelNumber).find('table tbody tr').eq(0).find('td');
     }
 
     getSubparagraphFromLevel(subparagraphNumber, levelNumber) {
-        return this.getLevel(levelNumber).children('subparagraph').eq(subparagraphNumber-1);
+        return this.getLevel(levelNumber).children('subparagraph').eq(subparagraphNumber - 1);
     }
 
     selectCheckboxInLevel(checkboxIndex, levelName) {
-        this.getLevelByNum(levelName).find('inline').eq(checkboxIndex-1).click({ force: true }).wait(200);
+        this.getLevelByNum(levelName).find('inline').eq(checkboxIndex - 1).click({force: true}).wait(200);
     }
 
     unSelectCheckboxInLevel(checkboxIndex, levelName) {
-        this.getLevelByNum(levelName).find('inline').eq(checkboxIndex-1).click({ force: true }).wait(200);
+        this.getLevelByNum(levelName).find('inline').eq(checkboxIndex - 1).click({force: true}).wait(200);
     }
 
     getCheckBoxInLevel(checkboxIndex, levelName) {
-        return this.getLevelByNum(levelName).find('inline').eq(checkboxIndex-1);
+        return this.getLevelByNum(levelName).find('inline').eq(checkboxIndex - 1);
     }
 
     getSelectedCheckBoxInLevel(levelName) {
@@ -108,16 +108,16 @@ class financialStatementPage {
             .each(() => {
                 cy.get('[name="unchecked"]')
                     .first()
-                    .click({ force: true }).wait(200);
+                    .click({force: true}).wait(200);
             });
     }
 
     getRepeatedSubparagraphOfLevel(repeatableSubparagraphNumber, levelName) {
-        return this.getLevelByNum(levelName).find("subparagraph[leos\\:repeatable='true']").eq(repeatableSubparagraphNumber-1);
+        return this.getLevelByNum(levelName).find("subparagraph[leos\\:repeatable='true']").eq(repeatableSubparagraphNumber - 1);
     }
 
     deleteRepeatableSubparagraph(repeatableSubparagraphNumber, levelName) {
-        this.getRepeatedSubparagraphOfLevel(repeatableSubparagraphNumber, levelName).invoke('attr', 'id').then(id => cy.get("#" + id).trigger('mouseover').next('div .leos-actions').find('.leos-actions-icon').realHover({ position: "top" }).click('top', { force: true}).parent().find("span[data-widget-type='delete']").click({ force: true }).wait(200));
+        this.getRepeatedSubparagraphOfLevel(repeatableSubparagraphNumber, levelName).invoke('attr', 'id').then(id => cy.get("#" + id).trigger('mouseover').next('div .leos-actions').find('.leos-actions-icon').realHover({position: "top"}).click('top', {force: true}).parent().find("span[data-widget-type='delete']").click({force: true}).wait(200));
     }
 }
 export default new financialStatementPage();

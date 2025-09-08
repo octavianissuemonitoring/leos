@@ -130,3 +130,11 @@ Then ('repeatable subparagraph {int} of level {string} does not contain attribut
 /*When(/^scroll the view into level "([^"]*)"$/, function (levelName) {
     financialStatementPage.getLevelByNum(levelName).scrollIntoView();
 });*/
+
+Then('{string} is added as internal reference {int} in level {int}', (expectedText, mrefNumber, levelNum) => {
+        financialStatementPage.getMRefTextFromLevel(mrefNumber,levelNum)
+            .should('contain.text', expectedText);
+    }
+
+
+)

@@ -1164,7 +1164,7 @@ Feature: CK Editor Regression Features
         And  content of point 3 of paragraph 2 is "point c sub point c"
         And  content of subparagraph with attribute name "refersto" and value "~WRP" of paragraph 2 is "wrapper subparagraph"
 
-    @ckEditorPluginInLFDS @local
+    @ckEditorPluginInLFDS @local @focus
     Scenario: testing of different ck editor plugin in LFDS
         Given navigate to edit drafting application with "User1"
         Then user is on home page
