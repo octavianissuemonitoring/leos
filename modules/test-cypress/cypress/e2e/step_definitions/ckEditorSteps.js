@@ -826,6 +826,11 @@ Then('level should contain span tag with attribute name {string} with value {str
     ckEditorWindow.elements.level().find('span[data-akn-name="aknAuthorialNote"]').should('exist');
 })
 
-Then('newly added text contains span tag with attribute name {string} with value {string} in edition mode', (attrName, attrValue) => {
-    ckEditorWindow.elements.pTag().find('span[data-akn-name="aknAuthorialNote"]').should('exist');
-    });
+Then('newly added text contains span tag with attribute name {string} with value {string} in edition mode',
+    (attrName, attrValue) => {
+        ckEditorWindow.elements
+            .pTag()
+            .find(`span[${attrName}="${attrValue}"]`)
+            .should('exist');
+    }
+);

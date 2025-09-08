@@ -18,8 +18,8 @@ class financialStatementPage {
         cy.xpath("//mainbody//level[" + levelNumber + "]").invoke('attr', 'id').then(id => cy.get("#" + id).realHover().click({ force: true }));
     }
 
-    getLevel(levelNumber){
-        return cy.xpath("(//mainbody//level)[" + levelNumber + "]");
+    getLevelByNum(levelNumber){
+        return cy.xpath("//mainbody//level/num[text()='"+levelNumber+"']").parent();
     }
 
     getLevelByNum(levelName){
@@ -51,7 +51,7 @@ class financialStatementPage {
     }
 
     clickEditIconOfLevel(levelNumber) {
-        this.getLevel(levelNumber).realHover().invoke('attr', 'id').then(id => cy.get("#" + id).realHover().next('div.leos-actions').realHover().wait(2000).find("span[data-widget-type='edit']").click({force:true}));
+        this.getLevelByNUm(levelNumber).realHover().invoke('attr', 'id').then(id => cy.get("#" + id).realHover().next('div.leos-actions').realHover().wait(2000).find("span[data-widget-type='edit']").click({force:true}));
     }
 
     clickEditIconOfSubparagraphOfLandscapeLevel(subparagraphNumber, levelNumber) {
@@ -83,7 +83,7 @@ class financialStatementPage {
     }
 
     getSubparagraphFromLevel(subparagraphNumber, levelNumber) {
-        return this.getLevel(levelNumber).children('subparagraph').eq(subparagraphNumber-1);
+        return this.getLevelByNumber(levelNumber).children('subparagraph').eq(subparagraphNumber-1);
     }
 
     selectCheckboxInLevel(checkboxIndex, levelName) {
@@ -120,14 +120,14 @@ class financialStatementPage {
         this.getRepeatedSubparagraphOfLevel(repeatableSubparagraphNumber, levelName).invoke('attr', 'id').then(id => cy.get("#" + id).trigger('mouseover').next('div .leos-actions').find('.leos-actions-icon').realHover({ position: "top" }).click('top', { force: true}).parent().find("span[data-widget-type='delete']").click({ force: true }).wait(200));
     }
     getLevelByNumber(levelNum) {
-        return cy.get(`level`)
+        return cy.get('level ')
             .contains('num', levelNum)
             .parents('level')
             .scrollIntoView()
             .as('targetLevel');
     }
 
-    getAllDatePicker(levelNumber,expectedDate) {
+    getAllDatePicker(levelNumber) {
         return this.getLevelByNumber(levelNumber).find('input[class="hasDatepicker"]')
     }
 
@@ -157,5 +157,9 @@ class financialStatementPage {
             cy.get('.ui-datepicker-year').should('be.visible').select(parts[0]);
         }
     }
+    getMRefTextFromLevel(mrefNumber,levelNum){
+        return this.getLevelByNumber(levelNum).find('mref').eq(mrefNumber-1);
+    }
+
 }
 export default new financialStatementPage();

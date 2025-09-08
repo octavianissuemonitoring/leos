@@ -228,3 +228,4 @@ Feature: financial statement page regression features
     And user selects "15.11.2027" from the calendar field 4
     Then level "1.6" calendar field 3 should have value "2025"
     And level "1.6" calendar field 4 should have value "2027"
+    

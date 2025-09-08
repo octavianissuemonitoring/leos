@@ -1166,7 +1166,7 @@ Feature: CK Editor Regression Features
         And  content of point 3 of paragraph 2 is "point c sub point c"
         And  content of subparagraph with attribute name "refersto" and value "~WRP" of paragraph 2 is "wrapper subparagraph"
 
-    @ckEditorPluginInLFDS @local
+    @ckEditorPluginInLFDS @local 
     Scenario: testing of different ck editor plugin in LFDS
         Given navigate to edit drafting application with "User1"
         Then user is on home page
@@ -1192,7 +1192,16 @@ Feature: CK Editor Regression Features
         When click delete button from keyboard in edition mode
         Then level should not contain span tag with attribute name "data-akn-name" with value "aknAuthorialNote" in edition mode
 
-
+       # Internal Reference
+        When mouseover and click on level 2 in financial statement page
+        Then ck editor window is displayed
+        When click at offset 5 of pTag 1 of level in edition mode
+        And  click on internal reference icon present in ck editor panel
+        Then cke dialog window is displayed with title "Internal reference"
+        When click on "(1) Recital..." link in recitals on the left side of internal reference window
+        And  click on ok button in cke dialog window
+        And  click save and close button of ck editor
+        Then "Recital (1)" is added as internal reference 1 in level 2
 
 
     @acceptAllRejectAll @local @focus
@@ -1222,7 +1231,6 @@ Feature: CK Editor Regression Features
         And  add "manual testing 1" at current cursor position in edition mode
         And click enter from keyboard in edition mode
         And  click on increase indent icon present in ck editor panel
-      #  And  click on increase indent icon present in ck editor panel
         And  add "point a sub point a" at current cursor position in edition mode
         And  click enter from keyboard in edition mode
         And  add "point b sub point b" at current cursor position in edition mode
@@ -1249,3 +1257,47 @@ Feature: CK Editor Regression Features
         And  click on decrease indent icon present in ck editor panel
         And  add "point 3 sub point 3" at current cursor position in edition mode
         Then newly added text contains span tag with attribute name "data-akn-action" with value "insert" in edition mode
+        When user clicks on the track changes action plugin
+        And  click on reject all changes dropdown button
+        Then level should not contain a span tag in edition mode
+        And pTag 1 of level contains "[...]" in edition mode
+
+        # accept all changes
+        When click at offset 5 of pTag 1 of level in edition mode
+        And  add "new text" at current cursor position in edition mode
+        And  click enter from keyboard in edition mode
+        And  add "mmanual testing " at current cursor position in edition mode
+        When click on add subparagraph icon present in ck editor panel
+        And  add "manual testing 1" at current cursor position in edition mode
+        And click enter from keyboard in edition mode
+        And  click on increase indent icon present in ck editor panel
+        And  add "point a sub point a" at current cursor position in edition mode
+        And  click enter from keyboard in edition mode
+        And  add "point b sub point b" at current cursor position in edition mode
+        And  click enter from keyboard in edition mode
+        And  click on increase indent icon present in ck editor panel
+        And  click on increase indent icon present in ck editor panel
+        And  add "point i sub point i" at current cursor position in edition mode
+        And  click enter from keyboard in edition mode
+        And  add "point ii sub point ii" at current cursor position in edition mode
+        And  click enter from keyboard in edition mode
+        And  click on increase indent icon present in ck editor panel
+        And  click on increase indent icon present in ck editor panel
+        And  add "point 1 sub point 1" at current cursor position in edition mode
+        And  click enter from keyboard in edition mode
+        And  add "point 2 sub point 2" at current cursor position in edition mode
+        And  click enter from keyboard in edition mode
+        And  click on increase indent icon present in ck editor panel
+        And  click on increase indent icon present in ck editor panel
+        And  add "point - sub point -" at current cursor position in edition mode
+        And  click enter from keyboard in edition mode
+        And  add "point -- sub point --" at current cursor position in edition mode
+        And  click enter from keyboard in edition mode
+        And  click on decrease indent icon present in ck editor panel
+        And  click on decrease indent icon present in ck editor panel
+        And  add "point 3 sub point 3" at current cursor position in edition mode
+       Then newly added text contains span tag with attribute name "data-akn-action" with value "insert" in edition mode
+        When user clicks on the track changes action plugin
+        And  click on accept all changes dropdown button
+        Then level should not contain a span tag in edition mode
+

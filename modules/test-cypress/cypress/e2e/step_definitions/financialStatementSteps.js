@@ -2,6 +2,7 @@ import { When, Then } from "cypress-cucumber-preprocessor/steps";
 import financialStatementPage from "../pages/financialStatementPage";
 import headerPage from "../pages/headerPage";
 import {checkContentResult} from "../util/expectDataTable";
+import annexPage from "../pages/annexPage";
 
 Then('user is on financial statement page', () => {
     headerPage.getCurrentPageName().should("have.text", "Digital Financial Statement");
@@ -87,21 +88,33 @@ Then('content of subparagraph {int} of level {int} contains a table with {int} r
     financialStatementPage.getColumnFromTableOfSubparagraphFromLevel(subparagraphNumber, levelNumber).should('have.length', columnNumber);
 });
 And('click on {int} calender field inside level {string}', (index, levelNumber) => {
-
     financialStatementPage.clickCalendarField(index, levelNumber)
-
 });
 
-When('user selects {string} from the calendar field {int}', (dateStr, indexNumner) => {
-
-    financialStatementPage.selectCalendarField(dateStr, indexNumner);
-
+When('user selects {string} from the calendar field {int}', (dateStr, indexNumber) => {
+    financialStatementPage.selectCalendarField(dateStr, indexNumber);
 })
 
 Then('level {string} calendar field {int} should have value {string}',(levelNumber,index,expectedDate) => {
-
     financialStatementPage.getAllDatePicker(levelNumber).eq(index - 1).should('have.value', expectedDate);
+});
 
+Then('{string} is added as internal reference {int} in level {int}', (expectedText, mrefNumber, levelNum) => {
+        financialStatementPage.getMRefTextFromLevel(mrefNumber,levelNum)
+            .should('contain.text', expectedText);
+    }
+);
+
+When('user navigate to level {string}', (levelNum) =>{
+    financialStatementPage.getLevelByNumber(levelNum)
+});
+
+When ('click on edit icon of level {float}',(levelNumber) => {
+    financialStatementPage.clickEditIconOfLevel(levelNumber)
+})
+
+When(/^scroll the view into level "([^"]*)"$/, function (levelNum) {
+    financialStatementPage.getLevelByNumber(levelNum).scrollIntoView();
 });
 
 
