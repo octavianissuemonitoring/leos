@@ -51,7 +51,7 @@ class financialStatementPage {
     }
 
     clickEditIconOfLevel(levelNumber) {
-        this.getLevelByNum(levelNumber).realHover().invoke('attr', 'id').then(id => cy.get("#" + id).realHover().next('div.leos-actions').realHover().wait(2000).find("span[data-widget-type='edit']").click({force: true}));
+        this.getLevel(levelNumber).realHover().invoke('attr', 'id').then(id => cy.get("#" + id).realHover().next('div.leos-actions').realHover().wait(2000).find("span[data-widget-type='edit']").click({force: true}));
     }
 
     clickEditIconOfSubparagraphOfLandscapeLevel(subparagraphNumber, levelNumber) {
@@ -118,6 +118,35 @@ class financialStatementPage {
 
     deleteRepeatableSubparagraph(repeatableSubparagraphNumber, levelName) {
         this.getRepeatedSubparagraphOfLevel(repeatableSubparagraphNumber, levelName).invoke('attr', 'id').then(id => cy.get("#" + id).trigger('mouseover').next('div .leos-actions').find('.leos-actions-icon').realHover({position: "top"}).click('top', {force: true}).parent().find("span[data-widget-type='delete']").click({force: true}).wait(200));
+    }
+    getAllDatePicker(levelNumber) {
+        return this.getLevel(levelNumber).find('input[class="hasDatepicker"]')
+    }
+    clickCalendarField(index, levelNumber) {
+        this.getLevel(levelNumber).find('button[class="ui-datepicker-trigger"]')
+            .then($buttons => {
+                const button = $buttons[index-1];
+                cy.wrap(button).click();
+            });
+    }
+    selectCalendarField(dateStr,indexNumber){
+        const parts = dateStr.split('.');
+        const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        cy.get('input.hasDatepicker').eq(indexNumber - 1)
+            .scrollIntoView()
+            .click({ force: true });
+
+        if (parts.length === 3) {
+            const [day, month, year] = parts;
+            const monthName = monthNames[parseInt(month, 10) - 1];
+
+            cy.get('.ui-datepicker-month').should('be.visible').select(monthName);
+            cy.get('.ui-datepicker-year').should('be.visible').select(year);
+            cy.get('.ui-datepicker-calendar td a').contains(day).click();
+
+        } else if (parts.length === 1) {
+            cy.get('.ui-datepicker-year').should('be.visible').select(parts[0]);
+        }
     }
 
 }

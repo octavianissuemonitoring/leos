@@ -639,7 +639,7 @@ When(/^click at offset (\d+) of pTag (\d+) of level in edition mode$/, function 
 });
 
 When(/^click at offset (\d+) of pTag (\d+) after rejection of level in edition mode$/, function (offSet, pTagNumber) {
-    ckEditorWindow.clickAtSpecificOffsetInPTagOfLevelAfterRejection(offSet, pTagNumber);
+    ckEditorWindow.clickAtSpecificOffsetInPTagOfLevel(offSet, pTagNumber);
 });
 
 Then('level contains attribute name {string} with attribute value {string} in edition mode', function (attributeName, attributeValue) {

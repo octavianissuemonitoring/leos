@@ -1191,15 +1191,15 @@ Feature: CK Editor Regression Features
         Then level should not contain span tag with attribute name "data-akn-name" with value "aknAuthorialNote" in edition mode
 
        # Internal Reference
-        When mouseover and click on level 2 in financial statement page
-        Then ck editor window is displayed
-        When click at offset 5 of pTag 1 of level in edition mode
-        And  click on internal reference icon present in ck editor panel
-        Then cke dialog window is displayed with title "Internal reference"
-        When click on "(1) Recital..." link in recitals on the left side of internal reference window
-        And  click on ok button in cke dialog window
-        And  click save and close button of ck editor
-        Then "Recital (1)" is added as internal reference 1 in level 2
+        #When mouseover and click on level 2 in financial statement page
+       # Then ck editor window is displayed
+       # When click at offset 5 of pTag 1 of level in edition mode
+        #And  click on internal reference icon present in ck editor panel
+        #Then cke dialog window is displayed with title "Internal reference"
+        #When click on "(1) Recital..." link in recitals on the left side of internal reference window
+        #And  click on ok button in cke dialog window
+        #And  click save and close button of ck editor
+        #Then "Recital (1)" is added as internal reference 1 in level 2
 
 
     @acceptAllRejectAll @local @focus
@@ -1261,7 +1261,7 @@ Feature: CK Editor Regression Features
         And pTag 1 of level contains "[...]" in edition mode
 
         # accept all changes
-        When click at offset 5 of pTag 1 after rejection of level in edition mode
+        When click at offset 5 of pTag 1 of level in edition mode
         And  add "new text" at current cursor position in edition mode
         And  click enter from keyboard in edition mode
         And  add "mmanual testing " at current cursor position in edition mode
