@@ -153,3 +153,15 @@ When("click on offset {int} and edit the {int} column of {int} row in the table 
             .type(value);
     }
 );
+
+And('click on {int} calender field inside level {string}', (index, levelNumber) => {
+    financialStatementPage.clickCalendarField(index, levelNumber)
+});
+When('user selects {string} from the calendar field {int}', (dateStr, indexNumber) => {
+    financialStatementPage.selectCalendarField(dateStr, indexNumber);
+})
+
+Then('level {string} calendar field {int} should have value {string}',(levelNumber,index,expectedDate) => {
+    financialStatementPage.getAllDatePicker(levelNumber).eq(index - 1).should('have.value', expectedDate);
+});
+

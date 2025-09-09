@@ -74,6 +74,20 @@ Feature: financial statement page regression features
     And  total number of selected checkbox inside level "1.4." is 0
     When user selects all the checkboxes of level "1.4."
     Then total number of selected checkbox inside level "1.4." is 4
+
+    When click on 1 calender field inside level "1.6"
+    And user selects "15.09.2023" from the calendar field 1
+    And click on 2 calender field inside level "1.6"
+    And user selects "15.9.2025" from the calendar field 2
+    Then level "1.6" calendar field 1 should have value "15.9.2023"
+    And level "1.6" calendar field 2 should have value "15.9.2025"
+    When click on 3 calender field inside level "1.6"
+    And user selects "15.10.2025" from the calendar field 3
+    And click on 4 calender field inside level "1.6"
+    And user selects "15.11.2027" from the calendar field 4
+    Then level "1.6" calendar field 3 should have value "2025"
+    And level "1.6" calendar field 4 should have value "2027"
+
     When click on close button on financial statement page
     Then user is on act viewer page
     When click on milestones tab in act view page
