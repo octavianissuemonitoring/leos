@@ -134,7 +134,22 @@ Then ('repeatable subparagraph {int} of level {string} does not contain attribut
 Then('{string} is added as internal reference {int} in level {int}', (expectedText, mrefNumber, levelNum) => {
         financialStatementPage.getMRefTextFromLevel(mrefNumber,levelNum)
             .should('contain.text', expectedText);
+    });
+
+And(/^click on edit icon of level "([^"]*)"$/, function ( levelNumber) {
+    financialStatementPage.clickEditIconOfLevel(levelNumber)
+});
+
+
+When("click on offset {int} and edit the {int} column of {int} row in the table with {string}",
+    (offset, colIndex, rowIndex, value) => {
+
+        cy.get("table[data-akn-name='leosTable']").click(offset, offset);
+        cy.xpath(
+            `(//table[@data-akn-name='leosTable']//tr[${rowIndex}]/td[${colIndex}]/p)`
+        )
+            .click()
+            .clear()
+            .type(value);
     }
-
-
-)
+);

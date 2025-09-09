@@ -355,6 +355,7 @@ When('move the cursor position to offset {int} in pTag {int} of fs level in edit
 
 Then('pTag {int} of level contains {string} in edition mode', (pTagNumber, text) => {
     ckEditorWindow.getElementPTagOfLevel(pTagNumber).should('include.text', text);
+    cy.wait(3000)
 });
 
 Then('paragraph contains {string} in edition mode', (text) => {
@@ -635,6 +636,10 @@ When('click at offset {int} of pTag {int} with data-akn-element {string} of li {
 
 When(/^click at offset (\d+) of pTag (\d+) of level in edition mode$/, function (offSet, pTagNumber) {
     ckEditorWindow.clickAtSpecificOffsetInPTagOfLevel(offSet, pTagNumber);
+});
+
+When(/^click at offset (\d+) of pTag (\d+) after rejection of level in edition mode$/, function (offSet, pTagNumber) {
+    ckEditorWindow.clickAtSpecificOffsetInPTagOfLevelAfterRejection(offSet, pTagNumber);
 });
 
 Then('level contains attribute name {string} with attribute value {string} in edition mode', function (attributeName, attributeValue) {

@@ -1164,7 +1164,7 @@ Feature: CK Editor Regression Features
         And  content of point 3 of paragraph 2 is "point c sub point c"
         And  content of subparagraph with attribute name "refersto" and value "~WRP" of paragraph 2 is "wrapper subparagraph"
 
-    @ckEditorPluginInLFDS @local @focus
+    @ckEditorPluginInLFDS @local
     Scenario: testing of different ck editor plugin in LFDS
         Given navigate to edit drafting application with "User1"
         Then user is on home page
@@ -1261,7 +1261,7 @@ Feature: CK Editor Regression Features
         And pTag 1 of level contains "[...]" in edition mode
 
         # accept all changes
-        When click at offset 5 of pTag 1 of level in edition mode
+        When click at offset 5 of pTag 1 after rejection of level in edition mode
         And  add "new text" at current cursor position in edition mode
         And  click enter from keyboard in edition mode
         And  add "mmanual testing " at current cursor position in edition mode

@@ -51,7 +51,7 @@ class financialStatementPage {
     }
 
     clickEditIconOfLevel(levelNumber) {
-        this.getLevel(levelNumber).realHover().invoke('attr', 'id').then(id => cy.get("#" + id).realHover().next('div.leos-actions').realHover().wait(2000).find("span[data-widget-type='edit']").click({force: true}));
+        this.getLevelByNum(levelNumber).realHover().invoke('attr', 'id').then(id => cy.get("#" + id).realHover().next('div.leos-actions').realHover().wait(2000).find("span[data-widget-type='edit']").click({force: true}));
     }
 
     clickEditIconOfSubparagraphOfLandscapeLevel(subparagraphNumber, levelNumber) {
@@ -119,5 +119,6 @@ class financialStatementPage {
     deleteRepeatableSubparagraph(repeatableSubparagraphNumber, levelName) {
         this.getRepeatedSubparagraphOfLevel(repeatableSubparagraphNumber, levelName).invoke('attr', 'id').then(id => cy.get("#" + id).trigger('mouseover').next('div .leos-actions').find('.leos-actions-icon').realHover({position: "top"}).click('top', {force: true}).parent().find("span[data-widget-type='delete']").click({force: true}).wait(200));
     }
+
 }
 export default new financialStatementPage();
