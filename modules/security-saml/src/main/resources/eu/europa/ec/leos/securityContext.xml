@@ -36,7 +36,7 @@
                 script-src 'self' https://cdn.mathjax.org ${leos.content.script.security.policy} 'unsafe-inline' 'unsafe-eval' blob:;
                 style-src 'self' https://cdn.mathjax.org ${leos.content.script.security.policy} 'unsafe-inline';
                 img-src 'self' https://cdn.mathjax.org ${leos.content.script.security.policy} data:;
-                frame-ancestors 'self' ${leos.content.script.security.policy};"/>
+                frame-ancestors 'self' ${leos.content.script.security.policy} https://*.ec.europa.eu https://ecas.ec.europa.eu https://intragate.ec.europa.eu;"/>
         </sec:headers>
     </sec:http>
 
