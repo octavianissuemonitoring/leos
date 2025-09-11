@@ -21,8 +21,8 @@
     <!-- Secured with SAML as entry point -->
     <sec:http entry-point-ref="samlEntryPoint" use-expressions="false">
         <sec:intercept-url pattern="/**" access="IS_AUTHENTICATED_FULLY"/>
-        <sec:custom-filter before="FIRST" ref="metadataGeneratorFilter"/>
-        <sec:custom-filter before="PRE_AUTH_FILTER" ref="iframeAuthFilter"/>
+        <sec:custom-filter before="FIRST" ref="iframeAuthFilter"/>
+        <sec:custom-filter after="FIRST" ref="metadataGeneratorFilter"/>
         <sec:custom-filter after="PRE_AUTH_FILTER" ref="samlFilter"/>
         <sec:session-management session-fixation-protection="none">
             <sec:session-creation-policy>IF_REQUIRED</sec:session-creation-policy>

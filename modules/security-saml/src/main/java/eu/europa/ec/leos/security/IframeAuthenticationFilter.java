@@ -44,29 +44,34 @@ public class IframeAuthenticationFilter implements Filter {
         System.out.println("Is Iframe: " + isIframe);
         System.out.println("========================");
         
-        if (isIframe) {
-            if (isAuthenticated(httpRequest)) {
-                // Show debug info for authenticated iframe requests
-                httpResponse.setContentType("text/html");
-                httpResponse.getWriter().write(
-                    "<script>alert('Iframe authenticated! User: " + httpRequest.getUserPrincipal().getName() + "');</script>" +
-                    "<div>Loading authenticated content...</div>"
-                );
-                // Continue to the actual app
-                chain.doFilter(request, response);
-                return;
-            } else {
-                // Show login message for unauthenticated iframe
-                httpResponse.setContentType("text/html");
-                httpResponse.getWriter().write(
-                    "<div style='padding:20px;text-align:center;font-family:Arial'>" +
-                    "<h3>Authentication Required</h3>" +
-                    "<p>Please <a href='https://ecas.ec.europa.eu/cas/login?service=" + 
-                    httpRequest.getRequestURL() + "' target='_parent'>login</a> to access this application.</p>" +
-                    "</div>"
-                );
-                return;
-            }
+        // Always show debug info for testing
+        httpResponse.setContentType("text/html");
+        httpResponse.getWriter().write(
+            "<div style='padding:10px;background:#f0f0f0;font-family:Arial;font-size:12px'>" +
+            "<strong>FILTER DEBUG:</strong><br>" +
+            "Sec-Fetch-Dest: " + secFetchDest + "<br>" +
+            "Sec-Fetch-Mode: " + secFetchMode + "<br>" +
+            "Referer: " + referer + "<br>" +
+            "Server: " + httpRequest.getServerName() + "<br>" +
+            "IsIframe: " + isIframe + "<br>" +
+            "IsAuth: " + isAuthenticated(httpRequest) + "<br>" +
+            "User: " + (httpRequest.getUserPrincipal() != null ? httpRequest.getUserPrincipal().getName() : "null") +
+            "</div>"
+        );
+        
+        if (isIframe && !isAuthenticated(httpRequest)) {
+            httpResponse.getWriter().write(
+                "<div style='padding:20px;text-align:center;font-family:Arial'>" +
+                "<h3>Authentication Required</h3>" +
+                "<p>Please <a href='https://ecas.ec.europa.eu/cas/login?service=" + 
+                httpRequest.getRequestURL() + "' target='_parent'>login</a> to access this application.</p>" +
+                "</div>"
+            );
+            return;
+        }
+        
+        if (isIframe && isAuthenticated(httpRequest)) {
+            httpResponse.getWriter().write("<div>AUTHENTICATED IFRAME - Continuing...</div>");
         }
         
         // Not an iframe - proceed normally
