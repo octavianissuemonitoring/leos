@@ -28,14 +28,19 @@ public class IframeAuthenticationFilter implements Filter {
         
         // Check if request is from iframe
         String secFetchDest = httpRequest.getHeader("Sec-Fetch-Dest");
-        boolean isIframe = "iframe".equals(secFetchDest);
+        String referer = httpRequest.getHeader("Referer");
+        boolean isIframe = "iframe".equals(secFetchDest) || 
+                          (referer != null && !referer.contains(httpRequest.getServerName()));
         
         if (isIframe && !isAuthenticated(httpRequest)) {
-            // Redirect parent window to login
+            // Show login message instead of redirect
             httpResponse.setContentType("text/html");
             httpResponse.getWriter().write(
-                "<script>if(window.parent !== window) { window.parent.location.href = 'https://ecas.ec.europa.eu/cas/login?service=" + 
-                httpRequest.getRequestURL() + "'; }</script>"
+                "<div style='padding:20px;text-align:center;font-family:Arial'>" +
+                "<h3>Authentication Required</h3>" +
+                "<p>Please <a href='https://ecas.ec.europa.eu/cas/login?service=" + 
+                httpRequest.getRequestURL() + "' target='_parent'>login</a> to access this application.</p>" +
+                "</div>"
             );
             return;
         }
