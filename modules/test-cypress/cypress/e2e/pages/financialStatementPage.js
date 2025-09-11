@@ -120,10 +120,10 @@ class financialStatementPage {
         this.getRepeatedSubparagraphOfLevel(repeatableSubparagraphNumber, levelName).invoke('attr', 'id').then(id => cy.get("#" + id).trigger('mouseover').next('div .leos-actions').find('.leos-actions-icon').realHover({position: "top"}).click('top', {force: true}).parent().find("span[data-widget-type='delete']").click({force: true}).wait(200));
     }
     getAllDatePicker(levelNumber) {
-        return this.getLevel(levelNumber).find('input[class="hasDatepicker"]')
+        return this.getLevelByNum(levelNumber).find('input[class="hasDatepicker"]')
     }
     clickCalendarField(index, levelNumber) {
-        this.getLevel(levelNumber).find('button[class="ui-datepicker-trigger"]')
+        this.getLevelByNum(levelNumber).find('button[class="ui-datepicker-trigger"]')
             .then($buttons => {
                 const button = $buttons[index-1];
                 cy.wrap(button).click();

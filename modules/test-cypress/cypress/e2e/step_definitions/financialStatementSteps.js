@@ -136,25 +136,12 @@ Then('{string} is added as internal reference {int} in level {int}', (expectedTe
             .should('contain.text', expectedText);
     });
 
-And(/^click on edit icon of level "([^"]*)"$/, function ( levelNumber) {
+When(/^click on edit icon of level "([^"]*)"$/, function ( levelNumber) {
     financialStatementPage.clickEditIconOfLevel(levelNumber)
 });
 
 
-When("click on offset {int} and edit the {int} column of {int} row in the table with {string}",
-    (offset, colIndex, rowIndex, value) => {
-
-        cy.get("table[data-akn-name='leosTable']").click(offset, offset);
-        cy.xpath(
-            `(//table[@data-akn-name='leosTable']//tr[${rowIndex}]/td[${colIndex}]/p)`
-        )
-            .click()
-            .clear()
-            .type(value);
-    }
-);
-
-And('click on {int} calender field inside level {string}', (index, levelNumber) => {
+When('click on {int} calender field inside level {string}', (index, levelNumber) => {
     financialStatementPage.clickCalendarField(index, levelNumber)
 });
 When('user selects {string} from the calendar field {int}', (dateStr, indexNumber) => {
