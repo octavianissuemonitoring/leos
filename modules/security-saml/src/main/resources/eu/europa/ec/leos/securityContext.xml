@@ -15,10 +15,14 @@
     <!-- Scan for auto-wiring classes in spring SAML packages -->
     <context:component-scan base-package="org.springframework.security.saml"/>
 
+    <!-- Iframe authentication filter -->
+    <bean id="iframeAuthFilter" class="eu.europa.ec.leos.security.IframeAuthenticationFilter"/>
+
     <!-- Secured with SAML as entry point -->
     <sec:http entry-point-ref="samlEntryPoint" use-expressions="false">
         <sec:intercept-url pattern="/**" access="IS_AUTHENTICATED_FULLY"/>
         <sec:custom-filter before="FIRST" ref="metadataGeneratorFilter"/>
+        <sec:custom-filter before="PRE_AUTH_FILTER" ref="iframeAuthFilter"/>
         <sec:custom-filter after="PRE_AUTH_FILTER" ref="samlFilter"/>
         <sec:session-management session-fixation-protection="none">
             <sec:session-creation-policy>IF_REQUIRED</sec:session-creation-policy>
@@ -310,13 +314,6 @@
 
     <!-- Initialization of the velocity engine -->
     <bean id="velocityEngine" class="org.springframework.security.saml.util.VelocityFactory" factory-method="getEngine"/>
-
-    <!-- Configure session cookies for iframe access -->
-    <bean id="cookieSerializer" class="org.springframework.session.web.http.DefaultCookieSerializer">
-        <property name="sameSite" value="None"/>
-        <property name="useSecureCookies" value="true"/>
-        <property name="cookieName" value="JSESSIONID"/>
-    </bean>
 
     <!-- 
         XML parser pool needed for OpenSAML parsing
