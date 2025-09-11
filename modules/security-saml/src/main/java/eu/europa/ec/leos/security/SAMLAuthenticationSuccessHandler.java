@@ -33,7 +33,16 @@ public class SAMLAuthenticationSuccessHandler extends SavedRequestAwareAuthentic
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
                                         Authentication authentication) throws ServletException, IOException {
         Cookie ngAccessCookie = tokenService.getNgAccessCookie(authentication.getName(), request.getContextPath());
-        response.addCookie(ngAccessCookie);
+        
+        // Configure for iframe access
+        ngAccessCookie.setSecure(true);
+        
+        // Set SameSite=None via response header
+        String cookieHeader = String.format("%s=%s; Path=%s; Secure; SameSite=None", 
+            ngAccessCookie.getName(), 
+            ngAccessCookie.getValue(), 
+            ngAccessCookie.getPath() != null ? ngAccessCookie.getPath() : "/");
+        response.addHeader("Set-Cookie", cookieHeader);
 
         super.onAuthenticationSuccess(request, response, authentication);
     }
