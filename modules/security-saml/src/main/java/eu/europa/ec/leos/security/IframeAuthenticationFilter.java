@@ -30,9 +30,20 @@ public class IframeAuthenticationFilter implements Filter {
         boolean isIframe = "iframe".equals(secFetchDest);
         
         if (isIframe && !isAuthenticated(httpRequest)) {
-            // Allow iframe to proceed to SAML authentication
-            // The SAML entry point will handle the EU Login redirect
-            chain.doFilter(request, response);
+            // EU Login blocks iframe embedding - redirect parent window
+            HttpServletResponse httpResponse = (HttpServletResponse) response;
+            httpResponse.setContentType("text/html");
+            httpResponse.getWriter().write(
+                "<script>" +
+                "if (window.parent !== window) {" +
+                "  window.parent.location.href = 'https://ecas.ec.europa.eu/cas/login?service=' + encodeURIComponent('" + httpRequest.getRequestURL() + "');" +
+                "}" +
+                "</script>" +
+                "<div style='padding:20px;text-align:center;font-family:Arial'>" +
+                "<h3>Redirecting to Login...</h3>" +
+                "<p>If not redirected, <a href='https://ecas.ec.europa.eu/cas/login?service=" + httpRequest.getRequestURL() + "' target='_parent'>click here</a></p>" +
+                "</div>"
+            );
             return;
         }
         
