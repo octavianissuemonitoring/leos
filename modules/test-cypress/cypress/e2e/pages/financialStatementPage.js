@@ -55,7 +55,8 @@ class financialStatementPage {
     }
 
     clickEditIconOfSubparagraphOfLandscapeLevel(subparagraphNumber, levelNumber) {
-        this.getSubparagraphOfLandscapeLevel(subparagraphNumber, levelNumber).realHover().invoke('attr', 'id').then(id => cy.get("#" + id).realHover().next('div.leos-actions').realHover().wait(2000).find("span[data-widget-type='edit']").click({force: true}));
+       // this.getSubparagraphOfLandscapeLevel(subparagraphNumber, levelNumber).realHover().invoke('attr', 'id').then(id => cy.get("#" + id).realHover().next('div.leos-actions').realHover().wait(2000).find("span[data-widget-type='edit']").click({force: true}));
+        this.getSubparagraphOfLevel(subparagraphNumber, levelNumber).realHover().invoke('attr', 'id').then(id => cy.get("#" + id).realHover().next('div.leos-actions').realHover().wait(2000).find("span[data-widget-type='edit']").click({force: true}));
     }
 
     duplicateRepeatableSubparagraph() {
@@ -148,6 +149,12 @@ class financialStatementPage {
             cy.get('.ui-datepicker-year').should('be.visible').select(parts[0]);
         }
     }
+    getSubParagraphOfLevel(subparagraphNumber, levelNumber){
+        return this.getLevelByNum(levelNumber).find("subparagraph[leos\\:editable='true']").eq(subparagraphNumber - 1);
+    };
 
-}
+}``
+
+
+
 export default new financialStatementPage();

@@ -89,14 +89,17 @@ Then('content of subparagraph {int} of level {int} contains a table with {int} r
 
 When(/^user selects checkbox (\d+) of level "([^"]*)"$/, function (checkboxIndex, levelName) {
     financialStatementPage.selectCheckboxInLevel(checkboxIndex, levelName);
+    cy.wait(3000);
 });
 
 Then(/^checkbox (\d+) of level "([^"]*)" is selected$/, function (checkboxIndex, levelName) {
     financialStatementPage.getCheckBoxInLevel(checkboxIndex, levelName).should('have.attr', 'name', 'checked');
+    cy.wait(3000)
 });
 
 When('user deselects checkbox {int} of level {string}', (checkboxIndex, levelNum) => {
     financialStatementPage.unSelectCheckboxInLevel(checkboxIndex, levelNum);
+    cy.wait(3000)
 });
 
 Then(/^checkbox (\d+) of level "([^"]*)" is deselected$/, function (checkboxIndex, levelName) {
@@ -136,8 +139,9 @@ Then('{string} is added as internal reference {int} in level {int}', (expectedTe
             .should('contain.text', expectedText);
     });
 
-When(/^click on edit icon of level "([^"]*)"$/, function ( levelNumber) {
+When(/^click on edit icon of level "([^"]*)"$/, function (levelNumber) {
     financialStatementPage.clickEditIconOfLevel(levelNumber)
+    cy.wait(3000)
 });
 
 
@@ -151,4 +155,7 @@ When('user selects {string} from the calendar field {int}', (dateStr, indexNumbe
 Then('level {string} calendar field {int} should have value {string}',(levelNumber,index,expectedDate) => {
     financialStatementPage.getAllDatePicker(levelNumber).eq(index - 1).should('have.value', expectedDate);
 });
+
+
+
 

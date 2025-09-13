@@ -1202,7 +1202,7 @@ Feature: CK Editor Regression Features
         #Then "Recital (1)" is added as internal reference 1 in level 2
 
 
-    @acceptAllRejectAll @local @focus
+    @acceptAllRejectAll @local
     Scenario: Accept all and reject all functionality in LFDS
         Given navigate to edit drafting application with "User1"
         Then user is on home page
