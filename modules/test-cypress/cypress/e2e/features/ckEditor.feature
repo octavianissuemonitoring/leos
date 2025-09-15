@@ -1202,7 +1202,7 @@ Feature: CK Editor Regression Features
         #Then "Recital (1)" is added as internal reference 1 in level 2
 
 
-    @acceptAllRejectAll @local 
+    @acceptAllRejectAll @local @focus
     Scenario: Accept all and reject all functionality in LFDS
         Given navigate to edit drafting application with "User1"
         Then user is on home page
@@ -1298,4 +1298,7 @@ Feature: CK Editor Regression Features
         When user clicks on the track changes action plugin
         And  click on accept all changes dropdown button
         Then level should not contain a span tag in edition mode
+        When click save and close button of ck editor
+        Then ck editor window is not displayed
+
 
