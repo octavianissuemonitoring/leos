@@ -89,7 +89,6 @@ Then('content of subparagraph {int} of level {int} contains a table with {int} r
 
 When(/^user selects checkbox (\d+) of level "([^"]*)"$/, function (checkboxIndex, levelName) {
     financialStatementPage.selectCheckboxInLevel(checkboxIndex, levelName);
-    cy.wait(3000);
 });
 
 Then(/^checkbox (\d+) of level "([^"]*)" is selected$/, function (checkboxIndex, levelName) {
