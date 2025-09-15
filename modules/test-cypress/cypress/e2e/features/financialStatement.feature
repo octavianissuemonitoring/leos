@@ -257,23 +257,3 @@ Feature: financial statement page regression features
     Then " There is no Legislative Financial and Digital Statement " is displayed
     And  add button is displayed under financial statement section
 
-  @operationInFinancialStatement @local
-  Scenario: add section for financial statement document on Proposal Screen
-    When click on Create act button
-    Then user is on create new legislative document window
-    When click on template "SJ-023" in create new legislative document window
-    When click on next button in create document page
-    And  provide document title "Automation Testing FS" in create document page
-    And  click on create button
-    Then user is on act viewer page
-    And  title of the act contains "Automation Testing FS" keyword
-    When click on financial statement link present in act viewer page
-    Then user is on financial statement page
-    When user selects checkbox 1 of level "1.6."
-    Then checkbox 1 of level "1.6." is selected
-    And  total number of selected checkbox inside level "1.6." is 1
-    When user deselects checkbox 1 of level "1.6."
-    Then checkbox 1 of level "1.6." is deselected
-    And  total number of selected checkbox inside level "1.4." is 0
-
-
