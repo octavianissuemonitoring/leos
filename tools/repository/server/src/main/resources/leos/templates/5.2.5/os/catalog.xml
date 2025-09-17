@@ -10,33 +10,33 @@
                 <name lang="EN">EESC</name>
                 <name lang="FR">EESC</name>
             </names>
-            <item type="TEMPLATE" enabled="false" hidden="true" key="RES-001">
+            <item type="TEMPLATE" enabled="false" hidden="true" key="EESCRES-001">
                 <names>
-                    <name lang="EN">RES-001 - Resolution from the EESC</name>
-                    <name lang="FR">RES-001 - Résolution du EESC</name>
+                    <name lang="EN">EESCRES-001 - Resolution from the EESC</name>
+                    <name lang="FR">EESCRES-001 - Résolution du EESC</name>
                 </names>
                 <languages>
                     <language lang="EN">English</language>
                     <!--<language lang="FR">Français</language>-->
                 </languages>
-                <item type="TEMPLATE" id="RESPR-001" enabled="true" mandatory="true" default="true">
+                <item type="TEMPLATE" id="EESCRESPR-001" enabled="true" mandatory="true" default="true">
                     <names>
-                        <name lang="EN">RESPR-001 - ....</name>
+                        <name lang="EN">EESCRESPR-001 - Resolution proposal from the EESC</name>
                     </names>
                     <descriptions>
                         <description lang="EN">...</description>
                     </descriptions>
-                    <item type="DOCUMENT" id="RESBL-001" enabled="true" mandatory="true" default="true">
+                    <item type="DOCUMENT" id="EESCRES-001" enabled="true" mandatory="true" default="true">
                         <names>
-                            <name lang="EN">RESBL-001 - ....</name>
+                            <name lang="EN">EESCRES-001 - Resolution from the EESC</name>
                         </names>
                         <descriptions>
-                            <description lang="EN">...</description>
+                            <description lang="EN">Resolution from the EESC</description>
                         </descriptions>
                     </item>
                 </item>
             </item>
-            <item type="TEMPLATE" enabled="true" key="OPIN-001">
+            <item type="TEMPLATE" enabled="true" key="EESCOPIN-001">
                 <names>
                     <name lang="EN">Draft Opinion</name>
                     <name lang="FR">Draft Avis</name>
@@ -45,16 +45,16 @@
                     <language lang="EN">English</language>
                     <!--<language lang="FR">Français</language>-->
                 </languages>
-                <item type="TEMPLATE" id="OPINPR-001" enabled="true" mandatory="true">
+                <item type="TEMPLATE" id="EESCPR-001" enabled="true" mandatory="true">
                     <names>
-                        <name lang="EN">OPINPR-001 - ....</name>
+                        <name lang="EN">EESCPR-001 - ....</name>
                     </names>
                     <descriptions>
                         <description lang="EN">...</description>
                     </descriptions>
-                    <item type="DOCUMENT" id="OPINBL-001" enabled="true" mandatory="true" default="true">
+                    <item type="DOCUMENT" id="EESCOPIN-001" enabled="true" mandatory="true" default="true">
                         <names>
-                            <name lang="EN">OPINBL-001 - ....</name>
+                            <name lang="EN">EESCOPIN-001 - ....</name>
                         </names>
                         <descriptions>
                             <description lang="EN">...</description>
@@ -68,25 +68,25 @@
                 <name lang="EN">COR</name>
                 <name lang="FR">COR</name>
             </names>
-            <item type="TEMPLATE" enabled="false" hidden="true" key="RES-002">
+            <item type="TEMPLATE" enabled="false" hidden="true" key="CORRES-001">
                 <names>
-                    <name lang="EN">RES-002 - Resolution from the COR</name>
-                    <name lang="FR">RES-002 - Résolution du COR</name>
+                    <name lang="EN">CORRES-001 - Resolution from the COR</name>
+                    <name lang="FR">CORRES-001 - Résolution du COR</name>
                 </names>
                 <languages>
                     <language lang="EN">English</language>
                     <!--<language lang="FR">Français</language>-->
                 </languages>
-                <item type="TEMPLATE" id="RESPR-002" enabled="true" mandatory="true">
+                <item type="TEMPLATE" id="CORRESPR-001" enabled="true" mandatory="true">
                     <names>
-                        <name lang="EN">RESPR-002 - ....</name>
+                        <name lang="EN">CORRESPR-001 - ....</name>
                     </names>
                     <descriptions>
                         <description lang="EN">...</description>
                     </descriptions>
-                    <item type="DOCUMENT" id="RESBL-002" enabled="true" mandatory="true" default="true">
+                    <item type="DOCUMENT" id="CORRES-001" enabled="true" mandatory="true" default="true">
                         <names>
-                            <name lang="EN">RESBL-002 - ....</name>
+                            <name lang="EN">CORRES-001 - ....</name>
                         </names>
                         <descriptions>
                             <description lang="EN">...</description>
@@ -94,7 +94,7 @@
                     </item>
                 </item>
             </item>
-            <item type="TEMPLATE" enabled="true" key="OPIN-002">
+            <item type="TEMPLATE" enabled="true" key="COROPIN-001">
                 <names>
                     <name lang="EN">Draft Opinion</name>
                     <name lang="FR">Draft Opinion</name>
@@ -103,16 +103,16 @@
                     <language lang="EN">English</language>
                     <!--<language lang="FR">Français</language>-->
                 </languages>
-                <item type="TEMPLATE" id="OPINPR-002" enabled="true" mandatory="true">
+                <item type="TEMPLATE" id="CORPR-001" enabled="true" mandatory="true">
                     <names>
-                        <name lang="EN">OPINPR-002 - ....</name>
+                        <name lang="EN">CORPR-001 - ....</name>
                     </names>
                     <descriptions>
                         <description lang="EN">...</description>
                     </descriptions>
-                    <item type="DOCUMENT" id="OPINBL-002" enabled="true" mandatory="true" default="true">
+                    <item type="DOCUMENT" id="COROPIN-001" enabled="true" mandatory="true" default="true">
                         <names>
-                            <name lang="EN">OPINBL-002 - ....</name>
+                            <name lang="EN">COROPIN-001 - ....</name>
                         </names>
                         <descriptions>
                             <description lang="EN">...</description>
