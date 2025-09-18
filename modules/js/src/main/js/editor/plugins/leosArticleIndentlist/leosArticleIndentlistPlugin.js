@@ -165,7 +165,7 @@ define(function leosArticleIndentListPluginModule(require) {
 
     function aknindentList(editor) {
         var that = this, database = this.database, context = this.context, range;
-        editor.fire("beforeAknIndentList", { isIndent: that.isIndent });
+        //editor.fire("beforeAknIndentList", { isIndent: that.isIndent });
 
         function indent(listNode) {
             // Our starting and ending points of the range might be inside some blocks under a list item...
@@ -306,6 +306,14 @@ define(function leosArticleIndentListPluginModule(require) {
             iterator = ranges.createIterator();
 
         while ((range = iterator.getNextRange())) {
+
+            if (!isNumberedParagraph && leosPluginUtils.calculateListLevel(range.startContainer) === 1 && this.isIndent) {
+                editor.fire("beforeAknIndentList", { isIndent: that.isIndent });
+            } else if (!isNumberedParagraph && leosPluginUtils.calculateListLevel(range.startContainer) === 2 && !this.isIndent && !(leosPluginUtils.isSubParaAndFirst(range.startContainer) && range.startContainer.$.nodeName === 'P')) {
+                editor.fire("beforeAknIndentList", { isIndent: that.isIndent });
+            } else {
+                editor.fire("beforeAknIndentList", { isIndent: that.isIndent, changeSelection: true });
+            }
 
             if (leosPluginUtils.isSubParaAndFirst(range.startContainer) && !leosPluginUtils.isSubParaAndNextIsPorINP(range.startContainer)) {
                 // Indent or outdent when it is intro (and it is the point itself)

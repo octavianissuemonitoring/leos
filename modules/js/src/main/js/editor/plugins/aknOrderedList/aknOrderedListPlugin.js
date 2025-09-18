@@ -259,6 +259,7 @@ define(function aknOrderedListPluginModule(require) {
 
     function _resetDataNumOnIndent(event) {
         var editor = event.editor, isIndent = event.data.isIndent, range, node;
+        var changeSelection = event.data.changeSelection;
         var selection = editor.getSelection();
 
         var originalRanges = selection.getRanges();
@@ -287,7 +288,9 @@ define(function aknOrderedListPluginModule(require) {
                 _handleNode(node, editor, isIndent);
             }
         }
-        selection.selectRanges(savedRanges);
+        if (changeSelection) {
+            selection.selectRanges(savedRanges);
+        }
     }
 
     function _handleNode(node, editor, isIndent) {
@@ -295,6 +298,7 @@ define(function aknOrderedListPluginModule(require) {
             return;
         }
         leosPluginUtils.handleIndentAttributes(node, editor, isIndent);
+        node.removeAttribute('data-akn-num');
         node.getChildren().toArray().forEach(_handleNode.bind(this, editor, isIndent));
     }
 
