@@ -93,7 +93,7 @@ When(/^user selects checkbox (\d+) of level "([^"]*)"$/, function (checkboxIndex
 
 Then(/^checkbox (\d+) of level "([^"]*)" is selected$/, function (checkboxIndex, levelName) {
     financialStatementPage.getCheckBoxInLevel(checkboxIndex, levelName).should('have.attr', 'name', 'checked');
-    cy.wait(3000)
+
 });
 
 When('user deselects checkbox {int} of level {string}', (checkboxIndex, levelNum) => {
@@ -129,29 +129,26 @@ Then ('repeatable subparagraph {int} of level {string} does not contain attribut
     financialStatementPage.getRepeatedSubparagraphOfLevel(repeatableSubparagraphNumber, levelName).should('not.have.attr', attributeName, attributeValue);
 })
 
-/*When(/^scroll the view into level "([^"]*)"$/, function (levelName) {
-    financialStatementPage.getLevelByNum(levelName).scrollIntoView();
-});*/
 
 Then('{string} is added as internal reference {int} in level {int}', (expectedText, mrefNumber, levelNum) => {
         financialStatementPage.getMRefTextFromLevel(mrefNumber,levelNum)
             .should('contain.text', expectedText);
     });
 
-When(/^click on edit icon of level "([^"]*)"$/, function (levelNumber) {
+/*When(/^click on edit icon of level "([^"]*)"$/, function (levelNumber) {
     financialStatementPage.clickEditIconOfLevel(levelNumber)
     cy.wait(3000)
-});
+});*/
 
 
-When('click on {int} calender field inside level {string}', (index, levelNumber) => {
+When('click on calender field {int} of level {string}', (index, levelNumber) => {
     financialStatementPage.clickCalendarField(index, levelNumber)
 });
-When('user selects {string} from the calendar field {int}', (dateStr, indexNumber) => {
+When('user selects {string} from the calendar field {int} of level {string}', (dateStr, indexNumber,levelNumber) => {
     financialStatementPage.selectCalendarField(dateStr, indexNumber);
 })
 
-Then('level {string} calendar field {int} should have value {string}',(levelNumber,index,expectedDate) => {
+Then('calendar field {int} of level {string} has value {string}',(index,levelNumber,expectedDate) => {
     financialStatementPage.getAllDatePicker(levelNumber).eq(index - 1).should('have.value', expectedDate);
 });
 

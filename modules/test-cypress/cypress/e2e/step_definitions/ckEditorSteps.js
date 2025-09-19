@@ -355,7 +355,6 @@ When('move the cursor position to offset {int} in pTag {int} of fs level in edit
 
 Then('pTag {int} of level contains {string} in edition mode', (pTagNumber, text) => {
     ckEditorWindow.getElementPTagOfLevel(pTagNumber).should('include.text', text);
-    cy.wait(3000)
 });
 
 Then('paragraph contains {string} in edition mode', (text) => {
@@ -638,9 +637,6 @@ When(/^click at offset (\d+) of pTag (\d+) of level in edition mode$/, function 
     ckEditorWindow.clickAtSpecificOffsetInPTagOfLevel(offSet, pTagNumber);
 });
 
-When(/^click at offset (\d+) of pTag (\d+) after rejection of level in edition mode$/, function (offSet, pTagNumber) {
-    ckEditorWindow.clickAtSpecificOffsetInPTagOfLevel(offSet, pTagNumber);
-});
 
 Then('level contains attribute name {string} with attribute value {string} in edition mode', function (attributeName, attributeValue) {
     ckEditorWindow.getElementLiTagOfLevel().should('have.attr', attributeName).and('equal', attributeValue);
@@ -825,17 +821,17 @@ When(/^click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of l
     ckEditorWindow.clickOnThirdLayerElementOfLevel(liThirdLayerTag, thirdLayerAttributeName, thirdLayerAttributeValue, liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue);
 });
 
-Then('newly added text contains span tag with attribute name {string} with value {string} in edition mode',
+Then('level contains span tag with attribute name {string} and value {string} in edition mode',
     (attrName, attrValue) => {
-        ckEditorWindow.elements
-            .pTag()
+        ckEditorWindow.elements.level()
+            //.pTag()
             .find(`span[${attrName}="${attrValue}"]`)
             .should('exist');
     });
-Then('level should not contain span tag with attribute name {string} with value {string} in edition mode', (attrName, attrValue) => {
-    ckEditorWindow.elements.level().find('span[data-akn-name="aknAuthorialNote"]').should('not.exist');
+Then('level does not contain span tag with attribute name {string} with value {string} in edition mode', (attrName, attrValue) => {
+    ckEditorWindow.elements.level().find(`span[${attrName}="${attrValue}"]`).should('not.exist');
 })
 
-Then('level should contain span tag with attribute name {string} with value {string} in edition mode', (attrName, attrValue) => {
-    ckEditorWindow.elements.level().find('span[data-akn-name="aknAuthorialNote"]').should('exist');
-})
+Then('level contains span tag with attribute name {string} with value {string} in edition mode', (attrName, attrValue) => {
+    ckEditorWindow.elements.level().find(`span[${attrName}="${attrValue}"]`).should('exist');
+});

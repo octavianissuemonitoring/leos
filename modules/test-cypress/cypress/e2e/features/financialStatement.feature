@@ -8,7 +8,7 @@ Feature: financial statement page regression features
     Given navigate to edit drafting application with "User1"
     Then user is on home page
 
-  @operationInFinancialStatement @local
+  @operationInFinancialStatement @local 
   Scenario: add section for financial statement document on Proposal Screen
     When click on Create act button
     Then user is on create new legislative document window
@@ -90,18 +90,18 @@ Feature: financial statement page regression features
 
 
       ##### Calendar field validation #####
-    When click on 1 calender field inside level "1.6."
-    And user selects "15.09.2023" from the calendar field 1
-    And click on 2 calender field inside level "1.6."
-    And user selects "15.9.2025" from the calendar field 2
-    Then level "1.6." calendar field 1 should have value "15.9.2023"
-    And level "1.6." calendar field 2 should have value "15.9.2025"
-    When click on 3 calender field inside level "1.6."
-    And user selects "15.10.2025" from the calendar field 3
-    And click on 4 calender field inside level "1.6."
-    And user selects "15.11.2027" from the calendar field 4
-    Then level "1.6." calendar field 3 should have value "2025"
-    And level "1.6." calendar field 4 should have value "2027"
+    When click on calender field 1 of level "1.6."
+    And user selects "15.09.2023" from the calendar field 1 of level "1.6."
+    And click on calender field 2 of level "1.6."
+    And user selects "15.9.2025" from the calendar field 2 of level "1.6."
+    Then calendar field 1 of level "1.6." has value "15.9.2023"
+    And calendar field 2 of level "1.6." has value "15.9.2025"
+    When click on calender field 3 of level "1.6."
+    And user selects "15.10.2025" from the calendar field 3 of level "1.6."
+    And click on calender field 4 of level "1.6."
+    And user selects "15.11.2027" from the calendar field 4 of level "1.6."
+    Then calendar field 3 of level "1.6." has value "2025"
+    And calendar field 4 of level "1.6." has value "2027"
 
     When click on close button on financial statement page
     Then user is on act viewer page

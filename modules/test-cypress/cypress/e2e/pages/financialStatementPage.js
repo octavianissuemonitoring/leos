@@ -149,9 +149,7 @@ class financialStatementPage {
             cy.get('.ui-datepicker-year').should('be.visible').select(parts[0]);
         }
     }
-    getSubParagraphOfLevel(subparagraphNumber, levelNumber){
-        return this.getLevelByNum(levelNumber).find("subparagraph[leos\\:editable='true']").eq(subparagraphNumber - 1);
-    };
+
 
 }``
 

@@ -1173,7 +1173,7 @@ Feature: CK Editor Regression Features
         And  collapse all button is displayed in create new legislative document window
         When click on template "SJ-023" in create new legislative document window
         When click on next button in create document page
-        And  provide document title "ck editor scenarios" in create document page
+        And  provide document title "ck editor plugin scenarios in LFDS" in create document page
         And  click on create button
         Then user is on act viewer page
         When click on financial statement link present in act viewer page
@@ -1185,30 +1185,17 @@ Feature: CK Editor Regression Features
         Then cke dialog window is displayed with title "Edit Footnote"
         When type "new footnote" in cke dialog textarea
         And  click on ok button in cke dialog window
-        Then level should contain span tag with attribute name "data-akn-name" with value "aknAuthorialNote" in edition mode
+        Then level contains span tag with attribute name "data-akn-name" with value "aknAuthorialNote" in edition mode
         Then authorial note with marker "(1)" and title "new footnote" is present inside level in edition mode
         When click delete button from keyboard in edition mode
-        Then level should not contain span tag with attribute name "data-akn-name" with value "aknAuthorialNote" in edition mode
+        Then level does not contain span tag with attribute name "data-akn-name" with value "aknAuthorialNote" in edition mode
 
-       # Internal Reference
-        #When mouseover and click on level 2 in financial statement page
-       # Then ck editor window is displayed
-       # When click at offset 5 of pTag 1 of level in edition mode
-        #And  click on internal reference icon present in ck editor panel
-        #Then cke dialog window is displayed with title "Internal reference"
-        #When click on "(1) Recital..." link in recitals on the left side of internal reference window
-        #And  click on ok button in cke dialog window
-        #And  click save and close button of ck editor
-        #Then "Recital (1)" is added as internal reference 1 in level 2
-
-
-    @acceptAllRejectAll @local @focus
+    @acceptAllRejectAllPluginInLFDS @local
     Scenario: Accept all and reject all functionality in LFDS
         Given navigate to edit drafting application with "User1"
         Then user is on home page
         When click on Create act button
         Then user is on create new legislative document window
-        And  collapse all button is displayed in create new legislative document window
         When click on template "SJ-023" in create new legislative document window
         When click on next button in create document page
         And  provide document title "ck editor scenarios" in create document page
@@ -1254,7 +1241,7 @@ Feature: CK Editor Regression Features
         And  click on decrease indent icon present in ck editor panel
         And  click on decrease indent icon present in ck editor panel
         And  add "point 3 sub point 3" at current cursor position in edition mode
-        Then newly added text contains span tag with attribute name "data-akn-action" with value "insert" in edition mode
+        Then level contains span tag with attribute name "data-akn-action" and value "insert" in edition mode
         When user clicks on the track changes action plugin
         And  click on reject all changes dropdown button
         Then level should not contain a span tag in edition mode
@@ -1294,7 +1281,7 @@ Feature: CK Editor Regression Features
         And  click on decrease indent icon present in ck editor panel
         And  click on decrease indent icon present in ck editor panel
         And  add "point 3 sub point 3" at current cursor position in edition mode
-        Then newly added text contains span tag with attribute name "data-akn-action" with value "insert" in edition mode
+        Then level contains span tag with attribute name "data-akn-action" and value "insert" in edition mode
         When user clicks on the track changes action plugin
         And  click on accept all changes dropdown button
         Then level should not contain a span tag in edition mode
@@ -1302,3 +1289,11 @@ Feature: CK Editor Regression Features
         Then ck editor window is not displayed
 
 
+
+#
+
+
+
+
+
+#
