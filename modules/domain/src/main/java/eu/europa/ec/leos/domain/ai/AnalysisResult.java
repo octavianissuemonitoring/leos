@@ -6,10 +6,10 @@ import lombok.Setter;
 @Getter
 @Setter
 public class AnalysisResult {
-    public int id;
-    public String legal_resource_celex;
-    public Boolean validated;
-    public String updated_at;
-    public String created_at;
-    public String analysis_type;
+    private int id;
+    private String legal_resource_celex;
+    private Boolean validated;
+    private String updated_at;
+    private String created_at;
+    private String analysis_type;
 }

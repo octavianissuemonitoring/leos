@@ -2,6 +2,7 @@ package eu.europa.ec.leos.services.ai;
 
 import eu.europa.ec.leos.domain.ai.AnalysisStatus;
 import eu.europa.ec.leos.domain.ai.ClassificationResponse;
+import eu.europa.ec.leos.domain.repository.document.Bill;
 import eu.europa.ec.leos.domain.repository.document.FinancialStatement;
 
 import java.util.List;
@@ -10,6 +11,8 @@ public interface AIService {
     List<String> getCategories();
 
     void prepareAnalysis(final String proposalRef);
+
+    void prepareAnalysis(final Bill bill);
 
     void startClassification(final String proposalRef);
 

@@ -9,7 +9,6 @@ import {
 } from 'rxjs';
 import { apiBaseUrl } from 'src/config';
 import {
-  AnalysisResults,
   AnalysisStatus
 } from "@/shared/models/leos.ai.model";
 import {DocumentViewResponse} from "@/shared/models/document-view-response.model";

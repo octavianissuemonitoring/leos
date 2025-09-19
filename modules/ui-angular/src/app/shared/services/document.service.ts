@@ -51,7 +51,6 @@ import {SearchAndReplaceAllResponse} from "@/features/akn-document/models/search
 import {AIService} from "@/shared/services/ai.service";
 import {AnalysisStatus} from "@/shared/models/leos.ai.model";
 
-
 export enum RelevantElements {
   ALL = 'ALL',
   ENACTING_TERMS = 'ENACTING_TERMS',

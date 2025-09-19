@@ -80,6 +80,18 @@ public class AIServiceImpl implements AIService {
     }
 
     @Override
+    public void prepareAnalysis(final Bill bill) {
+        Validate.notNull(bill, "bill must not be null");
+        if (provider == null) {
+            return;
+        }
+
+        byte[] billContent = bill.getContent().get().getSource().getBytes();
+        Document billDoc = XercesUtils.createXercesDocument(billContent, true);
+        provider.prepareAnalysis(billContent, bill.getMetadata().get().getRef(), billDoc);
+    }
+
+    @Override
     public void startClassification(final String proposalRef) {
         Validate.notNull(proposalRef, "proposalRef must not be null");
         Boolean isFeatureEnabled = applicationProperties.getProperty("leos.ai.enabled", "false").equals("true");
