@@ -59,9 +59,6 @@ public class AppConfigResponse {
     private boolean linguisticVersionsEnabled;
     private List<String> languages;
 
-    public AppConfigResponse() {
-    }
-
     public User getUser() {
         return user;
     }
