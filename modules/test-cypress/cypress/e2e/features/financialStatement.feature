@@ -8,7 +8,7 @@ Feature: financial statement page regression features
     Given navigate to edit drafting application with "User1"
     Then user is on home page
 
-  @operationInFinancialStatement @local 
+  @operationInFinancialStatement @local @focus
   Scenario: add section for financial statement document on Proposal Screen
     When click on Create act button
     Then user is on create new legislative document window
@@ -102,7 +102,6 @@ Feature: financial statement page regression features
     And user selects "15.11.2027" from the calendar field 4 of level "1.6."
     Then calendar field 3 of level "1.6." has value "2025"
     And calendar field 4 of level "1.6." has value "2027"
-
     When click on close button on financial statement page
     Then user is on act viewer page
     When click on milestones tab in act view page
