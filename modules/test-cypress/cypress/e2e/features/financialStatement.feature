@@ -8,7 +8,7 @@ Feature: financial statement page regression features
     Given navigate to edit drafting application with "User1"
     Then user is on home page
 
-  @operationInFinancialStatement @local @focus
+  @operationInFinancialStatement @local
   Scenario: add section for financial statement document on Proposal Screen
     When click on Create act button
     Then user is on create new legislative document window
@@ -78,11 +78,11 @@ Feature: financial statement page regression features
     When user selects checkbox 1 of level "1.6."
     Then checkbox 1 of level "1.6." is selected
     And  total number of selected checkbox inside level "1.6." is 1
-    When user deselects checkbox 1 of level "1.6."
-    Then checkbox 1 of level "1.6." is deselected
-    And  total number of selected checkbox inside level "1.6." is 0
     When user selects checkbox 2 of level "1.6."
     Then checkbox 2 of level "1.6." is selected
+    And  total number of selected checkbox inside level "1.6." is 2
+    When user deselects checkbox 1 of level "1.6."
+    Then checkbox 1 of level "1.6." is deselected
     And  total number of selected checkbox inside level "1.6." is 1
     When user deselects checkbox 2 of level "1.6."
     Then checkbox 2 of level "1.6." is deselected
