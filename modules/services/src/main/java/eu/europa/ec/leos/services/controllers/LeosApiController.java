@@ -24,6 +24,7 @@ import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.model.event.MilestoneUpdatedEvent;
 import eu.europa.ec.leos.model.user.User;
+import eu.europa.ec.leos.rest.aop.annotation.PerformanceLogger;
 import eu.europa.ec.leos.security.AuthClient;
 import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.SecurityContext;
@@ -103,6 +104,7 @@ import static eu.europa.ec.leos.services.support.XmlHelper.validatePath;
 
 @RestController
 @RequestMapping
+@PerformanceLogger
 public class LeosApiController {
     private static final Logger LOG = LoggerFactory.getLogger(LeosApiController.class);
     private static final String ERROR_OCCURRED_WHILE_GETTING_DOCUMENT = "Error occurred while getting document ";
@@ -745,6 +747,7 @@ public class LeosApiController {
     @ResponseBody
     public ResponseEntity<Object> getConfig(HttpServletRequest request) {
         try {
+            LOG.info("=== Test startup log to trigger DBAppender ===");
             String clientContextToken = request.getHeader(CLIENT_CONTEXT_PARAMETER);
             AppConfigResponse appConfigResponse = configService.getApplicationConfig(clientContextToken);
             return new ResponseEntity<>(appConfigResponse, HttpStatus.OK);
