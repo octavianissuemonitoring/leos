@@ -82,7 +82,8 @@ public class AIServiceImpl implements AIService {
     @Override
     public void prepareAnalysis(final Bill bill) {
         Validate.notNull(bill, "bill must not be null");
-        if (provider == null) {
+        Boolean isFeatureEnabled = applicationProperties.getProperty("leos.ai.enabled", "false").equals("true");
+        if (provider == null || !isFeatureEnabled) {
             return;
         }
 
