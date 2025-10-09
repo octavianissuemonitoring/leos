@@ -31,7 +31,7 @@ public class WebConfig {
 
         // Create XML context for dispatcher-servlet.xml
         XmlWebApplicationContext context = new XmlWebApplicationContext();
-        context.setParent(parentContext);
+//        context.setParent(parentContext);
         context.setConfigLocation("/WEB-INF/dispatcher-servlet.xml");
         servlet.setApplicationContext(context);
 
@@ -52,7 +52,7 @@ public class WebConfig {
 
         // Create XML context for ui-dispatcher-servlet.xml
         XmlWebApplicationContext context = new XmlWebApplicationContext();
-        context.setParent(parentContext);
+//        context.setParent(parentContext);
         context.setConfigLocation("/WEB-INF/ui-dispatcher-servlet.xml");
         servlet.setApplicationContext(context);
 
