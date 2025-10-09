@@ -207,7 +207,7 @@ public abstract class ProposalServiceImpl implements ProposalService {
     }
 
     @Override
-    public Proposal addComponentRef(Proposal proposal, String href, LeosCategory leosCategory){
+    public Proposal addComponentRef(Proposal proposal, String href, LeosCategory leosCategory, String refersToOfDocument, String showAs) {
         LOG.trace("Add component in Proposal ... [id={}, href={}, leosCategory={}]", proposal.getId(), href, leosCategory.name());
         Stopwatch stopwatch = Stopwatch.createStarted();
 
@@ -220,35 +220,8 @@ public abstract class ProposalServiceImpl implements ProposalService {
         //Do the xml update
         byte[] xmlBytes = proposal.getContent().get().getSource().getBytes();
         byte[] updatedBytes = xmlNodeProcessor.setValuesInXml(xmlBytes,
-                                keyValueMap,
-                                xmlNodeConfigProcessor.getProposalComponentsConfig(leosCategory, "href"));
-        updatedBytes = xmlContentProcessor.doXMLPostProcessingWithInternalRefs(updatedBytes);
-
-        //save updated xml
-        proposal = proposalRepository.updateProposal(proposal.getId(), updatedBytes);
-
-        LOG.trace("Added component in Proposal ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
-        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
-        return proposal;
-    }
-
-    @Override
-    public Proposal addComponent(Proposal proposal, String docId, LeosCategory leosCategory){
-        LOG.trace("Add component in Proposal ... [id={}, href={}, leosCategory={}]", proposal.getId(), docId, leosCategory.name());
-        Stopwatch stopwatch = Stopwatch.createStarted();
-
-        //create config
-        Map<String, String> keyValueMap = new HashMap<>();
-        keyValueMap.put(leosCategory.name() + "_xml:id", docId);
-
-        trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
-        this.documentLanguageContext.setDocumentLanguage(proposal.getMetadata().get().getLanguage());
-
-        //Do the xml update
-        byte[] xmlBytes = proposal.getContent().get().getSource().getBytes();
-        byte[] updatedBytes = xmlNodeProcessor.setValuesInXml(xmlBytes,
                 keyValueMap,
-                xmlNodeConfigProcessor.getProposalComponentsConfig(leosCategory, "xml:id"));
+                xmlNodeConfigProcessor.getProposalComponentsConfig(leosCategory, "href", refersToOfDocument, showAs));
         updatedBytes = xmlContentProcessor.doXMLPostProcessingWithInternalRefs(updatedBytes);
 
         //save updated xml
@@ -424,12 +397,12 @@ public abstract class ProposalServiceImpl implements ProposalService {
                     }
                 }).count() > 0;
 
-                String targetUser = XercesUtils.getChildContent(cloned, CLONED_TARGET_USER);
+                Proposal clonedProposal = findProposalByRef(clonedProposalRef);
                 String creationDate = XercesUtils.getChildContent(cloned, CLONED_CREATION_DATE);
                 String status = isContributionDone ?
                         messageHelper.getMessage("clone.proposal.status.contribution.done") :
                         XercesUtils.getChildContent(cloned, CLONED_STATUS);
-                cloneProposalMetadataVO.setTargetUser(targetUser);
+                cloneProposalMetadataVO.setTargetUser(clonedProposal.getCreatedBy());
                 cloneProposalMetadataVO.setCreationDate(getLeosDateFromString(creationDate));
                 cloneProposalMetadataVO.setRevisionStatus(status);
 
@@ -453,7 +426,7 @@ public abstract class ProposalServiceImpl implements ProposalService {
     }
 
     @Override public Proposal findProposal(String id, boolean latest) {
-        LOG.trace("Finding Memorandum... [id={}]", id);
+        LOG.trace("Finding Proposal... [id={}]", id);
         Proposal proposal = proposalRepository.findProposalById(id, latest);
         trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
         return proposal;

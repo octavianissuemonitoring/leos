@@ -8,6 +8,7 @@ import eu.europa.ec.leos.domain.repository.common.VersionType;
 import eu.europa.ec.leos.domain.repository.document.Annex;
 import eu.europa.ec.leos.domain.repository.document.Bill;
 import eu.europa.ec.leos.domain.repository.document.Explanatory;
+import eu.europa.ec.leos.domain.repository.document.LeosDocument;
 import eu.europa.ec.leos.domain.repository.document.Memorandum;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
 import eu.europa.ec.leos.domain.repository.metadata.AnnexMetadata;
@@ -104,6 +105,7 @@ import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.spy;
@@ -246,6 +248,17 @@ public class LegServiceImplTest {
         User user = ModelHelper.buildUser(45L, "demo", "demo", entities);
         when(securityContext.getUser()).thenReturn(user);
         when(securityContext.getUserName()).thenReturn("demo");
+
+        List<Collaborator> collaborators = new ArrayList<>();
+        collaborators.add(new Collaborator("login", "OWNER", "SG"));
+        Bill bill = getMockedBill(collaborators);
+        Memorandum memorandum = getMockedMemorandum(collaborators);
+
+        List<LeosDocument> LeosDocuments = new ArrayList<>();
+        LeosDocuments.add(bill);
+        LeosDocuments.add(memorandum);
+
+        when(packageRepository.findDocumentsByPackageId(any(), any(), anyBoolean(), anyBoolean())).thenReturn(LeosDocuments);
     }
 
     @After
@@ -587,7 +600,7 @@ public class LegServiceImplTest {
         when(htmlRenditionProcessor.processCoverPage(any(), any())).thenReturn(StringUtils.EMPTY);
 
         // Expected
-        String hrefMemorandon = "memorandum_ckn9773is000ywn567lsopipc.xml";
+        String hrefMemorandum = "memorandum_ckn9773is000ywn567lsopipc.xml";
         String hrefExplanatory = "explanatory_cl43ykqyd0006k485zxvf53na.xml";
         String hrefBill = "bill_ckn97778i000zwn56esq96qet.xml";
         String hrefAnnex = "annex_cl3yjnpcz0007k485t5p989mq.xml";
@@ -596,7 +609,7 @@ public class LegServiceImplTest {
         LegPackage legPackage = legService.createLegPackage(proposalId, exportOptions);
 
         // Actual
-        assertEquals(hrefMemorandon, legPackage.getExportResource().getChildResource(LeosCategory.MEMORANDUM.name()).getHref());
+        assertEquals(hrefMemorandum, legPackage.getExportResource().getChildResource(LeosCategory.MEMORANDUM.name()).getHref());
         assertEquals(hrefExplanatory, legPackage.getExportResource().getChildResource(LeosCategory.COUNCIL_EXPLANATORY.name()).getHref());
         assertEquals(hrefBill, legPackage.getExportResource().getChildResource(LeosCategory.BILL.name()).getHref());
         assertEquals(hrefAnnex,

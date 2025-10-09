@@ -25,6 +25,7 @@ import eu.europa.ec.leos.model.xml.Element;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.clone.CloneContext;
 import eu.europa.ec.leos.services.dto.coedition.CoEditionContext;
+import eu.europa.ec.leos.services.dto.document.SpecificDocumentInformationDTO;
 import eu.europa.ec.leos.services.label.ReferenceLabelService;
 import eu.europa.ec.leos.services.label.ref.Ref;
 import eu.europa.ec.leos.services.numbering.depthBased.ClassToDepthType;
@@ -3179,4 +3180,27 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         }
     }
 
+    @Override
+    public SpecificDocumentInformationDTO getSpecificDocumentInformation(byte xmlContent[]) {
+        Document document = createXercesDocument(xmlContent);
+
+        NodeList nodeListForRefersTo = XercesUtils.getElementsByXPath(document, ".//akn:longTitle//*[@refersTo]");
+        if (nodeListForRefersTo == null || nodeListForRefersTo.getLength() == 0) {
+            // Log or handle missing data
+            LOG.error("No longTitle with refersTo attribute found in the document for XPath " +
+                    ".//akn:longTitle//*[@refersTo]. Please validate the template");
+            return new SpecificDocumentInformationDTO(null, null);
+        }
+
+        Node firstNode = nodeListForRefersTo.item(0);
+        if (firstNode == null || firstNode.getAttributes() == null) {
+            return new SpecificDocumentInformationDTO(null, null);
+        }
+
+        Node refersToAttr = firstNode.getAttributes().getNamedItem("refersTo");
+        String refersToOfDocument = refersToAttr != null ? refersToAttr.getTextContent() : null;
+        String showAs = firstNode.getTextContent();
+
+        return new SpecificDocumentInformationDTO(refersToOfDocument, showAs);
+    }
 }

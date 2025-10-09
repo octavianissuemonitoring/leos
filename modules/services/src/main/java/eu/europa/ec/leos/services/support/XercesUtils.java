@@ -426,6 +426,7 @@ public class XercesUtils {
             NodeList nodes = (NodeList) xPathParser.evaluate(xPathExpression, node, XPathConstants.NODESET);
             return nodes;
         } catch (XPathExpressionException e) {
+            LOG.error("Cannot find xpath " + xPathExpression, e);
             throw new IllegalArgumentException("Cannot find xpath " + xPathExpression);
         }
     }
@@ -440,6 +441,7 @@ public class XercesUtils {
                 return false;
             }
         } catch (Exception e) {
+            LOG.error("Cannot find xpath " + xPath, e);
             throw new IllegalArgumentException("Cannot find xpath " + xPath);
         }
     }
@@ -460,6 +462,7 @@ public class XercesUtils {
                 elementFound = true;
             }
         } catch (XPathExpressionException e) {
+            LOG.error("Cannot find xpath " + xPath, e);
             elementFound = false;
         }
 
@@ -487,6 +490,7 @@ public class XercesUtils {
         } else if (node.getNodeType() == Node.DOCUMENT_NODE) {
             nodeList = ((Document) node).getElementsByTagName(elementName);
         } else {
+            LOG.error("Cannot get elements of type {} inside node {}", elementName, node.getNodeName());
             throw new IllegalArgumentException("Cannot get elements of type " + elementName + " inside node " + node.getNodeName());
         }
         return nodeList;
