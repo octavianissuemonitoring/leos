@@ -31,6 +31,20 @@
         <auth-method>${leos.web.auth.method}</auth-method>
     </login-config>
 
+    <filter>
+        <filter-name>springSecurityFilterChain</filter-name>
+        <filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
+        <async-supported>true</async-supported>
+    </filter>
+
+    <filter-mapping>
+        <filter-name>springSecurityFilterChain</filter-name>
+        <url-pattern>/api/secured/*</url-pattern>
+        <url-pattern>/ui/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+        <dispatcher>ASYNC</dispatcher>
+    </filter-mapping>
+
     <!-- User access privileges -->
     <security-constraint>
         <web-resource-collection>
