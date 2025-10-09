@@ -19,6 +19,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.Ordered;
 
 import javax.servlet.DispatcherType;
+import javax.servlet.SessionTrackingMode;
 import java.util.EnumSet;
 
 @Configuration
@@ -175,6 +176,14 @@ public class WebConfig {
     public ServletContextInitializer rootContextInitializer(ApplicationContext applicationContext) {
         return servletContext -> {
             servletContext.setAttribute(WebApplicationContext.ROOT_WEB_APPLICATION_CONTEXT_ATTRIBUTE, applicationContext);
+        };
+    }
+
+    @Bean
+    public ServletContextInitializer sessionSharingInitializer() {
+        return servletContext -> {
+            // Ensure all servlets share the same session tracking
+            servletContext.setSessionTrackingModes(EnumSet.of(SessionTrackingMode.COOKIE));
         };
     }
 
