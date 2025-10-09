@@ -4,10 +4,12 @@ import eu.europa.ec.leos.services.filter.LeosCorsFilter;
 import eu.europa.ec.leos.services.filter.ForwardSlashFilter;
 import eu.europa.ec.leos.services.filter.MilestoneCssFilter;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.boot.web.servlet.ServletContextInitializer;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.context.support.XmlWebApplicationContext;
 import org.springframework.web.filter.DelegatingFilterProxy;
 import org.springframework.web.filter.RequestContextFilter;
@@ -161,4 +163,12 @@ public class WebConfig {
 
         return registration;
     }
+
+    @Bean
+    public ServletContextInitializer rootContextInitializer(ApplicationContext applicationContext) {
+        return servletContext -> {
+            servletContext.setAttribute(WebApplicationContext.ROOT_WEB_APPLICATION_CONTEXT_ATTRIBUTE, applicationContext);
+        };
+    }
+
 }
