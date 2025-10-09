@@ -21,6 +21,10 @@ public class LeosApplication extends SpringBootServletInitializer {
 
     @Override
     protected SpringApplicationBuilder configure(SpringApplicationBuilder application) {
+        System.setProperty("logging.level.root", "DEBUG");
+        System.setProperty("logging.level.org.springframework", "DEBUG");
+        System.setProperty("logging.level.org.springframework.web", "DEBUG");
+        System.setProperty("logging.level.org.springframework.security", "DEBUG");
         return application.sources(LeosApplication.class);
     }
 
