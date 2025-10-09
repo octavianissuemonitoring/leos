@@ -36,6 +36,7 @@ public class WebConfig {
         context.setParent(parentContext);
         context.setConfigLocation("/WEB-INF/dispatcher-servlet.xml");
         servlet.setApplicationContext(context);
+        servlet.setPublishContext(false);
 
         // Register servlet
         ServletRegistrationBean<DispatcherServlet> registration = new ServletRegistrationBean<>(servlet);
@@ -57,6 +58,7 @@ public class WebConfig {
         context.setParent(parentContext);
         context.setConfigLocation("/WEB-INF/ui-dispatcher-servlet.xml");
         servlet.setApplicationContext(context);
+        servlet.setPublishContext(false);
 
         // Register servlet
         ServletRegistrationBean<DispatcherServlet> registration = new ServletRegistrationBean<>(servlet);
