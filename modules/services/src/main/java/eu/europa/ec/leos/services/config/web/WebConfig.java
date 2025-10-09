@@ -4,10 +4,14 @@ import eu.europa.ec.leos.services.filter.LeosCorsFilter;
 import eu.europa.ec.leos.services.filter.ForwardSlashFilter;
 import eu.europa.ec.leos.services.filter.MilestoneCssFilter;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.boot.web.servlet.ServletContextInitializer;
+import org.springframework.boot.web.servlet.ServletListenerRegistrationBean;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.context.ContextLoaderListener;
+import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.context.support.XmlWebApplicationContext;
 import org.springframework.web.filter.DelegatingFilterProxy;
 import org.springframework.web.filter.RequestContextFilter;
@@ -44,6 +48,7 @@ public class WebConfig {
 
         return registration;
     }
+
 
     @Bean
     public ServletRegistrationBean<DispatcherServlet> uiDispatcherServlet(ApplicationContext parentContext) {
@@ -136,9 +141,12 @@ public class WebConfig {
     @ConditionalOnProperty(name = "saml", matchIfMissing = true, havingValue = "false")
     public FilterRegistrationBean<DelegatingFilterProxy> springSecurityFilterChainDefault() {
         FilterRegistrationBean<DelegatingFilterProxy> registration = new FilterRegistrationBean<>();
-        registration.setFilter(new DelegatingFilterProxy("springSecurityFilterChain"));
+
+        DelegatingFilterProxy filter = new DelegatingFilterProxy("springSecurityFilterChain");
+        filter.setContextAttribute(null); // Use root context instead of named attribute
+
+        registration.setFilter(filter);
         registration.setName("springSecurityFilterChain");
-        // Default authentication: secure /api/secured/* and /ui/*
         registration.addUrlPatterns("/api/secured/*", "/ui/*");
         registration.setDispatcherTypes(EnumSet.of(DispatcherType.REQUEST, DispatcherType.ASYNC));
         registration.setAsyncSupported(true);
@@ -151,9 +159,12 @@ public class WebConfig {
     @ConditionalOnProperty(name = "saml", havingValue = "true")
     public FilterRegistrationBean<DelegatingFilterProxy> springSecurityFilterChainSaml() {
         FilterRegistrationBean<DelegatingFilterProxy> registration = new FilterRegistrationBean<>();
-        registration.setFilter(new DelegatingFilterProxy("springSecurityFilterChain"));
+
+        DelegatingFilterProxy filter = new DelegatingFilterProxy("springSecurityFilterChain");
+        filter.setContextAttribute(null); // Use root context instead of named attribute
+
+        registration.setFilter(filter);
         registration.setName("springSecurityFilterChain");
-        // SAML authentication: secure /api/secured/*, /saml/*, and /ui/*
         registration.addUrlPatterns("/api/secured/*", "/saml/*", "/ui/*");
         registration.setDispatcherTypes(EnumSet.of(DispatcherType.REQUEST, DispatcherType.ASYNC));
         registration.setAsyncSupported(true);
@@ -161,4 +172,12 @@ public class WebConfig {
 
         return registration;
     }
+
+    @Bean
+    public ServletContextInitializer rootContextInitializer(ApplicationContext applicationContext) {
+        return servletContext -> {
+            servletContext.setAttribute(WebApplicationContext.ROOT_WEB_APPLICATION_CONTEXT_ATTRIBUTE, applicationContext);
+        };
+    }
+
 }
