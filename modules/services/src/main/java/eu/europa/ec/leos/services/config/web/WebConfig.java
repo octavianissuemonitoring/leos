@@ -134,42 +134,42 @@ public class WebConfig {
 
     // ========== Spring Security Filter ==========
 
-    @Bean
-    @ConditionalOnProperty(name = "saml", matchIfMissing = true, havingValue = "false")
-    public FilterRegistrationBean<DelegatingFilterProxy> springSecurityFilterChainDefault() {
-        FilterRegistrationBean<DelegatingFilterProxy> registration = new FilterRegistrationBean<>();
+//    @Bean
+//    @ConditionalOnProperty(name = "saml", matchIfMissing = true, havingValue = "false")
+//    public FilterRegistrationBean<DelegatingFilterProxy> springSecurityFilterChainDefault() {
+//        FilterRegistrationBean<DelegatingFilterProxy> registration = new FilterRegistrationBean<>();
+//
+//        DelegatingFilterProxy filter = new DelegatingFilterProxy("springSecurityFilterChain");
+//        filter.setContextAttribute(null); // Use root context
+//
+//        registration.setFilter(filter);
+//        registration.setName("springSecurityFilterChain");
+//        // Default authentication: secure /api/secured/* and /ui/*
+//        registration.addUrlPatterns("/api/secured/*", "/ui/*");
+//        registration.setDispatcherTypes(EnumSet.of(DispatcherType.REQUEST, DispatcherType.ASYNC));
+//        registration.setAsyncSupported(true);
+//        registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 50);
+//
+//        return registration;
+//    }
 
-        DelegatingFilterProxy filter = new DelegatingFilterProxy("springSecurityFilterChain");
-        filter.setContextAttribute(null); // Use root context
-
-        registration.setFilter(filter);
-        registration.setName("springSecurityFilterChain");
-        // Default authentication: secure /api/secured/* and /ui/*
-        registration.addUrlPatterns("/api/secured/*", "/ui/*");
-        registration.setDispatcherTypes(EnumSet.of(DispatcherType.REQUEST, DispatcherType.ASYNC));
-        registration.setAsyncSupported(true);
-        registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 50);
-
-        return registration;
-    }
-
-    @Bean
-    @ConditionalOnProperty(name = "saml", havingValue = "true")
-    public FilterRegistrationBean<DelegatingFilterProxy> springSecurityFilterChainSaml() {
-        FilterRegistrationBean<DelegatingFilterProxy> registration = new FilterRegistrationBean<>();
-        DelegatingFilterProxy filter = new DelegatingFilterProxy("springSecurityFilterChain");
-        filter.setContextAttribute(null); // Use root context
-
-        registration.setFilter(filter);
-        registration.setName("springSecurityFilterChain");
-        // SAML authentication: secure /api/secured/*, /saml/*, and /ui/*
-        registration.addUrlPatterns("/api/secured/*", "/saml/*", "/ui/*");
-        registration.setDispatcherTypes(EnumSet.of(DispatcherType.REQUEST, DispatcherType.ASYNC));
-        registration.setAsyncSupported(true);
-        registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 50);
-
-        return registration;
-    }
+//    @Bean
+//    @ConditionalOnProperty(name = "saml", havingValue = "true")
+//    public FilterRegistrationBean<DelegatingFilterProxy> springSecurityFilterChainSaml() {
+//        FilterRegistrationBean<DelegatingFilterProxy> registration = new FilterRegistrationBean<>();
+//        DelegatingFilterProxy filter = new DelegatingFilterProxy("springSecurityFilterChain");
+//        filter.setContextAttribute(null); // Use root context
+//
+//        registration.setFilter(filter);
+//        registration.setName("springSecurityFilterChain");
+//        // SAML authentication: secure /api/secured/*, /saml/*, and /ui/*
+//        registration.addUrlPatterns("/api/secured/*", "/saml/*", "/ui/*");
+//        registration.setDispatcherTypes(EnumSet.of(DispatcherType.REQUEST, DispatcherType.ASYNC));
+//        registration.setAsyncSupported(true);
+//        registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 50);
+//
+//        return registration;
+//    }
 
     @Bean
     public ServletContextInitializer rootContextInitializer(ApplicationContext applicationContext) {
