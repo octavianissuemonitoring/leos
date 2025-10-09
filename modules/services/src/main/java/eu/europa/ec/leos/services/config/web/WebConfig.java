@@ -36,7 +36,6 @@ public class WebConfig {
         context.setParent(parentContext);
         context.setConfigLocation("/WEB-INF/dispatcher-servlet.xml");
         servlet.setApplicationContext(context);
-        servlet.setPublishContext(false);
 
         // Register servlet
         ServletRegistrationBean<DispatcherServlet> registration = new ServletRegistrationBean<>(servlet);
@@ -58,7 +57,6 @@ public class WebConfig {
         context.setParent(parentContext);
         context.setConfigLocation("/WEB-INF/ui-dispatcher-servlet.xml");
         servlet.setApplicationContext(context);
-        servlet.setPublishContext(false);
 
         // Register servlet
         ServletRegistrationBean<DispatcherServlet> registration = new ServletRegistrationBean<>(servlet);
@@ -140,7 +138,11 @@ public class WebConfig {
     @ConditionalOnProperty(name = "saml", matchIfMissing = true, havingValue = "false")
     public FilterRegistrationBean<DelegatingFilterProxy> springSecurityFilterChainDefault() {
         FilterRegistrationBean<DelegatingFilterProxy> registration = new FilterRegistrationBean<>();
-        registration.setFilter(new DelegatingFilterProxy("springSecurityFilterChain"));
+
+        DelegatingFilterProxy filter = new DelegatingFilterProxy("springSecurityFilterChain");
+        filter.setContextAttribute(null); // Use root context
+
+        registration.setFilter(filter);
         registration.setName("springSecurityFilterChain");
         // Default authentication: secure /api/secured/* and /ui/*
         registration.addUrlPatterns("/api/secured/*", "/ui/*");
@@ -155,7 +157,10 @@ public class WebConfig {
     @ConditionalOnProperty(name = "saml", havingValue = "true")
     public FilterRegistrationBean<DelegatingFilterProxy> springSecurityFilterChainSaml() {
         FilterRegistrationBean<DelegatingFilterProxy> registration = new FilterRegistrationBean<>();
-        registration.setFilter(new DelegatingFilterProxy("springSecurityFilterChain"));
+        DelegatingFilterProxy filter = new DelegatingFilterProxy("springSecurityFilterChain");
+        filter.setContextAttribute(null); // Use root context
+
+        registration.setFilter(filter);
         registration.setName("springSecurityFilterChain");
         // SAML authentication: secure /api/secured/*, /saml/*, and /ui/*
         registration.addUrlPatterns("/api/secured/*", "/saml/*", "/ui/*");
