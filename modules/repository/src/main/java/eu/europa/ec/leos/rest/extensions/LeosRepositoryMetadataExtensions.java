@@ -55,6 +55,7 @@ class LeosRepositoryMetadataExtensions {
             metadata.setCallbackAddress(props.callbackAddress);
             metadata.setImported(props.imported);
             metadata.setCreationOptions(props.creationOptions);
+            metadata.setAiValues(getAiValues(leosDocument));
             return Option.some(metadata);
         });
     }
@@ -223,5 +224,15 @@ class LeosRepositoryMetadataExtensions {
 
     private static String getFinancialStatementTitle(LeosDocument leosDocument) {
         return (String) leosDocument.getMetadata().get(repositoryPropertiesMapper.getId(RepositoryProperties.DOCUMENT_TITLE));
+    }
+
+    private static String getAiValues(LeosDocument document) {
+        try {
+            String aiValues =
+                    (String) document.getMetadata().get(repositoryPropertiesMapper.getId(RepositoryProperties.AI_VALUES));
+            return aiValues;
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

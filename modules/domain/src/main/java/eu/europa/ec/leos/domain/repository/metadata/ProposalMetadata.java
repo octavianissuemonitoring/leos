@@ -1,8 +1,13 @@
 package eu.europa.ec.leos.domain.repository.metadata;
 
 import eu.europa.ec.leos.domain.repository.LeosCategory;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter
+@Setter
 public final class ProposalMetadata extends LeosMetadata {
+    private String aiValues;
 
     public ProposalMetadata(String stage, String type, String purpose, String template, String language, String docTemplate, String ref, String objectId, String docVersion, boolean eeaRelevance) {
         super(LeosCategory.PROPOSAL, stage, type, purpose, template, language, docTemplate, ref, objectId, docVersion, eeaRelevance);
@@ -26,6 +31,7 @@ public final class ProposalMetadata extends LeosMetadata {
         private String procedureType;
         private String actType;
         private boolean eeaRelevance;
+        private String aiValues;
         private ProposalMetadataBuilder() {
         }
         private  ProposalMetadataBuilder(ProposalMetadata metadata) {
@@ -41,6 +47,7 @@ public final class ProposalMetadata extends LeosMetadata {
             this.eeaRelevance= metadata.eeaRelevance;
             this.procedureType = metadata.getProcedureType();
             this.actType = metadata.getActType();
+            this.aiValues = metadata.aiValues;
         }
         public ProposalMetadataBuilder withStage(String stage) {
             this.stage = stage;
@@ -90,6 +97,10 @@ public final class ProposalMetadata extends LeosMetadata {
             this.actType = actType;
             return this;
         }
+        public ProposalMetadataBuilder withAiValues(String aiValues) {
+            this.aiValues = aiValues;
+            return this;
+        }
 
         public ProposalMetadata build() {
             ProposalMetadata metadata = new ProposalMetadata(this.stage, this.type, this.purpose, this.template, this.language, this.docTemplate, this.ref,
@@ -97,6 +108,7 @@ public final class ProposalMetadata extends LeosMetadata {
                 this.docVersion, this.eeaRelevance);
             metadata.setProcedureType(procedureType);
             metadata.setActType(actType);
+            metadata.setAiValues(aiValues);
             return metadata;
         }
     }
