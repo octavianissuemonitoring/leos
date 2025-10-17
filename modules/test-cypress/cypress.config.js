@@ -20,6 +20,7 @@ module.exports = defineConfig({
   viewportWidth: 1280,
   experimentalMemoryManagement: true,
   numTestsKeptInMemory: 1,
+  projectId: "5qwqzo",
   video: false,
   e2e: {
     async setupNodeEvents(on, config) {
