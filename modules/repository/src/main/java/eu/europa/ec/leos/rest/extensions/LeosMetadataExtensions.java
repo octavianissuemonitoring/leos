@@ -70,8 +70,10 @@ public class LeosMetadataExtensions {
                 .collect(Collectors.joining(" "));
 
         Map<String, Object> leosProperties = new HashMap<>();
+
         leosProperties.putAll(buildCommonProperties(proposalMetadata, title));
 
+        leosProperties.put(repositoryPropertiesMapper.getId(RepositoryProperties.AI_VALUES), proposalMetadata.getAiValues());
         leosProperties.put(repositoryPropertiesMapper.getId(RepositoryProperties.METADATA_AUTHENTIC_LANGUAGE), proposalMetadata.getIsAuthenticLang());
         leosProperties.put(repositoryPropertiesMapper.getId(RepositoryProperties.METADATA_COVERPAGE_TYPE), proposalMetadata.getCoverPageType());
 
