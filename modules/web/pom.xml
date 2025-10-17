@@ -89,6 +89,14 @@
             <groupId>ch.qos.logback.db</groupId>
             <artifactId>logback-classic-db</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.codehaus.janino</groupId>
+            <artifactId>janino</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.codehaus.janino</groupId>
+            <artifactId>commons-compiler</artifactId>
+        </dependency>
         <!-- CMIS related libraries -->
         <dependency>
             <groupId>com.squareup.okhttp3</groupId>

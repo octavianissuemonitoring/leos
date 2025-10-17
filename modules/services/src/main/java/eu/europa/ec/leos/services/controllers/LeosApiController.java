@@ -216,7 +216,7 @@ public class LeosApiController {
             String accessToken = tokenService.getAccessToken(user, authClient); //TODO provide systemName
             JsonTokenReponse jsonToken = new JsonTokenReponse(accessToken, "jwt", expiresInMilliSec, null, null);
             tokenService.setAccessTokenMap(accessToken, jSessionId != null ? jSessionId.getValue() : null);
-            LOG.debug("Created accessToken for the Client '{}", authClient.getName());
+            LOG.debug("Created accessToken for the client {}", authClient.getName());
             return new ResponseEntity<>(jsonToken, HttpStatus.OK);
         } else {
             LOG.warn("Authorization failed! A client is asking for an accessToken, but the provided '{}' token is not valid!", BEARER_GRANT_TYPE);
@@ -549,6 +549,7 @@ public class LeosApiController {
         String userId = securityContext.getUser().getLogin();
         Optional<DocumentVO> requestedProposal = apiService.getProposalDetails(proposalRef, userId);
         if (requestedProposal.isPresent()) {
+            LOG.info("Proposal with ref {} is opened by the user {}", proposalRef, securityContext.getUser().getLogin());
             return ResponseEntity.ok(requestedProposal.get());
         } else {
             return new ResponseEntity<>("No result found", HttpStatus.NOT_FOUND);
@@ -561,7 +562,9 @@ public class LeosApiController {
     public ResponseEntity<Object> downloadProposal(@PathVariable("proposalRef") String proposalRef) {
         try {
             proposalRef = encodeParam(proposalRef);
-            return new ResponseEntity<>(apiService.downloadProposal(proposalRef), HttpStatus.OK);
+            byte[] proposal = apiService.downloadProposal(proposalRef);
+            LOG.info("Proposal with ref {} is downloaded by user {}", proposalRef, securityContext.getUser().getLogin());
+            return new ResponseEntity<>(proposal, HttpStatus.OK);
         } catch (Exception e) {
             LOG.error("Unexpected error occurred while downloading proposal - " + e.getMessage());
             return new ResponseEntity<>("Unexpected error occured while downloading proposal", HttpStatus.INTERNAL_SERVER_ERROR);
@@ -646,6 +649,7 @@ public class LeosApiController {
             proposalRef = encodeParam(proposalRef);
             annexRef = encodeParam(annexRef);
             apiService.deleteAnnex(proposalRef, annexRef);
+            LOG.info("Annex document with ref {} is deleted by user {}", annexRef, securityContext.getUser().getLogin());
             return new ResponseEntity<>(HttpStatus.NO_CONTENT);
         } catch (Exception e) {
             LOG.error("Error occured while deleting proposal annex - " + e.getMessage());
@@ -711,7 +715,16 @@ public class LeosApiController {
     @ResponseBody
     public ResponseEntity<Object> createMilestone(@PathVariable("proposalRef") String proposalRef, @RequestBody String milestoneComment) throws Exception {
         proposalRef = encodeParam(proposalRef);
-        return new ResponseEntity<>(apiService.createMilestone(proposalRef, milestoneComment), HttpStatus.OK);
+        LegDocument legDocument;
+        try {
+            legDocument = apiService.createMilestone(proposalRef, milestoneComment);
+            LOG.info("Created milestone document having id {} with version {} by user {}", legDocument.getId(),
+                    legDocument.getVersionLabel(), legDocument.getCreatedBy());
+            return new ResponseEntity<>(legDocument, HttpStatus.OK);
+        } catch (Exception e) {
+            LOG.error("Error occurred while creating milestone - {}", e.getMessage());
+            throw new RuntimeException(e);
+        }
     }
 
     @RequestMapping(value = "/secured/users/current", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -734,6 +747,7 @@ public class LeosApiController {
             document = workspaceService.findDocumentByRef(documentRef, XmlDocument.class);
             if (document != null) {
                 DocumentVO vo = new DocumentVO(document);
+                LOG.info("Document with doc ref {} is retrieved by the user {}: ", documentRef, securityContext.getUser().getLogin());
                 return new ResponseEntity<>(vo, HttpStatus.OK);
             }
         } catch (Exception e) {
@@ -747,7 +761,6 @@ public class LeosApiController {
     @ResponseBody
     public ResponseEntity<Object> getConfig(HttpServletRequest request) {
         try {
-            LOG.info("=== Test startup log to trigger DBAppender ===");
             String clientContextToken = request.getHeader(CLIENT_CONTEXT_PARAMETER);
             AppConfigResponse appConfigResponse = configService.getApplicationConfig(clientContextToken);
             return new ResponseEntity<>(appConfigResponse, HttpStatus.OK);
