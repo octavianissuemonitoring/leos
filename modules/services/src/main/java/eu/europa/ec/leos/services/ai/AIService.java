@@ -12,7 +12,7 @@ public interface AIService {
 
     void prepareAnalysis(final String proposalRef);
 
-    void prepareAnalysis(final Bill bill);
+    AnalysisStatus getAnalysisStatus(final String proposalRef);
 
     void startClassification(final String proposalRef);
 
@@ -22,8 +22,6 @@ public interface AIService {
                               final boolean validated);
 
     void updateProvision(final String proposalRef, final String elementId, final String elementContent, final String provisionId);
-
-    AnalysisStatus getAnalysisStatus(final String proposalRef);
 
     FinancialStatement prefillDigitalDimensionsLFDS(final String proposalRef, final String analysisType) throws Exception;
 }

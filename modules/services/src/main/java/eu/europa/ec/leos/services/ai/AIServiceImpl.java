@@ -80,16 +80,32 @@ public class AIServiceImpl implements AIService {
     }
 
     @Override
-    public void prepareAnalysis(final Bill bill) {
-        Validate.notNull(bill, "bill must not be null");
+    public AnalysisStatus getAnalysisStatus(final String proposalRef) {
         Boolean isFeatureEnabled = applicationProperties.getProperty("leos.ai.enabled", "false").equals("true");
         if (provider == null || !isFeatureEnabled) {
-            return;
+            return AnalysisStatus.NOT_YET_IMPORTED;
         }
 
-        byte[] billContent = bill.getContent().get().getSource().getBytes();
-        Document billDoc = XercesUtils.createXercesDocument(billContent, true);
-        provider.prepareAnalysis(billContent, bill.getMetadata().get().getRef(), billDoc);
+        LeosPackage leosPackage = packageService.findPackageByDocumentRef(proposalRef, Proposal.class);
+        Proposal proposal = proposalService.findProposalByRef(proposalRef);
+        String aiMetadata = proposal.getMetadata().get().getAiValues();
+        Validate.notNull(leosPackage, "leosPackage must not be null");
+        List<Bill> docs = packageService.findDocumentsByPackagePath(leosPackage.getPath(), Bill.class,false);
+        Validate.isTrue(!docs.isEmpty(), "docs must not be empty");
+        Bill bill = billRepository.findBillById(docs.get(0).getId(), Bill.class, true);
+        Validate.notNull(bill, "bill must not be null");
+        Pair<AnalysisStatus, LinkedHashMap<String, String>> result = provider.getAnalysisStatus(bill.getMetadata().get().getRef(), aiMetadata);
+        try {
+            String resultAiMetadata = new ObjectMapper().writer().withDefaultPrettyPrinter().writeValueAsString(result.right());
+            if (!resultAiMetadata.equals(aiMetadata)) {
+                ProposalMetadata proposalMetadata = proposal.getMetadata().get();
+                proposalMetadata.setAiValues(new ObjectMapper().writer().withDefaultPrettyPrinter().writeValueAsString(result.right()));
+                proposalService.updateProposal(proposal, proposalMetadata);
+            }
+        } catch (JsonProcessingException e) {
+            LOG.debug("Couldn't update metadata ai values");
+        }
+        return result.left();
     }
 
     @Override
