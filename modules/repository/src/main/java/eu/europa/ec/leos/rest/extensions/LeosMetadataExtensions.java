@@ -64,12 +64,13 @@ public class LeosMetadataExtensions {
     }
 
     private static Map<String, ? extends Object> toLeosRepositoryProperties(ProposalMetadata proposalMetadata) {
-
+        Map<String, Object> leosProperties = new HashMap<>();
         String title = Stream.of(proposalMetadata.getStage(), proposalMetadata.getType(), proposalMetadata.getPurpose())
                 .filter(s -> s != null && !s.isEmpty())
                 .collect(Collectors.joining(" "));
-
-        return buildCommonProperties(proposalMetadata, title);
+        leosProperties.putAll(buildCommonProperties(proposalMetadata, title));
+        leosProperties.put("aiValues", proposalMetadata.getAiValues());
+        return leosProperties;
     }
 
     private static Map<String, ? extends Object> toLeosRepositoryProperties(ExplanatoryMetadata explanatoryMetadata) {
