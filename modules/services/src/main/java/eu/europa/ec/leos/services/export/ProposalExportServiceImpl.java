@@ -106,6 +106,7 @@ public class ProposalExportServiceImpl extends ExportServiceImpl {
             Map<String, File> packages = new HashMap<>();
             packages.put(exportOptions.getFilePrefix() + ZIP_PACKAGE_NAME, legisWritePackage);
             jobId = toolBoxService.createJobWithEmail(proposalId, packages, destinationEmail);
+            LOG.info("Proposal export is requested by user {} created job with id {}", securityContext.getUser(), jobId);
         } catch (Exception ex) {
             LOG.error("Unexpected error occurred in method exportToToolboxCoDe(): {}", ex.getMessage());
             throw ex;

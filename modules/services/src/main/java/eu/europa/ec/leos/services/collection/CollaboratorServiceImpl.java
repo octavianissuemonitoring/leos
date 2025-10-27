@@ -30,6 +30,7 @@ import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.permissions.Role;
 import eu.europa.ec.leos.security.LeosPermissionAuthorityMap;
 import eu.europa.ec.leos.security.LeosPermissionAuthorityMapHelper;
+import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.document.SecurityService;
 import eu.europa.ec.leos.services.dto.collaborator.CollaboratorDTO;
 import eu.europa.ec.leos.services.exception.CollaboratorException;
@@ -38,12 +39,15 @@ import eu.europa.ec.leos.services.notification.NotificationService;
 import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.user.UserService;
 import eu.europa.ec.leos.services.utils.CollaboratorUtils;
+import eu.europa.ec.leos.services.utils.LogMarkers;
 import eu.europa.ec.leos.vo.response.LeosClientResponse;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.Marker;
+import org.slf4j.MarkerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -60,6 +64,7 @@ public class CollaboratorServiceImpl implements CollaboratorService {
 
     private final NotificationService notificationService;
     private final MessageHelper messageHelper;
+    private final SecurityContext securityContext;
     private final PackageService packageService;
     private final SecurityService securityService;
     private final UserService userService;
@@ -107,6 +112,7 @@ public class CollaboratorServiceImpl implements CollaboratorService {
     @Override
     public void addCollaborator(Proposal proposal, String userId, String collaboratorId, String roleName, String connectedEntity,
                                 String proposalUrl,String systemClientId) {
+        LOG.info(LogMarkers.SECURITY, "Adding collaborator {}", userId);
         final User user = getUser(userId);
         final User collaborator = getUser(collaboratorId);
         final Role role = getRole(roleName);
@@ -122,13 +128,13 @@ public class CollaboratorServiceImpl implements CollaboratorService {
 
         proposal.getCollaborators().add(new Collaborator(collaboratorId, role.getName(), entity, leosClientId));
         sendNotification(new AddCollaborator(collaborator, entity, role.getName(), proposal.getId(), proposalUrl));
-        LOG.info("Collaborator '{}', role '{}', entity '{}' added to proposal {}", collaboratorId, role.getName(), entity, proposal.getOriginRef());
+        LOG.info(LogMarkers.SECURITY, "Collaborator '{}', role '{}', entity '{}' inserted to proposal id {} by user {}", collaboratorId, role.getName(), entity, proposal.getId(), securityContext.getUser().getLogin());
     }
 
     @Override
     public void removeCollaborator(Proposal proposal, String userId, String roleName, String connectedEntity, String proposalUrl,
                                      String systemClientId) {
-        LOG.trace("Removing collaborator...{}, with authority {}", userId, roleName);
+        LOG.info(LogMarkers.SECURITY, "Removing collaborator...{}, with authority {}", userId, roleName);
         final User user = getUser(userId);
         final Role role = getRole(roleName);
         final String entity = getEntity(connectedEntity, user);
@@ -149,11 +155,12 @@ public class CollaboratorServiceImpl implements CollaboratorService {
 
         proposal.getCollaborators().remove(new Collaborator(user.getLogin(), role.getName(), entity, leosClientId));
         sendNotification(new RemoveCollaborator(user, entity, role.getName(), proposal.getId(), proposalUrl));
-        LOG.info("Collaborator '{}', role '{}', entity '{}' removed from proposal {}", user.getLogin(), role.getName(), entity, proposal.getOriginRef());
+        LOG.info(LogMarkers.SECURITY, "Collaborator '{}', role '{}', entity '{}' removed from proposal id {} by user {}", user.getLogin(), role.getName(), entity, proposal.getOriginRef(), securityContext.getUser().getLogin());
     }
 
     @Override
     public void editCollaborator(Proposal proposal, String userId, String roleName, String connectedEntity, String proposalUrl) {
+        LOG.info(LogMarkers.SECURITY, "Updating collaborator...{}", userId);
         final User user = getUser(userId);
         final Role newRole = getRole(roleName);
         final String entity = getEntity(connectedEntity, user);
@@ -176,9 +183,9 @@ public class CollaboratorServiceImpl implements CollaboratorService {
         Role oldRole = authorityMapHelper.getRoleFromListOfRoles(collaboratorRole);
         LOG.trace("Updating collaborator {}, role {} with new role {}", userId, oldRole.getName(), roleName);
         documents.forEach(doc -> updateCollaborators(user, newRole, entity, null, doc, false));
-
         sendNotification(new EditCollaborator(user, entity, newRole.getName(), proposal.getId(), proposalUrl));
-        LOG.info("Collaborator '{}', oldRole '{}', entity '{}' updated new role to '{}' for proposal {}", user.getLogin(), oldRole.getName(), entity, newRole.getName(), proposal.getOriginRef());
+        LOG.info(LogMarkers.SECURITY, "Collaborator '{}', oldRole '{}', entity '{}' updated new role to '{}' for proposal {} by logged-in user {}",
+                user.getLogin(), oldRole.getName(), entity, newRole.getName(), proposal.getOriginRef(), securityContext.getUser().getLogin());
     }
 
     @Override

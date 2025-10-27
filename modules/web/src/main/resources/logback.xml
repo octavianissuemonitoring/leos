@@ -54,9 +54,18 @@
             <password></password>
         </connectionSource>
 
+        <filter class="ch.qos.logback.classic.filter.MarkerFilter">
+            <marker>SECURITY</marker>
+            <onMatch>ACCEPT</onMatch>
+            <onMismatch>DENY</onMismatch>
+        </filter>
+
         <filter class="ch.qos.logback.core.filter.EvaluatorFilter">
             <evaluator>
-                <expression>!logger.startsWith("eu.europa.ec.leos") || callerMethod.equals("logPerformance")</expression>
+                <expression>return !logger.startsWith("eu.europa.ec.leos")
+                    || logger.startsWith("eu.europa.ec.leos.rest.aop.aspect.LoggingAspect")
+                    || logger.startsWith("eu.europa.ec.leos.services.support.scheduler.LeosSchedulerService")
+                    || logger.startsWith("eu.europa.ec.leos.security.JwtTokenService");</expression>
             </evaluator>
             <OnMatch>DENY</OnMatch>
             <OnMismatch>NEUTRAL</OnMismatch>
