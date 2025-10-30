@@ -65,6 +65,17 @@
         <dispatcher>ASYNC</dispatcher>
     </filter-mapping>
 
+    <filter>
+        <filter-name>RemoveCacheControlFilter</filter-name>
+        <filter-class>eu.europa.ec.leos.services.filter.RemoveCacheControlFilter</filter-class>
+    </filter>
+
+    <filter-mapping>
+        <filter-name>RemoveCacheControlFilter</filter-name>
+        <url-pattern>/css/*</url-pattern>
+        <url-pattern>/js/*</url-pattern>
+    </filter-mapping>
+
 
     <!-- LEOS API Dispatcher Servlet -->
     <servlet>
