@@ -17,6 +17,8 @@ define(function leosPluginUtilsModule(require) {
 
     var CKEDITOR = require("promise!ckEditor");
 
+    var AI_USER = "ai";
+
     var TEXT = "text";
     var BOGUS = "br";
     var TD = "td";
@@ -2155,5 +2157,6 @@ define(function leosPluginUtilsModule(require) {
         AKN_ORDERED_LIST: AKN_ORDERED_LIST,
         BLOCKCONTAINER: BLOCKCONTAINER,
         REG_EXP_FOR_UNICODE_ZERO_WIDTH_SPACE_IN_HEX: REG_EXP_FOR_UNICODE_ZERO_WIDTH_SPACE_IN_HEX,
+        AI_USER: AI_USER,
     };
 });
