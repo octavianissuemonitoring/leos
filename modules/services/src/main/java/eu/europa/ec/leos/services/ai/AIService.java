@@ -2,7 +2,6 @@ package eu.europa.ec.leos.services.ai;
 
 import eu.europa.ec.leos.domain.ai.AnalysisStatus;
 import eu.europa.ec.leos.domain.ai.ClassificationResponse;
-import eu.europa.ec.leos.domain.repository.document.Bill;
 import eu.europa.ec.leos.domain.repository.document.FinancialStatement;
 
 import java.util.List;
