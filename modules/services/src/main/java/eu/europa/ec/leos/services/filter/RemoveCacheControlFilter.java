@@ -16,14 +16,24 @@ public class RemoveCacheControlFilter implements Filter {
         chain.doFilter(request, new HttpServletResponseWrapper((HttpServletResponse) response) {
             @Override
             public void setHeader(String name, String value) {
-                if (!"Cache-Control".equalsIgnoreCase(name)) {
+                if ("Cache-Control".equalsIgnoreCase(name) && value != null) {
+                    value = value.replace("proxy-revalidate", "").replaceAll(",\\s*,", ",").replaceAll("^,\\s*|\\s*,$", "").trim();
+                    if (!value.isEmpty()) {
+                        super.setHeader(name, value);
+                    }
+                } else {
                     super.setHeader(name, value);
                 }
             }
 
             @Override
             public void addHeader(String name, String value) {
-                if (!"Cache-Control".equalsIgnoreCase(name)) {
+                if ("Cache-Control".equalsIgnoreCase(name) && value != null) {
+                    value = value.replace("proxy-revalidate", "").replaceAll(",\\s*,", ",").replaceAll("^,\\s*|\\s*,$", "").trim();
+                    if (!value.isEmpty()) {
+                        super.addHeader(name, value);
+                    }
+                } else {
                     super.addHeader(name, value);
                 }
             }
