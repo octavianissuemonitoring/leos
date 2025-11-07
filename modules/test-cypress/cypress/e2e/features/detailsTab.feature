@@ -5,7 +5,7 @@
 Feature:details tab feature
 
   Background:
-    Given navigate to leos application with "remoteUser3"
+    Given navigate to edit application with "User3"
     Then user is on home page
     When click on Create act button
     Then user is on create new legislative document window
