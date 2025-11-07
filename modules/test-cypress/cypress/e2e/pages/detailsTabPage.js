@@ -1,4 +1,4 @@
-import {checkContentResult} from "../util/expectDataTable";
+
 
 class detailsTabPage {
     elements = {
