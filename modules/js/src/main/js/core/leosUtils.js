@@ -316,16 +316,19 @@ define(function leosUtilsModule(require) {
                     "}\n";
                 tcShowStyle += "ins img { display:inline-block !important; border:" + (isTrackChangesShowed ? "2px solid rgba(0, 255, 0, 0.5)" :"none") + " !important;}";
             } else {
-                tcShowStyle += "article > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][data-akn-tc-original-number='NEW']:not([data-akn-num]):before, " +
-                    "li > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][data-akn-tc-original-number='NEW']:not([data-akn-num]):before, " +
-                    "p[data-akn-name='aknParagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] +"'][data-akn-tc-original-number='NEW']:not([data-akn-num]):before, " +
-                    "li > p:nth-child(n+2)[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='insert']:not([data-akn-num]):before, " +
-                    "li > p:nth-child(n+2)[data-akn-name='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='insert']:not([data-akn-num]):before, " +
-                    "li > ol > li:nth-child(n+2)[data-akn-name='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='insert']:not([data-akn-num]):before, " +
-                    "li > ol > li:nth-child(n+2)[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='insert']:not([data-akn-num]):before, " +
-                    "li > ol:nth-child(n+2) > li[data-akn-name='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='insert']:not([data-akn-num]):before, " +
-                    "li > ol:nth-child(n+2) > li:nth-child(n+2)[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='insert']:not([data-akn-num]):before, " +
-                    "li[data-akn-element='paragraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='insert']:not([data-akn-num]):before {" +
+                tcShowStyle += "article > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "']:not([data-akn-attr-softmove_label])[data-akn-tc-original-number='NEW']:not([data-akn-num]):before, " +
+                    "li > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "']:not([data-akn-attr-softmove_label])[data-akn-tc-original-number='NEW']:not([data-akn-num]):before, " +
+                    "p[data-akn-name='aknParagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-tc-original-number='NEW']:not([data-akn-num]):before, " +
+                    "li > p:nth-child(n+2)[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-action-enter='insert']:not([data-akn-num]):before, " +
+                    "li > p:nth-child(n+2)[data-akn-name='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-action-enter='insert']:not([data-akn-num]):before, " +
+                    "li > ol > li:nth-child(n+2)[data-akn-name='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-action-enter='insert']:not([data-akn-num]):before, " +
+                    "li > ol > li:nth-child(n+2)[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-action-enter='insert']:not([data-akn-num]):before, " +
+                    "li > ol:nth-child(n+2) > li[data-akn-name='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-action-enter='insert']:not([data-akn-num]):before, " +
+                    "li > ol:nth-child(n+2) > li:nth-child(n+2)[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-action-enter='insert']:not([data-akn-num]):before, " +
+                    "li[data-akn-element='paragraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-action-enter='insert']:not([data-akn-num]):before, " +
+                    ".cke_editable ol > li[data-akn-num][data-akn-name='aknNumberedParagraph'] > p[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] +"']:not([data-akn-element='crossHeading'])[data-akn-action-number='insert']:before, " +
+                    ".cke_editable ol > li[data-akn-num][data-akn-name='aknNumberedParagraph'] > p[new][data-akn-tc-original-number='new' i][" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] +"']:not([data-akn-element='crossHeading'])[data-akn-action-number='insert']:before " +
+                    " {" +
                     "content: '↵' !important; min-width: 15px !important; color: " + userColors[0] + " !important; " +
                     "float: left !important; text-decoration: none !important;" +
                     "}\n";
