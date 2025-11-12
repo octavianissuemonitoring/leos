@@ -14,12 +14,12 @@ class actViewerPage {
         financialStatementLink: () => cy.get('.eui-tab-content-wrapper eui-card').contains('Legislative Financial and Digital Statement'),
         annexesSection: () => cy.get('div.eui-u-flex-grow > div > strong').contains('Annexes'),
         // proposalDetailsTab: () => this.elements.tabItem().contains('Details'),
-        activeTab: () => cy.get('div.eui-tab-item--active'),
-        tabItem: () => cy.get('div.eui-tabs__items-wrapper .eui-tab-item'),
-        draftsTab: () => this.elements.tabItem().contains('Drafts'),
-        detailsTab: () => this.elements.tabItem().contains('Details'),
-        milestoneTab: () => this.elements.tabItem().contains('Milestones'),
-        collaboratorsTab: () => this.elements.tabItem().contains('Collaborators'),
+        activeTab: () => cy.get('[class*="tab"][class*="active"]', { timeout: 15000 }),
+        // tabItem: () => cy.get('[class*="tab"]', { timeout: 10000 }),
+        draftsTab: () => cy.contains('[class*="tab"]', 'Drafts'),
+        detailsTab: () => cy.contains('[class*="tab"]', 'Details'),
+        milestoneTab: () => cy.contains('[class*="tab"]', 'Milestones'),
+        collaboratorsTab: () => cy.contains('[class*="tab"]', 'Collaborators'),
         AddBtnAnnex: () => cy.xpath("//div/*[text()='Annexes']//ancestor::div[contains(@class,'eui-u-flex')]//button//span[text()=' Add ']"),
         reOrderBtn:()=> cy.xpath("//div/*[text()='Annexes']//ancestor::div[contains(@class,'eui-u-flex')]//button/span[text()=' Reorder ']"),
         addFinancialStatementBtn: () => cy.xpath("//div/*[text()='Legislative Financial and Digital Statement']//ancestor::div[contains(@class,'eui-u-flex')]//button//span[text()=' Add ']"),
@@ -127,6 +127,7 @@ class actViewerPage {
     }
 
     clickDetailsTab() {
+        cy.wait(2000);
         this.elements.detailsTab().click();
     }
 

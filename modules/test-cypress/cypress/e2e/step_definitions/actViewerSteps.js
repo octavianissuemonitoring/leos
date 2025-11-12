@@ -8,6 +8,7 @@ Then('user is on act viewer page', () => {
 
 Then('click on legal act link present in act viewer page', () => {
     actViewerPage.clickLegalActLink();
+    cy.wait(5000);
 })
 
 When('click on close button on act viewer page', () => {
@@ -125,6 +126,7 @@ When(`click on drafts tab in act view page`, function () {
 
 Then(`active tab name is {string}`, function (tabName) {
     actViewerPage.elements.activeTab().should('have.text', tabName);
+    cy.wait(3000);
 });
 
 When(/^click on collaborators tab in act view page$/, function () {

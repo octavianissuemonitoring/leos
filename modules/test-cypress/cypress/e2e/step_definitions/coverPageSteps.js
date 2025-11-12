@@ -30,4 +30,9 @@ When(/^click on edit icon of docPurpose$/, function () {
 
 Then('text of eeaRelevance container of cover page is {string}', function (text) {
     coverPage.elements.eeaRelevanceContainer().should("have.text", text);
+    cy.wait(5000);
+});
+
+Then(/^eeaRelevance container is not present in cover page$/, function () {
+    coverPage.elements.eeaRelevanceContainer().should('not.exist');
 });

@@ -714,3 +714,6 @@ Then('content of subflow {int} of recital {int} does not contain a {string}', fu
 Then('recital {int} doest not contain subflow', function (recitalNumber) {
     legalActPage.getSubflow(recitalNumber).should('not.exist');
 });
+Then(/^eeaRelevance container is not present in legal act page$/, function () {
+    legalActPage.elements.eeaRelevanceContainer().should('not.exist');
+});

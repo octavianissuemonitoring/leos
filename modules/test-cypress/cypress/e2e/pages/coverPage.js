@@ -1,6 +1,6 @@
 class coverPage {
     elements = {
-        coverPage: () => cy.get('coverpage'),
+        coverPage: () => cy.get('coverPage'),
         longTitle: () => this.elements.coverPage().find('longtitle'),
         docPurpose: () => this.elements.longTitle().find('docpurpose'),
         closeBtn: () => cy.contains('Close'),
