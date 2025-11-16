@@ -24,10 +24,29 @@ Then(/^text of eeaRelevance$/, function (text) {
     detailsTabPage.elements.eeaRelevanceContainer().should("have.text", text);
 });
 
-
-
-/*When(/^tick Authentic Language$/, function () {
+When(/^tick authentic language$/, function () {
     detailsTabPage.clickauthenticLanguage();
+});
 
+Then(/^text of authentic language is "([^"]*)"$/, function (expectedText) {
+    detailsTabPage.elements.authenticLanguageTooltip().should('contain.text', expectedText);
+});
+
+When(/^tick all lang$/, function () {
+    detailsTabPage.checkAllLang();
+});
+/*Then(/^authenticLang container is not present in cover page$/, function () {
+    detailsTabPage.elements.authenticLangContainer().should('not.exist');
 });*/
 
+/*When(/^check language "([^"]*)" from authentic languages$/, function (language) {
+    detailsTabPage.elements.languageCheckbox(language).check({force: true});
+    detailsTabPage.elements.languageCheckbox(language).trigger('input').trigger('change');
+});*/
+
+Then(/^language "([^"]*)" should be checked$/, function (lang) {
+    detailsTabPage.elements.languageCheckbox(lang).should('be.visible').and('be.checked');
+});
+Then(/^text of authentic language container of cover page is "\(Only the French texts are authentic\)"$/, function () {
+    coverPage.elements.authenticLangContainer().should("have.text", "(Only the French texts are authentic)");
+});

@@ -6,6 +6,7 @@ class headerPage {
         workspaceBreadCrumbItem: () => this.elements.breadCrumbItem().contains('Workspace'),
         homeLink: () => this.elements.breadCrumbItem().contains('Home'),
         breadCrumbItemLabel: () => cy.get('eui-breadcrumb eui-breadcrumb-item:last-child .eui-label'),
+
         loadingIcon: () => cy.get('eui-block-document.eui-block-document--blocked')
         // userProfileName: () => cy.get('div.eui-user-profile__infos-name'),
         // bellIcon: () => cy.get('button .eui-icon-bell'),

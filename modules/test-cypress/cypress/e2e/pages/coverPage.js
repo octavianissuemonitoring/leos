@@ -4,7 +4,8 @@ class coverPage {
         longTitle: () => this.elements.coverPage().find('longtitle'),
         docPurpose: () => this.elements.longTitle().find('docpurpose'),
         closeBtn: () => cy.contains('Close'),
-        eeaRelevanceContainer: () => this.elements.coverPage().find("container[name='eeaRelevance']")
+        eeaRelevanceContainer: () => this.elements.coverPage().find("container[name='eeaRelevance']"),
+        authenticLangContainer: () => this.elements.coverPage().find("container[name='authenticLang']"),
     }
 
     clickDocPurpose(){

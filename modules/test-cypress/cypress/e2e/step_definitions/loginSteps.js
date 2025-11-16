@@ -2,13 +2,15 @@ import {Given, When, Then } from "@badeball/cypress-cucumber-preprocessor";
 import loginPage from "../pages/loginPage";
 
 Given("navigate to leos application with {string}", (user) => {
-    if(Cypress.env('CE_ENV').includes('@local')) {
+    const ceEnv = Cypress.env('CE_ENV') || '';
+    if(ceEnv.includes('@local')) {
         loginPage.visitUrl('localDraftingUrl', 'http' + '://' + Cypress.env('local' + user) + ':' + Cypress.env('localPassword') + '@');
     }
 });
 
 Given("navigate to edit application with {string}", (user) => {
-    if(Cypress.env('CE_ENV').includes('feature')) {
+    const ceEnv = Cypress.env('CE_ENV') || '';
+    if(ceEnv.includes('feature')) {
         cy.visit(Cypress.env('eCasProductionUrl'));
     }
     else{
@@ -23,7 +25,8 @@ Given("navigate to edit application with {string}", (user) => {
     loginPage.selectPasswordVerificationMethod();
     loginPage.clickSignInBtn();
     loginPage.getInformationMessage().should('eq','You are now logged in to EU Login.');
-    cy.visit(Cypress.env(Cypress.env('CE_ENV') + 'DraftingUrl'));
+    const ceEnvForUrl = Cypress.env('CE_ENV') || 'test';
+    cy.visit(Cypress.env(ceEnvForUrl + 'DraftingUrl'));
     cy.wait(5000);
 });
 

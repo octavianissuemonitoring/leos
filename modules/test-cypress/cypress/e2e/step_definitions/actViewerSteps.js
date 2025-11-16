@@ -4,12 +4,14 @@ import headerPage from "../pages/headerPage";
 
 Then('user is on act viewer page', () => {
     headerPage.getCurrentPageName().should("have.text", "Act View");
-})
+    cy.wait(7000);
+});
+
 
 Then('click on legal act link present in act viewer page', () => {
     actViewerPage.clickLegalActLink();
     cy.wait(5000);
-})
+});
 
 When('click on close button on act viewer page', () => {
     actViewerPage.clickCloseBtn();

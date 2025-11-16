@@ -29,6 +29,7 @@ Feature:details tab feature
     When click on legal act link present in act viewer page
     Then text of eeaRelevance container of preface of bill is "(Text with EEA relevance)"
     When click on act view link in breadcrumb item
+    Then user is on act viewer page
     When click on details tab in act view page
     Then active tab name is "Details"
     When untick eea relevance
@@ -43,8 +44,33 @@ Feature:details tab feature
     When click on legal act link present in act viewer page
     Then user is on legal act page
     And  eeaRelevance container is not present in legal act page
+    When click on close button present in legal act page
+    Then user is on act viewer page
+    When click on details tab in act view page
+    Then active tab name is "Details"
+    When tick authentic language
+    Then text of authentic language is "Please, select at least one language"
+    Then user is on act viewer page
+#    When click on details tab in act view page
+#    Then active tab name is "Details"
+    Then language "FR" should be checked
+    When click save button of detailsTabPage
+    Then click on drafts tab in act view page
+    And click on cover page link present in act viewer page
+    Then text of authentic language container of cover page is "(Only the French texts are authentic)"
+    When click on close button present in cover page
+    Then user is on act viewer page
+    When click on legal act link present in act viewer page
+    Then user is on legal act page
+    Then text of authentic language container of cover page is "(Only the French texts are authentic)"
 
 
-#    When tick Authentic Language
+#    When tick all lang
+#    When click save button of detailsTabPage
+#    Then click on drafts tab in act view page
+#    And click on cover page link present in act viewer page
+#    Then user is on cover page
+#    And authenticLang container is not present in cover page
+#    Then user is on act viewer page
 
 

@@ -14,7 +14,7 @@ class actViewerPage {
         financialStatementLink: () => cy.get('.eui-tab-content-wrapper eui-card').contains('Legislative Financial and Digital Statement'),
         annexesSection: () => cy.get('div.eui-u-flex-grow > div > strong').contains('Annexes'),
         // proposalDetailsTab: () => this.elements.tabItem().contains('Details'),
-        activeTab: () => cy.get('[class*="tab"][class*="active"]', { timeout: 15000 }),
+        activeTab: () => cy.get('[class*="tab"][class*="active"]'),
         // tabItem: () => cy.get('[class*="tab"]', { timeout: 10000 }),
         draftsTab: () => cy.contains('[class*="tab"]', 'Drafts'),
         detailsTab: () => cy.contains('[class*="tab"]', 'Details'),
