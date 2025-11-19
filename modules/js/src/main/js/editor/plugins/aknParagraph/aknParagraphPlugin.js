@@ -17,6 +17,7 @@ define(function aknParagraphPluginModule(require) {
 
     // load module dependencies
     var pluginTools = require("plugins/pluginTools");
+    var identityHandler = require("plugins/leosAttrHandler/leosIdentityHandlerModule");
     
     var pluginName = "aknParagraph";
 
@@ -35,8 +36,55 @@ define(function aknParagraphPluginModule(require) {
                    event.editor.fire( 'unlockSnapshot' );
                }
            });
+           editor.on("change", _checkDuplicateIds, null, null, 110);
        }
     };
+
+    function _checkDuplicateIds(event) {
+        if (event.editor.checkDirty()) {
+            event.editor.fire('lockSnapshot');
+            var jqEditor = $(event.editor.editable().$);
+
+            var ols = jqEditor.find("ol");
+            for (var i = ols.length - 1; i >= 0; i--) {
+                var idAttrValue = ols[i].getAttribute("id");
+                var isAlternativeArticle = hasSameIdAsParentAlternativeArticle(ols[i]);
+                if (idAttrValue && !isAlternativeArticle && $('[id="' + idAttrValue + '"]').length > 1) {
+                    idAttrValue = identityHandler.generateId();
+                    ols[i].setAttribute("id", idAttrValue);
+                }
+                var listItems = ols[i].children;
+                for (var jj = listItems.length - 1; jj >= 0; jj--) {
+                    idAttrValue = listItems[jj].getAttribute("id");
+                    if (idAttrValue && $('[id="' + idAttrValue + '"]').length > 1) {
+                        idAttrValue = identityHandler.generateId();
+                        listItems[jj].setAttribute("id", idAttrValue);
+                    }
+                    idAttrValue = listItems[jj].getAttribute("data-akn-num-id");
+                    if (idAttrValue && $('[data-akn-num-id="' + idAttrValue + '"]').length > 1) {
+                        idAttrValue = identityHandler.generateId();
+                        listItems[jj].setAttribute("data-akn-num-id", idAttrValue);
+                    }
+                }
+            }
+            event.editor.fire( 'unlockSnapshot' );
+        }
+    }
+
+    function hasSameIdAsParentAlternativeArticle($ol) {
+        // Ensure we have a jQuery object
+        if (!($ol instanceof jQuery)) {
+            $ol = $($ol);
+        }
+        const $parent = $ol.parent('article');
+        // Check: parent exists, has leos:alternative="true", and same id
+        return (
+            $parent.length &&
+            $parent.attr('leos:alternative') === 'true' &&
+            $ol.attr('id') === $parent.attr('id')
+        );
+    }
+
     pluginTools.addPlugin(pluginName, pluginDefinition);
 
     var transformationConfig = {
