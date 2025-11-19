@@ -1424,9 +1424,7 @@ define(function leosPluginUtilsModule(require) {
                     break;
             }
 
-            if (node.getAttribute('refersto') === '~INP' && node.getAttribute('data-akn-name') && node.getAttribute('data-akn-name') === 'subparagraph'
-                && node.getParent().getAttribute('data-akn-name') && node.getParent().getAttribute('data-akn-name') === 'aknOrderedList'
-                && node.getParent().getParent().getAttribute('data-akn-name') && node.getParent().getParent().getAttribute('data-akn-name') === 'point') {
+            if (_isIntroSubparagraphOfListInsidePoint(node)) {
                 var parentPoint = node.getParent().getParent();
                 _setIndentAttrs(elementName, parentPoint, isChild, isIndent, editor);
             } else {
@@ -1435,22 +1433,30 @@ define(function leosPluginUtilsModule(require) {
         }
     }
 
+    function _isIntroSubparagraphOfListInsidePoint(node) {
+        return node.getAttribute(REFERS_TO) === INP && node.getAttribute(DATA_AKN_NAME) && node.getAttribute(DATA_AKN_NAME) === SUBPARAGRAPH
+            && node.getParent() instanceof CKEDITOR.dom.element && (_isOrderedList(node.getParent()) || _isOrderedAnnexList(node.getParent()))
+            && node.getParent().getParent().getAttribute(DATA_AKN_NAME) && node.getParent().getParent().getAttribute(DATA_AKN_NAME) === POINT;
+    }
+
     function _setIndentAttrs(elementName, node, isChild, isIndent, editor) {
-        if (elementName == 'PARAGRAPH'
-            || elementName == 'OTHER_SUBPARAGRAPH'
-            || elementName == 'OTHER_SUBPOINT'
-            || !!node.getAttribute(DATA_AKN_NUM_ID)) {
-            node.setAttribute(DATA_INDENT_ORIGIN_TYPE, elementName);
-            node.getAttribute(DATA_AKN_NUM) ? node.setAttribute(DATA_INDENT_ORIGIN_NUMBER, node.getAttribute(DATA_AKN_NUM)) : null;
-        }
-        if (!!node.getAttribute(DATA_AKN_NUM_ID)) {
-            node.setAttribute(DATA_INDENT_ORIGIN_NUMBER_ID, node.getAttribute(DATA_AKN_NUM_ID));
-        }
-        if (!!node.getAttribute(DATA_NUM_ORIGIN)) {
-            node.setAttribute(DATA_INDENT_ORIGIN_NUMBER_ORIGIN, node.getAttribute(DATA_NUM_ORIGIN));
-        }
-        if (!node.getAttribute(DATA_AKN_TC_ORIGINAL_INDENT_ACTION) && !isChild) {
-            node.setAttribute(DATA_AKN_TC_ORIGINAL_INDENT_ACTION, isIndent ? 'indent' : 'outdent');
+        if (!isChild) {
+            if (elementName == 'PARAGRAPH'
+                || elementName == 'OTHER_SUBPARAGRAPH'
+                || elementName == 'OTHER_SUBPOINT'
+                || !!node.getAttribute(DATA_AKN_NUM_ID)) {
+                node.setAttribute(DATA_INDENT_ORIGIN_TYPE, elementName);
+                node.getAttribute(DATA_AKN_NUM) ? node.setAttribute(DATA_INDENT_ORIGIN_NUMBER, node.getAttribute(DATA_AKN_NUM)) : null;
+            }
+            if (!!node.getAttribute(DATA_AKN_NUM_ID)) {
+                node.setAttribute(DATA_INDENT_ORIGIN_NUMBER_ID, node.getAttribute(DATA_AKN_NUM_ID));
+            }
+            if (!!node.getAttribute(DATA_NUM_ORIGIN)) {
+                node.setAttribute(DATA_INDENT_ORIGIN_NUMBER_ORIGIN, node.getAttribute(DATA_NUM_ORIGIN));
+            }
+            if (!node.getAttribute(DATA_AKN_TC_ORIGINAL_INDENT_ACTION)) {
+                node.setAttribute(DATA_AKN_TC_ORIGINAL_INDENT_ACTION, isIndent ? 'indent' : 'outdent');
+            }
         }
         if (!node.getAttribute(DATA_INDENT_ORIGIN_LEVEL)) {
             setAttributeFromIntroSubparagraphOrCalculateDepth(node, DATA_INDENT_ORIGIN_LEVEL);

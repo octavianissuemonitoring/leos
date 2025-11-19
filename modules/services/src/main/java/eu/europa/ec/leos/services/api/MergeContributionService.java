@@ -1276,6 +1276,14 @@ public class MergeContributionService {
         if (shouldRenumber(xmlContent, id, elementsToBeProcessed, tocItemsList)) {
             xmlContent = renumberFragment(xmlContent, id, tocItemsList);
         }
+        xmlContent = doIndentChildren(xmlContent, id, indentedNode, withTrackChanges, elementsToBeProcessed, impactedElements, tocItemsList,
+                mergingCompletelySuccessfull);
+        return xmlContent;
+    }
+
+    private byte[] doIndentChildren(byte[] xmlContent, String id, Node indentedNode, boolean withTrackChanges,
+            LinkedHashSet<ElementToBeProcessed> elementsToBeProcessed, List<String> impactedElements, List<TocItem> tocItemsList,
+            AtomicBoolean mergingCompletelySuccessfull) {
         List<Node> children = getChildren(indentedNode, Arrays.asList(LIST, PARAGRAPH, INDENT, POINT, CROSSHEADING));
         for (Node child : children) {
             if (getElementById(xmlContent, getId(child)) == null) {
@@ -1310,6 +1318,9 @@ public class MergeContributionService {
                         xmlContent = doMoveElement(xmlContent, getId(child), child, false, elementsToBeProcessed, mergingCompletelySuccessfull,
                                 impactedElements, tocItemsList);
                     }
+                } else if (child.getNodeName().equals(LIST)) {
+                    xmlContent = doIndentChildren(xmlContent, getId(child), child, false, elementsToBeProcessed, impactedElements, tocItemsList,
+                            mergingCompletelySuccessfull);
                 }
             }
         }
@@ -3184,7 +3195,7 @@ public class MergeContributionService {
                     tmp.removeChild(e);
                     e = tmp;
                 }
-                e = XercesUtils.getFirstAscendant(e, Arrays.asList(PARAGRAPH, ARTICLE, LEVEL));
+                e = XercesUtils.getFirstAscendant(e, Arrays.asList(PARAGRAPH, ARTICLE, LEVEL, RECITAL));
             }
             if (e.getNodeName().equals(PARAGRAPH)) {
                 elementId = getId(e.getParentNode());
@@ -3192,6 +3203,8 @@ public class MergeContributionService {
             List<Node> articles = XercesUtils.getDescendants(e, Arrays.asList(ARTICLE));
             if (articles.size() > 0) {
                 return this.numberService.renumberArticles(xmlContent);
+            } else if (e.getNodeName().equals(RECITAL)) {
+                return this.numberService.renumberSpecificElementChildren(xmlContent, POINT, getId(e));
             } else {
                 return this.numberService.renumberSpecificElementChildren(xmlContent, PARAGRAPH, elementId);
             }

@@ -464,10 +464,10 @@ public class StructureConfigUtils {
     }
 
     public static NumberingType findNumberingTypeForAttribute(
-            List<TocItem> tocItems, Attribute attribute, String elementName, String language) {
+            List<TocItem> tocItems, String ascendant, Attribute attribute, String elementName, String language) {
         NumberingType defaultNumType = null;
         for (TocItem tocItem : tocItems) {
-            if (tocItem.getTocItemTypes() != null) {
+            if (ascendant.equals(tocItem.getAknTag().value()) && tocItem.getTocItemTypes() != null) {
                 for (TocItemType tocItemType : tocItem.getTocItemTypes().getTocItemTypes()) {
                     NumberingType numberingType = getNumberingTypeFromSubElementNumberingConfigs(
                             tocItems, elementName, tocItemType.getSubElementNumberingConfigs(), language);

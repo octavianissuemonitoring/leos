@@ -53,10 +53,10 @@ public class NumberConfigFactory {
 
             if (!CollectionUtils.isEmpty(listOfTocITemWithSubElement)) {
                 Node firstAscendant = XercesUtils.getFirstAscendant(firstElement, listOfTocITemWithSubElement);
-                List<Attribute> attributeList = findAttributeValueOfElementType(tocItems, firstAscendant.getNodeName());
+                String ascendantName = firstAscendant.getNodeName();
+                List<Attribute> attributeList = findAttributeValueOfElementType(tocItems, ascendantName);
                 Attribute matchingAttribute = findMatchingAttributeValue(firstAscendant, attributeList);
-                NumberingType finalNumberingType = findNumberingTypeForAttribute(tocItems, matchingAttribute, elementName, language);
-                numberingType = finalNumberingType;
+                numberingType = findNumberingTypeForAttribute(tocItems, ascendantName, matchingAttribute, elementName, language);
             } else {
                 TocItem tocItem = getTocItemByNumValue(numberingConfigs, foundTocItems, currentNum, depth, language);
                 if (tocItem != null) {

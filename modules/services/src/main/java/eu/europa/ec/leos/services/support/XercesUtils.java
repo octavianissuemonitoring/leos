@@ -1043,11 +1043,7 @@ public class XercesUtils {
     }
 
     public static Node getFirstAscendant(Node node, List<String> tagNames) {
-        Node parent = node.getParentNode();
-        while (parent != null && !tagNames.contains(parent.getNodeName())) {
-            parent = parent.getParentNode();
-        }
-        return parent;
+        return getFirstAncestorWithTagNames(node.getParentNode(), tagNames);
     }
 
     public static Node getFirstAncestorWithTagNames(Node node, List<String> tagNames) {
