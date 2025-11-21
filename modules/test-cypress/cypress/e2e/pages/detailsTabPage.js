@@ -13,8 +13,6 @@ class detailsTabPage {
 
         allLangCheckBox: () => cy.get('input[id="all_lang"]'),
         languageCheckbox: (lang) => cy.get('#FR').check(),
-        // languageCheckbox: (lang) => cy.get(`input[value="${lang}"]`)
-        // authenticLangContainer: () => cy.get('#cmhxijwpg0005w916ewtjs2gh'),
 
     }
 

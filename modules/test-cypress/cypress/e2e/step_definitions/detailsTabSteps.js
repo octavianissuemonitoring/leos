@@ -1,6 +1,7 @@
 import {Then, When} from "@badeball/cypress-cucumber-preprocessor";
 import detailsTabPage from "../pages/detailsTabPage";
 import coverPage from "../pages/coverPage";
+import legalActPage from "../pages/legalActPage";
 
 
 When(/^tick eea relevance$/, function () {
@@ -35,18 +36,25 @@ Then(/^text of authentic language is "([^"]*)"$/, function (expectedText) {
 When(/^tick all lang$/, function () {
     detailsTabPage.checkAllLang();
 });
-/*Then(/^authenticLang container is not present in cover page$/, function () {
-    detailsTabPage.elements.authenticLangContainer().should('not.exist');
-});*/
-
-/*When(/^check language "([^"]*)" from authentic languages$/, function (language) {
-    detailsTabPage.elements.languageCheckbox(language).check({force: true});
-    detailsTabPage.elements.languageCheckbox(language).trigger('input').trigger('change');
-});*/
 
 Then(/^language "([^"]*)" should be checked$/, function (lang) {
     detailsTabPage.elements.languageCheckbox(lang).should('be.visible').and('be.checked');
 });
 Then(/^text of authentic language container of cover page is "\(Only the French texts are authentic\)"$/, function () {
     coverPage.elements.authenticLangContainer().should("have.text", "(Only the French texts are authentic)");
+});
+
+Then(/^text of authentic language container of legal act page is "\(Only the French texts are authentic\)"$/, function () {
+    legalActPage.elements.authenticLangContainer().should("have.text", "(Only the French texts are authentic)");
+});
+
+
+When(/^Untick authentic language$/, function () {
+
+    detailsTabPage.elements.authenticLanguageCheckBox().then($checkbox => {
+        if ($checkbox.is(':checked')) {
+            detailsTabPage.clickauthenticLanguage();
+        }
+});
+
 });

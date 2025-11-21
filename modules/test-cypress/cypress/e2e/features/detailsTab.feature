@@ -51,8 +51,6 @@ Feature:details tab feature
     When tick authentic language
     Then text of authentic language is "Please, select at least one language"
     Then user is on act viewer page
-#    When click on details tab in act view page
-#    Then active tab name is "Details"
     Then language "FR" should be checked
     When click save button of detailsTabPage
     Then click on drafts tab in act view page
@@ -62,9 +60,13 @@ Feature:details tab feature
     Then user is on act viewer page
     When click on legal act link present in act viewer page
     Then user is on legal act page
-    Then text of authentic language container of cover page is "(Only the French texts are authentic)"
-
-
+    Then text of authentic language container of legal act page is "(Only the French texts are authentic)"
+    When click on close button present in legal act page
+    Then user is on act viewer page
+    When click on details tab in act view page
+    Then active tab name is "Details"
+    When Untick authentic language
+    When tick authentic language
 #    When tick all lang
 #    When click save button of detailsTabPage
 #    Then click on drafts tab in act view page

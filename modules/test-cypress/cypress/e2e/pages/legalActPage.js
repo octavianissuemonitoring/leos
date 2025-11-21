@@ -9,6 +9,7 @@ class legalActPage {
         clauseContent: () => this.elements.clause().find('content').find('aknp'),
         preface: () => this.elements.bill().find('preface'),
         eeaRelevanceContainer : () => this.elements.preface().find("container[name='eeaRelevance']"),
+        authenticLangContainer: () => this.elements.preface().find("container[name='authenticLang']"),
         longTitle: () => this.elements.preface().find('longtitle'),
         docPurpose: () => this.elements.longTitle().find('docpurpose'),
         recitalFromImportOj: () => cy.get("recital[id^='impXrec']"),
