@@ -85,3 +85,7 @@ When(/^drag row (\d+) and drop on row (\d+) in dialog box window$/, function (dr
 When(/^click on archive button$/, function () {
     euiDialogBoxPage.clickArchiveBtn();
 });
+
+Then('publish to catalog button is disable', function () {
+    euiDialogBoxPage.elements.dialogFooterpublishToCatalogBtn().should('be.disabled');
+});

@@ -10,6 +10,7 @@ class createActPage {
         createBtn: () => cy.get('app-proposal-create-wizard .app-dialog-footer-content button.eui-button.eui-button--primary'),
         eeARelevanceInputCheckBox: () => cy.get("input[formcontrolname='eeaRelevance']"),
         templateList: () => cy.get('cdk-nested-tree-node label'),
+        customTemplateCheckBox:() =>cy.get("input[formcontrolname='customTemplateAct']")
     }
 
     clickTemplateByName(templateName) {
@@ -30,6 +31,10 @@ class createActPage {
 
     clickEEARelevanceInputCheckBox() {
         this.elements.eeARelevanceInputCheckBox().click();
+    }
+
+    clickCustomtemplateheckBox() {
+        this.elements.customTemplateCheckBox().click()
     }
 
 }

@@ -13,6 +13,7 @@ class euiDialogBoxPage {
         input: () => cy.get('input.eui-input-text'),
         exampleBox: () => cy.get('div.example-box'),
         exampleBoxNgContent: () => this.elements.exampleBox().find('div'),
+       dialogFooterpublishToCatalogBtn :()=>cy.get('eui-dialog-footer button').eq(0),
     }
     
     clickDangerButton(){
