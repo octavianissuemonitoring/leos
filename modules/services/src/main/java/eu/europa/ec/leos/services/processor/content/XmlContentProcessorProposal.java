@@ -273,7 +273,7 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
     }
 
     private void addTrackChangeAttributes(TableOfContentItemVO tocVo, Node node, Node numNode, boolean isTrackChangesEnabled) {
-        if (isTrackChangesEnabled && securityContext.getUser() != null && StringUtils.isNotEmpty(tocVo.getTrackChangeAction())) {
+        if (isTrackChangesEnabled && securityContext.getUser() != null && StringUtils.isNotEmpty(tocVo.getTrackChangeAction()) && tocVo.getChangedNode() != null && tocVo.getChangedNode().equals(Boolean.TRUE)) {
             if (!hasTocItemTrackChangeAction(tocVo, LEOS_TC_MOVE_TO_ORIGIN_ACTION)) {
                 Node nodeToAddOrRemoveAttribute = node;
                 if (numNode != null && hasTocItemTrackChangeAction(tocVo, LEOS_TC_MOVE_ACTION)) {
