@@ -273,7 +273,7 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
     }
 
     private void addTrackChangeAttributes(TableOfContentItemVO tocVo, Node node, Node numNode, boolean isTrackChangesEnabled) {
-        if (isTrackChangesEnabled && securityContext.getUser() != null && StringUtils.isNotEmpty(tocVo.getTrackChangeAction()) && tocVo.getChangedNode() != null && tocVo.getChangedNode().equals(Boolean.TRUE)) {
+        if (isTrackChangesEnabled && securityContext.getUser() != null && StringUtils.isNotEmpty(tocVo.getTrackChangeAction())) {
             if (!hasTocItemTrackChangeAction(tocVo, LEOS_TC_MOVE_TO_ORIGIN_ACTION)) {
                 Node nodeToAddOrRemoveAttribute = node;
                 if (numNode != null && hasTocItemTrackChangeAction(tocVo, LEOS_TC_MOVE_ACTION)) {
@@ -288,7 +288,9 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
                     action = LEOS_TC_INSERT_ACTION;
                 }
                 addAttribute(nodeToAddOrRemoveAttribute, LEOS_ACTION_ATTR, action);
-                addAttribute(nodeToAddOrRemoveAttribute, LEOS_UID, securityContext.getUser().getLogin());
+                if (tocVo.getChangedNode() != null && tocVo.getChangedNode().equals(Boolean.TRUE)) {
+                    addAttribute(nodeToAddOrRemoveAttribute, LEOS_UID, securityContext.getUser().getLogin());
+                }
                 addAttribute(nodeToAddOrRemoveAttribute, LEOS_TITLE, LeosXercesUtils.getTitleValue(securityContext));
             } else if (numNode != null) {
                 removeAttribute(numNode, LEOS_ACTION_ATTR);
