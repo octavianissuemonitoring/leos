@@ -36,6 +36,10 @@ define(function leosInlineCancelPluginModule(require) {
             editor.addCommand('inlinecancel', {
                 readOnly: 1,
                 exec : function(editor) {
+                    // Unselect before check dirty
+                    var range = editor.createRange();
+                    range.moveToPosition(editor.editable(), CKEDITOR.POSITION_AFTER_START);
+                    editor.getSelection().selectRanges([range]);
                     if(editor.checkDirty()) {
                         dialogCommand.exec();
                     } else {
