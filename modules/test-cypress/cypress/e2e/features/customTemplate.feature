@@ -4,7 +4,7 @@
 @CustomTemplate
 Feature: Custom Template regression features
 
-  @CreationOfCustomTemplate @local 
+  @CreationOfCustomTemplate @local
   Scenario: Add and removal of text in citation and recital element in legal Act
     #Creation Of Custom Template
     Given navigate to leos application with "User1"
