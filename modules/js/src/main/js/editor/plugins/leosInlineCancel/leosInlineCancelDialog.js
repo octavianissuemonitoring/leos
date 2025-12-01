@@ -48,12 +48,18 @@ define(function leosInlineCancelDialog(require) {
                     ]
                 } ]
             } ],
+            buttons: [ CKEDITOR.dialog.okButton, CKEDITOR.dialog.cancelButton ],
             onOk: function(event) {
                 event.sender.hide();
                 editor.fire('close');
+            },
+            onCancel: function() {
+                // Selection was cleared by inlinecancel command; restore it if the dialog's Cancel button is clicked
+                var range = editor.LEOS.originalRange;
+                range.moveToPosition(editor.editable(), CKEDITOR.POSITION_AFTER_START);
+                editor.getSelection().selectRanges([range]);
+                console.log("MOVING TO ORIGINAL RANGE: " + range);
             }
-            
-
         };
         return dialogDefinition;
     };
