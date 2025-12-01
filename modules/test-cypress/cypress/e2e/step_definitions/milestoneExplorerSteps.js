@@ -21,8 +21,11 @@ Then(`milestone explorer window contains below tabs`, (datatable) => {
                 Cypress.$.makeArray($els)
                     .map((el) => el.childNodes[0].textContent.trim())
             )
+
         })
+
         .should('deep.equal', givenTabNameList);
+
 });
 
 When(/^export button is displayed in milestone explorer window$/, function () {
@@ -48,3 +51,25 @@ When(/^click on tab "([^"]*)" showing in green color$/, function (tabName) {
 Then(/^"([^"]*)" button is enabled in milestone explorer window$/, function (action) {
     milestoneExplorer.getActionBtn(action).should('not.have.attr', 'disabled');
 });
+
+/*Then(`milestone explorer window contains below tabs`, (datatable) => {
+
+    const expectedTabs = datatable.hashes().map(r =>
+        r.TabName.replace(/\s+/g, " ").trim()
+    );
+
+    milestoneExplorer.elements.tabItemLabel()
+        .then($els => {
+
+            const actualTabs = Cypress.$.makeArray($els).map(el =>
+                el.innerText.replace(/\s+/g, " ").trim()
+            );
+
+            console.log("EXPECTED:", expectedTabs);
+            console.log("ACTUAL:  ", actualTabs);
+
+            return actualTabs;
+        })
+        .should('deep.equal', expectedTabs);
+});*/
+

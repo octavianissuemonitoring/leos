@@ -89,3 +89,7 @@ When(`click on row {int} from the user list`, (index) => {
 Then('content of milestone title textbox is {string}', function (content) {
     milestoneTab.elements.milestoneTitleTextBox().should('have.value', content);
 });
+
+When(`click on option {string} under milestone actions of row number {int}`, (option,rowNumber) => {
+    milestoneTab.clickMilestoneActionMenu(option).eq
+});

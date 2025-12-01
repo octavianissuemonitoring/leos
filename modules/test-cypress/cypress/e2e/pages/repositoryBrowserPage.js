@@ -45,5 +45,13 @@ class repositoryBrowserPage {
     getNameOfProposal(proposalIndex) {
         return this.elements.proposalTable().eq(proposalIndex-1).find('eui-card-header-title');
     }
+
+    getLabelOfProposal(proposalIndex, label) {
+        return this.elements.proposalTable()
+            .eq(proposalIndex-1)
+            .find('eui-card-header-right-content div')
+            //.contains(label);
+    }
+
 }
 export default new repositoryBrowserPage();
