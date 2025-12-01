@@ -19,6 +19,7 @@ define(function leosInlineCancelDialog(require) {
     var CKEDITOR = require("promise!ckEditor");
     var LOG = require("logger");
     var pluginTools = require("plugins/pluginTools");
+    var leosPluginUtils = require("plugins/leosPluginUtils");
 
     var dialogDefinition = {
         dialogName : "leosInlineCancelDialog"
@@ -54,11 +55,12 @@ define(function leosInlineCancelDialog(require) {
                 editor.fire('close');
             },
             onCancel: function() {
-                // Selection was cleared by inlinecancel command; restore it if the dialog's Cancel button is clicked
-                var range = editor.LEOS.originalRange;
-                range.moveToPosition(editor.editable(), CKEDITOR.POSITION_AFTER_START);
-                editor.getSelection().selectRanges([range]);
-                console.log("MOVING TO ORIGINAL RANGE: " + range);
+                // The selection is being cleared by the 'inlinecancel' command;
+                // We try to restore it if the dialog's Cancel button was clicked
+                const originalRange = editor.LEOS.originalRange;
+                if (originalRange) {
+                    leosPluginUtils.setFocus(originalRange.endContainer, editor);
+                }
             }
         };
         return dialogDefinition;
