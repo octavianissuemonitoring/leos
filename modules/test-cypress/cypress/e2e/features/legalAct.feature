@@ -716,7 +716,7 @@ Feature: Legal Act Page Regression Features
     When click on internal reference link 1 of paragraph 1 of article 8
     Then paragraph 2 of article 11 is displayed
 
-  @importOfficeJournal @local @focus
+  @importOfficeJournal @local
   Scenario: import from office journal
     Given navigate to leos application with "User1"
     Then user is on home page
