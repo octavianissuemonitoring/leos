@@ -13,7 +13,7 @@ class euiDialogBoxPage {
         input: () => cy.get('input.eui-input-text'),
         exampleBox: () => cy.get('div.example-box'),
         exampleBoxNgContent: () => this.elements.exampleBox().find('div'),
-        dialogFooterPublishToCatalogBtn: () => cy.get('eui-dialog-footer button.eui-button--primary'),
+        dialogFooterPrimaryButton: () => cy.get('eui-dialog-footer button.eui-button--primary'),
         templateName: () => cy.get('input[formcontrolname="templateName"]')
     }
     

@@ -41,6 +41,6 @@ Then("user can see the following templates in create new legislative document wi
         .should('deep.equal', actualOptionList.map(name => name.replace(/\s+/g, ' ').trim()));
 });
 
-When(/^tick custom template in create document page$/, function () {
+When(/^tick custom template checkbox in create document page$/, function () {
     createActPage.clickCustomtemplateheckBox();
 });

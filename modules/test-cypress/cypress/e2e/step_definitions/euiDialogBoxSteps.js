@@ -1,6 +1,6 @@
 import {When, Then} from "@badeball/cypress-cucumber-preprocessor";
 import euiDialogBoxPage from "../pages/euiDialogBoxPage";
-import ckEditorWindow from "../pages/ckEditorWindow";
+
 
 Then(`{string} dialog confirm box window is displayed`, (headerValue) => {
     euiDialogBoxPage.elements.dialogHeader().should('have.text',headerValue);
@@ -87,7 +87,7 @@ When(/^click on archive button$/, function () {
     euiDialogBoxPage.clickArchiveBtn();
 });
 
-Then('publish to catalog button is disable in add to catalog window', function () {
+Then('publish to catalog button is disabled in add to catalog window', function () {
     euiDialogBoxPage.elements.dialogFooterPublishToCatalogBtn().should('be.disabled');
 
 });
@@ -96,7 +96,7 @@ When ('add {string} in template name textBox', function (templateName) {
 });
 
 Then('publish to catalog button is enabled in add to catalog window', function () {
-    euiDialogBoxPage.elements.dialogFooterPublishToCatalogBtn().should('be.enabled');
+    euiDialogBoxPage.elements.dialogFooterPrimaryButton().should('be.enabled');
 
 });
 

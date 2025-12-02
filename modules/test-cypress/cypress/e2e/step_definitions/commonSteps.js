@@ -1,7 +1,7 @@
 import {When, Then} from "@badeball/cypress-cucumber-preprocessor";
 import messageGrowl from "../pages/messageGrowl";
 import headerPage from "../pages/headerPage";
-import repositoryBrowserPage from "../pages/repositoryBrowserPage";
+
 
 When(`extract recent {string} file present in download folder`, (extension) => {
     let path = Cypress.config('downloadsFolder');
