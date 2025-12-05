@@ -33,7 +33,7 @@ class createActPage {
         this.elements.eeARelevanceInputCheckBox().click();
     }
 
-    clickCustomtemplateheckBox() {
+    clickCustomtemplateCheckBox() {
         this.elements.customTemplateCheckBox().click()
     }
 

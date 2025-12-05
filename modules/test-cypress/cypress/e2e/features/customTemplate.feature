@@ -39,14 +39,10 @@ Feature: Custom Template regression features
     And  "Published" is showing under status column of row 1 of milestones table
     When click on workspace button in breadcrumb item
     Then user is on repository browser page
-    Then  label " Custom Template " should be displayed in Act 1
-    And  label " Published " should be displayed in Act 1
+    Then label container 1 of act 1 header contains " Custom Template "
+    And  label container 2 of act 1 header contains " Published "
     When click on act 1
-    #When  click on drafts tab in act view page
-
-
     #Create one more milestone and publish it and validate the previous published milestone status to un published
-
     Then user is on act viewer page
     When click on add button in annexes section
     Then total number of annexes present in act viewer page is 1
@@ -63,18 +59,15 @@ Feature: Custom Template regression features
     When click on publish to catalog button
     And  "Published" is showing under status column of row 1 of milestones table
     And  "Unpublished" is showing under status column of row 2 of milestones table
-
-
     When click on three dots under actions column of row 1 of milestones table
     When click on option "View" under milestone actions
     Then user is on milestone explorer window
+    And the milestone type should be " Custom Template"
     And  milestone explorer window contains below tabs
       | TabName                              |
       | Explanatory Memorandum  [1.0.0]      |
       | Legal Act  [2.0.0]                   |
       | Annex 1  [1.0.0]    |
-
-
     #Unpublish to publish and vaildate through milestone tab
     When click on close button in milestone explorer view
     Then user is on act viewer page

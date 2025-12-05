@@ -49,3 +49,7 @@ Then(/^"([^"]*)" button is enabled in milestone explorer window$/, function (act
     milestoneExplorer.getActionBtn(action).should('not.have.attr', 'disabled');
 });
 
+Then ('the milestone type should be {string}', (milestoneType) => {
+    milestoneExplorer.elements.typeOfMilestone().should('contain.text', milestoneType)
+});
+

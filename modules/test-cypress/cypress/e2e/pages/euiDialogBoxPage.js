@@ -14,7 +14,6 @@ class euiDialogBoxPage {
         exampleBox: () => cy.get('div.example-box'),
         exampleBoxNgContent: () => this.elements.exampleBox().find('div'),
         dialogFooterPrimaryButton: () => cy.get('eui-dialog-footer button.eui-button--primary'),
-        templateName: () => cy.get('input[formcontrolname="templateName"]')
     }
     
     clickDangerButton(){
@@ -54,11 +53,11 @@ class euiDialogBoxPage {
     }
 
     addTextInTemplateNameInAddToCatalogdialog(TemplateName,) {
-        this.elements.templateName().type('{insert}' +TemplateName);
+        this.elements.input().type('{insert}' +TemplateName);
     }
 
     clickdialogFooterPublishToCatalogBtn(){
-        this.elements.dialogFooterPublishToCatalogBtn().click();
+        this.elements.dialogFooterPrimaryButton().click();
     }
 
 }

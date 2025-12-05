@@ -5,7 +5,8 @@ class milestoneExplorer {
         tabItemLabel: () => this.elements.tabList().find('.eui-tab-item__label'),
         tabItemDanger: () => this.elements.tabList().find('.eui-tab-item.eui-tab-item--danger'),
         tabItemSuccess: () => this.elements.tabList().find('.eui-tab-item.eui-tab-item--success'),
-        btnContainer: () => cy.get('span.eui-button__container')
+        btnContainer: () => cy.get('span.eui-button__container'),
+        typeOfMilestone: () => cy.get('.milestone-view-dialog__body').contains('Type:').parent()
     }
 
     getTabItemDanger(tabName){
