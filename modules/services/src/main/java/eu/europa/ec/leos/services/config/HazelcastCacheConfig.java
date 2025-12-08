@@ -12,9 +12,11 @@ import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.session.hazelcast.config.annotation.web.http.EnableHazelcastHttpSession;
 
 @Configuration
 @EnableCaching
+@EnableHazelcastHttpSession
 public class HazelcastCacheConfig {
 
     @Value("${leos.hazelcast.kubernetes.enabled:true}")
@@ -64,6 +66,7 @@ public class HazelcastCacheConfig {
         configureSearchCaches(config);
         configureRepositoryCaches(config);
         configureCoEditionCache(config);
+        configureSessionCache(config);
 
         return config;
     }
@@ -233,5 +236,14 @@ public class HazelcastCacheConfig {
         coEditionCache.addEntryListenerConfig(listenerConfig);
 
         config.addMapConfig(coEditionCache);
+    }
+
+    // Spring Session cache configuration
+    private void configureSessionCache(Config config) {
+        MapConfig sessionCache = new MapConfig("spring:session:sessions");
+        sessionCache.setBackupCount(1);
+        sessionCache.setAsyncBackupCount(1);
+        sessionCache.setMaxIdleSeconds(1800); // 30 minutes
+        config.addMapConfig(sessionCache);
     }
 }
