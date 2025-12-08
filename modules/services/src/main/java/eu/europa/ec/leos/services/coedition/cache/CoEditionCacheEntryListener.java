@@ -55,6 +55,13 @@ public class CoEditionCacheEntryListener implements EntryAddedListener<Object, O
     public void entryAdded(EntryEvent<Object, Object> event) {
         LOG.info("CoEdition entry ADDED - Key: {}, Value: {}, Member: {}",
                 event.getKey(), event.getValue(), event.getMember());
+        if (this.getCoEditionService() == null){
+            LOG.info("CoEdition service is NULL");
+        }
+        if (this.getSimpMessagingTemplate() == null){
+            LOG.info("SimpMessagingTemplate is NULL");
+        }
+
         if ((this.getCoEditionService() != null) && (this.getSimpMessagingTemplate() != null)) {
             // On server startup (bootstrap) spring context might not be available
             CoEditionVO addedInfo = (CoEditionVO) event.getValue();
