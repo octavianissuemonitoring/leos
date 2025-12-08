@@ -55,6 +55,10 @@ public class CoEditionCacheEntryListener implements EntryAddedListener<Object, O
     public void entryAdded(EntryEvent<Object, Object> event) {
         LOG.info("CoEdition entry ADDED - Key: {}, Value: {}, Member: {}",
                 event.getKey(), event.getValue(), event.getMember());
+
+        boolean isLocalEvent = event.getMember().localMember();
+        LOG.info("Event is local: {}", isLocalEvent);
+
         if (this.getCoEditionService() == null){
             LOG.info("CoEdition service is NULL");
         }
