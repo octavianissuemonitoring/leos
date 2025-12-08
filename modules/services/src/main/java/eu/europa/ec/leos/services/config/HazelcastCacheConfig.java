@@ -17,14 +17,14 @@ import org.springframework.context.annotation.Configuration;
 @EnableCaching
 public class HazelcastCacheConfig {
 
-    @Value("${leos.hazelcast.multicast.enabled:true}")
-    private Boolean multicastEnabled;
+    @Value("${leos.hazelcast.kubernetes.enabled:true}")
+    private Boolean kubernetesEnabled;
 
-    @Value("${leos.hazelcast.multicast.addr:224.0.0.1}")
-    private String multicastAddress;
+    @Value("${leos.hazelcast.k8s.namespace:legiswrite2-acceptance-cloud-tc-00}")
+    private String k8sNamespace;
 
-    @Value("${leos.hazelcast.multicast.port:45000}")
-    private int multicastPort;
+    @Value("${leos.hazelcast.k8s.service.name:tc-deployment}")
+    private String k8sServiceName;
 
     @Value("${leos.hazelcast.instance.name:leos-hazelcast-instance}")
     private String instanceName;
@@ -42,24 +42,20 @@ public class HazelcastCacheConfig {
         networkConfig.setPort(hazelcastPort);
         networkConfig.setPortAutoIncrement(true);
 
-        // Join configuration using the same multicast settings as JGroups
+        // Join configuration
         JoinConfig joinConfig = networkConfig.getJoin();
-
-        if (Boolean.TRUE.equals(multicastEnabled)) {
-            joinConfig.getMulticastConfig()
-                    .setEnabled(true)
-                    .setMulticastGroup(multicastAddress)
-                    .setMulticastPort(multicastPort);
-        }
-        else{
-            joinConfig.getMulticastConfig()
-                    .setEnabled(false);
-        }
-
-        // Disable other join methods
+        joinConfig.getMulticastConfig().setEnabled(false);
         joinConfig.getTcpIpConfig().setEnabled(false);
         joinConfig.getAwsConfig().setEnabled(false);
-        joinConfig.getKubernetesConfig().setEnabled(false);
+        
+        if (Boolean.TRUE.equals(kubernetesEnabled)) {
+            joinConfig.getKubernetesConfig()
+                    .setEnabled(true)
+                    .setProperty("namespace", k8sNamespace)
+                    .setProperty("service-name", k8sServiceName);
+        } else {
+            joinConfig.getKubernetesConfig().setEnabled(false);
+        }
 
         // Configure individual caches based on old EhCache configuration
         configureUserCaches(config);
