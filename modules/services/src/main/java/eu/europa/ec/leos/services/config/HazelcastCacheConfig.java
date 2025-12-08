@@ -25,9 +25,6 @@ public class HazelcastCacheConfig {
     @Value("${leos.hazelcast.k8s.namespace:legiswrite2-acceptance-cloud-tc-00}")
     private String k8sNamespace;
 
-    @Value("${leos.hazelcast.k8s.service.name:tc-deployment}")
-    private String k8sServiceName;
-
     @Value("${leos.hazelcast.instance.name:leos-hazelcast-instance}")
     private String instanceName;
 
@@ -53,8 +50,7 @@ public class HazelcastCacheConfig {
         if (Boolean.TRUE.equals(kubernetesEnabled)) {
             joinConfig.getKubernetesConfig()
                     .setEnabled(true)
-                    .setProperty("namespace", k8sNamespace)
-                    .setProperty("service-name", k8sServiceName);
+                    .setProperty("namespace", k8sNamespace);
         } else {
             joinConfig.getKubernetesConfig().setEnabled(false);
         }
