@@ -43,6 +43,13 @@ const routes: Routes = [
       ),
   },
   {
+    path: 'administration',
+    loadChildren: () =>
+      import('./features/administration-page/administration-page.module').then(
+        (m) => m.AdministrationPageModule,
+      ),
+  },
+  {
     matcher: (url) => {
       const paths = [
         'annex',

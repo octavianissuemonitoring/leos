@@ -165,4 +165,8 @@ export class AppComponent implements OnInit, OnDestroy {
       this.notificationsService.toggleNotifications();
     }, 10);
   }
+
+  protected onAdministrationClicked() {
+
+  }
 }

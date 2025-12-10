@@ -1,0 +1,37 @@
+<div class="col-12">
+  <div class="row">
+    <div class="col-10">
+      <app-searchbox
+                     label="{{ 'page.workspace.administration.groups' | translate }}"
+                     placeholder="{{ 'page.workspace.administration.search-entities' | translate }}"
+                     class="filter-container"
+                     (searchInitiation)="search($event)">
+        <button euiButton euiPrimary>
+          {{ 'page.workspace.administration.add-entities' | translate }}
+        </button>
+      </app-searchbox>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-8">
+      <table class="eui-u-mt-m"
+             euiTable
+             euiTableResponsive
+             [rows]="entities"
+      >
+        <ng-template euiTemplate="header">
+          <tr class="ng-star-inserted">
+            <th>{{ 'page.collection.collaborators.table.td-entity' | translate }}</th>
+            <th>{{ 'page.collection.collaborators.table.td-actions' | translate }}</th>
+          </tr>
+        </ng-template>
+        <ng-template let-row euiTemplate="body">
+          <tr>
+            <td>{{ row.name }}</td>
+            <td><a><eui-icon-svg icon="eui-delete" fillColor="danger-100"></eui-icon-svg></a></td>
+          </tr>
+        </ng-template>
+      </table>
+    </div>
+  </div>
+</div>

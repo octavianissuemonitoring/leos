@@ -16,7 +16,6 @@ import {
 } from 'rxjs';
 
 import { AppConfigService } from '@/core/services/app-config.service';
-import { ProposalFilterHomeComponent } from '@/features/landing-page/components/proposal-filter-home/proposal-filter-home.component';
 import {
   DEFAULT_HOME_LIMIT,
   DEFAULT_LIMIT,
@@ -33,6 +32,7 @@ import { ProposalService } from '@/shared/services/proposal.service';
 import { PackagesFavourite } from '../../models/packages-favourite.model';
 import { PackagesRecentlyChanged } from '../../models/packages-recent-changed.model';
 import { LandingPageService } from '../../services/landing-page.service';
+import {SearchBoxComponent} from "@/shared/components/searchbox/searchbox.component";
 
 type ProposalsState = {
   filters: ProposalFilter;
@@ -54,7 +54,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   latestPackages$: Observable<PackagesRecentlyChanged[]>;
   @ViewChild('paginatorComponent')
   paginatorComponent: EuiPaginatorComponent;
-  @ViewChild('filters') filtersComponent: ProposalFilterHomeComponent;
+  @ViewChild('searchbox') filtersComponent: SearchBoxComponent;
   showProposalCard = false;
   canCreateDraft = false;
   canCreateMandate = false;
@@ -154,10 +154,6 @@ export class LandingPageComponent implements OnInit, OnDestroy {
     } else {
       this.showProposalCard = false;
     }
-  }
-
-  resetFilter() {
-    this.filtersComponent.resetFilters();
   }
 
   private setPermissions() {

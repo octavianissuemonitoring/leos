@@ -53,10 +53,15 @@
       </div>
       <!-- Searchbar-->
       <div class="eui-b-pl-xl middle-body-content">
-        <app-proposal-filter-home
-          class="filter-container"
-          (searchInitiation)="toggleProposalCardVisibility($event)"
-        ></app-proposal-filter-home>
+        <app-searchbox #searchbox
+                       label="{{ 'page.home.search-act' | translate }}"
+                       placeholder="{{ 'page.home.search-act' | translate }}"
+                       class="filter-container"
+                       (searchInitiation)="toggleProposalCardVisibility($event)">
+          <button euiButton euiPrimary routerLink="/workspace">
+            {{ 'page.home.search.button' | translate }}
+          </button>
+        </app-searchbox>
         <app-proposal-home-card
           *ngIf="showProposalCard"
           class="search-card-container"
