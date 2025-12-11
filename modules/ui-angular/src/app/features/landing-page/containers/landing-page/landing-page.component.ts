@@ -59,12 +59,8 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   canCreateDraft = false;
   canCreateMandate = false;
   canCreateProposal = false;
-  canUpload = false;
-  isCNInstance;
-  isNotificationShown$: Observable<boolean>;
   isNotificationShown = true;
   userName: string;
-  userRoles: ApplicationRole[];
   protected readonly homeUrl = document.baseURI;
   public searchTerm: string;
   private destroy$: Subject<any> = new Subject();
@@ -125,22 +121,6 @@ export class LandingPageComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  handleCreate() {
-    this.createProposalService.openProposalCreateDialog(this.userRoles);
-  }
-
-  handleUpload() {
-    this.createProposalService.openProposalUploadDialog();
-  }
-
-  handleCreateMandate() {
-    this.createProposalService.openProposalUploadDialog();
-  }
-
-  handleCreateDraft() {
-    this.createProposalService.openProposalCreateDraftDialog(false);
-  }
-
   handlePagerChange($event: EuiPaginationEvent) {
     this.proposalService.setLimit($event.pageSize);
     this.proposalService.setPage($event.page);
@@ -163,8 +143,6 @@ export class LandingPageComponent implements OnInit, OnDestroy {
       this.canCreateDraft = CN && CAN_UPLOAD;
       this.canCreateMandate = CN;
       this.canCreateProposal = !CN;
-      this.canUpload = CAN_UPLOAD;
-      this.userRoles =  config.user.roles;
     });
   }
 

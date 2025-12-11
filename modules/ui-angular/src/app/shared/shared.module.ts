@@ -45,6 +45,7 @@ import { DynamicDropdownHoverComponent } from '@/shared/components/dynamic-dropd
 import { DynamicDropdownClickComponent } from '@/shared/components/dynamic-dropdown-click/dynamic-dropdown-click.component';
 import { MoveToLeftSideToolbarDirective } from './directives/MoveToLeftSideToolbar.directive';
 import {SearchBoxComponent} from "@/shared/components/searchbox/searchbox.component";
+import {HeroButtonsComponent} from "@/shared/components/hero-buttons/hero-buttons.component";
 
 export const MY_FORMATS = {
   parse: {
@@ -104,7 +105,8 @@ export const MY_FORMATS = {
     NotificationCardContainerComponent,
     NotificationCardComponent,
     NotificationUploadComponent,
-    SearchBoxComponent
+    SearchBoxComponent,
+    HeroButtonsComponent
   ],
   exports: [
     EuiAllModule,
@@ -141,6 +143,7 @@ export const MY_FORMATS = {
     NotificationUploadComponent,
     DynamicDropdownHoverComponent,
     SearchBoxComponent,
+    HeroButtonsComponent,
   ],
   providers: [ProposalService,
     CommonModule,
