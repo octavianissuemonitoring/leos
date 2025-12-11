@@ -232,6 +232,28 @@ public class HazelcastCacheConfig {
         coEditionCache.addEntryListenerConfig(listenerConfig);
 
         config.addMapConfig(coEditionCache);
+        
+        // Update elements broadcast cache
+        MapConfig updateElementsCache = new MapConfig("updateElementsCache");
+        updateElementsCache.setBackupCount(0);
+        updateElementsCache.setTimeToLiveSeconds(5);
+        EntryListenerConfig updateListener = new EntryListenerConfig(
+                "eu.europa.ec.leos.services.dto.coedition.UpdateElementsListener",
+                false, true
+        );
+        updateElementsCache.addEntryListenerConfig(updateListener);
+        config.addMapConfig(updateElementsCache);
+        
+        // Update document broadcast cache
+        MapConfig updateDocumentCache = new MapConfig("updateDocumentCache");
+        updateDocumentCache.setBackupCount(0);
+        updateDocumentCache.setTimeToLiveSeconds(5);
+        EntryListenerConfig updateDocListener = new EntryListenerConfig(
+                "eu.europa.ec.leos.services.dto.coedition.UpdateDocumentListener",
+                false, true
+        );
+        updateDocumentCache.addEntryListenerConfig(updateDocListener);
+        config.addMapConfig(updateDocumentCache);
     }
 
     // Spring Session cache configuration
