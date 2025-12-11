@@ -5,6 +5,7 @@ import { ForbiddenComponent } from './features/error/components/forbidden/forbid
 import { PageNotFoundComponent } from './features/error/components/page-not-found/page-not-found.component';
 import { UnathorizedComponent } from './features/error/components/unathorized/unathorized.component';
 import { DocumentUserGuard } from './shared/guards/document-user.guard';
+import { roleGuard } from './shared/guards/role.guard';
 
 const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },

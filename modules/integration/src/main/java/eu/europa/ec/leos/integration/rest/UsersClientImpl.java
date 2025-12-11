@@ -53,6 +53,9 @@ class UsersClientImpl implements UsersProvider {
     @Value("#{integrationProperties['leos.user.repository.searchbyJobTitle.uri']}")
     private String findByJobTitleUri;
 
+    @Value("#{integrationProperties['leos.user.repository.getEntitiesForUser.uri']}")
+    private String entitiesForUserUri;
+
     @Autowired
     private RestOperations restTemplate;
     
@@ -156,5 +159,21 @@ class UsersClientImpl implements UsersProvider {
         } catch (RestClientException e) {
             throw new RuntimeException("Unable to search for user. Failed calling: " + uri, e);
         }
+    }
+
+    @Override
+    public List<Object> getEntitiesForUser(String userId) {
+        final String uri = repositoryUrl + entitiesForUserUri;
+        Map<String, Object> params = new HashMap<>();
+        params.put("userId", userId);
+        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(uri).uriVariables(params);
+
+        List<Object> results = null;
+        try {
+            results = restTemplate.exchange(builder.toUriString(), HttpMethod.GET, null, new ParameterizedTypeReference<List<Object>>() {}).getBody();
+        } catch (RestClientException e) {
+            throw new RuntimeException("Unable to get entities for user. Failed calling: " + uri, e);
+        }
+        return results;
     }
 }
