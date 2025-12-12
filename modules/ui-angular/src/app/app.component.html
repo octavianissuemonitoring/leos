@@ -47,8 +47,8 @@
             </eui-dropdown-content>
           </eui-dropdown>
         </eui-toolbar-item>
-        <eui-toolbar-item>
-          <eui-dropdown [appMoveToLeftSideToolbar]="'eui-toolbar__left'">
+        <eui-toolbar-item >
+          <eui-dropdown [appMoveToLeftSideToolbar]="'eui-toolbar__left'" [ngStyle]="{'display': hasAnyRole(['ADMIN', 'SUPPORT', 'USER_MANAGER']) ? 'block' : 'none'}">
             <button euiButton euiPrimary class="toolbar-support-btn">
               <eui-icon-svg icon="eui-settings" class="mobile-only"></eui-icon-svg>
               <span euiLabel class="desktop-only">{{
@@ -57,7 +57,7 @@
               <eui-icon-svg icon="eui-chevron-down"></eui-icon-svg>
             </button>
             <eui-dropdown-content class="eui-b-p-l">
-              <li euiDropdownItem (click)="onAdministrationClicked()">
+              <li euiDropdownItem>
                 <a [routerLink]="['/administration']">{{ "page.workspace.toolbar.manage-users-entities" | translate }}</a>
               </li>
             </eui-dropdown-content>

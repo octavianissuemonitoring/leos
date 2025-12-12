@@ -12,26 +12,40 @@
       </app-searchbox>
     </div>
   </div>
-  <div class="row">
-    <div class="col-8">
-      <table class="eui-u-mt-m"
-             euiTable
-             euiTableResponsive
-             [rows]="entities"
-      >
-        <ng-template euiTemplate="header">
-          <tr class="ng-star-inserted">
-            <th>{{ 'page.collection.collaborators.table.td-entity' | translate }}</th>
-            <th>{{ 'page.collection.collaborators.table.td-actions' | translate }}</th>
-          </tr>
-        </ng-template>
-        <ng-template let-row euiTemplate="body">
-          <tr>
-            <td>{{ row.name }}</td>
-            <td><a><eui-icon-svg icon="eui-delete" fillColor="danger-100"></eui-icon-svg></a></td>
-          </tr>
-        </ng-template>
-      </table>
+  <div class="row" >
+    <div class="col-8 ">
+      <div class="table-container">
+        <table class="eui-u-mt-m"
+               euiTable
+               euiTableResponsive
+               [rows]="paginatedItems"
+        >
+          <ng-template euiTemplate="header">
+            <tr class="ng-star-inserted">
+              <th>{{ 'page.collection.collaborators.table.td-entity' | translate }}</th>
+              <th>{{ 'page.collection.collaborators.table.td-actions' | translate }}</th>
+            </tr>
+          </ng-template>
+          <ng-template let-row euiTemplate="body">
+            <tr>
+              <td>{{ row.name }}</td>
+              <td><a><eui-icon-svg icon="eui-delete" fillColor="danger-100"></eui-icon-svg></a></td>
+            </tr>
+          </ng-template>
+        </table>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-8">
+        <eui-paginator
+          [pageSize]="pageSize"
+          [page]="0"
+          [length]="entities.length"
+          [hasPageNumberNavigation]="true"
+          [nbPageNumberNavigation]="5"
+          (pageChange)="onPageChange($event)"><!---->
+        </eui-paginator>
+      </div>
     </div>
   </div>
 </div>
