@@ -49,6 +49,8 @@ const routes: Routes = [
       import('./features/administration-page/administration-page.module').then(
         (m) => m.AdministrationPageModule,
       ),
+    canActivate: [roleGuard],
+    data: { roles: ['ADMIN', 'SUPPORT', 'USER_MANAGER'] },
   },
   {
     matcher: (url) => {

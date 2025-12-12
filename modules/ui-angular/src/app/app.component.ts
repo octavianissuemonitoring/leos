@@ -167,8 +167,6 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   hasAnyRole(roles: string[]): boolean {
-    const hasRole = roles.some(r => this.userInfos.roles.includes(r));
-    console.log('hasRole: ', hasRole);
-    return hasRole;
+    return roles.some(r => this.userInfos.roles.includes(r));
   }
 }
