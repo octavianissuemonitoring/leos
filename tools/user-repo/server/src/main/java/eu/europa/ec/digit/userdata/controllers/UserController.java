@@ -143,6 +143,7 @@ public class UserController {
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/entities/{userId}/all")
+    @Transactional(readOnly = true)
     public Collection<Entity> getAllEntitiesForUser(@PathVariable String userId) {
         User user = getUser(userId);
         final Set<String> roleSet = new HashSet<>(user.getRoles());
@@ -150,7 +151,7 @@ public class UserController {
             return entityRepository.findAll();
         } else if (roleSet.contains("USER_MANAGER")) {
             List<String> userEntityIds = user.getEntities().stream().map(Entity::getId).collect(Collectors.toList());
-            List<Entity> entities = entityRepository.findAllFullPathEntities(userEntityIds).collect(Collectors.toList());
+            Set<Entity> entities = entityRepository.findAllFullPathEntities(userEntityIds).collect(Collectors.toSet());
             entities.addAll(user.getEntities());
             return entities;
         } else {
