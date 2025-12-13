@@ -1,0 +1,67 @@
+<h4><eui-icon-svg icon="people-outline" set="eui" size="m" fillColor="grey-100"></eui-icon-svg>CUSTOM ENTITY INFO</h4>
+
+<ng-container *ngIf="!!selectedEntity">
+  <div class="row">
+    <div euiInputGroup class="input-label-container">
+      <eui-label class="eui-u-mt-s eui-u-mb-xs eui-u-font-xl eui-u-font-bold">
+        {{ 'page.workspace.administration.entity-info.entity' | translate }}
+      </eui-label>
+    </div>
+    <div class="col-7">
+      <input
+        euiInputText
+        id="entityName"
+        [value]="selectedEntity?.name"
+      />
+    </div>
+    <div class="col-3">
+      <button euiButton euiPrimary (click)="editEntity()">
+        {{ 'global.actions.edit' | translate }}
+      </button>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-8 ">
+      <div class="table-container">
+        <table class="eui-u-mt-m"
+               euiTable
+               euiTableResponsive
+               [rows]="users"
+        >
+          <ng-template euiTemplate="header">
+            <tr class="ng-star-inserted">
+              <th>{{ 'page.workspace.administration.entity-info.firstname' | translate }}</th>
+              <th>{{ 'page.workspace.administration.entity-info.lastname' | translate }}</th>
+              <th>{{ 'page.workspace.administration.entity-info.login' | translate }}</th>
+              <th>{{ 'page.workspace.administration.entity-info.creationdate' | translate }}</th>
+              <th>{{ 'global.actions' | translate }}</th>
+            </tr>
+          </ng-template>
+          <ng-template let-row euiTemplate="body">
+            <tr>
+              <td>{{ row.firstName }}</td>
+              <td>{{ row.lastName }}</td>
+              <td>{{ row.login }}</td>
+              <td>-</td>
+              <td><a>
+                <eui-icon-svg icon="eui-ecl-external" set="eui" size="m" fillColor="grey-100"></eui-icon-svg>
+              </a></td>
+            </tr>
+          </ng-template>
+        </table>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-8">
+        <eui-paginator
+          [pageSize]="pageSize"
+          [page]="0"
+          [length]="users.length"
+          [hasPageNumberNavigation]="true"
+          [nbPageNumberNavigation]="5"
+          (pageChange)="onPageChange($event)"><!---->
+        </eui-paginator>
+      </div>
+    </div>
+  </div>
+</ng-container>

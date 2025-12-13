@@ -31,4 +31,6 @@ public interface UsersProvider extends SecurityUserProvider {
     List<UserJSON> searchUsersByJobTitle(String jobTitle);
 
     List<Object> getEntitiesForUser(String userId);
+
+    List<Object> getUsersForEntity(String entityId);
 }

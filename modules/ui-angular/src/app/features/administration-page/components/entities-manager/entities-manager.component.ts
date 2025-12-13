@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {AdministrationService} from "@/shared/services/administration.service";
-import {UserEntity} from "@/shared";
+import {Entity, User, UserEntity} from "@/shared";
 import {EuiPaginationEvent} from "@eui/components/eui-paginator";
 
 @Component({
@@ -10,11 +10,13 @@ import {EuiPaginationEvent} from "@eui/components/eui-paginator";
   providers: [AdministrationService]
 })
 export class EntitiesManagerComponent implements OnInit {
-  public pagination: EuiPaginationEvent;
+  public entityPagination: EuiPaginationEvent;
   protected entities: UserEntity[] =  [];
-  public paginatedItems: any[] = [];
+  public paginatedEntities: any[] = [];
   public pageStart = 0;
   public pageSize = 10;
+  selectedEntity: UserEntity;
+  // selectedEntityUsers: User[];
 
   constructor(private adminService: AdministrationService) {
   }
@@ -22,7 +24,7 @@ export class EntitiesManagerComponent implements OnInit {
   ngOnInit(): void {
     this.adminService.getUserEntities().subscribe(entities => {
       this.entities = entities;
-      this.paginatedItems = entities.slice(this.pageStart, this.pageSize);
+      this.paginatedEntities = entities.slice(this.pageStart, this.pageSize);
     });
   }
 
@@ -31,11 +33,19 @@ export class EntitiesManagerComponent implements OnInit {
   }
 
 
-  public onPageChange(e: EuiPaginationEvent): void {
-    this.pagination = e;
-    this.paginatedItems = this.entities.slice(
+  public onEntityPageChange(e: EuiPaginationEvent): void {
+    this.entityPagination = e;
+    this.paginatedEntities = this.entities.slice(
       (e.page * e.pageSize),                  // Start
       (e.page * e.pageSize ) + e.pageSize,    // End
     );
+  }
+
+  protected onEntitySelect(row: UserEntity) {
+    this.selectedEntity = row;
+  }
+
+  protected editEntity() {
+
   }
 }

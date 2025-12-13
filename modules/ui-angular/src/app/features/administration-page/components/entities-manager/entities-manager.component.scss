@@ -1,6 +1,6 @@
 .table-container {
   width: 100%;
-  height: 350px;
+  height: 250px;
   overflow-y: auto;
 }
 
@@ -8,12 +8,12 @@
   width: 100%;
 }
 
-th:first-child,
-td:first-child {
+.entity th:first-child,
+.entity td:first-child {
   width: 85%;
 }
 
-th:last-child,
-td:last-child {
+.entity th:last-child,
+.entity td:last-child {
   width: 15%;
 }

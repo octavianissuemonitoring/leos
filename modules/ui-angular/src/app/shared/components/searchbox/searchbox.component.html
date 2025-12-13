@@ -1,10 +1,11 @@
 <div class="search-container">
-  <div euiInputGroup class="input-label-container">
+  <div *ngIf="label" euiInputGroup class="input-label-container">
     <eui-label class="eui-u-mt-s eui-u-mb-xs eui-u-font-xl eui-u-font-bold">
       {{ label }}
     </eui-label>
   </div>
   <div class="input-button-layout">
+    <ng-content select="[beforeSearchInput]"></ng-content>
     <div class="eui-input-group-addon">
       <input
         euiInputText
@@ -21,7 +22,7 @@
         <eui-icon-svg icon="eui-search"></eui-icon-svg>
       </button>
     </div>
-    <ng-content></ng-content>
+    <ng-content select="[afterSearchInput]"></ng-content>
 
   </div>
 </div>

@@ -12,7 +12,7 @@
                        placeholder="{{ 'page.home.search-act' | translate }}"
                        class="filter-container"
                        (searchInitiation)="toggleProposalCardVisibility($event)">
-          <button euiButton euiPrimary routerLink="/workspace">
+          <button afterSearchInput euiButton euiPrimary routerLink="/workspace">
             {{ 'page.home.search.button' | translate }}
           </button>
         </app-searchbox>

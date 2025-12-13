@@ -16,7 +16,7 @@ import {SharedModule} from "@/shared/shared.module";
 })
 export class SearchBoxComponent implements OnInit {
   sortOrder = DEFAULT_SORT_ORDER;
-  @Input() label = 'app.search.label';
+  @Input() label: string;
   @Input() placeholder = 'app.search.button';
   @Output() searchInitiation: EventEmitter<string | null> = new EventEmitter();
   searchTerm = '';

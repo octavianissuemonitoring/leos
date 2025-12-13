@@ -86,7 +86,7 @@ public class UserController {
         return userRepository.findByJobTitle(jobTitle).collect(Collectors.toList());
     }
 
-    @RequestMapping(method = RequestMethod.GET, path = "/entities/{org}/users")
+        @RequestMapping(method = RequestMethod.GET, path = "/entities/{org}/users")
     @Transactional(readOnly = true)
     public Collection<User> searchUsersByOrganizationAndKey(
             @PathVariable(value = "org", required = false) String organization,
@@ -142,7 +142,7 @@ public class UserController {
         return entities;
     }
 
-    @RequestMapping(method = RequestMethod.GET, path = "/entities/{userId}/all")
+    @RequestMapping(method = RequestMethod.GET, path = "/users/{userId}/entities")
     @Transactional(readOnly = true)
     public Collection<Entity> getAllEntitiesForUser(@PathVariable String userId) {
         User user = getUser(userId);
@@ -157,5 +157,11 @@ public class UserController {
         } else {
             throw new IllegalStateException("User " + userId + " is not allowed to access entities");
         }
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/entities/{entityId}/entityusers")
+    @Transactional(readOnly = true)
+    public Collection<User> getUsersForEntity(@PathVariable String entityId) {
+        return userRepository.findByEntitiesId(entityId).collect(Collectors.toList());
     }
 }
