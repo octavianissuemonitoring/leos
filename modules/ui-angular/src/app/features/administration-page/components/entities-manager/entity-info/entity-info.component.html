@@ -1,5 +1,11 @@
-<h4><eui-icon-svg icon="people-outline" set="eui" size="m" fillColor="grey-100"></eui-icon-svg>CUSTOM ENTITY INFO</h4>
-
+<div euiInputGroup class="input-label-container">
+  <eui-label class="eui-u-mt-s eui-u-mb-xs eui-u-font-xl eui-u-font-bold">
+    {{ (selectedEntity
+      ? "page.workspace.administration.entity-info.entity-selected-label"
+      : "page.workspace.administration.entity-info.no-entity-selected-label")
+    | translate }}
+  </eui-label>
+</div>
 <ng-container *ngIf="!!selectedEntity">
   <div class="row">
     <div euiInputGroup class="input-label-container">
@@ -11,7 +17,7 @@
       <input
         euiInputText
         id="entityName"
-        [value]="selectedEntity?.name"
+        [value]="selectedEntity.name"
       />
     </div>
     <div class="col-3">
