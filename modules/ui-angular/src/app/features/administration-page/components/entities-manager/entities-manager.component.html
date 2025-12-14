@@ -37,7 +37,8 @@
         </table>
       </div>
     </div>
-    <div class="row">
+    <!-- Pagination disabled for now. Remove *ngIf to re-enable -->
+    <div *ngIf="false" class="row">
       <div class="col-8">
         <eui-paginator
           [pageSize]="pageSize"
@@ -45,13 +46,12 @@
           [length]="entities.length"
           [hasPageNumberNavigation]="true"
           [nbPageNumberNavigation]="5"
-          (pageChange)="onEntityPageChange($event)"><!---->
+          (pageChange)="onPageChange($event)"><!---->
         </eui-paginator>
       </div>
     </div>
   </div>
 
   <!-- Entity Info -->
-
   <app-entity-info [selectedEntity]="selectedEntity"></app-entity-info>
 </div>

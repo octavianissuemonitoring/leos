@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {AdministrationService} from "@/shared/services/administration.service";
-import {Entity, User, UserEntity} from "@/shared";
+import {UserEntity} from "@/shared";
 import {EuiPaginationEvent} from "@eui/components/eui-paginator";
 
 @Component({
@@ -16,7 +16,6 @@ export class EntitiesManagerComponent implements OnInit {
   public pageStart = 0;
   public pageSize = 10;
   selectedEntity: UserEntity;
-  // selectedEntityUsers: User[];
 
   constructor(private adminService: AdministrationService) {
   }
@@ -24,16 +23,29 @@ export class EntitiesManagerComponent implements OnInit {
   ngOnInit(): void {
     this.adminService.getUserEntities().subscribe(entities => {
       this.entities = entities;
-      this.paginatedEntities = entities.slice(this.pageStart, this.pageSize);
+      // TODO: Replace assignment of paginatiedEntities to enable pagination
+      // this.paginatedEntities = entities.slice(this.pageStart, this.pageSize);
+      this.paginatedEntities = entities;
     });
   }
 
   protected search($event: string) {
-
+    const searchTerm = $event?.toLowerCase().trim();
+    if (!searchTerm) {
+      // this.paginatedEntities = this.entities.slice(this.pageStart, this.pageSize);
+      this.paginatedEntities = this.entities;
+    } else {
+      const filteredEntities = this.entities.filter(entity =>
+        entity.organizationName?.toLowerCase().includes(searchTerm)
+      );
+      // TODO: Replace assignment of paginatiedEntities to enable pagination
+      // this.paginatedEntities = filteredEntities.slice(0, this.pageSize);
+      this.paginatedEntities = filteredEntities;
+    }
   }
 
 
-  public onEntityPageChange(e: EuiPaginationEvent): void {
+  public onPageChange(e: EuiPaginationEvent): void {
     this.entityPagination = e;
     this.paginatedEntities = this.entities.slice(
       (e.page * e.pageSize),                  // Start
@@ -46,6 +58,6 @@ export class EntitiesManagerComponent implements OnInit {
   }
 
   protected editEntity() {
-
+    // TODO
   }
 }
