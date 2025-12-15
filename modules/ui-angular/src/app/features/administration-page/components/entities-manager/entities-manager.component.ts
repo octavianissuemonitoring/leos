@@ -32,13 +32,14 @@ export class EntitiesManagerComponent implements OnInit {
   protected search($event: string) {
     const searchTerm = $event?.toLowerCase().trim();
     if (!searchTerm) {
+      // TODO: Replace assignment of paginatedEntities to enable pagination
       // this.paginatedEntities = this.entities.slice(this.pageStart, this.pageSize);
       this.paginatedEntities = this.entities;
     } else {
       const filteredEntities = this.entities.filter(entity =>
-        entity.organizationName?.toLowerCase().includes(searchTerm)
+        entity.name?.toLowerCase().includes(searchTerm)
       );
-      // TODO: Replace assignment of paginatiedEntities to enable pagination
+      // TODO: Replace assignment of paginatedEntities to enable pagination
       // this.paginatedEntities = filteredEntities.slice(0, this.pageSize);
       this.paginatedEntities = filteredEntities;
     }
