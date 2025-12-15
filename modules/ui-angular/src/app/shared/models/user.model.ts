@@ -13,6 +13,7 @@ export interface User {
   defaultEntity: UserEntity | null;
   lang: string;
   greffeUser: boolean | null;
+  dateCreated: Date;
 }
 
 export interface UserEntity {

@@ -39,15 +39,12 @@ export class EntityInfoComponent {
   }
 
   protected entities: UserEntity[] =  [];
-
   public pageStart = 0;
   public pageSize = 10;
   public paginatedUsers: any[] = [];
 
-
   constructor(private adminService: AdministrationService) {
   }
-
 
   public onPageChange(e: EuiPaginationEvent): void {
     this.pagination = e;
@@ -56,12 +53,6 @@ export class EntityInfoComponent {
       (e.page * e.pageSize ) + e.pageSize,    // End
     );
   }
-
-
-
-
-
-
 
   protected editEntity() {
     // TODO

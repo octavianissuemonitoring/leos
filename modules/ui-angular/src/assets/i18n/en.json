@@ -138,6 +138,7 @@
   "page.workspace.administration.entity-info.lastname": "Last name",
   "page.workspace.administration.entity-info.login": "User login",
   "page.workspace.administration.entity-info.creationdate": "Creation date",
+  "page.workspace.administration.entity-info.no-user": "No users found",
   "page.workspace.administration.groups": "Groups",
   "page.collection.breadcrumb-title": "Act Viewer",
   "page.collection.permision-error": "You do not have permission to access the requested act.",

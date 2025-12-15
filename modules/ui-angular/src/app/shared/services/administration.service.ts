@@ -16,7 +16,7 @@ export class AdministrationService {
 
   getEntityUsers(entityId: string) {
     return this.httpClient.get<User[]>(
-      `${apiBaseUrl}/secured/administration//entities/${entityId}/users`,
+      `${apiBaseUrl}/secured/administration/entities/${entityId}/users`,
     );
   }
 }

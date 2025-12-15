@@ -15,6 +15,7 @@
     </div>
     <div class="col-7">
       <input
+        readonly
         euiInputText
         id="entityName"
         [value]="selectedEntity.name"
@@ -28,11 +29,14 @@
   </div>
   <div class="row">
     <div class="col-8 ">
-      <div class="table-container">
+      <eui-label *ngIf="!paginatedUsers?.length" class="eui-u-mt-s eui-u-mb-xs eui-u-font-xl eui-u-font-bold">
+        {{ 'page.workspace.administration.entity-info.no-user' | translate }}
+      </eui-label>
+      <div *ngIf="paginatedUsers?.length" class="table-container">
         <table class="eui-u-mt-m"
                euiTable
                euiTableResponsive
-               [rows]="users"
+               [rows]="paginatedUsers"
         >
           <ng-template euiTemplate="header">
             <tr class="ng-star-inserted">
@@ -48,7 +52,7 @@
               <td>{{ row.firstName }}</td>
               <td>{{ row.lastName }}</td>
               <td>{{ row.login }}</td>
-              <td>-</td>
+              <td>{{ row.dateCreated | date }}</td>
               <td><a>
                 <eui-icon-svg icon="eui-ecl-external" set="eui" size="m" fillColor="grey-100"></eui-icon-svg>
               </a></td>
@@ -57,7 +61,7 @@
         </table>
       </div>
     </div>
-    <div class="row">
+    <div *ngIf="paginatedUsers?.length" class="row">
       <div class="col-8">
         <eui-paginator
           [pageSize]="pageSize"
@@ -65,7 +69,7 @@
           [length]="users.length"
           [hasPageNumberNavigation]="true"
           [nbPageNumberNavigation]="5"
-          (pageChange)="onPageChange($event)"><!---->
+          (pageChange)="onPageChange($event)">
         </eui-paginator>
       </div>
     </div>
