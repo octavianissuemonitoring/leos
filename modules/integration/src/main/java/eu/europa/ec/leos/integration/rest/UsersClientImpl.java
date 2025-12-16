@@ -175,7 +175,7 @@ class UsersClientImpl implements UsersProvider {
             return restTemplate.exchange(builder.toUriString(), HttpMethod.GET, null,
                     new ParameterizedTypeReference<List<Object>>() {}).getBody();
         } catch (RestClientException e) {
-            throw new RuntimeException("Unable to get entities for user. Failed calling: " + uri, e);
+            throw new RuntimeException("Unable to get entities for user" + userId + ". Failed calling: " + uri, e);
         }
     }
 
@@ -189,7 +189,7 @@ class UsersClientImpl implements UsersProvider {
             return restTemplate.exchange(builder.toUriString(), HttpMethod.GET, null,
                     new ParameterizedTypeReference<List<Object>>() {}).getBody();
         } catch (RestClientException e) {
-            throw new RuntimeException("Unable to get entities for user. Failed calling: " + uri, e);
+            throw new RuntimeException("Unable to get users for entity" + entityId + ". Failed calling: " + uri, e);
         }
     }
 }
