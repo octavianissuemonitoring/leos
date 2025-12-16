@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {AdministrationService} from "@/shared/services/administration.service";
-import {UserEntity} from "@/shared";
+import {Entity} from "@/shared";
 import {EuiPaginationEvent} from "@eui/components/eui-paginator";
 
 @Component({
@@ -11,11 +11,11 @@ import {EuiPaginationEvent} from "@eui/components/eui-paginator";
 })
 export class EntitiesManagerComponent implements OnInit {
   public entityPagination: EuiPaginationEvent;
-  protected entities: UserEntity[] =  [];
+  protected entities: Entity[] =  [];
   public paginatedEntities: any[] = [];
   public pageStart = 0;
   public pageSize = 10;
-  selectedEntity: UserEntity;
+  selectedEntity: Entity;
 
   constructor(private adminService: AdministrationService) {
   }
@@ -54,7 +54,7 @@ export class EntitiesManagerComponent implements OnInit {
     );
   }
 
-  protected onEntitySelect(row: UserEntity) {
+  protected onEntitySelect(row: Entity) {
     this.selectedEntity = row;
   }
 

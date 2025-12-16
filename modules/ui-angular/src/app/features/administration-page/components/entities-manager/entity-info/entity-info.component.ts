@@ -1,5 +1,5 @@
 import {Component, Input} from '@angular/core';
-import {User, UserEntity} from "@/shared";
+import {Entity, User} from "@/shared";
 import {EuiPaginationEvent} from "@eui/components/eui-paginator";
 import {EuiButtonModule} from "@eui/components/eui-button";
 import {SharedModule} from "@/shared/shared.module";
@@ -24,8 +24,8 @@ export class EntityInfoComponent {
   @Input() users: User[] = [];
   public pagination: EuiPaginationEvent;
 
-  private _selectedEntity: UserEntity;
-  @Input() set selectedEntity(value: UserEntity) {
+  private _selectedEntity: Entity;
+  @Input() set selectedEntity(value: Entity) {
     this._selectedEntity = value;
     if (!!value) {
       this.adminService.getEntityUsers(value.id).subscribe(users => {
@@ -34,11 +34,11 @@ export class EntityInfoComponent {
       })
     }
   }
-  get selectedEntity(): UserEntity {
+  get selectedEntity(): Entity {
     return this._selectedEntity;
   }
 
-  protected entities: UserEntity[] =  [];
+  protected entities: Entity[] =  [];
   public pageStart = 0;
   public pageSize = 10;
   public paginatedUsers: any[] = [];
