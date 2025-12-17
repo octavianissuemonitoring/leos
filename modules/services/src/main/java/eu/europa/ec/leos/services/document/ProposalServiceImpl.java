@@ -60,6 +60,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -201,6 +202,15 @@ public abstract class ProposalServiceImpl implements ProposalService {
         }
     }
 
+    @Override
+    public Proposal populateProposalMetadataFromXml(Proposal proposal) {
+        Map<String, String> detailsMetadata = xmlNodeProcessor.getValuesFromXml(proposal.getContent().get().getSource().getBytes(),
+                new String[]{XmlNodeConfigProcessor.PROPOSAL_DOC_COLLECTION},
+                xmlNodeConfigProcessor.getConfig(LeosCategory.PROPOSAL));
+        proposal.getMetadata().get().setDocumentCollectionName(detailsMetadata.get(XmlNodeConfigProcessor.PROPOSAL_DOC_COLLECTION));
+        return proposal;
+    }
+
     protected byte[] updateDataInXml(final byte[] content, ProposalMetadata dataObject) {
         byte[] updatedBytes = xmlNodeProcessor.setValuesInXml(content, createValueMap(dataObject), xmlNodeConfigProcessor.getConfig(dataObject.getCategory()));
         return xmlContentProcessor.doXMLPostProcessingWithInternalRefs(updatedBytes);
@@ -230,6 +240,7 @@ public abstract class ProposalServiceImpl implements ProposalService {
         LOG.trace("Added component in Proposal ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
         trackChangesContext.setTrackChangesEnabled(proposal.isTrackChangesEnabled());
         return proposal;
+
     }
 
     @Override
@@ -374,8 +385,7 @@ public abstract class ProposalServiceImpl implements ProposalService {
         byte[] xmlContent = proposal.getContent().get().getSource().getBytes();
 
         String xPath = xPathCatalog.getXPathCPMilestoneRefByNameAndVersionAttr(legDocumentName, docVersion);
-        Document document = createXercesDocument(xmlContent);
-        Node node = XercesUtils.getFirstElementByXPath(document, xPath);
+        Node node = xmlContentProcessor.getElementByXpath(xmlContent, xPath);
 
         if (node != null) {
             List<Node> clonedList = getChildren(node, CLONED_PROPOSAL_REF);

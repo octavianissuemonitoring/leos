@@ -47,6 +47,7 @@ import eu.europa.ec.leos.services.document.ContributionService;
 import eu.europa.ec.leos.services.document.DocumentContentService;
 import eu.europa.ec.leos.services.document.FinancialStatementService;
 import eu.europa.ec.leos.services.document.ProposalService;
+import eu.europa.ec.leos.services.document.AnnexService;
 import eu.europa.ec.leos.services.document.util.DocumentViewService;
 import eu.europa.ec.leos.services.dto.document.SpecificDocumentInformationDTO;
 import eu.europa.ec.leos.services.dto.request.ApplyContributionsRequest;
@@ -69,6 +70,8 @@ import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.structure.StructureContext;
 import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
 import eu.europa.ec.leos.services.support.LeosXercesUtils;
+import eu.europa.ec.leos.services.support.MergeUtils;
+import eu.europa.ec.leos.services.support.XPathCatalog;
 import eu.europa.ec.leos.services.support.XercesUtils;
 import eu.europa.ec.leos.services.support.url.CollectionIdsAndUrlsHolder;
 import eu.europa.ec.leos.services.support.url.CollectionUrlBuilder;
@@ -86,6 +89,9 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.w3c.dom.Document;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+import org.w3c.dom.Text;
 
 import javax.inject.Provider;
 import java.io.File;
@@ -102,11 +108,16 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 import static eu.europa.ec.leos.domain.repository.LeosCategory.STAT_DIGIT_FINANC_LEGIS;
 import static eu.europa.ec.leos.services.support.XmlHelper.UTF_8;
 import static eu.europa.ec.leos.services.support.XmlHelper.XML_DOC_EXT;
 import static eu.europa.ec.leos.services.support.XmlHelper.validateBasePath;
+import static eu.europa.ec.leos.services.support.XmlHelper.LEOS_TC_INSERT_ELEMENT_NAME;
+import static eu.europa.ec.leos.services.support.XmlHelper.MAIN_BODY;
+import static eu.europa.ec.leos.services.support.XmlHelper.BLOCK;
+import static eu.europa.ec.leos.services.support.XmlHelper.removeEnclosingTags;
 
 @Service
 public class ContributionApiServiceImpl implements ContributionApiService {
@@ -145,6 +156,7 @@ public class ContributionApiServiceImpl implements ContributionApiService {
     private final RepositoryPropertiesMapper repositoryPropertiesMapper;
     private final DocumentLanguageContext documentLanguageContext;
     private final Provider<CollectionContextService> proposalContextProvider;
+    private final AnnexService annexService;
 
     @Value("${leos.clone.originRef}")
     private String cloneOriginRef;
@@ -175,7 +187,8 @@ public class ContributionApiServiceImpl implements ContributionApiService {
                                       ProposalConverterService proposalConverterService,
                                       BillService billService,
                                       Provider<BillContextService> billContextProvider,
-                                      ArchiveService archiveService, CollectionUrlBuilder urlBuilder, Provider<CollectionContextService> proposalContextProvider) {
+                                      ArchiveService archiveService, CollectionUrlBuilder urlBuilder, Provider<CollectionContextService> proposalContextProvider,
+                                      AnnexService annexService) {
         this.createCollectionService = createCollectionService;
         this.cloneContext = cloneContext;
         this.proposalService = proposalService;
@@ -208,6 +221,7 @@ public class ContributionApiServiceImpl implements ContributionApiService {
         this.archiveService = archiveService;
         this.urlBuilder = urlBuilder;
         this.proposalContextProvider = proposalContextProvider;
+        this.annexService = annexService;
     }
 
     private XmlDocument findDocumentByRef(String docRef) throws NotFoundException {
@@ -232,8 +246,8 @@ public class ContributionApiServiceImpl implements ContributionApiService {
             File content = new File(legDocumentName);
             writeContentToFile(legDocument, content);
             userService.switchUser(user.getLogin());
-            createCollectionResult = createCollectionService.cloneCollection(content, cloneOriginRef, user.getLogin(),
-                    user.getDefaultEntity().getName());
+            String userDefaultEntity = user.getDefaultEntity() != null ? user.getDefaultEntity().getOrganizationName() : "";
+            createCollectionResult = createCollectionService.cloneCollection(content, cloneOriginRef, user.getLogin(), userDefaultEntity);
             if (createCollectionResult != null && createCollectionResult.getError() != null) {
                 LOG.error("Error Occurred while cloning proposal from the Leg file: " + createCollectionResult.getError().getMessage());
             }
@@ -401,6 +415,9 @@ public class ContributionApiServiceImpl implements ContributionApiService {
                         this.messageHelper.getMessage("contribution.merge.operation.message"),
                         XmlDocument.class
                 );
+                if(document.getCategory().equals(LeosCategory.ANNEX)) {
+                    document = updateAnnexTitle(document, mergeActions, xmlContent);
+                }
             }
         }
         if (request.isAcceptAllContributions() && Objects.nonNull(contribution)) {
@@ -408,6 +425,44 @@ public class ContributionApiServiceImpl implements ContributionApiService {
         }
         mergeResult.setMergedContent(document.getContent().get().getSource().getBytes());
         return mergeResult;
+    }
+
+    private XmlDocument updateAnnexTitle(XmlDocument document, List<MergeActionVO> mergeActions, byte[] xmlContent) {
+        Optional<String> elementIds = mergeActions.stream()
+                .filter(vo -> BLOCK.equals(vo.getElementTagName()))
+                .map(MergeActionVO::getElementId)
+                .collect(Collectors.toList()).stream().findFirst();
+        if(elementIds.isPresent()) {
+            String elementId = elementIds.get();
+            Document doc = XercesUtils.createXercesDocument(xmlContent);
+            Node block = XercesUtils.getElementByNameAndId(doc, BLOCK, elementId);
+            if (block != null) {
+                String newTitle = removeEnclosingTags(XercesUtils.nodeToString(block));
+                newTitle = transformInsToDelAndConcat(newTitle);
+                Annex annex = (Annex) document;
+                AnnexMetadata metadata = annex.getMetadata().getOrError(() -> "Annex metadata not found!");
+                AnnexMetadata updatedMetadata = metadata.builder().withTitle(newTitle).build();
+                document = annexService.updateAnnex(annex, updatedMetadata, VersionType.MINOR, messageHelper.getMessage("contribution.merge.operation.message"), false);
+            }
+        }
+        return document;
+    }
+
+    private static String transformInsToDelAndConcat(String originalXml) {
+        // Check if the string starts with <ins and ends with </ins> using regex
+        if (!originalXml.matches("^<ins.*?</ins>\\s*$")) {
+            return originalXml; // Return unchanged if condition not met
+        }
+        String inputXml = originalXml;
+        // Remove xml:id attribute using regex (assumes double quotes)
+        inputXml = inputXml.replaceAll(" xml:id=\"[^\"]*\"", "");
+        // Change opening tag using regex
+        inputXml = inputXml.replaceAll("^<ins\\s+", "<del ");
+        // Change closing tag using regex
+        inputXml = inputXml.replaceAll("</ins>\\s*$", "</del>");
+        // Replace content using regex: everything between > and </del>, trimming whitespace
+        inputXml = inputXml.replaceAll(">\\s*[^<]*?\\s*</del>", ">Annex</del>");
+        return new StringBuilder(inputXml).append(originalXml).toString();
     }
 
     @Override
@@ -623,6 +678,43 @@ public class ContributionApiServiceImpl implements ContributionApiService {
         milestoneService.updateMilestone(legDocument.getMilestoneRef(), legDocument.getId(), updatedDocuments);
     }
 
+    private void removeTrackChangesFromDoc(DocumentVO annexVO) {
+        Node xmlDocNode = XercesUtils.createXercesDocument(annexVO.getSource());
+        NodeList bodyNodes = XercesUtils.getElementsByXPath(xmlDocNode, XPathCatalog.getXPathElement(MAIN_BODY));
+        if (bodyNodes != null && bodyNodes.getLength() > 0) {
+            Node mainBody = bodyNodes.item(0);
+            removeTrackChanges(mainBody);
+            annexVO.setSource(XercesUtils.nodeToByteArray(xmlDocNode));
+        }
+    }
+    private void removeTrackChanges(Node node) {
+        MergeUtils.removeTrackChangesAttributes(node, false);
+        List<Node> children = XercesUtils.getChildren(node);
+
+        // This loop now includes the logic to handle <ins> elements.
+        for (Node child : children) {
+            // --- START: New logic to flatten <ins> nodes
+            if (child.getNodeType() == Node.ELEMENT_NODE) {
+                // Check if the element is an <ins> tag.
+                if (LEOS_TC_INSERT_ELEMENT_NAME.equals(child.getNodeName())) {
+                    Node parent = child.getParentNode();
+                    String textContent = child.getTextContent();
+                    if (textContent != null && !textContent.trim().isEmpty()) {
+                        // Create a new text node with the content.
+                        Text newTextNode = parent.getOwnerDocument().createTextNode(textContent);
+                        // Insert the new text node before the <ins> element.
+                        parent.insertBefore(newTextNode, child);
+                    }
+                    // Remove the original <ins> element.
+                    parent.removeChild(child);
+                } else {
+                    // The original recursive call, which now only happens for children that are not <ins> elements.
+                    removeTrackChanges(child);
+                }
+            }
+       }
+    }
+
     @Override
     public void handleMilestoneAccept(String proposalRef, String legFileName, Boolean isAdded, String docRef, LeosCategory category) throws IOException {
         LeosPackage leosClonedPackage = packageService.findPackageByDocumentRef(proposalRef, Proposal.class);
@@ -649,6 +741,7 @@ public class ContributionApiServiceImpl implements ContributionApiService {
             Proposal proposal = this.proposalService.findProposalByPackagePath(leosPackage.getPath());
             if (isAdded) {
                 DocumentVO annexVO = proposalConverterService.createDocument(docName, docFile, true);
+                removeTrackChangesFromDoc(annexVO);
                 annexVO.getMetadata().setIndex(null);
                 BillMetadata metadata = bill.getMetadata().getOrError(() -> "Bill metadata is required!");
                 BillContextService billContext = billContextProvider.get();

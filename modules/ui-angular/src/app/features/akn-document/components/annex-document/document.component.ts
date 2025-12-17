@@ -14,7 +14,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import {BehaviorSubject, combineLatest, Subject, takeUntil} from 'rxjs';
+import {BehaviorSubject, combineLatest, Subject, take, takeUntil} from 'rxjs';
 
 import { CKEditorService } from '@/features/akn-document/services/ckeditor.service';
 import { TrackChangesActionsService } from '@/features/akn-document/services/track-changes-actions.service';
@@ -31,6 +31,8 @@ import {ContributionVO} from "@/shared/models/contribution-vo.model";
 import {MOVE_PREFIX, REVISION_PREFIX} from "@/shared/constants/fork-merge.constants";
 import {LoadingService} from "@/shared/services/loading.service";
 import {CoEditionUpdate} from "@/shared/models/coEditionVO.model";
+import {getUserDetails, UserDetails} from "@eui/base";
+import {Store} from "@ngrx/store";
 
 const MAIN_CONTAINER_WIDTH = 500.6;
 
@@ -61,6 +63,7 @@ export class DocumentComponent
   paddingLeft: string;
   zoomLevel: number;
   docUpdating = false;
+  user: UserDetails;
   private bookmarkMutationObserver?: MutationObserver;
   private destroy$: Subject<any> = new Subject();
   private isCNInstance = false;
@@ -80,6 +83,7 @@ export class DocumentComponent
     private milestoneService: ProposalMilestonesService,
     private domSanitizer: DomSanitizer,
     private loadingService: LoadingService,
+    private store: Store<any>
   ) {
     this.waitUntil = (condition) => {
       return new Promise<void>((resolve, reject) => {
@@ -119,6 +123,11 @@ export class DocumentComponent
           this.changeDetectorRef.markForCheck();
         }
       });
+
+    this.store
+      .select(getUserDetails)
+      .pipe(take(1))
+      .subscribe((state) => (this.user = state));
   }
 
   ngOnDestroy(): void {
@@ -219,6 +228,11 @@ export class DocumentComponent
               this.tableOfContentService.reload();
               this.ckeditorService.refreshStateSpecificConnectors();
             } else {
+
+              if (coEditionUpdate.user.login !== this.user.login){
+                this.tableOfContentService.showRefreshWarning();
+              }
+
               const ckeditorsOpen = this.document.querySelectorAll('.cke_editable');
               if (!ckeditorsOpen || ckeditorsOpen.length === 0) {
                 this.documentService.reloadDocument();
@@ -424,17 +438,21 @@ export class DocumentComponent
       if (!elementInEditor) {
         this.reloadElements(data);
       } else if (data.isClosing && !data.isSaved) {
-        if (this.shouldReloadDocument(data)) {
+        if (this.shouldReloadDocument(data) || this.documentService.isToRestoreOrToRemoveData ) {
           this.documentService.reloadDocument();
+          this.documentService.isToRestoreOrToRemoveData = false;
         } else {
           this.reloadElements(data)
         }
       } else if (this.coEditionWSService.presenterId !== data.presenterId) {
         this.documentService.isReloadRequired = true;
+      } else if(this.isToRestoreOrToRemoveData(data)){
+        this.documentService.isToRestoreOrToRemoveData = true;
       }
     } else {
-      if (this.shouldReloadDocument(data)) {
+      if (this.shouldReloadDocument(data) || this.documentService.isToRestoreOrToRemoveData) {
         this.documentService.reloadDocument();
+        this.documentService.isToRestoreOrToRemoveData = false;
       } else {
         this.reloadElements(data);
       }
@@ -451,9 +469,27 @@ export class DocumentComponent
     elementType: string;
     elementFragment: string;
     alternateElementId: string;
+    documentRef: string;
   }) {
     return this.isCNInstance || this.authorialNotesUpdated(data) || this.isElementDepthUpdated(data) ||
-      this.isSplitParagraphs(data) || this.isAlternateArticle(data) || this.isMovedElement(data);
+      this.isSplitParagraphs(data) || this.isAlternateArticle(data) || this.isMovedElement(data)
+      || this.isAnnexParagraphUpdated(data) || this.isToRestoreOrToRemoveData(data);
+  }
+
+  private isToRestoreOrToRemoveData(data: {
+    elementId: string;
+    elementType: string;
+    elementFragment: string;
+  }) {
+    return ['leos:id-to-be-restored', 'leos:id-to-be-removed'].some(attr => data.elementFragment.includes(attr));
+  }
+
+  private isAnnexParagraphUpdated(data: {
+    elementId: string;
+    elementType: string;
+    documentRef: string;
+  }) {
+    return this.docUpdating && data.elementType === 'paragraph' && data.documentRef.startsWith('ANNEX');
   }
 
   private isMovedElement(data: {

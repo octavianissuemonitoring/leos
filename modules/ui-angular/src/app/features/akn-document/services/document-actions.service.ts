@@ -308,7 +308,9 @@ export abstract class DocumentActionsService {
           actionFn: () => this.handleOpenEditor(() => { this.openSaveDocumentVersionDialog() }),
           euiStyle: 'secondary',
           euiSize: 's',
-          label: 'Save',
+          label: this.translateService.instant(
+            'page.editor.actions-dropdown.save',
+          ),
           icon: 'save',
           svgType: 'default',
           type: IRibbonToolbarType.BUTTON,
@@ -436,7 +438,7 @@ export abstract class DocumentActionsService {
           euiStyle: 'secondary',
           euiSize: 's',
           icon: 'search',
-          disabled: this.isEditorOpen,
+          disabled: this.documentService.isEditorOpen$,
           // todo move search on it's own service ... requirs refactoring fro @kostas_kontos
           actionFn: () => this.documentService.toggleSearchPane(),
         },
@@ -516,10 +518,13 @@ export abstract class DocumentActionsService {
             'page.editor.actions-dropdown.enable-track-changes',
           ),
           isSlider: true,
-          disabled:
-            !this.permissions.includes('CAN_ACTIVATE_TRACK_CHANGES') ||
-            this.isEditorOpen ||
-            this.isClonedProposal(),
+          disabled: combineLatest([
+            of(!this.permissions.includes('CAN_ACTIVATE_TRACK_CHANGES')),
+            this.documentService.isEditorOpen$,
+            of(this.isClonedProposal())
+          ]).pipe(
+            map(([noPermission, isEditorOpen, isClonedProposal]) => noPermission || isEditorOpen || isClonedProposal)
+          ),
           value: this.isTrackChangesEnabled,
           actionFn: () => this.toggleTrackChangesEnabled(),
         },
@@ -984,7 +989,10 @@ export abstract class DocumentActionsService {
         title: this.translateService.instant('page.editor.open.editor.dialog.title'),
         content: this.translateService.instant('page.editor.open.editor.dialog.body'),
         acceptLabel: this.translateService.instant('global.actions.confirm'),
-        accept: () => { performAction.next(true); },
+        accept: () => {
+          this.ckEditorService.saveWithConfirmation();
+          performAction.next(true);
+        },
         dismiss: () => { performAction.next(false); },
         close: () => { performAction.next(false); }
       });
@@ -1045,7 +1053,10 @@ export abstract class DocumentActionsService {
   private saveVersionAction(form: FormGroup) {
     this.documentService
       .saveVersion(this.getNewVersionData(form))
-      .subscribe(() => this.documentService.reloadDocument());
+      .subscribe(() => {
+        this.documentService.reloadDocument();
+        this.documentService.updateVersionsData();
+      });
   }
 
   private confirmAnnexStructureChange() {

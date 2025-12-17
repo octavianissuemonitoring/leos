@@ -24,6 +24,7 @@ import { getInstanceType, isNodeLastElement } from '@/shared/utils/toc.utils';
 
 import { apiBaseUrl } from '../../../../config';
 import { TableOfContentService } from './table-of-content.service';
+import {AUTONOMOUS_ACT_DOC_COLLECTION} from "@/shared/constants";
 
 export type LeosEditorConnectorState = LeosJavaScriptExtensionState & {
   // No connector specific state
@@ -71,6 +72,7 @@ export class LeosEditorConnector extends AbstractJavaScriptComponent<LeosEditorC
   receiveToc?: (tocWrapper: any) => void;
   receiveRefLabel?: (references: any, documentRef: any) => void;
   closeElement?: () => void;
+  saveElementWithConfirmation?: () => void;
 
   public isCNInstance;
 
@@ -352,6 +354,9 @@ export class LeosEditorConnector extends AbstractJavaScriptComponent<LeosEditorC
         localStorage.setItem(elemData.elementId, elemData.elementFragment);
       }
 
+      this.documentService.isToRestoreOrToRemoveData ||=
+        ['leos:id-to-be-restored', 'leos:id-to-be-removed'].some(attr => elemData.elementFragment.includes(attr));
+
       this.saveDocumentElement(
         this.documentService.documentRef,
         elemData.elementId,
@@ -427,19 +432,18 @@ export class LeosEditorConnector extends AbstractJavaScriptComponent<LeosEditorC
     }
     this.setEditorOpenState('CLOSE');
     this.documentService.setIsEditorOpen(false);
-    if (this.isElementSaved) {
-      this.documentService.updateElementContent({
-        documentRef: this.documentService.documentRef,
-        elementId: elemData.elementId,
-        elementType: elemData.elementType,
-        elementFragment: elemData.elementFragment,
-        isClosing: true,
-        isSaved: true
-      });
-      if (!this.isSaveAndClose) {
-        this.coEditionService.sendUpdateDocumentEvent(this.documentService.documentRef, elemData.elementId, elemData.elementType, elemData.elementFragment);
-      }
+    this.documentService.updateElementContent({
+      documentRef: this.documentService.documentRef,
+      elementId: elemData.elementId,
+      elementType: elemData.elementType,
+      elementFragment: elemData.elementFragment,
+      isClosing: true,
+      isSaved: this.isElementSaved
+    });
+    if (!this.isSaveAndClose) {
+      this.coEditionService.sendUpdateDocumentEvent(this.documentService.documentRef, elemData.elementId, elemData.elementType, elemData.elementFragment);
     }
+
     if (this.elementToEditAfterClose && this.elementToEditAfterClose !== null) {
       this.editElementAction({
         action: 'edit',
@@ -451,8 +455,9 @@ export class LeosEditorConnector extends AbstractJavaScriptComponent<LeosEditorC
       });
     } else if (this.documentService.isReloadRequired) {
       // When updates have been done on the same edited element by another user, if saved, other changes are screwed up.
-      if (!this.isSaveAndClose) {
+      if (!this.isSaveAndClose || this.documentService.isToRestoreOrToRemoveData) {
         this.documentService.reloadDocument();
+        this.documentService.isToRestoreOrToRemoveData = false;
       }
       this.documentService.isReloadRequired = false;
     }
@@ -471,6 +476,7 @@ export class LeosEditorConnector extends AbstractJavaScriptComponent<LeosEditorC
       this.tableOfContentService.getCurrentToc(),
       elementId,
     );
+    const documentCollectionName = this.documentService.getDocumentCollectionName();
 
     const confirmDeletion = () => {
       const documentRef = this.documentService.documentRef;
@@ -521,8 +527,9 @@ export class LeosEditorConnector extends AbstractJavaScriptComponent<LeosEditorC
           },
         });
       }
-    } else if (differentMessageForLast && ((this.isCNInstance && isLastElement && ['recital', 'citation', 'body'].includes(elementType)) ||
-      (!this.isCNInstance && isLastElement))) {
+    } else if (differentMessageForLast && !(documentCollectionName === AUTONOMOUS_ACT_DOC_COLLECTION && elementType === 'recital')
+      && ((this.isCNInstance && isLastElement && ['recital', 'citation', 'body'].includes(elementType))
+        || (!this.isCNInstance && isLastElement))) {
       this.dialogService.openDialog({
         title: this.translateService.instant(
           'page.editor.last-element-delete-confirmation.title',

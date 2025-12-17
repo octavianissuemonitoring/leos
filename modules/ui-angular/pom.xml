@@ -22,7 +22,7 @@
     <parent>
         <groupId>eu.europa.ec.leos.pilot</groupId>
         <artifactId>leos-modules</artifactId>
-        <version>5.2.4.3</version>
+        <version>5.3.0</version>
     </parent>
 
     <artifactId>leos-ui-angular</artifactId>
@@ -33,7 +33,7 @@
 
     <properties>
         <sonar.sources>src/app</sonar.sources>
-        <nodejs.version>v18.18.2</nodejs.version>
+        <nodejs.version>v20.19.1</nodejs.version>
         <mvn.frontend.plugin.version>1.11.2</mvn.frontend.plugin.version>
         <mvn.frontend.plugin.execution.phase>generate-resources</mvn.frontend.plugin.execution.phase>
         <npm.build.command>run build-prod-skip-test</npm.build.command>
@@ -45,10 +45,59 @@
         -->
         <_CSDR.skipTest>:</_CSDR.skipTest>
         <_CSDR.skipLint>:</_CSDR.skipLint>
+        <resourcesOutputDirectory>META-INF/resources</resourcesOutputDirectory>
     </properties>
 
     <build>
         <plugins>
+<!--            <plugin>-->
+<!--                <groupId>nl.geodienstencentrum.maven</groupId>-->
+<!--                <artifactId>sass-maven-plugin</artifactId>-->
+<!--                <version>${sass-maven-plugin.version}</version>-->
+<!--                <executions>-->
+<!--                    <execution>-->
+<!--                        <goals>-->
+<!--                            <goal>update-stylesheets</goal>-->
+<!--                        </goals>-->
+<!--                    </execution>-->
+<!--                </executions>-->
+<!--                <configuration>-->
+<!--                    <sassOptions>-->
+<!--                        <always_update>true</always_update>-->
+<!--                        <style>:expanded</style>-->
+<!--                        <sourcemap>:none</sourcemap>-->
+<!--                    </sassOptions>-->
+<!--                    <sassSourceDirectory>${basedir}/src/assets/scss</sassSourceDirectory>-->
+<!--                    <destination>${basedir}/src/assets/css</destination>-->
+<!--                </configuration>-->
+<!--            </plugin>-->
+            <plugin>
+                <groupId>io.github.cleydyr</groupId>
+                <artifactId>dart-sass-maven-plugin</artifactId>
+                <version>1.5.0</version>
+                <configuration>
+                    <cachedFilesDirectory>${project.basedir}/src/assets/dart-sass-cache</cachedFilesDirectory>
+                    <inputFolder>${basedir}/src/assets/scss</inputFolder>
+                    <outputFolder>${basedir}/src/assets/css</outputFolder>
+                    <style>EXPANDED</style>
+                    <version>1.89.2</version>
+                </configuration>
+                <executions>
+                    <execution>
+                        <configuration>
+                            <cachedFilesDirectory>${project.basedir}/src/assets/dart-sass-cache</cachedFilesDirectory>
+                            <inputFolder>${basedir}/src/assets/scss</inputFolder>
+                            <outputFolder>${basedir}/src/assets/css</outputFolder>
+                            <style>EXPANDED</style>
+                            <version>1.89.2</version>
+                        </configuration>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>compile-sass</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
             <!-- clean the dist directory used by Angular -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -132,6 +181,10 @@
             <resource>
                 <directory>dist</directory>
                 <targetPath>ui</targetPath>
+            </resource>
+            <resource>
+                <directory>src/assets/css</directory>
+                <targetPath>${resourcesOutputDirectory}/assets/css</targetPath>
             </resource>
         </resources>
     </build>

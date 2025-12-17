@@ -52,6 +52,7 @@ import eu.europa.ec.leos.services.export.ExportOptions;
 import eu.europa.ec.leos.services.export.ExportVersions;
 import eu.europa.ec.leos.services.export.LegPackage;
 import eu.europa.ec.leos.services.label.ReferenceLabelService;
+import eu.europa.ec.leos.services.pagecounter.PageCounter;
 import eu.europa.ec.leos.services.processor.AttachmentProcessor;
 import eu.europa.ec.leos.services.processor.AttachmentProcessorImpl;
 import eu.europa.ec.leos.services.processor.content.TableOfContentProcessor;
@@ -108,12 +109,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 public class LegServiceImplTest {
 
     private final static String STORE_DIR = "/store/";
+    private final static String FILE_PREFIX = "/merge";
 
     private ApplicationContext applicationContext;
     private List<TocItem> tocItems;
@@ -167,6 +170,9 @@ public class LegServiceImplTest {
     ExternalSystemACLService externalSystemACLService;
     @Mock
     PackageService packageService;
+
+    @Mock
+    PageCounter pageCounter;
     @InjectMocks
     private TableOfContentProcessor tableOfContentProcessor = spy(new TableOfContentProcessorImpl());
 
@@ -259,6 +265,7 @@ public class LegServiceImplTest {
         LeosDocuments.add(memorandum);
 
         when(packageRepository.findDocumentsByPackageId(any(), any(), anyBoolean(), anyBoolean())).thenReturn(LeosDocuments);
+
     }
 
     @After

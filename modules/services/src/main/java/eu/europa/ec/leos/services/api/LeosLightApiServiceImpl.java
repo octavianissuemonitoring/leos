@@ -1,6 +1,7 @@
 package eu.europa.ec.leos.services.api;
 
 import eu.europa.ec.leos.domain.common.ErrorCode;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
 import eu.europa.ec.leos.domain.repository.LeosCategoryClass;
 import eu.europa.ec.leos.domain.repository.LeosLegStatus;
 import eu.europa.ec.leos.domain.repository.LeosPackage;
@@ -22,7 +23,7 @@ import eu.europa.ec.leos.repository.LeosRepository;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.security.TokenService;
 import eu.europa.ec.leos.services.collection.CollaboratorService;
-import eu.europa.ec.leos.services.collection.CreateCollectionException;
+import eu.europa.ec.leos.services.collection.CreateCollectionError;
 import eu.europa.ec.leos.services.collection.CreateCollectionResult;
 import eu.europa.ec.leos.services.collection.CreateCollectionService;
 import eu.europa.ec.leos.services.converter.ProposalConverterService;
@@ -41,6 +42,8 @@ import eu.europa.ec.leos.services.leoslight.service.LeosLightXmlDocumentService;
 import eu.europa.ec.leos.services.leoslight.util.ByteChecksumComparator;
 import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.structure.StructureContext;
+import eu.europa.ec.leos.services.support.url.CollectionIdsAndUrlsHolder;
+import eu.europa.ec.leos.services.support.url.CollectionUrlBuilder;
 import eu.europa.ec.leos.services.utils.LanguageMapUtils;
 import eu.europa.ec.leos.services.validation.ValidationService;
 import eu.europa.ec.leos.vo.light.SystemName;
@@ -114,6 +117,7 @@ public class LeosLightApiServiceImpl implements LeosLightApiService {
     private TokenService tokenService;
     private CollaboratorService collaboratorService;
     private Provider<StructureContext> structureContextProvider;
+    private CollectionUrlBuilder urlBuilder;
 
     @Autowired
     public LeosLightApiServiceImpl(ValidationService validationService, ProposalConverterService proposalConverterService, LeosRepository leosRepository,
@@ -122,7 +126,8 @@ public class LeosLightApiServiceImpl implements LeosLightApiService {
                                    Properties applicationProperties, ApiService apiService,
                                    CreateCollectionService createCollectionService,
                                    TokenService tokenService,
-                                   CollaboratorService collaboratorService, Provider<StructureContext> structureContextProvider) {
+                                   CollaboratorService collaboratorService, Provider<StructureContext> structureContextProvider,
+                                   CollectionUrlBuilder urlBuilder) {
         this.validationService = validationService;
         this.proposalConverterService = proposalConverterService;
         this.leosRepository = leosRepository;
@@ -136,6 +141,7 @@ public class LeosLightApiServiceImpl implements LeosLightApiService {
         this.tokenService = tokenService;
         this.collaboratorService = collaboratorService;
         this.structureContextProvider = structureContextProvider;
+        this.urlBuilder = urlBuilder;
     }
 
     @Override
@@ -223,8 +229,9 @@ public class LeosLightApiServiceImpl implements LeosLightApiService {
     }
 
     @Override
-    public Pair<Object, Object> importProposal(MultipartFile file) throws IOException {
+    public Pair<Object, HttpStatus> importProposal(MultipartFile file) throws IOException {
         validateBasePath(FilenameUtils.normalize(file.getOriginalFilename()), "./");
+
         String originalFilename = file.getOriginalFilename();
         File content = new File(file.getOriginalFilename());
         byte[] fileContent = file.getBytes();
@@ -234,82 +241,84 @@ public class LeosLightApiServiceImpl implements LeosLightApiService {
             LOG.error("Error Occurred while reading the Leg file: " + ioe.getMessage(), ioe);
             return new Pair<>("An error occurred during the reading of the Leg file.", HttpStatus.INTERNAL_SERVER_ERROR);
         }
-        //Validate Leg file first
-        LegFileValidation validation = apiService.validateLegFile(content);
-        DocumentVO propDocument = validation.getDocumentToBeCreated();
 
-        if (validation.getErrors() == null || validation.getErrors().isEmpty()) {
-            String docRef = originalFilename.substring(0, originalFilename.lastIndexOf("."));
-            LegDocument savedLegDocument = (LegDocument) findLeosDocument(docRef, LegDocument.class);
-            if (savedLegDocument == null) {
-                try (FileOutputStream fos = new FileOutputStream(content)) {
-                    fos.write(file.getBytes());
-                } catch (IOException ioe) {
-                    LOG.error("Error Occurred while reading the Leg file: " + ioe.getMessage(), ioe);
-                    return new Pair<>("An error occurred during the reading of the Leg file.", HttpStatus.INTERNAL_SERVER_ERROR);
-                }
-                CreateCollectionResult createCollectionResult;
-                try {
-                    LeosDocument originalProposal = findLeosDocument(propDocument.getRef(), Proposal.class);
-                    if (originalProposal != null) {
-                        String languageCode = propDocument.getMetadata().getLanguage().toUpperCase(Locale.ROOT);
-                        String translatedDocRef = LanguageMapUtils.getTranslatedProposalReference(propDocument.getRef(), languageCode);
-                        LeosDocument savedDocument = findLeosDocument(translatedDocRef, Proposal.class);
-                        if (savedDocument == null) {
-                            createCollectionResult = createCollectionService.createCollectionFromLeg(content, propDocument, languageCode, true);
-                            if (createCollectionResult.isCollectionCreated()) {
-                                String pkgName = createCollectionResult.getPackageName();
-                                addLegDocument(file, fileContent, propDocument, translatedDocRef, languageCode, pkgName, false, "1.0.0");
-                            }
-                        } else {
-                            if (ByteChecksumComparator.checksumMatched(savedDocument.getContent().get().getSource().getBytes(), propDocument.getSource())) {
-                                return new Pair<>(messageHelper.getMessage("leoslight.document.duplicate"), HttpStatus.INTERNAL_SERVER_ERROR);
-                            } else {
-                                updateLeosDocument(savedDocument.getId(), Proposal.class, propDocument, propDocument.getMetadataDocument());
-                                propDocument.getChildDocuments().forEach(docVo -> {
-                                    String translatedChildDocRef = LanguageMapUtils.getTranslatedProposalReference(docVo.getRef(), languageCode);
-                                    LeosDocument childDocument = findLeosDocument(translatedChildDocRef, LeosCategoryClass.getClass(docVo.getCategory()));
-                                    if (!ByteChecksumComparator.checksumMatched(childDocument.getContent().get().getSource().getBytes(), docVo.getSource())) {
-                                        updateChildDocuments(translatedChildDocRef, docVo);
-                                    }
-                                });
-                                return new Pair<>(messageHelper.getMessage("leoslight.document.updated.major.version"), HttpStatus.OK);
-                            }
-                        }
-                        collaboratorService.synchCollaborators((Proposal) originalProposal);
-                    } else {
-                        return new Pair<>(messageHelper.getMessage("leoslight.original.document.not.found"), HttpStatus.NOT_FOUND);
-                    }
-                } catch (CreateCollectionException e) {
-                    LOG.error("Error Occurred while reading the Leg file: " + e.getMessage(), e);
-                    return new Pair<>("An error occurred during the reading of the Leg file. " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
-                } catch (Exception e) {
-                    LOG.error("Error Occurred while reading the Leg file: " + e.getMessage(), e);
-                    return new Pair<>("An error occurred during the reading of the Leg file. " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
-                }
-                return new Pair<>(createCollectionResult, HttpStatus.OK);
-            } else {
-                if (ByteChecksumComparator.checksumMatched(savedLegDocument.getContent().get().getSource().getBytes(), fileContent)) {
-                    return new Pair<>(messageHelper.getMessage("leoslight.document.duplicate"), HttpStatus.INTERNAL_SERVER_ERROR);
-                } else {
-                    String languageCode = propDocument.getMetadata().getLanguage().toUpperCase(Locale.ROOT);
-                    String translatedDocRef = LanguageMapUtils.getTranslatedProposalReference(propDocument.getRef(), languageCode);
-                    LeosPackage leosPackage = findLeosPackageById(savedLegDocument.getPackageId());
-                    List<Proposal> proposals = leosRepository.findDocumentsByPackageId(leosPackage.getId(), Proposal.class, false, false);
+        // Validate Leg file first
+        LegFileValidation validation = apiService.validateLegFile(content);
+        if ((validation.getErrors() != null) && !validation.getErrors().isEmpty()) {
+            return new Pair<>(validation.getErrors(), HttpStatus.PRECONDITION_FAILED);
+        }
+
+        CreateCollectionResult createCollectionResult;
+        DocumentVO propDocument = validation.getDocumentToBeCreated();
+        String languageCode = propDocument.getMetadata().getLanguage().toUpperCase(Locale.ROOT);
+        String translatedDocRef = LanguageMapUtils.getTranslatedProposalReference(propDocument.getRef(), languageCode);
+        String originalLanguageCode = StringUtils.defaultIfEmpty(propDocument.getMetadata().getDocTranslationFromLanguage(), languageCode);
+        String originalDocRef = LanguageMapUtils.getTranslatedProposalReference(propDocument.getRef(), originalLanguageCode);
+        propDocument.setRef(originalDocRef);
+        String legDocRef = originalFilename.substring(0, originalFilename.lastIndexOf("."));
+        LegDocument savedLegDocument = (LegDocument)findLeosDocument(legDocRef, LegDocument.class);
+        if (savedLegDocument == null) {
+            LeosDocument originalProposal = findLeosDocument(propDocument.getRef(), Proposal.class);
+            if (originalProposal != null) {
+                LeosDocument savedDocument = findLeosDocument(translatedDocRef, Proposal.class);
+                if (savedDocument == null) {
                     try {
-                        String versionLabel = getNextVersionLabel(VersionType.MAJOR, proposals.get(0).getVersionLabel());
-                        addLegDocument(file, fileContent, propDocument, translatedDocRef, languageCode,
-                                leosPackage.getName(), true, versionLabel);
+                        createCollectionResult = createCollectionService.createCollectionFromLeg(content, propDocument, languageCode, true);
+                        if (createCollectionResult.isCollectionCreated()) {
+                            String pkgName = createCollectionResult.getPackageName();
+                            addLegDocument(file, fileContent, propDocument, translatedDocRef, languageCode, pkgName, false, "1.0.0");
+                        }
+                        collaboratorService.syncCollaborators((Proposal) originalProposal);
                     } catch (Exception e) {
                         LOG.error("Error Occurred while adding the Leg file: " + e.getMessage(), e);
                         return new Pair<>("An error occurred adding the Leg file. " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
                     }
-                    return new Pair<>(messageHelper.getMessage("leoslight.document.updated.major.version"), HttpStatus.ACCEPTED);
+                } else {
+                    CollectionIdsAndUrlsHolder idsAndUrlsHolder = new CollectionIdsAndUrlsHolder();
+                    if (ByteChecksumComparator.checksumMatched(savedDocument.getContent().get().getSource().getBytes(), propDocument.getSource())) {
+                        addDocumentIdAndUrl(idsAndUrlsHolder, translatedDocRef, LeosCategory.PROPOSAL);
+                        createCollectionResult = new CreateCollectionResult(idsAndUrlsHolder, false,
+                                new CreateCollectionError(0, messageHelper.getMessage("leoslight.document.duplicate")));
+                    } else {
+                        updateLeosDocument(savedDocument.getId(), Proposal.class, propDocument, propDocument.getMetadataDocument());
+                        addDocumentIdAndUrl(idsAndUrlsHolder, translatedDocRef, LeosCategory.PROPOSAL);
+                        propDocument.getChildDocuments().forEach(docVo -> {
+                            String translatedChildDocRef = LanguageMapUtils.getTranslatedProposalReference(docVo.getRef(), languageCode);
+                            addDocumentIdAndUrl(idsAndUrlsHolder, translatedChildDocRef, docVo.getCategory());
+                            LeosDocument childDocument = findLeosDocument(translatedChildDocRef, LeosCategoryClass.getClass(docVo.getCategory()));
+                            if (!ByteChecksumComparator.checksumMatched(childDocument.getContent().get().getSource().getBytes(), docVo.getSource())) {
+                                updateChildDocuments(translatedChildDocRef, docVo);
+                            }
+                        });
+                        createCollectionResult = new CreateCollectionResult(idsAndUrlsHolder, false,
+                                new CreateCollectionError(0, messageHelper.getMessage("leoslight.document.updated.major.version")));
+                    }
                 }
+            } else {
+                return new Pair<>(messageHelper.getMessage("leoslight.original.document.not.found"), HttpStatus.NOT_FOUND);
             }
         } else {
-            return new Pair<>(validation.getErrors(), HttpStatus.PRECONDITION_FAILED);
+            CollectionIdsAndUrlsHolder idsAndUrlsHolder = new CollectionIdsAndUrlsHolder();
+            if (ByteChecksumComparator.checksumMatched(savedLegDocument.getContent().get().getSource().getBytes(), fileContent)) {
+                addDocumentIdAndUrl(idsAndUrlsHolder, translatedDocRef, LeosCategory.PROPOSAL);
+                createCollectionResult = new CreateCollectionResult(idsAndUrlsHolder, false,
+                        new CreateCollectionError(0, messageHelper.getMessage("leoslight.document.duplicate")));
+            } else {
+                LeosPackage leosPackage = findLeosPackageById(savedLegDocument.getPackageId());
+                List<Proposal> proposals = leosRepository.findDocumentsByPackageId(leosPackage.getId(), Proposal.class, false, false);
+                try {
+                    String versionLabel = getNextVersionLabel(VersionType.MAJOR, proposals.get(0).getVersionLabel());
+                    addLegDocument(file, fileContent, propDocument, translatedDocRef, languageCode,
+                            leosPackage.getName(), true, versionLabel, idsAndUrlsHolder);
+                    createCollectionResult = new CreateCollectionResult(idsAndUrlsHolder, false,
+                            new CreateCollectionError(0, messageHelper.getMessage("leoslight.document.updated.major.version")));
+                } catch (Exception e) {
+                    LOG.error("Error Occurred while adding the Leg file: " + e.getMessage(), e);
+                    return new Pair<>("An error occurred adding the Leg file. " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+                }
+            }
         }
+        return new Pair<>(createCollectionResult, HttpStatus.OK);
     }
 
     private void updateChildDocuments(String translatedChildDocRef, DocumentVO docVo) {
@@ -321,12 +330,17 @@ public class LeosLightApiServiceImpl implements LeosLightApiService {
 
     private void addLegDocument(MultipartFile file, byte[] fileContent, DocumentVO propDocument, String proposalRef, String languageCode,
                                 String pkgName, boolean updateDocs, String currentVersionLabel) throws Exception {
+        this.addLegDocument(file, fileContent, propDocument, proposalRef, languageCode, pkgName, updateDocs, currentVersionLabel, new CollectionIdsAndUrlsHolder());
+    }
+    private void addLegDocument(MultipartFile file, byte[] fileContent, DocumentVO propDocument, String proposalRef, String languageCode,
+                                String pkgName, boolean updateDocs, String currentVersionLabel, CollectionIdsAndUrlsHolder idsAndUrlsHolder) throws Exception {
         List<String> containedDocs = new ArrayList<>();
         containedDocs.add(proposalRef + "_" + currentVersionLabel);
         if (updateDocs) {
             Proposal proposal = leosRepository.findDocumentByRef(proposalRef, Proposal.class);
             updateLeosDocument(proposal.getId(), Proposal.class, propDocument, propDocument.getMetadataDocument());
         }
+        addDocumentIdAndUrl(idsAndUrlsHolder, proposalRef, LeosCategory.PROPOSAL);
         propDocument.getChildDocuments().forEach(docVo -> {
             String translatedChildDocRef = LanguageMapUtils.getTranslatedProposalReference(docVo.getRef(), languageCode);
             String versionLabel = "1.0.0";
@@ -341,6 +355,7 @@ public class LeosLightApiServiceImpl implements LeosLightApiService {
                     versionLabel = document.getVersionLabel();
                 }
             }
+            addDocumentIdAndUrl(idsAndUrlsHolder, translatedChildDocRef, docVo.getCategory());
             containedDocs.add(translatedChildDocRef + "_" + versionLabel);
         });
         List<String> milestoneComments = new ArrayList<>();
@@ -472,6 +487,38 @@ public class LeosLightApiServiceImpl implements LeosLightApiService {
         String urlPart = DOC_TYPE_MAP.get(docType);
         String documentReferenceUrl = mappingUrl + "/ui/" + urlPart + '/' + docRef;
         return encodeParam(documentReferenceUrl);
+    }
+
+    private void addDocumentIdAndUrl(CollectionIdsAndUrlsHolder idsAndUrlsHolder, String docRef, LeosCategory docCategory) {
+        switch (docCategory) {
+            case ANNEX:
+                idsAndUrlsHolder.addAnnexIdAndUrl(docRef, urlBuilder.buildAnnexViewUrl(docRef));
+                break;
+            case BILL:
+                idsAndUrlsHolder.setBillId(docRef);
+                idsAndUrlsHolder.setBillUrl(urlBuilder.buildBillViewUrl(docRef));
+                break;
+            case COUNCIL_EXPLANATORY:
+                idsAndUrlsHolder.setExplanatoryUrl(docRef);
+                idsAndUrlsHolder.setExplanatoryUrl(urlBuilder.buildExplanatoryViewUrl(docRef));
+                break;
+            case STAT_DIGIT_FINANC_LEGIS:
+                idsAndUrlsHolder.setFinancialStatementId(docRef);
+                idsAndUrlsHolder.setFinancialStatementUrl(urlBuilder.buildFinancialStatementViewUrl(docRef));
+                break;
+            case MEMORANDUM:
+                idsAndUrlsHolder.setMemorandumId(docRef);
+                idsAndUrlsHolder.setMemorandumUrl(urlBuilder.buildMemorandumViewUrl(docRef));
+                break;
+            case PROPOSAL:
+                idsAndUrlsHolder.setProposalId(docRef);
+                idsAndUrlsHolder.setProposalUrl(urlBuilder.buildProposalViewUrl(docRef));
+                break;
+            case COVERPAGE:
+                idsAndUrlsHolder.setCoverpageId(docRef);
+                idsAndUrlsHolder.setCoverpageUrl(urlBuilder.buildCoverPageViewUrl(docRef));
+                break;
+        }
     }
 
     private File getXmlFile(String docRef, byte[] docContent) throws IOException {

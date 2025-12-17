@@ -112,20 +112,30 @@ public class MetadataServiceImpl implements MetadataService {
     @Override
     public void processAdoptionDate(ReferenceFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile) {
         if (MetadataUtil.isMainDocumentFile(xmlFile) || MetadataUtil.isBillXmlDocument(xmlFile)) {
-            addAdoptionDate(fieldInfo, xmlFile);
+            this.addAdoptionDateToLongTitle(fieldInfo, xmlFile);
+        }
+        if (MetadataUtil.isBillXmlDocument(xmlFile)) {
+            this.addAdoptionDateToConclusions(fieldInfo, xmlFile);
         }
     }
 
-    private void addAdoptionDate(ReferenceFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile) {
-        final Node longTitle = xmlFile.getElementByName(MetadataUtil.ELEMENT_LONG_TITLE);
-        if (longTitle == null) return;
+    private void addAdoptionDateToLongTitle(ReferenceFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile) {
+        this.addAdoptionDate(fieldInfo, MetadataUtil.ELEMENT_LONG_TITLE, xmlFile);
+    }
 
-        final Node pNode = XmlUtil.getChildNodeWithName(longTitle, MetadataUtil.ELEMENT_P);
+    private void addAdoptionDateToConclusions (ReferenceFieldInfo fieldInfo, XmlUtil.XmlFile xmlFile) {
+        this.addAdoptionDate(fieldInfo, MetadataUtil.ELEMENT_CONCLUSIONS, xmlFile);
+    }
+
+    private void addAdoptionDate (ReferenceFieldInfo fieldInfo, String parentNodeName, XmlUtil.XmlFile xmlFile) {
+        final Node parent = xmlFile.getElementByName(parentNodeName);
+        if (parent == null) return;
+
+        final Node pNode = XmlUtil.getChildNodeWithName(parent, MetadataUtil.ELEMENT_P);
         if (pNode == null) return;
 
         final Node dateNode = XmlUtil.getChildNodeWithName(pNode, MetadataUtil.ELEMENT_DATE);
         if (dateNode == null) return;
-
 
         XmlUtil.setNodeAttributeValue(dateNode, MetadataUtil.ATTRIBUTE_DATE, fieldInfo.getId());
         final String displayValue = this.readAdoptionDateDisplayValue(fieldInfo, xmlFile);
@@ -295,13 +305,13 @@ public class MetadataServiceImpl implements MetadataService {
     }
 
     private void addFinalToIdentification(XmlUtil.XmlFile xmlFile) {
-        final Node frbrExpression = xmlFile.getElementByName("FRBRExpression");
+        final Node frbrExpression = xmlFile.getElementByName(MetadataUtil.ELEMENT_FRBREXPRESSION);
         if (frbrExpression == null) {
             return;
         }
-        final Element frbrVersionNumber = xmlFile.newElement("FRBRversionNumber");
+        final Node frbrVersionNumber = xmlFile.getNodeOrCreateIfNotExists(frbrExpression, MetadataUtil.ELEMENT_FRBRVERSIONNUMBER);
         XmlUtil.setNodeAttributeValue(frbrVersionNumber, MetadataUtil.ATTRIBUTE_VALUE, MetadataUtil.VALUE_FINAL);
-        frbrExpression.insertBefore(frbrVersionNumber, XmlUtil.getChildNodeWithName(frbrExpression,"FRBRlanguage"));
+        frbrExpression.insertBefore(frbrVersionNumber, XmlUtil.getChildNodeWithName(frbrExpression, MetadataUtil.ELEMENT_FRBRLANGUAGE));
     }
 
     private void addFinalToCoverPage(XmlUtil.XmlFile xmlFile) {
@@ -316,7 +326,7 @@ public class MetadataServiceImpl implements MetadataService {
         }
         MetadataUtil.removeClassAttribute(xmlNodeDocNumber);
         xmlNodeDocNumber.setTextContent(xmlNodeDocNumber.getTextContent() + " ");
-        final Element inline = xmlFile.newElement("inline");
+        final Node inline = xmlFile.getNodeOrCreateIfNotExists(xmlNodeDocNumber, "inline");
         XmlUtil.setNodeAttributeValue(inline, MetadataUtil.ATTRIBUTE_XMLID, IdGenerator.generateId());
         XmlUtil.setNodeAttributeValue(inline, MetadataUtil.ATTRIBUTE_NAME, "version");
         inline.setTextContent(MetadataUtil.VALUE_FINAL);
@@ -389,12 +399,12 @@ public class MetadataServiceImpl implements MetadataService {
         final Node frbrWorkNode = XmlUtil.getChildNodeWithName(identificationNode, MetadataUtil.ELEMENT_FRBRWORK);
         if (frbrWorkNode == null) return;
 
-        final Node prescriptiveNode = XmlUtil.getChildNodeWithName(frbrWorkNode, "FRBRprescriptive");
-        if(prescriptiveNode == null) {
+        final Node prescriptiveNode = XmlUtil.getChildNodeWithName(frbrWorkNode, MetadataUtil.ELEMENT_FRBRPRESCRIPTIVE);
+        if (prescriptiveNode == null) {
             return;
         }
 
-        final Element frbrNumber = xmlFile.newElement("FRBRnumber");
+        final Node frbrNumber = xmlFile.getNodeOrCreateIfNotExists(frbrWorkNode, MetadataUtil.ELEMENT_FRBRNUMBER);
         XmlUtil.setNodeAttributeValue(frbrNumber, MetadataUtil.ATTRIBUTE_VALUE, fieldInfo.getDisplayValue());
         if (MetadataUtil.isMainDocumentFile(xmlFile)) {
             MetadataUtil.addRefersToAttribute(frbrNumber, fieldInfo.getId());
@@ -660,7 +670,7 @@ public class MetadataServiceImpl implements MetadataService {
 
         roleNode.setTextContent(fieldInfo.getDisplayValue());
 
-        final ReferenceFieldInfo roleFieldInfo = getRoleFieldInfo(fieldInfo.getDisplayValue());
+        final ReferenceFieldInfo roleFieldInfo = this.getRoleFieldInfo(fieldInfo.getDisplayValue());
         XmlUtil.setNodeAttributeValue(roleNode, MetadataUtil.ATTRIBUTE_REFERSTO, (roleFieldInfo == null) ? "" : "~" + roleFieldInfo.getId());
     }
 
@@ -669,10 +679,14 @@ public class MetadataServiceImpl implements MetadataService {
         boolean appendNode = false;
         if (referencesNode == null) return;
 
-        final ReferenceFieldInfo roleFieldInfo = getRoleFieldInfo(fieldInfo.getDisplayValue());
-        if (roleFieldInfo == null) return;
-
+        final ReferenceFieldInfo roleFieldInfo = this.getRoleFieldInfo(fieldInfo.getDisplayValue());
         Node tlcRoleNode = xmlFile.getElementByName(MetadataUtil.ELEMENT_TLCROLE);
+
+        if (roleFieldInfo == null) {
+            XmlUtil.removeNodeFromParent(tlcRoleNode);
+            return;
+        }
+
         if (tlcRoleNode == null) {
             tlcRoleNode = xmlFile.newElement(MetadataUtil.ELEMENT_TLCROLE);
             appendNode = true;
@@ -698,6 +712,15 @@ public class MetadataServiceImpl implements MetadataService {
         }
         if (MetadataUtil.isRoleDirectorGeneral(commissionerValue)) {
             return MetadataUtil.getRoleDirectorGeneralFieldInfo();
+        }
+        if (MetadataUtil.isRoleHeadOfService(commissionerValue)) {
+            return MetadataUtil.getRoleHeadOfServiceFieldInfo();
+        }
+        if (MetadataUtil.isRoleHeadOfUnit(commissionerValue)) {
+            return MetadataUtil.getRoleHeadOfUnitFieldInfo();
+        }
+        if (MetadataUtil.isRoleDirector(commissionerValue)) {
+            return MetadataUtil.getRoleDirectoryFieldInfo();
         }
         return null;
     }

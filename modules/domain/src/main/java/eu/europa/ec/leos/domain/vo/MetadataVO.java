@@ -35,6 +35,11 @@ public class MetadataVO {
     private String callbackAddress;
     private boolean imported;
 
+    private String documentCollectionName;
+
+    private String docTranslationFromLanguage;
+    private String docTranslationFromHref;
+
     public MetadataVO() {
     }// added for early binding
 
@@ -195,6 +200,30 @@ public class MetadataVO {
         this.imported = imported;
     }
 
+    public String getDocumentCollectionName() {
+        return documentCollectionName;
+    }
+
+    public void setDocumentCollectionName(String documentCollectionName) {
+        this.documentCollectionName = documentCollectionName;
+    }
+
+    public void setDocTranslationFromLanguage(String docTranslationFromLanguage) {
+        this.docTranslationFromLanguage = docTranslationFromLanguage;
+    }
+
+    public String getDocTranslationFromLanguage() {
+        return this.docTranslationFromLanguage;
+    }
+
+    public void setDocTranslationFromHref(String docTranslationFromHref) {
+        this.docTranslationFromHref = docTranslationFromHref;
+    }
+
+    public String getDocTranslationFromHref() {
+        return this.docTranslationFromHref;
+    }
+
     public void clean() {
         this.setDocStage(null);
         this.setDocType(null);
@@ -213,5 +242,7 @@ public class MetadataVO {
         this.setEeaRelevance(false);
         this.setCallbackAddress(null);
         this.setImported(false);
+        this.setDocTranslationFromLanguage(null);
+        this.setDocTranslationFromHref(null);
     }
 }

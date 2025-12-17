@@ -147,6 +147,7 @@ export class DocumentService {
   }>;
   pageSize = 10;
   isReloadRequired = false;
+  isToRestoreOrToRemoveData = false;
   public trackChangesStatus$: Observable<{
     isTrackChangesEnabled: boolean;
     isTrackChangesShowed: boolean;
@@ -203,6 +204,7 @@ export class DocumentService {
   private isDocumentLoadedBS = new BehaviorSubject<boolean>(false);
   private searchResultsCounterBS = new BehaviorSubject<number>(0);
   private searchLimitReachedSymbolBS = new BehaviorSubject<string>("");
+  private documentCollectionBS = new BehaviorSubject<string>("");
   private isClonedProposalBS = new BehaviorSubject<boolean>(false);
   private isEditorOpenBS = new BehaviorSubject<boolean>(false);
   private getElementContentBS = new BehaviorSubject<{
@@ -589,11 +591,9 @@ export class DocumentService {
       .post(
         `${apiBaseUrl}/secured/document/export-compared-version-as-PDF/${documentType}/${documentRef}/`,
         {
-          originalVersion: this.getVersionReferenceString(originalVersion),
-          currentVersion: this.getVersionReferenceString(currentVersion),
-          intermediateVersion: intermediateVersion
-            ? this.getVersionReferenceString(intermediateVersion)
-            : null,
+          originalVersion: originalVersion ? originalVersion.cmisVersionNumber : null,
+          currentVersion: currentVersion ? currentVersion.cmisVersionNumber : null,
+          intermediateVersion: intermediateVersion ? intermediateVersion.cmisVersionNumber : null,
         },
       )
       .subscribe((resp: any) => this.handleDownloadResponse(resp));
@@ -611,11 +611,9 @@ export class DocumentService {
       .post(
         `${apiBaseUrl}/secured/document/download-compared-version-XML/${documentType}/${documentRef}`,
         {
-          originalVersion: this.getVersionReferenceString(originalVersion),
-          currentVersion: this.getVersionReferenceString(currentVersion),
-          intermediateVersion: intermediateVersion
-            ? this.getVersionReferenceString(intermediateVersion)
-            : null,
+          originalVersion: originalVersion ? originalVersion.cmisVersionNumber : null,
+          currentVersion: currentVersion ? currentVersion.cmisVersionNumber : null,
+          intermediateVersion: intermediateVersion ? intermediateVersion.cmisVersionNumber : null,
         },
         {
           observe: 'response',
@@ -623,7 +621,6 @@ export class DocumentService {
         },
       )
       .subscribe((resp) => this.handleDownloadResponse(resp));
-    this.notifyExportEmailSent();
   }
 
   compareDocumentsDownloadPDF(
@@ -637,11 +634,9 @@ export class DocumentService {
       .post(
         `${apiBaseUrl}/secured/document/export-compared-version-as-PDF/${documentType}/${documentRef}`,
         {
-          originalVersion: this.getVersionReferenceString(originalVersion),
-          currentVersion: this.getVersionReferenceString(currentVersion),
-          intermediateVersion: intermediateVersion
-            ? this.getVersionReferenceString(intermediateVersion)
-            : null,
+          originalVersion: originalVersion ? originalVersion.cmisVersionNumber : null,
+          currentVersion: currentVersion ? currentVersion.cmisVersionNumber : null,
+          intermediateVersion: intermediateVersion ? intermediateVersion.cmisVersionNumber : null,
         },
       )
       .subscribe((resp: any) => this.handleDownloadResponse(resp));
@@ -667,7 +662,7 @@ export class DocumentService {
   }
 
   setBlockReloadOfToc() {
-    this.tocService.setBlockReloadOfToc();
+    this.tocService.setBlockReloadOfToc(false);
   }
 
   showRefreshWarning() {
@@ -1141,7 +1136,6 @@ export class DocumentService {
   updateVersionsData() {
     const self = this;
     this.versions$ = this.documentRefAndCategory$.pipe(
-      take(1),
       filter(Boolean),
       tap((res) => {
         this.countDocumentVersionsData(res.category, res.ref);
@@ -1326,6 +1320,14 @@ export class DocumentService {
 
   setDidDocumentLoadAndRender(loaded: boolean) {
     this.isDocumentLoadedBS.next(loaded);
+  }
+
+  setDocumentCollectionName(documentCollection: string) {
+    this.documentCollectionBS.next(documentCollection);
+  }
+
+  getDocumentCollectionName() {
+    return this.documentCollectionBS.value;
   }
 
   setIsClonedProposal(cloned: boolean) {
@@ -1596,7 +1598,7 @@ export class DocumentService {
     }
     /** Entity collaborators **/
     const entityCollaborators = collaborators
-      .filter((c) => c.login === c.entity.name)
+      .filter((c) => c.login === c.entity?.name)
       .sort((c1, c2) => {
         const c1l = c1.entity.name.split(".").length - 1,
           c2l = c2.entity.name.split(".").length - 1;

@@ -242,7 +242,7 @@ public abstract class BillServiceImpl implements BillService {
         byte[] updatedBytes = attachmentProcessor.addAttachmentInBill(xmlBytes, href, showAs);
 
         //save updated xml
-        bill = billRepository.updateBill(bill.getId(), bill.getMetadata().get(), updatedBytes, VersionType.MINOR, actionMsg);
+        bill = billRepository.updateBill(bill.getId(), bill.getMetadata().get(), updatedBytes, VersionType.TECHNICAL, actionMsg);
 
         LOG.trace("Added attachment in Bill ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
         trackChangesContext.setTrackChangesEnabled(bill.isTrackChangesEnabled());
@@ -259,7 +259,7 @@ public abstract class BillServiceImpl implements BillService {
         byte[] updatedBytes = attachmentProcessor.removeAttachmentFromBill(xmlBytes, href);
 
         //save updated xml
-        bill = billRepository.updateBill(bill.getId(), bill.getMetadata().get(), updatedBytes, VersionType.MINOR, actionMsg);
+        bill = billRepository.updateBill(bill.getId(), bill.getMetadata().get(), updatedBytes, VersionType.TECHNICAL, actionMsg);
 
         LOG.trace("Removed attachment from Bill ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
         trackChangesContext.setTrackChangesEnabled(bill.isTrackChangesEnabled());
@@ -286,6 +286,7 @@ public abstract class BillServiceImpl implements BillService {
         return bill;
     }
 
+
     @Override
     public Bill updateAllAttachments(Bill bill, LeosPackage leosPackage, String actionMsg) {
         LOG.trace("Update all attachments in bill ... [id={}]", bill.getId());
@@ -299,7 +300,7 @@ public abstract class BillServiceImpl implements BillService {
         byte[] updatedBytes = attachmentProcessor.updateAllAttachmentsInBill(xmlBytes, annexes);
 
         //save updated xml
-        bill = billRepository.updateBill(bill.getId(), bill.getMetadata().get(), updatedBytes, VersionType.MINOR, actionMsg);
+        bill = billRepository.updateBill(bill.getId(), bill.getMetadata().get(), updatedBytes, VersionType.TECHNICAL, actionMsg);
 
         LOG.trace("Update attachments in Bill ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
         trackChangesContext.setTrackChangesEnabled(bill.isTrackChangesEnabled());

@@ -132,7 +132,7 @@ public class LeosDocumentApiController {
     public void processPrefinalization(final @RequestParam(name = "token") String token, @RequestParam MultipartFile inputFile) throws IOException {
         // This is just for callback testing purposes
         LOG.info("Received callback call on prefinalization service!!!");
-        LOG.info("token => " + token);
+        LOG.info("token => "  + token);
         LOG.info("inputFile length => " + inputFile.getBytes().length);
         Map<String, Object> zipContent = ZipUtil.unzipByteArray(inputFile.getBytes());
         for (Map.Entry<String, Object> zipEntry : zipContent.entrySet()) {

@@ -39,6 +39,7 @@ import io.atlassian.fugue.Option;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Service;
 
 import javax.inject.Provider;
@@ -50,21 +51,17 @@ import static eu.europa.ec.leos.domain.repository.LeosCategory.COUNCIL_EXPLANATO
 import static eu.europa.ec.leos.domain.repository.LeosCategory.PROPOSAL;
 
 @Service
+@Scope("prototype")
 @Instance(InstanceType.COUNCIL)
 public class CollectionContextMandateService extends CollectionContextService {
     private static final Logger LOG = LoggerFactory.getLogger(CollectionContextMandateService.class);
 
     CollectionContextMandateService(TemplateService templateService, PackageService packageService, ProposalService proposalService,
                                     CollectionUrlBuilder urlBuilder, Provider<MemorandumContextService> memorandumContextProvider,
-                                    Provider<BillContextService> billContextProvider,
-                                    Provider<AnnexContextService> annexContextProvider, SecurityContext securityContext,
-                                    Provider<ExplanatoryContextService> explanatoryContextProvider,
-                                    Provider<FinancialStatementContextService> financialStatementContextProvider,
-                                    ExplanatoryService explanatoryService, MessageHelper messageHelper,
-                                    XmlContentProcessor xmlContentProcessor) {
+                                    Provider<BillContextService> billContextProvider, Provider<AnnexContextService> annexContextProvider, SecurityContext securityContext, Provider<ExplanatoryContextService> explanatoryContextProvider, Provider<FinancialStatementContextService> financialStatementContextProvider, ExplanatoryService explanatoryService, MessageHelper messageHelper, XmlContentProcessor xmlContentProcessor) {
         super(templateService, packageService, proposalService, urlBuilder, memorandumContextProvider, billContextProvider,
-                securityContext, explanatoryContextProvider, financialStatementContextProvider, annexContextProvider,
-                explanatoryService, messageHelper, xmlContentProcessor);
+                securityContext,
+                explanatoryContextProvider, financialStatementContextProvider, annexContextProvider, explanatoryService, messageHelper, xmlContentProcessor);
     }
 
     @Override

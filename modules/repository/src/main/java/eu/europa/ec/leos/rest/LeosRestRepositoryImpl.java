@@ -309,7 +309,7 @@ public class LeosRestRepositoryImpl implements LeosRepository {
     private <M extends LeosMetadata> void setDocumentCollaboratorProperties(M metadata, Map<String, Object> properties) {
         properties.putAll(LeosMetadataExtensions.toLeosRepositoryProperties(metadata));
         User user = securityContext.getUser();
-        String userDefaultEntity = user.getDefaultEntity() != null ? user.getDefaultEntity().getName() : "";
+        String userDefaultEntity = user.getDefaultEntity() != null ? user.getDefaultEntity().getOrganizationName() : "";
         properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.COLLABORATORS), singletonList(new Collaborator(user.getLogin(),
                 authorityMapHelper.getRoleForDocCreation(), userDefaultEntity)));
         properties.put(repositoryPropertiesMapper.getId(RepositoryProperties.INITIAL_CREATED_BY), securityContext.getUser().getLogin());
@@ -1092,7 +1092,7 @@ public class LeosRestRepositoryImpl implements LeosRepository {
     @PerformanceLogger
     public Optional<WorkflowCollaboratorConfigVO> getWorkflowCollaboratorConfig(String packageName, String clientName) {
         try {
-            return Optional.of(repository.getWorkflowCollaboratorConfig(packageName, clientName));
+            return Optional.ofNullable(repository.getWorkflowCollaboratorConfig(packageName, clientName));
         } catch (HttpClientErrorException.NotFound ex) {
             return Optional.empty();
         }
@@ -1102,6 +1102,12 @@ public class LeosRestRepositoryImpl implements LeosRepository {
     @PerformanceLogger
     public Optional<LeosClientResponse> getLeosClient(String clientName) {
         return repository.getLeosClient(clientName);
+    }
+
+    @Override
+    @PerformanceLogger
+    public Optional<LeosClientResponse> getLeosClient(String clientName, String technicalUser) {
+        return repository.getLeosClient(clientName, technicalUser);
     }
 
     @Override

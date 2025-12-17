@@ -22,12 +22,15 @@ define(function leosUtilsModule(require) {
     //var $ = require("jquery");
     var CKEDITOR = require("promise!ckEditor");
     var REGEX_ORIGIN = new RegExp("[leos:|data-](\\w-?)*origin");
+    var ZERO_WIDTH_SPACE = "^\u200B{7}$";
     
     var COUNCIL_INSTANCE = "COUNCIL";
     // configuration
 
     var PARAGRAPH_POINT_TAG = "LI";
     var SUBPARAGRAPH_SUBPOINT_TAG = "P";
+    var UNORDERED_LIST_TAG = "UL";
+    var DIV_TAG = "DIV";
     var TABLE_TAG = "TABLE";
     var TABLE_CELL_TAG = "TD";
     var TABLE_CELL_HEADER_TAG = "TH";
@@ -36,6 +39,7 @@ define(function leosUtilsModule(require) {
     var EMPHATIZED_TEXT_TAG = "EM";
     var SUB_TEXT_TAG = "SUB";
     var SUP_TEXT_TAG = "SUP";
+    var SPAN_TAG = "SPAN";
     var HEADING_TAG = "H2";
     var HEADING = "heading";
     var NUM = "num";
@@ -43,7 +47,12 @@ define(function leosUtilsModule(require) {
     var BLOCKCONTAINER = "blockcontainer";
     var LEVEL = "level";
     var DOCPURPOSE = "docPurpose";
+    var COVERPAGE = "coverpage";
+    var BLOCKCONTAINER = "blockcontainer";
+    var BLOCK = "block";
     var ID = "id";
+    var ALLOWED_TRACK_CHANGE_ELEMENT_SELECTOR =
+        'article, citation, recitals, recital, :not(article) > paragraph, level, chapter, akntitle, part, section, subparagraph';
     var KEYS = {
         "KEY_DELETE": 46,
         "KEY_ENTER": 13,
@@ -101,16 +110,14 @@ define(function leosUtilsModule(require) {
             }
             return true;
         }
-        function _containsOnlyDeletedElts(element) {
+        function _containsOnlyEmptyElts(element) {
             if (element.childNodes.length > 0) {
                 for (var j = 0; j < element.childNodes.length; j++) {
                     if (element.childNodes[j].nodeType === Node.TEXT_NODE) {
                         if (element.childNodes[0].textContent.trim() !== '') {
                             return false;
                         }
-                    } else if (element.childNodes[j].tagName !== 'SPAN'
-                        || !element.childNodes[j].hasAttribute('data-akn-action')
-                        || element.childNodes[j].getAttribute('data-akn-action') !== 'delete') {
+                    } else if (element.childNodes[j].tagName !== LINE_BREAK_TAG) {
                         return false;
                     }
                 }
@@ -119,16 +126,21 @@ define(function leosUtilsModule(require) {
                 return false;
             }
         }
-        var childElementsToBeChecked = [LINE_BREAK_TAG, BOLD_TEXT_TAG, EMPHATIZED_TEXT_TAG, SUB_TEXT_TAG, SUP_TEXT_TAG];
+        var childElementsToBeChecked = [LINE_BREAK_TAG, BOLD_TEXT_TAG, EMPHATIZED_TEXT_TAG, SUB_TEXT_TAG, SUP_TEXT_TAG, SPAN_TAG];
         var elementsToBeChecked = [PARAGRAPH_POINT_TAG, SUBPARAGRAPH_SUBPOINT_TAG];
         if (el.tagName === HEADING_TAG && CKEDITOR.currentInstance) {
             var tocItem = _getParentTocItem(el, CKEDITOR.currentInstance.LEOS.tocItemsList);
             if (tocItem && tocItem.itemHeading === "MANDATORY") {
                 elementsToBeChecked.push(HEADING_TAG);
             }
+        } else if (el.tagName === DIV_TAG && el.parentElement?.getAttribute("data-akn-name") === "recital") {
+            elementsToBeChecked.push(DIV_TAG);
+        } else if (el.tagName === UNORDERED_LIST_TAG && el.parentElement?.getAttribute("data-akn-name") === "structuredContent") {
+            elementsToBeChecked.push(UNORDERED_LIST_TAG);
         }
         if (elementsToBeChecked.includes(el.tagName)) {
-            if (!$.trim(el.innerText)) {
+            var trimmedInnerText = $.trim(el.innerText);
+            if (!trimmedInnerText || trimmedInnerText.match(ZERO_WIDTH_SPACE)) {
                 if ((el.tagName === PARAGRAPH_POINT_TAG || el.tagName === SUBPARAGRAPH_SUBPOINT_TAG)
                     && el.parentElement 
                     && ((el.parentElement.tagName === TABLE_CELL_TAG &&
@@ -144,7 +156,7 @@ define(function leosUtilsModule(require) {
                     return el.children.length === 0 || _containsOnlyChildrenOf(el, childElementsToBeChecked);
                 }
             }
-            if (_containsOnlyDeletedElts(el)) {
+            if (_containsOnlyEmptyElts(el)) {
                 return true;
             }
             if (el.childNodes[0].nodeName === LINE_BREAK_TAG) {
@@ -261,7 +273,12 @@ define(function leosUtilsModule(require) {
         for (var i = 0; usersUid.length > i; i++) {
             var userColors = _generateColors(usersUid[i].repeat(5) + proposalRef);
             if (isDocTcStyle) {
-                tcShowStyle += "paragraph:has(> num) subparagraph[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "'][leos\\:action-enter='insert']:before " +
+                tcShowStyle += "paragraph:has(> num) > subparagraph:nth-child(n+3)[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "'][leos\\:action-enter='insert']:before,  " +
+                    "paragraph:has(> num) > subparagraph:nth-child(n+3)[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][leos\\:action-number='insert']:before,  " +
+                    "point:has(> num) list:nth-child(n+3) > subparagraph[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "']" + "[leos\\:action-enter='insert']:before, " +
+                    "point:has(> num) > subparagraph:nth-child(n+3)[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "']" + "[leos\\:action-enter='insert']:before, " +
+                    "point:has(> num) > subparagraph:nth-child(n+3)[leos\\:action-number='insert']:before, " +
+                    "paragraph:has(> num) > list:nth-child(n+3) > subparagraph[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "']" + "[leos\\:action-enter='insert']:before " +
                     "{" +
                     "content: '↵'; margin-left: 40px; min-width: 15px; color: " + userColors[0] + "; " +
                     "float: left; border: 0pt; padding-top: 6pt;" +
@@ -271,54 +288,101 @@ define(function leosUtilsModule(require) {
                     "content: '↵'; min-width: 15px; color: " + userColors[0] + "; " +
                     "float: left; border: 0pt; padding-top: 6pt;" +
                     "}\n";
-                tcShowStyle += "paragraph:not(:has(> num > ins)) subparagraph[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][leos\\:tc-original-number='NEW']:before, " +
+                tcShowStyle += "paragraph:not(:has(> num > ins)) > subparagraph[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][leos\\:tc-original-number='NEW']:before, " +
                     "paragraph[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][leos\\:tc-original-number='NEW']:not(:has(> num > ins)):before, " +
+                    "paragraph[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "']:not([leos\\:tc-original-number]):not(:has(> num > ins)):before, " +
                     "paragraph[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "'][leos\\:tc-original-number='UNNUMBERED']:not(:has(> num > ins)):before, " +
                     "paragraph[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "'][leos\\:tc-original-number='NEW']:not(:has(> num > ins)):before, " +
-                    "paragraph:not(:has(> num)) subparagraph[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "']" + "[leos\\:action-enter='insert']:before, " +
+                    "paragraph[leos\\:tc-original-number='UNNUMBERED']:not(:has(> num)) > list > subparagraph[leos\\:tc-original-number='UNNUMBERED']:not(:has([leos\\:action-number='insert'])):not(:has([leos\\:action-enter='insert'])):before, " +
+                    "paragraph:not(:has(> num)) > subparagraph:nth-child(n+2)[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "']" + "[leos\\:action-enter='insert']:before, " +
+                    "paragraph:not([leos\\:tc-original-number='NEW']):not(:has(> num)) > list > subparagraph[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "']" + "[leos\\:action-enter='insert']:before, " +
+                    "paragraph:has(> num) > list:nth-child(n+3) > subparagraph[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "']" + "[leos\\:action-number='insert']:before, " +
+                    "point:not(:has(> num)) > list:nth-child(n+2) > subparagraph[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "']" + "[leos\\:action-enter='insert']:before, " +
+                    "point:has(> num) > subparagraph:nth-child(n+3)[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "']" + "[leos\\:action-number='insert']:before, " +
+                    "point:has(> num) > list > subparagraph:nth-child(n+2)[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "']" + "[leos\\:action-number='insert']:before, " +
+                    "point:has(> num) > list:nth-child(n+3) > subparagraph[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "']" + "[leos\\:action-number='insert']:before, " +
                     "level:not(:has(> num)) subparagraph[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "'][leos\\:action-enter='insert']:before " +
                     "{" +
                     "content: '↵'; min-width: 15px; color: " + userColors[0] + "; " +
                     "float: left; border: 0pt; padding-top: 6pt;" +
                     "}\n";
-                tcShowStyle += "aknp[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][leos\\:tc-original-number='NEW']:not(:has(> num > ins)):before {" +
+                tcShowStyle += "aknp[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][leos\\:tc-original-number='NEW']:not(:has(> num > ins)):before, " +
+                    "aknp[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][leos\\:tc-original-number='UNNUMBERED']:not(:has(> num > ins)):before " +
+                    "{" +
                     "content: '↵'; min-width: 15px; color: " + userColors[0] + "; " +
                     "float: left; border: 0pt; padding-top: 1pt;" +
                     "}\n";
                 tcShowStyle += "paragraph:not(:has(> num)) subparagraph[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "'][leos\\:action-enter='delete']:before, " +
-                    "paragraph[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "'][leos\\:action-enter='delete']:not(:has(> num)):before {" +
+                    "paragraph[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "'][leos\\:action-enter='delete']:not(:has(> num)):before " +
+                    "{" +
                     "content: '↰'; min-width: 15px; color: " + userColors[0] + "; " +
                     "float: left; border: 0pt; padding-top: 6pt;" +
                     "}\n";
+                tcShowStyle += "aknp[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "'][leos\\:action-enter='delete']:not(:has(> num)):before " +
+                    "{" +
+                    "content: '↰'; min-width: 15px; color: " + userColors[0] + "; " +
+                    "float: left; border: 0pt;" +
+                    "}\n";
+                tcShowStyle += "ins img { display:inline-block !important; border:" + (isTrackChangesShowed ? "2px solid rgba(0, 255, 0, 0.5)" :"none") + " !important;}";
             } else {
-                tcShowStyle += "article > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][data-akn-tc-original-number='NEW']:not([data-akn-num]):before, " +
-                    "li > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][data-akn-tc-original-number='NEW']:not([data-akn-num]):before, " +
-                    "p[data-akn-name='aknParagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] +"'][data-akn-tc-original-number='NEW']:not([data-akn-num]):before, " +
-                    "p[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='insert']:not([data-akn-num]):before, " +
-                    "li[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='insert']:not([data-akn-num]):before, " +
-                    "p[data-akn-name='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='insert']:not([data-akn-num]):before, " +
-                    "li[data-akn-name='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='insert']:not([data-akn-num]):before, " +
-                    "li[data-akn-element='paragraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='insert']:not([data-akn-num]):before {" +
+                tcShowStyle += "article > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "']:not([data-akn-attr-softmove_label])[data-akn-tc-original-number='NEW']:not([data-akn-num]):before, " +
+                    "li:not([data-akn-num]):not([data-akn-tc-original-number='NEW']) > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "']:not([data-akn-attr-softmove_label])[data-akn-tc-original-number='NEW']:not([data-akn-num]):before, " +
+                    "p[data-akn-name='aknParagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-tc-original-number='NEW']:not([data-akn-num]):before, " +
+                    "li > p:nth-child(n+2)[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-action-enter='insert']:not([data-akn-num]):before, " +
+                    "li > p:nth-child(n+2)[data-akn-element='subparagraph']:not([data-akn-attr-softmove_label])[data-akn-action-enter='insert']:not([data-akn-num]):before, " +
+                    "li > p:nth-child(n+2)[data-akn-name='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-action-enter='insert']:not([data-akn-num]):before, " +
+                    "li > ol > li:nth-child(n+2)[data-akn-name='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-action-enter='insert']:not([data-akn-num]):before, " +
+                    "li > ol > li:nth-child(n+2)[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-action-enter='insert']:not([data-akn-num]):before, " +
+                    "li[data-akn-tc-original-number='UNNUMBERED']:not([data-akn-num]) > ol > li[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-action-enter='insert']:not([data-akn-num]):before, " +
+                    "li[data-akn-tc-original-number='UNNUMBERED']:not([data-akn-num]) > ol > li[data-akn-element='subparagraph'][data-akn-tc-original-number='UNNUMBERED']:not([data-akn-attr-softmove_label]):not([data-akn-num]):before, " +
+                    "li[data-akn-num] > p:nth-child(n+2)[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-action-number='insert']:not([data-akn-num]):before, " +
+                    "li[data-akn-num] > p:nth-child(n+2)[data-akn-name='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-action-number='insert']:not([data-akn-num]):before, " +
+                    "li[data-akn-num] > ol > li:nth-child(n+2)[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-action-number='insert']:not([data-akn-num]):before, " +
+                    "li > ol:nth-child(n+2) > li[data-akn-name='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-action-enter='insert']:not([data-akn-num]):before, " +
+                    "li > ol:nth-child(n+2) > li[data-akn-name='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-action-number='insert']:not([data-akn-num]):before, " +
+                    "li > ol:nth-child(n+2) > li:nth-child(n+2)[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-action-enter='insert']:not([data-akn-num]):before, " +
+                    "li[data-akn-element='paragraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"']:not([data-akn-attr-softmove_label])[data-akn-action-enter='insert']:not([data-akn-num]):before, " +
+                    ".cke_editable ol > li[data-akn-num][data-akn-name='aknNumberedParagraph'] > p:nth-child(n+2)[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] +"']:not([data-akn-element='crossHeading'])[data-akn-action-number='insert']:before, " +
+                    ".cke_editable ol > li[data-akn-num][data-akn-name='aknNumberedParagraph'] > p:nth-child(n+2)[new][data-akn-tc-original-number='new' i][" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] +"']:not([data-akn-element='crossHeading'])[data-akn-action-number='insert']:before " +
+                    " {" +
                     "content: '↵' !important; min-width: 15px !important; color: " + userColors[0] + " !important; " +
                     "float: left !important; text-decoration: none !important;" +
                     "}\n";
+
+                tcShowStyle += "article > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][data-akn-attr-softmove_label][data-akn-tc-original-number='NEW']:not([data-akn-num]):before " +
+                    "{  content: attr(data-akn-attr-softmove_label) !important;\n" +
+                    "   margin-right: 10px;\n" +
+                    "   background-color: #808080 !important;\n" +
+                    "   padding: 2px 5px;\n" +
+                    "   height: 18px;\n" +
+                    "   font-size: 15px;\n" +
+                    "   font-style: normal;\n" +
+                    "   line-height: 1;\n" +
+                    "   border-radius: 4px;\n" +
+                    "   display: inline-block;\n" +
+                    "   text-decoration: none !important;\n" +
+                    "   color: #FFFFFF !important;" +
+                    "}\n";
+
                 tcShowStyle += "article > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "'][data-akn-action-enter='delete']:not([data-akn-num]):before, " +
                     "li > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "'][data-akn-action-enter='delete']:not([data-akn-num]):before, " +
                     "ol > li > p[" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] + "'][data-akn-action-enter='delete']:not([data-akn-num]):before, " +
                     "p[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='delete']:not([data-akn-num]):before, " +
                     "li[data-akn-element='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='delete']:not([data-akn-num]):before, " +
                     "p[data-akn-name='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='delete']:not([data-akn-num]):before, " +
+                    "p[data-akn-name='aknParagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='delete']:not([data-akn-num]):before, " +
                     "li[data-akn-name='subparagraph'][" + uidAttr.replace("leos:", "leos\\:") + "-enter='" + usersUid[i] +"'][data-akn-action-enter='delete']:not([data-akn-num]):before {" +
                     "content: '↰' !important; min-width: 15px !important; color: " + userColors[0] + " !important; " +
                     "float: left !important; text-decoration: none !important;" +
                     "}\n";
-                tcShowStyle += "article > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][data-akn-action-number='delete'][data-akn-num]:not([data-akn-action-enter='delete']):before, " +
-                    "li > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][data-akn-action-number='delete'][data-akn-num]:not([data-akn-action-enter='delete']):before {" +
+                tcShowStyle += "article > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][data-akn-action-number='delete'][data-akn-num]:not([data-akn-action-enter='delete']):not([data-akn-element='subparagraph']):before, " +
+                    "li > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][data-akn-action-number='delete'][data-akn-num]:not([data-akn-action-enter='delete']):not([data-akn-element='subparagraph']):before {" +
                     "content: attr(data-akn-num); min-width: 40px; text-decoration: line-through; color: " + userColors[0] + "; " +
                     "float: left; border: 0pt" +
                     "}\n";
                 tcShowStyle += "article > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][data-akn-action-number='delete'][data-akn-num][data-akn-action-enter='delete']:before, " +
-                    "li > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][data-akn-action-number='delete'][data-akn-num][data-akn-action-enter='delete']:before {" +
+                    "li > ol > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][data-akn-action-number='delete'][data-akn-num][data-akn-action-enter='delete']:before, " +
+                    "ul > li[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "'][data-akn-action-number='delete'][data-akn-num][data-akn-action-enter='delete']:before {" +
                     "content: '↰' attr(data-akn-num); min-width: 40px; text-decoration: line-through; color: " + userColors[0] + "; " +
                     "float: left; border: 0pt" +
                     "}\n";
@@ -326,11 +390,12 @@ define(function leosUtilsModule(require) {
             tcShowStyle += "[" + uidAttr.replace("leos:", "leos\\:") + "='" + usersUid[i] + "'], " +
                 "[" + uidAttr.replace("leos:", "leos\\:") + "-number='" + usersUid[i] + "']:before { color: " + userColors[0] + " !important; &:hover, span." +
                 (isDocTcStyle ? "MathJax_CHTML" : "cke_widget_mathjax") + ":hover { background-color: " + userColors[1] + "; } " +
-                "  &:has([" + uidAttr.replace("leos:", "leos\\:") + "='" + usersUid[i] + "']:hover):hover:not([id*=revision]) { background-color: white; }" +
-                " &:has([" + uidAttr.replace("leos:", "leos\\:") + "='" + usersUid[i] + "']:hover):not(&:hover):not([id*=revision]) { background-color:" +
-                " white;  }"+
+                " &:has(:is(" + ALLOWED_TRACK_CHANGE_ELEMENT_SELECTOR + "):hover):hover:not([id*=revision]) { background-color: white; }" +
+                " &:has([" + uidAttr.replace("leos:", "leos\\:") + "='" + usersUid[i] + "']:hover):not(&:hover):not([id*=revision]) { background-color: white;  }"+
                 " &:not(:has([" + uidAttr.replace("leos:", "leos\\:") + "='" + usersUid[i] + "']:hover)):not(&:hover):not([id*=revision]) { background-color: white;  }" +
                 "}\n";
+            tcShowStyle += ":is(" + ALLOWED_TRACK_CHANGE_ELEMENT_SELECTOR + "):not([" + uidAttr.replace("leos:", "leos\\:") + "='" + usersUid[i] + "'])" +
+                " { background-color: white; }\n";
             tcShowStyle += "tr[" + uidAttr.replace("leos:", "leos\\:") + "='" + usersUid[i] + "'] { background-color: " + userColors[1] + "; }\n";
         }
         var tcHiddenStyle = "";
@@ -395,6 +460,35 @@ define(function leosUtilsModule(require) {
         return mouseX <= left || mouseX >= right || mouseY <= top || mouseY >= bottom;
     }
 
+    function _removeZeroWidthSpaces(elementId) {
+        $("#" + elementId).find("*").addBack().contents().filter(function () {
+            if (this.nodeType === Node.TEXT_NODE && this.textContent) {
+                return this.textContent.match(ZERO_WIDTH_SPACE);
+            }
+            return false;
+        }).remove();
+        $("#" + elementId).parent().contents().filter(function () {
+            if (this.nodeType === Node.TEXT_NODE && this.textContent) {
+                return this.textContent.match(ZERO_WIDTH_SPACE);
+            }
+            return false;
+        }).remove();
+    }
+
+    function _getHtmlDocFromMatch(tcElement, regex, editor) {
+        const matches = tcElement.$.innerHTML.match(regex);
+        if (matches) {
+            tcElement.$.innerHTML = matches.join('');
+        }
+        var data = {
+            dataValue: tcElement.$.innerHTML,
+            filter: editor.filter
+        }
+        var transformedFragment = editor.fire('toHtml', data);
+
+        return new DOMParser().parseFromString(transformedFragment.dataValue, 'text/html');
+    }
+
     return {
         getParentElement: _getParentElement,
         getElementOrigin : _getElementOrigin,
@@ -411,15 +505,19 @@ define(function leosUtilsModule(require) {
         getDocContainer: _getDocContainer,
         getElementPosition: _getElementPosition,
         isMouseOutsideEditor: _isMouseOutsideEditor,
+        removeZeroWidthSpaces: _removeZeroWidthSpaces,
+        getHtmlDocFromMatch: _getHtmlDocFromMatch,
         COUNCIL_INSTANCE : COUNCIL_INSTANCE,
         KEYS: KEYS,
         PARAGRAPH: PARAGRAPH,
         NUM: NUM,
         ID: ID,
         HEADING: HEADING,
+        BLOCKCONTAINER:BLOCKCONTAINER,
         SPELLCHECKER: SPELLCHECKER,
-        BLOCKCONTAINER: BLOCKCONTAINER,
         LEVEL: LEVEL,
-        DOCPURPOSE: DOCPURPOSE
+        DOCPURPOSE: DOCPURPOSE,
+        BLOCK: BLOCK,
+        COVERPAGE: COVERPAGE
     };
 });

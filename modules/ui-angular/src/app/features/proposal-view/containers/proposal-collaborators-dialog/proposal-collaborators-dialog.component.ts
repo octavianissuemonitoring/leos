@@ -165,6 +165,9 @@ export class ProposalCollaboratorsDialogComponent implements OnInit, OnDestroy {
     this.userAutocompleteData = users
       .flatMap(this.expandEntities)
       .filter((user) => !this.existingCollaborator(user))
+      .filter((user1, i, users) =>
+        users.findIndex(user2 => (user1.login === user2.login) &&
+          (user1.defaultEntity.organizationName === user2.defaultEntity.organizationName)) === i)
       .map(this.userToAutoCompleteItem);
   }
 
@@ -192,7 +195,7 @@ export class ProposalCollaboratorsDialogComponent implements OnInit, OnDestroy {
 
   private existingCollaborator(user: User) {
     return this.collaborators.some(
-      (c) => c.login === user.login && c.entity?.id === user.defaultEntity.id,
+      (c) => c.login === user.login
     );
   }
 
@@ -245,7 +248,7 @@ export class ProposalCollaboratorsDialogComponent implements OnInit, OnDestroy {
     const entityId = getEntityId(control.value.item);
 
     const isExisting = this.collaborators.some(
-      (c) => c?.login === login && c.entity?.id === entityId,
+      (c) => c?.login === login //&& c.entity?.id === entityId,
     );
     if (isExisting) {
       errors.push('existing');
@@ -255,7 +258,7 @@ export class ProposalCollaboratorsDialogComponent implements OnInit, OnDestroy {
       (c) => c.value.item as User,
     );
     const isDuplicate = formCollaborators.some(
-      (c) => c !== user && c?.login === login && getEntityId(c) === entityId,
+      (c) => c !== user && c?.login === login //&& getEntityId(c) === entityId,
     );
     if (isDuplicate) {
       errors.push('duplicate');

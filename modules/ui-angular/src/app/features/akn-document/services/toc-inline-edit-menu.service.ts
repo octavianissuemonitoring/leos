@@ -493,7 +493,7 @@ export abstract class TocInlineEditMenuService implements OnDestroy {
     newTree: TableOfContentItemVO[],
     item: TableOfContentItemVO,
   ) {
-    if (checkIfConfirmDeletion(newTree, item)) {
+    if (checkIfConfirmDeletion(item)) {
       this.onTocDeleteWithChildren(newTree, item);
     } else {
       this.deleteItem(newTree, item);
@@ -533,6 +533,7 @@ export abstract class TocInlineEditMenuService implements OnDestroy {
   ) {
     const currentTree = this.tocService.getCurrentToc();
     item.trackChangeAction = LEOS_TC_DELETE_ACTION;
+    item.changedNode = true;
     this.tocEditService.setTreeHistory(currentTree);
     this.tocEditService.deleteItem(newTree, item);
     this.tocEditService.setTree(newTree);
