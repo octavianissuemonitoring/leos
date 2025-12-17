@@ -14,6 +14,7 @@
 package eu.europa.ec.digit.userdata.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.EqualsAndHashCode;
 
 import javax.persistence.Column;
 import javax.persistence.Id;
@@ -21,6 +22,7 @@ import javax.persistence.Table;
 
 @javax.persistence.Entity
 @Table(name = "LEOS_ENTITY")
+@EqualsAndHashCode(of = { "id" })
 public class Entity {
 
     @Id

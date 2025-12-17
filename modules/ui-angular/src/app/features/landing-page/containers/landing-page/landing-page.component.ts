@@ -16,7 +16,6 @@ import {
 } from 'rxjs';
 
 import { AppConfigService } from '@/core/services/app-config.service';
-import { ProposalFilterHomeComponent } from '@/features/landing-page/components/proposal-filter-home/proposal-filter-home.component';
 import {
   DEFAULT_HOME_LIMIT,
   DEFAULT_LIMIT,
@@ -33,6 +32,7 @@ import { ProposalService } from '@/shared/services/proposal.service';
 import { PackagesFavourite } from '../../models/packages-favourite.model';
 import { PackagesRecentlyChanged } from '../../models/packages-recent-changed.model';
 import { LandingPageService } from '../../services/landing-page.service';
+import {SearchBoxComponent} from "@/shared/components/searchbox/searchbox.component";
 
 type ProposalsState = {
   filters: ProposalFilter;
@@ -54,17 +54,13 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   latestPackages$: Observable<PackagesRecentlyChanged[]>;
   @ViewChild('paginatorComponent')
   paginatorComponent: EuiPaginatorComponent;
-  @ViewChild('filters') filtersComponent: ProposalFilterHomeComponent;
+  @ViewChild('searchbox') filtersComponent: SearchBoxComponent;
   showProposalCard = false;
   canCreateDraft = false;
   canCreateMandate = false;
   canCreateProposal = false;
-  canUpload = false;
-  isCNInstance;
-  isNotificationShown$: Observable<boolean>;
   isNotificationShown = true;
   userName: string;
-  userRoles: ApplicationRole[];
   protected readonly homeUrl = document.baseURI;
   public searchTerm: string;
   private destroy$: Subject<any> = new Subject();
@@ -125,22 +121,6 @@ export class LandingPageComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  handleCreate() {
-    this.createProposalService.openProposalCreateDialog(this.userRoles);
-  }
-
-  handleUpload() {
-    this.createProposalService.openProposalUploadDialog();
-  }
-
-  handleCreateMandate() {
-    this.createProposalService.openProposalUploadDialog();
-  }
-
-  handleCreateDraft() {
-    this.createProposalService.openProposalCreateDraftDialog(false);
-  }
-
   handlePagerChange($event: EuiPaginationEvent) {
     this.proposalService.setLimit($event.pageSize);
     this.proposalService.setPage($event.page);
@@ -156,10 +136,6 @@ export class LandingPageComponent implements OnInit, OnDestroy {
     }
   }
 
-  resetFilter() {
-    this.filtersComponent.resetFilters();
-  }
-
   private setPermissions() {
     this.appConfig.config.subscribe((config) => {
       const CN = process.env.NG_APP_LEOS_INSTANCE === 'cn';
@@ -167,8 +143,6 @@ export class LandingPageComponent implements OnInit, OnDestroy {
       this.canCreateDraft = CN && CAN_UPLOAD;
       this.canCreateMandate = CN;
       this.canCreateProposal = !CN;
-      this.canUpload = CAN_UPLOAD;
-      this.userRoles =  config.user.roles;
     });
   }
 

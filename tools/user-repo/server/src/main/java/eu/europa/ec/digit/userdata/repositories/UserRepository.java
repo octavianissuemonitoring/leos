@@ -14,12 +14,13 @@
 package eu.europa.ec.digit.userdata.repositories;
 
 import eu.europa.ec.digit.userdata.entities.User;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 
 import java.util.stream.Stream;
 
-public interface UserRepository extends Repository<User, Long> {
+public interface UserRepository extends JpaRepository<User, Long> {
 
     User findByLogin(String login);
 
@@ -49,4 +50,6 @@ public interface UserRepository extends Repository<User, Long> {
             + " deAccent(LEOS_ENTITY.ENTITY_ORG_NAME) LIKE deAccent(?2) "
             + " ORDER BY USER_LASTNAME, USER_FIRSTNAME ", nativeQuery = true)
     Stream<User> findUsersByKeyAndOrganization(String key, String organization);
+
+    Stream<User> findByEntitiesId(String entityId);
 }

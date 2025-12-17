@@ -165,4 +165,8 @@ export class AppComponent implements OnInit, OnDestroy {
       this.notificationsService.toggleNotifications();
     }, 10);
   }
+
+  hasAnyRole(roles: string[]): boolean {
+    return roles.some(r => this.userInfos.roles.includes(r));
+  }
 }

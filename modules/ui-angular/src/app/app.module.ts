@@ -8,6 +8,7 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppStarterService } from './app-starter.service';
 import { CoreModule } from './core/core.module';
 import { DocumentUserGuard } from './shared/guards/document-user.guard';
+import {RouterLink} from "@angular/router";
 
 @NgModule({
   declarations: [AppComponent],
@@ -17,6 +18,7 @@ import { DocumentUserGuard } from './shared/guards/document-user.guard';
     CoreModule,
     AppRoutingModule,
     NgxEnvModule,
+    RouterLink,
   ],
   providers: [
     DocumentUserGuard,
