@@ -44,6 +44,8 @@ import { EuiDropdownModule } from '@eui/components/eui-dropdown';
 import { DynamicDropdownHoverComponent } from '@/shared/components/dynamic-dropdown-hover/dynamic-dropdown-hover.component';
 import { DynamicDropdownClickComponent } from '@/shared/components/dynamic-dropdown-click/dynamic-dropdown-click.component';
 import { MoveToLeftSideToolbarDirective } from './directives/MoveToLeftSideToolbar.directive';
+import {SearchBoxComponent} from "@/shared/components/searchbox/searchbox.component";
+import {HeroButtonsComponent} from "@/shared/components/hero-buttons/hero-buttons.component";
 
 export const MY_FORMATS = {
   parse: {
@@ -103,6 +105,8 @@ export const MY_FORMATS = {
     NotificationCardContainerComponent,
     NotificationCardComponent,
     NotificationUploadComponent,
+    SearchBoxComponent,
+    HeroButtonsComponent
   ],
   exports: [
     EuiAllModule,
@@ -138,6 +142,8 @@ export const MY_FORMATS = {
     NotificationCardComponent,
     NotificationUploadComponent,
     DynamicDropdownHoverComponent,
+    SearchBoxComponent,
+    HeroButtonsComponent,
   ],
   providers: [ProposalService,
     CommonModule,

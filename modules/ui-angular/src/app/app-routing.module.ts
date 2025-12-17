@@ -5,6 +5,7 @@ import { ForbiddenComponent } from './features/error/components/forbidden/forbid
 import { PageNotFoundComponent } from './features/error/components/page-not-found/page-not-found.component';
 import { UnathorizedComponent } from './features/error/components/unathorized/unathorized.component';
 import { DocumentUserGuard } from './shared/guards/document-user.guard';
+import { roleGuard } from './shared/guards/role.guard';
 
 const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -41,6 +42,15 @@ const routes: Routes = [
       import('./features/proposal-view/proposal-view.module').then(
         (m) => m.ProposalViewModule,
       ),
+  },
+  {
+    path: 'administration',
+    loadChildren: () =>
+      import('./features/administration-page/administration-page.module').then(
+        (m) => m.AdministrationPageModule,
+      ),
+    canActivate: [roleGuard],
+    data: { roles: ['ADMIN', 'SUPPORT', 'USER_MANAGER'] },
   },
   {
     matcher: (url) => {

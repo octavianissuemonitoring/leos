@@ -1,0 +1,23 @@
+.table-container {
+  width: 100%;
+  height: 250px;
+  overflow-y: auto;
+}
+
+.table-container table {
+  width: 100%;
+}
+
+.entity th:first-child,
+.entity td:first-child {
+  width: 85%;
+}
+
+.entity th:last-child,
+.entity td:last-child {
+  width: 15%;
+}
+
+.entities-table {
+  margin-bottom: 25px;
+}

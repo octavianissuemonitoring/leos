@@ -34,7 +34,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestController
@@ -83,7 +86,7 @@ public class UserController {
         return userRepository.findByJobTitle(jobTitle).collect(Collectors.toList());
     }
 
-    @RequestMapping(method = RequestMethod.GET, path = "/entities/{org}/users")
+        @RequestMapping(method = RequestMethod.GET, path = "/entities/{org}/users")
     @Transactional(readOnly = true)
     public Collection<User> searchUsersByOrganizationAndKey(
             @PathVariable(value = "org", required = false) String organization,
@@ -137,5 +140,28 @@ public class UserController {
                         .map(e -> e.getId()).collect(Collectors.toList()))
                 .collect(Collectors.toList());
         return entities;
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/users/{userId}/entities")
+    @Transactional(readOnly = true)
+    public Collection<Entity> getAllEntitiesForUser(@PathVariable String userId) {
+        User user = getUser(userId);
+        final Set<String> roleSet = new HashSet<>(user.getRoles());
+        if (roleSet.contains("ADMIN") || roleSet.contains("SUPPORT")) {
+            return entityRepository.findAll();
+        } else if (roleSet.contains("USER_MANAGER")) {
+            List<String> userEntityIds = user.getEntities().stream().map(Entity::getId).collect(Collectors.toList());
+            Set<Entity> entities = entityRepository.findAllFullPathEntities(userEntityIds).collect(Collectors.toSet());
+            entities.addAll(user.getEntities());
+            return entities;
+        } else {
+            throw new IllegalStateException("User " + userId + " is not allowed to access entities");
+        }
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/entities/{entityId}/entityusers")
+    @Transactional(readOnly = true)
+    public Collection<User> getUsersForEntity(@PathVariable String entityId) {
+        return userRepository.findByEntitiesId(entityId).collect(Collectors.toList());
     }
 }

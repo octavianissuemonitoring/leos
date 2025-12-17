@@ -14,6 +14,7 @@
 package eu.europa.ec.leos.integration.rest;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -52,6 +53,12 @@ class UsersClientImpl implements UsersProvider {
 
     @Value("#{integrationProperties['leos.user.repository.searchbyJobTitle.uri']}")
     private String findByJobTitleUri;
+
+    @Value("#{integrationProperties['leos.user.repository.getEntitiesForUser.uri']}")
+    private String entitiesForUserUri;
+
+    @Value("#{integrationProperties['leos.user.repository.getUsersForEntity.uri']}")
+    private String usersForEntityUri;
 
     @Autowired
     private RestOperations restTemplate;
@@ -155,6 +162,34 @@ class UsersClientImpl implements UsersProvider {
             return response.getBody();
         } catch (RestClientException e) {
             throw new RuntimeException("Unable to search for user. Failed calling: " + uri, e);
+        }
+    }
+
+    @Override
+    public List<Object> getEntitiesForUser(String userId) {
+        final String uri = repositoryUrl + entitiesForUserUri;
+        final Map<String, Object> params = Collections.singletonMap("userId", userId);
+        final UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(uri).uriVariables(params);
+
+        try {
+            return restTemplate.exchange(builder.toUriString(), HttpMethod.GET, null,
+                    new ParameterizedTypeReference<List<Object>>() {}).getBody();
+        } catch (RestClientException e) {
+            throw new RuntimeException("Unable to get entities for user" + userId + ". Failed calling: " + uri, e);
+        }
+    }
+
+    @Override
+    public List<Object> getUsersForEntity(String entityId) {
+        final String uri = repositoryUrl + usersForEntityUri;
+        final Map<String, Object> params = Collections.singletonMap("entityId", entityId);
+        final UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(uri).uriVariables(params);
+
+        try {
+            return restTemplate.exchange(builder.toUriString(), HttpMethod.GET, null,
+                    new ParameterizedTypeReference<List<Object>>() {}).getBody();
+        } catch (RestClientException e) {
+            throw new RuntimeException("Unable to get users for entity" + entityId + ". Failed calling: " + uri, e);
         }
     }
 }
