@@ -281,56 +281,56 @@ public class MetadataUtilsTests {
 
     @Test
     public void testIsPresidentRole() {
-        for (String spelling : MetadataUtil.ROLE_PRESIDENT) {
+        for (String spelling : MetadataUtil.ROLE_PRESIDENT){
             Assertions.assertTrue(MetadataUtil.isRolePresident(spelling));
         }
     }
 
     @Test
     public void testIsVicePresidentRole() {
-        for (String spelling : MetadataUtil.ROLE_VICE_PRESIDENT) {
+        for (String spelling : MetadataUtil.ROLE_VICE_PRESIDENT){
             Assertions.assertTrue(MetadataUtil.isRoleVicePresident(spelling));
         }
     }
 
     @Test
     public void testIsDirectorRole() {
-        for (String spelling : MetadataUtil.ROLE_DIRECTOR) {
+        for (String spelling : MetadataUtil.ROLE_DIRECTOR){
             Assertions.assertTrue(MetadataUtil.isRoleDirector(spelling));
         }
     }
 
     @Test
     public void testIsDirectorGeneralRole() {
-        for (String spelling : MetadataUtil.ROLE_DIRECTOR_GENERAL) {
+        for (String spelling : MetadataUtil.ROLE_DIRECTOR_GENERAL){
             Assertions.assertTrue(MetadataUtil.isRoleDirectorGeneral(spelling));
         }
     }
 
     @Test
     public void testIsHeadOfServiceRole() {
-        for (String spelling : MetadataUtil.ROLE_HEAD_OF_SERVICE) {
+        for (String spelling : MetadataUtil.ROLE_HEAD_OF_SERVICE){
             Assertions.assertTrue(MetadataUtil.isRoleHeadOfService(spelling));
         }
     }
 
     @Test
     public void testIsHeadOfUnitRole() {
-        for (String spelling : MetadataUtil.ROLE_HEAD_OF_UNIT) {
+        for (String spelling : MetadataUtil.ROLE_HEAD_OF_UNIT){
             Assertions.assertTrue(MetadataUtil.isRoleHeadOfUnit(spelling));
         }
     }
 
     @Test
     public void testIsMemberOfCommissionRole() {
-        for (String spelling : MetadataUtil.ROLE_MEMBER_OF_THE_COMMISSION) {
+        for (String spelling : MetadataUtil.ROLE_MEMBER_OF_THE_COMMISSION){
             Assertions.assertTrue(MetadataUtil.isRoleMemberOfTheCommission(spelling));
         }
     }
 
     @Test
     public void testIsSecretariesRole() {
-        for (String spelling : MetadataUtil.ROLE_SECRETARIES) {
+        for (String spelling : MetadataUtil.ROLE_SECRETARIES){
             Assertions.assertTrue(MetadataUtil.isRoleSecretaries(spelling));
         }
     }

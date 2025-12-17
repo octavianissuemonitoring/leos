@@ -1,10 +1,10 @@
-import { When, Then } from "cypress-cucumber-preprocessor/steps";
+import { When, Then } from "@badeball/cypress-cucumber-preprocessor";
 import financialStatementPage from "../pages/financialStatementPage";
 import headerPage from "../pages/headerPage";
 import {checkContentResult} from "../util/expectDataTable";
 
 Then('user is on financial statement page', () => {
-    headerPage.getCurrentPageName().should("have.text", "Digital Financial Statement");
+    headerPage.getCurrentPageName().should("have.text", "Legislative Financial and Digital Statement");
     cy.wait(5000);
 });
 
@@ -32,11 +32,11 @@ When('click on edit icon of level {int} in financial statement page', function (
     financialStatementPage.clickEditIconOfLevel(levelNumber);
 });
 
-When('click on edit icon of subparagraph {int} of level {int} in financial statement page', function (subparagraphNumber, levelNumber) {
-    financialStatementPage.clickEditIconOfSubparagraphOfLevel(subparagraphNumber, levelNumber);
+When('click on edit icon of subparagraph {int} of landscape level {int} in financial statement page', function (subparagraphNumber, levelNumber) {
+    financialStatementPage.clickEditIconOfSubparagraphOfLandscapeLevel(subparagraphNumber, levelNumber);
 });
 
-Then('content of level {int} has below content', (levelNumber, datatable) => {
+Then('content of level {int} in financial statement page has below content', (levelNumber, datatable) => {
     financialStatementPage.getContentOfLevel(levelNumber).then((element) => {
         checkContentResult(element, datatable);
     });
@@ -80,4 +80,61 @@ When('click on insert group before icon of repeatable subparagraph', () => {
 
 Then('repeated subparagraph group before should exist', () => {
     financialStatementPage.elements.repeatedSubparagraphGroupBefore().first().should('exist');
+});
+
+Then('content of subparagraph {int} of level {int} contains a table with {int} row and {int} column in financial statement document', function (subparagraphNumber, levelNumber, rowNumber, columnNumber) {
+    financialStatementPage.getRowFromTableOfSubparagraphFromLevel(subparagraphNumber, levelNumber).should('have.length', rowNumber);
+    financialStatementPage.getColumnFromTableOfSubparagraphFromLevel(subparagraphNumber, levelNumber).should('have.length', columnNumber);
+});
+
+When(/^user selects checkbox (\d+) of level "([^"]*)"$/, function (checkboxIndex, levelName) {
+    financialStatementPage.selectCheckboxInLevel(checkboxIndex, levelName);
+});
+
+Then(/^checkbox (\d+) of level "([^"]*)" is selected$/, function (checkboxIndex, levelName) {
+    financialStatementPage.getCheckBoxInLevel(checkboxIndex, levelName).should('have.attr', 'name', 'checked');
+
+});
+
+When('user deselects checkbox {int} of level {string}', (checkboxIndex, levelNum) => {
+    financialStatementPage.unSelectCheckboxInLevel(checkboxIndex, levelNum);
+});
+
+Then(/^checkbox (\d+) of level "([^"]*)" is deselected$/, function (checkboxIndex, levelName) {
+    financialStatementPage.getCheckBoxInLevel(checkboxIndex, levelName).should('have.attr', 'name', 'unchecked');
+});
+
+When('total number of selected checkbox inside level {string} is {int}', (levelName, totalNumberOfChkBoxes) => {
+    financialStatementPage.getSelectedCheckBoxInLevel(levelName).should('have.length', totalNumberOfChkBoxes);
+});
+
+When('user selects all the checkboxes of level {string}',(levelName) => {
+    financialStatementPage.selectAllCheckboxesInLevel(levelName)
+});
+
+When(/^click on delete icon of repeatable subparagraph (\d+) of level "([^"]*)"$/, function (repeatableSubparagraphNumber, levelName) {
+    financialStatementPage.deleteRepeatableSubparagraph(repeatableSubparagraphNumber,levelName);
+});
+
+Then ('repeatable subparagraph {int} of level {string} contains attribute name {string} with value {string}',(repeatableSubparagraphNumber, levelName, attributeName, attributeValue)=>{
+    financialStatementPage.getRepeatedSubparagraphOfLevel(repeatableSubparagraphNumber, levelName).should('have.attr', attributeName, attributeValue);
+})
+
+When(/^right click on repeatable subparagraph (\d+) of level "([^"]*)"$/, function (repeatableSubparagraphNumber, levelName) {
+    financialStatementPage.getRepeatedSubparagraphOfLevel(repeatableSubparagraphNumber, levelName).rightclick();
+});
+
+Then ('repeatable subparagraph {int} of level {string} does not contain attribute name {string} with value {string}',function(repeatableSubparagraphNumber, levelName, attributeName, attributeValue){
+    financialStatementPage.getRepeatedSubparagraphOfLevel(repeatableSubparagraphNumber, levelName).should('not.have.attr', attributeName, attributeValue);
+})
+
+When('click on calender field {int} of level {string}', function(index, levelNumber) {
+    financialStatementPage.clickCalendarField(index, levelNumber)
+});
+When('user selects {string} from the calendar field {int}', function(dateStr, indexNumber) {
+    financialStatementPage.selectCalendarField(dateStr, indexNumber);
+})
+
+Then('calendar field {int} of level {string} has value {string}',function(index,levelNumber,expectedDate) {
+    financialStatementPage.getAllDatePicker(index, levelNumber).should('have.value', expectedDate);
 });

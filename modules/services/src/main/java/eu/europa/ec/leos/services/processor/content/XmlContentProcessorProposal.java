@@ -43,6 +43,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 import org.w3c.dom.Document;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
@@ -56,9 +57,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.ELEMENTS_WITHOUT_CONTENT;
-import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.ELEMENTS_WITH_ONLY_TEXT;
-import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.hasTocItemTrackChangeAction;
+import static eu.europa.ec.leos.services.processor.content.TableOfContentHelper.*;
 import static eu.europa.ec.leos.services.processor.content.XmlContentProcessorHelper.getTagValueFromTocItemVo;
 import static eu.europa.ec.leos.services.processor.content.XmlContentProcessorHelper.updateTocItemTypeAttributes;
 import static eu.europa.ec.leos.services.support.MergeUtils.removeChildren;
@@ -136,7 +135,6 @@ import static eu.europa.ec.leos.services.utils.StructureConfigUtils.getTocItemBy
 import static eu.europa.ec.leos.util.LeosDomainUtil.unWrapXmlFragment;
 import static eu.europa.ec.leos.util.LeosDomainUtil.wrapXmlFragment;
 
-
 @Service
 @Instance(instances = {InstanceType.OS, InstanceType.COMMISSION})
 public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
@@ -171,8 +169,8 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
             signatureLocationNode = getFirstChild(node, P);  //Conclusions location paragraph
         } else {
             childrenNode = ELEMENTS_WITH_ONLY_TEXT.contains(tocVo.getTagName().value().toLowerCase()) ?
-                    XmlContentProcessorHelper.extractLevelNonTocItemsKeepingTextNodes(tocItems, tocRules, node, tocVo) :
-                    XmlContentProcessorHelper.extractLevelNonTocItems(tocItems, tocRules, node, tocVo);
+                    XmlContentProcessorHelper.extractLevelNonTocItemsKeepingTextNodes(tocItems, tocRules, node) :
+                    XmlContentProcessorHelper.extractLevelNonTocItems(tocItems, tocRules, node);
         }
         // 3. clean the node and build it again.
         node.setTextContent(EMPTY_STRING);
@@ -279,15 +277,21 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
             if (!hasTocItemTrackChangeAction(tocVo, LEOS_TC_MOVE_TO_ORIGIN_ACTION)) {
                 Node nodeToAddOrRemoveAttribute = node;
                 if (numNode != null && hasTocItemTrackChangeAction(tocVo, LEOS_TC_MOVE_ACTION)) {
-                    nodeToAddOrRemoveAttribute = numNode;
+                    Node leosUid = node.getAttributes().getNamedItem(LEOS_UID);
+                    if (leosUid != null && !StringUtils.equals(leosUid.getNodeValue(), securityContext.getUser().getLogin())
+                            || !hasTocItemSoftAction(tocVo, SoftActionType.ADD)) {
+                        nodeToAddOrRemoveAttribute = numNode;
+                    }
                 }
                 String action = tocVo.getTrackChangeAction();
                 if (hasTocItemTrackChangeAction(tocVo, LEOS_TC_MOVE_ACTION)) {
                     action = LEOS_TC_INSERT_ACTION;
                 }
                 addAttribute(nodeToAddOrRemoveAttribute, LEOS_ACTION_ATTR, action);
-                addAttribute(nodeToAddOrRemoveAttribute, LEOS_UID, securityContext.getUser().getLogin());
-                addAttribute(nodeToAddOrRemoveAttribute, LEOS_TITLE, LeosXercesUtils.getTitleValue(securityContext));
+                if (tocVo.getChangedNode() != null && tocVo.getChangedNode().equals(Boolean.TRUE)) {
+                    addAttribute(nodeToAddOrRemoveAttribute, LEOS_UID, securityContext.getUser().getLogin());
+                    addAttribute(nodeToAddOrRemoveAttribute, LEOS_TITLE, LeosXercesUtils.getTitleValue(securityContext));
+                }
             } else if (numNode != null) {
                 removeAttribute(numNode, LEOS_ACTION_ATTR);
                 removeAttribute(numNode, LEOS_UID);
@@ -619,6 +623,10 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
         xmlContent = resultFromRemoveSoftElement.left();
         elementContent = resultFromRemoveSoftElement.right();
 
+        Pair<byte[], String> resultFromRemoveSoftElementRejected = removeSoftMovedElementMarkedWithAttributeRejected(xmlContent, elementContent);
+        xmlContent = resultFromRemoveSoftElementRejected.left();
+        elementContent = resultFromRemoveSoftElementRejected.right();
+
         Pair<byte[], String> resultFromRestoreSoftElement = restoreSoftMovedElementMarkedWithAttribute(xmlContent, elementContent);
         xmlContent = resultFromRestoreSoftElement.left();
         elementContent = resultFromRestoreSoftElement.right();
@@ -659,43 +667,50 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
             attributesOfRejectedNode.removeNamedItem(LEOS_ID_TO_BE_RESTORED);
             Document document = createXercesDocument(xmlContent);
             Node nodeToRestore = XercesUtils.getElementById(document, idToRestore);
-            XercesUtils.removeAttribute(nodeToRestore, LEOS_SOFT_USER_ATTR);
-            XercesUtils.removeAttribute(nodeToRestore, LEOS_SOFT_DATE_ATTR);
-            XercesUtils.removeAttribute(nodeToRestore, LEOS_SOFT_ACTION_ATTR);
-            XercesUtils.removeAttribute(nodeToRestore, LEOS_SOFT_ACTION_ROOT_ATTR);
-            XercesUtils.removeAttribute(nodeToRestore, LEOS_SOFT_MOVED_LABEL_ATTR);
-            XercesUtils.removeAttribute(nodeToRestore, LEOS_SOFT_MOVE_TO);
-            XercesUtils.removeAttribute(nodeToRestore, LEOS_ACTION_ATTR);
-            XercesUtils.removeAttribute(nodeToRestore, LEOS_TITLE);
-            XercesUtils.removeAttribute(nodeToRestore, LEOS_UID);
-            XercesUtils.removeAttribute(nodeToRestore, LEOS_EDITABLE_ATTR);
-            XercesUtils.addAttribute(nodeToRestore, XMLID, XercesUtils.getAttributeValue(nodeToRestore, XMLID).replace(SOFT_MOVE_PLACEHOLDER_ID_PREFIX, ""));
-            Node numNode = getFirstChild(nodeToRestore, getNumTag(nodeToRestore.getNodeName()));
-            XercesUtils.removeAttribute(numNode, LEOS_ACTION_ATTR);
-            XercesUtils.removeAttribute(numNode, LEOS_TITLE);
-            XercesUtils.removeAttribute(numNode, LEOS_UID);
+            if(nodeToRestore != null) {
+                XercesUtils.removeAttribute(nodeToRestore, LEOS_SOFT_USER_ATTR);
+                XercesUtils.removeAttribute(nodeToRestore, LEOS_SOFT_DATE_ATTR);
+                XercesUtils.removeAttribute(nodeToRestore, LEOS_SOFT_ACTION_ATTR);
+                XercesUtils.removeAttribute(nodeToRestore, LEOS_SOFT_ACTION_ROOT_ATTR);
+                XercesUtils.removeAttribute(nodeToRestore, LEOS_SOFT_MOVED_LABEL_ATTR);
+                XercesUtils.removeAttribute(nodeToRestore, LEOS_SOFT_MOVE_TO);
+                XercesUtils.removeAttribute(nodeToRestore, LEOS_ACTION_ATTR);
+                XercesUtils.removeAttribute(nodeToRestore, LEOS_TITLE);
+                XercesUtils.removeAttribute(nodeToRestore, LEOS_UID);
+                XercesUtils.removeAttribute(nodeToRestore, LEOS_EDITABLE_ATTR);
+                String attributeValue = XercesUtils.getAttributeValue(nodeToRestore, XMLID);
+                if(attributeValue != null) {
+                    XercesUtils.addAttribute(nodeToRestore, XMLID, attributeValue.replace(SOFT_MOVE_PLACEHOLDER_ID_PREFIX, ""));
+                }
+                Node numNode = getFirstChild(nodeToRestore, getNumTag(nodeToRestore.getNodeName()));
+                XercesUtils.removeAttribute(numNode, LEOS_ACTION_ATTR);
+                XercesUtils.removeAttribute(numNode, LEOS_TITLE);
+                XercesUtils.removeAttribute(numNode, LEOS_UID);
 
-            if (nodeToRestore.getParentNode() != null) {
-                List<Node> children = XercesUtils.getChildren(nodeToRestore.getParentNode(), Arrays.asList(INDENT, POINT));
-                Node firstElement = children.get(0);
-                int elementDepth = XercesUtils.getPointDepth(firstElement);
-                String elementName = firstElement.getNodeName();
-                NumberConfig numberConfig = numberConfigFactory.getNumberConfig(elementName, elementDepth, firstElement, "EN");
-                boolean changeOffset = false;
-                for (int nodeListCount = 0; nodeListCount < children.size(); nodeListCount++) {
-                    Node node = children.get(nodeListCount);
-                    if (changeOffset) {
-                        numNode = getFirstChild(node, getNumTag(node.getNodeName()));
-                        if (numNode != null) {
-                            Node insNode = getFirstChild(numNode, LEOS_TC_INSERT_ELEMENT_NAME);
-                            if (insNode != null) {
-                                int index = numberConfig.getNumberIndex(insNode.getTextContent()) + 1;
-                                insNode.setTextContent(numberConfig.getNumberFromIndex(index));
+                if (nodeToRestore.getParentNode() != null) {
+                    List<Node> children = XercesUtils.getChildren(nodeToRestore.getParentNode(), Arrays.asList(INDENT, POINT));
+                    if (!CollectionUtils.isEmpty(children)) {
+                        Node firstElement = children.get(0);
+                        int elementDepth = XercesUtils.getPointDepth(firstElement);
+                        String elementName = firstElement.getNodeName();
+                        NumberConfig numberConfig = numberConfigFactory.getNumberConfig(elementName, elementDepth, firstElement, "EN");
+                        boolean changeOffset = false;
+                        for (int nodeListCount = 0; nodeListCount < children.size(); nodeListCount++) {
+                            Node node = children.get(nodeListCount);
+                            if (changeOffset) {
+                                numNode = getFirstChild(node, getNumTag(node.getNodeName()));
+                                if (numNode != null) {
+                                    Node insNode = getFirstChild(numNode, LEOS_TC_INSERT_ELEMENT_NAME);
+                                    if (insNode != null) {
+                                        int index = numberConfig.getNumberIndex(insNode.getTextContent()) + 1;
+                                        insNode.setTextContent(numberConfig.getNumberFromIndex(index));
+                                    }
+                                }
+                            }
+                            if (nodeToRestore == node) {
+                                changeOffset = true;
                             }
                         }
-                    }
-                    if (nodeToRestore == node) {
-                        changeOffset = true;
                     }
                 }
             }
@@ -714,32 +729,86 @@ public class XmlContentProcessorProposal extends XmlContentProcessorImpl {
                 LEOS_RENUMBER_ORIGIN));
         for (int nodeIdx = 0; nodeIdx < softMovedNodesToCheckDeleted.getLength(); nodeIdx++) {
             NamedNodeMap attributesOfAcceptedNode = softMovedNodesToCheckDeleted.item(nodeIdx).getAttributes();
+            String leosIdToBeRemoved = attributesOfAcceptedNode.getNamedItem(LEOS_ID_TO_BE_REMOVED).getNodeValue();
             attributesOfAcceptedNode.removeNamedItem(LEOS_ID_TO_BE_REMOVED);
             attributesOfAcceptedNode.removeNamedItem(LEOS_RENUMBER_ORIGIN);
             String idToDelete = SOFT_MOVE_PLACEHOLDER_ID_PREFIX + attributesOfAcceptedNode.getNamedItem(XMLID).getNodeValue();
             Document document = createXercesDocument(xmlContent);
             Node nodeToDelete = XercesUtils.getElementById(document, idToDelete);
+            if(nodeToDelete == null) {// case where p is point subparagraph
+                idToDelete = leosIdToBeRemoved;
+                nodeToDelete = XercesUtils.getElementById(document, idToDelete);
+            }
             if (nodeToDelete != null && nodeToDelete.getParentNode() != null) {
                 List<Node> children = XercesUtils.getChildren(nodeToDelete.getParentNode(), Arrays.asList(INDENT, POINT));
-                Node firstElement = children.get(0);
-                int elementDepth = XercesUtils.getPointDepth(firstElement);
-                String elementName = firstElement.getNodeName();
-                NumberConfig numberConfig = numberConfigFactory.getNumberConfig(elementName, elementDepth, firstElement, "EN");
-                boolean changeOffset = false;
-                for (int nodeListCount = 0; nodeListCount < children.size(); nodeListCount++) {
-                    Node node = children.get(nodeListCount);
-                    if (changeOffset) {
-                        Node numNode = getFirstChild(node, getNumTag(node.getNodeName()));
-                        if (numNode != null) {
-                            Node delNode = getFirstChild(numNode, LEOS_SOFT_ACTION_DELETE);
-                            if (delNode != null) {
-                                int index = numberConfig.getNumberIndex(delNode.getTextContent()) - 1;
-                                delNode.setTextContent(numberConfig.getNumberFromIndex(index));
+                if (!CollectionUtils.isEmpty(children)) {
+                    Node firstElement = children.get(0);
+                    int elementDepth = XercesUtils.getPointDepth(firstElement);
+                    String elementName = firstElement.getNodeName();
+                    NumberConfig numberConfig = numberConfigFactory.getNumberConfig(elementName, elementDepth, firstElement, "EN");
+                    boolean changeOffset = false;
+                    for (int nodeListCount = 0; nodeListCount < children.size(); nodeListCount++) {
+                        Node node = children.get(nodeListCount);
+                        if (changeOffset) {
+                            Node numNode = getFirstChild(node, getNumTag(node.getNodeName()));
+                            if (numNode != null) {
+                                Node delNode = getFirstChild(numNode, LEOS_SOFT_ACTION_DELETE);
+                                if (delNode != null) {
+                                    int index = numberConfig.getNumberIndex(delNode.getTextContent()) - 1;
+                                    delNode.setTextContent(numberConfig.getNumberFromIndex(index));
+                                }
                             }
                         }
+                        if (nodeToDelete == node) {
+                            changeOffset = true;
+                        }
                     }
-                    if (nodeToDelete == node) {
-                        changeOffset = true;
+                }
+            }
+            xmlContent = nodeToByteArray(document);
+            xmlContent = this.deleteElementById(xmlContent, idToDelete);
+            document = createXercesDocument(xmlContent);
+            numberProcessorHandler.renumberDocument(document, ARTICLE, "EN", true);
+            xmlContent = nodeToByteArray(document);
+        }
+        return new Pair<>(xmlContent, unWrapXmlFragment(nodeToString(fragmentToCheckDeleted.getFirstChild())));
+    }
+
+    private Pair<byte[], String> removeSoftMovedElementMarkedWithAttributeRejected(byte[] xmlContent, String elementContent) {
+        Document fragmentToCheckDeleted = createXercesDocument(wrapXmlFragment(elementContent).getBytes(StandardCharsets.UTF_8));
+        NodeList softMovedNodesToCheckDeleted = XercesUtils.getElementsByXPath(fragmentToCheckDeleted, String.format("//*[@%s][@%s='reject']", LEOS_ID_TO_BE_REMOVED,
+                LEOS_RENUMBER_ORIGIN));
+        for (int nodeIdx = 0; nodeIdx < softMovedNodesToCheckDeleted.getLength(); nodeIdx++) {
+            NamedNodeMap attributesOfAcceptedNode = softMovedNodesToCheckDeleted.item(nodeIdx).getAttributes();
+            String idToDelete = attributesOfAcceptedNode.getNamedItem(LEOS_ID_TO_BE_REMOVED).getNodeValue();
+            attributesOfAcceptedNode.removeNamedItem(LEOS_ID_TO_BE_REMOVED);
+            attributesOfAcceptedNode.removeNamedItem(LEOS_RENUMBER_ORIGIN);
+
+            Document document = createXercesDocument(xmlContent);
+            Node nodeToDelete = XercesUtils.getElementById(document, idToDelete);
+            if (nodeToDelete != null && nodeToDelete.getParentNode() != null) {
+                List<Node> children = XercesUtils.getChildren(nodeToDelete.getParentNode(), Arrays.asList(INDENT, POINT));
+                if (!CollectionUtils.isEmpty(children)) {
+                    Node firstElement = children.get(0);
+                    int elementDepth = XercesUtils.getPointDepth(firstElement);
+                    String elementName = firstElement.getNodeName();
+                    NumberConfig numberConfig = numberConfigFactory.getNumberConfig(elementName, elementDepth, firstElement, "EN");
+                    boolean changeOffset = false;
+                    for (int nodeListCount = 0; nodeListCount < children.size(); nodeListCount++) {
+                        Node node = children.get(nodeListCount);
+                        if (changeOffset) {
+                            Node numNode = getFirstChild(node, getNumTag(node.getNodeName()));
+                            if (numNode != null) {
+                                Node delNode = getFirstChild(numNode, LEOS_SOFT_ACTION_DELETE);
+                                if (delNode != null) {
+                                    int index = numberConfig.getNumberIndex(delNode.getTextContent()) - 1;
+                                    delNode.setTextContent(numberConfig.getNumberFromIndex(index));
+                                }
+                            }
+                        }
+                        if (nodeToDelete == node) {
+                            changeOffset = true;
+                        }
                     }
                 }
             }

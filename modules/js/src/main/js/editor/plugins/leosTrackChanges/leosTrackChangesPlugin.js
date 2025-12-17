@@ -24,6 +24,7 @@ define(function leosTrackChangesPluginModule(require) {
     var UTILS = require("core/leosUtils");
     var numberModule = require("plugins/leosNumber/listItemNumberModule");
     var unumberModule = require("plugins/leosUnumber/listUnumberModule");
+    var dialogDefinition = require("./leosTrackChangesWarningDialog");
     var pluginName = "leosTrackChanges";
 
     var pluginDefinition = {
@@ -33,12 +34,18 @@ define(function leosTrackChangesPluginModule(require) {
             if (editor.LEOS.instanceType === "COUNCIL") {
                 return;
             }
+            numberModule.init(editor);
             var core = trackChanges.core, actions = trackChanges.actions, style = trackChangesStyle.style, table = trackChangesTable.table;
             var isTrackChangesShowed = editor.LEOS.isTrackChangesShowed, isTrackChangesEnabled = editor.LEOS.isTrackChangesEnabled;
             var canUserAcceptChanges = core.canUserAcceptChanges(editor), canUserRejectChanges = core.canUserRejectChanges(editor);
             var deleteTcStyle = new CKEDITOR.style({ element: core.TRACKCHANGES_ELEMENT, attributes: core.getTrackChangeAttributes(editor, core.DELETE_ACTION) });
             var originalSelectedElement, selectedElement, handleMutations = false;
             var handleMutationsDoneBySpellChecker = false, spellCheckerOriginalText, spellCheckerReplacementText;
+
+            // adds dialog
+            pluginTools.addDialog(dialogDefinition.dialogName, dialogDefinition.initializeDialog);
+            //creates dialog command
+            var dialogCommand = editor.addCommand(dialogDefinition.dialogName, new CKEDITOR.dialogCommand(dialogDefinition.dialogName));
 
             // Add toggle display
             editor.ui.addButton("toggleDisplay", {
@@ -61,6 +68,7 @@ define(function leosTrackChangesPluginModule(require) {
             if(!editor.config.isAlternative && !editor.config.isClause) {
                 editor.ui.addRichCombo('trackChangeActions', {
                     label: 'TC',
+                    title: $(editor.getData()).attr('leos\:action') === 'insert' ? 'Element needs to be accepted first' : 'Accept/reject all changes',
                     toolbar: 'trackChanges',
                     className: 'cke_format',
                     multiSelect: false,
@@ -72,6 +80,9 @@ define(function leosTrackChangesPluginModule(require) {
                     init: function () {
                         this.add('acceptAll', 'Accept All', 'Accept All');
                         this.add('rejectAll', 'Reject All', 'Reject All');
+                        if($(editor.getData()).attr('leos\:action') === 'insert'){
+                            this.disable();
+                        }
                     },
 
                     onClick: function (value) {
@@ -79,6 +90,12 @@ define(function leosTrackChangesPluginModule(require) {
                             actions.acceptAllChanges(editor);
                         } else {
                             actions.rejectAllChanges(editor);
+                        }
+                    },
+
+                    refresh: function() {
+                        if($(editor.getData()).attr('leos\:action') === 'insert'){
+                            this.disable();
                         }
                     },
                 });
@@ -89,8 +106,8 @@ define(function leosTrackChangesPluginModule(require) {
                         if(element.getName() === 'tr') {
                             actions.acceptRowChange(editor, element);
                         } else {
-                        actions.acceptChange(editor, element, numberModule);
-                    }
+                            actions.acceptChange(editor, element, numberModule);
+                        }
                     }
                 });
                 editor.addCommand("rejectElement", {
@@ -100,8 +117,8 @@ define(function leosTrackChangesPluginModule(require) {
                         if(element.getName() === 'tr') {
                             actions.rejectRowChange(editor, element, numberModule);
                         } else {
-                        actions.rejectChange(editor, element, numberModule);
-                    }
+                            actions.rejectChange(editor, element, numberModule);
+                        }
                     }
                 });
             }
@@ -227,7 +244,13 @@ define(function leosTrackChangesPluginModule(require) {
                                 acceptOneChangeItem: canUserAcceptChanges ? CKEDITOR.TRISTATE_OFF : CKEDITOR.TRISTATE_DISABLED,
                                 rejectOneChangeItem: canUserRejectChanges ? CKEDITOR.TRISTATE_OFF : CKEDITOR.TRISTATE_DISABLED
                             };
-                        } else if ((editor.getSelection().isCollapsed() || element.$.classList.contains("cke_widget_inline")) && !core.isInsideTrackedDeletedOrSoftMovedToElement(editor)) {
+                        } else if (editor.getSelection().isCollapsed() && (element.getAttribute(core.ACTION_ATTR) === core.DELETE_ACTION)
+                            && (element.getAttribute(core.DATA_AKN_SOFTACTION) === core.SOFTACTION_MOVE_TO)) {
+                            return {
+                                acceptOneChangeItem: canUserAcceptChanges ? CKEDITOR.TRISTATE_OFF : CKEDITOR.TRISTATE_DISABLED,
+                                rejectOneChangeItem: canUserRejectChanges ? CKEDITOR.TRISTATE_OFF : CKEDITOR.TRISTATE_DISABLED
+                            };
+                        }else if ((editor.getSelection().isCollapsed() || element.$.classList.contains("cke_widget_inline")) && !core.isInsideTrackedDeletedOrSoftMovedToElement(editor)) {
                             tcElement = element.$.closest(core.TRACKCHANGES_ELEMENT_SELECTOR);
                             if (tcElement) {
                                 editor.getSelection().fake(new CKEDITOR.dom.element(tcElement));
@@ -256,10 +279,13 @@ define(function leosTrackChangesPluginModule(require) {
             editor.on("handleTcAlternateClause", function (event) {
                 function changeOption(option, callback) {
                     var currentElement = editor.element.$.firstChild;
-                    if (currentElement && currentElement.firstChild && currentElement.firstChild.id === 'spellchecker-contextmenu' && editor.element.$.childNodes[1]) {
+                    if (currentElement && (currentElement.firstChild && currentElement.firstChild.id === 'spellchecker-contextmenu'
+                            || !currentElement.getAttribute('leos:alternative'))
+                        && editor.element.$.childNodes[1]) {
                         currentElement = editor.element.$.childNodes[1];
                     }
                     core.addTrackChangesAttributesForAlternative(editor, currentElement, currentIndex);
+                    var isSignatory = currentElement && currentElement.getAttribute('data-akn-name') === core.SIGNATORY;
                     var isArticle = currentElement && currentElement.getAttribute('data-akn-name') === core.ARTICLE;
                     if(isArticle) {
                         currentElement.childNodes.forEach(child => {
@@ -274,11 +300,23 @@ define(function leosTrackChangesPluginModule(require) {
                         editor.getSelection().selectElement(new CKEDITOR.dom.element(currentElement));
                     }
                     if (!core.isInsideTrackChangeElement(editor, core.DELETE_ACTION)) {
-                        style.apply(editor, deleteTcStyle);
+                        const insertedAlternativeSignatures = $(currentElement).find(core.TRACKCHANGES_ELEMENT_SELECTOR + core.SIGNATURE_SELECTOR);
+                        // condition added in #2738, check if it can be removed in #2739
+                        if (isSignatory && insertedAlternativeSignatures.length > 0) {
+                            let insertedAlternativeSignature = new CKEDITOR.dom.element(insertedAlternativeSignatures[0]);
+                            insertedAlternativeSignature.getChildren().toArray().forEach(child => {
+                                child.getFirst().remove();
+                                child.appendBogus();
+                            });
+                            insertedAlternativeSignature.setAttribute(core.ACTION_ATTR, core.DELETE_ACTION);
+                            editor.getSelection().selectElement(insertedAlternativeSignature);
+                        } else {
+                            style.apply(editor, deleteTcStyle);
+                        }
                     }
                     var tempEle = editor.document.createElement('div');
                     tempEle.$.innerHTML = option.content;
-                    var content = isArticle ? tempEle.$.innerHTML : tempEle.$.innerText;
+                    var content = isArticle || isSignatory ? tempEle.$.innerHTML : tempEle.$.innerText;
                     actions.insertNewData(editor, content);
 
                     if(callback) {
@@ -294,7 +332,9 @@ define(function leosTrackChangesPluginModule(require) {
                     var newOption = optionList.list.find(listOfOption => listOfOption.index == newIndex);
 
                     var currentElement = ckeditor.element.$.firstChild;
-                    if (currentElement && currentElement.firstChild && currentElement.firstChild.id === 'spellchecker-contextmenu' && ckeditor.element.$.childNodes[1]) {
+                    if (currentElement && (currentElement.firstChild && currentElement.firstChild.id === 'spellchecker-contextmenu'
+                            || !currentElement.getAttribute('leos:alternative'))
+                        && editor.element.$.childNodes[1]) {
                         currentElement = ckeditor.element.$.childNodes[1];
                     }
                     var currentIndex = currentElement.getAttribute("leos:selectedoption");
@@ -365,7 +405,9 @@ define(function leosTrackChangesPluginModule(require) {
                     if ((element.getAttribute(core.DATA_AKN_TC_ORIGINAL_NUMBER) !== core.UNNUMBERED)
                         && (element.getAttribute(core.DATA_AKN_TC_ORIGINAL_NUMBER) !== core.NEW)
                         && element.getAttribute(leosPluginUtils.DATA_AKN_NUM)) {
-                        if (element.getAttribute(core.DATA_AKN_TC_ORIGINAL_NUMBER) !== element.getAttribute(leosPluginUtils.DATA_AKN_NUM)) {
+                        if (element.getAttribute(core.DATA_AKN_TC_ORIGINAL_NUMBER) !== element.getAttribute(leosPluginUtils.DATA_AKN_NUM)
+                            || element.getAttribute(core.DATA_INDENT_ORIGIN_LEVEL)
+                            && element.getAttribute(core.DATA_INDENT_ORIGIN_LEVEL) != leosPluginUtils.calculateListDepthWithoutRoot(CKEDITOR.dom.element.get(element))) {
                             core.addTrackChangesAttributesForNumbering(editor, element, core.INSERT_ACTION);
                         } else {
                             core.removeTrackChangesAttributesForNumbering(element);
@@ -456,6 +498,11 @@ define(function leosTrackChangesPluginModule(require) {
                     core.setOriginalNumber(element, previousNumber);
                 }
             });
+            editor.on("handleTcComplexStructure", function (event) {
+                if (isTrackChangesEnabled) {
+                    dialogCommand.exec();
+                }
+            }, null, null, 100);
 
             // Update toggle display state when editor has focus
             editor.on("focus", function () {
@@ -487,8 +534,7 @@ define(function leosTrackChangesPluginModule(require) {
 
                 // Used for CTRL-X, to get the content BEFORE been deleted
                 editable.attachListener(editor.document, "keydown", function(e) {
-                    if (!CKEDITOR.dialog?.getCurrent() && isTrackChangesEnabled && !core.isInsideTrackedHigherElement(editor, core.getUserId(editor)) &&
-                        (editor.getSelection().getRanges().length > 0)) {
+                    if (!CKEDITOR.dialog?.getCurrent() && isTrackChangesEnabled && (editor.getSelection().getRanges().length > 0)) {
                         var event = new EventWrapper(e);
                         if (e.data.$.ctrlKey && event.getKeyCode() === UTILS.KEYS.KEY_X) {
                             editor.execCommand("copy");
@@ -516,9 +562,7 @@ define(function leosTrackChangesPluginModule(require) {
 
                 // Delete functionality - key - catch snapshots
                 editable.attachListener(editor, "key", function(e) {
-                    if (!CKEDITOR.dialog?.getCurrent() && isTrackChangesEnabled && !core.isInsideTrackedHigherElement(editor, core.getUserId(editor)) &&
-                        (editor.getSelection().getRanges().length > 0)) {
-
+                    if (!CKEDITOR.dialog?.getCurrent() && isTrackChangesEnabled && (editor.getSelection().getRanges().length > 0)) {
                         var event = new EventWrapper(e);
 
                         // On delete functionality(prevents/backup of text)
@@ -573,17 +617,20 @@ define(function leosTrackChangesPluginModule(require) {
                                 if ((range.collapsed && actions.selectElementToDelete(deleteKey, editor)) || !range.collapsed) {
                                     var rangeWasCollapsed = range.collapsed;
                                     editor.fire("saveSnapshot");
+                                    var previousElement = editor.getSelection().getRanges()[0].getPreviousEditableNode();
                                     style.apply(editor, deleteTcStyle);
-
+                                    var noNewRange = true;
                                     if(!rangeWasCollapsed){
                                         // insert here code to delete the empty elements
                                         _removeEmptyElements(initialCommonAncestor);
+                                        noNewRange = _safeSelectEnd(editor, previousElement, initialCommonAncestor, range);
                                     }
                                     editor.fire("saveSnapshot");
-                                    range = editor.getSelection().getRanges()[0];
-                                    range.collapse(!deleteKey);
-                                    range.select();
-
+                                    if(noNewRange) {
+                                        range = editor.getSelection().getRanges()[0];
+                                        range.collapse(!deleteKey);
+                                        range.select();
+                                    }
                                     editor.fire("change");
                                 }
 
@@ -710,32 +757,60 @@ define(function leosTrackChangesPluginModule(require) {
                         }
                         break;
                     case "cut":
-                        style.apply(editor, deleteTcStyle);
-                        var range = editor.getSelection().getRanges()[0];
-                        range.collapse(false);
-                        range.select();
-                        editor.fire("change");
-                        return false;
+                        if (isTrackChangesEnabled) {
+                            style.apply(editor, deleteTcStyle);
+                            var range = editor.getSelection().getRanges()[0];
+                            range.collapse(false);
+                            range.select();
+                            editor.fire("change");
+                            return false;
+                        }
+                        break;
                     case "enter":
                         var trackedDeletedOrMovedToElement = core.isInsideTrackedDeletedOrSoftMovedToElement(editor);
                         if (trackedDeletedOrMovedToElement) {
                             core.setToEditablePosition(editor, trackedDeletedOrMovedToElement, core.CARET_END);
                         }
                         break;
+                    case "leosIndentList":
+                        handleMutations = true;
                 }
             });
 
             editor.on("afterCommandExec", function(event) {
                 if (event.data.name === "enter") {
+                    addSplitAttrLiIfTextBeforeAnyTag(event);
                     var elementToRemoveAttribute = event.editor.getSelection().getStartElement().$.closest("li");
+                    var newParagraph = null;
                     if (!elementToRemoveAttribute) {
                         elementToRemoveAttribute = event.editor.getSelection().getStartElement().$.closest("p");
+                        if(elementToRemoveAttribute) {
+                            newParagraph = $(elementToRemoveAttribute).prev('p[new]:not([data-akn-action-number])').filter(function() {
+                                return $(this).text().trim() === '';
+                            })[0];
+                        }
                     }
                     if (elementToRemoveAttribute) {
                         elementToRemoveAttribute.removeAttribute(core.DATA_AKN_TC_ORIGINAL_NUMBER);
                         elementToRemoveAttribute.removeAttribute(core.DATA_AKN_ACTION_ENTER);
                         elementToRemoveAttribute.removeAttribute(leosPluginUtils.DATA_INDENT_ORIGIN_NUM_ID);
                         event.editor.fire("handleTcIndent", { data: elementToRemoveAttribute, previousNumber: elementToRemoveAttribute.getAttribute(leosPluginUtils.DATA_AKN_NUM) });
+                        if(newParagraph) {
+                            event.editor.fire("handleTcIndent", { data: newParagraph, previousNumber: newParagraph.getAttribute(leosPluginUtils.DATA_AKN_NUM) });
+                        }
+                    }
+                }
+            }, null, null, 15);
+
+            editor.on('insertElement', function(evt) {
+                if(isTrackChangesEnabled) {
+                    const insertedElement = evt.data;
+                    if (insertedElement && insertedElement.is('table')) {
+                        const next = insertedElement.getNext();
+                        if (next && next.is('p')) {
+                            next.setAttribute(core.NEW, '');
+                            evt.editor.fire("handleTcIndent", { data: next.$, previousNumber: null });
+                        }
                     }
                 }
             }, null, null, 15);
@@ -743,6 +818,8 @@ define(function leosTrackChangesPluginModule(require) {
             // Implementation for tracking special characters
             // Handle element added by authorial note, references, mathjax and table
             CKEDITOR.on("dialogDefinition", function(event) {
+                var theEditor = event.editor;
+                isTrackChangesEnabled = theEditor.LEOS.isTrackChangesEnabled;
                 if (isTrackChangesEnabled) {
                     switch (event.data.name) {
                         case "specialchar":
@@ -758,17 +835,17 @@ define(function leosTrackChangesPluginModule(require) {
                                     dialog.hide();
 
                                     // We must use "insertText" here to keep text styled.
-                                    var span = editor.document.createElement("span");
+                                    var span = theEditor.document.createElement("span");
                                     span.setHtml(value);
 
                                     // Special character tracking
-                                    if (!editor.getSelection().isCollapsed()) {
-                                        style.apply(editor, deleteTcStyle);
-                                        var endContainer = editor.getSelection().getRanges()[0].endContainer;
-                                        core.setToEditablePosition(editor, endContainer, core.CARET_END);
+                                    if (!theEditor.getSelection().isCollapsed()) {
+                                        style.apply(theEditor, deleteTcStyle);
+                                        var endContainer = theEditor.getSelection().getRanges()[0].endContainer;
+                                        core.setToEditablePosition(theEditor, endContainer, core.CARET_END);
                                     }
-                                    if (!actions.insertNewData(editor, span.getText())) {
-                                        editor.insertText(span.getText());
+                                    if (!actions.insertNewData(theEditor, span.getText())) {
+                                        theEditor.insertText(span.getText());
                                     }
                                 }
                             };
@@ -784,6 +861,7 @@ define(function leosTrackChangesPluginModule(require) {
                             break;
                         case "authorialNoteDialog":
                         case "leosCrossReferenceDialog":
+                        case "leosBase64ImageDialog":
                         case "mathjax":
                             var dialog = event.data.definition.dialog;
                             dialog.on("ok", function(event) {
@@ -857,6 +935,32 @@ define(function leosTrackChangesPluginModule(require) {
                     }
                     return diffPos;
                 }
+                function hasOnlyImage(nodeList) {
+                    for (let node of nodeList) {
+                        if (node.nodeType === Node.ELEMENT_NODE) {
+                            if (node.tagName === 'BR' || node.tagName === 'IMG') {
+                                continue;
+                            }
+                            else {
+                                return false;
+                            }
+                        }
+                        // Check for TEXT_NODE
+                        else if (node.nodeType === Node.TEXT_NODE) {
+                            const cleanedText = node.nodeValue.replace(/[\u200B\u200C\u200D\s]/g, '');
+                            if (cleanedText.length === 0) {
+                                continue;
+                            }
+                            else {
+                                return false;
+                            }
+                        }
+                        else {
+                            continue;
+                        }
+                    }
+                    return true;
+                }
                 function processMutations(mutations) {
                     if (handleMutations) {
                         handleMutations = false;
@@ -871,7 +975,20 @@ define(function leosTrackChangesPluginModule(require) {
                                             node.remove();
                                         }
                                         break;
-                                    } else if ((node.tagName === "TABLE") && !node.id) { // It is a new table
+                                    } else if (node.tagName === "IMG") {
+                                        core.setToEditablePosition(editor, new CKEDITOR.dom.element(node), core.CARET_END);
+                                        const value = hasOnlyImage(node.parentNode.childNodes);
+                                        if (actions.insertNewData(editor, node.outerHTML)) {
+                                            if (value) {
+                                                //Images inside the <ins> tag are ignored by CKEditor and disappear if the tag has no text.
+                                                // The <ins> tag is still required to wrap track changes and handle merge contributions.
+                                                const parent = new CKEDITOR.dom.element(node).getParent();
+                                                parent.appendText('\u200B'); // zero-width space
+                                            }
+                                            node.remove();
+                                        }
+                                    }
+                                    else if ((node.tagName === "TABLE") && !node.id) { // It is a new table
                                         var rows = node.querySelectorAll("tr");
                                         rows.forEach(function (row) {
                                             if (!row.getAttribute(core.UID_ATTR)) {
@@ -883,6 +1000,12 @@ define(function leosTrackChangesPluginModule(require) {
                                         var target = node.closest(".cke_widget_inline");
                                         if (target && target.classList.contains("cke_widget_leosCrossReferenceWidget")) { // Cross-reference modification
                                             processModification(new CKEDITOR.dom.element(target));
+                                        }
+                                        break;
+                                    } else if ((node.tagName === "DIV") && !node.id) { // It is a new list inside div (recital)
+                                        var newList = node.querySelector("li");
+                                        if (newList) {
+                                            core.addTrackChangesAttributesForNumbering(editor, newList, core.INSERT_ACTION);
                                         }
                                         break;
                                     }
@@ -987,6 +1110,48 @@ define(function leosTrackChangesPluginModule(require) {
         }
     }
 
+    function _safeSelectEnd(editor, previousElement, initialCommonAncestor, oldRange) {
+        if(initialCommonAncestor.type == CKEDITOR.NODE_TEXT){
+            return true;
+        }
+        if(!previousElement ||
+            (previousElement.type == CKEDITOR.NODE_ELEMENT
+                && previousElement.getName() != 'p'
+                && previousElement.getName() != 'li')){
+            var editablesNodeList = initialCommonAncestor.find("p, li");
+            if(editablesNodeList && editablesNodeList.count() > 0){
+                previousElement = editablesNodeList.getItem(0);
+            }
+        }
+
+        if (!previousElement
+            || !previousElement.getParent
+            || !previousElement.getParent()) {
+            console.warn('Invalid element for selection');
+            return true;
+        }
+        var id = (previousElement && previousElement.getId && previousElement.getId()) ?  previousElement.getId() : previousElement?.getParent().getId();
+        var element = editor.editable().$.querySelector('#' + id);
+        if (element) {
+            previousElement = new CKEDITOR.dom.element(element);
+        }
+        if (!editor.editable().contains(previousElement)) {
+            console.warn('Invalid element for selection');
+            return true;
+        }
+        try {
+            var newRange = editor.createRange();
+            newRange.selectNodeContents(previousElement);
+            newRange.collapse(false);
+            editor.getSelection().selectRanges([newRange]);
+            editor.focus();
+            return false;
+        } catch (e) {
+            console.error('Selection failed:', e);
+            return true;
+        }
+    }
+
     function _removeEmptyElements(fragment){
         // fragment is CKEDITOR.htmlParser.element
         if(typeof fragment.getOuterHtml === 'function') {
@@ -1000,7 +1165,7 @@ define(function leosTrackChangesPluginModule(require) {
     function _cleanElements(data) {
         var eventDataAsObject = $(data);
         var elementsToRemove = eventDataAsObject
-            .find("li, p[data-akn-id], h2[data-akn-heading-id], p[data-akn-num-id], p[data-akn-element='subparagraph']")
+            .find("li, p[data-akn-id], h2[data-akn-heading-id], p[data-akn-num-id], p[data-akn-element='subparagraph'], p[data-akn-name='aknParagraph']")
             .find("*").addBack().filter(function () {
                 return UTILS.isEmptyElement(this);
             });
@@ -1016,6 +1181,9 @@ define(function leosTrackChangesPluginModule(require) {
         if(!olOrderedList || olOrderedList.length == 0){
             olOrderedList = eventDataAsObject.find("ol[data-akn-name='aknAnnexOrderedList']");
         }
+        if (!olOrderedList || olOrderedList.length == 0) {
+           olOrderedList = eventDataAsObject.find("ul[data-akn-name='UnNumberedBlockList'], ol[data-akn-name='NumberedBlockList']");
+        }
         if(!!olOrderedList && olOrderedList.length > 0){
             for (let i = 0; i < olOrderedList.length; i++) {
                 _checkEmptyOLAndRemove(olOrderedList[i], eventDataAsObject.attr('id'));
@@ -1028,7 +1196,7 @@ define(function leosTrackChangesPluginModule(require) {
         if (elem.childNodes.length === 0 ||
             (elem.childNodes.length === 1 && elem.childNodes[0].getAttribute("data-akn-element") !== "point")) {
             var parent = elem.parentNode;
-            if(parent.getAttribute('id') === idToExit){
+            if (parent === null || parent.nodeType !== Node.ELEMENT_NODE || parent.getAttribute('id') === idToExit) {
                 return;
             }
             var doRemove = true;
@@ -1085,6 +1253,71 @@ define(function leosTrackChangesPluginModule(require) {
             return charCode;
         }
     };
+
+    function addSplitAttrLiIfTextBeforeAnyTag(event) {
+
+        var selection = event.editor.getSelection();
+        if (!selection) return;
+
+        var range = selection.getRanges()[0];
+        var currentLi = range.startContainer.getAscendant('li', true);
+        if (!currentLi || currentLi.getName() !== 'li') return;
+        currentLi.removeAttribute('data-akn-split-content');
+        var children = currentLi.getChildren();
+        if (children.count() === 0) return;
+
+        var firstTextIndex = -1;
+        var firstElementIndex = -1;
+
+        for (var i = 0; i < children.count(); i++) {
+            var child = children.getItem(i);
+
+            if (child.type === CKEDITOR.NODE_TEXT) {
+                if (child.getText().length > 0 && firstTextIndex === -1) {
+                    firstTextIndex = i;
+                }
+            } else if (child.type === CKEDITOR.NODE_ELEMENT) {
+                if (child.getName() !== 'br' && child.getName() !== 'em' && firstElementIndex === -1) {
+                    firstElementIndex = i;
+                }
+            }
+        }
+
+        if (firstTextIndex !== -1 && (firstElementIndex === -1 || firstTextIndex < firstElementIndex)) {
+            var prevLi = currentLi.getPrevious();
+            var currentText = currentLi.getText() ? currentLi.getText().trim() : '';
+            if (prevLi) {
+                var prevText =  prevLi.getText() ? prevLi.getText().trim() : '';
+                if (prevText.length > 0 && currentText.length > 0) {
+                    if(event.editor.LEOS.isTrackChangesEnabled){
+                        console.log(" Split detected  part of the content stayed above, part moved down.", currentLi.getId());
+                        currentLi.setAttribute('data-akn-split-content', 'child');
+                        prevLi.setAttribute('data-akn-split-content', 'parent');
+                        var parentOl = prevLi.getParent();
+                        if (parentOl && parentOl.getName() === 'ol') {
+                            var outerLi = parentOl.getParent();
+                            if (outerLi && outerLi.getName() === 'li') {
+                               outerLi.setAttribute('data-akn-split-content', 'parent');
+                            }
+                        }
+                    }
+                } else if (prevText.length > 0 && currentText.length === 0) {
+                     console.log("Just a blank new line after Enter.");
+                } else if (prevText.length === 0 && currentText.length > 0) {
+                    console.log(" Content was fully moved to new line.");
+                } else {
+                    console.log(" Both lines are empty unclear action.");
+                }
+            } else {
+                console.log(" This is the first <li>, no previous sibling to compare.");
+            }
+
+
+        } else {
+            currentLi.removeAttribute('data-akn-split-content');
+            console.log(" Skipped <li>: first text does not come before any valid element (excluding <br>)");
+        }
+    }
 
     pluginTools.addPlugin(pluginName, pluginDefinition);
 

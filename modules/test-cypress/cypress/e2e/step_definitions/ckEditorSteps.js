@@ -1,29 +1,32 @@
-import { When, And, Then } from "cypress-cucumber-preprocessor/steps";
+import {When, Then} from "@badeball/cypress-cucumber-preprocessor";
 import ckEditorWindow from "../pages/ckEditorWindow";
-import annexPage from "../pages/annexPage";
 
-And('click delete button from keyboard in edition mode', () => {
+When('click delete button from keyboard in edition mode', () => {
     ckEditorWindow.clickDeleteFromKeyboardWhenCKEditorOpen();
 })
 
-And('click enter from keyboard in edition mode', () => {
+When('click enter from keyboard in edition mode', () => {
     ckEditorWindow.clickEnterFromKeyboardWhenCKEditorOpen();
 })
 
-And('click end from keyboard in edition mode', () => {
+When('click end from keyboard in edition mode', () => {
     ckEditorWindow.clickEndFromKeyboardWhenCKEditorOpen();
 })
 
-And('click right arrow from keyboard in edition mode', () => {
+When('click right arrow from keyboard in edition mode', () => {
     ckEditorWindow.clickRightArrowFromKeyboardWhenCKEditorOpen();
 })
 
-And('click down arrow from keyboard in edition mode', () => {
+When('click down arrow from keyboard in edition mode', () => {
     ckEditorWindow.clickDownArrowFromKeyboardWhenCKEditorOpen();
 })
 
-And('click backspace from keyboard in edition mode', function () {
+When('click backspace from keyboard in edition mode', function () {
     ckEditorWindow.clickBackspaceFromKeyboardWhenCKEditorOpen();
+});
+
+When(/^click ctrl key and enter key together from keyboard in edition mode$/, function () {
+    ckEditorWindow.clickCtrlAndEnterFromKeyboardWhenCKEditorOpen();
 });
 
 Then('ck editor window is displayed', () => {
@@ -46,21 +49,29 @@ When('click on paragraph mode icon present in ck editor panel', () => {
     ckEditorWindow.clickParagraphModeIcon();
 })
 
-And('click on increase indent icon present in ck editor panel', () => {
+When('click on increase indent icon present in ck editor panel', () => {
     ckEditorWindow.clickIncreaseIndentIcon();
 })
 
-And('click on decrease indent icon present in ck editor panel', () => {
+When('click on decrease indent icon present in ck editor panel', () => {
     ckEditorWindow.clickDecreaseIndentIcon();
 })
 
-And('click on soft enter icon present in ck editor panel', () => {
+When('click on soft enter icon present in ck editor panel', () => {
     ckEditorWindow.clickSoftEnterIcon();
 })
 
-And('click on add subparagraph icon present in ck editor panel', () => {
+When('click on add subparagraph icon present in ck editor panel', () => {
     ckEditorWindow.clickAddSubParagraphIcon();
 })
+
+When(/^click on numberedList icon present in ck editor panel$/, function () {
+    ckEditorWindow.clickNumberedListIcon();
+});
+
+When(/^click on bulletedList icon present in ck editor panel$/, function () {
+    ckEditorWindow.clickBulletedListIcon();
+});
 
 Then('decrease indent icon is disabled in ck editor panel', () => {
     ckEditorWindow.elements.decreaseIndentIcon().should('have.class', 'cke_button_disabled');
@@ -200,7 +211,7 @@ When('add {string} at offset {int} in citation in edition mode', function (newCo
     ckEditorWindow.addContentInCitation(newContent, offset);
 });
 
-And('select content from offset {int} till offset {int} in citation in edition mode', function (offsetStart, offsetEnd) {
+When('select content from offset {int} till offset {int} in citation in edition mode', function (offsetStart, offsetEnd) {
     ckEditorWindow.selectContentInCitation(offsetStart, offsetEnd);
 });
 
@@ -208,7 +219,7 @@ When('add {string} at offset {int} in recital in edition mode', function (newCon
     ckEditorWindow.addContentInRecital(newContent, offset);
 });
 
-And('select content from offset {int} till offset {int} in recital in edition mode', (offsetStart, offsetEnd) => {
+When('select content from offset {int} till offset {int} in recital in edition mode', (offsetStart, offsetEnd) => {
     ckEditorWindow.selectContentInRecital(offsetStart, offsetEnd);
 });
 
@@ -227,7 +238,7 @@ Then(`numbered paragraph {int} of article contains {string} in edition mode`, (p
 });
 
 When(`append {string} at p tag {int} of level in edition mode`, (text, pTagNumber) => {
-    ckEditorWindow.appendInCkEditorLevel(text,pTagNumber);
+    ckEditorWindow.appendInCkEditorLevel(text, pTagNumber);
 });
 
 When(`select content from offset {int} to {int} of p tag {int} of level in edition mode`, (offsetStart, offsetEnd, pTagNumber) => {
@@ -266,6 +277,10 @@ When(`click at offset {int} of child {int} of li {int} with data-akn-element {st
     ckEditorWindow.clickAtSpecificOffsetInChildOfParagraphOfArticle(offset, child, paragraphLi, paragraphDataAknElement);
 });
 
+When(`click at offset {int} of pTag {int} of li {int} with data-akn-element {string} of article in edition mode`, function (offSet, pTagNumber, paragraphLi, paragraphDataAknElement) {
+    ckEditorWindow.clickAtSpecificOffsetInPTagOfParagraphOfArticle(offSet, pTagNumber, paragraphLi, paragraphDataAknElement);
+});
+
 Then('li {int} with data-akn-element {string} of article contains attribute {string} with value {string} in edition mode', function (li, dataAknElement, attributeName, attributeValue) {
     ckEditorWindow.getParagraphElementOfArticle(li, dataAknElement).should('have.attr', attributeName).and('equal', attributeValue);
 });
@@ -292,6 +307,10 @@ When(`click at offset {int} of p tag {int} of li {int} with data-akn-element {st
 
 Then(`p tag {int} of li {int} with data-akn-element {string} of article contains {string} in edition mode`, (pTag, paragraphLi, paragraphDataAknElement, content) => {
     ckEditorWindow.getElementPTagOfParagraphOfArticle(pTag, paragraphLi, paragraphDataAknElement).invoke('text').should('contain', content);
+});
+
+Then('li {int} with data-akn-element {string} of article contains {string} in edition mode', function (li, dataAknElement, content) {
+    ckEditorWindow.getParagraphElementOfArticle(li, dataAknElement).invoke('text').should('contain', content);
 });
 
 Then(`p tag {int} of li {int} with data-akn-element {string} of article contains html {string} in edition mode`, (pTag, paragraphLi, paragraphDataAknElement, content) => {
@@ -334,20 +353,44 @@ When('move the cursor position to offset {int} in pTag {int} of fs level in edit
     ckEditorWindow.moveCursorToSpecificOffsetInFSLevel(offset, pTagNumber);
 });
 
-Then('pTag {int} of level contains {string} in edition mode', (pTagNumber, text) =>{
+Then('pTag {int} of level contains {string} in edition mode', (pTagNumber, text) => {
     ckEditorWindow.getElementPTagOfLevel(pTagNumber).should('include.text', text);
 });
 
-When('append {string} to p tag {int} with data akn element subparagraph of level in edition mode', (content, pTagNumber) =>{
+Then('paragraph contains {string} in edition mode', (text) => {
+    ckEditorWindow.getParagraph().should('include.text', text);
+});
+
+When(/^click at offset (\d+) of paragraph in edition mode$/, function (offSet) {
+    ckEditorWindow.moveCursorToSpecificOffsetInParagraph(offSet);
+});
+
+When('append {string} to p tag {int} with data akn element subparagraph of level in edition mode', (content, pTagNumber) => {
     ckEditorWindow.addContentInSubParagraphOfLevel(content, pTagNumber);
 });
 
-When('click at offset {int} in pTag {int} with data-akn-element {string} of li with data-akn-element {string} of ol with data-akn-element {string} in edition mode',  (offSet, pTagNumber, dataAknElement1, dataAknElement2, dataAknElement3) => {
+When('click at offset {int} in pTag {int} with data-akn-element {string} of li with data-akn-element {string} of ol with data-akn-element {string} in edition mode', (offSet, pTagNumber, dataAknElement1, dataAknElement2, dataAknElement3) => {
     ckEditorWindow.clickAtSpecificOffsetInSubparagraphOfLevel(offSet, pTagNumber, dataAknElement1, dataAknElement2, dataAknElement3);
 });
 
-When('click at offset {int} of li {int} with data-akn-element {string} in edition mode',  (offSet, paragraphLi, dataAknElement) => {
+When('click at offset {int} of li {int} with data-akn-element {string} in edition mode', (offSet, paragraphLi, dataAknElement) => {
     ckEditorWindow.clickAtSpecificOffsetInParagraph(offSet, paragraphLi, dataAknElement);
+});
+
+When('click at offset {int} of span tag with attribute name {string} and value {string} of li tag {int} with attribute name {string} and value {string} of ol tag of level in edition mode', function (offSet, spanAttributeName, spanAttributeValue, LiTag1Number, LiTag1AttributeName, LiTag1AttributeValue) {
+    ckEditorWindow.clickAtSpecificOffsetInSpanOfFirstLayerPointInLevel(offSet, spanAttributeName, spanAttributeValue, LiTag1Number, LiTag1AttributeName, LiTag1AttributeValue);
+});
+
+When('click at offset {int} of span tag with attribute name {string} and value {string} of li tag {int} with attribute name {string} and value {string} of ol tag of li tag {int} of ol tag of level in edition mode', function (offSet, spanAttributeName, spanAttributeValue, LiTag2Number, LiTag2AttributeName, LiTag2AttributeValue, LiTag1Number) {
+    ckEditorWindow.clickAtSpecificOffsetInSpanOfSecondLayerPointInLevel(offSet, spanAttributeName, spanAttributeValue, LiTag2Number, LiTag2AttributeName, LiTag2AttributeValue, LiTag1Number);
+});
+
+When('click at offset {int} of span tag with attribute name {string} and value {string} of li tag {int} with attribute name {string} and value {string} of ol tag of li tag {int} of ol tag of li tag {int} of ol tag of level in edition mode', function (offSet, spanAttributeName, spanAttributeValue, LiTag3Number, LiTag3AttributeName, LiTag3AttributeValue, LiTag2Number, LiTag1Number) {
+    ckEditorWindow.clickAtSpecificOffsetInSpanOfThirdLayerPointInLevel(offSet, spanAttributeName, spanAttributeValue, LiTag3Number, LiTag3AttributeName, LiTag3AttributeValue, LiTag2Number, LiTag1Number);
+});
+
+When('click at offset {int} of span tag with attribute name {string} and value {string} of li tag {int} with attribute name {string} and value {string} of ol tag of li tag {int} of ol tag of li tag {int} of ol tag of li tag {int} of ol tag of level in edition mode', function (offSet, spanAttributeName, spanAttributeValue, LiTag4Number, LiTag4AttributeName, LiTag4AttributeValue, LiTag3Number, LiTag2Number, LiTag1Number) {
+    ckEditorWindow.clickAtSpecificOffsetInSpanOfFourthLayerPointInLevel(offSet, spanAttributeName, spanAttributeValue, LiTag4Number, LiTag4AttributeName, LiTag4AttributeValue, LiTag3Number, LiTag2Number, LiTag1Number);
 });
 
 When(`click at cell {int} of row {int} of table {int} of li {int} with data-akn-element {string} in edition mode`, (cell, row, table, paragraphLi, dataAknElement) => {
@@ -362,27 +405,23 @@ Then('drafting rule violations dialog box displayed with message {string}', (msg
     ckEditorWindow.getCkEditorDialogHtml().invoke('text').then(text => expect(text.trim()).equal(msg));
 });
 
-Then('click dialog ok button', () => {
-    ckEditorWindow.clickCkEditorDialogOkBtn();
-});
-
 Then('{int} paragraphs are present in article in edition mode', function (paragraphCount) {
     ckEditorWindow.getAllParagraphElementsOfArticle().should('have.length', paragraphCount);
 });
 
 When('do right click in li {int} with data-akn-element {string} of li {int} with data-akn-element {string} of article in edition mode', function (pointLi, pointDataAknElement, paragraphLi, paragraphDataAknElement) {
-    ckEditorWindow.getPointOfParagraphOfArticle(pointLi, pointDataAknElement, paragraphLi, paragraphDataAknElement).rightclick({force:true});
+    ckEditorWindow.getPointOfParagraphOfArticle(pointLi, pointDataAknElement, paragraphLi, paragraphDataAknElement).rightclick({force: true});
 });
 
 When('do right click in li {int} with data-akn-element {string} of article in edition mode', function (paragraphLi, paragraphDataAknElement) {
-    ckEditorWindow.getParagraphElementOfArticle(paragraphLi, paragraphDataAknElement).rightclick({force:true});
+    ckEditorWindow.getParagraphElementOfArticle(paragraphLi, paragraphDataAknElement).rightclick({force: true});
 });
 
-And("li {int} with data-akn-element {string} of li {int} with data-akn-element {string} of article doesn't contain attribute {string} in edition mode", function (pointLi, pointDataAknElement, paragraphLi, paragraphDataAknElement, attributeName) {
+Then("li {int} with data-akn-element {string} of li {int} with data-akn-element {string} of article doesn't contain attribute {string} in edition mode", function (pointLi, pointDataAknElement, paragraphLi, paragraphDataAknElement, attributeName) {
     ckEditorWindow.getPointOfParagraphOfArticle(pointLi, pointDataAknElement, paragraphLi, paragraphDataAknElement).should('not.have.attr', attributeName);
 });
 
-And('li {int} with data-akn-element {string} of li {int} with data-akn-element {string} of article contains attribute {string} in edition mode', function (pointLi, pointDataAknElement, paragraphLi, paragraphDataAknElement, attributeName) {
+Then('li {int} with data-akn-element {string} of li {int} with data-akn-element {string} of article contains attribute {string} in edition mode', function (pointLi, pointDataAknElement, paragraphLi, paragraphDataAknElement, attributeName) {
     ckEditorWindow.getPointOfParagraphOfArticle(pointLi, pointDataAknElement, paragraphLi, paragraphDataAknElement).should('have.attr', attributeName);
 });
 
@@ -390,7 +429,7 @@ Then("li {int} with data-akn-element {string} of article doesn't contain attribu
     ckEditorWindow.getParagraphElementOfArticle(paragraphLi, paragraphDataAknElement).should('not.have.attr', attributeName);
 });
 
-And('li {int} with data-akn-element {string} of li {int} with data-akn-element {string} of article contains attribute {string} with value {string} in edition mode', function (pointLi, pointDataAknElement, paragraphLi, paragraphDataAknElement, attributeName, attributeValue) {
+Then('li {int} with data-akn-element {string} of li {int} with data-akn-element {string} of article contains attribute {string} with value {string} in edition mode', function (pointLi, pointDataAknElement, paragraphLi, paragraphDataAknElement, attributeName, attributeValue) {
     ckEditorWindow.getPointOfParagraphOfArticle(pointLi, pointDataAknElement, paragraphLi, paragraphDataAknElement).should('have.attr', attributeName, attributeValue);
 });
 
@@ -434,7 +473,11 @@ When('click on undo icon present in ck editor panel', function () {
     ckEditorWindow.clickUndoIcon();
 });
 
-When('click on alternative 2 icon present in ck editor panel', function () {
+When('click on alternative1 icon present in ck editor panel', function () {
+    ckEditorWindow.clickCkEditorLeosAlternative1Btn();
+});
+
+When('click on alternative2 icon present in ck editor panel', function () {
     ckEditorWindow.clickCkEditorLeosAlternative2Btn();
 });
 
@@ -527,7 +570,7 @@ Then("numbered paragraph {int} of article doesn't contain {string} tag in editio
 });
 
 Then('numbered paragraph {int} of article contains authorial note with marker {string} and title {string} in edition mode', function (paragraphNumber, markerNumber, title) {
-    ckEditorWindow.getAuthorialNoteWithMarkerNumberFromParagraphOfArticle(paragraphNumber, markerNumber).should('have.attr','title', title);
+    ckEditorWindow.getAuthorialNoteWithMarkerNumberFromParagraphOfArticle(paragraphNumber, markerNumber).should('have.attr', 'title', title);
 });
 
 When('click at offset {int} of child {int} of recital in edition mode', function (offset, child) {
@@ -542,20 +585,8 @@ When(/^click on paragraph mode icon two times present in ck editor panel$/, func
     ckEditorWindow.clickTwoTimesParagraphModeIcon();
 });
 
-When(`click on internal reference link {int} of level {int}`, (mReferenceNumber, levelNumber) => {
-    annexPage.clickRefOfMRefOfLevel(mReferenceNumber, levelNumber);
-});
-
-Then(`level {int} of annex is displayed`, (levelNumber) => {
-    annexPage.getLevel(levelNumber).should('be.visible');
-});
-
 When(`click on image icon present in ck editor panel`, () => {
     ckEditorWindow.clickInsertImageIcon();
-});
-
-Then('click on cancel button in source dialog', () => {
-    ckEditorWindow.clickCkEditorDialogCancelBtnFromSourceDialog();
 });
 
 When(`upload an image file from a relative location {string} in iframe {string}`, (location, iframeClass) => {
@@ -602,6 +633,231 @@ When('click at offset {int} of pTag {int} with data-akn-element {string} of li {
     ckEditorWindow.clickAtSpecificOffsetInSubparagraphOfParagraphOfArticle(offset, pTagNumber, pTagDataAknElement, paragraphLi, paragraphDataAknElement);
 });
 
+When(/^click at offset (\d+) of pTag (\d+) of level in edition mode$/, function (offSet, pTagNumber) {
+    ckEditorWindow.clickAtSpecificOffsetInPTagOfLevel(offSet, pTagNumber);
+});
+
+
 Then('level contains attribute name {string} with attribute value {string} in edition mode', function (attributeName, attributeValue) {
     ckEditorWindow.getElementLiTagOfLevel().should('have.attr', attributeName).and('equal', attributeValue);
+});
+
+When(/^double click on internal reference link (\d+) in edition mode$/, function (count) {
+    ckEditorWindow.clickInterReferenceLink(count);
+});
+
+Then(/^innerText of internal reference link (\d+) is "([^"]*)" in edition mode$/, function (count, innerText) {
+    ckEditorWindow.getRefTag(count).should('have.text', innerText);
+});
+
+Then(/^p tag is present inside blockContainer in edition mode$/, function () {
+    ckEditorWindow.elements.pTagFromBlockContainer().should('exist');
+});
+
+Then(/^ol tag of blockContainer contains attribute "([^"]*)" with value "([^"]*)" in edition mode$/, function (attributeName, attributeValue) {
+    ckEditorWindow.elements.olTagFromBlockContainer().should('have.attr', attributeName).and('equal', attributeValue);
+});
+
+When(/^click at offset (\d+) in li with attribute "([^"]*)" with value "([^"]*)" of ol tag of blockContainer in edition mode$/, function (offSet, attributeName, attributeValue) {
+    ckEditorWindow.clickAtSpecificOffsetOfLiTagOfOlOfBlockContainer(offSet, attributeName, attributeValue);
+});
+
+When(/^select content from offset (\d+) till offset (\d+) in li with attribute "([^"]*)" with value "([^"]*)" of ol tag of blockContainer in edition mode$/, function (offSetStart, offSetEnd, attributeName, attributeValue) {
+    ckEditorWindow.selectContentInLiOfOlOfBlockContainer(offSetStart, offSetEnd, attributeName, attributeValue);
+});
+
+Then(/^content of li with attribute "([^"]*)" with value "([^"]*)" of ol tag of blockContainer contains "([^"]*)" in edition mode$/, function (attributeName, attributeValue, content) {
+    ckEditorWindow.getLiTagFromOlOfBlockContainer(attributeName, attributeValue).should('have.text', content);
+});
+
+When(/^alternative1 is selected in ck editor panel$/, function () {
+    ckEditorWindow.elements.ckEditorLeosAlternative1Btn().should('have.class', 'cke_button_on');
+});
+
+When(/^alternative2 is selected in ck editor panel$/, function () {
+    ckEditorWindow.elements.ckEditorLeosAlternative2Btn().should('have.class', 'cke_button_on');
+});
+
+Then(/^content of clause is "([^"]*)" in edition mode$/, function (content) {
+    ckEditorWindow.elements.clauseContent().should('have.text', content);
+});
+
+Then('content of p tag {int} with attribute {string} with value {string} of blockContainer contains {string} in edition mode', function (pTagCount, attributeName, attributeValue, content) {
+    ckEditorWindow.getPTagFromBlockContainer(attributeName, attributeValue).eq(pTagCount-1).should('include.text', content);
+});
+
+When(/^click at offset (\d+) in p with attribute "([^"]*)" with value "([^"]*)" of blockContainer in edition mode$/, function (offSet, attributeName, attributeValue) {
+    ckEditorWindow.clickAtSpecificOffsetOfPTagOfBlockContainer(offSet, attributeName, attributeValue);
+});
+
+When('user clicks on the track changes action plugin', () => {
+    ckEditorWindow.clickTrackChangesActionPlugin();
+});
+
+Then('track changes action dropdown displays the following options:', function(dataTable) {
+    const expectedActionList = dataTable.raw().flat();
+    ckEditorWindow.getCkePanelListItem()
+        .should('have.length', expectedActionList.length)
+        .each(($el, index) => {
+            cy.wrap($el).find('a').invoke('text').then(text => {
+                expect(text.trim()).to.equal(expectedActionList[index]);
+            });
+        });
+});
+
+When('click on accept all changes dropdown button', () => {
+    ckEditorWindow.getIframeBodyTcPlugin().within(() => {
+        ckEditorWindow.clickAcceptAll();
+    });
+});
+
+When('click on reject all changes dropdown button', () => {
+    ckEditorWindow.getIframeBodyTcPlugin().within(() => {
+        ckEditorWindow.clickRejectAll();
+    });
+});
+
+Then('citation should not contain a span tag in edition mode', () => {
+    ckEditorWindow.elements.pTag().find('span').should('not.exist');
+});
+
+Then('recital should not contain a span tag in edition mode', () => {
+    ckEditorWindow.elements.pTag().find('span').should('not.exist');
+});
+
+Then(/^article should not contain a span tag in edition mode$/, function () {
+    ckEditorWindow.elements.article().find('span').should('not.exist');
+});
+
+Then(/^level should not contain a span tag in edition mode$/, function () {
+    ckEditorWindow.elements.level().find('span').should('not.exist');
+});
+
+Then(/^paragraph should not contain a span tag in edition mode$/, function () {
+    ckEditorWindow.elements.paragraph().find('span').should('not.exist');
+});
+
+Then(/^citation contains span tag with attribute name "([^"]*)" with value "([^"]*)" in edition mode$/, function (attributeName, attributeValue) {
+    ckEditorWindow.elements.pTag().find('span').should('have.attr', attributeName).and('equal', attributeValue);
+});
+
+Then(/^recital contains span tag with attribute name "([^"]*)" with value "([^"]*)" in edition mode$/, function (attributeName, attributeValue) {
+    ckEditorWindow.elements.pTag().find('span').should('have.attr', attributeName).and('equal', attributeValue);
+});
+
+When(/^right click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of paragraph in edition mode$/, function (liTag, attributeName, attributeValue) {
+    ckEditorWindow.rightClickOnSubparagraphOfParagraph(liTag, attributeName, attributeValue);
+});
+
+When(/^click at offset (\d+) of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of paragraph in edition mode$/, function (offSet, liTag, attributeName, attributeValue) {
+    ckEditorWindow.clickAtSpecificOffsetInSubparagraphOfParagraph(offSet, liTag, attributeName, attributeValue);
+});
+
+When(/^click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of paragraph in edition mode$/, function (liTag, attributeName, attributeValue) {
+    ckEditorWindow.clickOnSubparagraphOfParagraph(liTag, attributeName, attributeValue);
+});
+
+When(/^right click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of paragraph in edition mode$/, function (liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue) {
+    ckEditorWindow.rightClickOnFirstLayerElementOfParagraph(liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue);
+});
+
+When(/^click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of paragraph in edition mode$/, function (liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue) {
+    ckEditorWindow.clickOnFirstLayerElementOfParagraph(liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue);
+});
+
+When(/^right click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of paragraph in edition mode$/, function (liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue) {
+    ckEditorWindow.rightClickOnSecondLayerElementOfParagraph(liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue);
+});
+
+When(/^click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of paragraph in edition mode$/, function (liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue) {
+    ckEditorWindow.clickOnSecondLayerElementOfParagraph(liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue);
+});
+
+When(/^right click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of paragraph in edition mode$/, function (liThirdLayerTag, thirdLayerAttributeName, thirdLayerAttributeValue, liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue) {
+    ckEditorWindow.rightClickOnThirdLayerElementOfParagraph(liThirdLayerTag, thirdLayerAttributeName, thirdLayerAttributeValue, liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue);
+});
+
+When(/^click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of paragraph in edition mode$/, function (liThirdLayerTag, thirdLayerAttributeName, thirdLayerAttributeValue, liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue) {
+    ckEditorWindow.clickOnThirdLayerElementOfParagraph(liThirdLayerTag, thirdLayerAttributeName, thirdLayerAttributeValue, liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue);
+});
+
+When(/^right click on p tag with attribute name "([^"]*)" with value "([^"]*)" of level in edition mode$/, function (attributeName, attributeValue) {
+    ckEditorWindow.rightClickOnPTagSubparagraphOfLevel(attributeName, attributeValue);
+});
+
+When(/^click on p tag with attribute name "([^"]*)" with value "([^"]*)" of level in edition mode$/, function (attributeName, attributeValue) {
+    ckEditorWindow.clickOnPTagSubparagraphOfLevel(attributeName, attributeValue);
+});
+
+When(/^right click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of level in edition mode$/, function (liTag, attributeName, attributeValue) {
+    ckEditorWindow.rightClickOnSubparagraphOfLevel(liTag, attributeName, attributeValue);
+});
+
+When(/^click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of level in edition mode$/, function (liTag, attributeName, attributeValue) {
+    ckEditorWindow.clickOnSubparagraphOfLevel(liTag, attributeName, attributeValue);
+});
+
+When(/^right click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of level in edition mode$/, function (liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue) {
+    ckEditorWindow.rightClickOnFirstLayerElementOfLevel(liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue);
+});
+
+When(/^click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of level in edition mode$/, function (liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue) {
+    ckEditorWindow.clickOnFirstLayerElementOfLevel(liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue);
+});
+
+When(/^right click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of level in edition mode$/, function (liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue) {
+    ckEditorWindow.rightClickOnSecondLayerElementOfLevel(liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue);
+});
+
+When(/^click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of level in edition mode$/, function (liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue) {
+    ckEditorWindow.clickOnSecondLayerElementOfLevel(liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue);
+});
+
+When(/^right click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of level in edition mode$/, function (liThirdLayerTag, thirdLayerAttributeName, thirdLayerAttributeValue, liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue) {
+    ckEditorWindow.rightClickOnThirdLayerElementOfLevel(liThirdLayerTag, thirdLayerAttributeName, thirdLayerAttributeValue, liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue);
+});
+
+When(/^click on li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of li (\d+) with attribute name "([^"]*)" with value "([^"]*)" of level in edition mode$/, function (liThirdLayerTag, thirdLayerAttributeName, thirdLayerAttributeValue, liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue) {
+    ckEditorWindow.clickOnThirdLayerElementOfLevel(liThirdLayerTag, thirdLayerAttributeName, thirdLayerAttributeValue, liSecondLayerTag, secondLayerAttributeName, secondLayerAttributeValue, liFirstLayerTag, firstLayerAttributeName, firstLayerAttributeValue, liTag, attributeName, attributeValue);
+});
+
+Then('level contains span tag with attribute name {string} and value {string} in edition mode', function (attrName, attrValue) {
+    ckEditorWindow.elements.level().find(`span[${attrName}="${attrValue}"]`).should('exist');
+});
+
+Then('level does not contain span tag with attribute name {string} with value {string} in edition mode', function (attrName, attrValue) {
+    ckEditorWindow.elements.level().find(`span[${attrName}="${attrValue}"]`).should('not.exist');
+})
+
+When('click on insert list icon present in ck editor panel', () => {
+    ckEditorWindow.clickInsertListIcon();
+})
+
+Then(`insert list icon is disabled in ck editor panel`, () => {
+    ckEditorWindow.elements.insertListIcon().invoke('attr', 'class').should('contain', 'disabled');
+});
+
+Then('li contains attribute {string} with value {string} and list li contains attribute {string} with value {string} in edition mode', function (recitalAttr, recitalValue, listAttr, listValue) {
+    ckEditorWindow.getRecitalSupportedList().each(($recitalLi) => {
+        cy.wrap($recitalLi).should('have.attr', recitalAttr, recitalValue);
+        ckEditorWindow.getStructuredList($recitalLi).each(($listLi) => {
+            cy.wrap($listLi).should('have.attr', listAttr, listValue);
+        });
+    });
+});
+
+When('select content from offset {int} till offset {int} in list {int} of recital in edition mode', function (offsetStart, offsetEnd, listNumber) {
+    ckEditorWindow.selectContentInlistOfRecital(offsetStart, offsetEnd, listNumber);
+});
+
+When(`click on cell {int} of row {int} of table {int} of li {int} with data-akn-element {string} in edition mode`, function (cell, row, table, paragraphLi, dataAknElement) {
+    ckEditorWindow.clickAtCellInRowInTableOfRecital(cell, row, table, paragraphLi, dataAknElement);
+});
+
+When('right click on cell {int} of row {int} of table {int} of li {int} with data-akn-element {string} in edition mode', function (cell, row, table, paragraphLi, elementType) {
+    ckEditorWindow.rightClickAtCellInRowInTableOfRecital(cell, row, table, paragraphLi, elementType)
+})
+
+When('user select {string} from the context menu', function (menuItemLabel) {
+    ckEditorWindow.clickOnContextMenuItem(menuItemLabel);
 });

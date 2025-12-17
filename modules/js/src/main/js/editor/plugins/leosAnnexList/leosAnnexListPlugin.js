@@ -18,7 +18,7 @@ define(function leosAnnexListPluginModule(require) {
 
     // load module dependencies
     var CKEDITOR = require("promise!ckEditor");
-    var LOG = require("logger");
+    var UTILS = require("core/leosUtils");
     var pluginTools = require("plugins/pluginTools");
     var leosPluginUtils = require("plugins/leosPluginUtils");
     var leosTrackChanges = require("plugins/leosTrackChanges/leosTrackChanges");
@@ -766,6 +766,7 @@ define(function leosAnnexListPluginModule(require) {
             nextPath = new CKEDITOR.dom.elementPath( nextCursor.startContainer ),
             nextLi = nextPath.contains( CKEDITOR.dtd.$listItem ),
             nextList = nextPath.contains( CKEDITOR.dtd.$list ),
+            listElemP = cursor.startContainer.find('> p'),
             last;
 
         // Remove bogus node the current block/pseudo block.
@@ -782,11 +783,16 @@ define(function leosAnnexListPluginModule(require) {
         // Kill the tail br in extracted.
         last = frag.getLast();
         // LEOS-6702 add condition !frag.getFirst().equals(last) to avoid removing all fragment
-        if ( last && last.type == CKEDITOR.NODE_ELEMENT && last.is( 'br' ) && !frag.getFirst().equals(last) )
+        if ( last && last.type == CKEDITOR.NODE_ELEMENT && last.is( 'br' ) && (!frag.getFirst().equals(last) || !isEmptyElementToAppendFragment()))
             last.remove();
 
+        function isEmptyElementToAppendFragment() {
+            var elemToAppendFragment = (listElemP && listElemP.$.length > 0) ? listElemP.getItem(listElemP.$.length - 1) :
+                isINP ? nextCursor.startContainer : cursor.startContainer;
+            return UTILS.isEmptyElement(elemToAppendFragment.$);
+        }
+
         // Insert fragment at the range position.
-        var listElemP = cursor.startContainer.find('> p');
         if (listElemP && listElemP.$.length > 0) {
             var elemP = listElemP.getItem(listElemP.$.length-1);
             elemP.appendText(" ");
@@ -863,11 +869,30 @@ define(function leosAnnexListPluginModule(require) {
         var next = walker.next();
         if ( next && next.type == CKEDITOR.NODE_ELEMENT && next.getName() in CKEDITOR.dtd.$list )
             mergeListSiblings( next );
-
+        bm.normalized = ( !!bm.normalized ? bm.normalized : true);
         cursor.moveToBookmark( bm );
 
         // Make fresh selection.
         cursor.select();
+        var selection = editor.getSelection();
+        if (selection) {
+            var range = selection.getRanges()[0];
+            if(range) {
+                var currentLi = range.startContainer.getAscendant('li', true);
+                if(currentLi && currentLi.getName() === 'li'){
+                    if (currentLi.getAttribute('data-akn-split-content') === 'parent') {
+                        currentLi.removeAttribute('data-akn-split-content');
+                    }
+                    // Get the first *element* child
+                    var firstElement = currentLi.getFirst(function (node) {
+                        return node.type === CKEDITOR.NODE_ELEMENT && node.getName() === 'p';
+                    });
+                    if (firstElement) {
+                        firstElement.removeAttribute('data-akn-split-content');
+                    }
+                }
+            }
+        }
 
         editor.fire( 'saveSnapshot' );
     }
@@ -934,7 +959,7 @@ define(function leosAnnexListPluginModule(require) {
 
                     if ( isBackspace ) {
                         var previous, joinWith;
-
+                        removeSplitContentAttr(sel);
                         // Join a sub list's first line, with the previous visual line in parent.
                         if (
                             ( previous = path.contains( listNodeNames ) ) &&
@@ -986,8 +1011,9 @@ define(function leosAnnexListPluginModule(require) {
                                 return;
                             }
                             joinNextLineToCursor( editor, cursor, range );
-                            var parentOfPreviousIsParagraph = previous.getParent() && previous.getParent().getAttribute("data-akn-element") === leosPluginUtils.PARAGRAPH;
-                            var parentOfPreviousIsNumbered = previous.getParent() && previous.getParent().getAttribute("data-akn-num");
+                            var parentOfPreviousIsParagraph = previous?.getParent()?.getAttribute("data-akn-element") === leosPluginUtils.PARAGRAPH;
+                            var parentOfPreviousIsNumbered = previous?.getParent()?.hasAttribute("data-akn-num");
+
                             /*
                              * This if was created, because the first level of Point (a)
                              * cannot become a paragraph in case of unnumbered paragraphs.
@@ -1060,7 +1086,8 @@ define(function leosAnnexListPluginModule(require) {
                             }
 
                             var pathElement = path.lastElement;
-                            if (pathElement.getName() === 'p' && (pathElement.getChildCount() == 0 || (pathElement.getChildCount() == 1 && pathElement.getBogus()))) {
+                            if (!path.contains('table') && pathElement.getName() === 'p'
+                                    && (pathElement.getChildCount() == 0 || (pathElement.getChildCount() == 1 && pathElement.getBogus()))) {
                                 pathElement.remove();
                                 evt.cancel();
                             } else if ( isAtEnd && next ) {
@@ -1275,7 +1302,28 @@ define(function leosAnnexListPluginModule(require) {
             editor.on('change', leosPluginUtils.changedContent);
         }
     };
+    function removeSplitContentAttr(sel) {
+        var range = sel.getRanges()[ 0 ];
+        if (range && range.collapsed && range.startOffset === 0 && range.endOffset === 0) {
+            var currentP = range.startContainer.getAscendant('p', true);
+            if (!currentP || currentP.getName() !== 'p') return;
+            var li = currentP.getAscendant('li', true);
+            if (!li || li.getName() !== 'li') return;
 
+            // Get all direct children of <li> that are <p>
+            var pChildren = [];
+            for (var i = 0; i < li.getChildCount(); i++) {
+                var child = li.getChild(i);
+                if (child.getName && child.getName() === 'p' && child.getAttribute('data-akn-action-enter') === 'insert') {
+                    pChildren.push(child);
+                }
+            }
+            if (pChildren.length <= 1 && li.hasAttribute('data-akn-split-content')) {
+                li.removeAttribute('data-akn-split-content');
+            }
+
+        }
+    }
     pluginTools.addPlugin(pluginName, pluginDefinition);
 
     // return plugin module

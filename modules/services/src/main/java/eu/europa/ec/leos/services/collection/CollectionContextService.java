@@ -13,7 +13,6 @@
  */
 package eu.europa.ec.leos.services.collection;
 
-import cool.graph.cuid.Cuid;
 import eu.europa.ec.leos.domain.repository.LeosCategory;
 import eu.europa.ec.leos.domain.repository.LeosPackage;
 import eu.europa.ec.leos.domain.repository.common.VersionType;
@@ -41,6 +40,7 @@ import eu.europa.ec.leos.services.collection.document.MemorandumContextService;
 import eu.europa.ec.leos.services.document.ExplanatoryService;
 import eu.europa.ec.leos.services.document.ProposalService;
 import eu.europa.ec.leos.services.dto.document.SpecificDocumentInformationDTO;
+import eu.europa.ec.leos.services.exception.CollaboratorException;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.store.TemplateService;
@@ -48,6 +48,7 @@ import eu.europa.ec.leos.services.support.url.CollectionIdsAndUrlsHolder;
 import eu.europa.ec.leos.services.support.url.CollectionUrlBuilder;
 import eu.europa.ec.leos.vo.catalog.CatalogItem;
 import io.atlassian.fugue.Option;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -319,16 +320,15 @@ public abstract class CollectionContextService {
         if (cloneProposal) {
             setConnectedEntity();
             proposal = proposalService.createClonedProposalFromContent(leosPckg.getPath(), metadata, cloneProposalMetadataVO, propDocument.getSource());
-            idsAndUrlsHolder.setPackageName(leosPckg.getName());
         } else {
             Validate.notNull(propDocument.getSource(), "Proposal xml is required!");
             proposal = proposalService.createProposalFromContent(leosPckg.getPath(), metadata, propDocument, translated);
-            idsAndUrlsHolder.setPackageName(leosPckg.getName());
         }
+        idsAndUrlsHolder.setPackageName(leosPckg.getName());
 
         HashMap<String, XmlDocument> refsMatching = new HashMap<>();
-        SpecificDocumentInformationDTO specificDocumentInformation;
         // create child element
+        SpecificDocumentInformationDTO specificDocumentInformation;
         for (DocumentVO docChild : propDocument.getChildDocuments()) {
             String oldRef = docChild.getRef();
             switch (docChild.getCategory()) {
@@ -481,9 +481,21 @@ public abstract class CollectionContextService {
     }
 
     private void setConnectedEntity() {
-        Entity entity = new Entity(Cuid.createCuid(), connectedEntity, connectedEntity);
         User user = securityContext.getUser();
-        user.setConnectedEntity(entity);
+        if ((user.getEntities() == null) || user.getEntities().isEmpty()) {
+            LOG.error("User '{}' has no Entity associated", user.getLogin());
+            throw new CollaboratorException(messageHelper.getMessage("collaborator.message.user.noEntity", user.getLogin()));
+        }
+        Entity userEntity = user.getEntities().stream()
+                .filter(entity -> entity.getOrganizationName().equalsIgnoreCase(StringUtils.defaultIfEmpty(connectedEntity, entity.getOrganizationName())) ||
+                        entity.getName().equalsIgnoreCase(StringUtils.defaultIfEmpty(connectedEntity, entity.getName())))
+                .findFirst()
+                .orElse(null);
+        if (userEntity == null) {
+            LOG.error("User '{}' has no Entity with name '{}'", user.getLogin(), connectedEntity);
+            throw new CollaboratorException(messageHelper.getMessage("collaborator.message.user.unknownEntity", user.getLogin(), connectedEntity));
+        }
+        user.setConnectedEntity(userEntity);
     }
 
     public void executeCreateFinancialStatement() {
@@ -621,7 +633,7 @@ public abstract class CollectionContextService {
         billContext.useEeaRelevance(eeaRelevance);
         billContext.useActionMessageMap(actionMsgMap);
         billContext.setAnnexToBeUpdated(false);
-        billContext.executeUpdateBill();
+        billContext.executeUpdateMetadataBill();
     }
 
     public void executeDeleteProposal() {
@@ -730,7 +742,9 @@ public abstract class CollectionContextService {
         boolean skipItr = false;
         for (CatalogItem item : catalogItems) {
             tp = getTemplateProperties(tp, item.getItems(), templateId, isGetChildren);
-            if (tp.containsKey(TEMPLATE) && item.isEnabled() && (item.isMandatory() != null && item.isMandatory())) {
+            if (tp.containsKey(TEMPLATE) && tp.containsKey(PROCEDURE_TYPE) && !isGetChildren) {
+                skipItr = true;
+            } else if (tp.containsKey(TEMPLATE) && item.isEnabled() && (item.isMandatory() != null && item.isMandatory())) {
                 // This method adds in object tp
                 fillTemplate(tp, item, DOCUMENT_MANDATORY_TEMPLATES);
             } else if (tp.containsKey(TEMPLATE) && item.isEnabled() && (item.isDefaultDocument() != null && item.isDefaultDocument())) {

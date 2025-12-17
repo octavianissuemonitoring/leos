@@ -30,6 +30,7 @@ import eu.europa.ec.leos.services.collection.document.ContextActionService;
 import eu.europa.ec.leos.services.converter.ProposalConverterService;
 import eu.europa.ec.leos.services.document.ContributionService;
 import eu.europa.ec.leos.services.document.PostProcessingDocumentService;
+import eu.europa.ec.leos.services.exception.CollaboratorException;
 import eu.europa.ec.leos.services.exception.XmlValidationException;
 import eu.europa.ec.leos.services.notification.NotificationService;
 import eu.europa.ec.leos.services.support.url.CollectionIdsAndUrlsHolder;
@@ -144,6 +145,8 @@ public class CreateCollectionServiceImpl implements CreateCollectionService {
         CollectionIdsAndUrlsHolder idsAndUrlsHolder = new CollectionIdsAndUrlsHolder();
 
         CollectionContextService context = proposalContextProvider.get();
+        context.useActionMessage(ContextActionService.METADATA_UPDATED, messageHelper.getMessage("operation.metadata.updated"));
+        context.useActionMessage(ContextActionService.DOCUMENT_CREATED, messageHelper.getMessage("operation.document.created"));
         context.useDocument(propDocument);
         context.useIdsAndUrlsHolder(idsAndUrlsHolder);
         context.useCloneProposal(false);
@@ -205,7 +208,14 @@ public class CreateCollectionServiceImpl implements CreateCollectionService {
             return new CreateCollectionResult(idsAndUrlsHolder, false, error);
         }
 
-        Proposal proposal = context.executeImportProposal();
+        Proposal proposal;
+        try {
+            proposal = context.executeImportProposal();
+        } catch (CollaboratorException ex) {
+            CreateCollectionError error = new CreateCollectionError(ErrorCode.EXCEPTION.ordinal(), ex.getMessage());
+            return new CreateCollectionResult(idsAndUrlsHolder, false, error);
+        }
+
         String proposalId = proposal.getMetadata().get().getRef();
         String proposalUrl = urlBuilder.buildProposalViewUrl(proposalId);
         idsAndUrlsHolder.setProposalId(proposalId);

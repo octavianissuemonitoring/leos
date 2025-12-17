@@ -257,10 +257,13 @@ define(function aknOrderedListPluginModule(require) {
         return element.getAscendant(leosPluginUtils.HTML_POINT);
     }
 
-    //This is removing num and origin() on indent and outdent also
     function _resetDataNumOnIndent(event) {
         var editor = event.editor, isIndent = event.data.isIndent, range, node;
         var selection = editor.getSelection();
+
+        var originalRanges = selection.getRanges();
+        var savedRanges = [].concat(originalRanges);
+
         selection = leosPluginUtils.selectCorrectElementForList(selection, isIndent);
         var ranges = selection && selection.getRanges(),
             iterator = ranges.createIterator();
@@ -284,15 +287,21 @@ define(function aknOrderedListPluginModule(require) {
                 _handleNode(node, editor, isIndent);
             }
         }
+        selection.selectRanges(savedRanges);
     }
 
-    function _handleNode(node, editor, isIndent) {
+    function _handleNode(node, editor, isIndent, isChild) {
         if (!node || node.type !== CKEDITOR.NODE_ELEMENT){
             return;
         }
-        leosPluginUtils.handleIndentAttributes(node, editor, isIndent);
-        node.removeAttribute('data-akn-num');
-        node.getChildren().toArray().forEach(_handleNode.bind(this, editor, isIndent));
+        let point = node.getAscendant(el => leosPluginUtils.isNonListIntroLiOrP(el), true);
+        leosPluginUtils.handleIndentAttributes(point, editor, isIndent, isChild);
+
+        point.findOne(leosPluginUtils.LIST_ELEMENTS)?.getChildren().toArray().forEach((child) => {
+            if (leosPluginUtils.getElementName(child) === leosPluginUtils.HTML_POINT && !leosPluginUtils.isListIntro(child)) {
+                _handleNode(child, editor, isIndent, true);
+            }
+        });
     }
 
     /*
@@ -384,6 +393,15 @@ define(function aknOrderedListPluginModule(require) {
             }, {
                 akn : "leos:softdate",
                 html : "data-akn-attr-softdate"
+            }, {
+                akn: "leos:id-to-be-restored",
+                html: "data-akn-id-to-be-restored"
+            }, {
+                akn: "leos:renumber-origin",
+                html: "data-akn-renumber-origin"
+            }, {
+                akn: "leos:id-to-be-removed",
+                html: "data-akn-id-to-be-removed"
             }, {
                 html : "data-akn-name=aknOrderedList"
             },{

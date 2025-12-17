@@ -704,7 +704,7 @@ export class ProposalDetailsService implements OnDestroy {
     }
     /** Entity collaborators **/
     const entityCollaborators = collaborators
-      .filter((c) => c.login === c.entity.name)
+      .filter((c) => c.login === c.entity?.name)
       .sort((c1, c2) => {
           const c1l = c1.entity.name.split(".").length - 1,
             c2l = c2.entity.name.split(".").length - 1;
@@ -724,6 +724,9 @@ export class ProposalDetailsService implements OnDestroy {
     collaborators: Collaborator[],
     config: LeosAppConfig,
   ) {
+    console.log('Issue 3172:');
+    console.log(collaborators);
+    console.log(config);
     const docRoles = this.retrieveAuthority(collaborators, config);
     const roles = [...config.user.roles, ...docRoles, config.contextRole];
     const permissions = roles.flatMap((r) => config.permissionsMap[r]);

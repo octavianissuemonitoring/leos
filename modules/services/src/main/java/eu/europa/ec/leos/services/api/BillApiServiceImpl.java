@@ -110,7 +110,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-import static eu.europa.ec.leos.services.support.XmlHelper.XMLID;
+import static eu.europa.ec.leos.services.support.XmlHelper.RECITALS;
 
 public abstract class BillApiServiceImpl implements BillApiService {
 
@@ -419,7 +419,11 @@ public abstract class BillApiServiceImpl implements BillApiService {
         this.structureContext.get().useDocumentTemplate(bill.getMetadata().getOrError(() -> "Document metadata is required!").getDocTemplate());
         List<TocItem> tocItemsList = this.structureContext.get().getTocItems();
         String language = documentLanguageContext.getDocumentLanguage();
-        newXmlContent = this.numberService.renumberHigherSubDivisions(newXmlContent, language, elementTagName, tocItemsList);
+        if (RECITALS.equals(elementTagName)) {
+            newXmlContent = this.numberService.renumberRecitalSections(newXmlContent);
+        } else {
+            newXmlContent = this.numberService.renumberHigherSubDivisions(newXmlContent, language, elementTagName, tocItemsList);
+        }
         newXmlContent = billProcessor.renumberingAndPostProcessing(newXmlContent);
         newXmlContent = billProcessor.handleTrackChangeForSoleNumberedElements(newXmlContent, elementTagName);
 
@@ -619,43 +623,6 @@ public abstract class BillApiServiceImpl implements BillApiService {
 
         newContent = LeosXercesUtils.addOrientationPortraitIfNone(newContent);
         return new SaveElementResponse(elementId, elementName, newContent, elementToEditAfterClose, splittedContentIsEmpty, result);
-    }
-
-    private List<Element> getMovedFromElements(Bill updatedBill, String newContent, String elementId) {
-        List<Element> result = new ArrayList<>();
-        List<String> idsToSearch = new ArrayList<>();
-        String newContentId = null;
-        //Get id moved from for new short xml fragment (newContent)
-        Document newContentDocument = XercesUtils.createXercesDocument(LeosDomainUtil.wrapXmlFragment(newContent).getBytes(StandardCharsets.UTF_8));
-        NodeList elementsByXPath = XercesUtils.getElementsByXPath(newContentDocument, String.format("//*[@%s = '%s']//*[@%s]",
-                XMLID, elementId, XmlHelper.LEOS_SOFT_MOVE_FROM));
-        for (int countElements = 0; countElements < elementsByXPath.getLength(); countElements++) {
-            Node element = elementsByXPath.item(countElements);
-            newContentId = (newContentId == null) ? element.getParentNode().getAttributes().getNamedItem(XMLID).getNodeValue()
-                    : newContentId;
-            NamedNodeMap attributes = element.getAttributes();
-            String idXml = attributes.getNamedItem(XMLID).getNodeValue();
-            idsToSearch.add(idXml);
-        }
-
-        Document billDocument = XercesUtils.createXercesDocument(LeosDomainUtil.wrapXmlFragment(updatedBill.getContent().get().getSource().toString())
-                .getBytes(StandardCharsets.UTF_8));
-        NodeList billElementsByXPath = XercesUtils.getElementsByXPath(billDocument, String.format("//*[@%s = '%s']//*[@%s]", XMLID, elementId, XmlHelper.LEOS_SOFT_MOVE_TO));
-        for (int countElements = 0; countElements < billElementsByXPath.getLength(); countElements++) {
-            Node element = billElementsByXPath.item(countElements);
-            NamedNodeMap attributes = element.getAttributes();
-            String movedToAttr = attributes.getNamedItem(XmlHelper.LEOS_SOFT_MOVE_TO).getNodeValue();
-            Node parentNode = element.getParentNode();
-            String parentId = parentNode.getAttributes().getNamedItem(XMLID).getNodeValue();
-            if((!parentId.equals(newContentId))// verify not to be moved in the same parent
-                    && idsToSearch.contains(movedToAttr)){
-                String parentName = parentNode.getNodeName();
-                String parentFragment = XercesUtils.nodeToString(parentNode);
-                result.add(new Element(parentId, parentName, parentFragment));
-            }
-        }
-
-        return result;
     }
 
     @Override

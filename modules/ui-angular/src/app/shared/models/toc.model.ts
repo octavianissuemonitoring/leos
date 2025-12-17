@@ -56,6 +56,8 @@ export class TableOfContentItemVO {
   tocStyling?: string;
   trackChangeAction: string;
   numberingType: NumberingType;
+  deletable?: boolean;
+  changedNode: boolean;
 }
 
 export type AknTag =

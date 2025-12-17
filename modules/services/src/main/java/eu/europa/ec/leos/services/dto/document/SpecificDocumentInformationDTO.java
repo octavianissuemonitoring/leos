@@ -35,4 +35,5 @@ public class SpecificDocumentInformationDTO {
     public void setShowAs(String showAs) {
         this.showAs = showAs;
     }
+
 }
