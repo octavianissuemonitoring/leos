@@ -19,7 +19,7 @@ cache:
 include:
   - project: 'digit.s.1/sa/security-scan-template'
     file: '.gitlab-ci-security-scan.yml'
-    ref: '1..0'
+    ref: '1.0.0'
 
 fortify-sast:
   rules:
