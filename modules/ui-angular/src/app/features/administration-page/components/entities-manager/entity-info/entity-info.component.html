@@ -29,14 +29,13 @@
   </div>
   <div class="row">
     <div class="col-8 ">
-      <eui-label *ngIf="!paginatedUsers?.length" class="eui-u-mt-s eui-u-mb-xs eui-u-font-xl eui-u-font-bold">
-        {{ 'page.workspace.administration.entity-info.no-user' | translate }}
-      </eui-label>
-      <div *ngIf="paginatedUsers?.length" class="table-container">
+      <div class="table-container">
         <table class="eui-u-mt-m"
                euiTable
                euiTableResponsive
+               euiLoading
                [rows]="paginatedUsers"
+               [loading]="loading"
         >
           <ng-template euiTemplate="header">
             <tr class="ng-star-inserted">
@@ -47,8 +46,9 @@
               <th>{{ 'global.actions' | translate }}</th>
             </tr>
           </ng-template>
-          <ng-template let-row euiTemplate="body">
-            <tr>
+          <ng-template  euiTemplate="body">
+
+            <tr *ngFor="let row of paginatedUsers">
               <td>{{ row.firstName }}</td>
               <td>{{ row.lastName }}</td>
               <td>{{ row.login }}</td>
@@ -61,6 +61,9 @@
         </table>
       </div>
     </div>
+    <eui-label *ngIf="!paginatedUsers?.length && !loading" class="eui-u-mt-s eui-u-mb-xs eui-u-font-xl eui-u-font-bold">
+      {{ 'page.workspace.administration.entity-info.no-user' | translate }}
+    </eui-label>
     <div *ngIf="paginatedUsers?.length" class="row">
       <div class="col-8">
         <eui-paginator

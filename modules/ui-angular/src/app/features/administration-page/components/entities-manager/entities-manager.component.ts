@@ -16,6 +16,7 @@ export class EntitiesManagerComponent implements OnInit {
   public pageStart = 0;
   public pageSize = 10;
   selectedEntity: Entity;
+  protected loading = false;
 
   constructor(private adminService: AdministrationService) {
   }
@@ -31,6 +32,7 @@ export class EntitiesManagerComponent implements OnInit {
 
   protected search($event: string) {
     const searchTerm = $event?.toLowerCase().trim();
+    this.selectedEntity = null;
     if (!searchTerm) {
       // TODO: Replace assignment of paginatedEntities to enable pagination
       // this.paginatedEntities = this.entities.slice(this.pageStart, this.pageSize);
