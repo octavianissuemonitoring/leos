@@ -684,8 +684,10 @@ public class GenericDocumentApiService {
     }
 
     public FavouritePackageResponse toggleFavouritePackage(String ref) {
-        String userId = securityContext.getUser().getLogin();
-        return this.leosRepository.toggleFavouritePackage(ref, userId);
+        User user = securityContext.getUser();
+        String userId = user.getLogin();
+        boolean isSupportRole = user.getRoles().contains("SUPPORT");
+        return this.leosRepository.toggleFavouritePackage(ref, userId, isSupportRole);
     }
 
     public Object configNotificationsUpload(String content) throws JsonProcessingException {

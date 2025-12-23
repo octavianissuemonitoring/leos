@@ -277,8 +277,11 @@ public class PackageController {
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Package Found", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE) }),
             @ApiResponse(responseCode = "500", description = "Error while handling request", content = @Content) })
-    public ResponseEntity<PackagesFavorites> toggleFavouritePackage(@PathVariable("userName") String userName, @PathVariable("ref") String ref) throws RepositoryException{
-        return new ResponseEntity<>(packageService.toggleFavouritePackage(userName, ref), HttpStatus.OK);
+    public ResponseEntity<PackagesFavorites> toggleFavouritePackage(@PathVariable("userName") String userName,
+                                                                    @PathVariable("ref") String ref,
+                                                                    @RequestParam(value = "isSupportRole", required = false, defaultValue = "false") Boolean isSupportRole)
+            throws RepositoryException{
+        return new ResponseEntity<>(packageService.toggleFavouritePackage(userName, ref, isSupportRole), HttpStatus.OK);
     }
 
     @GetMapping(path = "/package/package-collaborators/{packageId}")

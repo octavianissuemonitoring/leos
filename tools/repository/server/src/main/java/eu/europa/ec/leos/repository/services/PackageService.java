@@ -56,6 +56,6 @@ public interface PackageService {
 
     PackagesFavorites getFavouritePackage(final String userName, final String ref) throws RepositoryException;
 
-    PackagesFavorites toggleFavouritePackage(final String userName, final String ref) throws RepositoryException;
+    PackagesFavorites toggleFavouritePackage(final String userName, final String ref, final Boolean iSupportRole) throws RepositoryException;
 
 }

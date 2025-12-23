@@ -167,7 +167,7 @@ public class PackageServiceImpl implements PackageService {
                         try {
                             deleteDocsAndCollaborators(translatedPkg);
                         } catch (RepositoryException e) {
-                            LOG.error("Unexpected error occurred while deleting documents and collaborator of linked package");
+                            LOG.error("Unexpected error occurred while deleting documents and collaborator of linked package", e);
                         }
                         translatedPkg.ifPresent(packageRepository::delete);
                     });
@@ -313,26 +313,55 @@ public class PackageServiceImpl implements PackageService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public PackagesFavorites toggleFavouritePackage(final String userName, final String ref) throws RepositoryException {
+    public PackagesFavorites toggleFavouritePackage(final String userName, final String ref, final Boolean isSupportRole) throws RepositoryException {
         try {
-            Optional<PackagesFavorites> pkg = packageRepository.getFavouritePackage(userName, ref);
+            BigDecimal pkgId = null;
+            Package pkg = null;
+            if(isSupportRole) {
+                Optional<Package> pkgOptional = packageRepository.findPackageByDocumentRef(ref);
+                if(pkgOptional.isPresent()) {
+                    pkg = pkgOptional.get();
+                    pkgId = pkg.getId();
+                }
+
+            } else {
+                Optional<PackagesFavorites> pkgFavOptional = packageRepository.getFavouritePackage(userName, ref);
+                if(pkgFavOptional.isPresent()) {
+                    pkgId = pkgFavOptional.get().getPackageId();
+                }
+            }
             List<Collaborators> listCollaborators = collaboratorsRepository.findCollaboratorByName(userName);
-            if (pkg.isPresent() && listCollaborators.size() > 0) {
+            if (pkgId != null && !listCollaborators.isEmpty()) {
                 for (Collaborators collaborator: listCollaborators) {
                     Optional<PackageCollaborators> packageCollaborators = packageCollaboratorsRepository.findPackageCollaboratorsByPkgIdAndCollaboratorId(
-                            pkg.get().getPackageId(), collaborator.getId());
+                            pkgId, collaborator.getId());
                     if (packageCollaborators.isPresent()) {
                         packageCollaborators.get().setFavorite(new BigDecimal((packageCollaborators.get().getFavorite().intValue() + 1) % 2));
                         packageCollaboratorsRepository.save(packageCollaborators.get());
+                    } else if (isSupportRole) {
+                        addSupportUserAsNewCollaboratorToPackage(userName, collaborator, pkg);
                     }
                 }
             }
             return packageRepository.getFavouritePackage(userName, ref).orElse(createEmptyObject());
         }
         catch (Exception e) {
-            e.printStackTrace();
+            LOG.error("Exception occurred in toggleFavouritePackage.", e);
             throw new RepositoryException(RepositoryException.RepositoryExceptionCode.DB_NOT_FOUND, ref);
         }
+    }
+
+    private void addSupportUserAsNewCollaboratorToPackage(String userName, Collaborators collaborator, Package pkg) {
+        LocalDateTime creationDate = LocalDateTime.now();
+        PackageCollaborators pkgCollaborator = new PackageCollaborators();
+        pkgCollaborator.setAuditCBy(userName);
+        pkgCollaborator.setAuditCDate(creationDate);
+        pkgCollaborator.setAuditLastMBy(userName);
+        pkgCollaborator.setAuditLastMDate(creationDate);
+        pkgCollaborator.setPackage(pkg);
+        pkgCollaborator.setCollaborator(collaborator);
+        pkgCollaborator.setFavorite(new BigDecimal(1));
+        packageCollaboratorsRepository.save(pkgCollaborator);
     }
 
     private PackagesFavorites createEmptyObject() {

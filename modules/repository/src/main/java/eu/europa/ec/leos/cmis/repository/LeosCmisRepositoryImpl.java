@@ -950,7 +950,7 @@ public class LeosCmisRepositoryImpl implements LeosRepository {
     }
 
     @Override
-    public FavouritePackageResponse toggleFavouritePackage(String ref, String userId) {
+    public FavouritePackageResponse toggleFavouritePackage(String ref, String userId, Boolean isSupportRole) {
         return null;
     }
     @Override

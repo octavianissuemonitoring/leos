@@ -554,10 +554,10 @@ public class RestRepository extends AbstractRestClient {
         return getEntity(url, FavouritePackageResponse.class, ref, userId);
     }
 
-    FavouritePackageResponse toggleFavouritePackage(final String ref, final String userId) {
-        LOGGER.trace("Toggle favourite package... [ref =" + ref + ']');
-        String url = getUrl(leosRestToggleFavouritePackageDocument);
-        return putEntity(url, null, FavouritePackageResponse.class, ref, userId);
+    FavouritePackageResponse toggleFavouritePackage(final String ref, final String userId, final Boolean isSupportRole) {
+        LOGGER.trace("Toggle favourite package... [ref={}, isSupportRole={}]", ref, isSupportRole);
+        String url = getUrl(leosRestToggleFavouritePackageDocument) + "?isSupportRole={isSupportRole}";
+        return putEntity(url, null, FavouritePackageResponse.class, ref, userId, isSupportRole);
     }
 
     Integer createOrUpdateWorkflowCollaboratorConfig(String clientName, String packageName, String aclCallbackUrl, String userCheckCallbackUrl) {

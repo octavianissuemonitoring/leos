@@ -416,7 +416,7 @@ public interface LeosRepository {
 
     FavouritePackageResponse getFavouritePackage(String ref, String userId);
 
-    FavouritePackageResponse toggleFavouritePackage(String ref, String userId);
+    FavouritePackageResponse toggleFavouritePackage(String ref, String userId, Boolean isSupportRole);
 
     Object configNotificationsUpload(String content) throws JsonProcessingException;
 

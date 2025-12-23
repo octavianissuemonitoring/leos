@@ -1167,9 +1167,9 @@ public class LeosRestRepositoryImpl implements LeosRepository {
 
     @Override
     @PerformanceLogger
-    public FavouritePackageResponse toggleFavouritePackage(String ref, String userId) {
-        logger.trace("Toggle favourite package for document... [ref=" + ref + ']');
-        return repository.toggleFavouritePackage(ref, userId);
+    public FavouritePackageResponse toggleFavouritePackage(String ref, String userId, Boolean isSupportRole) {
+        logger.trace("Toggle favourite package for document... [ref={}, isSupportRole={}]", ref, isSupportRole);
+        return repository.toggleFavouritePackage(ref, userId, isSupportRole);
     }
 
     @Override
