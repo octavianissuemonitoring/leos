@@ -144,16 +144,14 @@ public class UserController {
 
     @RequestMapping(method = RequestMethod.GET, path = "/users/{userId}/entities")
     @Transactional(readOnly = true)
-    public Collection<Entity> getAllEntitiesForUser(@PathVariable String userId) {
+    public Collection<SpecialEntity> getAllEntitiesForUser(@PathVariable String userId) {
         User user = getUser(userId);
         final Set<String> roleSet = new HashSet<>(user.getRoles());
         if (roleSet.contains("ADMIN") || roleSet.contains("SUPPORT")) {
-            return entityRepository.findAll();
+            return specialEntityRepository.findAll();
         } else if (roleSet.contains("USER_MANAGER")) {
             List<String> userEntityIds = user.getEntities().stream().map(Entity::getId).collect(Collectors.toList());
-            Set<Entity> entities = entityRepository.findAllFullPathEntities(userEntityIds).collect(Collectors.toSet());
-            entities.addAll(user.getEntities());
-            return entities;
+            return specialEntityRepository.findAllFullPathEntities(userEntityIds).collect(Collectors.toSet());
         } else {
             throw new IllegalStateException("User " + userId + " is not allowed to access entities");
         }
