@@ -8,7 +8,7 @@
         <eui-label beforeSearchInput class="eui-u-mt-s eui-u-mb-xs eui-u-font-xl eui-u-font-bold">
           {{ 'page.workspace.administration.groups' | translate }}
         </eui-label>
-        <button afterSearchInput euiButton euiPrimary>
+        <button afterSearchInput euiButton euiPrimary (click)="addEntity()">
           {{ 'page.workspace.administration.add-entities' | translate }}
         </button>
       </app-searchbox>
@@ -53,5 +53,5 @@
   </div>
 
   <!-- Entity Info -->
-  <app-entity-info [selectedEntity]="selectedEntity"></app-entity-info>
+  <app-entity-info [selectedEntity]="selectedEntity" (onEntityAdded)="loadEntities()"></app-entity-info>
 </div>

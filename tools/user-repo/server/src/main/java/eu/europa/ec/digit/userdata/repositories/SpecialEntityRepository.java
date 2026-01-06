@@ -21,7 +21,7 @@ import org.springframework.data.jpa.repository.Query;
 import java.util.List;
 import java.util.stream.Stream;
 
-public interface SpecialEntityRepository extends JpaRepository<SpecialEntity, String> {
+public interface SpecialEntityRepository extends JpaRepository<SpecialEntity, Long> {
     SpecialEntity findByName(String entity);
 
     @Query(value =
@@ -36,5 +36,5 @@ public interface SpecialEntityRepository extends JpaRepository<SpecialEntity, St
                     + " ) "
                     + " SELECT DISTINCT ENTITY_ID, ENTITY_NAME, ENTITY_PARENT_ID, ENTITY_ORG_NAME"
                     +        " FROM ANCESTORS ORDER BY ENTITY_ORG_NAME, ENTITY_NAME ", nativeQuery = true)
-    Stream<SpecialEntity> findAllFullPathEntities(List<String> entitiesIds);
+    Stream<SpecialEntity> findAllFullPathEntities(List<Long> entitiesIds);
 }

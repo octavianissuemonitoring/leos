@@ -22,14 +22,14 @@ import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialUserRepository;
 import eu.europa.ec.digit.userdata.repositories.UserRepository;
 import eu.europa.ec.digit.userdata.request.SpecialEntityRequest;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -41,21 +41,19 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestController
+@RequestMapping("/users")
+@RequiredArgsConstructor
 public class UserController {
 
     private static final Logger LOG = LoggerFactory.getLogger(UserController.class);
-    private static int MAX_RECORDS = 100;
+    private static final int MAX_RECORDS = 100;
 
-    @Autowired
-    UserRepository userRepository;
-    @Autowired
-    EntityRepository entityRepository;
-    @Autowired
-    SpecialEntityRepository specialEntityRepository;
-    @Autowired
-    SpecialUserRepository specialUserRepository;
+    private final UserRepository userRepository;
+    private final EntityRepository entityRepository;
+    private final SpecialEntityRepository specialEntityRepository;
+    private final SpecialUserRepository specialUserRepository;
 
-    @RequestMapping(method = RequestMethod.GET, path = "/users")
+    @GetMapping
     @Transactional(readOnly = true)
     public Collection<User> searchUsers(
             @RequestParam(value = "searchKey") String searchKey,
@@ -66,39 +64,19 @@ public class UserController {
                 .limit(MAX_RECORDS).collect(Collectors.toList());
     }
 
-    @RequestMapping(method = RequestMethod.GET, path = "/users/{userId}")
+    @GetMapping( "/{userId}")
     @Transactional(readOnly = true)
     public User getUser(@PathVariable(value = "userId") String userId) {
         return userRepository.findByLogin(userId);
     }
 
-    @RequestMapping(method = RequestMethod.GET, path = "/entities")
-    @Transactional(readOnly = true)
-    public Collection<String> getAllOrganizations() {
-        return entityRepository.findAllOrganizations()
-                .collect(Collectors.toList());
-    }
-
-
-    @RequestMapping(method = RequestMethod.GET, path = "/users/jobTitle/{jobTitle}")
+    @GetMapping("/jobTitle/{jobTitle}")
     @Transactional(readOnly = true)
     public Collection<User> getUsersForJobTitle(@PathVariable(value = "jobTitle") String jobTitle) {
         return userRepository.findByJobTitle(jobTitle).collect(Collectors.toList());
     }
 
-        @RequestMapping(method = RequestMethod.GET, path = "/entities/{org}/users")
-    @Transactional(readOnly = true)
-    public Collection<User> searchUsersByOrganizationAndKey(
-            @PathVariable(value = "org", required = false) String organization,
-            @RequestParam(value = "searchKey", required = true) String searchKey) {
-        return userRepository
-                .findUsersByKeyAndOrganization(
-                        searchKey.trim().replace(" ", "%").concat("%"),
-                        organization)
-                .limit(MAX_RECORDS).collect(Collectors.toList());
-    }
-
-    @RequestMapping(method = RequestMethod.POST, path = "/users/connectedEntity")
+    @GetMapping("/connectedEntity")
     @Transactional
     public Boolean addSpecialEntityForUser(@RequestBody SpecialEntityRequest request) {
         LOG.debug("Adding special entity to LEOS_SPECIAL_ENTITY table in ud-repo ---Started");
@@ -118,8 +96,8 @@ public class UserController {
                 LOG.debug("Special entity in LEOS_SPECIAL_ENTITY table not found, adding to the table");
                 Random random = new Random();
                 // generate random number from 0 to 10000
-                Integer number = random.nextInt(10000);
-                specialEntity = new SpecialEntity(String.valueOf(number), request.getEntity(), null,
+                int number = random.nextInt(10000);
+                specialEntity = new SpecialEntity((long)number, request.getEntity(), null,
                         request.getEntity());
                 SpecialEntity insertedEntity = specialEntityRepository.save(specialEntity);
                 LOG.debug("Adding special entity to LEOS_SPECIAL_ENTITY table in ud-repo ---Finished");
@@ -131,18 +109,7 @@ public class UserController {
         return false;
     }
 
-    @RequestMapping(method = RequestMethod.GET, path = "/entities/{userId}")
-    @Transactional(readOnly = true)
-    public Collection<Entity> getAllFullPathEntitiesForUser(@PathVariable(value = "userId") String userId) {
-        User user = getUser(userId);
-        Collection<Entity> entities = entityRepository
-                .findAllFullPathEntities(user.getEntities().stream()
-                        .map(e -> e.getId()).collect(Collectors.toList()))
-                .collect(Collectors.toList());
-        return entities;
-    }
-
-    @RequestMapping(method = RequestMethod.GET, path = "/users/{userId}/entities")
+    @GetMapping("/{userId}/entities")
     @Transactional(readOnly = true)
     public Collection<SpecialEntity> getAllEntitiesForUser(@PathVariable String userId) {
         User user = getUser(userId);
@@ -150,16 +117,10 @@ public class UserController {
         if (roleSet.contains("ADMIN") || roleSet.contains("SUPPORT")) {
             return specialEntityRepository.findAll();
         } else if (roleSet.contains("USER_MANAGER")) {
-            List<String> userEntityIds = user.getEntities().stream().map(Entity::getId).collect(Collectors.toList());
+            List<Long> userEntityIds = user.getEntities().stream().map(Entity::getId).map(Long::valueOf).collect(Collectors.toList());
             return specialEntityRepository.findAllFullPathEntities(userEntityIds).collect(Collectors.toSet());
         } else {
             throw new IllegalStateException("User " + userId + " is not allowed to access entities");
         }
-    }
-
-    @RequestMapping(method = RequestMethod.GET, path = "/entities/{entityId}/entityusers")
-    @Transactional(readOnly = true)
-    public Collection<User> getUsersForEntity(@PathVariable String entityId) {
-        return userRepository.findByEntitiesId(entityId).collect(Collectors.toList());
     }
 }

@@ -14,20 +14,34 @@
 package eu.europa.ec.digit.userdata.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 
 import javax.persistence.Column;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import java.io.Serializable;
 
 @javax.persistence.Entity
 @Table(name = "LEOS_SPECIAL_ENTITY")
+@AllArgsConstructor
+@NoArgsConstructor
+@EqualsAndHashCode(of = {"id"})
+@Data
+@SequenceGenerator(name = "specialEntitySeq", sequenceName = "LEOS_SPECIAL_ENTITY_SEQ", allocationSize = 1)
 public class SpecialEntity implements Serializable {
 
-    private static final long serialVersionUID = -242509624358432413L;
+    private static final long serialVersionUID = -8839395581283283812L;
+
     @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "specialEntitySeq")
     @Column(name = "ENTITY_ID", nullable = false)
-    private String id;
+    private Long id;
 
     @Column(name = "ENTITY_NAME", nullable = false)
     private String name;
@@ -39,30 +53,4 @@ public class SpecialEntity implements Serializable {
     @Column(name = "ENTITY_ORG_NAME", nullable = false)
     private String organizationName;
 
-    public SpecialEntity() {
-    }
-
-    public SpecialEntity(String id, String name, String parentId,
-                         String organizationName) {
-        this.id = id;
-        this.name = name;
-        this.parentId = parentId;
-        this.organizationName = organizationName;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getParentId() {
-        return parentId;
-    }
-
-    public String getOrganizationName() {
-        return organizationName;
-    }
 }
