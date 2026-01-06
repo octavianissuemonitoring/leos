@@ -14,20 +14,23 @@
       </eui-label>
     </div>
     <div class="col-7">
-      <input
-        readonly
-        euiInputText
-        id="entityName"
-        [value]="selectedEntity.name"
-      />
+      <form [formGroup]="entityForm">
+        <input
+          [readonly]="!editing"
+          euiInputText
+          id="entityName"
+          formControlName="name"
+          placeholder="{{ 'page.workspace.administration.entity-info.entity-placeholder' | translate }}"
+        />
+      </form>
     </div>
-    <div class="col-3">
-      <button euiButton euiPrimary (click)="editEntity()">
-        {{ 'global.actions.edit' | translate }}
+    <div class="col-1">
+      <button euiButton euiPrimary class="edit-save-button" (click)="editSaveEntity()">
+        {{ (editing ? 'global.actions.save' : 'global.actions.edit') | translate }}
       </button>
     </div>
   </div>
-  <div class="row">
+  <div *ngIf="!editing" class="row">
     <div class="col-8 ">
       <div class="table-container">
         <table class="eui-u-mt-m"
@@ -47,7 +50,6 @@
             </tr>
           </ng-template>
           <ng-template  euiTemplate="body">
-
             <tr *ngFor="let row of paginatedUsers">
               <td>{{ row.firstName }}</td>
               <td>{{ row.lastName }}</td>

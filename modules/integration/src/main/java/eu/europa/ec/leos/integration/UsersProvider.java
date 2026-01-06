@@ -14,6 +14,7 @@
 package eu.europa.ec.leos.integration;
 
 import eu.europa.ec.leos.integration.rest.UserJSON;
+import eu.europa.ec.leos.model.user.Entity;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.SecurityUserProvider;
 
@@ -33,4 +34,6 @@ public interface UsersProvider extends SecurityUserProvider {
     List<Object> getEntitiesForUser(String userId);
 
     List<Object> getUsersForEntity(String entityId);
+
+    Entity createEntity(Entity entity);
 }

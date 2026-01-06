@@ -22,12 +22,7 @@ export class EntitiesManagerComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.adminService.getUserEntities().subscribe(entities => {
-      this.entities = entities;
-      // TODO: Replace assignment of paginatiedEntities to enable pagination
-      // this.paginatedEntities = entities.slice(this.pageStart, this.pageSize);
-      this.paginatedEntities = entities;
-    });
+    this.loadEntities();
   }
 
   protected search($event: string) {
@@ -62,5 +57,18 @@ export class EntitiesManagerComponent implements OnInit {
 
   protected editEntity() {
     // TODO
+  }
+
+  protected addEntity() {
+    this.selectedEntity = {name: undefined, id: undefined, organizationName: undefined};
+  }
+
+  protected loadEntities() {
+    this.adminService.getUserEntities().subscribe(entities => {
+      this.entities = entities;
+      // TODO: Replace assignment of paginatiedEntities to enable pagination
+      // this.paginatedEntities = entities.slice(this.pageStart, this.pageSize);
+      this.paginatedEntities = entities;
+    });
   }
 }

@@ -19,4 +19,11 @@ export class AdministrationService {
       `${apiBaseUrl}/secured/administration/entities/${entityId}/users`,
     );
   }
+
+  addEntity(entity: Entity) {
+    return this.httpClient.post(
+      `${apiBaseUrl}/secured/administration/entities`,
+      entity,
+    );
+  }
 }

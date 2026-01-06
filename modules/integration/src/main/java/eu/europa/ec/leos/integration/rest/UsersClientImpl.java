@@ -21,6 +21,8 @@ import java.util.Map;
 
 import eu.europa.ec.leos.domain.repository.metadata.LeosJobTitle;
 import eu.europa.ec.leos.integration.UsersProvider;
+import eu.europa.ec.leos.model.user.Entity;
+import lombok.NonNull;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,6 +61,9 @@ class UsersClientImpl implements UsersProvider {
 
     @Value("#{integrationProperties['leos.user.repository.getUsersForEntity.uri']}")
     private String usersForEntityUri;
+
+    @Value("#{integrationProperties['leos.user.repository.createEntity.uri']}")
+    private String createEntityUri;
 
     @Autowired
     private RestOperations restTemplate;
@@ -190,6 +195,16 @@ class UsersClientImpl implements UsersProvider {
                     new ParameterizedTypeReference<List<Object>>() {}).getBody();
         } catch (RestClientException e) {
             throw new RuntimeException("Unable to get users for entity" + entityId + ". Failed calling: " + uri, e);
+        }
+    }
+
+    @Override
+    public Entity createEntity(@NonNull Entity entity) {
+        final String uri = repositoryUrl + createEntityUri;
+        try {
+            return restTemplate.postForObject(uri, entity, Entity.class);
+        } catch (RestClientException e) {
+            throw new RuntimeException("Unable to create entity with name" + entity.getName() + ". Failed calling: " + uri, e);
         }
     }
 }

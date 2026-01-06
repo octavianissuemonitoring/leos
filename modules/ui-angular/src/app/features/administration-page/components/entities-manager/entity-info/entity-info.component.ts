@@ -1,4 +1,4 @@
-import {Component, Input} from '@angular/core';
+import {Component, EventEmitter, Input, Output} from '@angular/core';
 import {Entity, User} from "@/shared";
 import {EuiPaginationEvent} from "@eui/components/eui-paginator";
 import {EuiButtonModule} from "@eui/components/eui-button";
@@ -6,6 +6,7 @@ import {SharedModule} from "@/shared/shared.module";
 import {TranslateModule} from "@ngx-translate/core";
 import {AdministrationService} from "@/shared/services/administration.service";
 import {CommonModule} from "@angular/common";
+import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 
 @Component({
   selector: 'app-entity-info',
@@ -14,28 +15,40 @@ import {CommonModule} from "@angular/common";
     EuiButtonModule,
     SharedModule,
     TranslateModule,
-    CommonModule
+    CommonModule,
+    ReactiveFormsModule
   ],
   templateUrl: './entity-info.component.html',
   styleUrl: './entity-info.component.scss'
 })
 export class EntityInfoComponent {
 
+  @Output() onEntityAdded = new EventEmitter<Entity>();
+
   @Input() users: User[] = [];
   public pagination: EuiPaginationEvent;
+  public entityForm: FormGroup;
 
   private _selectedEntity: Entity;
   @Input() set selectedEntity(value: Entity) {
     this._selectedEntity = value;
     if (!!value) {
-      this.loading = true;
-      this.paginatedUsers = [];
-      this.paginatedUsers = [];
-      this.adminService.getEntityUsers(value.id).subscribe(users => {
-        this.users = users;
-        this.paginatedUsers = users.slice(this.pageStart, this.pageSize);
-        this.loading = false;
-      })
+      this.entityForm.patchValue(value);
+      if (value.id === undefined) {
+        this.editing = true;
+        this.users = [];
+        this.paginatedUsers = [];
+      } else {
+        this.editing = false;
+        this.loading = true;
+        this.users = [];
+        this.paginatedUsers = [];
+        this.adminService.getEntityUsers(value.id).subscribe(users => {
+          this.users = users;
+          this.paginatedUsers = users.slice(this.pageStart, this.pageSize);
+          this.loading = false;
+        });
+      }
     }
   }
   get selectedEntity(): Entity {
@@ -47,8 +60,12 @@ export class EntityInfoComponent {
   public pageSize = 10;
   public paginatedUsers: any[] = [];
   protected loading = false;
+  protected editing = false;
 
-  constructor(private adminService: AdministrationService) {
+  constructor(private adminService: AdministrationService, private fb: FormBuilder) {
+    this.entityForm = this.fb.group({
+      name: ['', [Validators.required, Validators.pattern(/\S+/)]]
+    });
   }
 
   public onPageChange(e: EuiPaginationEvent): void {
@@ -59,8 +76,18 @@ export class EntityInfoComponent {
     );
   }
 
-  protected editEntity() {
-    // TODO
+  protected editSaveEntity() {
+    this.entityForm.updateValueAndValidity();
+    if (this.editing && this.entityForm.valid) {
+      this.editing = false;
+      if (this.entityForm.valid) {
+        this.selectedEntity = this.entityForm.value;
+        this.adminService.addEntity(this.selectedEntity).subscribe((entity: Entity) => {
+            this.selectedEntity = entity;
+            this.onEntityAdded.emit(entity);
+          });
+      }
+    }
   }
 
 }

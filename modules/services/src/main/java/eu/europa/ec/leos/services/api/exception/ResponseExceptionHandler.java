@@ -25,12 +25,12 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
                 HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
-    @ExceptionHandler(CreateMilestoneException.class)
-    public ResponseEntity<ExceptionResponse> handleException(CreateMilestoneException ex) {
+    @ExceptionHandler(LeosApiException.class)
+    public ResponseEntity<ExceptionResponse> handleException(LeosApiException ex) {
         if (Arrays.stream(ex.getStackTrace()).findFirst().isPresent()) {
             LOG.error("Unexpected error occurred :" + Arrays.stream(ex.getStackTrace()).findFirst().get(), ex);
         }
-        return new ResponseEntity<>(new ExceptionResponse(ex.getErrorCode().toString(), ex.getMessageKey()),
+        return new ResponseEntity<>(new ExceptionResponse(ex.getErrorCode().toString(), ex.getMessageKey(), ex.getType()),
                 HttpStatus.INTERNAL_SERVER_ERROR);
     }
 

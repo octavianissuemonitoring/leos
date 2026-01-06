@@ -16,9 +16,9 @@ package eu.europa.ec.digit.userdata.repositories;
 import eu.europa.ec.digit.userdata.entities.Entity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 public interface EntityRepository extends JpaRepository<Entity, String> {
@@ -34,4 +34,6 @@ public interface EntityRepository extends JpaRepository<Entity, String> {
             + " ) "
             + " SELECT DISTINCT ENTITY_ID, ENTITY_NAME, ENTITY_PARENT_ID, ENTITY_ORG_NAME FROM ANCESTORS ORDER BY ENTITY_ORG_NAME, ENTITY_NAME ", nativeQuery = true)
     Stream<Entity> findAllFullPathEntities(List<String> entitiesIds);
+
+    Optional<Entity> findByName(String name);
 }

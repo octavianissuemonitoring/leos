@@ -58,6 +58,12 @@ export class ErrorInterceptor implements HttpInterceptor {
               }).catch(e => {
                 console.log(e);
               });
+            } else if ('type' in err.error && typeof err.error.messageKey === 'string') {
+              switch (err.error.type) {
+                case 'WARNING': this.notifyWarning(err.error.messageKey); break;
+                case 'ERROR':
+                default: this.notifyError(err.error.messageKey); break;
+              }
             } else {
               this.notifyError(`${err.error}`);
             }
@@ -77,9 +83,22 @@ export class ErrorInterceptor implements HttpInterceptor {
         this.euiGrowl.growl({
           severity: 'danger',
           summary: title,
-          detail: message,
+          detail: this.translate.instant(message),
           sticky: true,
         });
       });
+  }
+
+  private notifyWarning(message: string) {
+    this.translate
+      .get('global.notifications.title.warning')
+      .subscribe((title) => {
+        this.euiAppShellService.isBlockDocumentActive = false;
+        this.euiGrowl.growl({
+          severity: 'warning',
+          summary: title,
+          detail: this.translate.instant(message),
+        })
+      })
   }
 }
