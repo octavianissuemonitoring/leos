@@ -28,9 +28,13 @@ export class EntityInfoComponent {
   @Input() set selectedEntity(value: Entity) {
     this._selectedEntity = value;
     if (!!value) {
+      this.loading = true;
+      this.paginatedUsers = [];
+      this.paginatedUsers = [];
       this.adminService.getEntityUsers(value.id).subscribe(users => {
         this.users = users;
         this.paginatedUsers = users.slice(this.pageStart, this.pageSize);
+        this.loading = false;
       })
     }
   }
@@ -42,6 +46,7 @@ export class EntityInfoComponent {
   public pageStart = 0;
   public pageSize = 10;
   public paginatedUsers: any[] = [];
+  protected loading = false;
 
   constructor(private adminService: AdministrationService) {
   }

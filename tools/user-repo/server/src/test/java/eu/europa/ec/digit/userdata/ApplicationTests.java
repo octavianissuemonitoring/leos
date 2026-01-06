@@ -75,7 +75,7 @@ public class ApplicationTests {
     @Transactional(readOnly = true)
     public void test_findAllOrganizations() {
         Stream<String> organizations = entityRepository.findAllOrganizations();
-        assertEquals(organizations.count(), 24); // unique dgs and cabinets from data-h2.sql
+        assertEquals(24, organizations.count()); // unique dgs and cabinets from data-h2.sql
     }
 
     @Test
@@ -89,6 +89,8 @@ public class ApplicationTests {
     @Test
     @Transactional
     public void test_insertSpecialEntity() {
+        long initialCount = specialEntityRepository.count();
+
         SpecialEntity entity1 = new SpecialEntity("520", "DIGIT-EDIT", null, "DIGIT-EDIT");
         SpecialEntity entity2 = new SpecialEntity("521", "DGT-EDIT", null, "DGT-EDIT");
 
@@ -96,13 +98,14 @@ public class ApplicationTests {
         specialEntityRepository.save(entity2);
 
         Iterable<SpecialEntity> organizations = specialEntityRepository.findAll();
-        assertEquals(2, StreamSupport.stream(organizations.spliterator(), false).count());
+        assertEquals(initialCount + 2, StreamSupport.stream(organizations.spliterator(), false).count());
     }
 
     @Test
     @Transactional(readOnly = true)
     public void test_findAllSpecialEntity() {
         Iterable<SpecialEntity> organizations = specialEntityRepository.findAll();
-        assertEquals(0, StreamSupport.stream(organizations.spliterator(), false).count());
+        // 37 Special entities from data-h2.sql
+        assertEquals(37, StreamSupport.stream(organizations.spliterator(), false).count());
     }
 }
