@@ -24,6 +24,7 @@ import eu.europa.ec.leos.domain.repository.document.Proposal;
 import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
 import eu.europa.ec.leos.domain.vo.ProposalDetailsVO;
+import eu.europa.ec.leos.integration.ConValidatorService;
 import eu.europa.ec.leos.model.event.MilestoneUpdatedEvent;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.rest.aop.annotation.PerformanceLogger;
@@ -48,6 +49,8 @@ import eu.europa.ec.leos.services.exception.NotFoundException;
 import eu.europa.ec.leos.services.export.ExportLW;
 import eu.europa.ec.leos.services.export.ExportOptions;
 import eu.europa.ec.leos.services.export.ExportService;
+import eu.europa.ec.leos.services.export.ZipPackageUtil;
+import eu.europa.ec.leos.services.notification.NotificationService;
 import eu.europa.ec.leos.services.store.ExportPackageService;
 import eu.europa.ec.leos.services.store.LegService;
 import eu.europa.ec.leos.services.store.WorkspaceService;
@@ -57,6 +60,7 @@ import eu.europa.ec.leos.services.user.UserService;
 import eu.europa.ec.leos.vo.coedition.CoEditionVO;
 import eu.europa.ec.leos.vo.coedition.InfoType;
 import eu.europa.ec.leos.vo.token.JsonTokenReponse;
+import eu.europa.ec.leos.model.notification.validation.DocumentExternalValidationNotification;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -90,7 +94,10 @@ import java.text.MessageFormat;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 
@@ -100,6 +107,9 @@ import static eu.europa.ec.leos.services.compare.ContentComparatorService.CONTEN
 import static eu.europa.ec.leos.services.support.XmlHelper.UTF_8;
 import static eu.europa.ec.leos.services.support.XmlHelper.encodeParam;
 import static eu.europa.ec.leos.services.support.XmlHelper.validatePath;
+import static eu.europa.ec.leos.services.support.XmlHelper.isValidFileNameForZipFile;
+import static eu.europa.ec.leos.services.support.XmlHelper.isValidSizeFileForBinaryFile;
+import static eu.europa.ec.leos.services.support.XmlHelper.isValidMimeTypeForLegFile;
 
 @RestController
 @RequestMapping
@@ -126,6 +136,8 @@ public class LeosApiController {
     private final ApiService apiService;
     private final UserService userService;
     private final CoEditionInfoHandler coEditionInfoHandler;
+    private ConValidatorService conValidatorService;
+    private NotificationService notificationService;
 
     private final ConfigService configService;
     private final SecurityContext securityContext;
@@ -148,7 +160,8 @@ public class LeosApiController {
                              CreateCollectionService createCollectionService, Properties applicationProperties,
                              ExportPackageService exportPackageService, ApiService apiService, ConfigService configService,
                              SecurityContext securityContext, UserService userService, CoEditionInfoHandler coEditionInfoHandler,
-                             DocumentContentService documentContentService) {
+                             DocumentContentService documentContentService, ConValidatorService conValidatorService,
+                             NotificationService notificationService) {
         this.legService = legService;
         this.workspaceService = workspaceService;
         this.tokenService = tokenService;
@@ -165,6 +178,8 @@ public class LeosApiController {
         this.userService = userService;
         this.coEditionInfoHandler = coEditionInfoHandler;
         this.documentContentService = documentContentService;
+        this.conValidatorService = conValidatorService;
+        this.notificationService = notificationService;
     }
 
     @RequestMapping(value = "/token", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -838,4 +853,32 @@ public class LeosApiController {
             return new ResponseEntity<>("Unexpected error occurred while getting Html renditions", HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
+
+    @RequestMapping(value = "/conValidation", method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<Object> conValidation(@RequestParam("zipFile") MultipartFile zipFile, @RequestParam(name = "email", required = true) String email) {
+        try {
+            validatePath(FilenameUtils.normalize(zipFile.getOriginalFilename()));
+            if (!isValidFileNameForZipFile(zipFile.getOriginalFilename()) || !isValidSizeFileForBinaryFile(zipFile.getSize()) || !isValidMimeTypeForLegFile(zipFile.getBytes())) {
+                return new ResponseEntity<>("Invalid file", HttpStatus.BAD_REQUEST);
+            }
+            LeosFile receivedFile = new LeosFile();
+            receivedFile.setBytes(zipFile.getBytes());
+            receivedFile.setName(zipFile.getOriginalFilename());
+            receivedFile.setOriginalFileName(zipFile.getOriginalFilename());
+            LeosFile legFile = ZipPackageUtil.unzipFile(receivedFile, ZipPackageUtil.unzipFiles(receivedFile).entrySet().stream().filter(entry -> entry.getKey().toLowerCase().endsWith(".leg")).findFirst().get().getKey());
+            String validationResult = conValidatorService.validate(legFile);
+            Map<String, Object> contentToZip = new HashMap<>();
+            contentToZip.put("result.xml", validationResult);
+            contentToZip.put(legFile.getOriginalFileName(), legFile);
+            LeosFile resultZipFile = ZipPackageUtil.zipLeosFiles("validation.zip", contentToZip, "");
+            notificationService.sendNotification(new DocumentExternalValidationNotification(email, "", new Date(), "", legFile.getOriginalFileName(), resultZipFile.getBytes()));
+            return new ResponseEntity<>(HttpStatus.OK);
+        }
+        catch (Exception e) {
+            LOG.error("Error occurred running conValidation - {}", e.getMessage());
+            return new ResponseEntity<>("Error occurred running conValidation", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
 }
