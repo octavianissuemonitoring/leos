@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.europa.ec.leos.domain.ai.AnalysisResults;
 import eu.europa.ec.leos.domain.ai.AnalysisStatus;
+import eu.europa.ec.leos.domain.ai.ClassificationResponse;
 import eu.europa.ec.leos.domain.ai.LFDSSections;
 import eu.europa.ec.leos.domain.repository.LeosPackage;
 import eu.europa.ec.leos.domain.repository.document.Bill;
@@ -14,7 +15,6 @@ import eu.europa.ec.leos.integration.AIProvider;
 import eu.europa.ec.leos.repository.document.BillRepository;
 import eu.europa.ec.leos.services.document.FinancialStatementService;
 import eu.europa.ec.leos.services.document.ProposalService;
-import eu.europa.ec.leos.services.document.util.DocumentViewService;
 import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.support.XercesUtils;
 import eu.europa.ec.leos.services.utils.AIUtils;
@@ -80,6 +80,78 @@ public class AIServiceImpl implements AIService {
     }
 
     @Override
+    public void startClassification(final String proposalRef) {
+        Validate.notNull(proposalRef, "proposalRef must not be null");
+        Boolean isFeatureEnabled = applicationProperties.getProperty("leos.ai.enabled", "false").equals("true");
+        if (provider == null || !isFeatureEnabled) {
+            return;
+        }
+
+        LeosPackage leosPackage = packageService.findPackageByDocumentRef(proposalRef, Proposal.class);
+        Proposal proposal = proposalService.findProposalByRef(proposalRef);
+        Validate.notNull(leosPackage, "leosPackage must not be null");
+        List<Bill> docs = packageService.findDocumentsByPackagePath(leosPackage.getPath(), Bill.class,false);
+        Validate.isTrue(!docs.isEmpty(), "docs must not be empty");
+        Bill bill = billRepository.findBillById(docs.get(0).getId(), Bill.class, true);
+        Validate.notNull(bill, "bill must not be null");
+        ProposalMetadata proposalMetadata = proposal.getMetadata().get();
+        proposalMetadata.setAiValues("-");
+        proposalService.updateProposal(proposal, proposalMetadata);
+
+        byte[] billContent = bill.getContent().get().getSource().getBytes();
+        Document billDoc = XercesUtils.createXercesDocument(billContent, true);
+        provider.startClassification(bill.getMetadata().get().getRef(), billDoc);
+    }
+
+    @Override
+    public ClassificationResponse getClassifications(final String proposalRef) {
+        Validate.notNull(proposalRef, "proposalRef must not be null");
+        Boolean isFeatureEnabled = applicationProperties.getProperty("leos.ai.enabled", "false").equals("true");
+        if (provider == null || !isFeatureEnabled) {
+            return null;
+        }
+
+        LeosPackage leosPackage = packageService.findPackageByDocumentRef(proposalRef, Proposal.class);
+        Validate.notNull(leosPackage, "leosPackage must not be null");
+        List<Bill> docs = packageService.findDocumentsByPackagePath(leosPackage.getPath(), Bill.class,false);
+        Validate.isTrue(!docs.isEmpty(), "docs must not be empty");
+        Bill bill = billRepository.findBillById(docs.get(0).getId(), Bill.class, true);
+        Validate.notNull(bill, "bill must not be null");
+
+        return provider.getClassifications(bill.getMetadata().get().getRef());
+    }
+
+    @Override
+    public void updateClassification(final String classificationId, final List<String> categories, final String explanation, final String elementContent,
+                                     final boolean validated) {
+        Validate.notNull(classificationId, "proposalRef must not be null");
+        Boolean isFeatureEnabled = applicationProperties.getProperty("leos.ai.enabled", "false").equals("true");
+        if (provider == null || !isFeatureEnabled) {
+            return ;
+        }
+
+        provider.updateClassification(classificationId, categories, explanation, elementContent, validated);
+    }
+
+    @Override
+    public void updateProvision(final String proposalRef, final String elementId, final String elementContent, final String provisionId) {
+        Validate.notNull(proposalRef, "proposalRef must not be null");
+        Boolean isFeatureEnabled = applicationProperties.getProperty("leos.ai.enabled", "false").equals("true");
+        if (provider == null || !isFeatureEnabled) {
+            return ;
+        }
+
+        LeosPackage leosPackage = packageService.findPackageByDocumentRef(proposalRef, Proposal.class);
+        Validate.notNull(leosPackage, "leosPackage must not be null");
+        List<Bill> docs = packageService.findDocumentsByPackagePath(leosPackage.getPath(), Bill.class,false);
+        Validate.isTrue(!docs.isEmpty(), "docs must not be empty");
+        Bill bill = billRepository.findBillById(docs.get(0).getId(), Bill.class, true);
+        Validate.notNull(bill, "bill must not be null");
+
+        provider.updateProvision(bill.getMetadata().get().getRef(), provisionId, elementId, elementContent);
+    }
+
+    @Override
     public AnalysisStatus getAnalysisStatus(final String proposalRef) {
         Boolean isFeatureEnabled = applicationProperties.getProperty("leos.ai.enabled", "false").equals("true");
         if (provider == null || !isFeatureEnabled) {
@@ -139,5 +211,10 @@ public class AIServiceImpl implements AIService {
                 financialStatement.getMetadata().get().getRef());
         financialStatement = this.financialStatementService.updateFinancialStatement(financialStatement.getId(), newContent);
         return financialStatement;
+    }
+
+    @Override
+    public List<String> getCategories() {
+        return provider.getCategories();
     }
 }

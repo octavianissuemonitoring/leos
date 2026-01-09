@@ -27,6 +27,8 @@ import eu.europa.ec.leos.services.collection.CreateCollectionResult;
 import eu.europa.ec.leos.services.document.FinancialStatementService;
 import eu.europa.ec.leos.services.dto.request.CreateExplanatoryDocumentRequest;
 import eu.europa.ec.leos.services.dto.request.ExplanatoryRequest;
+import eu.europa.ec.leos.services.dto.request.InsertElementRequest;
+import eu.europa.ec.leos.services.dto.request.UpdateClassificationRequest;
 import eu.europa.ec.leos.services.dto.request.UpdateProposalRequest;
 import eu.europa.ec.leos.services.dto.response.DocumentViewResponse;
 import eu.europa.ec.leos.services.dto.response.LegFileValidation;
@@ -76,7 +78,7 @@ public class AIApiController {
         this.aiService = Objects.requireNonNull(aiService);
     }
 
-    @RequestMapping(value = "/{proposalRef}", method = RequestMethod.PUT)
+    @RequestMapping(value = "/prepareAnalysis/{proposalRef}", method = RequestMethod.PUT)
     @ResponseBody
     public ResponseEntity<Object> prepareAnalysis(@PathVariable String proposalRef) {
         try {
@@ -86,6 +88,70 @@ public class AIApiController {
         } catch (Exception e) {
             LOG.error("Error occurred while preparing analysis - " + e.getMessage());
             return new ResponseEntity<>("Error occurred while preparing proposal analysis: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @RequestMapping(value = "/getClassifications/{proposalRef}", method = RequestMethod.GET)
+    @ResponseBody
+    public ResponseEntity<Object> getClassifications(@PathVariable String proposalRef) {
+        try {
+            proposalRef = encodeParam(proposalRef);
+            return new ResponseEntity<>(aiService.getClassifications(proposalRef), HttpStatus.OK);
+        } catch (Exception e) {
+            LOG.error("Error occurred while getting classifications - " + e.getMessage());
+            return new ResponseEntity<>("Error occurred while getting classifications: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @RequestMapping(value = "/startClassification/{proposalRef}", method = RequestMethod.PUT)
+    @ResponseBody
+    public ResponseEntity<Object> startClassification(@PathVariable String proposalRef) {
+        try {
+            proposalRef = encodeParam(proposalRef);
+            aiService.startClassification(proposalRef);
+            return new ResponseEntity<>(HttpStatus.OK);
+        } catch (Exception e) {
+            LOG.error("Error occurred while starting classification - " + e.getMessage());
+            return new ResponseEntity<>("Error occurred while starting classification: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @RequestMapping(value = "/update/{proposalRef}/provision/{elementId}/{provisionId}", method = RequestMethod.PUT)
+    @ResponseBody
+    public ResponseEntity<Object> updateProvision(@PathVariable String proposalRef, @PathVariable("elementId") String elementId,
+                                                  @PathVariable("provisionId") String provisionId, @RequestBody String content) {
+        try {
+            proposalRef = encodeParam(proposalRef);
+            aiService.updateProvision(proposalRef, elementId, content, provisionId);
+            return new ResponseEntity<>(HttpStatus.OK);
+        } catch (Exception e) {
+            LOG.error("Error occurred while updating provision - " + e.getMessage());
+            return new ResponseEntity<>("Error occurred while updating provision: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @RequestMapping(value = "/update/{proposalRef}/classification", method = RequestMethod.PUT)
+    @ResponseBody
+    public ResponseEntity<Object> updateClassification(@PathVariable String proposalRef, @RequestBody UpdateClassificationRequest request) {
+        try {
+            proposalRef = encodeParam(proposalRef);
+            aiService.updateClassification(request.getClassificationId(), request.getCategories(), request.getExplanation(), request.getContent(), request.isValidated());
+            return new ResponseEntity<>(HttpStatus.OK);
+        } catch (Exception e) {
+            LOG.error("Error occurred while starting classification - " + e.getMessage());
+            return new ResponseEntity<>("Error occurred while starting classification: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+
+    @RequestMapping(value = "/categories", method = RequestMethod.GET)
+    @ResponseBody
+    public ResponseEntity<Object> getCategories() {
+        try {
+            return new ResponseEntity<>(aiService.getCategories(), HttpStatus.OK);
+        } catch (Exception e) {
+            LOG.error("Error occurred while getting categories - " + e.getMessage());
+            return new ResponseEntity<>("Error occurred while getting categories: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
