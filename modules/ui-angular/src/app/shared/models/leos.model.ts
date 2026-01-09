@@ -69,6 +69,7 @@ export type LeosConfig = {
   repetitiveActsEnabled: boolean;
   linguisticVersionsEnabled: boolean;
   languages: string[];
+  aiFeatureActive: boolean;
 };
 
 export type LeosAppConfig = LeosConfig & {

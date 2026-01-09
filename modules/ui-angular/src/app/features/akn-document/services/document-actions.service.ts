@@ -112,6 +112,7 @@ export abstract class DocumentActionsService {
   private actionItemsBS = new BehaviorSubject<IRibbonToolbarSection[]>([]);
   private applyDisabledBS = new BehaviorSubject<boolean>(true);
   private leosSwitchLevelArticle = false;
+  private aiFeatureActive = false;
   private hasUpdatePermission = false;
 
   protected constructor(
@@ -168,6 +169,7 @@ export abstract class DocumentActionsService {
       this.hasUpdatePermission = permissions != null && permissions.includes('CAN_UPDATE');
       const newActions = this.buildActions();
       this.actionItemsBS.next(newActions);
+      this.aiFeatureActive = appConfig.aiFeatureActive;
     });
 
     this.mergeContributionApplyDropdownOptions = [
@@ -303,7 +305,9 @@ export abstract class DocumentActionsService {
   private buildCommonItems(): IRibbonToolbarSection[] {
     const saveSection = !this.isMandateMemorandum() && this.hasUpdatePermission && this.buildSaveSection();
     const searchSection = this.buildSearchSection();
-    const aiResultsSection = this.isDocumentTypeTheSame(this.documentService.documentType, 'STAT_DIGIT_FINANC_LEGIS') && this.hasUpdatePermission && this.buildAISection();
+    const aiResultsSection = this.aiFeatureActive
+      && this.isDocumentTypeTheSame(this.documentService.documentType, 'STAT_DIGIT_FINANC_LEGIS')
+      && this.hasUpdatePermission && this.buildAISection();
     const importOJSection =
       (!this.profile || this.profile.importOJ) &&
       this.isDocumentTypeTheSame(this.documentService.documentType, 'BILL') &&

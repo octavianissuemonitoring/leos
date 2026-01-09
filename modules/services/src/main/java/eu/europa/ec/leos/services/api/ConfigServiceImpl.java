@@ -95,6 +95,7 @@ public class ConfigServiceImpl implements ConfigService {
         String contextRole = null;
         Profile profile = null;
         boolean leosSwitchLevelArticle = Boolean.parseBoolean(applicationProperties.getProperty("leos.switch.level.article"));
+        boolean aiFeatureActive = Boolean.parseBoolean(applicationProperties.getProperty("leos.ai.enabled"));
         int minSearchChar = Integer.parseInt(applicationProperties.getProperty("leos.search.on.minimum.characters"));
         int maxSearchLimit = Integer.parseInt(applicationProperties.getProperty("leos.maximum.search.limit"));
         boolean repetitiveActsEnabled = Boolean.parseBoolean(applicationProperties.getProperty("leos.repetitive.acts.enabled"));
@@ -132,6 +133,7 @@ public class ConfigServiceImpl implements ConfigService {
         appConfigResponse.setRepetitiveActsEnabled(repetitiveActsEnabled);
         appConfigResponse.setLinguisticVersionsEnabled(linguisticVersionsEnabled);
         appConfigResponse.setLanguages(languages);
+        appConfigResponse.setAiFeatureActive(aiFeatureActive);
 
         return appConfigResponse;
     }

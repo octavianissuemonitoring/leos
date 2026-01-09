@@ -21,15 +21,9 @@
     euiButton
     euiIconButton
     euiBasicButton
-<<<<<<< HEAD
-    [title]="'page.editor.track.changes.actions.reject' | translate"
-    [attr.aria-label]="'page.editor.track.changes.actions.reject' | translate"
-    [disabled]="!canUserRejectChanges()"
-=======
     [title]="(isAI()? 'page.editor.track.changes.actions.reject.ai' : 'page.editor.track.changes.actions.reject') | translate"
     [attr.aria-label]="(isAI()? 'page.editor.track.changes.actions.reject.ai' : 'page.editor.track.changes.actions.reject') | translate"
-    [disabled]="!this.canRejectTrackChanges"
->>>>>>> eac90025e (Core #3091 - AI suggestions as track changes)
+    [disabled]="!canUserRejectChanges()"
     (click)="onReject()"
   >
     <img src="assets/images/remove.png" alt="" />

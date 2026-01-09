@@ -43,7 +43,7 @@ export class AIService implements OnDestroy {
     }
     this.http
       .put<any>(
-        `${apiBaseUrl}/secured/ai/${proposalRef}`,
+        `${apiBaseUrl}/secured/ai/prepareAnalysis/${proposalRef}`,
         {},
         {},
       )
