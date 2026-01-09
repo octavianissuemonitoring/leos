@@ -305,9 +305,7 @@ export abstract class DocumentActionsService {
   private buildCommonItems(): IRibbonToolbarSection[] {
     const saveSection = !this.isMandateMemorandum() && this.hasUpdatePermission && this.buildSaveSection();
     const searchSection = this.buildSearchSection();
-    const aiResultsSection = this.aiFeatureActive
-      && this.isDocumentTypeTheSame(this.documentService.documentType, 'STAT_DIGIT_FINANC_LEGIS')
-      && this.hasUpdatePermission && this.buildAISection();
+    const aiResultsSection = this.aiFeatureActive && this.isDocumentTypeTheSame(this.documentService.documentType, 'STAT_DIGIT_FINANC_LEGIS') && this.hasUpdatePermission && this.buildAISection();
     const importOJSection =
       (!this.profile || this.profile.importOJ) &&
       this.isDocumentTypeTheSame(this.documentService.documentType, 'BILL') &&
