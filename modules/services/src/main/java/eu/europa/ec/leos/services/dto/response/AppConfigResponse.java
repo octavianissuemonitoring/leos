@@ -16,6 +16,7 @@ package eu.europa.ec.leos.services.dto.response;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.vo.light.Profile;
+import lombok.Getter;
 import lombok.Setter;
 
 import java.util.List;
@@ -23,6 +24,7 @@ import java.util.Map;
 import java.util.Set;
 
 @Setter
+@Getter
 public class AppConfigResponse {
 
     private String mappingUrl;

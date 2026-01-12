@@ -169,7 +169,7 @@ export abstract class DocumentActionsService {
       this.hasUpdatePermission = permissions != null && permissions.includes('CAN_UPDATE');
       const newActions = this.buildActions();
       this.actionItemsBS.next(newActions);
-      this.aiFeatureActive = appConfig.aiFeatureActive;
+      this.aiFeatureActive = appConfig?.aiFeatureActive;
     });
 
     this.mergeContributionApplyDropdownOptions = [
