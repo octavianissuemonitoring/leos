@@ -40,7 +40,7 @@ public class StructureServiceImpl implements StructureService {
     protected Map<String, TocStructure> tocStructureMap = new HashMap<>();
     
     @Override
-    @Cacheable(value = "tocStructureList")
+    //@Cacheable(value = "tocStructureList")
     public List<TocItem> getTocItems(String docTemplate) {
         loadTocStructure(docTemplate);
         return tocStructureMap.get(docTemplate).getTocItems();

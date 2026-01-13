@@ -235,6 +235,7 @@ public class GenericDocumentApiService {
 
     public DocumentConfigResponse getDocumentConfig(@NotNull XmlDocument document, @NotNull StructureContext structure,
                                                     String clientContextToken) {
+        this.documentLanguageContext.setDocumentLanguage(document.getMetadata().get().getLanguage());
         structure.useDocumentTemplate(this.getDocTemplate(document));
         this.populateCloneProposalMetadata(document);
         LeosMetadata documentMetadata = document.getMetadata().get();
