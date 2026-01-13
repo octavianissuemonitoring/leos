@@ -105,7 +105,7 @@ cypress-test-for-non-local:
 include:
   - project: 'digit.s.1/sa/security-scan-template'
     file: '.gitlab-ci-security-scan.yml'
-    ref: main
+    ref: 1.0.0
 
 fortify-sast:
   rules:
