@@ -1,82 +1,94 @@
-<div euiInputGroup class="input-label-container">
-  <eui-label class="eui-u-mt-s eui-u-mb-xs eui-u-font-xl eui-u-font-bold">
-    {{ (selectedEntity
-      ? "page.workspace.administration.entity-info.entity-selected-label"
-      : "page.workspace.administration.entity-info.no-entity-selected-label")
-    | translate }}
-  </eui-label>
-</div>
-<ng-container *ngIf="!!selectedEntity">
-  <div class="row">
-    <div euiInputGroup class="input-label-container">
-      <eui-label class="eui-u-mt-s eui-u-mb-xs eui-u-font-xl eui-u-font-bold">
-        {{ 'page.workspace.administration.entity-info.entity' | translate }}
-      </eui-label>
-    </div>
-    <div class="col-7">
-      <form [formGroup]="entityForm">
-        <input
-          [readonly]="!editing"
-          euiInputText
-          id="entityName"
-          formControlName="name"
-          placeholder="{{ 'page.workspace.administration.entity-info.entity-placeholder' | translate }}"
-        />
-      </form>
+<form [formGroup]="entityForm">
+  <div class="search-container">
+  <div euiInputGroup class="input-label-container">
+    <eui-label class="eui-u-mt-s eui-u-mb-xs eui-u-font-xl eui-u-font-bold">
+      {{
+        (selectedEntity
+          ? "page.workspace.administration.entity-info.entity-selected-label"
+          : "page.workspace.administration.entity-info.no-entity-selected-label")
+          | translate
+      }}
+    </eui-label>
+  </div>
+  <div *ngIf="!!selectedEntity" class="input-button-layout">
+    <eui-label class="eui-u-mt-s eui-u-mb-xs eui-u-font-xl eui-u-font-bold">
+      {{ 'page.workspace.administration.entity-info.entity' | translate }}
+    </eui-label>
+    <div class="eui-input-group-addon">
+      <input
+        [readonly]="!editing"
+        euiInputText
+        id="entityName"
+        formControlName="name"
+        placeholder="{{ 'page.workspace.administration.entity-info.entity-placeholder' | translate }}"
+      />
     </div>
     <div class="col-1">
-      <button euiButton euiPrimary class="edit-save-button" (click)="editSaveEntity()">
+      <button *ngIf="editing" euiButton euiSecondary class="eui-u-width-100" (click)="cancelEdit()">
+        {{ 'global.actions.cancel' | translate }}
+      </button>
+    </div>
+    <div class="col-1 cell-edit-save-button">
+      <button euiButton euiPrimary class="eui-u-width-100" (click)="editSaveEntity()">
         {{ (editing ? 'global.actions.save' : 'global.actions.edit') | translate }}
       </button>
     </div>
   </div>
-  <div *ngIf="!editing" class="row">
-    <div class="col-8 ">
-      <div class="table-container">
-        <table class="eui-u-mt-m"
-               euiTable
-               euiTableResponsive
-               euiLoading
-               [rows]="paginatedUsers"
-               [loading]="loading"
-        >
-          <ng-template euiTemplate="header">
-            <tr class="ng-star-inserted">
-              <th>{{ 'page.workspace.administration.entity-info.firstname' | translate }}</th>
-              <th>{{ 'page.workspace.administration.entity-info.lastname' | translate }}</th>
-              <th>{{ 'page.workspace.administration.entity-info.login' | translate }}</th>
-              <th>{{ 'page.workspace.administration.entity-info.creationdate' | translate }}</th>
-              <th>{{ 'global.actions' | translate }}</th>
-            </tr>
-          </ng-template>
-          <ng-template  euiTemplate="body">
-            <tr *ngFor="let row of paginatedUsers">
-              <td>{{ row.firstName }}</td>
-              <td>{{ row.lastName }}</td>
-              <td>{{ row.login }}</td>
-              <td>{{ row.dateCreated | date }}</td>
-              <td><a>
-                <eui-icon-svg icon="eui-ecl-external" set="eui" size="m" fillColor="grey-100"></eui-icon-svg>
-              </a></td>
-            </tr>
-          </ng-template>
-        </table>
+</div>
+</form>
+<div class="col-12">
+  <div *ngIf="!!selectedEntity">
+    <div *ngIf="!editing" class="row">
+      <div class="col-8 ">
+        <div class="table-container">
+          <table class="eui-u-mt-m"
+                 euiTable
+                 euiTableResponsive
+                 euiLoading
+                 [rows]="paginatedUsers"
+                 [loading]="loading"
+          >
+            <ng-template euiTemplate="header">
+              <tr class="ng-star-inserted">
+                <th>{{ 'page.workspace.administration.entity-info.firstname' | translate }}</th>
+                <th>{{ 'page.workspace.administration.entity-info.lastname' | translate }}</th>
+                <th>{{ 'page.workspace.administration.entity-info.login' | translate }}</th>
+                <th>{{ 'page.workspace.administration.entity-info.creationdate' | translate }}</th>
+                <th>{{ 'global.actions' | translate }}</th>
+              </tr>
+            </ng-template>
+            <ng-template let-row euiTemplate="body">
+              <tr>
+                <td>{{ row.firstName }}</td>
+                <td>{{ row.lastName }}</td>
+                <td>{{ row.login }}</td>
+                <td>{{ row.dateCreated | date }}</td>
+                <td><a>
+                  <eui-icon-svg icon="eui-ecl-external" set="eui" size="m" fillColor="grey-100"></eui-icon-svg>
+                </a></td>
+              </tr>
+            </ng-template>
+          </table>
+        </div>
       </div>
-    </div>
-    <eui-label *ngIf="!paginatedUsers?.length && !loading" class="eui-u-mt-s eui-u-mb-xs eui-u-font-xl eui-u-font-bold">
-      {{ 'page.workspace.administration.entity-info.no-user' | translate }}
-    </eui-label>
-    <div *ngIf="paginatedUsers?.length" class="row">
-      <div class="col-8">
-        <eui-paginator
-          [pageSize]="pageSize"
-          [page]="0"
-          [length]="users.length"
-          [hasPageNumberNavigation]="true"
-          [nbPageNumberNavigation]="5"
-          (pageChange)="onPageChange($event)">
-        </eui-paginator>
+      <eui-label *ngIf="!paginatedUsers?.length && !loading"
+                 class="eui-u-mt-s eui-u-mb-xs eui-u-font-xl eui-u-font-bold">
+        {{ 'page.workspace.administration.entity-info.no-user' | translate }}
+      </eui-label>
+      <div *ngIf="paginatedUsers?.length" class="row">
+        <div class="col-8">
+          <eui-paginator
+            [pageSize]="pageSize"
+            [page]="0"
+            [length]="users.length"
+            [hasPageNumberNavigation]="true"
+            [nbPageNumberNavigation]="5"
+            (pageChange)="onPageChange($event)">
+          </eui-paginator>
+        </div>
       </div>
     </div>
   </div>
-</ng-container>
+</div>
+<eui-dialog #dialog>
+</eui-dialog>

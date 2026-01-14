@@ -31,7 +31,7 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
             LOG.error("Unexpected error occurred :" + Arrays.stream(ex.getStackTrace()).findFirst().get(), ex);
         }
         return new ResponseEntity<>(new ExceptionResponse(ex.getErrorCode().toString(), ex.getMessageKey(), ex.getType()),
-                HttpStatus.INTERNAL_SERVER_ERROR);
+                ex.getHttpStatus());
     }
 
 }
