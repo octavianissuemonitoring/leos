@@ -22,9 +22,12 @@ import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialUserRepository;
 import eu.europa.ec.digit.userdata.repositories.UserRepository;
 import eu.europa.ec.digit.userdata.request.SpecialEntityRequest;
+import eu.europa.ec.digit.userdata.services.UserService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -52,6 +55,7 @@ public class UserController {
     private final EntityRepository entityRepository;
     private final SpecialEntityRepository specialEntityRepository;
     private final SpecialUserRepository specialUserRepository;
+    private final UserService userService;
 
     @GetMapping
     @Transactional(readOnly = true)
@@ -122,5 +126,13 @@ public class UserController {
         } else {
             throw new IllegalStateException("User " + userId + " is not allowed to access entities");
         }
+    }
+
+
+    @GetMapping("/special")
+    @Transactional(readOnly = true)
+    public Page<SpecialUser> searchSpecialUsers(@RequestParam(value = "searchKey") final String searchKey,
+                                                final Pageable pageable) {
+        return userService.searchSpecial(searchKey, pageable);
     }
 }

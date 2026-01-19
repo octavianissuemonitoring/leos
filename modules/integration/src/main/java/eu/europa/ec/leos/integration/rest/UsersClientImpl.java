@@ -21,6 +21,8 @@ import java.util.Map;
 
 import eu.europa.ec.leos.domain.repository.metadata.LeosJobTitle;
 import eu.europa.ec.leos.integration.UsersProvider;
+import eu.europa.ec.leos.integration.dto.EntityDTO;
+import eu.europa.ec.leos.integration.dto.UserDTO;
 import eu.europa.ec.leos.model.user.Entity;
 import lombok.NonNull;
 import org.apache.commons.lang3.Validate;
@@ -29,6 +31,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.*;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
@@ -40,6 +44,7 @@ class UsersClientImpl implements UsersProvider {
     private static final String SEARCH_KEY_MUST_NOT_BE_NULL = "Search Key must not be null!";
     private static final String SEARCH_KEY = "searchKey";
     private static final Logger LOG = LoggerFactory.getLogger(UsersClientImpl.class);
+
 
     @Value("#{integrationProperties['leos.user.repository.url']}")
     private String repositoryUrl;
@@ -64,6 +69,9 @@ class UsersClientImpl implements UsersProvider {
 
     @Value("#{integrationProperties['leos.user.repository.createEntity.uri']}")
     private String createEntityUri;
+
+    @Value("#{integrationProperties['leos.user.repository.searchSpecial.uri']}")
+    private String searchSpecialUsersUri;
 
     @Autowired
     private RestOperations restTemplate;
@@ -199,12 +207,36 @@ class UsersClientImpl implements UsersProvider {
     }
 
     @Override
-    public Entity createEntity(@NonNull Entity entity) {
+    public EntityDTO createEntity(@NonNull Entity entity) {
         final String uri = repositoryUrl + createEntityUri;
         try {
-            return restTemplate.postForObject(uri, entity, Entity.class);
+            return restTemplate.postForObject(uri, entity, EntityDTO.class);
         } catch (RestClientException e) {
             throw new RuntimeException("Unable to create entity with name" + entity.getName() + ". Failed calling: " + uri, e);
         }
     }
+
+    @Override
+    public Page<UserDTO> searchSpecialUsers(String searchKey, Pageable pageable) {
+        final String uri = repositoryUrl + searchSpecialUsersUri;
+        final Map<String, Object> params = new HashMap<>();
+        params.put(SEARCH_KEY, searchKey);
+        PaginationHelper.preparePagingParams(pageable, params);
+        final UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(uri).uriVariables(params);
+
+        try {
+            // Use ParameterizedTypeReference with our RestPageImpl until spring-data integration is configured
+            ResponseEntity<RestPageImpl<UserDTO>> response = restTemplate.exchange(
+                    builder.toUriString(),
+                    HttpMethod.GET,
+                    null,
+                    new ParameterizedTypeReference<RestPageImpl<UserDTO>>() {}
+            );
+            return response.getBody();
+        } catch (RestClientException e) {
+                throw new RuntimeException("Unable to get users", e);
+        }
+    }
+
+
 }
