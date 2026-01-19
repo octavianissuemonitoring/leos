@@ -147,6 +147,7 @@
   "page.workspace.administration.entity-info.entity-create-success-content": "Entity {{entityName}} successfully created. You can now add users to it.",
   "page.workspace.administration.entity-info.entity-create-error-title": "Error creating entity",
   "page.workspace.administration.user-info.edit-user-tooltip": "Edit user",
+  "page.workspace.administration.user-info.title": "USER INFO",
   "page.workspace.administration.user-info.email": "Email",
   "page.workspace.administration.user-info.user-entities-label": "USER ENTITY INFORMATION",
   "page.workspace.administration.user-info.user-entities-sublabel": "The user belongs to the following organizations",

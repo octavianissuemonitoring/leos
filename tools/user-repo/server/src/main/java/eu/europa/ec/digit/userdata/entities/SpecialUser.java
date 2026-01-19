@@ -14,6 +14,10 @@
 package eu.europa.ec.digit.userdata.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.LazyCollection;
 import org.hibernate.annotations.LazyCollectionOption;
 
@@ -29,6 +33,10 @@ import java.util.stream.Collectors;
 
 @javax.persistence.Entity
 @Table(name = "LEOS_SPECIAL_USER")
+@Data
+@EqualsAndHashCode(of = {"login"})
+@NoArgsConstructor
+@AllArgsConstructor
 public class SpecialUser implements Serializable {
 
     private static final long serialVersionUID = -242509624358432413L;
@@ -58,10 +66,7 @@ public class SpecialUser implements Serializable {
     @OneToMany
     @LazyCollection(LazyCollectionOption.FALSE)
     @JoinTable(name = "LEOS_SPECIAL_USER_ENTITY", joinColumns = @JoinColumn(name = "USER_LOGIN"), inverseJoinColumns = @JoinColumn(name = "ENTITY_ID"))
-    private List<Entity> entities;
-
-    public SpecialUser() {
-    }
+    private List<SpecialEntity> entities;
 
     public SpecialUser(String login, Long perId, String lastName, String firstName,String email) {
         this.login = login;
@@ -69,28 +74,6 @@ public class SpecialUser implements Serializable {
         this.lastName = lastName;
         this.firstName = firstName;
         this.email = email;
-        this.roleEntities = roleEntities;
-        this.entities = entities;
-    }
-
-    public String getLogin() {
-        return login;
-    }
-
-    public Long getPerId() {
-        return perId;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
-
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public String getEmail() {
-        return email;
     }
 
     public List<Role> getRoleEntities() {
@@ -102,9 +85,5 @@ public class SpecialUser implements Serializable {
         roleEntities.add(new Role("USER","Default USER role"));
         return roleEntities.stream().map(r -> r.getRole())
                 .collect(Collectors.toList());
-    }
-
-    public List<Entity> getEntities() {
-        return entities;
     }
 }

@@ -1,7 +1,8 @@
 <eui-card [euiHighlighted]="isEditActive">
   <eui-card-header>
     <eui-card-header-title>
-      <eui-icon-svg icon="eui-person-thin" set="eui" size="xs" fillColor="grey-100"></eui-icon-svg>&nbsp;{{cardTitle}}
+      <eui-icon-svg icon="eui-person-thin" set="eui" size="xs" fillColor="grey-100"></eui-icon-svg>
+      &nbsp;{{ 'page.workspace.administration.user-info.title' | translate }}
     </eui-card-header-title>
 
     <eui-card-header-right-content>
@@ -30,7 +31,7 @@
           euiButton
           euiPrimary
           class="eui-u-ml-s"
-          (click)="onToggleEdit()">
+          (click)="onSave()">
           Save
         </button>
       </div>
@@ -74,7 +75,6 @@
         </div>
       </div>
       <div class="row">
-
         <label euiLabel for="entities">
           <eui-icon-svg class="u-move-down-5" iconUrl="assets/icons/group-svgrepo-ofl.svg"></eui-icon-svg>
           &nbsp;{{ 'page.workspace.administration.user-info.user-entities-label' | translate}}</label>
@@ -87,11 +87,11 @@
                  asyncTable
                  euiTableResponsive
                  formControlName="entities"
-                 [rows]="selectedUser?.entities"
+                 [rows]="selectedUser?.entities ?? []"
           >
             <ng-template euiTemplate="header">
               <tr class="ng-star-inserted">
-                <th>Entity</th>
+                <th>{{ 'page.workspace.administration.entity-info.entity' | translate }}</th>
               </tr>
             </ng-template>
             <ng-template let-row euiTemplate="body">

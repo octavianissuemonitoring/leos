@@ -1,7 +1,6 @@
-import {Component, Input, NgModule, OnDestroy, OnInit} from '@angular/core';
+import {Component, Input, OnDestroy, OnInit, Output} from '@angular/core';
 import {FormGroup, FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
-import { Subject } from 'rxjs';
-import { markFormGroupTouched, EuiAppShellService } from '@eui/core';
+import {Observable, Subject} from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { EuiCardModule } from '@eui/components/eui-card';
 import { EuiButtonModule } from '@eui/components/eui-button';
@@ -9,10 +8,11 @@ import { EuiEditorModule } from '@eui/components/externals/eui-editor';
 import { EuiChipModule } from '@eui/components/eui-chip';
 import { EuiIconModule } from '@eui/components/eui-icon';
 import { EuiLabelModule } from '@eui/components/eui-label';
-import { EuiTooltipDirectiveModule } from '@eui/components/directives';
 import {User} from "@/shared";
 import {EuiAllModule} from "@eui/components";
 import {TranslateModule} from "@ngx-translate/core";
+import {EuiAppShellService} from "@eui/core";
+import {AdministrationService} from "@/shared/services/administration.service";
 
 @Component({
   selector: 'app-user-info',
@@ -32,7 +32,7 @@ import {TranslateModule} from "@ngx-translate/core";
   templateUrl: './user-info.component.html',
   styleUrl: './user-info.component.scss'
 })
-export class UserInfoComponent implements OnInit {
+export class UserInfoComponent implements OnInit, OnDestroy {
 
   private _selectedUser: User;
   get selectedUser(): User {
@@ -40,28 +40,29 @@ export class UserInfoComponent implements OnInit {
   }
   @Input() set selectedUser(user: User) {
     this._selectedUser = user;
+    this.isEditActive = !!user && !user.login;
     this.buildForm();
   }
+
+  @Output() userEditComplete = new Subject<User>();
 
   public isEditActive = false;
-  public cardTitle = 'USER INFO';
   public cardContentStyle = 'height: 22rem';
-
-  public placeholder = 'Compose an epic...';
   public form: FormGroup;
-
   private destroy$: Subject<boolean> = new Subject<boolean>();
 
-  constructor( private fb: FormBuilder,
-               public asService: EuiAppShellService ) {}
+  constructor(private adminService: AdministrationService,
+              private fb: FormBuilder,
+              public asService: EuiAppShellService ) {}
 
   ngOnInit(): void {
-    // Get screen dimmer state and assign to isEditActive
-    this.asService.state$.subscribe((state) => {
-      this.isEditActive = state.isDimmerActive;
-    });
+    if (this.selectedUser && this.selectedUser.login) {
+      this.asService.dimmerActiveToggle();
+    }
     this.buildForm();
   }
+
+  ng
 
   ngOnDestroy(): void {
     this.destroy$.next(true);
@@ -71,15 +72,33 @@ export class UserInfoComponent implements OnInit {
   public onToggleEdit(): void {
     this.isEditActive = !this.isEditActive;
     this.asService.dimmerActiveToggle();
+    if (! this.isEditActive && !this.selectedUser?.login) {
+      this.selectedUser = null
+    }
   }
 
   public buildForm() {
     this.form = this.fb.group({
       firstName: [this.selectedUser?.firstName, [Validators.required]],
       lastName: [this.selectedUser?.lastName, [Validators.required]],
-      email: [this.selectedUser?.email, [Validators.required]],
+      email: [this.selectedUser?.email, [Validators.required, Validators.email]],
       login: [this.selectedUser?.login, [Validators.required]],
-      entities: [this.selectedUser?.entities, [Validators.required]],
+      entities: [this.selectedUser?.entities, []],
     });
+  }
+
+  protected onSave() {
+    this.form.updateValueAndValidity();
+    if (this.form.valid) {
+      const method: ((user: User) => Observable<User>) =  !!this.selectedUser.login
+        ? this.adminService.updateUser
+        : this.adminService.createUser;
+
+      method.apply(this.adminService, [this.form.value]).subscribe((updated) => {
+        this.selectedUser = updated;
+        this.onToggleEdit();
+        this.userEditComplete.next(updated);
+      });
+    }
   }
 }

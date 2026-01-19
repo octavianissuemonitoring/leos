@@ -42,4 +42,8 @@ public interface UsersProvider extends SecurityUserProvider {
     EntityDTO createEntity(Entity entity);
 
     Page<UserDTO> searchSpecialUsers(String searchKey, Pageable pageable);
+
+    UserDTO addSpecialUser(UserDTO userDTO);
+
+    void updateSpecialUser(UserDTO userDTO);
 }

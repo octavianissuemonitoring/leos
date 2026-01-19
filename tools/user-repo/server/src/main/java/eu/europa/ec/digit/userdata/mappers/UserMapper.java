@@ -1,11 +1,14 @@
 package eu.europa.ec.digit.userdata.mappers;
 
+import eu.europa.ec.digit.userdata.dto.UserDto;
+import eu.europa.ec.digit.userdata.entities.SpecialUser;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
 import java.util.HashMap;
 import java.util.Map;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = {EntityMapper.class})
 public interface UserMapper {
     Map<String, String> SORT_COLUMN_MAPPING = new HashMap<String, String>(){{
         this.put("login", "USER_LOGIN");
@@ -17,4 +20,9 @@ public interface UserMapper {
         this.put("USER_FIRSTNAME", "USER_FIRSTNAME");
         this.put("USER_EMAIL", "USER_EMAIL");
     }};
+
+    @Mapping(target = "perId", constant = "0L")
+    SpecialUser mapToSpecial(UserDto dto);
+
+    UserDto mapToDto(SpecialUser entity);
 }

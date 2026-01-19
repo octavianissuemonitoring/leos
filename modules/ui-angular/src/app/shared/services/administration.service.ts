@@ -34,4 +34,18 @@ export class AdministrationService {
       `${apiBaseUrl}/secured/administration/users?query=${query}&page=${page}&size=${size}&sort=${sortBy},${sortOrder}`,
     );
   }
+
+  createUser(user: User): Observable<User> {
+    return this.httpClient.post<User>(
+      `${apiBaseUrl}/secured/administration/users`,
+      user
+    );
+  }
+
+  updateUser(user: User): Observable<User> {
+    return this.httpClient.put<User>(
+      `${apiBaseUrl}/secured/administration/users`,
+      user
+    );
+  }
 }

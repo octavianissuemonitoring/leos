@@ -15,6 +15,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.annotation.Secured;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
@@ -71,18 +72,25 @@ public class AdministrationController {
     @Secured({"ADMIN", "SUPPORT", "USER_MANAGER"})  // TODO: This currently has no effect - to be configured
     public Page<UserDTO> getUsers(@RequestParam final String query,
                                   // TODO: Replace custom pagination params with Spring Pageable
-                                  @RequestParam(required = false) Integer page,
-                                  @RequestParam(required = false) Integer size,
-                                  @RequestParam String sort
+                                  @RequestParam(required = false) final Integer page,
+                                  @RequestParam(required = false) final Integer size,
+                                  @RequestParam final String sort
                                   ) throws ForbiddenException {
 
-        Pageable pageable = PaginationHelper.preparePaginationObject(page, size, sort);
-
-        final User user = checkUser(ROLES_ALLOWED);
+        checkUser(ROLES_ALLOWED);
+        final Pageable pageable = PaginationHelper.preparePaginationObject(page, size, sort);
         return usersClient.searchSpecialUsers(query, pageable);
     }
 
-    private User checkUser(Set<String> rolesAllowed) throws ForbiddenException {
+    @PostMapping("/users")
+    @Secured({"ADMIN", "SUPPORT", "USER_MANAGER"})  // TODO: This currently has no effect - to be configured
+    public UserDTO addUser(@RequestBody @Validated final UserDTO dto) throws ForbiddenException {
+        User user = checkUser(ROLES_ALLOWED);
+        // TODO: Check user can add to the selected entity
+        return usersClient.addSpecialUser(dto);
+    }
+
+    private User checkUser(final Set<String> rolesAllowed) throws ForbiddenException {
         final User user = securityContext.getUser();
         final boolean allowed = user.getRoles().stream().anyMatch(rolesAllowed::contains);
         if (!allowed) {

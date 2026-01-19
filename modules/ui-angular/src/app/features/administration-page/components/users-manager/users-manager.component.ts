@@ -44,7 +44,7 @@ export class UsersManagerComponent implements OnInit {
   }
 
   protected addUser() {
-
+    this.selectedUser = {} as User;
   }
 
   protected onUserSelect(row: any) {

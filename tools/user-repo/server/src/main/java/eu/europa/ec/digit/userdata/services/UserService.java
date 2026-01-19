@@ -4,6 +4,8 @@ import eu.europa.ec.digit.userdata.entities.SpecialUser;
 import eu.europa.ec.digit.userdata.entities.User;
 import eu.europa.ec.digit.userdata.mappers.PageMapper;
 import eu.europa.ec.digit.userdata.mappers.UserMapper;
+import eu.europa.ec.digit.userdata.repositories.EntityRepository;
+import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialUserRepository;
 import eu.europa.ec.digit.userdata.repositories.UserRepository;
 import lombok.NonNull;
@@ -14,8 +16,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -25,6 +29,7 @@ public class UserService {
     private final UserRepository userRepository;
 
     private final SpecialUserRepository specialUserRepository;
+    private final SpecialEntityRepository entityRepository;
 
     private final PageMapper pageMapper;
 
@@ -58,5 +63,27 @@ public class UserService {
                 ? "%"
                 : searchKey.trim().replace(" ", "%").concat("%");
         return specialUserRepository.findByKey(term, mappedPageable);
+    }
+
+    /**
+     * Adds a new special user to the repository if no existing user with the same login is found.
+     *
+     * @param user the special user to be added; must not be null.
+     * @return the saved special user.
+     * @throws IllegalArgumentException if a user with the same login already exists.
+     */
+    public SpecialUser addSpecialUser(@NonNull final SpecialUser user) {
+        final User existing = userRepository.findByLogin(user.getLogin());
+        if (existing != null) {
+            throw new IllegalArgumentException("User with login " + user.getLogin() + " already exists");
+        }
+        if (user.getEntities() != null) {
+            user.getEntities().forEach(e -> {
+                if (!entityRepository.existsById(e.getId())) {
+                    throw new IllegalArgumentException("Entity with id " + e.getId() + " does not exist or not a SpecialEntity");
+                }
+            });
+        }
+        return specialUserRepository.save(user);
     }
 }

@@ -13,10 +13,12 @@
  */
 package eu.europa.ec.digit.userdata.controllers;
 
+import eu.europa.ec.digit.userdata.dto.UserDto;
 import eu.europa.ec.digit.userdata.entities.Entity;
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import eu.europa.ec.digit.userdata.entities.SpecialUser;
 import eu.europa.ec.digit.userdata.entities.User;
+import eu.europa.ec.digit.userdata.mappers.UserMapper;
 import eu.europa.ec.digit.userdata.repositories.EntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialUserRepository;
@@ -29,12 +31,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -56,6 +54,7 @@ public class UserController {
     private final SpecialEntityRepository specialEntityRepository;
     private final SpecialUserRepository specialUserRepository;
     private final UserService userService;
+    private final UserMapper userMapper;
 
     @GetMapping
     @Transactional(readOnly = true)
@@ -128,11 +127,18 @@ public class UserController {
         }
     }
 
-
     @GetMapping("/special")
     @Transactional(readOnly = true)
     public Page<SpecialUser> searchSpecialUsers(@RequestParam(value = "searchKey") final String searchKey,
                                                 final Pageable pageable) {
         return userService.searchSpecial(searchKey, pageable);
+    }
+
+    @PostMapping()
+    @Transactional
+    public UserDto createUser(@RequestBody @Validated final UserDto userDto) {
+        final SpecialUser specialUser = userMapper.mapToSpecial(userDto);
+        final SpecialUser created = this.userService.addSpecialUser(specialUser);
+        return userMapper.mapToDto(created);
     }
 }
