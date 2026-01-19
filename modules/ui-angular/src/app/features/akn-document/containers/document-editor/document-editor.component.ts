@@ -1041,7 +1041,7 @@ export class DocumentEditorComponent
 
   private setPermission() {
     this.config.config.subscribe((config) => {
-      this.canUploadXml = config.userAppPermissions.includes('CAN_UPLOAD_XML_DOC');
+      this.canUploadXml = config.userAppPermissions.includes('CAN_UPLOAD_XML_DOC') && this.canUpdateVersionContent;
     });
   }
 
@@ -1091,5 +1091,9 @@ export class DocumentEditorComponent
 
   get showAnnotations() {
     return !this.profile || this.profile.annotations;
+  }
+
+  get canUpdateVersionContent() {
+    return (!this.profile || this.profile.versionUpdate) && this.hasUpdatePermission;
   }
 }

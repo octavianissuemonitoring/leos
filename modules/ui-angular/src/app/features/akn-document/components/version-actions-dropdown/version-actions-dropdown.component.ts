@@ -65,7 +65,7 @@ export class VersionActionsDropdownComponent implements OnInit, OnDestroy {
   }
 
   findUpdatePermission() {
-    this.canRevertVersion = this.doc.hasUpdatePermission();
+    this.canRevertVersion = this.doc.hasUpdatePermission() && this.versionsPaneGroupComponent.canRevertVersion;
   }
 
   ngOnDestroy(): void {

@@ -318,7 +318,6 @@
             <xs:enumeration value="citation"/>
             <xs:enumeration value="recitals"/>
             <xs:enumeration value="recital"/>
-            <xs:enumeration value="subflow"/>
             <xs:enumeration value="aknp"/>
             <xs:enumeration value="body"/>
             <xs:enumeration value="part"/>

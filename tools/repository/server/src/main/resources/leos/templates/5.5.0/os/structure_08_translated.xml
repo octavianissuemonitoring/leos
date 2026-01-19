@@ -154,11 +154,6 @@
             <numWithType>false</numWithType>
             <expandedByDefault>true</expandedByDefault>
             <sameParentAsChild>false</sameParentAsChild>
-            <!--<profiles>
-                <profile>
-                    <profileName>inlineAknContent</profileName>
-                </profile>
-            </profiles>-->
             <editable>true</editable>
             <template>
                 <![CDATA[<citation leos:editable="true"><p>${default.content.text}</p></citation>]]></template>
@@ -259,31 +254,6 @@
             </dapInfos>
         </tocItem>
 
-        <!--<tocItem>
-            <aknTag>subflow</aknTag>
-            <root>false</root>
-            <higherElement>false</higherElement>
-            <draggable>false</draggable>
-            <childrenAllowed>false</childrenAllowed>
-            <display>false</display>
-            <itemNumber>none</itemNumber>
-            <itemHeading>none</itemHeading>
-            <itemDescription>false</itemDescription>
-            <numberEditable>false</numberEditable>
-            <contentDisplayed>true</contentDisplayed>
-            <deletable>false</deletable>
-            <numWithType>false</numWithType>
-            <expandedByDefault>true</expandedByDefault>
-            <sameParentAsChild>false</sameParentAsChild>
-            <profiles>
-                <profile>
-                    <elementSelector>recital subflow:has(table)</elementSelector>
-                    <profileName>inlineAknContent</profileName>
-                </profile>
-            </profiles>
-            <editable>true</editable>
-        </tocItem>-->
-
         <tocItem>
             <aknTag>aknp</aknTag>
             <root>false</root>
@@ -306,39 +276,8 @@
                     <profileName>inlineAknContent</profileName>
                 </profile>
             </profiles>
-            <!--<profiles>
-                <profile>
-                    <elementSelector>recital aknp:not(subflow aknp):not(:has(subflow)), citation aknp</elementSelector>
-                    <profileName>inlineAknContent</profileName>
-                </profile>
-            </profiles>-->
             <editable>true</editable>
         </tocItem>
-
-        <!--<tocItem>
-            <aknTag>content</aknTag>
-            <root>false</root>
-            <higherElement>false</higherElement>
-            <draggable>false</draggable>
-            <childrenAllowed>false</childrenAllowed>
-            <display>false</display>
-            <itemNumber>none</itemNumber>
-            <itemHeading>none</itemHeading>
-            <itemDescription>false</itemDescription>
-            <numberEditable>false</numberEditable>
-            <contentDisplayed>true</contentDisplayed>
-            <deletable>true</deletable>
-            <numWithType>false</numWithType>
-            <expandedByDefault>true</expandedByDefault>
-            <sameParentAsChild>false</sameParentAsChild>
-            <profiles>
-                <profile>
-                    <elementSelector>article content</elementSelector>
-                    <profileName>inlineAknContent</profileName>
-                </profile>
-            </profiles>
-            <editable>true</editable>
-        </tocItem>-->
 
         <tocItem>
             <aknTag>part</aknTag>
@@ -625,12 +564,6 @@
             <numWithType>false</numWithType>
             <expandedByDefault>true</expandedByDefault>
             <sameParentAsChild>false</sameParentAsChild>
-            <!--<profiles>
-                <profile>
-                    <elementSelector>article paragraph:not(:has(subparagraph, point))</elementSelector>
-                    <profileName>inlineAknContent</profileName>
-                </profile>
-            </profiles>-->
             <editable>true</editable>
         </tocItem>
 
@@ -650,12 +583,6 @@
             <numWithType>false</numWithType>
             <expandedByDefault>true</expandedByDefault>
             <sameParentAsChild>false</sameParentAsChild>
-            <!--<profiles>
-                <profile>
-                    <elementSelector>subparagraph</elementSelector>
-                    <profileName>inlineAknContent</profileName>
-                </profile>
-            </profiles>-->
             <editable>true</editable>
         </tocItem>
 
@@ -707,12 +634,6 @@
             <expandedByDefault>true</expandedByDefault>
             <sameParentAsChild>true</sameParentAsChild>
             <parentNameNumberingTypeDependency>article</parentNameNumberingTypeDependency>
-            <!--<profiles>
-                <profile>
-                    <elementSelector>point:not(:has(point, indent, subparagraph))</elementSelector>
-                    <profileName>inlineAknContent</profileName>
-                </profile>
-            </profiles>-->
             <editable>true</editable>
         </tocItem>
 
@@ -745,12 +666,6 @@
             <expandedByDefault>true</expandedByDefault>
             <sameParentAsChild>true</sameParentAsChild>
             <parentNameNumberingTypeDependency>article</parentNameNumberingTypeDependency>
-            <!--<profiles>
-                <profile>
-                    <elementSelector>point:not(:has(point, indent, subparagraph))</elementSelector>
-                    <profileName>inlineAknContent</profileName>
-                </profile>
-            </profiles>-->
             <editable>true</editable>
         </tocItem>
 

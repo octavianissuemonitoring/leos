@@ -258,6 +258,8 @@ public class GenericDocumentApiService {
             contextRole = tokenService.extractUserRoleFromToken(clientContextToken);
             profile = profileService.getProfile(tokenService.extractUserSystemNameFromToken(clientContextToken),
                     documentMetadata.getLanguage());
+        } else if (documentMetadata.isCustomTemplateAct() && packageService.findPackageByDocumentId(document.getId()).getTranslated()) {
+            profile = profileService.getProfile("EDIT_MULTILINGUAL", documentMetadata.getLanguage());
         }
 
         return new DocumentConfigResponse(

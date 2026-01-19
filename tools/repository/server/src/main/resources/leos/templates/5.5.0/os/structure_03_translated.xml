@@ -77,11 +77,6 @@
             <numWithType>false</numWithType>
             <expandedByDefault>true</expandedByDefault>
             <sameParentAsChild>false</sameParentAsChild>
-            <!--<profiles>
-                <profile>
-                    <profileName>inlineAknEMBlockContainer</profileName>
-                </profile>
-            </profiles>-->
             <editable>true</editable>
         </tocItem>
         <tocItem>

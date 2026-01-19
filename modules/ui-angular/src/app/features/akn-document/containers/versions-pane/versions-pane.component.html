@@ -9,6 +9,7 @@
         class="eui-u-display-block eui-u-width-100"
         [majorVersion]="version"
         [subVersions]="version.subVersions ?? []"
+        [canRevertVersion]="canRevertVersion"
         (exploreMilestone)="exploreMilestone.emit($event)"
       ></app-versions-pane-group>
     </ng-container>

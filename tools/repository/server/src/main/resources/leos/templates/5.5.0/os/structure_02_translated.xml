@@ -227,11 +227,6 @@
             <numWithType>false</numWithType>
             <expandedByDefault>true</expandedByDefault>
             <sameParentAsChild>false</sameParentAsChild>
-            <!--<profiles>
-                <profile>
-                    <profileName>inlineAknLevel</profileName>
-                </profile>
-            </profiles>-->
             <editable>true</editable>
             <maxDepth>7</maxDepth>
             <dapInfos>
@@ -269,11 +264,6 @@
             <numWithType>false</numWithType>
             <expandedByDefault>true</expandedByDefault>
             <sameParentAsChild>false</sameParentAsChild>
-            <!--<profiles>
-                <profile>
-                    <profileName>inlineAknParagraph</profileName>
-                </profile>
-            </profiles>-->
             <editable>true</editable>
         </tocItem>
 
