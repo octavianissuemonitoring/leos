@@ -16,7 +16,7 @@
           class="eui-u-mr-s"
           (click)="onToggleEdit()">
           <span euiIcon iconClass="eui-icon eui-icon-pencil"></span>
-          <span euiLabel>Edit</span>
+          <span euiLabel>{{ 'global.actions.edit' | translate }}</span>
         </button>
       </div>
       <div class="eui-u-flex" *ngIf="isEditActive">
@@ -25,14 +25,14 @@
           euiSecondary
           class="eui-u-ml-s"
           (click)="onCancel()">
-          Cancel
+          {{ 'global.actions.cancel' | translate }}
         </button>
         <button
           euiButton
           euiPrimary
           class="eui-u-ml-s"
           (click)="onSave()">
-          Save
+          {{ 'global.actions.save' | translate }}
         </button>
       </div>
     </eui-card-header-right-content>

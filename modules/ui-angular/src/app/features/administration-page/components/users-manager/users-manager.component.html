@@ -30,7 +30,7 @@
               <th sortable [sortOn]="'firstName'" >{{ 'page.workspace.administration.entity-info.firstname' | translate }}</th>
               <th sortable [sortOn]="'lastName'">{{ 'page.workspace.administration.entity-info.lastname' | translate }}</th>
               <th sortable [sortOn]="'login'">{{ 'page.workspace.administration.entity-info.login' | translate }}</th>
-              <th>{{ 'page.workspace.administration.entity-info.creationdate' | translate }}</th>
+              <th sortable [sortOn]="'dateCreated'" ]>{{ 'page.workspace.administration.entity-info.creationdate' | translate }}</th>
               <th>{{ 'page.collection.collaborators.table.td-actions' | translate }}</th>
             </tr>
           </ng-template>
@@ -39,7 +39,7 @@
               <td><a (click)="onUserSelect(row)">{{ row.firstName }}</a></td>
               <td><a (click)="onUserSelect(row)">{{ row.lastName }}</a></td>
               <td><a (click)="onUserSelect(row)">{{ row.login }}</a></td>
-              <td><a (click)="onUserSelect(row)">{{ row.creationDate }}</a></td>
+              <td><a (click)="onUserSelect(row)">{{ row.dateCreated | date }}</a></td>
               <td><a><eui-icon-svg icon="eui-delete" fillColor="danger-100"></eui-icon-svg></a></td>
             </tr>
           </ng-template>

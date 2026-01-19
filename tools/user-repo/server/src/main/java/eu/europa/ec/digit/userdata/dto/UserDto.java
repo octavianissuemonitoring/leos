@@ -7,6 +7,7 @@ import lombok.EqualsAndHashCode;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Null;
+import java.util.Date;
 import java.util.List;
 
 @Data
@@ -26,4 +27,6 @@ public class UserDto {
     private String email;
 
     private List<EntityDto> entities;
+
+    private Date dateCreated;
 }

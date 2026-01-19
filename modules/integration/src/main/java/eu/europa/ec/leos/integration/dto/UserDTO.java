@@ -6,6 +6,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import java.util.Collection;
+import java.util.Date;
 
 @Data
 @NoArgsConstructor
@@ -29,4 +30,6 @@ public class UserDTO {
     private String defaultEntity;
 
     private Collection<EntityDTO> entities;
+
+    private Date dateCreated;
 }

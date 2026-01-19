@@ -15,10 +15,12 @@ public interface UserMapper {
         this.put("lastName", "USER_LASTNAME");
         this.put("firstName", "USER_FIRSTNAME");
         this.put("email", "USER_EMAIL");
+        this.put("dateCreated", "DATE_CREATED");
         this.put("USER_LOGIN", "USER_LOGIN");
         this.put("USER_LASTNAME", "USER_LASTNAME");
         this.put("USER_FIRSTNAME", "USER_FIRSTNAME");
         this.put("USER_EMAIL", "USER_EMAIL");
+        this.put("DATE_CREATED", "DATE_CREATED");
     }};
 
     @Mapping(target = "perId", constant = "0L")
