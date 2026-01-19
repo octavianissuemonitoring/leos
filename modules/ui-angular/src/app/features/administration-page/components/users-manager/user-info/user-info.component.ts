@@ -1,4 +1,4 @@
-import {Component, Input, OnDestroy, OnInit, Output} from '@angular/core';
+import {Component, Input, OnDestroy, OnInit, Output, EventEmitter} from '@angular/core';
 import {FormGroup, FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
 import {Observable, Subject} from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -44,9 +44,16 @@ export class UserInfoComponent implements OnInit, OnDestroy {
     this.buildForm();
   }
 
-  @Output() userEditComplete = new Subject<User>();
+  @Output() public userEditComplete = new EventEmitter<User>();
 
-  public isEditActive = false;
+  public _isEditActive = false;
+  public get isEditActive(): boolean {
+    return this._isEditActive;
+  }
+  public set isEditActive(value: boolean) {
+    this._isEditActive = value;
+    setTimeout(() => this.asService.setDimmerActiveState(this.isEditActive), 1);
+  }
   public cardContentStyle = 'height: 22rem';
   public form: FormGroup;
   private destroy$: Subject<boolean> = new Subject<boolean>();
@@ -56,13 +63,8 @@ export class UserInfoComponent implements OnInit, OnDestroy {
               public asService: EuiAppShellService ) {}
 
   ngOnInit(): void {
-    if (this.selectedUser && this.selectedUser.login) {
-      this.asService.dimmerActiveToggle();
-    }
     this.buildForm();
   }
-
-  ng
 
   ngOnDestroy(): void {
     this.destroy$.next(true);
@@ -70,11 +72,7 @@ export class UserInfoComponent implements OnInit, OnDestroy {
   }
 
   public onToggleEdit(): void {
-    this.isEditActive = !this.isEditActive;
-    this.asService.dimmerActiveToggle();
-    if (! this.isEditActive && !this.selectedUser?.login) {
-      this.selectedUser = null
-    }
+    this.isEditActive = true;
   }
 
   public buildForm() {
@@ -100,5 +98,10 @@ export class UserInfoComponent implements OnInit, OnDestroy {
         this.userEditComplete.next(updated);
       });
     }
+  }
+
+  protected onCancel() {
+    this.isEditActive = false;
+    this.userEditComplete.next(this.selectedUser);
   }
 }

@@ -59,4 +59,12 @@ export class UsersManagerComponent implements OnInit {
   sortChanged(event: SortEvent) {
     this.search(this.query, this.page, event.sort, event.order);
   }
+
+  protected onUserEditComplete(user: User) {
+    if (!user?.login) {
+      this.selectedUser = null;
+    } else {
+      this.selectedUser = user;
+    }
+  }
 }

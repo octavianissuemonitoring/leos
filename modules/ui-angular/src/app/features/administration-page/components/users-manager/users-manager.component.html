@@ -60,5 +60,9 @@
       </div>
     </div>
   </div>
-  <app-user-info [ngStyle]="{display: selectedUser ? 'block' : 'none', 'margin-top': '10px'}" class="margin-top-10" [selectedUser]="selectedUser" ></app-user-info>
+  <app-user-info
+    [ngStyle]="{display: selectedUser ? 'block' : 'none', 'margin-top': '10px'}"
+    class="margin-top-10" [selectedUser]="selectedUser"
+    (userEditComplete)="onUserEditComplete($event)"
+  ></app-user-info>
 </div>
