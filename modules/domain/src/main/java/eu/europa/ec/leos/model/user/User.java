@@ -74,7 +74,7 @@ public class User implements Serializable {
     }
 
     public boolean isEntityUser() {
-        return this.getEmail().equals(ENTITY_EMAIL_ADDRESS) && this.getId().equals(-1L);
+        return ENTITY_EMAIL_ADDRESS.equals(this.getEmail()) && Long.valueOf(-1L).equals(this.getId());
     }
 
     public String getEmail() {
