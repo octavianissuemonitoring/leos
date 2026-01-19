@@ -559,10 +559,10 @@ define(function actionManagerExtensionModule(require) {
             case 'recital':
             case 'article':
             case 'level':
-            //case 'content':
-            //case 'paragraph':
-            //case 'subparagraph':
-            //case 'point':
+            case 'content':
+            case 'paragraph':
+            case 'subparagraph':
+            case 'point':
             case 'indent':
             case 'block':
             case 'crossHeading':

@@ -520,7 +520,6 @@ public abstract class BillApiServiceImpl implements BillApiService {
         Profile profile = genericDocumentApiService.getProfile(bill, clientContextToken);
         Proposal proposal = this.documentViewService.getProposalFromPackage(bill);
         proposal = proposalService.populateProposalMetadataFromXml(proposal);
-        //this.documentLanguageContext.setDocumentLanguage(bill.getMetadata().get().getLanguage());
         List<TocItem> tocItems = billService.fetchTocItems(bill, this.structureContext.get(), profile,
                 proposal.getMetadata().get().getDocumentCollectionName().equals(ACT_AUTO_COM));
         return this.billService.getTableOfContent(bill, tocMode, tocItems, false);
