@@ -2,6 +2,7 @@ package eu.europa.ec.leos.services.controllers;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.europa.ec.leos.integration.UsersProvider;
+import eu.europa.ec.leos.integration.dto.EntityDTO;
 import eu.europa.ec.leos.model.user.Entity;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.rest.handlers.ExceptionType;
@@ -62,7 +63,7 @@ public class AdministrationControllerTest {
                 Collections.singletonList("ADMIN"));
         when(securityContext.getUser()).thenReturn(user);
         ArgumentCaptor<Entity> captor = ArgumentCaptor.forClass(Entity.class);
-        Entity response = new Entity("2", "test", "Entity");
+        EntityDTO response = new EntityDTO("2", "test", "Entity");
         when(usersClient.createEntity(captor.capture())).thenReturn(response);
 
         mockMvc.perform(post("/secured/administration/entities")
@@ -82,7 +83,7 @@ public class AdministrationControllerTest {
                 Collections.singletonList("SUPPORT"));
         when(securityContext.getUser()).thenReturn(user);
         ArgumentCaptor<Entity> captor = ArgumentCaptor.forClass(Entity.class);
-        Entity response = new Entity("2", "test", "Entity");
+        EntityDTO response = new EntityDTO("2", "test", "Entity");
         when(usersClient.createEntity(captor.capture())).thenReturn(response);
 
         mockMvc.perform(post("/secured/administration/entities")
@@ -102,7 +103,7 @@ public class AdministrationControllerTest {
                 Collections.singletonList("USER_MANAGER"));
         when(securityContext.getUser()).thenReturn(user);
         ArgumentCaptor<Entity> captor = ArgumentCaptor.forClass(Entity.class);
-        Entity response = new Entity("2", "test", "Entity");
+        EntityDTO response = new EntityDTO("2", "test", "Entity");
         when(usersClient.createEntity(captor.capture())).thenReturn(response);
 
         mockMvc.perform(post("/secured/administration/entities")
@@ -121,7 +122,7 @@ public class AdministrationControllerTest {
                 "a@b.com",
                 Collections.singletonList("TEMPLATE_MANAGER"));
         when(securityContext.getUser()).thenReturn(user);
-        ExceptionResponse exceptionResponse = new ExceptionResponse("EM001", "User user is not allowed to access this resource", ExceptionType.ERROR);
+        ExceptionResponse exceptionResponse = new ExceptionResponse("G001", "Operation not allowed", ExceptionType.ERROR);
         mockMvc.perform(post("/secured/administration/entities")
                         .content("{\"name\":\"test\"}")
                         .contentType("application/json"))
@@ -136,7 +137,7 @@ public class AdministrationControllerTest {
                 "a@b.com",
                 new ArrayList<>());
         when(securityContext.getUser()).thenReturn(user);
-        ExceptionResponse exceptionResponse = new ExceptionResponse("EM001", "User user is not allowed to access this resource", ExceptionType.ERROR);
+        ExceptionResponse exceptionResponse = new ExceptionResponse("G001", "Operation not allowed", ExceptionType.ERROR);
         mockMvc.perform(post("/secured/administration/entities")
                         .content("{\"name\":\"test\"}")
                         .contentType("application/json"))

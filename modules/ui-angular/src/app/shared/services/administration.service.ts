@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import {HttpClient} from "@angular/common/http";
 import {User, Entity} from "@/shared";
 import {apiBaseUrl} from "../../../config";
+import {Observable} from "rxjs";
+import {Page} from "@/shared/models/page.model";
 
 @Injectable()
 export class AdministrationService {
@@ -24,6 +26,12 @@ export class AdministrationService {
     return this.httpClient.post(
       `${apiBaseUrl}/secured/administration/entities`,
       entity,
+    );
+  }
+
+  searchUsers(query: string, page: number, size: number, sortBy: string, sortOrder: string): Observable<Page<User>> {
+    return this.httpClient.get<Page<User>>(
+      `${apiBaseUrl}/secured/administration/users?query=${query}&page=${page}&size=${size}&sort=${sortBy},${sortOrder}`,
     );
   }
 }

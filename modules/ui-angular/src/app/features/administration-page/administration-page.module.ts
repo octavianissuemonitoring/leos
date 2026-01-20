@@ -14,6 +14,7 @@ import {SearchBoxComponent} from "@/shared/components/searchbox/searchbox.compon
 import {
   EntityInfoComponent
 } from "@/features/administration-page/components/entities-manager/entity-info/entity-info.component";
+import {UserInfoComponent} from "@/features/administration-page/components/users-manager/user-info/user-info.component";
 
 
 
@@ -30,7 +31,8 @@ import {
     SharedModule,
     ReactiveFormsModule,
     TranslateModule,
-    EntityInfoComponent
+    EntityInfoComponent,
+    UserInfoComponent
   ]
 })
 export class AdministrationPageModule { }

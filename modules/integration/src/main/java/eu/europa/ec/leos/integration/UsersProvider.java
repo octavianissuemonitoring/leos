@@ -13,10 +13,14 @@
  */
 package eu.europa.ec.leos.integration;
 
+import eu.europa.ec.leos.integration.dto.EntityDTO;
+import eu.europa.ec.leos.integration.dto.UserDTO;
 import eu.europa.ec.leos.integration.rest.UserJSON;
 import eu.europa.ec.leos.model.user.Entity;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.SecurityUserProvider;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -35,5 +39,7 @@ public interface UsersProvider extends SecurityUserProvider {
 
     List<Object> getUsersForEntity(String entityId);
 
-    Entity createEntity(Entity entity);
+    EntityDTO createEntity(Entity entity);
+
+    Page<UserDTO> searchSpecialUsers(String searchKey, Pageable pageable);
 }
