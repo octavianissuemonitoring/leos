@@ -14,44 +14,15 @@
       </app-searchbox>
     </div>
   </div>
-  <div class="row entities-table">
-    <div class="col-8 ">
-      <div class="table-container">
-        <table class="eui-u-mt-m"
-               euiTable
-               euiTableResponsive
-               [rows]="paginatedEntities"
-        >
-          <ng-template euiTemplate="header">
-            <tr class="ng-star-inserted entity">
-              <th>{{ 'page.collection.collaborators.table.td-entity' | translate }}</th>
-              <th>{{ 'page.collection.collaborators.table.td-actions' | translate }}</th>
-            </tr>
-          </ng-template>
-          <ng-template let-row euiTemplate="body">
-            <tr class="entity">
-              <td><a (click)="onEntitySelect(row)">{{ row.name }}</a></td>
-              <td><a><eui-icon-svg icon="eui-delete" fillColor="danger-100"></eui-icon-svg></a></td>
-            </tr>
-          </ng-template>
-        </table>
-      </div>
-    </div>
-    <!-- Pagination disabled for now. Remove *ngIf to re-enable -->
-    <div *ngIf="false" class="row">
-      <div class="col-8">
-        <eui-paginator
-          [pageSize]="pageSize"
-          [page]="0"
-          [length]="entities.length"
-          [hasPageNumberNavigation]="true"
-          [nbPageNumberNavigation]="5"
-          (pageChange)="onPageChange($event)"><!---->
-        </eui-paginator>
-      </div>
+  <div class="row">
+    <div class="col-8">
+      <app-entities-table
+        [entities]="entities"
+        (entitySelect)="onEntitySelect($event)"
+        (entityDelete)="onEntityDelete($event)">
+      </app-entities-table>
     </div>
   </div>
 
-  <!-- Entity Info -->
   <app-entity-info [selectedEntity]="selectedEntity" (onEntityAdded)="loadEntities()"></app-entity-info>
 </div>

@@ -13,6 +13,9 @@ import {EuiAllModule} from "@eui/components";
 import {TranslateModule} from "@ngx-translate/core";
 import {EuiAppShellService} from "@eui/core";
 import {AdministrationService} from "@/shared/services/administration.service";
+import {
+  UserEntitiesComponent
+} from "@/features/administration-page/components/users-manager/user-entities/user-entities.component";
 
 @Component({
   selector: 'app-user-info',
@@ -27,7 +30,8 @@ import {AdministrationService} from "@/shared/services/administration.service";
     EuiChipModule,
     EuiIconModule,
     EuiLabelModule,
-    TranslateModule
+    TranslateModule,
+    UserEntitiesComponent
   ],
   templateUrl: './user-info.component.html',
   styleUrl: './user-info.component.scss'

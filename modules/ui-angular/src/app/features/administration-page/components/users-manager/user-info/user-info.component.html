@@ -81,7 +81,7 @@
         <label euiSublabel for="entities">
           {{ 'page.workspace.administration.user-info.user-entities-sublabel' | translate}}
         </label>
-        <div class="col-2">
+        <!--<div class="col-2">
           <table class="eui-u-mt-m"
                  euiTable
                  asyncTable
@@ -100,7 +100,10 @@
               </tr>
             </ng-template>
           </table>
-        </div>
+        </div>-->
+
+        <app-user-entities [selectedUser]="selectedUser"></app-user-entities>
+
         <div class="col-10"></div>
       </div>
     </form>

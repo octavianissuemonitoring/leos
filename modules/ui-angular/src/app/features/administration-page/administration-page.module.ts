@@ -10,11 +10,13 @@ import {AdministrationPageRoutingModule} from "@/features/administration-page/ad
 import {EuiAllModule} from "@eui/components";
 import {AdminstrationComponent} from "@/features/administration-page/adminstration.component";
 import {TranslateModule} from "@ngx-translate/core";
-import {SearchBoxComponent} from "@/shared/components/searchbox/searchbox.component";
 import {
   EntityInfoComponent
 } from "@/features/administration-page/components/entities-manager/entity-info/entity-info.component";
 import {UserInfoComponent} from "@/features/administration-page/components/users-manager/user-info/user-info.component";
+import {
+    EntitiesTableComponent
+} from "@/features/administration-page/components/entities-manager/entities-table/entities-table.component";
 
 
 
@@ -24,15 +26,16 @@ import {UserInfoComponent} from "@/features/administration-page/components/users
     EntitiesManagerComponent,
     AdminstrationComponent,
   ],
-  imports: [
-    AdministrationPageRoutingModule,
-    CommonModule,
-    EuiAllModule,
-    SharedModule,
-    ReactiveFormsModule,
-    TranslateModule,
-    EntityInfoComponent,
-    UserInfoComponent
-  ]
+    imports: [
+        AdministrationPageRoutingModule,
+        CommonModule,
+        EuiAllModule,
+        SharedModule,
+        ReactiveFormsModule,
+        TranslateModule,
+        EntityInfoComponent,
+        UserInfoComponent,
+        EntitiesTableComponent
+    ]
 })
 export class AdministrationPageModule { }

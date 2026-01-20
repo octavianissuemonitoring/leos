@@ -1,0 +1,43 @@
+<div class="row entities-table">
+  <div class="col-12">
+    <div class="table-container">
+      <table class="eui-u-mt-m"
+             euiTable
+             euiTableResponsive
+             [rows]="paginatedEntities"
+             (selectedRows)="onRowsSelected($event)"
+      >
+        <ng-template euiTemplate="header">
+          <tr class="ng-star-inserted entity">
+            <th>{{ 'page.collection.collaborators.table.td-entity' | translate }}</th>
+            <th *ngIf="showActions">{{ 'page.collection.collaborators.table.td-actions' | translate }}</th>
+          </tr>
+        </ng-template>
+        <ng-template let-row euiTemplate="body">
+          <tr class="entity" [isSelectable]="selectable">
+            <td><a (click)="onEntitySelect(row)">{{ row.name }}</a></td>
+            <td *ngIf="showActions">
+              <div class="eui-u-flex">
+                <button euiButton euiBasicButton euiRounded euiIconButton euiDanger euiSizeS
+                        euiTooltip="Delete" euiTooltipDanger (click)="onDelete(row)">
+                  <span euiIcon iconClass="eui-icon eui-icon-delete"></span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </table>
+      <div class="col-12">
+        <eui-paginator
+          [pageSize]="pageSize"
+          [page]="page"
+          [length]="entities?.length"
+          [hasPageNumberNavigation]="true"
+          [nbPageNumberNavigation]="5"
+          (pageChange)="onPageChange($event)">
+        </eui-paginator>
+      </div>
+    </div>
+  </div>
+
+</div>

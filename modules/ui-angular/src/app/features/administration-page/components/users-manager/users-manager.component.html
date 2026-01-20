@@ -30,7 +30,7 @@
               <th sortable [sortOn]="'firstName'" >{{ 'page.workspace.administration.entity-info.firstname' | translate }}</th>
               <th sortable [sortOn]="'lastName'">{{ 'page.workspace.administration.entity-info.lastname' | translate }}</th>
               <th sortable [sortOn]="'login'">{{ 'page.workspace.administration.entity-info.login' | translate }}</th>
-              <th sortable [sortOn]="'dateCreated'" ]>{{ 'page.workspace.administration.entity-info.creationdate' | translate }}</th>
+              <th sortable [sortOn]="'dateCreated'">{{ 'page.workspace.administration.entity-info.creationdate' | translate }}</th>
               <th>{{ 'page.collection.collaborators.table.td-actions' | translate }}</th>
             </tr>
           </ng-template>
@@ -49,13 +49,12 @@
     <div class="row">
       <div class="col-8">
         <eui-paginator
-          #usersPaginator
           [pageSize]="pageSize"
           [page]="page"
           [length]="totalElements"
           [hasPageNumberNavigation]="true"
           [nbPageNumberNavigation]="5"
-          (pageChange)="onPageChange($event)"><!---->
+          (pageChange)="onPageChange($event)">
         </eui-paginator>
       </div>
     </div>

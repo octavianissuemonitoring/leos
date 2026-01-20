@@ -71,4 +71,8 @@ export class EntitiesManagerComponent implements OnInit {
       this.paginatedEntities = entities;
     });
   }
+
+  protected onEntityDelete($event: any) {
+    // TODO
+  }
 }
