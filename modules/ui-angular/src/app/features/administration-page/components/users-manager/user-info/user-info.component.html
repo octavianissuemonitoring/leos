@@ -81,30 +81,47 @@
         <label euiSublabel for="entities">
           {{ 'page.workspace.administration.user-info.user-entities-sublabel' | translate}}
         </label>
-        <!--<div class="col-2">
-          <table class="eui-u-mt-m"
-                 euiTable
-                 asyncTable
-                 euiTableResponsive
-                 formControlName="entities"
-                 [rows]="selectedUser?.entities ?? []"
+        <div class="col-5">
+          <select #userEntitiesSelect
+                  multiple
+
+                  formControlName="entities"
+                  (change)="onUserEntitiesSelectionChange($event)"
+                  class="entities-select"
           >
-            <ng-template euiTemplate="header">
-              <tr class="ng-star-inserted">
-                <th>{{ 'page.workspace.administration.entity-info.entity' | translate }}</th>
-              </tr>
-            </ng-template>
-            <ng-template let-row euiTemplate="body">
-              <tr class="entity">
-                <td>{{ row.name }}</td>
-              </tr>
-            </ng-template>
-          </table>
-        </div>-->
-
-        <app-user-entities [selectedUser]="selectedUser"></app-user-entities>
-
-        <div class="col-10"></div>
+            <option *ngFor="let entity of selectedUser?.entities" [value]="entity.name">
+              {{ entity.name }}
+            </option>
+          </select>
+        </div>
+        <ng-container *ngIf="isEditActive">
+          <div class="col-1">
+            <div class="eui-u-flex eui-u-flex-column eui-u-flex-justify-content-center eui-u-flex-align-items-center">
+              <button euiButton
+                      euiBasicButton
+                      euiPrimary
+                      euiOutline (click)="addEntityToUser()">
+                <span euiIcon iconClass="eui-icon eui-icon-angle-left"></span>
+              </button>
+              <button euiButton
+                      euiBasicButton
+                      euiPrimary
+                      euiOutline (click)="removeEntityFromUser()">
+                <span euiIcon iconClass="eui-icon eui-icon-angle-right"></span>
+              </button>
+            </div>
+          </div>
+          <div class="col-5">
+            <select #availableEntitiesSelect
+                    multiple
+                    class="entities-select"
+            >
+              <option *ngFor="let entity of availableEntities" [ngValue]="entity">
+                {{ entity.name }}
+              </option>
+            </select>
+          </div>
+        </ng-container>
       </div>
     </form>
   </eui-card-content>

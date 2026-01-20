@@ -1,11 +1,16 @@
 <div class="row">
   <div class="col-5">
+    <select multiple>
+
+    </select>
+
+
     <app-entities-table [entities]="entities"
                         [showActions]="false"
-                        [selectable]="!!availableEntities"
+                        [selectable]="!!isEditActive"
     ></app-entities-table>
   </div>
-  <ng-container *ngIf="availableEntities">
+  <ng-container *ngIf="!!isEditActive">
     <div class="col-1">
       <div class="eui-u-flex eui-u-flex-column eui-u-flex-justify-content-center eui-u-flex-align-items-center">
         <button euiButton

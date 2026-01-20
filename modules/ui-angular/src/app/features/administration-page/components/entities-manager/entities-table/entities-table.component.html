@@ -14,8 +14,8 @@
           </tr>
         </ng-template>
         <ng-template let-row euiTemplate="body">
-          <tr class="entity" [isSelectable]="selectable">
-            <td><a (click)="onEntitySelect(row)">{{ row.name }}</a></td>
+          <tr class="entity" >
+            <td [class.selected-entity]="row.name === selectedEntity?.name"><a (click)="onEntitySelect(row)">{{ row.name }}</a></td>
             <td *ngIf="showActions">
               <div class="eui-u-flex">
                 <button euiButton euiBasicButton euiRounded euiIconButton euiDanger euiSizeS

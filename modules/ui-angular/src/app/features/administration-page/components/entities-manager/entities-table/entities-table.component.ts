@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { EuiAllModule } from '@eui/components';
 import { EuiPaginationEvent } from '@eui/components/eui-paginator';
+import {UserEntity} from "@/shared";
 
 @Component({
   selector: 'app-entities-table',
@@ -18,9 +19,13 @@ export class EntitiesTableComponent implements OnInit {
   @Output() entitySelect = new EventEmitter<any>();
   @Output() entityDelete = new EventEmitter<any>();
 
+
+
   public paginatedEntities: any[] = [];
   public pageSize = 10;
   public page = 0;
+
+  selectedEntity: UserEntity;
 
   ngOnInit() {
     this.updatePagination();
@@ -37,6 +42,7 @@ export class EntitiesTableComponent implements OnInit {
   }
 
   onEntitySelect(entity: any) {
+    this.selectedEntity = entity;
     this.entitySelect.emit(entity);
   }
 
