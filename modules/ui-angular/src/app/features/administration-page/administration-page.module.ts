@@ -14,11 +14,6 @@ import {
   EntityInfoComponent
 } from "@/features/administration-page/components/entities-manager/entity-info/entity-info.component";
 import {UserInfoComponent} from "@/features/administration-page/components/users-manager/user-info/user-info.component";
-import {
-    EntitiesTableComponent
-} from "@/features/administration-page/components/entities-manager/entities-table/entities-table.component";
-
-
 
 @NgModule({
   declarations: [
@@ -34,8 +29,7 @@ import {
         ReactiveFormsModule,
         TranslateModule,
         EntityInfoComponent,
-        UserInfoComponent,
-        EntitiesTableComponent
+        UserInfoComponent
     ]
 })
 export class AdministrationPageModule { }

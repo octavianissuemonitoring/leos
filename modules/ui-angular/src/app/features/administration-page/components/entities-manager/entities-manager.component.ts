@@ -13,7 +13,7 @@ export class EntitiesManagerComponent implements OnInit {
   public entityPagination: EuiPaginationEvent;
   protected entities: Entity[] =  [];
   public paginatedEntities: any[] = [];
-  public pageStart = 0;
+  public page = 0;
   public pageSize = 10;
   selectedEntity: Entity;
   protected loading = false;
@@ -23,40 +23,37 @@ export class EntitiesManagerComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadEntities();
+    this.updatePagination();
   }
 
   protected search($event: string) {
     const searchTerm = $event?.toLowerCase().trim();
     this.selectedEntity = null;
     if (!searchTerm) {
-      // TODO: Replace assignment of paginatedEntities to enable pagination
-      // this.paginatedEntities = this.entities.slice(this.pageStart, this.pageSize);
       this.paginatedEntities = this.entities;
     } else {
       const filteredEntities = this.entities.filter(entity =>
         entity.name?.toLowerCase().includes(searchTerm)
       );
-      // TODO: Replace assignment of paginatedEntities to enable pagination
-      // this.paginatedEntities = filteredEntities.slice(0, this.pageSize);
       this.paginatedEntities = filteredEntities;
     }
   }
 
 
-  public onPageChange(e: EuiPaginationEvent): void {
-    this.entityPagination = e;
-    this.paginatedEntities = this.entities.slice(
-      (e.page * e.pageSize),                  // Start
-      (e.page * e.pageSize ) + e.pageSize,    // End
-    );
+  onPageChange(event: EuiPaginationEvent) {
+    this.page = event.page;
+    this.pageSize = event.pageSize;
+    this.updatePagination();
   }
 
-  protected onEntitySelect(row: Entity) {
-    this.selectedEntity = row;
+  onEntitySelect(entity: any) {
+    this.selectedEntity = entity;
   }
 
-  protected editEntity() {
-    // TODO
+  private updatePagination() {
+    const start = this.page * this.pageSize;
+    const end = start + this.pageSize;
+    this.paginatedEntities = this.entities?.slice(start, end);
   }
 
   protected addEntity() {
@@ -72,7 +69,7 @@ export class EntitiesManagerComponent implements OnInit {
     });
   }
 
-  protected onEntityDelete($event: any) {
-    // TODO
+  protected onDelete(row: any) {
+
   }
 }
