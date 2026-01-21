@@ -30,6 +30,7 @@ public class UserService {
 
     private final SpecialUserRepository specialUserRepository;
     private final SpecialEntityRepository entityRepository;
+    private final SpecialEntityRepository specialEntityRepository;
 
     private final PageMapper pageMapper;
 
@@ -79,7 +80,7 @@ public class UserService {
         }
         if (user.getEntities() != null) {
             user.getEntities().forEach(e -> {
-                if (!entityRepository.existsById(e.getId())) {
+                if (!specialEntityRepository.existsById(e.getId())) {
                     throw new IllegalArgumentException("Entity with id " + e.getId() + " does not exist or not a SpecialEntity");
                 }
             });

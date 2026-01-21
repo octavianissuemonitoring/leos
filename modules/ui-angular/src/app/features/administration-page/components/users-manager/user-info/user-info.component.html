@@ -75,18 +75,28 @@
         </div>
       </div>
       <div class="row">
-        <label euiLabel for="entities">
-          <eui-icon-svg class="u-move-down-5" iconUrl="assets/icons/group-svgrepo-ofl.svg"></eui-icon-svg>
-          &nbsp;{{ 'page.workspace.administration.user-info.user-entities-label' | translate}}</label>
-        <label euiSublabel for="entities">
-          {{ 'page.workspace.administration.user-info.user-entities-sublabel' | translate}}
-        </label>
+        <div class="col-5">
+          <label euiLabel for="entities">
+            <eui-icon-svg class="u-move-down-5" iconUrl="assets/icons/group-svgrepo-ofl.svg"></eui-icon-svg>
+            &nbsp;{{ 'page.workspace.administration.user-info.user-entities-label' | translate}}</label>
+          <label euiSublabel for="entities">
+            {{ 'page.workspace.administration.user-info.user-entities-sublabel' | translate}}
+          </label>
+        </div>
+        <div class="col-1"></div>
+        <div class="col-5">
+          <app-searchbox *ngIf="isEditActive"
+                         (searchInitiation)="searchEntities($event)"
+                         (searchTermChange)="searchEntities($event)"
+            placeholder="{{ 'page.workspace.administration.search-entities' | translate }}"
+          ></app-searchbox>
+        </div>
+      </div>
+      <div class="row">
         <div class="col-5">
           <select #userEntitiesSelect
                   multiple
-
                   formControlName="entities"
-                  (change)="onUserEntitiesSelectionChange($event)"
                   class="entities-select"
           >
             <option *ngFor="let entity of selectedUser?.entities" [value]="entity.name">
@@ -98,15 +108,15 @@
           <div class="col-1">
             <div class="eui-u-flex eui-u-flex-column eui-u-flex-justify-content-center eui-u-flex-align-items-center">
               <button euiButton
-                      euiBasicButton
                       euiPrimary
-                      euiOutline (click)="addEntityToUser()">
+                      (click)="addEntityToUser()"
+                      class="mb-10"
+              >
                 <span euiIcon iconClass="eui-icon eui-icon-angle-left"></span>
               </button>
               <button euiButton
-                      euiBasicButton
                       euiPrimary
-                      euiOutline (click)="removeEntityFromUser()">
+                      (click)="removeEntityFromUser()">
                 <span euiIcon iconClass="eui-icon eui-icon-angle-right"></span>
               </button>
             </div>

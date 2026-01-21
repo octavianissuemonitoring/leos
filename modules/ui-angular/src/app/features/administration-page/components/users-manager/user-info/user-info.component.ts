@@ -1,25 +1,29 @@
-import {Component, Input, OnDestroy, OnInit, Output, EventEmitter, ViewChild, ElementRef} from '@angular/core';
-import {FormGroup, FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+  ViewEncapsulation
+} from '@angular/core';
+import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {Observable, Subject} from 'rxjs';
-import { CommonModule } from '@angular/common';
-import { EuiCardModule } from '@eui/components/eui-card';
-import { EuiButtonModule } from '@eui/components/eui-button';
-import { EuiEditorModule } from '@eui/components/externals/eui-editor';
-import { EuiChipModule } from '@eui/components/eui-chip';
-import { EuiIconModule } from '@eui/components/eui-icon';
-import { EuiLabelModule } from '@eui/components/eui-label';
+import {CommonModule} from '@angular/common';
+import {EuiCardModule} from '@eui/components/eui-card';
+import {EuiButtonModule} from '@eui/components/eui-button';
+import {EuiEditorModule} from '@eui/components/externals/eui-editor';
+import {EuiChipModule} from '@eui/components/eui-chip';
+import {EuiIconModule} from '@eui/components/eui-icon';
+import {EuiLabelModule} from '@eui/components/eui-label';
 import {User, UserEntity} from "@/shared";
 import {EuiAllModule} from "@eui/components";
 import {TranslateModule} from "@ngx-translate/core";
 import {EuiAppShellService} from "@eui/core";
 import {AdministrationService} from "@/shared/services/administration.service";
-import {
-  UserEntitiesComponent
-} from "@/features/administration-page/components/users-manager/user-entities/user-entities.component";
-import {
-  EntitiesTableComponent
-} from "@/features/administration-page/components/entities-manager/entities-table/entities-table.component";
-import {EuiSelectComponent} from "@eui/components/eui-select";
+import {SharedModule} from "@/shared/shared.module";
 
 @Component({
   selector: 'app-user-info',
@@ -35,11 +39,10 @@ import {EuiSelectComponent} from "@eui/components/eui-select";
     EuiIconModule,
     EuiLabelModule,
     TranslateModule,
-    UserEntitiesComponent,
-    EntitiesTableComponent
+    SharedModule
   ],
   templateUrl: './user-info.component.html',
-  styleUrl: './user-info.component.scss'
+  styleUrl: './user-info.component.scss',
 })
 export class UserInfoComponent implements OnInit, OnDestroy {
 
@@ -52,10 +55,10 @@ export class UserInfoComponent implements OnInit, OnDestroy {
     return this._selectedUser;
   }
   @Input() set selectedUser(user: User) {
-    this._selectedUser = user;
+    this._selectedUser = user ?? {entities: []} as User;
     this.isEditActive = !!user && !user.login;
-    this.populateAvailableEntities(this.selectedUser?.entities);
     this.buildForm();
+    this.populateAvailableEntities(this._selectedUser.entities);
   }
 
   @Output() public userEditComplete = new EventEmitter<User>();
@@ -71,8 +74,10 @@ export class UserInfoComponent implements OnInit, OnDestroy {
   public cardContentStyle = 'height: 22rem';
   public form: FormGroup;
   private destroy$: Subject<boolean> = new Subject<boolean>();
-  allAvailableEntities: UserEntity[] = [];
+  private allEntities: UserEntity[] = [];
+  private searchTerm = '';
   availableEntities: UserEntity[] = [];
+
 
   constructor(private adminService: AdministrationService,
               private fb: FormBuilder,
@@ -80,14 +85,15 @@ export class UserInfoComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.adminService.getUserEntities().subscribe( entities => {
-      this.allAvailableEntities = entities;
+      this.allEntities = entities;
+      this.populateAvailableEntities();
     });
-    this.buildForm();
   }
 
-  populateAvailableEntities(selectedEntities?: UserEntity[]) {
-    this.availableEntities = this.allAvailableEntities.filter(
-      e => !selectedEntities.find(se => se.name === e.name));
+  populateAvailableEntities(selectedEntities: UserEntity[] = []) {
+    this.availableEntities = this.allEntities
+      .filter(e => !selectedEntities.find(se => se.name === e.name))
+      .filter(e => !this.searchTerm || e.name.toLowerCase().includes(this.searchTerm.toLowerCase()));
   }
 
   ngOnDestroy(): void {
@@ -107,9 +113,6 @@ export class UserInfoComponent implements OnInit, OnDestroy {
       login: [this.selectedUser?.login, [Validators.required]],
       entities: [this.selectedUser?.entities, []],
     });
-    this.form.get('entities').valueChanges.subscribe((entities) => {
-      this.populateAvailableEntities(entities)
-    })
   }
 
   protected onSave() {
@@ -119,7 +122,7 @@ export class UserInfoComponent implements OnInit, OnDestroy {
         ? this.adminService.updateUser
         : this.adminService.createUser;
 
-      method.apply(this.adminService, [this.form.value]).subscribe((updated) => {
+      method.apply(this.adminService, [this.toModel()]).subscribe((updated) => {
         this.selectedUser = updated;
         this.onToggleEdit();
         this.userEditComplete.next(updated);
@@ -135,9 +138,13 @@ export class UserInfoComponent implements OnInit, OnDestroy {
   protected addEntityToUser() {
     const len = this.availableEntitiesSelect.nativeElement.selectedOptions.length;
     for (let i = 0; i < len; i++) {
-      const selected = this.availableEntitiesSelect.nativeElement.selectedOptions.item(i).value as unknown as UserEntity;
-      this.selectedUser.entities.push(selected);
+      const selectedName = this.availableEntitiesSelect.nativeElement.selectedOptions.item(i).text;
+      const selected = this.allEntities.find(e => e.name === selectedName);
+      if (selected) {
+        this.selectedUser.entities.push(selected);
+      }
     }
+    this.populateAvailableEntities(this.selectedUser?.entities);
   }
 
   protected removeEntityFromUser() {
@@ -145,18 +152,20 @@ export class UserInfoComponent implements OnInit, OnDestroy {
     let toRemove: string[] = [];
     for (let i = 0; i < len; i++) {
       toRemove.push(this.userEntitiesSelect.nativeElement.selectedOptions.item(i).text);
-      // this.selectedUser.entities.splice(this.selectedUser.entities.indexOf(selected), 1);
     }
-
-
     this.selectedUser.entities = (this.selectedUser.entities.filter(e => !toRemove.includes(e.name)));
+    this.populateAvailableEntities(this.selectedUser?.entities);
   }
 
-  protected onUserEntitiesSelectionChange($event: Event) {
-    console.log($event);
+  protected searchEntities(searchTerm: string) {
+    this.searchTerm = searchTerm;
+    this.populateAvailableEntities(this.selectedUser?.entities);
   }
 
-  protected onAvailableEntitiesSelectionChange($event: Event) {
-    console.log($event);
+  private toModel(): User {
+    return {
+      ...this.form.value,
+      entities: this.selectedUser.entities
+    } as User;
   }
 }

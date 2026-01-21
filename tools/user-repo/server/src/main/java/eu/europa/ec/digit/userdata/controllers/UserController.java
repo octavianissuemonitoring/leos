@@ -100,7 +100,7 @@ public class UserController {
                 Random random = new Random();
                 // generate random number from 0 to 10000
                 int number = random.nextInt(10000);
-                specialEntity = new SpecialEntity((long)number, request.getEntity(), null,
+                specialEntity = new SpecialEntity(String.valueOf(number), request.getEntity(), null,
                         request.getEntity());
                 SpecialEntity insertedEntity = specialEntityRepository.save(specialEntity);
                 LOG.debug("Adding special entity to LEOS_SPECIAL_ENTITY table in ud-repo ---Finished");
@@ -120,7 +120,7 @@ public class UserController {
         if (roleSet.contains("ADMIN") || roleSet.contains("SUPPORT")) {
             return specialEntityRepository.findAll();
         } else if (roleSet.contains("USER_MANAGER")) {
-            List<Long> userEntityIds = user.getEntities().stream().map(Entity::getId).map(Long::valueOf).collect(Collectors.toList());
+            List<String> userEntityIds = user.getEntities().stream().map(Entity::getId).collect(Collectors.toList());
             return specialEntityRepository.findAllFullPathEntities(userEntityIds).collect(Collectors.toSet());
         } else {
             throw new IllegalStateException("User " + userId + " is not allowed to access entities");

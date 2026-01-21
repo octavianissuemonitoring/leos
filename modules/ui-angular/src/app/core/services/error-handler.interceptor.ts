@@ -58,7 +58,7 @@ export class ErrorInterceptor implements HttpInterceptor {
               }).catch(e => {
                 console.log(e);
               });
-            } else if ('type' in err.error && typeof err.error.messageKey === 'string') {
+            } else if (err.error && 'type' in err.error && typeof err.error.messageKey === 'string') {
               switch (err.error.type) {
                 case 'WARNING': this.notifyWarning(err.error.messageKey); break;
                 case 'ERROR':
