@@ -8,7 +8,6 @@ import org.hibernate.id.enhanced.SequenceStyleGenerator;
 import org.hibernate.service.ServiceRegistry;
 import org.hibernate.type.LongType;
 import org.hibernate.type.Type;
-import org.springframework.stereotype.Component;
 
 import java.io.Serializable;
 import java.util.Properties;
@@ -17,6 +16,7 @@ import java.util.Properties;
  * A custom Hibernate Identifier Generator needed to adapt Sequence ID generation for a String ID as is the case
  * for SpecialEntity in particular.
  */
+@SuppressWarnings("unused")
 public class StringSequenceIdGenerator extends SequenceStyleGenerator {
     @Override
     public Serializable generate(SharedSessionContractImplementor sharedSessionContractImplementor, Object o) throws HibernateException {
