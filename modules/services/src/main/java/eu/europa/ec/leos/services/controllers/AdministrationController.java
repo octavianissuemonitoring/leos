@@ -19,6 +19,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/secured/administration")
@@ -33,14 +34,14 @@ public class AdministrationController {
 
     @RequestMapping("/entities")
     @Secured({"ADMIN", "SUPPORT", "USER_MANAGER"}) // TODO: This currently has no effect - to be configured
-    public List<Object> getEntities() throws ForbiddenException {
+    public List<EntityDTO> getEntities() throws ForbiddenException {
         final User user = checkUser(ROLES_ALLOWED);
         return usersClient.getEntitiesForUser(user.getLogin());
     }
 
     @RequestMapping("/entities/{entityId}/users")
     @Secured({"ADMIN", "SUPPORT", "USER_MANAGER"})  // TODO: This currently has no effect - to be configured
-    public List<Object> getUsersForEntity(@PathVariable String entityId) throws ForbiddenException {
+    public List<UserDTO> getUsersForEntity(@PathVariable String entityId) throws ForbiddenException {
         checkUser(ROLES_ALLOWED);
         return usersClient.getUsersForEntity(entityId);
     }
@@ -85,8 +86,21 @@ public class AdministrationController {
     @PostMapping("/users")
     @Secured({"ADMIN", "SUPPORT", "USER_MANAGER"})  // TODO: This currently has no effect - to be configured
     public UserDTO addUser(@RequestBody @Validated final UserDTO dto) throws ForbiddenException {
-        User user = checkUser(ROLES_ALLOWED);
-        // TODO: Check user can add to the selected entity
+        final User user = checkUser(ROLES_ALLOWED);
+
+        final Collection<EntityDTO> entitiesInDto = dto.getEntities();
+        final boolean adminOrSupport = user.getRoles().stream().anyMatch(ADMIN_AND_SUPPORT::contains);
+        if (entitiesInDto != null && !entitiesInDto.isEmpty() && !adminOrSupport) {
+            final Set<String> allowedEntities = usersClient
+                    .getEntitiesForUser(user.getLogin()).stream()
+                    .map(EntityDTO::getId)
+                    .collect(Collectors.toSet());
+            for (EntityDTO e : entitiesInDto) {
+                if (!allowedEntities.contains(e.getId())) {
+                    throw new ForbiddenException("User " + user.getLogin() + " is not allowed to manage entity " + e.getId());
+                }
+            };
+        }
         return usersClient.addSpecialUser(dto);
     }
 

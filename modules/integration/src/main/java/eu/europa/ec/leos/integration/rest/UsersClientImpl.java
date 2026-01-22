@@ -183,28 +183,28 @@ class UsersClientImpl implements UsersProvider {
     }
 
     @Override
-    public List<Object> getEntitiesForUser(String userId) {
+    public List<EntityDTO> getEntitiesForUser(String userId) {
         final String uri = repositoryUrl + entitiesForUserUri;
         final Map<String, Object> params = Collections.singletonMap("userId", userId);
         final UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(uri).uriVariables(params);
 
         try {
             return restTemplate.exchange(builder.toUriString(), HttpMethod.GET, null,
-                    new ParameterizedTypeReference<List<Object>>() {}).getBody();
+                    new ParameterizedTypeReference<List<EntityDTO>>() {}).getBody();
         } catch (RestClientException e) {
             throw new RuntimeException("Unable to get entities for user" + userId + ". Failed calling: " + uri, e);
         }
     }
 
     @Override
-    public List<Object> getUsersForEntity(String entityId) {
+    public List<UserDTO> getUsersForEntity(String entityId) {
         final String uri = repositoryUrl + usersForEntityUri;
         final Map<String, Object> params = Collections.singletonMap("entityId", entityId);
         final UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(uri).uriVariables(params);
 
         try {
             return restTemplate.exchange(builder.toUriString(), HttpMethod.GET, null,
-                    new ParameterizedTypeReference<List<Object>>() {}).getBody();
+                    new ParameterizedTypeReference<List<UserDTO>>() {}).getBody();
         } catch (RestClientException e) {
             throw new RuntimeException("Unable to get users for entity" + entityId + ". Failed calling: " + uri, e);
         }

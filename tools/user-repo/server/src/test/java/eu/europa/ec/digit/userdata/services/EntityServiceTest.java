@@ -41,7 +41,7 @@ public class EntityServiceTest {
         assertEquals("test", created.getName());
 
         Long currSeqVal = jdbcTemplate.queryForObject("select LEOS_SPECIAL_ENTITY_SEQ.CURRVAL FROM DUAL", Long.class);
-        assertEquals(currSeqVal, created.getId());
+        assertEquals(String.valueOf(currSeqVal), created.getId());
 
         Optional<SpecialEntity> fromRepo = specialEntityRepository.findById(created.getId());
         assertTrue(fromRepo.isPresent());

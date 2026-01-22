@@ -41,33 +41,37 @@
   <eui-card-content [style]="!isEditActive ? cardContentStyle : null">
     <form [formGroup]="form">
       <div class="user-info-controls">
-        <div euiInputGroup>
-          <label euiLabel for="lastName">{{ 'page.workspace.administration.entity-info.lastname' | translate }}</label>
+        <div euiInputGroup class="mr-10">
+          <label euiLabel euiRequired for="lastName">{{ 'page.workspace.administration.entity-info.lastname' | translate }}</label>
           <input
+            euiInputText
             [readonly]="!isEditActive"
             formControlName="lastName"
             placeholder="{{ 'page.workspace.administration.entity-info.lastname' | translate }}"
           />
         </div>
-        <div euiInputGroup>
-          <label euiLabel for="firstName">{{ 'page.workspace.administration.entity-info.firstname' | translate }}</label>
+        <div euiInputGroup class="mr-10">
+          <label euiLabel euiRequired for="firstName">{{ 'page.workspace.administration.entity-info.firstname' | translate }}</label>
           <input
+            euiInputText
             [readonly]="!isEditActive"
             formControlName="firstName"
             placeholder="{{ 'page.workspace.administration.entity-info.firstname' | translate }}"
           />
         </div>
-        <div euiInputGroup>
-          <label euiLabel for="email">{{ 'page.workspace.administration.user-info.email' | translate }}</label>
+        <div euiInputGroup class="mr-10">
+          <label euiLabel euiRequired for="email">{{ 'page.workspace.administration.user-info.email' | translate }}</label>
           <input
+            euiInputText
             [readonly]="!isEditActive"
             formControlName="email"
             placeholder="{{ 'page.workspace.administration.user-info.email' | translate }}"
           />
         </div>
         <div euiInputGroup>
-          <label euiLabel for="login">{{ 'page.workspace.administration.entity-info.login' | translate }}</label>
+          <label euiLabel euiRequired for="login">{{ 'page.workspace.administration.entity-info.login' | translate }}</label>
           <input
+            euiInputText
             [readonly]="!isEditActive"
             formControlName="login"
             placeholder="{{ 'page.workspace.administration.entity-info.login' | translate }}"
