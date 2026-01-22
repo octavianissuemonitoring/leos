@@ -28,5 +28,7 @@ public class UserDto {
 
     private List<EntityDto> entities;
 
+    private List<String> roles;
+
     private Date dateCreated;
 }

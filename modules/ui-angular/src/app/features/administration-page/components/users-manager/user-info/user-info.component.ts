@@ -8,7 +8,7 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {Observable, Subject} from 'rxjs';
 import {CommonModule} from '@angular/common';
 import {EuiCardModule} from '@eui/components/eui-card';
@@ -17,7 +17,7 @@ import {EuiEditorModule} from '@eui/components/externals/eui-editor';
 import {EuiChipModule} from '@eui/components/eui-chip';
 import {EuiIconModule} from '@eui/components/eui-icon';
 import {EuiLabelModule} from '@eui/components/eui-label';
-import {User, UserEntity} from "@/shared";
+import {APPLICATION_ROLES, User, UserEntity} from "@/shared";
 import {EuiAllModule} from "@eui/components";
 import {TranslateModule, TranslateService} from "@ngx-translate/core";
 import {EuiAppShellService} from "@eui/core";
@@ -46,11 +46,14 @@ import {EuiDialogComponent, EuiDialogConfig, EuiDialogService} from "@eui/compon
 })
 export class UserInfoComponent implements OnInit, OnDestroy {
 
+  protected readonly APPLICATION_ROLES = APPLICATION_ROLES.filter(role => role !== 'USER');
+
   @ViewChild('userEntitiesSelect') userEntitiesSelect: ElementRef<HTMLSelectElement>;
   @ViewChild('availableEntitiesSelect') availableEntitiesSelect: ElementRef<HTMLSelectElement>;
   @ViewChild('dialog') dialog: EuiDialogComponent;
 
   private _selectedUser: User;
+  rolesGroup: any;
   get selectedUser(): User {
     return this._selectedUser;
   }
@@ -79,7 +82,7 @@ export class UserInfoComponent implements OnInit, OnDestroy {
   availableEntities: UserEntity[] = [];
 
 
-  constructor(private adminService: AdministrationService,
+  constructor(protected adminService: AdministrationService,
               private fb: FormBuilder,
               private asService: EuiAppShellService,
               private dialogService: EuiDialogService,
@@ -102,12 +105,21 @@ export class UserInfoComponent implements OnInit, OnDestroy {
   }
 
   public buildForm() {
+    this.rolesGroup = new FormGroup({});
+
+    for (const role of APPLICATION_ROLES) {
+      this.rolesGroup.addControl(role, new FormControl({
+        value: this.selectedUser?.roles?.includes(role) || false,
+        disabled: !this.isEditActive
+      }));
+    }
     this.form = this.fb.group({
       firstName: [this.selectedUser?.firstName, [Validators.required]],
       lastName: [this.selectedUser?.lastName, [Validators.required]],
       email: [this.selectedUser?.email, [Validators.required, Validators.email]],
       login: [this.selectedUser?.login, [Validators.required]],
       entities: [this.selectedUser?.entities, []],
+      rolesGroup: this.rolesGroup
     });
   }
 
@@ -179,9 +191,14 @@ export class UserInfoComponent implements OnInit, OnDestroy {
   }
 
   private toModel(): User {
+    const roles = Object.keys(this.rolesGroup.controls)
+      .filter(role => this.rolesGroup.get(role)?.value)
+      .map(role => role);
+
     return {
       ...this.form.value,
-      entities: this.selectedUser.entities
+      entities: this.selectedUser.entities,
+      roles: roles
     } as User;
   }
 

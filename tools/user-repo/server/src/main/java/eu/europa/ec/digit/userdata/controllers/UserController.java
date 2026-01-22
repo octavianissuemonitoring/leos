@@ -19,7 +19,6 @@ import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import eu.europa.ec.digit.userdata.entities.SpecialUser;
 import eu.europa.ec.digit.userdata.entities.User;
 import eu.europa.ec.digit.userdata.mappers.UserMapper;
-import eu.europa.ec.digit.userdata.repositories.EntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialUserRepository;
 import eu.europa.ec.digit.userdata.repositories.UserRepository;
@@ -50,7 +49,6 @@ public class UserController {
     private static final int MAX_RECORDS = 100;
 
     private final UserRepository userRepository;
-    private final EntityRepository entityRepository;
     private final SpecialEntityRepository specialEntityRepository;
     private final SpecialUserRepository specialUserRepository;
     private final UserService userService;
@@ -129,9 +127,9 @@ public class UserController {
 
     @GetMapping("/special")
     @Transactional(readOnly = true)
-    public Page<SpecialUser> searchSpecialUsers(@RequestParam(value = "searchKey") final String searchKey,
+    public Page<UserDto> searchSpecialUsers(@RequestParam(value = "searchKey") final String searchKey,
                                                 final Pageable pageable) {
-        return userService.searchSpecial(searchKey, pageable);
+        return userService.searchSpecial(searchKey, pageable).map(userMapper::mapToDto);
     }
 
     @PostMapping()

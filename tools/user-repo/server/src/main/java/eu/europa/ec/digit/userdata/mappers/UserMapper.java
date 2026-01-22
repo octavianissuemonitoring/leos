@@ -1,12 +1,11 @@
 package eu.europa.ec.digit.userdata.mappers;
 
 import eu.europa.ec.digit.userdata.dto.UserDto;
+import eu.europa.ec.digit.userdata.entities.Role;
 import eu.europa.ec.digit.userdata.entities.SpecialUser;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
+import org.mapstruct.*;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 @Mapper(componentModel = "spring", uses = {EntityMapper.class})
 public interface UserMapper {
@@ -24,7 +23,14 @@ public interface UserMapper {
     }};
 
     @Mapping(target = "perId", constant = "0L")
+    @Mapping(target = "roleEntities", source = "roles", qualifiedByName = "mapRole")
+    @Mapping(target = "roles", ignore = true)
     SpecialUser mapToSpecial(UserDto dto);
 
     UserDto mapToDto(SpecialUser entity);
+
+    @Named("mapRole")
+    default Role mapRole(String role) {
+        return new Role(role, role);
+    }
 }

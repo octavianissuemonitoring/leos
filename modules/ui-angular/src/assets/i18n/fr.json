@@ -149,6 +149,7 @@
   "page.workspace.administration.user-info.edit-user-tooltip": "Modifier l'utilisateur",
   "page.workspace.administration.user-info.title": "INFO UTILISATEUR",
   "page.workspace.administration.user-info.email": "E-mail",
+  "page.workspace.administration.user-info.application-roles": "Rôles d'application",
   "page.workspace.administration.user-info.user-entities-label": "INFORMATIONS SUR L'ENTITÉ DE L'UTILISATEUR",
   "page.workspace.administration.user-info.user-entities-sublabel": "L'utilisateur appartient aux organisations suivantes",
   "page.workspace.administration.user-info.user-create-success-title": "Nouvel utilisateur créé",

@@ -1,4 +1,12 @@
-export type ApplicationRole = 'USER' | 'SUPPORT' | 'ADMIN';
+export const APPLICATION_ROLES = [
+  'USER',
+  'SUPPORT',
+  'ADMIN',
+  'TEMPLATE_MANAGER',
+  'USER_MANAGER',
+] as const;
+
+export type ApplicationRole = typeof APPLICATION_ROLES[number];
 
 export type DocumentRole = 'OWNER' | 'CONTRIBUTOR' | 'REVIEWER' | 'AUTHOR' | 'VIEWER';
 

@@ -1,14 +1,32 @@
-import { Injectable } from '@angular/core';
+import {Injectable, OnDestroy} from '@angular/core';
 import {HttpClient} from "@angular/common/http";
 import {User, Entity} from "@/shared";
 import {apiBaseUrl} from "../../../config";
-import {Observable} from "rxjs";
+import {Observable, Subject, takeUntil} from "rxjs";
 import {Page} from "@/shared/models/page.model";
+import {Store} from "@ngrx/store";
+import {getUserState, UserState} from "@eui/core";
 
 @Injectable()
-export class AdministrationService {
+export class AdministrationService implements OnDestroy {
+  private userState: Observable<UserState<any>>;
+  private destroy$ = new Subject<void>();
+  private userInfos: UserState;
 
-  constructor(private httpClient: HttpClient) { }
+
+  constructor(private httpClient: HttpClient, private store: Store<any>) {
+    this.userState = this.store.select(getUserState);
+    this.userState
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((user: UserState) => {
+        this.userInfos = { ...user };
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+    }
 
   getUserEntities() {
     return this.httpClient.get<Entity[]>(
@@ -47,5 +65,9 @@ export class AdministrationService {
       `${apiBaseUrl}/secured/administration/users`,
       user
     );
+  }
+
+  hasAnyRole(roles: string[]): boolean {
+    return roles.some(r => this.userInfos.roles.includes(r));
   }
 }

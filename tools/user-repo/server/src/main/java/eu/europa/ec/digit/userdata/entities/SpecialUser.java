@@ -29,9 +29,11 @@ import javax.persistence.JoinTable;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import java.io.Serializable;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @javax.persistence.Entity
 @Table(name = "LEOS_SPECIAL_USER")
@@ -82,14 +84,18 @@ public class SpecialUser implements Serializable {
         this.email = email;
     }
 
-    public List<Role> getRoleEntities() {
-        roleEntities.add(new Role("USER","Default USER role"));
-        return roleEntities;
-    }
-
+    /**
+     * Retrieves an unmodifiable list of role names associated with the user.
+     * This includes the roles obtained from the user's role entities and the default
+     * role "USER".
+     *
+     * @return a list of role names, combining existing roles and a default "USER" role.
+     */
     public List<String> getRoles() {
-        roleEntities.add(new Role("USER","Default USER role"));
-        return roleEntities.stream().map(r -> r.getRole())
-                .collect(Collectors.toList());
+        return Stream
+                .concat(
+                        roleEntities.stream().map(Role::getRole),
+                        Stream.of("USER"))
+                .collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 }

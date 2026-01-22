@@ -14,9 +14,11 @@
 package eu.europa.ec.digit.userdata.entities;
 
 import java.io.Serializable;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.persistence.Column;
 import javax.persistence.Id;
@@ -90,14 +92,18 @@ public class User implements Serializable {
         this.entities = entities;
     }
 
-    public List<Role> getRoleEntities() {
-        roleEntities.add(new Role("USER","Default USER role"));
-        return roleEntities;
-    }
-
+    /**
+     * Retrieves an unmodifiable list of role names associated with the user.
+     * This includes the roles obtained from the user's role entities and the default
+     * role "USER".
+     *
+     * @return a list of role names, combining existing roles and a default "USER" role.
+     */
     public List<String> getRoles() {
-        roleEntities.add(new Role("USER","Default USER role"));
-        return roleEntities.stream().map(r -> r.getRole())
-                .collect(Collectors.toList());
+        return Stream
+                .concat(
+                        roleEntities.stream().map(Role::getRole),
+                        Stream.of("USER"))
+                .collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 }

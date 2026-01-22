@@ -253,4 +253,47 @@ public class AdministrationControllerTest {
 
         verify(usersClient, times(0)).addSpecialUser(any());
     }
+
+    @Test
+    public void GIVEN_dto_contains_roles_AND_user_is_support_WHEN_addUser_THEN_userClient_invoked() throws Exception {
+        User user = new User(1L, "user", "User",
+                Collections.singletonList(new Entity("1", "Entity", "Entity")), // user's default entity
+                "a@b.com",
+                Collections.singletonList("SUPPORT"));
+        when(securityContext.getUser()).thenReturn(user);
+
+        List<String> roles = Arrays.asList("ADMIN", "USER_MANAGER", "SUPPORT", "TEMPLATE_MANAGER");
+
+        UserDTO dto = new UserDTO("login",null, null, null, null, null, roles, null, null, null);
+
+        when(usersClient.addSpecialUser(dto)).thenReturn(dto);
+
+        mockMvc.perform(post("/secured/administration/users")
+                        .content(objectMapper.writeValueAsString(dto))
+                        .contentType("application/json"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(objectMapper.writeValueAsString(dto)));
+
+        verify(usersClient, times(0)).getEntitiesForUser(any());
+    }
+
+    @Test
+    public void GIVEN_dto_contains_roles_AND_user_is_user_manager_WHEN_addUser_THEN_forbidden() throws Exception {
+        User user = new User(1L, "user", "User",
+                Collections.singletonList(new Entity("1", "Entity", "Entity")), // user's default entity
+                "a@b.com",
+                Collections.singletonList("USER_MANAGER"));
+        when(securityContext.getUser()).thenReturn(user);
+
+        List<String> roles = Arrays.asList("ADMIN", "USER_MANAGER", "SUPPORT", "TEMPLATE_MANAGER");
+
+        UserDTO dto = new UserDTO("login",null, null, null, null, null, roles, null, null, null);
+
+        mockMvc.perform(post("/secured/administration/users")
+                        .content(objectMapper.writeValueAsString(dto))
+                        .contentType("application/json"))
+                .andExpect(status().isForbidden());
+
+        verify(usersClient, times(0)).addSpecialUser(any());
+    }
 }
