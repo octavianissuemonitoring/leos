@@ -1,11 +1,11 @@
 PROJECT: LEOS
-Joinup Release: 5.X.X
-Date: 2024-XX-XX
+Latest Release: 5.3.0
+Date: 2025-12-16
 
 INTRODUCTION
 ============
 
-This is a joinup release of Project LEOS (pilot) which enables users to edit legal texts in AkomaNtoso XML format.
+This is a release of Project LEOS (pilot) which enables users to edit legal texts in AkomaNtoso XML format.
 
 
 IMPORTANT NOTES
