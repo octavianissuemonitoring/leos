@@ -498,6 +498,7 @@ public class DocumentServiceImpl implements DocumentService {
 
     @Override
     public Optional<LeosDocument> findDocumentByName(final String fileName) throws RepositoryException {
+        LOG.info("Find Document by Name: fileName={}", fileName);
         List<LeosDocument> listDocs = new ArrayList<>();
         List<DocumentV> docs = documentVRepository.findDocumentsByName(fileName);
         listDocs.addAll(configService.findConfigByName(fileName));
