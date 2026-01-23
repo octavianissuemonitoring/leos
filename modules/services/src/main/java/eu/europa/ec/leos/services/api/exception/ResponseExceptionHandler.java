@@ -18,6 +18,7 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Object> handleException(Throwable ex) {
         String errorMessage = ex.getMessage();
+        LOG.error("Unexpected error occurred :" , ex);
         if (Arrays.stream(ex.getStackTrace()).findFirst().isPresent()) {
             LOG.error("Unexpected error occurred :" + Arrays.stream(ex.getStackTrace()).findFirst().get(), ex);
         }
@@ -27,6 +28,7 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(CreateMilestoneException.class)
     public ResponseEntity<ExceptionResponse> handleException(CreateMilestoneException ex) {
+        LOG.error("Unexpected error occurred :" , ex);
         if (Arrays.stream(ex.getStackTrace()).findFirst().isPresent()) {
             LOG.error("Unexpected error occurred :" + Arrays.stream(ex.getStackTrace()).findFirst().get(), ex);
         }
