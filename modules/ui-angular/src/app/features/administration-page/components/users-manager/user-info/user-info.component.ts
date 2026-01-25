@@ -23,7 +23,8 @@ import {TranslateModule, TranslateService} from "@ngx-translate/core";
 import {EuiAppShellService} from "@eui/core";
 import {AdministrationService} from "@/shared/services/administration.service";
 import {SharedModule} from "@/shared/shared.module";
-import {EuiDialogComponent, EuiDialogConfig, EuiDialogService} from "@eui/components/eui-dialog";
+import {LeosDialogService} from "@/shared/services/leos-dialog.service";
+import {validate} from "@/shared/utils/form.utils";
 
 @Component({
   selector: 'app-user-info',
@@ -50,7 +51,6 @@ export class UserInfoComponent implements OnInit, OnDestroy {
 
   @ViewChild('userEntitiesSelect') userEntitiesSelect: ElementRef<HTMLSelectElement>;
   @ViewChild('availableEntitiesSelect') availableEntitiesSelect: ElementRef<HTMLSelectElement>;
-  @ViewChild('dialog') dialog: EuiDialogComponent;
 
   private _selectedUser: User;
   rolesGroup: any;
@@ -85,8 +85,8 @@ export class UserInfoComponent implements OnInit, OnDestroy {
   constructor(protected adminService: AdministrationService,
               private fb: FormBuilder,
               private asService: EuiAppShellService,
-              private dialogService: EuiDialogService,
-              private translateService: TranslateService) {}
+              private translateService: TranslateService,
+              private dialogService: LeosDialogService) {}
 
   ngOnInit(): void {
     this.loadEntities();
@@ -114,45 +114,37 @@ export class UserInfoComponent implements OnInit, OnDestroy {
       }));
     }
     this.form = this.fb.group({
-      firstName: [this.selectedUser?.firstName, [Validators.required]],
-      lastName: [this.selectedUser?.lastName, [Validators.required]],
+      firstName: [this.selectedUser?.firstName, [Validators.required, Validators.maxLength(50)]],
+      lastName: [this.selectedUser?.lastName, [Validators.required, Validators.maxLength(50)]],
       email: [this.selectedUser?.email, [Validators.required, Validators.email]],
-      login: [this.selectedUser?.login, [Validators.required]],
+      login: [this.selectedUser?.login, [Validators.required, Validators.maxLength(50)]],
       entities: [this.selectedUser?.entities, []],
       rolesGroup: this.rolesGroup
     });
   }
 
   protected onSave() {
-    this.form.updateValueAndValidity();
-    if (this.form.valid) {
-      const method: ((user: User) => Observable<User>) =  !!this.selectedUser.login
+    if (validate(this.form, this.dialogService)) {
+      const method: ((user: User) => Observable<User>) = !!this.selectedUser.login
         ? this.adminService.updateUser
         : this.adminService.createUser;
-
       method.apply(this.adminService, [this.toModel()]).subscribe({
         next: (updated) => {
           this.selectedUser = updated;
           this.onToggleEdit();
           this.userEditComplete.next(updated);
-          const config = new EuiDialogConfig({
-            title: this.translateService.instant('page.workspace.administration.user-info.user-create-success-title'),
-            content: this.translateService.instant(
+          this.dialogService.showSuccess(
+            'page.workspace.administration.user-info.user-create-success-title',
+            this.translateService.instant(
               'page.workspace.administration.user-info.user-create-success-content', {
                 firstName: this.selectedUser.firstName,
                 lastName: this.selectedUser.lastName,
-              }),
-            typeClass: 'success',
-          });
-          this.dialogService.openDialog(config);
+              }));
         },
         error: (error) => {
-          const config = new EuiDialogConfig({
-            title: this.translateService.instant('page.workspace.administration.user-info.user-create-error-title'),
-            content: this.translateService.instant(error.error?.messageKey ?? error.message ?? 'Unknown error'),
-            typeClass: 'danger',
-          });
-          this.dialogService.openDialog(config);
+          this.dialogService.showError(
+            'page.workspace.administration.user-info.user-create-error-title',
+            error.error?.messageKey ?? error.message ?? this.translateService.instant('global.actions.unknown-error'));
         }
       });
     }
