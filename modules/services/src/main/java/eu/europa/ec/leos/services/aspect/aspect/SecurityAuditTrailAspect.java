@@ -80,6 +80,7 @@ public class SecurityAuditTrailAspect {
 
         long start = System.nanoTime();
         try {
+            LOGGER.info("THIS IS A SECURITY LOG");
             Object result = joinPoint.proceed();
             long durationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
             LOGGER.info(SECURITY,
