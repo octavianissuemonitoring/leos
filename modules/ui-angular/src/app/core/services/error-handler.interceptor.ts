@@ -53,16 +53,26 @@ export class ErrorInterceptor implements HttpInterceptor {
             });
           } else if (err.status >= 400) {
             if (err.error instanceof Blob) {
-              err.error.text().then((text) => {
-                this.notifyError(text);
-              }).catch(e => {
-                console.log(e);
-              });
-            } else if (typeof err.error?.messageKey === 'string' && typeof err.error.type === 'string' ) {
+              err.error
+                .text()
+                .then((text) => {
+                  this.notifyError(text);
+                })
+                .catch((e) => {
+                  console.log(e);
+                });
+            } else if (
+              'type' in err.error &&
+              typeof err.error.messageKey === 'string'
+            ) {
               switch (err.error.type) {
-                case 'WARNING': this.notifyWarning(err.error.messageKey); break;
+                case 'WARNING':
+                  this.notifyWarning(err.error.messageKey);
+                  break;
                 case 'ERROR':
-                default: this.notifyError(err.error.messageKey); break;
+                default:
+                  this.notifyError(err.error.messageKey);
+                  break;
               }
             } else {
               this.notifyError(`${err.error}`);
