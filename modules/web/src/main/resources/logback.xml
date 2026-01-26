@@ -54,11 +54,14 @@
             <password></password>
         </connectionSource>
 
-        <filter class="ch.qos.logback.classic.filter.MarkerFilter">
-            <marker>SECURITY</marker>
+        <filter class="ch.qos.logback.core.filter.EvaluatorFilter">
+            <evaluator class="ch.qos.logback.classic.boolex.OnMarkerEvaluator">
+                <marker>SECURITY</marker>
+            </evaluator>
             <onMatch>ACCEPT</onMatch>
             <onMismatch>DENY</onMismatch>
         </filter>
+
 
         <filter class="ch.qos.logback.core.filter.EvaluatorFilter">
             <evaluator>
