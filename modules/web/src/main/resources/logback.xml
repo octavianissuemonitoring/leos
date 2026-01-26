@@ -44,30 +44,30 @@
         </encoder>
     </appender>
 
-<!--    <appender name="DB" class="ch.qos.logback.classic.db.DBAppender">-->
-<!--        <connectionSource class="ch.qos.logback.core.db.DriverManagerConnectionSource">-->
-<!--            <driverClass>org.h2.Driver</driverClass>-->
-<!--            <url>jdbc:h2:mem:leoslogdb;DB_CLOSE_DELAY=-1;MODE=Oracle;INIT=RUNSCRIPT FROM 'classpath:logback-h2.sql'</url>-->
-<!--            <user>sa</user>-->
-<!--            <password></password>-->
-<!--        </connectionSource>-->
+    <appender name="DB" class="ch.qos.logback.classic.db.DBAppender">
+        <connectionSource class="ch.qos.logback.core.db.DriverManagerConnectionSource">
+            <driverClass>org.h2.Driver</driverClass>
+            <url>jdbc:h2:mem:leoslogdb;DB_CLOSE_DELAY=-1;MODE=Oracle;INIT=RUNSCRIPT FROM 'classpath:logback-h2.sql'</url>
+            <user>sa</user>
+            <password></password>
+        </connectionSource>
 
-<!--        <filter class="ch.qos.logback.core.filter.EvaluatorFilter">-->
-<!--            <evaluator>-->
-<!--                <expression>return marker != null &amp;&amp; marker.getName().equals("SECURITY");</expression>-->
-<!--            </evaluator>-->
-<!--            <OnMatch>NEUTRAL</OnMatch> <OnMismatch>DENY</OnMismatch> </filter>-->
+        <filter class="ch.qos.logback.core.filter.EvaluatorFilter">
+            <evaluator>
+                <expression>return marker != null &amp;&amp; marker.getName().equals("SECURITY");</expression>
+            </evaluator>
+            <OnMatch>NEUTRAL</OnMatch> <OnMismatch>DENY</OnMismatch> </filter>
 
-<!--        <filter class="ch.qos.logback.core.filter.EvaluatorFilter">-->
-<!--            <evaluator>-->
-<!--                <expression>return !logger.startsWith("eu.europa.ec.leos")-->
-<!--                    || logger.startsWith("eu.europa.ec.leos.rest.aop.aspect.LoggingAspect")-->
-<!--                    || logger.startsWith("eu.europa.ec.leos.services.support.scheduler.LeosSchedulerService")-->
-<!--                    || logger.startsWith("eu.europa.ec.leos.security.JwtTokenService");</expression>-->
-<!--            </evaluator>-->
-<!--            <OnMatch>DENY</OnMatch>-->
-<!--            <OnMismatch>ACCEPT</OnMismatch> </filter>-->
-<!--    </appender>-->
+        <filter class="ch.qos.logback.core.filter.EvaluatorFilter">
+            <evaluator>
+                <expression>return !logger.startsWith("eu.europa.ec.leos")
+                    || logger.startsWith("eu.europa.ec.leos.rest.aop.aspect.LoggingAspect")
+                    || logger.startsWith("eu.europa.ec.leos.services.support.scheduler.LeosSchedulerService")
+                    || logger.startsWith("eu.europa.ec.leos.security.JwtTokenService");</expression>
+            </evaluator>
+            <OnMatch>DENY</OnMatch>
+            <OnMismatch>ACCEPT</OnMismatch> </filter>
+    </appender>
 
     <logger name="eu.europa.ec.leos" level="${leos.log.level}"/>
 
@@ -76,10 +76,10 @@
     <logger name="org.apache.cxf" level="WARN"/>
     <logger name="net.sf.ehcache" level="WARN"/>
 
-<!--    <appender name="ASYNC" class="ch.qos.logback.classic.AsyncAppender">-->
-<!--        <appender-ref ref="DB" />-->
-<!--        <includeCallerData>true</includeCallerData>-->
-<!--    </appender>-->
+    <appender name="ASYNC" class="ch.qos.logback.classic.AsyncAppender">
+        <appender-ref ref="DB" />
+        <includeCallerData>true</includeCallerData>
+    </appender>
 
     <root level="${leos.log.level}">
         <appender-ref ref="STDOUT"/>
