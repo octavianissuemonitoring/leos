@@ -111,7 +111,7 @@
         <codehause-license-maven-plugin.version>2.0.0</codehause-license-maven-plugin.version>
         <!-- Extensions -->
         <wagon-ftp-extension.version>2.2</wagon-ftp-extension.version>
-        <!-- Libraries -->
+        <!-- Libraries test -->
         <lombok.version>1.18.34</lombok.version>
         <slf4j.version>1.7.36</slf4j.version>
         <logback.version>1.2.11</logback.version>
