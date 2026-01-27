@@ -749,9 +749,6 @@ Then('citation {int} contains text {string}', function (citationNumber,text) {
     legalActPage.getAknpTagOfCitation(citationNumber).should('have.text', text);
 });
 
-
-
-
 Then ('recital section {int} contains {string} tag with value {string}', (recitalSectionNumber, tagName, tagValue) => {
   legalActPage.elements.recitalSection().eq(recitalSectionNumber - 1).children(tagName).should('have.text', tagValue);
 });
