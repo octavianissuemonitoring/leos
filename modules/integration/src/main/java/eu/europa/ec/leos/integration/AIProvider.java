@@ -3,7 +3,7 @@ package eu.europa.ec.leos.integration;
 import eu.europa.ec.leos.domain.ai.AnalysisResults;
 import eu.europa.ec.leos.domain.ai.AnalysisStatus;
 import eu.europa.ec.leos.domain.ai.ClassificationResponse;
-import eu.europa.ec.leos.domain.ai.LFDSSections;
+import eu.europa.ec.leos.domain.ai.AICategories;
 import io.atlassian.fugue.Pair;
 import org.w3c.dom.Document;
 
@@ -26,7 +26,7 @@ public interface AIProvider {
     void updateClassification(final String classificationId, final List<String> categories, final String explanation, final String elementContent,
                               final boolean validated);
 
-    AnalysisResults prefillDigitalDimensionsLFDS(final String billRef, final LFDSSections analysisType, final String aiMetadata) throws Exception;
+    AnalysisResults prefillDigitalDimensionsLFDS(final String billRef, final AICategories analysisType, final String aiMetadata) throws Exception;
 
     AnalysisResults prefillAllDigitalDimensionsLFDS(final String billRef, final String aiMetadata) throws Exception;
 }

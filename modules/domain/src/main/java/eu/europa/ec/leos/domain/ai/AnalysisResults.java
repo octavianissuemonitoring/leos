@@ -17,7 +17,7 @@ public class AnalysisResults {
     private List<AnalysisResultInteroperabilityGeneration> interGenerationResults = new ArrayList<>();
     private List<AnalysisResultDataFlowsGeneration> dataFlowsGenerationResults = new ArrayList<>();
 
-    public List<? extends AnalysisResult> getAnalysisResults(LFDSSections section) {
+    public List<? extends AnalysisResult> getAnalysisResults(AICategories section) {
         switch (section) {
             case DESCRIPTION_GENERATION:
                 return descGenerationResults;
@@ -34,7 +34,7 @@ public class AnalysisResults {
         }
     }
 
-    public void addAnalysisResult(LFDSSections section, LinkedHashMap result) {
+    public void addAnalysisResult(AICategories section, LinkedHashMap result) {
         switch (section) {
             case DESCRIPTION_GENERATION:
                 descGenerationResults.add(new ObjectMapper().convertValue(result, AnalysisResultDescriptionGeneration.class));

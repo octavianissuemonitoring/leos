@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.europa.ec.leos.domain.ai.AnalysisResults;
 import eu.europa.ec.leos.domain.ai.AnalysisStatus;
 import eu.europa.ec.leos.domain.ai.ClassificationResponse;
-import eu.europa.ec.leos.domain.ai.LFDSSections;
+import eu.europa.ec.leos.domain.ai.AICategories;
 import eu.europa.ec.leos.domain.repository.LeosPackage;
 import eu.europa.ec.leos.domain.repository.document.Bill;
 import eu.europa.ec.leos.domain.repository.document.FinancialStatement;
@@ -201,7 +201,7 @@ public class AIServiceImpl implements AIService {
         }
         AnalysisResults analysisResults;
         if (analysisType != null) {
-            LFDSSections section = LFDSSections.valueOf(analysisType);
+            AICategories section = AICategories.valueOf(analysisType);
             analysisResults = provider.prefillDigitalDimensionsLFDS(bill.getMetadata().get().getRef(), section, aiMetadata);
         } else {
             analysisResults = provider.prefillAllDigitalDimensionsLFDS(bill.getMetadata().get().getRef(), aiMetadata);
