@@ -10,3 +10,26 @@ eui-card {
 .u-move-down-5 {
   transform: translateY(5px);
 }
+
+.entities-select {
+  width: 100%;
+  height: 150px;
+}
+
+:host ::ng-deep .search-container {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 0;
+  flex-direction: column;
+}
+
+.mb-10 {
+  margin-bottom: 10px;
+}
+
+.mr-10 {
+  margin-right: 10px;
+}

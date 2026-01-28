@@ -34,10 +34,14 @@ public class Application extends SpringBootServletInitializer implements WebAppl
         SpringApplication.run(Application.class, args);
     }
 
-    private static void initH2OracleMode() {
+    /**
+     * Set the limit mode for H2 database for local execution only.
+     * We do not import H2 classes here, as we want to keep H2 as a runtime dependency.
+     */
+    public static void initH2OracleMode() {
         try {
-            Class<?> h2Mode = Class.forName("org.h2.engine.Mode");
-            Object oracleMode = h2Mode.getMethod("getInstance", String.class).invoke(null, "ORACLE");
+            final Class<?> h2Mode = Class.forName("org.h2.engine.Mode");
+            final Object oracleMode = h2Mode.getMethod("getInstance", String.class).invoke(null, "ORACLE");
             oracleMode.getClass().getField("limit").set(oracleMode, true);
         } catch (Exception e) {
             log.info("Not in H2 Oracle mode", e);

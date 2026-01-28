@@ -19,6 +19,7 @@ export class SearchBoxComponent implements OnInit {
   @Input() label: string;
   @Input() placeholder = 'app.search.button';
   @Output() searchInitiation: EventEmitter<string | null> = new EventEmitter();
+  @Output() searchTermChange: EventEmitter<string> = new EventEmitter();
   searchTerm = '';
   private destroy$ = new Subject<void>();
 

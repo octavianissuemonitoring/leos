@@ -13,11 +13,12 @@
  */
 package eu.europa.ec.digit.userdata.controllers;
 
+import eu.europa.ec.digit.userdata.dto.UserDto;
 import eu.europa.ec.digit.userdata.entities.Entity;
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import eu.europa.ec.digit.userdata.entities.SpecialUser;
 import eu.europa.ec.digit.userdata.entities.User;
-import eu.europa.ec.digit.userdata.repositories.EntityRepository;
+import eu.europa.ec.digit.userdata.mappers.UserMapper;
 import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialUserRepository;
 import eu.europa.ec.digit.userdata.repositories.UserRepository;
@@ -29,12 +30,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -52,10 +49,10 @@ public class UserController {
     private static final int MAX_RECORDS = 100;
 
     private final UserRepository userRepository;
-    private final EntityRepository entityRepository;
     private final SpecialEntityRepository specialEntityRepository;
     private final SpecialUserRepository specialUserRepository;
     private final UserService userService;
+    private final UserMapper userMapper;
 
     @GetMapping
     @Transactional(readOnly = true)
@@ -101,7 +98,7 @@ public class UserController {
                 Random random = new Random();
                 // generate random number from 0 to 10000
                 int number = random.nextInt(10000);
-                specialEntity = new SpecialEntity((long)number, request.getEntity(), null,
+                specialEntity = new SpecialEntity(String.valueOf(number), request.getEntity(), null,
                         request.getEntity());
                 SpecialEntity insertedEntity = specialEntityRepository.save(specialEntity);
                 LOG.debug("Adding special entity to LEOS_SPECIAL_ENTITY table in ud-repo ---Finished");
@@ -121,18 +118,25 @@ public class UserController {
         if (roleSet.contains("ADMIN") || roleSet.contains("SUPPORT")) {
             return specialEntityRepository.findAll();
         } else if (roleSet.contains("USER_MANAGER")) {
-            List<Long> userEntityIds = user.getEntities().stream().map(Entity::getId).map(Long::valueOf).collect(Collectors.toList());
+            List<String> userEntityIds = user.getEntities().stream().map(Entity::getId).collect(Collectors.toList());
             return specialEntityRepository.findAllFullPathEntities(userEntityIds).collect(Collectors.toSet());
         } else {
             throw new IllegalStateException("User " + userId + " is not allowed to access entities");
         }
     }
 
-
     @GetMapping("/special")
     @Transactional(readOnly = true)
-    public Page<SpecialUser> searchSpecialUsers(@RequestParam(value = "searchKey") final String searchKey,
+    public Page<UserDto> searchSpecialUsers(@RequestParam(value = "searchKey") final String searchKey,
                                                 final Pageable pageable) {
-        return userService.searchSpecial(searchKey, pageable);
+        return userService.searchSpecial(searchKey, pageable).map(userMapper::mapToDto);
+    }
+
+    @PostMapping()
+    @Transactional
+    public UserDto createUser(@RequestBody @Validated final UserDto userDto) {
+        final SpecialUser specialUser = userMapper.mapToSpecial(userDto);
+        final SpecialUser created = this.userService.addSpecialUser(specialUser);
+        return userMapper.mapToDto(created);
     }
 }

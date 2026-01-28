@@ -1,12 +1,14 @@
 <eui-card [euiHighlighted]="isEditActive">
   <eui-card-header>
     <eui-card-header-title>
-      <eui-icon-svg icon="eui-person-thin" set="eui" size="xs" fillColor="grey-100"></eui-icon-svg>&nbsp;{{cardTitle}}
+      <eui-icon-svg icon="eui-person-thin" set="eui" size="xs" fillColor="grey-100"></eui-icon-svg>
+      &nbsp;{{ 'page.workspace.administration.user-info.title' | translate }}
     </eui-card-header-title>
 
     <eui-card-header-right-content>
       <div class="eui-u-flex" *ngIf="!isEditActive">
         <button
+          euiDisabled
           euiButton
           euiBasicButton
           euiPrimary
@@ -15,7 +17,7 @@
           class="eui-u-mr-s"
           (click)="onToggleEdit()">
           <span euiIcon iconClass="eui-icon eui-icon-pencil"></span>
-          <span euiLabel>Edit</span>
+          <span euiLabel>{{ 'global.actions.edit' | translate }}</span>
         </button>
       </div>
       <div class="eui-u-flex" *ngIf="isEditActive">
@@ -23,15 +25,15 @@
           euiButton
           euiSecondary
           class="eui-u-ml-s"
-          (click)="onToggleEdit()">
-          Cancel
+          (click)="onCancel()">
+          {{ 'global.actions.cancel' | translate }}
         </button>
         <button
           euiButton
           euiPrimary
           class="eui-u-ml-s"
-          (click)="onToggleEdit()">
-          Save
+          (click)="onSave()">
+          {{ 'global.actions.save' | translate }}
         </button>
       </div>
     </eui-card-header-right-content>
@@ -39,71 +41,123 @@
 
   <eui-card-content [style]="!isEditActive ? cardContentStyle : null">
     <form [formGroup]="form">
-      <div class="user-info-controls">
-        <div euiInputGroup>
-          <label euiLabel for="lastName">{{ 'page.workspace.administration.entity-info.lastname' | translate }}</label>
-          <input
-            [readonly]="!isEditActive"
-            formControlName="lastName"
-            placeholder="{{ 'page.workspace.administration.entity-info.lastname' | translate }}"
-          />
-        </div>
-        <div euiInputGroup>
-          <label euiLabel for="firstName">{{ 'page.workspace.administration.entity-info.firstname' | translate }}</label>
-          <input
-            [readonly]="!isEditActive"
-            formControlName="firstName"
-            placeholder="{{ 'page.workspace.administration.entity-info.firstname' | translate }}"
-          />
-        </div>
-        <div euiInputGroup>
-          <label euiLabel for="email">{{ 'page.workspace.administration.user-info.email' | translate }}</label>
-          <input
-            [readonly]="!isEditActive"
-            formControlName="email"
-            placeholder="{{ 'page.workspace.administration.user-info.email' | translate }}"
-          />
-        </div>
-        <div euiInputGroup>
-          <label euiLabel for="login">{{ 'page.workspace.administration.entity-info.login' | translate }}</label>
-          <input
-            [readonly]="!isEditActive"
-            formControlName="login"
-            placeholder="{{ 'page.workspace.administration.entity-info.login' | translate }}"
-          />
-        </div>
-      </div>
       <div class="row">
+        <div class="col-10">
+          <div class="row">
+            <div class="col-11">
+              <div class="user-info-controls">
+                <div euiInputGroup class="mr-10">
+                  <label euiLabel [euiRequired]="isEditActive" for="lastName">{{ 'page.workspace.administration.entity-info.lastname' | translate }}</label>
+                  <input
+                    euiInputText
+                    [readonly]="!isEditActive"
+                    formControlName="lastName"
+                    placeholder="{{ 'page.workspace.administration.entity-info.lastname' | translate }}"
+                  />
+                </div>
+                <div euiInputGroup class="mr-10">
+                  <label euiLabel [euiRequired]="isEditActive" for="firstName">{{ 'page.workspace.administration.entity-info.firstname' | translate }}</label>
+                  <input
+                    euiInputText
+                    [readonly]="!isEditActive"
+                    formControlName="firstName"
+                    placeholder="{{ 'page.workspace.administration.entity-info.firstname' | translate }}"
+                  />
+                </div>
+                <div euiInputGroup class="mr-10">
+                  <label euiLabel [euiRequired]="isEditActive" for="email">{{ 'page.workspace.administration.user-info.email' | translate }}</label>
+                  <input
+                    euiInputText
+                    [readonly]="!isEditActive"
+                    formControlName="email"
+                    placeholder="{{ 'page.workspace.administration.user-info.email' | translate }}"
+                  />
+                </div>
+                <div euiInputGroup>
+                  <label euiLabel [euiRequired]="isEditActive" for="login">{{ 'page.workspace.administration.entity-info.login' | translate }}</label>
+                  <input
+                    euiInputText
+                    [readonly]="!isEditActive"
+                    formControlName="login"
+                    placeholder="{{ 'page.workspace.administration.entity-info.login' | translate }}"
+                  />
+                </div>
+              </div>
+            </div>
 
-        <label euiLabel for="entities">
-          <eui-icon-svg class="u-move-down-5" iconUrl="assets/icons/group-svgrepo-ofl.svg"></eui-icon-svg>
-          &nbsp;{{ 'page.workspace.administration.user-info.user-entities-label' | translate}}</label>
-        <label euiSublabel for="entities">
-          {{ 'page.workspace.administration.user-info.user-entities-sublabel' | translate}}
-        </label>
-        <div class="col-2">
-          <table class="eui-u-mt-m"
-                 euiTable
-                 asyncTable
-                 euiTableResponsive
-                 formControlName="entities"
-                 [rows]="selectedUser?.entities"
+          </div>
+          <div class="row">
+            <div class="col-5">
+              <label euiLabel for="entities">
+                <eui-icon-svg class="u-move-down-5" iconUrl="assets/icons/group-svgrepo-ofl.svg"></eui-icon-svg>
+                &nbsp;{{ 'page.workspace.administration.user-info.user-entities-label' | translate}}</label>
+              <label euiSublabel for="entities">
+                {{ 'page.workspace.administration.user-info.user-entities-sublabel' | translate}}
+              </label>
+            </div>
+            <div class="col-1"></div>
+            <div class="col-5">
+              <app-searchbox *ngIf="isEditActive"
+                             (searchInitiation)="searchEntities($event)"
+                             (searchTermChange)="searchEntities($event)"
+                placeholder="{{ 'page.workspace.administration.search-entities' | translate }}"
+              ></app-searchbox>
+            </div>
+          </div>
+          <div class="row">
+        <div class="col-5">
+          <select #userEntitiesSelect
+                  multiple
+                  formControlName="entities"
+                  class="entities-select"
           >
-            <ng-template euiTemplate="header">
-              <tr class="ng-star-inserted">
-                <th>Entity</th>
-              </tr>
-            </ng-template>
-            <ng-template let-row euiTemplate="body">
-              <tr class="entity">
-                <td>{{ row.name }}</td>
-              </tr>
-            </ng-template>
-          </table>
+            <option *ngFor="let entity of selectedUser?.entities" [value]="entity.name">
+              {{ entity.name }}
+            </option>
+          </select>
         </div>
-        <div class="col-10"></div>
+        <ng-container *ngIf="isEditActive">
+          <div class="col-1">
+            <div class="eui-u-flex eui-u-flex-column eui-u-flex-justify-content-center eui-u-flex-align-items-center">
+              <button euiButton
+                      euiPrimary
+                      (click)="addEntityToUser()"
+                      class="mb-10"
+              >
+                <span euiIcon iconClass="eui-icon eui-icon-angle-left"></span>
+              </button>
+              <button euiButton
+                      euiPrimary
+                      (click)="removeEntityFromUser()">
+                <span euiIcon iconClass="eui-icon eui-icon-angle-right"></span>
+              </button>
+            </div>
+          </div>
+          <div class="col-5">
+            <select #availableEntitiesSelect
+                    multiple
+                    class="entities-select"
+            >
+              <option *ngFor="let entity of availableEntities" [ngValue]="entity">
+                {{ entity.name }}
+              </option>
+            </select>
+          </div>
+        </ng-container>
+      </div>
+        </div>
+        <div class="col-2">
+          <div euiInputGroup formGroupName="rolesGroup"
+               [ngStyle]="{'display': adminService.hasAnyRole(['ADMIN', 'SUPPORT']) ? 'block' : 'none'}">
+            <label euiLabel>{{ 'page.workspace.administration.user-info.application-roles' | translate }}</label>
+            <div *ngFor="let role of APPLICATION_ROLES" class="eui-u-mb-s">
+              <input euiInputCheckBox [id]="'role-checkbox-' + role" [formControlName]="role" [disabled]="!isEditActive"/>
+              <label euiLabel [for]="'role-checkbox-' + role">{{role | titlecase}}</label>
+            </div>
+          </div>
+
+        </div>
       </div>
     </form>
   </eui-card-content>
-
 </eui-card>

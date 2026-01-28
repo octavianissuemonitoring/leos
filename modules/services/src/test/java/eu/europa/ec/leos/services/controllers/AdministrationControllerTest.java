@@ -3,6 +3,8 @@ package eu.europa.ec.leos.services.controllers;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.europa.ec.leos.integration.UsersProvider;
 import eu.europa.ec.leos.integration.dto.EntityDTO;
+import eu.europa.ec.leos.integration.dto.UserDTO;
+import eu.europa.ec.leos.integration.rest.RestPageImpl;
 import eu.europa.ec.leos.model.user.Entity;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.rest.handlers.ExceptionType;
@@ -16,13 +18,18 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.mockito.junit.MockitoJUnitRunner;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -143,5 +150,150 @@ public class AdministrationControllerTest {
                         .contentType("application/json"))
                 .andExpect(status().isForbidden())
                 .andExpect(content().string(objectMapper.writeValueAsString(exceptionResponse)));
+    }
+
+    @Test
+    public void GIVEN_user_is_support_AND_search_term_empty_AND_page_size_10_WHEN_getUsers_THEN_userClient_invoked() throws Exception {
+        User user = new User(1L, "user", "User",
+                Collections.singletonList(new Entity("1", "Entity", "Entity")), // user's default entity
+                "a@b.com",
+                Collections.singletonList("SUPPORT"));
+        when(securityContext.getUser()).thenReturn(user);
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+
+        Page<UserDTO> response = new RestPageImpl<>(Collections.singletonList(
+                new UserDTO("login",null, null, null, null, null, null, null, null, null)));
+
+        when(usersClient.searchSpecialUsers(eq(""), captor.capture())).thenReturn(response);
+
+        mockMvc.perform(get("/secured/administration/users")
+                        .param("query", "")
+                        .param("page", "0")
+                        .param("size", "10")
+                        .param("sort", "login,desc"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(objectMapper.writeValueAsString(response)));
+        assertEquals(0, captor.getValue().getPageNumber());
+        assertEquals(10, captor.getValue().getPageSize());
+        assertEquals(Sort.Direction.DESC, captor.getValue().getSort().getOrderFor("login").getDirection());
+    }
+
+    @Test
+    public void GIVEN_user_is_support_WHEN_addUser_THEN_userClient_invoked() throws Exception {
+        User user = new User(1L, "user", "User",
+                Collections.singletonList(new Entity("1", "Entity", "Entity")), // user's default entity
+                "a@b.com",
+                Collections.singletonList("SUPPORT"));
+        when(securityContext.getUser()).thenReturn(user);
+
+        List<EntityDTO> entitiesForDto = Arrays.asList(
+                new EntityDTO("1", "Entity", "Entity"));
+
+        UserDTO dto = new UserDTO("login",null, null, null, null, null, null, null, entitiesForDto, null);
+
+        when(usersClient.addSpecialUser(dto)).thenReturn(dto);
+
+        mockMvc.perform(post("/secured/administration/users")
+                        .content(objectMapper.writeValueAsString(dto))
+                        .contentType("application/json"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(objectMapper.writeValueAsString(dto)));
+
+        verify(usersClient, times(0)).getEntitiesForUser(any());
+    }
+
+    @Test
+    public void GIVEN_user_is_user_manager_AND_entity_in_user_entities_WHEN_addUser_THEN_userClient_invoked() throws Exception {
+        User user = new User(1L, "user", "User",
+                Collections.singletonList(new Entity("1", "Entity", "Entity")), // user's default entity
+                "a@b.com",
+                Collections.singletonList("USER_MANAGER"));
+        when(securityContext.getUser()).thenReturn(user);
+
+        List<EntityDTO> entitiesForLoggedInUser = Arrays.asList(
+                new EntityDTO("1", "Entity", "Entity"),
+                new EntityDTO("2", "Entity", "Entity"));
+        when(usersClient.getEntitiesForUser(eq("user"))).thenReturn(entitiesForLoggedInUser);
+
+        List<EntityDTO> entitiesForDto = Arrays.asList(
+                new EntityDTO("1", "Entity", "Entity"));
+
+        UserDTO dto = new UserDTO("login",null, null, null, null, null, null, null, entitiesForDto, null);
+
+        when(usersClient.addSpecialUser(dto)).thenReturn(dto);
+
+        mockMvc.perform(post("/secured/administration/users")
+                        .content(objectMapper.writeValueAsString(dto))
+                        .contentType("application/json"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(objectMapper.writeValueAsString(dto)));
+    }
+
+    @Test
+    public void GIVEN_user_is_user_manager_AND_entity_not_in_user_entities_WHEN_addUser_THEN_forbidden() throws Exception {
+        User user = new User(1L, "user", "User",
+                Collections.singletonList(new Entity("1", "Entity", "Entity")), // user's default entity
+                "a@b.com",
+                Collections.singletonList("USER_MANAGER"));
+        when(securityContext.getUser()).thenReturn(user);
+
+        List<EntityDTO> entitiesForLoggedInUser = Arrays.asList(
+                new EntityDTO("2", "Entity", "Entity"));
+        when(usersClient.getEntitiesForUser(eq("user"))).thenReturn(entitiesForLoggedInUser);
+
+        List<EntityDTO> entitiesForDto = Arrays.asList(
+                new EntityDTO("1", "Entity", "Entity"));
+
+        UserDTO dto = new UserDTO("login",null, null, null, null, null, null, null, entitiesForDto, null);
+
+        mockMvc.perform(post("/secured/administration/users")
+                        .content(objectMapper.writeValueAsString(dto))
+                        .contentType("application/json"))
+                .andExpect(status().isForbidden());
+
+        verify(usersClient, times(0)).addSpecialUser(any());
+    }
+
+    @Test
+    public void GIVEN_dto_contains_roles_AND_user_is_support_WHEN_addUser_THEN_userClient_invoked() throws Exception {
+        User user = new User(1L, "user", "User",
+                Collections.singletonList(new Entity("1", "Entity", "Entity")), // user's default entity
+                "a@b.com",
+                Collections.singletonList("SUPPORT"));
+        when(securityContext.getUser()).thenReturn(user);
+
+        List<String> roles = Arrays.asList("ADMIN", "USER_MANAGER", "SUPPORT", "TEMPLATE_MANAGER");
+
+        UserDTO dto = new UserDTO("login",null, null, null, null, null, roles, null, null, null);
+
+        when(usersClient.addSpecialUser(dto)).thenReturn(dto);
+
+        mockMvc.perform(post("/secured/administration/users")
+                        .content(objectMapper.writeValueAsString(dto))
+                        .contentType("application/json"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(objectMapper.writeValueAsString(dto)));
+
+        verify(usersClient, times(0)).getEntitiesForUser(any());
+    }
+
+    @Test
+    public void GIVEN_dto_contains_roles_AND_user_is_user_manager_WHEN_addUser_THEN_forbidden() throws Exception {
+        User user = new User(1L, "user", "User",
+                Collections.singletonList(new Entity("1", "Entity", "Entity")), // user's default entity
+                "a@b.com",
+                Collections.singletonList("USER_MANAGER"));
+        when(securityContext.getUser()).thenReturn(user);
+
+        List<String> roles = Arrays.asList("ADMIN", "USER_MANAGER", "SUPPORT", "TEMPLATE_MANAGER");
+
+        UserDTO dto = new UserDTO("login",null, null, null, null, null, roles, null, null, null);
+
+        mockMvc.perform(post("/secured/administration/users")
+                        .content(objectMapper.writeValueAsString(dto))
+                        .contentType("application/json"))
+                .andExpect(status().isForbidden());
+
+        verify(usersClient, times(0)).addSpecialUser(any());
     }
 }

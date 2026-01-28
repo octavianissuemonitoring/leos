@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output, ViewChild} from '@angular/core';
+import {Component, EventEmitter, Input, Output} from '@angular/core';
 import {Entity, User} from "@/shared";
 import {EuiPaginationEvent} from "@eui/components/eui-paginator";
 import {EuiButtonModule} from "@eui/components/eui-button";
@@ -7,7 +7,8 @@ import {TranslateModule, TranslateService} from "@ngx-translate/core";
 import {AdministrationService} from "@/shared/services/administration.service";
 import {CommonModule} from "@angular/common";
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
-import {EuiDialogComponent, EuiDialogConfig, EuiDialogService} from "@eui/components/eui-dialog";
+import {LeosDialogService} from "@/shared/services/leos-dialog.service";
+import {validate} from "@/shared/utils/form.utils";
 
 @Component({
   selector: 'app-entity-info',
@@ -23,8 +24,6 @@ import {EuiDialogComponent, EuiDialogConfig, EuiDialogService} from "@eui/compon
   styleUrl: './entity-info.component.scss'
 })
 export class EntityInfoComponent {
-
-  @ViewChild('dialog') dialog: EuiDialogComponent;
 
   @Output() onEntityAdded = new EventEmitter<Entity>();
 
@@ -67,7 +66,7 @@ export class EntityInfoComponent {
 
   constructor(private adminService: AdministrationService,
               private fb: FormBuilder,
-              private dialogService: EuiDialogService,
+              private dialogService: LeosDialogService,
               private translateService: TranslateService) {
     this.entityForm = this.fb.group({
       name: ['', [Validators.required, Validators.pattern(/\S+/)]]
@@ -83,8 +82,7 @@ export class EntityInfoComponent {
   }
 
   protected editSaveEntity() {
-    this.entityForm.updateValueAndValidity();
-    if (this.editing && this.entityForm.valid) {
+    if (validate(this.entityForm, this.dialogService)) {
       this.editing = false;
       if (this.entityForm.valid) {
         this.selectedEntity = this.entityForm.value;
@@ -92,21 +90,13 @@ export class EntityInfoComponent {
           next: (entity: Entity) => {
             this.selectedEntity = entity;
             this.onEntityAdded.emit(entity);
-            const config = new EuiDialogConfig({
-              title: this.translateService.instant('page.workspace.administration.entity-info.entity-create-success-title'),
-              content: this.translateService.instant('page.workspace.administration.entity-info.entity-create-success-content', {entityName: this.selectedEntity.name}),
-              typeClass: 'success',
-            });
-            this.dialogService.openDialog(config);
+            this.dialogService.showSuccess(
+              'page.workspace.administration.entity-info.entity-create-success-title',
+              this.translateService.instant('page.workspace.administration.entity-info.entity-create-success-content', {entityName: this.selectedEntity.name}));
           },
           error: (error) => {
-
-            const config = new EuiDialogConfig({
-              title: this.translateService.instant('page.workspace.administration.entity-info.entity-create-error-title'),
-              content: this.translateService.instant(error.error.messageKey),
-              typeClass: 'danger',
-            });
-            this.dialogService.openDialog(config);
+            this.dialogService.showError(              'page.workspace.administration.entity-info.entity-create-error-title',
+              error.error?.messageKey ?? error.message ?? this.translateService.instant('global.actions.unknown-error'));
           }
         });
       }
