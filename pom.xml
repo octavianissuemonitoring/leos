@@ -252,6 +252,8 @@
                 <groupId>org.springframework.data</groupId>
                 <artifactId>spring-data-commons</artifactId>
                 <version>1.7.3.RELEASE</version>
+                <scope>compile</scope>
+                <type>jar</type>
             </dependency>
             <dependency>
                 <groupId>org.springframework.security</groupId>
