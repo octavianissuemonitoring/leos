@@ -250,10 +250,8 @@
             </dependency>
             <dependency>
                 <groupId>org.springframework.data</groupId>
-                <artifactId>spring-data-releasetrain</artifactId>
-                <version>${spring-data.version}</version>
-                <scope>import</scope>
-                <type>pom</type>
+                <artifactId>spring-data-commons</artifactId>
+                <version>1.7.3.RELEASE</version>
             </dependency>
             <dependency>
                 <groupId>org.springframework.security</groupId>
@@ -291,6 +289,11 @@
                 <artifactId>hibernate-entitymanager</artifactId>
                 <version>${hibernate-orm.version}</version>
                 <scope>runtime</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.data</groupId>
+                <artifactId>spring-data-commons</artifactId>
+                <scope>compile</scope>
             </dependency>
             <dependency>
                 <groupId>org.jboss.logging</groupId>
