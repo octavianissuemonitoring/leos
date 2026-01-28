@@ -15,9 +15,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.annotation.Secured;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/secured/administration")
@@ -32,14 +34,14 @@ public class AdministrationController {
 
     @RequestMapping("/entities")
     @Secured({"ADMIN", "SUPPORT", "USER_MANAGER"}) // TODO: This currently has no effect - to be configured
-    public List<Object> getEntities() throws ForbiddenException {
+    public List<EntityDTO> getEntities() throws ForbiddenException {
         final User user = checkUser(ROLES_ALLOWED);
         return usersClient.getEntitiesForUser(user.getLogin());
     }
 
     @RequestMapping("/entities/{entityId}/users")
     @Secured({"ADMIN", "SUPPORT", "USER_MANAGER"})  // TODO: This currently has no effect - to be configured
-    public List<Object> getUsersForEntity(@PathVariable String entityId) throws ForbiddenException {
+    public List<UserDTO> getUsersForEntity(@PathVariable String entityId) throws ForbiddenException {
         checkUser(ROLES_ALLOWED);
         return usersClient.getUsersForEntity(entityId);
     }
@@ -71,18 +73,42 @@ public class AdministrationController {
     @Secured({"ADMIN", "SUPPORT", "USER_MANAGER"})  // TODO: This currently has no effect - to be configured
     public Page<UserDTO> getUsers(@RequestParam final String query,
                                   // TODO: Replace custom pagination params with Spring Pageable
-                                  @RequestParam(required = false) Integer page,
-                                  @RequestParam(required = false) Integer size,
-                                  @RequestParam String sort
+                                  @RequestParam(required = false) final Integer page,
+                                  @RequestParam(required = false) final Integer size,
+                                  @RequestParam final String sort
                                   ) throws ForbiddenException {
 
-        Pageable pageable = PaginationHelper.preparePaginationObject(page, size, sort);
-
-        final User user = checkUser(ROLES_ALLOWED);
+        checkUser(ROLES_ALLOWED);
+        final Pageable pageable = PaginationHelper.preparePaginationObject(page, size, sort);
         return usersClient.searchSpecialUsers(query, pageable);
     }
 
-    private User checkUser(Set<String> rolesAllowed) throws ForbiddenException {
+    @PostMapping("/users")
+    @Secured({"ADMIN", "SUPPORT", "USER_MANAGER"})  // TODO: This currently has no effect - to be configured
+    public UserDTO addUser(@RequestBody @Validated final UserDTO dto) throws ForbiddenException {
+        final User user = checkUser(ROLES_ALLOWED);
+        final Collection<EntityDTO> entitiesInDto = dto.getEntities();
+        final boolean adminOrSupport = user.getRoles().stream().anyMatch(ADMIN_AND_SUPPORT::contains);
+        if (!adminOrSupport) {
+            if (dto.getRoles() != null && !dto.getRoles().isEmpty()) {
+                throw new ForbiddenException("User " + user.getLogin() + " is not allowed to assign roles");
+            }
+            if(entitiesInDto != null && !entitiesInDto.isEmpty()) {
+                final Set<String> allowedEntities = usersClient
+                        .getEntitiesForUser(user.getLogin()).stream()
+                        .map(EntityDTO::getId)
+                        .collect(Collectors.toSet());
+                for (EntityDTO e : entitiesInDto) {
+                    if (!allowedEntities.contains(e.getId())) {
+                        throw new ForbiddenException("User " + user.getLogin() + " is not allowed to manage entity " + e.getId());
+                    }
+                }
+            }
+        }
+        return usersClient.addSpecialUser(dto);
+    }
+
+    private User checkUser(final Set<String> rolesAllowed) throws ForbiddenException {
         final User user = securityContext.getUser();
         final boolean allowed = user.getRoles().stream().anyMatch(rolesAllowed::contains);
         if (!allowed) {

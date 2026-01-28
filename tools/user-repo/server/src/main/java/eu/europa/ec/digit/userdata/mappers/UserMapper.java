@@ -1,20 +1,36 @@
 package eu.europa.ec.digit.userdata.mappers;
 
-import org.mapstruct.Mapper;
+import eu.europa.ec.digit.userdata.dto.UserDto;
+import eu.europa.ec.digit.userdata.entities.Role;
+import eu.europa.ec.digit.userdata.entities.SpecialUser;
+import org.mapstruct.*;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = {EntityMapper.class})
 public interface UserMapper {
     Map<String, String> SORT_COLUMN_MAPPING = new HashMap<String, String>(){{
         this.put("login", "USER_LOGIN");
         this.put("lastName", "USER_LASTNAME");
         this.put("firstName", "USER_FIRSTNAME");
         this.put("email", "USER_EMAIL");
+        this.put("dateCreated", "DATE_CREATED");
         this.put("USER_LOGIN", "USER_LOGIN");
         this.put("USER_LASTNAME", "USER_LASTNAME");
         this.put("USER_FIRSTNAME", "USER_FIRSTNAME");
         this.put("USER_EMAIL", "USER_EMAIL");
+        this.put("DATE_CREATED", "DATE_CREATED");
     }};
+
+    @Mapping(target = "perId", constant = "0L")
+    @Mapping(target = "roleEntities", source = "roles", qualifiedByName = "mapRole")
+    @Mapping(target = "roles", ignore = true)
+    SpecialUser mapToSpecial(UserDto dto);
+
+    UserDto mapToDto(SpecialUser entity);
+
+    @Named("mapRole")
+    default Role mapRole(String role) {
+        return new Role(role, role);
+    }
 }

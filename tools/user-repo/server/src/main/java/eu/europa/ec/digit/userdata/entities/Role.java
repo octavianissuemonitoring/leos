@@ -13,6 +13,11 @@
  */
 package eu.europa.ec.digit.userdata.entities;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Id;
@@ -20,6 +25,10 @@ import javax.persistence.Table;
 
 @Entity
 @Table(name = "LEOS_ROLE")
+@EqualsAndHashCode(of = {"role"})
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class Role {
     
     @Id
@@ -29,19 +38,4 @@ public class Role {
     @Column(name = "ROLE_DESC", nullable = false, insertable = false, updatable = false)
     private String roleDesc;
 
-    public Role() {
-    }
-
-    public Role(String role, String roleDesc) {
-        this.role = role;
-        this.roleDesc = roleDesc;
-    }
-
-    public String getRole() {
-        return role;
-    }
-
-    public String getRoleDesc() {
-        return roleDesc;
-    }
 }

@@ -2,11 +2,11 @@
   <div class="row">
     <div class="col-10">
       <app-searchbox
-        placeholder="{{ 'page.workspace.administration.search-entities' | translate }}"
+        placeholder="{{ 'page.workspace.administration.search-users' | translate }}"
         class="filter-container"
         (searchInitiation)="search($event, 0)">
         <eui-label beforeSearchInput class="eui-u-mt-s eui-u-mb-xs eui-u-font-xl eui-u-font-bold">
-          {{ 'page.workspace.administration.groups' | translate }}
+          {{ 'page.workspace.administration.users' | translate }}
         </eui-label>
         <button afterSearchInput euiButton euiPrimary (click)="addUser()">
           {{ 'page.workspace.administration.add-user' | translate }}
@@ -30,7 +30,7 @@
               <th sortable [sortOn]="'firstName'" >{{ 'page.workspace.administration.entity-info.firstname' | translate }}</th>
               <th sortable [sortOn]="'lastName'">{{ 'page.workspace.administration.entity-info.lastname' | translate }}</th>
               <th sortable [sortOn]="'login'">{{ 'page.workspace.administration.entity-info.login' | translate }}</th>
-              <th>{{ 'page.workspace.administration.entity-info.creationdate' | translate }}</th>
+              <th sortable [sortOn]="'dateCreated'">{{ 'page.workspace.administration.entity-info.creationdate' | translate }}</th>
               <th>{{ 'page.collection.collaborators.table.td-actions' | translate }}</th>
             </tr>
           </ng-template>
@@ -39,7 +39,7 @@
               <td><a (click)="onUserSelect(row)">{{ row.firstName }}</a></td>
               <td><a (click)="onUserSelect(row)">{{ row.lastName }}</a></td>
               <td><a (click)="onUserSelect(row)">{{ row.login }}</a></td>
-              <td><a (click)="onUserSelect(row)">{{ row.creationDate }}</a></td>
+              <td><a (click)="onUserSelect(row)">{{ row.dateCreated | date }}</a></td>
               <td><a><eui-icon-svg icon="eui-delete" fillColor="danger-100"></eui-icon-svg></a></td>
             </tr>
           </ng-template>
@@ -49,16 +49,19 @@
     <div class="row">
       <div class="col-8">
         <eui-paginator
-          #usersPaginator
           [pageSize]="pageSize"
           [page]="page"
           [length]="totalElements"
           [hasPageNumberNavigation]="true"
           [nbPageNumberNavigation]="5"
-          (pageChange)="onPageChange($event)"><!---->
+          (pageChange)="onPageChange($event)">
         </eui-paginator>
       </div>
     </div>
   </div>
-  <app-user-info [ngStyle]="{display: selectedUser ? 'block' : 'none', 'margin-top': '10px'}" class="margin-top-10" [selectedUser]="selectedUser" ></app-user-info>
+  <app-user-info
+    [ngStyle]="{display: selectedUser ? 'block' : 'none', 'margin-top': '10px'}"
+    class="margin-top-10" [selectedUser]="selectedUser"
+    (userEditComplete)="onUserEditComplete($event)"
+  ></app-user-info>
 </div>

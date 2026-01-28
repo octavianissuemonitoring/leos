@@ -73,6 +73,10 @@ class UsersClientImpl implements UsersProvider {
     @Value("#{integrationProperties['leos.user.repository.searchSpecial.uri']}")
     private String searchSpecialUsersUri;
 
+    @Value("#{integrationProperties['leos.user.repository.createUpdateUser.uri']}")
+    private String createUpdateUserUri;
+
+
     @Autowired
     private RestOperations restTemplate;
     
@@ -179,28 +183,28 @@ class UsersClientImpl implements UsersProvider {
     }
 
     @Override
-    public List<Object> getEntitiesForUser(String userId) {
+    public List<EntityDTO> getEntitiesForUser(String userId) {
         final String uri = repositoryUrl + entitiesForUserUri;
         final Map<String, Object> params = Collections.singletonMap("userId", userId);
         final UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(uri).uriVariables(params);
 
         try {
             return restTemplate.exchange(builder.toUriString(), HttpMethod.GET, null,
-                    new ParameterizedTypeReference<List<Object>>() {}).getBody();
+                    new ParameterizedTypeReference<List<EntityDTO>>() {}).getBody();
         } catch (RestClientException e) {
             throw new RuntimeException("Unable to get entities for user" + userId + ". Failed calling: " + uri, e);
         }
     }
 
     @Override
-    public List<Object> getUsersForEntity(String entityId) {
+    public List<UserDTO> getUsersForEntity(String entityId) {
         final String uri = repositoryUrl + usersForEntityUri;
         final Map<String, Object> params = Collections.singletonMap("entityId", entityId);
         final UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(uri).uriVariables(params);
 
         try {
             return restTemplate.exchange(builder.toUriString(), HttpMethod.GET, null,
-                    new ParameterizedTypeReference<List<Object>>() {}).getBody();
+                    new ParameterizedTypeReference<List<UserDTO>>() {}).getBody();
         } catch (RestClientException e) {
             throw new RuntimeException("Unable to get users for entity" + entityId + ". Failed calling: " + uri, e);
         }
@@ -212,7 +216,7 @@ class UsersClientImpl implements UsersProvider {
         try {
             return restTemplate.postForObject(uri, entity, EntityDTO.class);
         } catch (RestClientException e) {
-            throw new RuntimeException("Unable to create entity with name" + entity.getName() + ". Failed calling: " + uri, e);
+            throw new RuntimeException("Unable to create entity with name " + entity.getName() + ". Failed calling: " + uri, e);
         }
     }
 
@@ -238,5 +242,24 @@ class UsersClientImpl implements UsersProvider {
         }
     }
 
+    @Override
+    public UserDTO addSpecialUser(final UserDTO userDTO) {
+        final String uri = repositoryUrl + createUpdateUserUri;
+        try {
+            return restTemplate.postForObject(uri, userDTO, UserDTO.class);
+        } catch (RestClientException e) {
+            throw new RuntimeException("Unable to create user with login " + userDTO.getLogin() + ". Failed calling: " + uri, e);
+        }
+    }
+
+    @Override
+    public void updateSpecialUser(final UserDTO userDTO) {
+        final String uri = repositoryUrl + createUpdateUserUri;
+        try {
+            restTemplate.put(uri, userDTO);
+        } catch (RestClientException e) {
+            throw new RuntimeException("Unable to update user with login " + userDTO.getLogin() + ". Failed calling: " + uri, e);
+        }
+    }
 
 }

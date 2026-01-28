@@ -41,7 +41,7 @@ public class EntityServiceTest {
         assertEquals("test", created.getName());
 
         Long currSeqVal = jdbcTemplate.queryForObject("select LEOS_SPECIAL_ENTITY_SEQ.CURRVAL FROM DUAL", Long.class);
-        assertEquals(currSeqVal, created.getId());
+        assertEquals(String.valueOf(currSeqVal), created.getId());
 
         Optional<SpecialEntity> fromRepo = specialEntityRepository.findById(created.getId());
         assertTrue(fromRepo.isPresent());
@@ -67,7 +67,7 @@ public class EntityServiceTest {
     @Rollback
     public void GIVEN_id_set_AND_name_unique_WHEN_createEntity_THEN_entityCreated() {
         SpecialEntity entity = new SpecialEntity();
-        entity.setId(123L);
+        entity.setId("123");
         entity.setName("test");
         assertThrows("page.workspace.administration.entity-info.invalid-request",
                 IllegalArgumentException.class,

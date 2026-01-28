@@ -91,8 +91,8 @@ public class ApplicationTests {
     public void test_insertSpecialEntity() {
         long initialCount = specialEntityRepository.count();
 
-        SpecialEntity entity1 = new SpecialEntity(520L, "DIGIT-EDIT", null, "DIGIT-EDIT");
-        SpecialEntity entity2 = new SpecialEntity(521L, "DGT-EDIT", null, "DGT-EDIT");
+        SpecialEntity entity1 = new SpecialEntity("520", "DIGIT-EDIT", null, "DIGIT-EDIT");
+        SpecialEntity entity2 = new SpecialEntity("521", "DGT-EDIT", null, "DGT-EDIT");
 
         specialEntityRepository.save(entity1);
         specialEntityRepository.save(entity2);

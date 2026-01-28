@@ -35,11 +35,15 @@ public interface UsersProvider extends SecurityUserProvider {
 
     List<UserJSON> searchUsersByJobTitle(String jobTitle);
 
-    List<Object> getEntitiesForUser(String userId);
+    List<EntityDTO> getEntitiesForUser(String userId);
 
-    List<Object> getUsersForEntity(String entityId);
+    List<UserDTO> getUsersForEntity(String entityId);
 
     EntityDTO createEntity(Entity entity);
 
     Page<UserDTO> searchSpecialUsers(String searchKey, Pageable pageable);
+
+    UserDTO addSpecialUser(UserDTO userDTO);
+
+    void updateSpecialUser(UserDTO userDTO);
 }

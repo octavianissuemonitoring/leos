@@ -11,8 +11,7 @@ import java.util.Map;
 @Mapper(componentModel = "spring")
 public interface PageMapper {
     /**
-     * Maps a given {@link Pageable} object to a new {@link Pageable} object with custom column mapping
-     * and default sort column considerations.
+     * Maps a given {@link Pageable} object to a new {@link Pageable} object with custom column mapping.
      *
      * @param pageable the original {@link Pageable} object containing pagination and sort information;
      *                 could be null, in which case default pagination is applied.
@@ -25,8 +24,8 @@ public interface PageMapper {
     default Pageable map(@Nullable final Pageable pageable,
                          @Nullable final Map<String, String> columnMapping,
                          @Nullable final String defaultSortColumn) {
-        final int page = pageable != null ? pageable.getPageNumber() : 0;
-        final int size = pageable != null ? pageable.getPageSize() : Integer.MAX_VALUE;
+        final int page = pageable != null && pageable.isPaged() ? pageable.getPageNumber() : 0;
+        final int size = pageable != null && pageable.isPaged() ? pageable.getPageSize() : Integer.MAX_VALUE;
 
         final PageRequest mappedPageable;
         if (pageable != null && pageable.getSort().isSorted()) {
