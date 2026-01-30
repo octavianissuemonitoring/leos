@@ -24,6 +24,7 @@
                    euiTable
                    euiTableResponsive
                    [rows]="paginatedEntities"
+                   [loading]="loading"
             >
               <ng-template euiTemplate="header">
                 <tr class="ng-star-inserted entity">
@@ -52,7 +53,7 @@
               <eui-paginator
                 [pageSize]="pageSize"
                 [page]="page"
-                [length]="this.paginatedEntities?.length"
+                [length]="this.entities?.length"
                 [hasPageNumberNavigation]="true"
                 [nbPageNumberNavigation]="5"
                 (pageChange)="onPageChange($event)">

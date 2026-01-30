@@ -17,5 +17,12 @@ public class UserRepoExceptionResponse {
     }
 
     private String message;
+    private String messageKey;
     private ExceptionType type;
+
+    public UserRepoExceptionResponse(String message, ExceptionType type) {
+        this.message = message;
+        this.messageKey = message;
+        this.type = type;
+    }
 }

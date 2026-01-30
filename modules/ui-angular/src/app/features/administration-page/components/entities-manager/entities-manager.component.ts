@@ -29,14 +29,7 @@ export class EntitiesManagerComponent implements OnInit {
   protected search($event: string) {
     const searchTerm = $event?.toLowerCase().trim();
     this.selectedEntity = null;
-    if (!searchTerm) {
-      this.paginatedEntities = this.entities;
-    } else {
-      const filteredEntities = this.entities.filter(entity =>
-        entity.name?.toLowerCase().includes(searchTerm)
-      );
-      this.paginatedEntities = filteredEntities;
-    }
+    this.loadEntities(searchTerm);
   }
 
 
@@ -60,12 +53,12 @@ export class EntitiesManagerComponent implements OnInit {
     this.selectedEntity = {name: undefined, id: undefined, organizationName: undefined};
   }
 
-  protected loadEntities() {
+  protected loadEntities(searchTerm: string = '') {
+    this.loading = true;
     this.adminService.getUserEntities().subscribe(entities => {
-      this.entities = entities;
-      // TODO: Replace assignment of paginatiedEntities to enable pagination
-      // this.paginatedEntities = entities.slice(this.pageStart, this.pageSize);
-      this.paginatedEntities = entities;
+      this.loading = false;
+      this.entities = entities.filter(entity => entity.name?.toLowerCase().includes(searchTerm));
+      this.updatePagination();
     });
   }
 

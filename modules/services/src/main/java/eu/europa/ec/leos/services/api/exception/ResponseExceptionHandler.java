@@ -1,5 +1,7 @@
 package eu.europa.ec.leos.services.api.exception;
 
+import eu.europa.ec.leos.rest.handlers.ExceptionResponse;
+import eu.europa.ec.leos.rest.handlers.RestTemplateResponseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -32,6 +34,14 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         }
         return new ResponseEntity<>(new ExceptionResponse(ex.getErrorCode().toString(), ex.getMessageKey(), ex.getType()),
                 ex.getHttpStatus());
+    }
+
+    @ExceptionHandler(RestTemplateResponseException.class)
+    public ResponseEntity<ExceptionResponse> handleException(RestTemplateResponseException ex) {
+        if (Arrays.stream(ex.getStackTrace()).findFirst().isPresent()) {
+            LOG.error("Unexpected error occurred :" + Arrays.stream(ex.getStackTrace()).findFirst().get(), ex);
+        }
+        return new ResponseEntity<>(ex.getResponse(), ex.getStatus());
     }
 
 }

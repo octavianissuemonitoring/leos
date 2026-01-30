@@ -86,6 +86,13 @@
             </div>
 
           </div>
+          <div *ngIf="isEditActive" class="row">
+            <div class="col-11">
+              <eui-alert isCloseable>
+                {{'page.workspace.administration.user-info.entity-adding-hint' | translate }}
+              </eui-alert>
+            </div>
+          </div>
           <div class="row">
             <div class="col-5">
               <label euiLabel for="entities">
@@ -97,54 +104,62 @@
             </div>
             <div class="col-1"></div>
             <div class="col-5">
-              <app-searchbox *ngIf="isEditActive"
-                             (searchInitiation)="searchEntities($event)"
-                             (searchTermChange)="searchEntities($event)"
-                placeholder="{{ 'page.workspace.administration.search-entities' | translate }}"
-              ></app-searchbox>
+              <div class="mt-15">
+                <app-searchbox *ngIf="isEditActive"
+                               (searchInitiation)="searchEntities($event)"
+                               (searchTermChange)="searchEntities($event)"
+                  placeholder="{{ 'page.workspace.administration.search-entities' | translate }}"
+                ></app-searchbox>
+              </div>
             </div>
           </div>
           <div class="row">
-        <div class="col-5">
-          <select #userEntitiesSelect
-                  multiple
-                  formControlName="entities"
-                  class="entities-select"
-          >
-            <option *ngFor="let entity of selectedUser?.entities" [value]="entity.name">
-              {{ entity.name }}
-            </option>
-          </select>
-        </div>
-        <ng-container *ngIf="isEditActive">
-          <div class="col-1">
-            <div class="eui-u-flex eui-u-flex-column eui-u-flex-justify-content-center eui-u-flex-align-items-center">
-              <button euiButton
-                      euiPrimary
-                      (click)="addEntityToUser()"
-                      class="mb-10"
+            <div class="col-5">
+              <select #userEntitiesSelect
+                      multiple
+                      formControlName="entities"
+                      class="entities-select"
               >
-                <span euiIcon iconClass="eui-icon eui-icon-angle-left"></span>
-              </button>
-              <button euiButton
-                      euiPrimary
-                      (click)="removeEntityFromUser()">
-                <span euiIcon iconClass="eui-icon eui-icon-angle-right"></span>
-              </button>
+                <option *ngIf="isEditActive && (!selectedUser.entities || selectedUser.entities.length == 0)" disabled>
+                  {{ 'page.workspace.administration.user-info.entity-adding-placeholder' | translate }}
+                </option>
+                <option *ngFor="let entity of selectedUser?.entities" [value]="entity.name">
+                  {{ entity.name }}
+                </option>
+              </select>
             </div>
+            <ng-container *ngIf="isEditActive">
+              <div class="col-1">
+                <div class="eui-u-flex eui-u-flex-column eui-u-flex-justify-content-center eui-u-flex-align-items-center">
+                  <button euiButton
+                          euiPrimary
+                          (click)="addEntityToUser()"
+                          class="mb-10"
+                          [euiTooltip]="'global.actions.add' | translate"
+                  >
+                    <span euiIcon iconClass="eui-icon eui-icon-angle-left"></span>
+                  </button>
+                  <button euiButton
+                          euiPrimary
+                          (click)="removeEntityFromUser()"
+                          [euiTooltip]="'global.actions.remove' | translate"
+                  >
+                    <span euiIcon iconClass="eui-icon eui-icon-angle-right"></span>
+                  </button>
+                </div>
+              </div>
+              <div class="col-5">
+                <select #availableEntitiesSelect
+                        multiple
+                        class="entities-select"
+                >
+                  <option *ngFor="let entity of availableEntities" [ngValue]="entity">
+                    {{ entity.name }}
+                  </option>
+                </select>
+              </div>
+            </ng-container>
           </div>
-          <div class="col-5">
-            <select #availableEntitiesSelect
-                    multiple
-                    class="entities-select"
-            >
-              <option *ngFor="let entity of availableEntities" [ngValue]="entity">
-                {{ entity.name }}
-              </option>
-            </select>
-          </div>
-        </ng-container>
-      </div>
         </div>
         <div class="col-2">
           <div euiInputGroup formGroupName="rolesGroup"
@@ -155,7 +170,6 @@
               <label euiLabel [for]="'role-checkbox-' + role">{{role | titlecase}}</label>
             </div>
           </div>
-
         </div>
       </div>
     </form>

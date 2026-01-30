@@ -36,7 +36,7 @@ public class RestTemplateResponseErrorHandler implements ResponseErrorHandler {
         }
 
         if (exceptionResponse.isPresent()) {
-            throw new RepositoryException(exceptionResponse.get());
+            throw new RestTemplateResponseException(exceptionResponse.get(), httpResponse.getStatusCode());
         } else {
             if (httpResponse.getStatusCode() == HttpStatus.NOT_FOUND) {
                 throw new IllegalArgumentException("Resource not found");

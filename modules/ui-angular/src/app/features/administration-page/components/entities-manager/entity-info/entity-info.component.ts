@@ -96,7 +96,8 @@ export class EntityInfoComponent {
           },
           error: (error) => {
             this.dialogService.showError(              'page.workspace.administration.entity-info.entity-create-error-title',
-              error.error?.messageKey ?? error.message ?? this.translateService.instant('global.actions.unknown-error'));
+              error.error?.messageKey ?? error.message ?? this.translateService.instant('global.actions.unknown-error'),
+              true);
           }
         });
       }
