@@ -4,7 +4,6 @@ import eu.europa.ec.digit.userdata.entities.SpecialUser;
 import eu.europa.ec.digit.userdata.entities.User;
 import eu.europa.ec.digit.userdata.mappers.PageMapper;
 import eu.europa.ec.digit.userdata.mappers.UserMapper;
-import eu.europa.ec.digit.userdata.repositories.EntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialUserRepository;
 import eu.europa.ec.digit.userdata.repositories.UserRepository;
@@ -16,10 +15,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -75,7 +72,7 @@ public class UserService {
     public SpecialUser addSpecialUser(@NonNull final SpecialUser user) {
         final User existing = userRepository.findByLogin(user.getLogin());
         if (existing != null) {
-            throw new IllegalArgumentException("User with login " + user.getLogin() + " already exists");
+            throw new IllegalArgumentException("page.workspace.administration.user-info.user-login-conflict");
         }
         if (user.getEntities() != null) {
             user.getEntities().forEach(e -> {

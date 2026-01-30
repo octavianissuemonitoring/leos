@@ -12,5 +12,6 @@ import lombok.Setter;
 public class ExceptionResponse {
 
     private String message;
+    private String messageKey;
     private ExceptionType type;
 }

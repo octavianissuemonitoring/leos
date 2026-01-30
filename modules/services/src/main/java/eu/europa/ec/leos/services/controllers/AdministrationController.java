@@ -6,7 +6,6 @@ import eu.europa.ec.leos.integration.dto.UserDTO;
 import eu.europa.ec.leos.integration.rest.PaginationHelper;
 import eu.europa.ec.leos.model.user.Entity;
 import eu.europa.ec.leos.model.user.User;
-import eu.europa.ec.leos.rest.handlers.RepositoryException;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.api.exception.EntityManagementException;
 import eu.europa.ec.leos.services.api.exception.ForbiddenException;
@@ -62,11 +61,7 @@ public class AdministrationController {
             name = usersEntity.getName() + '.' + requestEntity.getName();
         }
         final Entity entity = new Entity(null, name, usersEntity.getName());
-        try {
-            return usersClient.createEntity(entity);
-        } catch (RepositoryException e) {
-            throw new EntityManagementException(e.getResponse().getMessage());
-        }
+        return usersClient.createEntity(entity);
     }
 
     @GetMapping("/users")
