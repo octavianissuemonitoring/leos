@@ -6,36 +6,7 @@
     </eui-card-header-title>
 
     <eui-card-header-right-content>
-      <div class="eui-u-flex" *ngIf="!isEditActive">
-        <button
-          euiDisabled
-          euiButton
-          euiBasicButton
-          euiPrimary
-          euiOutline
-          euiTooltip="{{ 'page.workspace.administration.user-info.edit-user-tooltip' | translate }}"
-          class="eui-u-mr-s"
-          (click)="onToggleEdit()">
-          <span euiIcon iconClass="eui-icon eui-icon-pencil"></span>
-          <span euiLabel>{{ 'global.actions.edit' | translate }}</span>
-        </button>
-      </div>
-      <div class="eui-u-flex" *ngIf="isEditActive">
-        <button
-          euiButton
-          euiSecondary
-          class="eui-u-ml-s"
-          (click)="onCancel()">
-          {{ 'global.actions.cancel' | translate }}
-        </button>
-        <button
-          euiButton
-          euiPrimary
-          class="eui-u-ml-s"
-          (click)="onSave()">
-          {{ 'global.actions.save' | translate }}
-        </button>
-      </div>
+      <ng-container *ngTemplateOutlet="actionButtons"></ng-container>
     </eui-card-header-right-content>
   </eui-card-header>
 
@@ -115,7 +86,7 @@
           </div>
           <div class="row">
             <div class="col-5">
-              <select #userEntitiesSelect
+              <select *ngIf="isEditActive" #userEntitiesSelect
                       multiple
                       formControlName="entities"
                       class="entities-select"
@@ -127,6 +98,22 @@
                   {{ entity.name }}
                 </option>
               </select>
+              <table *ngIf="!isEditActive" class="eui-u-mt-m"
+                     euiTable
+                     euiTableResponsive
+                     [rows]="selectedUser.entities"
+              >
+                <ng-template euiTemplate="header">
+                  <tr class="ng-star-inserted entity">
+                    <th>{{ 'page.collection.collaborators.table.td-entity' | translate }}</th>
+                  </tr>
+                </ng-template>
+                <ng-template let-row euiTemplate="body">
+                  <tr class="entity" >
+                    <td>{{ row.name }}</td>
+                  </tr>
+                </ng-template>
+              </table>
             </div>
             <ng-container *ngIf="isEditActive">
               <div class="col-1">
@@ -174,4 +161,42 @@
       </div>
     </form>
   </eui-card-content>
+  <eui-card-footer>
+    <eui-card-footer-action-buttons>
+      <ng-container *ngTemplateOutlet="actionButtons"></ng-container>
+    </eui-card-footer-action-buttons>
+  </eui-card-footer>
 </eui-card>
+
+<ng-template #actionButtons>
+  <div class="eui-u-flex" *ngIf="!isEditActive">
+    <button
+      euiDisabled
+      euiButton
+      euiBasicButton
+      euiPrimary
+      euiOutline
+      euiTooltip="{{ 'page.workspace.administration.user-info.edit-user-tooltip' | translate }}"
+      class="eui-u-mr-s"
+      (click)="onToggleEdit()">
+      <span euiIcon iconClass="eui-icon eui-icon-pencil"></span>
+      <span euiLabel>{{ 'global.actions.edit' | translate }}</span>
+    </button>
+  </div>
+  <div class="eui-u-flex" *ngIf="isEditActive">
+    <button
+      euiButton
+      euiSecondary
+      class="eui-u-ml-s"
+      (click)="onCancel()">
+      {{ 'global.actions.cancel' | translate }}
+    </button>
+    <button
+      euiButton
+      euiPrimary
+      class="eui-u-ml-s"
+      (click)="onSave()">
+      {{ 'global.actions.save' | translate }}
+    </button>
+  </div>
+</ng-template>
