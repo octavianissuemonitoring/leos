@@ -16,5 +16,11 @@ public class EntityDTO implements Serializable {
     private String id;
     private String name;
     private String organizationName;
+    private String parentId;
 
+    public EntityDTO(String id, String name, String organizationName) {
+        this.id = id;
+        this.name = name;
+        this.organizationName = organizationName;
+    }
 }

@@ -183,9 +183,11 @@ class UsersClientImpl implements UsersProvider {
     }
 
     @Override
-    public List<EntityDTO> getEntitiesForUser(String userId) {
+    public List<EntityDTO> getEntitiesForUser(String userId, String connectedEntityId) {
         final String uri = repositoryUrl + entitiesForUserUri;
-        final Map<String, Object> params = Collections.singletonMap("userId", userId);
+        final Map<String, Object> params = new HashMap<>();
+        params.put("userId", userId);
+        params.put("connectedEntityId", connectedEntityId);
         final UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(uri).uriVariables(params);
 
         try {

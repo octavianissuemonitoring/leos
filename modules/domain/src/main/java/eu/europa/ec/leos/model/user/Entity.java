@@ -29,5 +29,11 @@ public class Entity implements Serializable {
     private String id;
     private String name;
     private String organizationName;
+    private String parentId;
 
+    public Entity(String id, String name, String organizationName) {
+        this.id = id;
+        this.name = name;
+        this.organizationName = organizationName;
+    }
 }

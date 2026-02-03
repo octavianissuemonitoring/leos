@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output} from '@angular/core';
+import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
 import {Entity, User} from "@/shared";
 import {EuiPaginationEvent} from "@eui/components/eui-paginator";
 import {EuiButtonModule} from "@eui/components/eui-button";
@@ -9,6 +9,7 @@ import {CommonModule} from "@angular/common";
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {LeosDialogService} from "@/shared/services/leos-dialog.service";
 import {validate} from "@/shared/utils/form.utils";
+import {UserService} from "@eui/core";
 
 @Component({
   selector: 'app-entity-info',
@@ -23,7 +24,7 @@ import {validate} from "@/shared/utils/form.utils";
   templateUrl: './entity-info.component.html',
   styleUrl: './entity-info.component.scss'
 })
-export class EntityInfoComponent {
+export class EntityInfoComponent implements OnInit {
 
   @Output() onEntityAdded = new EventEmitter<Entity>();
 
@@ -64,13 +65,22 @@ export class EntityInfoComponent {
   protected loading = false;
   protected editing = false;
 
+  protected currentUser: User;
+
   constructor(private adminService: AdministrationService,
               private fb: FormBuilder,
               private dialogService: LeosDialogService,
-              private translateService: TranslateService) {
+              private translateService: TranslateService,
+              private userService: UserService) {
     this.entityForm = this.fb.group({
-      name: ['', [Validators.required, Validators.pattern(/\S+/)]]
+      name: ['', [Validators.required, Validators.pattern(/^[a-zA-Z0-9_]{1,50}$/)]]
     });
+  }
+
+  ngOnInit(): void {
+      this.userService.getState().subscribe(state => {
+        this.currentUser = state as unknown as User;
+      })
   }
 
   public onPageChange(e: EuiPaginationEvent): void {
@@ -82,7 +92,9 @@ export class EntityInfoComponent {
   }
 
   protected editSaveEntity() {
-    if (validate(this.entityForm, this.dialogService)) {
+    if (!this.editing) {
+      this.editing = true;
+    } else if (validate(this.entityForm, this.dialogService)) {
       this.editing = false;
       if (this.entityForm.valid) {
         this.selectedEntity = this.entityForm.value;
@@ -92,10 +104,11 @@ export class EntityInfoComponent {
             this.onEntityAdded.emit(entity);
             this.dialogService.showSuccess(
               'page.workspace.administration.entity-info.entity-create-success-title',
-              this.translateService.instant('page.workspace.administration.entity-info.entity-create-success-content', {entityName: this.selectedEntity.name}));
+              'page.workspace.administration.entity-info.entity-create-success-content',
+              {entityName: this.selectedEntity.name});
           },
           error: (error) => {
-            this.dialogService.showError(              'page.workspace.administration.entity-info.entity-create-error-title',
+            this.dialogService.showError('page.workspace.administration.entity-info.entity-create-error-title',
               error.error?.messageKey ?? error.message ?? this.translateService.instant('global.actions.unknown-error'),
               true);
           }

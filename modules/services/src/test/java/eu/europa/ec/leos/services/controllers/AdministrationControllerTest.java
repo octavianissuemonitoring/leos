@@ -199,7 +199,7 @@ public class AdministrationControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(objectMapper.writeValueAsString(dto)));
 
-        verify(usersClient, times(0)).getEntitiesForUser(any());
+        verify(usersClient, times(0)).getEntitiesForUser(any(), any());
     }
 
     @Test
@@ -213,7 +213,7 @@ public class AdministrationControllerTest {
         List<EntityDTO> entitiesForLoggedInUser = Arrays.asList(
                 new EntityDTO("1", "Entity", "Entity"),
                 new EntityDTO("2", "Entity", "Entity"));
-        when(usersClient.getEntitiesForUser(eq("user"))).thenReturn(entitiesForLoggedInUser);
+        when(usersClient.getEntitiesForUser(eq("user"), eq("1"))).thenReturn(entitiesForLoggedInUser);
 
         List<EntityDTO> entitiesForDto = Arrays.asList(
                 new EntityDTO("1", "Entity", "Entity"));
@@ -239,7 +239,7 @@ public class AdministrationControllerTest {
 
         List<EntityDTO> entitiesForLoggedInUser = Arrays.asList(
                 new EntityDTO("2", "Entity", "Entity"));
-        when(usersClient.getEntitiesForUser(eq("user"))).thenReturn(entitiesForLoggedInUser);
+        when(usersClient.getEntitiesForUser(eq("user"), eq("1"))).thenReturn(entitiesForLoggedInUser);
 
         List<EntityDTO> entitiesForDto = Arrays.asList(
                 new EntityDTO("1", "Entity", "Entity"));
@@ -274,7 +274,7 @@ public class AdministrationControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(objectMapper.writeValueAsString(dto)));
 
-        verify(usersClient, times(0)).getEntitiesForUser(any());
+        verify(usersClient, times(0)).getEntitiesForUser(any(), eq("1"));
     }
 
     @Test

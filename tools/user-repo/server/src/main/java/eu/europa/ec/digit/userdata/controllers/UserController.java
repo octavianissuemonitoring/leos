@@ -14,7 +14,6 @@
 package eu.europa.ec.digit.userdata.controllers;
 
 import eu.europa.ec.digit.userdata.dto.UserDto;
-import eu.europa.ec.digit.userdata.entities.Entity;
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import eu.europa.ec.digit.userdata.entities.SpecialUser;
 import eu.europa.ec.digit.userdata.entities.User;
@@ -23,6 +22,7 @@ import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialUserRepository;
 import eu.europa.ec.digit.userdata.repositories.UserRepository;
 import eu.europa.ec.digit.userdata.request.SpecialEntityRequest;
+import eu.europa.ec.digit.userdata.services.EntityService;
 import eu.europa.ec.digit.userdata.services.UserService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -34,10 +34,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Random;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestController
@@ -52,6 +49,7 @@ public class UserController {
     private final SpecialEntityRepository specialEntityRepository;
     private final SpecialUserRepository specialUserRepository;
     private final UserService userService;
+    private final EntityService entityService;
     private final UserMapper userMapper;
 
     @GetMapping
@@ -112,17 +110,10 @@ public class UserController {
 
     @GetMapping("/{userId}/entities")
     @Transactional(readOnly = true)
-    public Collection<SpecialEntity> getAllEntitiesForUser(@PathVariable String userId) {
-        User user = getUser(userId);
-        final Set<String> roleSet = new HashSet<>(user.getRoles());
-        if (roleSet.contains("ADMIN") || roleSet.contains("SUPPORT")) {
-            return specialEntityRepository.findAll();
-        } else if (roleSet.contains("USER_MANAGER")) {
-            List<String> userEntityIds = user.getEntities().stream().map(Entity::getId).collect(Collectors.toList());
-            return specialEntityRepository.findAllFullPathEntities(userEntityIds).collect(Collectors.toSet());
-        } else {
-            throw new IllegalStateException("User " + userId + " is not allowed to access entities");
-        }
+    public Collection<SpecialEntity> getAllEntitiesForUser(@PathVariable final String userId,
+                                                           @RequestParam final String connectedEntityId) {
+        final User user = getUser(userId);
+        return entityService.getManagedEntities(user, connectedEntityId);
     }
 
     @GetMapping("/special")

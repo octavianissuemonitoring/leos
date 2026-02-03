@@ -33,9 +33,20 @@ public class AdministrationController {
 
     @RequestMapping("/entities")
     @Secured({"ADMIN", "SUPPORT", "USER_MANAGER"}) // TODO: This currently has no effect - to be configured
-    public List<EntityDTO> getEntities() throws ForbiddenException {
+    public List<EntityDTO> getEntities() throws ForbiddenException, EntityManagementException {
         final User user = checkUser(ROLES_ALLOWED);
-        return usersClient.getEntitiesForUser(user.getLogin());
+        final boolean adminOrSupport = user.getRoles().stream().anyMatch(ADMIN_AND_SUPPORT::contains);
+        final String defaultEntityId;
+        if (adminOrSupport) {
+            defaultEntityId = null; // fetch all entities
+        } else {
+            final Entity defaultEntity = user.getDefaultEntity();
+            if (defaultEntity == null) {
+                throw new EntityManagementException("User " + user.getLogin() + " has no default entity", HttpStatus.PRECONDITION_FAILED);
+            }
+            defaultEntityId = user.getDefaultEntity().getId();
+        }
+        return usersClient.getEntitiesForUser(user.getLogin(), defaultEntityId);
     }
 
     @RequestMapping("/entities/{entityId}/users")
@@ -60,7 +71,7 @@ public class AdministrationController {
             }
             name = usersEntity.getName() + '.' + requestEntity.getName();
         }
-        final Entity entity = new Entity(null, name, usersEntity.getName());
+        final Entity entity = new Entity(null, name, usersEntity.getName(), usersEntity.getId());
         return usersClient.createEntity(entity);
     }
 
@@ -89,8 +100,12 @@ public class AdministrationController {
                 throw new ForbiddenException("User " + user.getLogin() + " is not allowed to assign roles");
             }
             if(entitiesInDto != null && !entitiesInDto.isEmpty()) {
+                final Entity defaultEntity = user.getDefaultEntity();
+                if (defaultEntity == null) {
+                    throw new ForbiddenException("User " + user.getLogin() + " has no default entity");
+                }
                 final Set<String> allowedEntities = usersClient
-                        .getEntitiesForUser(user.getLogin()).stream()
+                        .getEntitiesForUser(user.getLogin(), defaultEntity.getId()).stream()
                         .map(EntityDTO::getId)
                         .collect(Collectors.toSet());
                 for (EntityDTO e : entitiesInDto) {

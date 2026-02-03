@@ -13,13 +13,12 @@
  */
 package eu.europa.ec.digit.userdata.repositories;
 
-import eu.europa.ec.digit.userdata.entities.Entity;
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 public interface SpecialEntityRepository extends JpaRepository<SpecialEntity, String> {
@@ -39,4 +38,20 @@ public interface SpecialEntityRepository extends JpaRepository<SpecialEntity, St
                     +        " FROM ANCESTORS ORDER BY ENTITY_ORG_NAME, ENTITY_NAME ", nativeQuery = true)
     Stream<SpecialEntity> findAllFullPathEntities(List<String> entitiesIds);
 
+    @Query(value =
+            "WITH descendants (ENTITY_ID, ENTITY_NAME, ENTITY_PARENT_ID, ENTITY_ORG_NAME, DEPTH)" +
+                    " AS (SELECT ENTITY_ID, ENTITY_NAME, ENTITY_PARENT_ID, ENTITY_ORG_NAME, 0"
+                    + "     FROM LEOS_SPECIAL_ENTITY"
+                    + "     WHERE ENTITY_ID = :entityId"
+                    + "  UNION ALL"
+                    + "    SELECT c.ENTITY_ID, c.ENTITY_NAME, c.ENTITY_PARENT_ID, c.ENTITY_ORG_NAME, d.DEPTH + 1"
+                    + "     FROM LEOS_SPECIAL_ENTITY c"
+                    + "     JOIN descendants d ON c.ENTITY_PARENT_ID = d.ENTITY_ID"
+                    + "     WHERE d.DEPTH < 50 "  // H2 safety guard
+                    + " )"
+                    + " SELECT ENTITY_ID, ENTITY_NAME, ENTITY_PARENT_ID, ENTITY_ORG_NAME"
+                    + " FROM descendants"
+                    + " WHERE DEPTH > 0",
+            nativeQuery = true)
+    Stream<SpecialEntity> findDescendants(@Param("entityId") String entityId);
 }

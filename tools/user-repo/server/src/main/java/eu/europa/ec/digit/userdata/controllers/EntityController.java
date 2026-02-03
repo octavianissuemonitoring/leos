@@ -44,7 +44,7 @@ public class EntityController {
     @Transactional(readOnly = true)
     public Collection<Entity> getAllFullPathEntitiesForUser(@PathVariable String userId) {
         User user = userService.getUser(userId);
-        return entityService.getEntitiesForUser(user);
+        return entityService.getAllFullPathEntitiesForUser(user);
     }
 
     @GetMapping("/{entityId}/entityusers")

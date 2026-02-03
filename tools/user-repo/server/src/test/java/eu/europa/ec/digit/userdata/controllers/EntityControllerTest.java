@@ -73,7 +73,7 @@ class EntityControllerTest {
         User user = new User();
         List<Entity> entities = Arrays.asList(new Entity(), new Entity());
         when(userService.getUser(anyString())).thenReturn(user);
-        when(entityService.getEntitiesForUser(any(User.class))).thenReturn(entities);
+        when(entityService.getAllFullPathEntitiesForUser(any(User.class))).thenReturn(entities);
 
         mockMvc.perform(get("/entities/userId123"))
                 .andExpect(status().isOk())
