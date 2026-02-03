@@ -64,5 +64,8 @@
     </div>
   </div>
 
-  <app-entity-info [selectedEntity]="selectedEntity" (onEntityAdded)="loadEntities()"></app-entity-info>
+  <app-entity-info [ngStyle]="{display: selectedEntity ? 'block' : 'none', 'margin-top': '10px'}"
+                   [selectedEntity]="selectedEntity"
+                   (onEntityAdded)="loadEntities()">
+  </app-entity-info>
 </div>

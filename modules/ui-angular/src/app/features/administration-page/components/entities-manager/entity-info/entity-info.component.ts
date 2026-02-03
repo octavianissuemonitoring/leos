@@ -67,6 +67,8 @@ export class EntityInfoComponent implements OnInit {
 
   protected currentUser: User;
 
+  public cardContentStyle = 'height: 22rem';
+
   constructor(private adminService: AdministrationService,
               private fb: FormBuilder,
               private dialogService: LeosDialogService,
@@ -91,7 +93,7 @@ export class EntityInfoComponent implements OnInit {
     );
   }
 
-  protected editSaveEntity() {
+  protected onSave() {
     if (!this.editing) {
       this.editing = true;
     } else if (validate(this.entityForm, this.dialogService)) {
@@ -108,7 +110,8 @@ export class EntityInfoComponent implements OnInit {
               {entityName: this.selectedEntity.name});
           },
           error: (error) => {
-            this.dialogService.showError('page.workspace.administration.entity-info.entity-create-error-title',
+            this.dialogService.showError(
+              'page.workspace.administration.entity-info.entity-create-error-title',
               error.error?.messageKey ?? error.message ?? this.translateService.instant('global.actions.unknown-error'),
               true);
           }
@@ -120,5 +123,16 @@ export class EntityInfoComponent implements OnInit {
   protected cancelEdit() {
     this.editing = false;
     this.selectedEntity = undefined;
+  }
+
+  public onToggleEdit(): void {
+    this.editing = !this.editing;
+    // if(this.editing) {
+    //   this.loadEntities();
+    // }
+  }
+
+  onCancel() {
+    this.editing = false;
   }
 }
