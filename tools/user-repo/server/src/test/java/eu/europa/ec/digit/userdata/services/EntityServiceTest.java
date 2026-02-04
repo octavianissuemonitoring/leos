@@ -2,22 +2,19 @@ package eu.europa.ec.digit.userdata.services;
 
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
-@RunWith(SpringRunner.class)
 @SpringBootTest
 @ActiveProfiles("test")
 public class EntityServiceTest {
@@ -51,27 +48,27 @@ public class EntityServiceTest {
     @Test
     @Transactional
     @Rollback
-    public void GIVEN_id_NOT_set_AND_name_NOT_unique_WHEN_createEntity_THEN_entityCreated() {
+    public void GIVEN_id_NOT_set_AND_name_NOT_unique_WHEN_createEntity_THEN_IllegalArgumentException() {
         List<SpecialEntity> page = specialEntityRepository.findAll();
-        SpecialEntity any = page.iterator().next();
+        SpecialEntity any = page.getFirst();
 
         SpecialEntity entity = new SpecialEntity();
         entity.setName(any.getName());
-        assertThrows("page.workspace.administration.entity-info.entity-name-conflict",
-                IllegalArgumentException.class,
-                () -> entityService.createEntity(entity));
+        assertThrows(IllegalArgumentException.class,
+                () -> entityService.createEntity(entity),
+                "page.workspace.administration.entity-info.entity-name-conflict");
     }
 
     @Test
     @Transactional
     @Rollback
-    public void GIVEN_id_set_AND_name_unique_WHEN_createEntity_THEN_entityCreated() {
+    public void GIVEN_id_set_AND_name_unique_WHEN_createEntity_THEN_IllegalArgumentException() {
         SpecialEntity entity = new SpecialEntity();
         entity.setId("123");
         entity.setName("test");
-        assertThrows("page.workspace.administration.entity-info.invalid-request",
-                IllegalArgumentException.class,
-                () -> entityService.createEntity(entity));
+        assertThrows(IllegalArgumentException.class,
+                () -> entityService.createEntity(entity),
+                "page.workspace.administration.entity-info.invalid-request");
     }
 
 }

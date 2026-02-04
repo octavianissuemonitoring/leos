@@ -19,14 +19,14 @@ import eu.europa.ec.digit.userdata.entities.User;
 import eu.europa.ec.digit.userdata.repositories.EntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
 import eu.europa.ec.digit.userdata.repositories.UserRepository;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
@@ -35,13 +35,13 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 @SpringBootTest
 @ActiveProfiles("test")
-public class ApplicationTests {
+class ApplicationTests {
 
     private static Logger LOG = LoggerFactory.getLogger(ApplicationTests.class);
 
@@ -55,14 +55,14 @@ public class ApplicationTests {
 
     @Test
     @Transactional(readOnly = true)
-    public void test_findUsersByKey() {
+    void test_findUsersByKey() {
         Stream<User> users = userRepository.findUsersByKey("doe");
         users.forEach(user -> LOG.debug(user.getLogin()));
     }
 
     @Test
     @Transactional(readOnly = true)
-    public void test_findBylogin() {
+    void test_findBylogin() {
         User user = userRepository.findByLogin("jane");
         assertNotNull(user);
         assertEquals(user.getLogin(), "jane");
@@ -73,16 +73,16 @@ public class ApplicationTests {
 
     @Test
     @Transactional(readOnly = true)
-    public void test_findAllOrganizations() {
+    void test_findAllOrganizations() {
         Stream<String> organizations = entityRepository.findAllOrganizations();
         assertEquals(24, organizations.count()); // unique dgs and cabinets from data-h2.sql
     }
 
     @Test
     @Transactional(readOnly = true)
-    public void test_findAllFullPathEntities() {
+    void test_findAllFullPathEntities() {
         Stream<Entity> entities = entityRepository
-                .findAllFullPathEntities(Arrays.asList("4", "8"));
+                .findAllFullPathEntitiesH2(Arrays.asList("4", "8"));
         List<Entity> test = entities.collect(Collectors.toList());
         assertEquals(test.size(), 8);
     }
@@ -91,8 +91,8 @@ public class ApplicationTests {
     public void test_insertSpecialEntity() {
         long initialCount = specialEntityRepository.count();
 
-        SpecialEntity entity1 = new SpecialEntity("520", "DIGIT-EDIT", null, "DIGIT-EDIT");
-        SpecialEntity entity2 = new SpecialEntity("521", "DGT-EDIT", null, "DGT-EDIT");
+        SpecialEntity entity1 = new SpecialEntity(null, "DIGIT-EDIT", null, "DIGIT-EDIT");
+        SpecialEntity entity2 = new SpecialEntity(null, "DGT-EDIT", null, "DGT-EDIT");
 
         specialEntityRepository.save(entity1);
         specialEntityRepository.save(entity2);
@@ -103,7 +103,7 @@ public class ApplicationTests {
 
     @Test
     @Transactional(readOnly = true)
-    public void test_findAllSpecialEntity() {
+    void test_findAllSpecialEntity() {
         Iterable<SpecialEntity> organizations = specialEntityRepository.findAll();
         // 37 Special entities from data-h2.sql
         assertEquals(37, StreamSupport.stream(organizations.spliterator(), false).count());

@@ -14,21 +14,20 @@
 package eu.europa.ec.digit.userdata.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.*;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import javax.persistence.Column;
-import javax.persistence.Id;
-import javax.persistence.Table;
-
-@javax.persistence.Entity
+@jakarta.persistence.Entity
 @Table(name = "LEOS_ENTITY")
+@Data
 @EqualsAndHashCode(of = { "id" })
 @AllArgsConstructor
 @NoArgsConstructor
-@Getter
 public class Entity {
 
     @Id
@@ -39,10 +38,9 @@ public class Entity {
     private String name;
 
     @JsonIgnore
-    @Column(name = "ENTITY_PARENT_ID", nullable = true, insertable = false, updatable = false)
+    @Column(name = "ENTITY_PARENT_ID", insertable = false, updatable = false)
     private String parentId;
 
     @Column(name = "ENTITY_ORG_NAME", nullable = false, insertable = false, updatable = false)
     private String organizationName;
-
 }

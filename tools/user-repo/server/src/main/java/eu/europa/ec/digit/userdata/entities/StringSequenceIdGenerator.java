@@ -1,31 +1,43 @@
 package eu.europa.ec.digit.userdata.entities;
 
 
-import org.hibernate.HibernateException;
-import org.hibernate.MappingException;
 import org.hibernate.engine.spi.SharedSessionContractImplementor;
-import org.hibernate.id.enhanced.SequenceStyleGenerator;
-import org.hibernate.service.ServiceRegistry;
-import org.hibernate.type.LongType;
-import org.hibernate.type.Type;
+import org.hibernate.generator.*;
 
-import java.io.Serializable;
-import java.util.Properties;
+import java.lang.reflect.Member;
+import java.util.EnumSet;
 
 /**
  * A custom Hibernate Identifier Generator needed to adapt Sequence ID generation for a String ID as is the case
  * for SpecialEntity in particular.
  */
-@SuppressWarnings("unused")
-public class StringSequenceIdGenerator extends SequenceStyleGenerator {
+class StringSequenceIdGenerator implements BeforeExecutionGenerator, AnnotationBasedGenerator<StringSequenceId> {
+
+    private static final String STATEMENT = "SELECT %s.nextval";
+
+    private String sequenceName;
+
     @Override
-    public Serializable generate(SharedSessionContractImplementor sharedSessionContractImplementor, Object o) throws HibernateException {
-        Serializable generatedValue = super.generate(sharedSessionContractImplementor, o);
-        return String.valueOf(generatedValue);
+    public void initialize(StringSequenceId annotation, Member member, GeneratorCreationContext context) {
+        this.sequenceName = annotation.sequence();
     }
 
     @Override
-    public void configure(Type type, Properties params, ServiceRegistry serviceRegistry) throws MappingException {
-        super.configure(LongType.INSTANCE, params, serviceRegistry);
+    public Object generate(
+            final SharedSessionContractImplementor session,
+            final Object owner,
+            final Object currentValue,
+            final EventType eventType) {
+
+        final Long sequenceId = session
+                .createNativeQuery(STATEMENT.formatted(sequenceName), Long.class)
+                .getSingleResult();
+
+        return String.valueOf(sequenceId);
+    }
+
+    @Override
+    public EnumSet<EventType> getEventTypes() {
+        return EventTypeSets.INSERT_ONLY;
     }
 }

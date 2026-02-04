@@ -5,8 +5,8 @@ import eu.europa.ec.digit.userdata.dto.validationgroup.Update;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Null;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Null;
 import java.util.Date;
 import java.util.List;
 

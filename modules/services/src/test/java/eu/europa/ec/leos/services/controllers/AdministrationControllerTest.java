@@ -11,14 +11,13 @@ import eu.europa.ec.leos.rest.handlers.ExceptionResponse;
 import eu.europa.ec.leos.rest.handlers.ExceptionType;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.api.exception.ResponseExceptionHandler;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.test.context.ContextConfiguration;
@@ -31,13 +30,12 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import static org.mockito.Mockito.*;
-import static org.junit.Assert.*;
 
-@RunWith(MockitoJUnitRunner.class)
 @ContextConfiguration(locations = {
         "classpath:test-servicesContext.xml"
 })
@@ -53,7 +51,7 @@ public class AdministrationControllerTest {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    @Before
+    @BeforeEach
     public void setup() {
         MockitoAnnotations.initMocks(this);
         mockMvc = MockMvcBuilders
@@ -161,8 +159,9 @@ public class AdministrationControllerTest {
         when(securityContext.getUser()).thenReturn(user);
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
 
-        Page<UserDTO> response = new RestPageImpl<>(Collections.singletonList(
-                new UserDTO("login",null, null, null, null, null, null, null, null, null)));
+        UserDTO returnedUser = new UserDTO("login", null, null, null, null, null, null, null, null, null);
+
+        Page<UserDTO> response = new RestPageImpl<>(Collections.singletonList(returnedUser), PageRequest.of(0, 10), 1);
 
         when(usersClient.searchSpecialUsers(eq(""), captor.capture())).thenReturn(response);
 

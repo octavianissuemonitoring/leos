@@ -18,16 +18,15 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.GenericGenerator;
-import org.hibernate.annotations.Parameter;
 
-import javax.persistence.Column;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import jakarta.persistence.Column;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+import java.io.Serial;
 import java.io.Serializable;
 
-@javax.persistence.Entity
+@jakarta.persistence.Entity
 @Table(name = "LEOS_SPECIAL_ENTITY")
 @AllArgsConstructor
 @NoArgsConstructor
@@ -35,21 +34,11 @@ import java.io.Serializable;
 @Data
 public class SpecialEntity implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = -8839395581283283812L;
 
     @Id
-    @GeneratedValue(generator = "entity_id_generator")
-    // Custom ID generator because of String ID. See StringSequenceIdGenerator for details.
-    @GenericGenerator(
-            name = "entity_id_generator",
-            strategy = "eu.europa.ec.digit.userdata.entities.StringSequenceIdGenerator",
-            parameters = {
-                    @Parameter(name = "sequence_name", value = "LEOS_SPECIAL_ENTITY_SEQ"),
-                    @Parameter(name = "initial_value", value = "1"),
-                    @Parameter(name = "increment_size", value = "1"),
-                    @Parameter(name = "optimizer", value = "pooled-lo")
-            }
-    )
+    @StringSequenceId(sequence = "LEOS_SPECIAL_ENTITY_SEQ")
     @Column(name = "ENTITY_ID", nullable = false)
     private String id;
 
@@ -62,5 +51,4 @@ public class SpecialEntity implements Serializable {
 
     @Column(name = "ENTITY_ORG_NAME", nullable = false)
     private String organizationName;
-
 }
