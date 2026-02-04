@@ -38,8 +38,11 @@ eui-card {
   margin-top: 15px;
 }
 
-eui-card-footer-action-buttons {
-  margin-left: auto;
-  margin-right: 0;
-  width: auto
+eui-card-header.readonly {
+  background-color: lightgrey;
+}
+
+eui-card-content.readonly {
+  background-color: lightgrey;
+  height: 22rem
 }

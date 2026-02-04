@@ -3,6 +3,7 @@ package eu.europa.ec.digit.userdata.mappers;
 import eu.europa.ec.digit.userdata.dto.UserDto;
 import eu.europa.ec.digit.userdata.entities.Role;
 import eu.europa.ec.digit.userdata.entities.SpecialUser;
+import eu.europa.ec.digit.userdata.entities.User;
 import org.mapstruct.*;
 
 import java.util.*;
@@ -28,6 +29,8 @@ public interface UserMapper {
     SpecialUser mapToSpecial(UserDto dto);
 
     UserDto mapToDto(SpecialUser entity);
+
+    UserDto mapToDto(User entity);
 
     @Named("mapRole")
     default Role mapRole(String role) {

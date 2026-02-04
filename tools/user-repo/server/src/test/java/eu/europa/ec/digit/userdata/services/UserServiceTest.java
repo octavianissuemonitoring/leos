@@ -5,7 +5,7 @@ package eu.europa.ec.digit.userdata.services;
 import eu.europa.ec.digit.userdata.Application;
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import eu.europa.ec.digit.userdata.entities.SpecialUser;
-import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
+import eu.europa.ec.digit.userdata.entities.User;
 import eu.europa.ec.digit.userdata.repositories.SpecialUserRepository;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -41,14 +41,14 @@ public class UserServiceTest {
 
     @Test
     public void GIVEN_empty_search_term_AND_unpaged_WHEN_searchSpecial_THEN_all_users_returned() {
-        Page<SpecialUser> pageOfUsers = userService.searchSpecial("", Pageable.unpaged());
+        Page<User> pageOfUsers = userService.searchSpecial("", Pageable.unpaged());
         long count = specialUserRepository.count();
         assertEquals(count, pageOfUsers.getNumberOfElements());
     }
 
     @Test
     public void GIVEN_search_term_WHEN_searchSpecial_THEN_filtered_users_returned() {
-        Page<SpecialUser> pageOfUsers = userService.searchSpecial("c3po", Pageable.unpaged());
+        Page<User> pageOfUsers = userService.searchSpecial("c3po", Pageable.unpaged());
         assertEquals(1, pageOfUsers.getNumberOfElements());
     }
 
