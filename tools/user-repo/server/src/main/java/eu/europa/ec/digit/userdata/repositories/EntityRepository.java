@@ -35,5 +35,16 @@ public interface EntityRepository extends JpaRepository<Entity, String> {
             + " SELECT DISTINCT ENTITY_ID, ENTITY_NAME, ENTITY_PARENT_ID, ENTITY_ORG_NAME FROM ANCESTORS ORDER BY ENTITY_ORG_NAME, ENTITY_NAME ", nativeQuery = true)
     Stream<Entity> findAllFullPathEntities(List<String> entitiesIds);
 
+
+    // Bug https://github.com/h2database/h2database/issues/4100
+    @Query(value = "WITH RECURSIVE ANCESTORS(ENTITY_ID, ENTITY_NAME, ENTITY_PARENT_ID, ENTITY_ORG_NAME) AS "
+            + " ( "
+            + " SELECT ENTITY_ID, ENTITY_NAME, ENTITY_PARENT_ID, ENTITY_ORG_NAME FROM LEOS_ENTITY WHERE ENTITY_ID IN (?1) "
+            + " UNION ALL "
+            + " SELECT T2.ENTITY_ID, T2.ENTITY_NAME, T2.ENTITY_PARENT_ID, T2.ENTITY_ORG_NAME FROM ANCESTORS T1 INNER JOIN LEOS_ENTITY T2 ON T1.ENTITY_PARENT_ID = T2.ENTITY_ID"
+            + " ) "
+            + " SELECT DISTINCT ENTITY_ID, ENTITY_NAME, ENTITY_PARENT_ID, ENTITY_ORG_NAME FROM ANCESTORS ORDER BY ENTITY_ORG_NAME, ENTITY_NAME ", nativeQuery = true)
+    Stream<Entity> findAllFullPathEntitiesH2(List<String> entitiesIds);
+
     Optional<Entity> findByName(String name);
 }

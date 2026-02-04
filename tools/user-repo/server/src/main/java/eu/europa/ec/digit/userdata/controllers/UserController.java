@@ -30,8 +30,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -62,7 +62,7 @@ public class UserController {
             @RequestParam(value = "searchReference", required = false) String searchReference) {
         return userRepository
                 .findUsersByKey(searchKey.trim().replace(" ", "%").concat("%"))
-                .limit(MAX_RECORDS).collect(Collectors.toList());
+                .limit(MAX_RECORDS).toList();
     }
 
     @GetMapping( "/{userId}")
@@ -84,7 +84,7 @@ public class UserController {
         SpecialUser specialUser = specialUserRepository.findByLogin(request.getUserId());
         if (specialUser == null) {
             LOG.debug("Special user does not exists, adding to the special user table");
-            User user = getUser(request.getUserId());
+            User user = userRepository.findByLogin(request.getUserId());
             specialUser = new SpecialUser(user.getLogin(), user.getPerId(), user.getLastName(), user.getFirstName(),
                     user.getEmail());
             specialUser = specialUserRepository.save(specialUser);

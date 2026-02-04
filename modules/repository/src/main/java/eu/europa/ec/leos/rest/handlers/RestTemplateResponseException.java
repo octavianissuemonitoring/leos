@@ -1,7 +1,7 @@
 package eu.europa.ec.leos.rest.handlers;
 
 import lombok.Getter;
-import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 
 /**
  * Exception enriched with response details.
@@ -10,9 +10,9 @@ import org.springframework.http.HttpStatus;
 public class RestTemplateResponseException extends IllegalArgumentException {
 
     private final ExceptionResponse response;
-    private final HttpStatus status;
+    private final HttpStatusCode status;
 
-    public RestTemplateResponseException(ExceptionResponse response, HttpStatus status) {
+    public RestTemplateResponseException(ExceptionResponse response, HttpStatusCode status) {
         super(response.getMessage() + "|" + response.getType());
         this.response = response;
         this.status = status;

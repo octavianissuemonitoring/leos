@@ -7,23 +7,21 @@ import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import eu.europa.ec.digit.userdata.entities.SpecialUser;
 import eu.europa.ec.digit.userdata.entities.User;
 import eu.europa.ec.digit.userdata.repositories.SpecialUserRepository;
-import org.junit.BeforeClass;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.junit4.SpringRunner;
 
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
-@RunWith(SpringRunner.class)
+
 @SpringBootTest
 @ActiveProfiles("test")
 public class UserServiceTest {
@@ -34,7 +32,7 @@ public class UserServiceTest {
     @Autowired
     private SpecialUserRepository specialUserRepository;
 
-    @BeforeClass
+    @BeforeAll
     public static void initH2() {
         Application.initH2OracleMode();
     }
@@ -97,19 +95,17 @@ public class UserServiceTest {
 
         SpecialUser specialUser = new SpecialUser("lordvader", 0L, "Darth", "Vader", "vader@deathstar.com",
                 null, entities, null);
-        assertThrows(
-                "Entity with id 9999 does not exist or not a SpecialEntity",
-                IllegalArgumentException.class,
-                () -> userService.addSpecialUser(specialUser));
+        assertThrows(IllegalArgumentException.class,
+                () -> userService.addSpecialUser(specialUser),
+                "Entity with id 9999 does not exist or not a SpecialEntity");
     }
 
     @Test
     @Rollback
     public void GIVEN_user_login_exists_WHEN_addSpecialUser_THEN_exception_thrown() {
         SpecialUser specialUser = new SpecialUser("vader", 0L, "Darth", "Vader", "vader@deathstar.com");
-        assertThrows(
-                "Entity with id 9999 does not exist or not a SpecialEntity",
-                IllegalArgumentException.class,
-                () -> userService.addSpecialUser(specialUser));
+        assertThrows(IllegalArgumentException.class,
+                () -> userService.addSpecialUser(specialUser),
+                "Entity with id 9999 does not exist or not a SpecialEntity");
     }
 }

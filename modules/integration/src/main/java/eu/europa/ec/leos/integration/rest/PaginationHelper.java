@@ -32,11 +32,11 @@ public class PaginationHelper {
             final String[] sortParts = sort.split(",", 2);
             final String sortField = sortParts[0];
             final String sortDirection = sortParts.length > 1 ? sortParts[1] : null;
-            final Sort.Direction direction = Sort.Direction.fromStringOrNull(sortDirection);
-            final Sort _sort = new Sort(direction, sortField);
-            pageable = new PageRequest(page != null ? page : 0, size != null ? size : Integer.MAX_VALUE, _sort);
+            final Sort.Direction direction = Sort.Direction.fromOptionalString(sortDirection).orElse(Sort.Direction.ASC);
+            final Sort _sort = Sort.by(direction, sortField);
+            pageable = PageRequest.of(page != null ? page : 0, size != null ? size : Integer.MAX_VALUE, _sort);
         } else {
-            pageable = new PageRequest(page != null ? page : 0, size != null ? size : Integer.MAX_VALUE);
+            pageable = PageRequest.of(page != null ? page : 0, size != null ? size : Integer.MAX_VALUE);
         }
         return pageable;
     }
@@ -53,7 +53,7 @@ public class PaginationHelper {
         params.put(PAGE, pageable.getPageNumber());
         params.put(PAGE_SIZE, pageable.getPageSize());
         final Iterator<Sort.Order> sortIterator;
-        if (pageable.getSort() != null && (sortIterator = pageable.getSort().iterator()).hasNext()) {
+        if ((sortIterator = pageable.getSort().iterator()).hasNext()) {
             final Sort.Order sort = sortIterator.next();
             params.put(SORT, sort.getProperty());
             params.put(SORT_DIRECTION, sort.getDirection().name().toLowerCase());
