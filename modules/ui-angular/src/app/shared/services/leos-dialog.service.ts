@@ -20,12 +20,10 @@ export class LeosDialogService {
       title: this.translateService.instant(title),
       content: this.translateService.instant(message),
       typeClass: typeClass,
-      close: () => {
-        if(clearGrowl) {
-          this.growlService.clearGrowl();
-        }
-      },
     });
+    if(clearGrowl) {
+      this.growlService.clearGrowl();
+    }
     this.dialogService.openDialog(config);
 
   }

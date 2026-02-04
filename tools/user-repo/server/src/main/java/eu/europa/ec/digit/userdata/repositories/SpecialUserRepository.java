@@ -16,11 +16,11 @@ package eu.europa.ec.digit.userdata.repositories;
 import eu.europa.ec.digit.userdata.entities.SpecialUser;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 
-public interface SpecialUserRepository extends CrudRepository<SpecialUser, Long> {
+public interface SpecialUserRepository extends JpaRepository<SpecialUser, Long> {
 
     /**
      * search for a user given its login

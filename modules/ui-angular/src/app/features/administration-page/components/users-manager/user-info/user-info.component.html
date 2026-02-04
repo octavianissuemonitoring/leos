@@ -1,5 +1,5 @@
 <eui-card [euiHighlighted]="isEditActive">
-  <eui-card-header>
+  <eui-card-header [class]="isEditActive ? '' : 'readonly'">
     <eui-card-header-title>
       <eui-icon-svg icon="eui-person-thin" set="eui" size="xs" fillColor="grey-100"></eui-icon-svg>
       &nbsp;{{ 'page.workspace.administration.user-info.title' | translate }}
@@ -10,7 +10,7 @@
     </eui-card-header-right-content>
   </eui-card-header>
 
-  <eui-card-content [style]="!isEditActive ? cardContentStyle : null">
+  <eui-card-content [class]="isEditActive ? '' : 'readonly'">
     <form [formGroup]="form">
       <div class="row">
         <div class="col-10">

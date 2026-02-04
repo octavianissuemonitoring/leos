@@ -13,12 +13,13 @@
  */
 package eu.europa.ec.digit.userdata.repositories;
 
+import eu.europa.ec.digit.userdata.entities.SpecialUser;
 import eu.europa.ec.digit.userdata.entities.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
 
 import java.util.stream.Stream;
 
@@ -54,4 +55,31 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Stream<User> findUsersByKeyAndOrganization(String key, String organization);
 
     Stream<User> findByEntitiesId(String entityId);
+
+
+    /**
+     * Search for users in the LEOS_USER view, matching the given searchKey on the
+     * USER_LASTNAME, USER_FIRSTNAME, USER_EMAIL, USER_LOGIN columns.
+     * @param searchKey the search term
+     * @param pageable pagination parameters
+     * @return Page of {@link SpecialUser} objects
+     */
+    @Query(value = "SELECT * FROM LEOS_USER " + " WHERE "
+            + " deAccent(USER_LASTNAME || ' ' || USER_FIRSTNAME) LIKE deAccent(:searchKey) "
+            + " OR "
+            + " deAccent(USER_FIRSTNAME || ' ' || USER_LASTNAME) LIKE deAccent(:searchKey) "
+            + " OR "
+            + " deAccent(USER_EMAIL) LIKE deAccent(:searchKey) "
+            + " OR "
+            + " deAccent(USER_LOGIN) LIKE deAccent(:searchKey) ",
+            countQuery =  "SELECT count(*) FROM LEOS_USER " + " WHERE "
+                    + " deAccent(USER_LASTNAME || ' ' || USER_FIRSTNAME) LIKE deAccent(:searchKey) "
+                    + " OR "
+                    + " deAccent(USER_FIRSTNAME || ' ' || USER_LASTNAME) LIKE deAccent(:searchKey) "
+                    + " OR "
+                    + " deAccent(USER_EMAIL) LIKE deAccent(:searchKey) "
+                    + " OR "
+                    + " deAccent(USER_LOGIN) LIKE deAccent(:searchKey) ",
+            nativeQuery = true)
+    Page<User> findByKeyPaginated(@Param("searchKey") String searchKey, Pageable pageable);
 }

@@ -47,19 +47,19 @@ public class UserService {
     }
 
     /**
-     * Search special users by the passed search key. The key match criteria is firstName OR lastName OR email OR login.
+     * Search users by the passed search key. The key match criteria is firstName OR lastName OR email OR login.
      * @param searchKey the search key. Could be null - then all users are returned (paginated).
      * @param pageable pagination parameters. Could be null - then default sorting is applied and page size is Integer.MAX_VALUE
      *                 The first sorting field is considered only (if any).
      *                 Both class field and column name are supported.
      * @return a {@link Page} of {@link SpecialUser} objects.
      */
-    public Page<SpecialUser> searchSpecial(@Nullable final String searchKey, @Nullable final Pageable pageable) {
+    public Page<User> searchSpecial(@Nullable final String searchKey, @Nullable final Pageable pageable) {
         final Pageable mappedPageable = pageMapper.map(pageable, UserMapper.SORT_COLUMN_MAPPING, DEFAULT_SORT_COLUMN);
         final String term = StringUtils.isBlank(searchKey)
                 ? "%"
                 : searchKey.trim().replace(" ", "%").concat("%");
-        return specialUserRepository.findByKey(term, mappedPageable);
+        return userRepository.findByKeyPaginated(term, mappedPageable);
     }
 
     /**
