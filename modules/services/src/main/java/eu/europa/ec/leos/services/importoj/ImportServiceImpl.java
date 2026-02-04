@@ -27,14 +27,24 @@ import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import org.springframework.web.client.RestTemplate;
 import org.w3c.dom.Node;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 import static eu.europa.ec.leos.services.support.XercesUtils.createNodeFromXmlFragment;
 import static eu.europa.ec.leos.services.support.XercesUtils.getAttributeValue;
@@ -58,16 +68,25 @@ public class ImportServiceImpl implements ImportService {
     private NumberService numberService;
     private XPathCatalog xPathCatalog;
     private DocumentLanguageContext documentLanguageContext;
+    private RestTemplate restTemplate;
+
+    @Value("${conval.apikey}")
+    private String conValApiKey;
+
+    @Value("${conval.import.url}")
+    private String conValImportUrl;
 
     @Autowired
     public ImportServiceImpl(ExternalDocumentProvider externalDocumentProvider, ConversionHelper conversionHelper,
-            XmlContentProcessor xmlContentProcessor, NumberService numberService, XPathCatalog xPathCatalog, DocumentLanguageContext documentLanguageContext) {
+            XmlContentProcessor xmlContentProcessor, NumberService numberService, XPathCatalog xPathCatalog, DocumentLanguageContext documentLanguageContext,
+                             RestTemplate restTemplate) {
         this.externalDocumentProvider = externalDocumentProvider;
         this.conversionHelper = conversionHelper;
         this.xmlContentProcessor = xmlContentProcessor;
         this.numberService = numberService;
         this.xPathCatalog = xPathCatalog;
         this.documentLanguageContext = documentLanguageContext;
+        this.restTemplate = restTemplate;
     }
 
     @Autowired
@@ -81,8 +100,79 @@ public class ImportServiceImpl implements ImportService {
     @Override
     @Cacheable(value = "aknCache")
     public String getAknDocument(String type, int year, int number) {
-        return conversionHelper.convertFormexToAKN(getFormexDocument(type, year, number));
+//        return conversionHelper.convertFormexToAKN(getFormexDocument(type, year, number));
+        return getConvalAknDocument(type, year, number);
     }
+
+    private String getConvalAknDocument(String type, int year, int number) {
+        try {
+            String mappedType = mapDocumentType(type);
+            String url = conValImportUrl + mappedType + "-" + year + "-" + number;
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("apikey", conValApiKey);
+
+            HttpEntity<Void> requestEntity = new HttpEntity<>(headers);
+            ResponseEntity<byte[]> response = restTemplate.exchange(url, HttpMethod.POST, requestEntity, byte[].class);
+
+            byte[] xmlContent = extractAknFromZip(response.getBody(), mappedType);
+            return new String(xmlContent, StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            LOG.error("Failed to get ConVal AKN document for type: {}, year: {}, number: {}", type, year, number, e);
+            throw new RuntimeException("Failed to get ConVal AKN document: " + e.getMessage(), e);
+        }
+    }
+
+
+    private String mapDocumentType(String type) {
+        switch (type.toUpperCase()) {
+            case "DIRECTIVE": return "dir";
+            case "REGULATION": return "reg";
+            case "DECISION": return "dec";
+            default: throw new IllegalArgumentException("Unknown document type: " + type);
+        }
+    }
+
+    private byte[] extractAknFromZip(byte[] zipContent, String mappedType) throws Exception {
+        byte[] legContent = null;
+
+        try (ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(zipContent))) {
+            ZipEntry entry;
+            while ((entry = zis.getNextEntry()) != null) {
+                if (entry.getName().endsWith(".leg")) {
+                    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                    byte[] buffer = new byte[1024];
+                    int len;
+                    while ((len = zis.read(buffer)) > 0) {
+                        baos.write(buffer, 0, len);
+                    }
+                    legContent = baos.toByteArray();
+                    break;
+                }
+            }
+        }
+
+        if (legContent == null) {
+            throw new IllegalStateException("No .leg file found in zip");
+        }
+
+        try (ZipInputStream legZis = new ZipInputStream(new ByteArrayInputStream(legContent))) {
+            ZipEntry entry;
+            while ((entry = legZis.getNextEntry()) != null) {
+                if (entry.getName().toLowerCase().startsWith(mappedType.toLowerCase())) {
+                    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                    byte[] buffer = new byte[1024];
+                    int len;
+                    while ((len = legZis.read(buffer)) > 0) {
+                        baos.write(buffer, 0, len);
+                    }
+                    return baos.toByteArray();
+                }
+            }
+        }
+
+        throw new IllegalStateException("No file starting with " + mappedType + " found in .leg file");
+    }
+
 
     @Override
     public byte[] insertSelectedElements(Bill bill, byte[] importedContent, List<String> elementIds, List<TableOfContentItemVO> tocList) {

@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.springframework.web.client.RestTemplate;
 import org.w3c.dom.Document;
 
 import java.util.ArrayList;
@@ -50,6 +51,8 @@ public class ImportServiceProposalTest_IT extends NumberServiceProposalTest {
     protected ExternalDocumentProvider externalDocumentProvider;
     @Mock
     protected ConversionHelper conversionHelper;
+    @Mock
+    protected RestTemplate restTemplate;
 
     @InjectMocks
     protected XmlContentProcessor xmlContentProcessor = Mockito.spy(new XmlContentProcessorProposal());
@@ -70,7 +73,7 @@ public class ImportServiceProposalTest_IT extends NumberServiceProposalTest {
     @BeforeEach
     public void onSetUp() {
         super.setup();
-        importService = new ImportServiceImpl(externalDocumentProvider, conversionHelper, xmlContentProcessor, numberService, xPathCatalog, documentLanguageContext);
+        importService = new ImportServiceImpl(externalDocumentProvider, conversionHelper, xmlContentProcessor, numberService, xPathCatalog, documentLanguageContext, restTemplate);
     }
 
     @Test
