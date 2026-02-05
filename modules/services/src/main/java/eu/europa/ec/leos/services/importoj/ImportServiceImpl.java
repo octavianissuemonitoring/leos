@@ -36,10 +36,20 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestTemplate;
+import org.w3c.dom.Document;
+import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -106,31 +116,52 @@ public class ImportServiceImpl implements ImportService {
 
     private String getConvalAknDocument(String type, int year, int number) {
         try {
-            String mappedType = mapDocumentType(type);
-            String url = conValImportUrl + mappedType + "-" + year + "-" + number;
+            String url = conValImportUrl + type + "-" + year + "-" + number;
             HttpHeaders headers = new HttpHeaders();
             headers.add("apikey", conValApiKey);
 
             HttpEntity<Void> requestEntity = new HttpEntity<>(headers);
             ResponseEntity<byte[]> response = restTemplate.exchange(url, HttpMethod.POST, requestEntity, byte[].class);
 
-            byte[] xmlContent = extractAknFromZip(response.getBody(), mappedType);
-            return new String(xmlContent, StandardCharsets.UTF_8);
+            byte[] xmlContent = extractAknFromZip(response.getBody(), type);
+            String xmlString = new String(xmlContent, StandardCharsets.UTF_8);
+            return replaceEIdWithXmlId(xmlString);
         } catch (Exception e) {
             LOG.error("Failed to get ConVal AKN document for type: {}, year: {}, number: {}", type, year, number, e);
             throw new RuntimeException("Failed to get ConVal AKN document: " + e.getMessage(), e);
         }
     }
 
+    private String replaceEIdWithXmlId(String xmlContent) throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setNamespaceAware(true);
+        DocumentBuilder builder = factory.newDocumentBuilder();
+        Document doc = builder.parse(new ByteArrayInputStream(xmlContent.getBytes(StandardCharsets.UTF_8)));
 
-    private String mapDocumentType(String type) {
-        switch (type.toUpperCase()) {
-            case "DIRECTIVE": return "dir";
-            case "REGULATION": return "reg";
-            case "DECISION": return "dec";
-            default: throw new IllegalArgumentException("Unknown document type: " + type);
+        replaceEIdAttributes(doc.getDocumentElement());
+
+        TransformerFactory tf = TransformerFactory.newInstance();
+        Transformer transformer = tf.newTransformer();
+        StringWriter writer = new StringWriter();
+        transformer.transform(new DOMSource(doc), new StreamResult(writer));
+        return writer.toString();
+    }
+
+    private void replaceEIdAttributes(org.w3c.dom.Node node) {
+        NamedNodeMap attributes = node.getAttributes();
+        if (attributes != null) {
+            org.w3c.dom.Node eIdAttr = attributes.getNamedItem("eId");
+            if (eIdAttr != null) {
+                ((org.w3c.dom.Element) node).removeAttribute("eId");
+                ((org.w3c.dom.Element) node).setAttribute("xml:id", eIdAttr.getNodeValue());
+            }
+        }
+        NodeList children = node.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            replaceEIdAttributes(children.item(i));
         }
     }
+
 
     private byte[] extractAknFromZip(byte[] zipContent, String mappedType) throws Exception {
         byte[] legContent = null;
