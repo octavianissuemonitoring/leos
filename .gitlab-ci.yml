@@ -69,7 +69,7 @@ build-and-test:
     - cd $CI_PROJECT_DIR/tools/akn4euutil/web
     - mvn spring-boot:run -Dspring-boot.run.additional-classpath-elements=../config/target/generated-config &
     - cd $CI_PROJECT_DIR/modules/web
-    - mvn -Dcargo.jvmargs="-Djava.net.preferIPv4Stack=true -Djava.net.preferIPv6Addresses=false -Xms512m -Xmx2g" cargo:run &
+    - mvn -Dcargo.jvmargs="-Djava.net.preferIPv4Stack=true -Djava.net.preferIPv6Addresses=false -Xms512m -Xmx2g -Dconval.apikey=$CONVAL_API_KEY" cargo:run &
     - sleep 40
     - cd $CI_PROJECT_DIR/modules/test-cypress
     - npm install
