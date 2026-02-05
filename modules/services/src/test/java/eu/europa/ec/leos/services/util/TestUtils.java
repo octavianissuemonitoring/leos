@@ -77,7 +77,7 @@ public class TestUtils {
         return squeezeXmlDescriptor(input).replaceAll("\\s+", "")
                 .replaceAll("leos:softdate=\".+?\"", "leos:softdate=\"dummyDate\"")
                 .replaceAll("id=\".+?\"", "id=\"dummyId\"")
-                .replaceAll("xml:id=\".+?\"", "xml:id=\"dummyId\"")
+                .replaceAll("xml:id=\".+?\"", "")
                 .replaceAll("leos:editable=\".+?\"", "")
                 .replaceAll("leos:listIdAttr=\".+?\"", "")
                 .replaceAll("leos:list-type=\".+?\"", "");
