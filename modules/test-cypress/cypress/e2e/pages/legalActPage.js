@@ -11,7 +11,7 @@ class legalActPage {
         eeaRelevanceContainer : () => this.elements.preface().find("container[name='eeaRelevance']"),
         longTitle: () => this.elements.preface().find('longtitle'),
         docPurpose: () => this.elements.longTitle().find('docpurpose'),
-        recitalFromImportOj: () => cy.get("recital[id^='impXrec']"),
+        recitalFromImportOj: () => cy.get("recital[id^='impXrct']"),
         partFromImportOj: () => cy.get("part[id^='impX']"),
         titleFromImportOj: () => cy.get("aknTitle[id^='impX']"),
         chapterFromImportOj: () => cy.get("chapter[id^='impX']"),
