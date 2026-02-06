@@ -18,6 +18,7 @@ import eu.europa.ec.leos.domain.repository.document.Bill;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.integration.ExternalDocumentProvider;
 import eu.europa.ec.leos.model.xml.Element;
+import eu.europa.ec.leos.services.exception.ImportElementException;
 import eu.europa.ec.leos.services.numbering.NumberService;
 import eu.europa.ec.leos.services.processor.content.XmlContentProcessor;
 import eu.europa.ec.leos.services.structure.lang.DocumentLanguageContext;
@@ -128,7 +129,7 @@ public class ImportServiceImpl implements ImportService {
             return replaceEIdWithXmlId(xmlString);
         } catch (Exception e) {
             LOG.error("Failed to get ConVal AKN document for type: {}, year: {}, number: {}", type, year, number, e);
-            throw new RuntimeException("Failed to get ConVal AKN document: " + e.getMessage(), e);
+            throw new ImportElementException("Search returned with no result! Please modify the search parameters");
         }
     }
 
