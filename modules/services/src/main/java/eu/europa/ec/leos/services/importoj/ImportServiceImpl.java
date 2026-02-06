@@ -125,7 +125,7 @@ public class ImportServiceImpl implements ImportService {
             return replaceEIdWithXmlId(xmlString);
         } catch (Exception e) {
             LOG.error("Failed to get ConVal AKN document for type: {}, year: {}, number: {}", type, year, number, e);
-            throw new ImportElementException("Search returned with no result! Please modify the search parameters");
+            return null;
         }
     }
 
@@ -180,7 +180,7 @@ public class ImportServiceImpl implements ImportService {
         }
 
         if (legContent == null) {
-            throw new IllegalStateException("No .leg file found in zip");
+            throw new ImportElementException("Search returned with no result! Please modify the search parameters");
         }
 
         try (ZipInputStream legZis = new ZipInputStream(new ByteArrayInputStream(legContent))) {
