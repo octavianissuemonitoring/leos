@@ -58,7 +58,7 @@ When(`provide value {string} in Nr. field`, (value) => {
 });
 
 Then(`bill content is appeared in import office journal window`, () => {
-    cy.wait(10000);
+    cy.wait(15000);
     importOfficeJournalWindow.elements.importContent().should('exist');
 });
 

@@ -99,7 +99,7 @@ public class ImportServiceImpl implements ImportService {
     @Autowired
     private MessageHelper messageHelper;
 
-    @Override
+    @Override @Deprecated
     public String getFormexDocument(String type, int year, int number) {
         return externalDocumentProvider.getFormexDocument(type, year, number);
     }
@@ -107,7 +107,6 @@ public class ImportServiceImpl implements ImportService {
     @Override
     @Cacheable(value = "aknCache")
     public String getAknDocument(String type, int year, int number) {
-//        return conversionHelper.convertFormexToAKN(getFormexDocument(type, year, number));
         return getConvalAknDocument(type, year, number);
     }
 
