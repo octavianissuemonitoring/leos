@@ -38,15 +38,15 @@ public class UserServiceTest {
     }
 
     @Test
-    public void GIVEN_empty_search_term_AND_unpaged_WHEN_searchSpecial_THEN_all_users_returned() {
-        Page<User> pageOfUsers = userService.searchSpecial("", Pageable.unpaged());
+    public void GIVEN_empty_search_term_AND_unpaged_WHEN_search_THEN_all_users_returned() {
+        Page<User> pageOfUsers = userService.search("", Pageable.unpaged());
         long count = specialUserRepository.count();
         assertEquals(count, pageOfUsers.getNumberOfElements());
     }
 
     @Test
-    public void GIVEN_search_term_WHEN_searchSpecial_THEN_filtered_users_returned() {
-        Page<User> pageOfUsers = userService.searchSpecial("c3po", Pageable.unpaged());
+    public void GIVEN_search_term_WHEN_search_THEN_filtered_users_returned() {
+        Page<User> pageOfUsers = userService.search("c3po", Pageable.unpaged());
         assertEquals(1, pageOfUsers.getNumberOfElements());
     }
 

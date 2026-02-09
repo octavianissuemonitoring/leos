@@ -14,7 +14,6 @@
 package eu.europa.ec.digit.userdata.controllers;
 
 import eu.europa.ec.digit.userdata.dto.UserDto;
-import eu.europa.ec.digit.userdata.entities.Entity;
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import eu.europa.ec.digit.userdata.entities.SpecialUser;
 import eu.europa.ec.digit.userdata.entities.User;
@@ -34,10 +33,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Random;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestController
@@ -110,26 +106,10 @@ public class UserController {
         return false;
     }
 
-    @GetMapping("/{userId}/entities")
-    @Transactional(readOnly = true)
-    public Collection<SpecialEntity> getAllEntitiesForUser(@PathVariable String userId) {
-        User user = getUser(userId);
-        final Set<String> roleSet = new HashSet<>(user.getRoles());
-        if (roleSet.contains("ADMIN") || roleSet.contains("SUPPORT")) {
-            return specialEntityRepository.findAll();
-        } else if (roleSet.contains("USER_MANAGER")) {
-            List<String> userEntityIds = user.getEntities().stream().map(Entity::getId).collect(Collectors.toList());
-            return specialEntityRepository.findAllFullPathEntities(userEntityIds).collect(Collectors.toSet());
-        } else {
-            throw new IllegalStateException("User " + userId + " is not allowed to access entities");
-        }
-    }
-
-    @GetMapping("/special")
-    @Transactional(readOnly = true)
-    public Page<UserDto> searchSpecialUsers(@RequestParam(value = "searchKey") final String searchKey,
-                                                final Pageable pageable) {
-        return userService.searchSpecial(searchKey, pageable).map(userMapper::mapToDto);
+    @GetMapping("/search")
+    public Page<UserDto> searchUsers(@RequestParam(required = false) final String searchKey,
+                                     final Pageable pageable) {
+        return userService.search(searchKey, pageable).map(userMapper::mapToDto);
     }
 
     @PostMapping()

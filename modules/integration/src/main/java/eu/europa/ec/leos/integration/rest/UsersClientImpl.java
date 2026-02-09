@@ -61,9 +61,6 @@ class UsersClientImpl implements UsersProvider {
     @Value("#{integrationProperties['leos.user.repository.searchbyJobTitle.uri']}")
     private String findByJobTitleUri;
 
-    @Value("#{integrationProperties['leos.user.repository.getEntitiesForUser.uri']}")
-    private String entitiesForUserUri;
-
     @Value("#{integrationProperties['leos.user.repository.getUsersForEntity.uri']}")
     private String usersForEntityUri;
 
@@ -76,6 +73,8 @@ class UsersClientImpl implements UsersProvider {
     @Value("#{integrationProperties['leos.user.repository.createUpdateUser.uri']}")
     private String createUpdateUserUri;
 
+    @Value("#{integrationProperties['leos.user.repository.entities.special.uri']}")
+    private String specialEntitiesUri;
 
     @Autowired
     private RestOperations restTemplate;
@@ -183,20 +182,6 @@ class UsersClientImpl implements UsersProvider {
     }
 
     @Override
-    public List<EntityDTO> getEntitiesForUser(String userId) {
-        final String uri = repositoryUrl + entitiesForUserUri;
-        final Map<String, Object> params = Collections.singletonMap("userId", userId);
-        final UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(uri).uriVariables(params);
-
-        try {
-            return restTemplate.exchange(builder.toUriString(), HttpMethod.GET, null,
-                    new ParameterizedTypeReference<List<EntityDTO>>() {}).getBody();
-        } catch (RestClientException e) {
-            throw new RuntimeException("Unable to get entities for user" + userId + ". Failed calling: " + uri, e);
-        }
-    }
-
-    @Override
     public List<UserDTO> getUsersForEntity(String entityId) {
         final String uri = repositoryUrl + usersForEntityUri;
         final Map<String, Object> params = Collections.singletonMap("entityId", entityId);
@@ -259,6 +244,19 @@ class UsersClientImpl implements UsersProvider {
             restTemplate.put(uri, userDTO);
         } catch (RestClientException e) {
             throw new RuntimeException("Unable to update user with login " + userDTO.getLogin() + ". Failed calling: " + uri, e);
+        }
+    }
+
+    @Override
+    public List<EntityDTO> specialEntities(String orgName) {
+        final String uri = repositoryUrl + specialEntitiesUri;
+        final Map<String, Object> params = Collections.singletonMap("orgName", orgName);
+        final UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(uri).uriVariables(params);
+        try {
+            return restTemplate.exchange(builder.toUriString(), HttpMethod.GET, null,
+                    new ParameterizedTypeReference<List<EntityDTO>>() {}).getBody();
+        } catch (RestClientException e) {
+            throw new RuntimeException("Unable to get special entities. Failed calling: " + uri, e);
         }
     }
 

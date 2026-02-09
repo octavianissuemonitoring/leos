@@ -18,7 +18,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/secured/administration")
@@ -33,9 +32,13 @@ public class AdministrationController {
 
     @RequestMapping("/entities")
     @Secured({"ADMIN", "SUPPORT", "USER_MANAGER"}) // TODO: This currently has no effect - to be configured
-    public List<EntityDTO> getEntities() throws ForbiddenException {
+    public List<EntityDTO> getEntities() throws ForbiddenException, EntityManagementException {
         final User user = checkUser(ROLES_ALLOWED);
-        return usersClient.getEntitiesForUser(user.getLogin());
+        final boolean adminOrSupport = user.getRoles().stream().anyMatch(ADMIN_AND_SUPPORT::contains);
+        if (!adminOrSupport && user.getDefaultEntity() == null) {
+            throw new EntityManagementException("User " + user.getLogin() + " has no default entity", HttpStatus.PRECONDITION_FAILED);
+        }
+        return usersClient.specialEntities(adminOrSupport ? null : user.getDefaultEntity().getOrganizationName());
     }
 
     @RequestMapping("/entities/{entityId}/users")
@@ -58,9 +61,9 @@ public class AdministrationController {
             if (usersEntity == null) {
                 throw new EntityManagementException("User " + user.getLogin() + " has no default entity", HttpStatus.PRECONDITION_FAILED);
             }
-            name = usersEntity.getName() + '.' + requestEntity.getName();
+            name = usersEntity.getOrganizationName() + '.' + requestEntity.getName();
         }
-        final Entity entity = new Entity(null, name, usersEntity.getName());
+        final Entity entity = new Entity(null, name, usersEntity.getOrganizationName());
         return usersClient.createEntity(entity);
     }
 
@@ -82,21 +85,20 @@ public class AdministrationController {
     @Secured({"ADMIN", "SUPPORT", "USER_MANAGER"})  // TODO: This currently has no effect - to be configured
     public UserDTO addUser(@RequestBody @Validated final UserDTO dto) throws ForbiddenException {
         final User user = checkUser(ROLES_ALLOWED);
-        final Collection<EntityDTO> entitiesInDto = dto.getEntities();
+        final Set<EntityDTO> entitiesInDto = dto.getEntities() != null
+                ? new HashSet<>(dto.getEntities())
+                : null;
         final boolean adminOrSupport = user.getRoles().stream().anyMatch(ADMIN_AND_SUPPORT::contains);
         if (!adminOrSupport) {
             if (dto.getRoles() != null && !dto.getRoles().isEmpty()) {
                 throw new ForbiddenException("User " + user.getLogin() + " is not allowed to assign roles");
             }
             if(entitiesInDto != null && !entitiesInDto.isEmpty()) {
-                final Set<String> allowedEntities = usersClient
-                        .getEntitiesForUser(user.getLogin()).stream()
-                        .map(EntityDTO::getId)
-                        .collect(Collectors.toSet());
-                for (EntityDTO e : entitiesInDto) {
-                    if (!allowedEntities.contains(e.getId())) {
-                        throw new ForbiddenException("User " + user.getLogin() + " is not allowed to manage entity " + e.getId());
-                    }
+                final Set<EntityDTO> allowedEntities = new HashSet<>(usersClient
+                        .specialEntities(user.getDefaultEntity().getOrganizationName()));
+                if(!allowedEntities.containsAll(entitiesInDto)) {
+                    throw new ForbiddenException(
+                            "User " + user.getLogin() + " tried to add a user to an entity he/she cannot manage.");
                 }
             }
         }

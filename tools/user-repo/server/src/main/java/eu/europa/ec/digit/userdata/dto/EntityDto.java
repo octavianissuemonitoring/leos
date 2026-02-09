@@ -1,22 +1,25 @@
 package eu.europa.ec.digit.userdata.dto;
 
 import eu.europa.ec.digit.userdata.dto.validationgroup.Create;
+import eu.europa.ec.digit.userdata.dto.validationgroup.Update;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Null;
+import jakarta.validation.constraints.*;
 
 @Data
 @EqualsAndHashCode(of = "id")
 public class EntityDto {
 
     @Null(groups = Create.class)
+    @NotBlank(groups = Update.class)
     private String id;
 
-    @NotNull(groups = Create.class)
-    @NotEmpty(groups = Create.class)
+    @Pattern(regexp = "^([a-zA-Z0-9_])+(\\.?[a-zA-Z0-9_])*$",
+            groups = {Create.class, Update.class},
+            message="Invalid entity name. The name can contain alphanumeric [a-zA-Z0-9_] characters only.")
+    @NotNull(groups = {Create.class, Update.class}, message = "Entity name is required.")
+    @Size(min = 1, max = 50, groups = {Create.class, Update.class}, message = "Entity name must be between 1 and 50 characters long.")
     private String name;
 
     private String organizationName;

@@ -97,13 +97,13 @@ class EntityControllerTest {
     @Test
     void createEntity_ShouldReturnCreatedEntity() throws Exception {
         EntityDto inputDto = new EntityDto();
-        inputDto.setName("Test Entity");
+        inputDto.setName("TestEntity");
         
         SpecialEntity entity = new SpecialEntity();
         SpecialEntity savedEntity = new SpecialEntity();
         EntityDto outputDto = new EntityDto();
         outputDto.setId("123");
-        outputDto.setName("Test Entity");
+        outputDto.setName("TestEntity");
 
         when(entityMapper.toSpecialEntity(any(EntityDto.class))).thenReturn(entity);
         when(entityService.createEntity(any(SpecialEntity.class))).thenReturn(savedEntity);
@@ -114,7 +114,7 @@ class EntityControllerTest {
                         .content(objectMapper.writeValueAsString(inputDto)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value("123"))
-                .andExpect(jsonPath("$.name").value("Test Entity"));
+                .andExpect(jsonPath("$.name").value("TestEntity"));
     }
 
     @Test

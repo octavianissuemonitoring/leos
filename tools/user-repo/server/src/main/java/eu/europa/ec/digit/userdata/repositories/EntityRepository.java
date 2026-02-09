@@ -47,4 +47,6 @@ public interface EntityRepository extends JpaRepository<Entity, String> {
     Stream<Entity> findAllFullPathEntitiesH2(List<String> entitiesIds);
 
     Optional<Entity> findByName(String name);
+
+    Optional<Entity> findFirstByNameAndOrganizationNameAndParentIdIsNull(String name, String orgName);
 }

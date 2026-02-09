@@ -1,4 +1,4 @@
-<eui-card [euiHighlighted]="isEditActive">
+<eui-card [euiHighlighted]="isEditActive" (keyup.escape)="onCancel()">
   <eui-card-header [class]="isEditActive ? '' : 'readonly'">
     <eui-card-header-title>
       <eui-icon-svg icon="eui-person-thin" set="eui" size="xs" fillColor="grey-100"></eui-icon-svg>
@@ -88,20 +88,19 @@
             <div class="col-5">
               <select *ngIf="isEditActive" #userEntitiesSelect
                       multiple
-                      formControlName="entities"
                       class="entities-select"
               >
-                <option *ngIf="isEditActive && (!selectedUser.entities || selectedUser.entities.length == 0)" disabled>
+                <option *ngIf="isEditActive && selectedEntities.size === 0" disabled>
                   {{ 'page.workspace.administration.user-info.entity-adding-placeholder' | translate }}
                 </option>
-                <option *ngFor="let entity of selectedUser?.entities" [value]="entity.name">
+                <option *ngFor="let entity of selectedEntitiesArray" [value]="entity.id">
                   {{ entity.name }}
                 </option>
               </select>
               <table *ngIf="!isEditActive" class="eui-u-mt-m"
                      euiTable
                      euiTableResponsive
-                     [rows]="selectedUser.entities"
+                     [rows]="selectedUser?.entities"
               >
                 <ng-template euiTemplate="header">
                   <tr class="ng-star-inserted entity">
@@ -140,7 +139,7 @@
                         multiple
                         class="entities-select"
                 >
-                  <option *ngFor="let entity of availableEntities" [ngValue]="entity">
+                  <option *ngFor="let entity of availableEntitiesArray" [value]="entity.id">
                     {{ entity.name }}
                   </option>
                 </select>
@@ -154,7 +153,7 @@
             <label euiLabel>{{ 'page.workspace.administration.user-info.application-roles' | translate }}</label>
             <div *ngFor="let role of APPLICATION_ROLES" class="eui-u-mb-s">
               <input euiInputCheckBox [id]="'role-checkbox-' + role" [formControlName]="role" [disabled]="!isEditActive"/>
-              <label euiLabel [for]="'role-checkbox-' + role">{{role | titlecase}}</label>
+              <label euiLabel [for]="'role-checkbox-' + role">{{ ('page.workspace.administration.users-info.approle.' + role) | translate}}</label>
             </div>
           </div>
         </div>
