@@ -33,6 +33,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.springframework.web.client.RestTemplate;
 import org.w3c.dom.Document;
 
 import java.util.ArrayList;
@@ -54,6 +55,9 @@ public class ImportServiceMandateTest_IT extends NumberServiceMandateTest {
     protected ExternalDocumentProvider externalDocumentProvider;
     @Mock
     protected ConversionHelper conversionHelper;
+
+    @Mock
+    protected RestTemplate restTemplate;
 
     @InjectMocks
     protected XmlContentProcessor xmlContentMandateProcessor = new XmlContentProcessorMandate();
@@ -78,7 +82,7 @@ public class ImportServiceMandateTest_IT extends NumberServiceMandateTest {
     public void onSetUp() {
         numberService = new NumberServiceMandate(xmlContentMandateProcessor, structureContextProvider, numberProcessorHandler,
                 parentChildConverter, documentLanguageContext);
-        importService = new ImportServiceImpl(externalDocumentProvider, conversionHelper, xmlContentProcessor, numberService, xPathCatalog, documentLanguageContext);
+        importService = new ImportServiceImpl(externalDocumentProvider, conversionHelper, xmlContentProcessor, numberService, xPathCatalog, documentLanguageContext, restTemplate);
     }
 
     @Test

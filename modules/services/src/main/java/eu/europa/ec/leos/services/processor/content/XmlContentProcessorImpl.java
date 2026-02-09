@@ -65,6 +65,17 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 import jakarta.inject.Provider;
+
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -2179,8 +2190,46 @@ public abstract class XmlContentProcessorImpl implements XmlContentProcessor {
         generateId(node);
         String updatedElement = nodeToString(node);
         updatedElement = removeSelfClosingElements(updatedElement);
+        //Added for Conval Import
+        updatedElement = removeNonImportedIds(updatedElement);
         return updatedElement;
     }
+
+    public String removeNonImportedIds(String xmlContent) {
+        try {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            factory.setNamespaceAware(true);
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document doc = builder.parse(new ByteArrayInputStream(xmlContent.getBytes(StandardCharsets.UTF_8)));
+
+            removeNonImportedIdsFromNode(doc.getDocumentElement());
+
+            TransformerFactory tf = TransformerFactory.newInstance();
+            Transformer transformer = tf.newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+            return writer.toString();
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to remove non-imported IDs", e);
+        }
+    }
+
+    private void removeNonImportedIdsFromNode(Node node) {
+        NamedNodeMap attributes = node.getAttributes();
+        if (attributes != null) {
+            Node xmlIdAttr = attributes.getNamedItem("xml:id");
+            if (xmlIdAttr != null && !xmlIdAttr.getNodeValue().startsWith("imp")) {
+                attributes.removeNamedItem("xml:id");
+            }
+        }
+        NodeList children = node.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            removeNonImportedIdsFromNode(children.item(i));
+        }
+    }
+
+
 
     private void generateId(Node node) {
         String idPrefix = "imp" + IdGenerator.PREFIX_DELIMITER + getId(node).replaceAll("_", "");

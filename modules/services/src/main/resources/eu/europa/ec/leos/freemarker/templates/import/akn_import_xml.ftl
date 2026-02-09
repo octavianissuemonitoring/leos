@@ -42,3 +42,9 @@
       <#recurse/>
     </bill>
 </#macro>
+
+<#macro act>
+    <bill>
+        <#recurse/>
+    </bill>
+</#macro>

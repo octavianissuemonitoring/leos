@@ -38,6 +38,7 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 @Component
+@Deprecated
 class OJDocumentProviderImpl implements ExternalDocumentProvider {
     private static final Logger LOG = LoggerFactory.getLogger(OJDocumentProviderImpl.class);
 
