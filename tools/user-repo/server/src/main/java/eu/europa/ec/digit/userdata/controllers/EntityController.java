@@ -9,11 +9,13 @@ import eu.europa.ec.digit.userdata.entities.Entity;
 import eu.europa.ec.digit.userdata.entities.User;
 import eu.europa.ec.digit.userdata.services.UserService;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
+import java.util.stream.Stream;
 
 @RestController
 @RequestMapping("/entities")
@@ -60,4 +62,26 @@ public class EntityController {
         SpecialEntity savedEntity = entityService.createEntity(entity);
         return entityMapper.toDto(savedEntity);
     }
+
+    /**
+     * Gets the special entities for the given organization or all special entities if no organization name is passed.
+     * If organization name is provided, then the organization is included in the result.
+     * @param orgName
+     * <ol>
+     *     <li>If orgName is null or empty, then all SpecialEntity records are returned</li>
+     *     <li>Matching special entities + the organization itself are returned otherwise</li>
+     * </ol>
+     * @return The special entities + organization
+     */
+    @GetMapping("/special")
+    public Collection<EntityDto> special(@RequestParam(required = false) final String orgName) {
+        final Stream<EntityDto> special = entityService.getSpecial(orgName).stream().map(entityMapper::toDto);
+        final Stream<EntityDto> all = StringUtils.isNotBlank(orgName)
+                ? special
+                : Stream.concat(
+                        entityService.getEntityByName(orgName).map(entityMapper::toDto).stream(),
+                        special);
+        return all.toList();
+    }
+
 }

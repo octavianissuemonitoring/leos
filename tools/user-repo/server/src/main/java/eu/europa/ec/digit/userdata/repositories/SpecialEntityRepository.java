@@ -17,8 +17,8 @@ import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 public interface SpecialEntityRepository extends JpaRepository<SpecialEntity, String> {
@@ -38,4 +38,5 @@ public interface SpecialEntityRepository extends JpaRepository<SpecialEntity, St
                     +        " FROM ANCESTORS ORDER BY ENTITY_ORG_NAME, ENTITY_NAME ", nativeQuery = true)
     Stream<SpecialEntity> findAllFullPathEntities(List<String> entitiesIds);
 
+    Collection<SpecialEntity> findAllByOrganizationName(String organizationName);
 }

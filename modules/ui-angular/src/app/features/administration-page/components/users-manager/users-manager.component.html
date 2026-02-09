@@ -1,6 +1,6 @@
-<div class="col-12">
+<div class="col-10">
   <div class="row">
-    <div class="col-10">
+    <div class="col-12">
       <app-searchbox
         placeholder="{{ 'page.workspace.administration.search-users' | translate }}"
         class="filter-container"
@@ -14,8 +14,8 @@
       </app-searchbox>
     </div>
   </div>
-  <div class="row entities-table">
-    <div class="col-8 ">
+  <div class="row">
+    <div class="col-12">
       <div class="table-container">
         <table class="eui-u-mt-m"
                euiTable
@@ -47,7 +47,7 @@
       </div>
     </div>
     <div class="row">
-      <div class="col-8">
+      <div class="col-12">
         <eui-paginator
           [pageSize]="pageSize"
           [page]="page"
@@ -59,7 +59,7 @@
       </div>
     </div>
   </div>
-  <app-user-info
+  <app-user-info *ngIf="!!selectedUser"
     [ngStyle]="{display: selectedUser ? 'block' : 'none', 'margin-top': '10px'}"
     class="margin-top-10" [selectedUser]="selectedUser"
     (userEditComplete)="onUserEditComplete($event)"

@@ -1,4 +1,4 @@
-<form [formGroup]="entityForm">
+<form [formGroup]="entityForm" (ngSubmit)="editSaveEntity()" (reset)="cancelEdit()" >
   <div class="name-container">
   <div euiInputGroup class="input-label-container">
     <eui-label class="eui-u-mt-s eui-u-mb-xs eui-u-font-xl eui-u-font-bold">
@@ -24,12 +24,12 @@
       />
     </div>
     <div class="col-1">
-      <button *ngIf="editing" euiButton euiSecondary class="eui-u-width-100" (click)="cancelEdit()">
+      <button *ngIf="editing" type="reset" euiButton euiSecondary class="eui-u-width-100">
         {{ 'global.actions.cancel' | translate }}
       </button>
     </div>
-    <div class="col-1 cell-edit-save-button">
-      <button euiButton euiPrimary class="eui-u-width-100" (click)="editSaveEntity()">
+    <div *ngIf="editing" type="submit" class="col-1 cell-edit-save-button">
+      <button euiButton euiPrimary class="eui-u-width-100">
         {{ (editing ? 'global.actions.save' : 'global.actions.edit') | translate }}
       </button>
     </div>
@@ -39,7 +39,7 @@
 <div class="col-12">
   <div *ngIf="!!selectedEntity">
     <div *ngIf="!editing" class="row">
-      <div class="col-8 ">
+      <div class="col-12">
         <div class="table-container">
           <table class="eui-u-mt-m"
                  euiTable

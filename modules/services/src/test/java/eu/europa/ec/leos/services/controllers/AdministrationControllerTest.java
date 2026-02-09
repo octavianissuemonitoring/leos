@@ -198,24 +198,24 @@ public class AdministrationControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(objectMapper.writeValueAsString(dto)));
 
-        verify(usersClient, times(0)).getEntitiesForUser(any());
+        verify(usersClient, times(0)).specialEntities(any());
     }
 
     @Test
     public void GIVEN_user_is_user_manager_AND_entity_in_user_entities_WHEN_addUser_THEN_userClient_invoked() throws Exception {
         User user = new User(1L, "user", "User",
-                Collections.singletonList(new Entity("1", "Entity", "Entity")), // user's default entity
+                Collections.singletonList(new Entity("1", "Entity", "Org1")), // user's default entity
                 "a@b.com",
                 Collections.singletonList("USER_MANAGER"));
         when(securityContext.getUser()).thenReturn(user);
 
         List<EntityDTO> entitiesForLoggedInUser = Arrays.asList(
-                new EntityDTO("1", "Entity", "Entity"),
-                new EntityDTO("2", "Entity", "Entity"));
-        when(usersClient.getEntitiesForUser(eq("user"))).thenReturn(entitiesForLoggedInUser);
+                new EntityDTO("1", "Entity1", "Org1"),
+                new EntityDTO("2", "Entity2", "Org1"));
+        when(usersClient.specialEntities(eq("Org1"))).thenReturn(entitiesForLoggedInUser);
 
         List<EntityDTO> entitiesForDto = Arrays.asList(
-                new EntityDTO("1", "Entity", "Entity"));
+                new EntityDTO("1", "Entity1", "Org1"));
 
         UserDTO dto = new UserDTO("login",null, null, null, null, null, null, null, entitiesForDto, null);
 
@@ -237,8 +237,8 @@ public class AdministrationControllerTest {
         when(securityContext.getUser()).thenReturn(user);
 
         List<EntityDTO> entitiesForLoggedInUser = Arrays.asList(
-                new EntityDTO("2", "Entity", "Entity"));
-        when(usersClient.getEntitiesForUser(eq("user"))).thenReturn(entitiesForLoggedInUser);
+                new EntityDTO("2", "Entity", "Org1"));
+        when(usersClient.specialEntities(eq("Org1"))).thenReturn(entitiesForLoggedInUser);
 
         List<EntityDTO> entitiesForDto = Arrays.asList(
                 new EntityDTO("1", "Entity", "Entity"));
@@ -273,7 +273,7 @@ public class AdministrationControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(objectMapper.writeValueAsString(dto)));
 
-        verify(usersClient, times(0)).getEntitiesForUser(any());
+        verify(usersClient, times(0)).specialEntities(any());
     }
 
     @Test

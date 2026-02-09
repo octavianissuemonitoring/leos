@@ -15,15 +15,16 @@ package eu.europa.ec.leos.model.user;
 
 import lombok.*;
 
+import java.io.Serial;
 import java.io.Serializable;
 
-@EqualsAndHashCode(of = {"id"})
 @NoArgsConstructor
 @AllArgsConstructor
-@Getter
-@ToString
+@Data
+@EqualsAndHashCode(of = {"id"})
 public class Entity implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 7727461372817817872L;
 
     private String id;

@@ -1,9 +1,8 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {AdministrationService} from "@/shared/services/administration.service";
 import {User} from "@/shared";
 import {EuiPaginationEvent} from "@eui/components/eui-paginator";
 import {SortEvent} from "@eui/components/eui-table";
-import {EuiPagination} from "@eui/base";
 
 @Component({
   selector: 'app-users-manager',
@@ -20,6 +19,8 @@ export class UsersManagerComponent implements OnInit {
   totalElements: number = 0;
   loading = false;
   selectedUser: User;
+  private sort: string;
+  private order: string;
 
 
   constructor(private adminService: AdministrationService) {
@@ -44,7 +45,7 @@ export class UsersManagerComponent implements OnInit {
   }
 
   protected addUser() {
-    this.selectedUser = {entities: []} as User;
+    this.selectedUser = {} as User;
   }
 
   protected onUserSelect(row: any) {
@@ -53,10 +54,12 @@ export class UsersManagerComponent implements OnInit {
 
   protected onPageChange(event: EuiPaginationEvent) {
     this.pageSize = event.pageSize;
-    this.search(this.query, event.page);
+    this.search(this.query, event.page, this.sort, this.order);
   }
 
   sortChanged(event: SortEvent) {
+    this.sort = event.sort;
+    this.order = event.order;
     this.search(this.query, this.page, event.sort, event.order);
   }
 

@@ -54,7 +54,7 @@ public class UserService {
      *                 Both class field and column name are supported.
      * @return a {@link Page} of {@link SpecialUser} objects.
      */
-    public Page<User> searchSpecial(@Nullable final String searchKey, @Nullable final Pageable pageable) {
+    public Page<User> search(@Nullable final String searchKey, @Nullable final Pageable pageable) {
         final Pageable mappedPageable = pageMapper.map(pageable, UserMapper.SORT_COLUMN_MAPPING, DEFAULT_SORT_COLUMN);
         final String term = StringUtils.isBlank(searchKey)
                 ? "%"

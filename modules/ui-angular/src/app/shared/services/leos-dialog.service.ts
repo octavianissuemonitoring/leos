@@ -15,24 +15,25 @@ export class LeosDialogService {
   public showMessage(typeClass: 'primary' | 'secondary' | 'info' | 'success' | 'warning' | 'danger' | 'accent',
                      title: string,
                      message: string,
+                     messageParams: any = {},
                      clearGrowl: boolean = false) : void {
     const config = new EuiDialogConfig({
-      title: this.translateService.instant(title),
-      content: this.translateService.instant(message),
+      title: this.translateService.instant(title, messageParams),
+      content: this.translateService.instant(message, messageParams),
       typeClass: typeClass,
+      isMessageBox: true
     });
     if(clearGrowl) {
       this.growlService.clearGrowl();
     }
     this.dialogService.openDialog(config);
-
   }
 
-  public showSuccess(title: string, message: string, clearGrowl: boolean = false) : void {
-    this.showMessage('success', title, message, clearGrowl);
+  public showSuccess(title: string, message: string, messageParams: any = {},  clearGrowl: boolean = false) : void {
+    this.showMessage('success', title, message, messageParams, clearGrowl);
   }
 
-  public showError(title: string, message: string, clearGrowl: boolean = false) : void {
-    this.showMessage('danger', title, message, clearGrowl);
+  public showError(title: string, message: string, messageParams: any = {}, clearGrowl: boolean = false) : void {
+    this.showMessage('danger', title, message, messageParams, clearGrowl);
   }
 }

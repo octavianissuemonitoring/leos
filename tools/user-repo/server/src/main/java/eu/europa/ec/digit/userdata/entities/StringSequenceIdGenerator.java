@@ -13,7 +13,7 @@ import java.util.EnumSet;
  */
 class StringSequenceIdGenerator implements BeforeExecutionGenerator, AnnotationBasedGenerator<StringSequenceId> {
 
-    private static final String STATEMENT = "SELECT %s.nextval";
+    private static final String STATEMENT = "SELECT %s.nextval FROM dual";
 
     private String sequenceName;
 

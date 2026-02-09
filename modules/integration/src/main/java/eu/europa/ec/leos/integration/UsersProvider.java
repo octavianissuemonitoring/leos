@@ -35,8 +35,6 @@ public interface UsersProvider extends SecurityUserProvider {
 
     List<UserJSON> searchUsersByJobTitle(String jobTitle);
 
-    List<EntityDTO> getEntitiesForUser(String userId);
-
     List<UserDTO> getUsersForEntity(String entityId);
 
     EntityDTO createEntity(Entity entity);
@@ -46,4 +44,6 @@ public interface UsersProvider extends SecurityUserProvider {
     UserDTO addSpecialUser(UserDTO userDTO);
 
     void updateSpecialUser(UserDTO userDTO);
+
+    List<EntityDTO> specialEntities(String orgName);
 }

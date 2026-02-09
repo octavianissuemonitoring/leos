@@ -19,7 +19,7 @@ import {EuiIconModule} from '@eui/components/eui-icon';
 import {EuiLabelModule} from '@eui/components/eui-label';
 import {APPLICATION_ROLES, User, UserEntity} from "@/shared";
 import {EuiAllModule} from "@eui/components";
-import {TranslateModule, TranslateService} from "@ngx-translate/core";
+import {TranslateModule} from "@ngx-translate/core";
 import {EuiAppShellService} from "@eui/core";
 import {AdministrationService} from "@/shared/services/administration.service";
 import {SharedModule} from "@/shared/shared.module";
@@ -58,10 +58,9 @@ export class UserInfoComponent implements OnInit, OnDestroy {
     return this._selectedUser;
   }
   @Input() set selectedUser(user: User) {
-    this._selectedUser = user ?? {entities: []} as User;
-    this.isEditActive = !!user && !user.login;
+    this._selectedUser = user;
+    this.isEditActive = !user || !user.login;
     this.buildForm();
-    this.loadEntities();
   }
 
   @Output() public userEditComplete = new EventEmitter<User>();
@@ -74,23 +73,30 @@ export class UserInfoComponent implements OnInit, OnDestroy {
     this._isEditActive = value;
     setTimeout(() => this.asService.setDimmerActiveState(this.isEditActive), 1);
   }
-  public cardContentStyle = 'height: 22rem';
   public form: FormGroup;
   private destroy$: Subject<boolean> = new Subject<boolean>();
   private allEntities: UserEntity[] = [];
   private searchTerm = '';
-  availableEntities: UserEntity[] = [];
+  availableEntities = new Map<string, UserEntity>();
+  selectedEntities = new Map<string, UserEntity>();
 
+  get availableEntitiesArray() {
+    return Array.from(this.availableEntities.values());
+  }
+
+  get selectedEntitiesArray() {
+    return Array.from(this.selectedEntities.values());
+  }
 
   constructor(protected adminService: AdministrationService,
               private fb: FormBuilder,
               private asService: EuiAppShellService,
-              private translateService: TranslateService,
               private dialogService: LeosDialogService) {}
 
   ngOnInit(): void {
-    this.loadEntities();
+    this.buildForm()
   }
+
 
   ngOnDestroy(): void {
     this.destroy$.next(true);
@@ -99,12 +105,10 @@ export class UserInfoComponent implements OnInit, OnDestroy {
 
   public onToggleEdit(): void {
     this.isEditActive = true;
-    if(this.isEditActive) {
-      this.loadEntities();
-    }
   }
 
   public buildForm() {
+    this.loadEntities();
     this.rolesGroup = new FormGroup({});
 
     for (const role of APPLICATION_ROLES) {
@@ -114,12 +118,21 @@ export class UserInfoComponent implements OnInit, OnDestroy {
       }));
     }
     this.form = this.fb.group({
-      firstName: [this.selectedUser?.firstName, [Validators.required, Validators.maxLength(50)]],
-      lastName: [this.selectedUser?.lastName, [Validators.required, Validators.maxLength(50)]],
-      email: [this.selectedUser?.email, [Validators.required, Validators.email]],
-      login: [this.selectedUser?.login, [Validators.required, Validators.maxLength(50)]],
-      entities: [this.selectedUser?.entities, []],
+      firstName: ['', [Validators.required, Validators.maxLength(50)]],
+      lastName: ['', [Validators.required, Validators.maxLength(50)]],
+      email: ['', [Validators.required, Validators.email]],
+      login: ['', [Validators.required, Validators.maxLength(50)]],
       rolesGroup: this.rolesGroup
+    });
+    this.selectedEntities.clear();
+    this.selectedUser?.entities?.forEach(e => this.selectedEntities.set(e.id, e));
+    this.form?.patchValue(this.selectedUser?.login ? this.selectedUser : {
+      firstName: '',
+      lastName: '',
+      email: '',
+      login: '',
+      roles: [],
+      entities: []
     });
   }
 
@@ -135,16 +148,14 @@ export class UserInfoComponent implements OnInit, OnDestroy {
           this.userEditComplete.next(updated);
           this.dialogService.showSuccess(
             'page.workspace.administration.user-info.user-create-success-title',
-            this.translateService.instant(
-              'page.workspace.administration.user-info.user-create-success-content', {
-                firstName: this.selectedUser.firstName,
-                lastName: this.selectedUser.lastName,
-              }));
+            'page.workspace.administration.user-info.user-create-success-content',
+            {firstName: this.selectedUser.firstName, lastName: this.selectedUser.lastName});
         },
         error: (error) => {
           this.dialogService.showError(
             'page.workspace.administration.user-info.user-create-error-title',
-            error.error?.messageKey ?? error.message ?? this.translateService.instant('global.actions.unknown-error'),
+            error.error?.messageKey ?? error.message ?? 'global.actions.unknown-error',
+            {},
             true);
         }
       });
@@ -153,29 +164,25 @@ export class UserInfoComponent implements OnInit, OnDestroy {
 
   protected onCancel() {
     this.isEditActive = false;
-    this.userEditComplete.next(this.selectedUser);
+    this.userEditComplete.next(null);
   }
 
   protected addEntityToUser() {
     const len = this.availableEntitiesSelect.nativeElement.selectedOptions.length;
     for (let i = 0; i < len; i++) {
-      const selectedName = this.availableEntitiesSelect.nativeElement.selectedOptions.item(i).text;
-      const selected = this.allEntities.find(e => e.name === selectedName);
-      if (selected) {
-        this.selectedUser.entities.push(selected);
-      }
+      const selectedId = this.availableEntitiesSelect.nativeElement.selectedOptions.item(i).value;
+      this.selectedEntities.set(selectedId, this.availableEntities.get(selectedId));
+      this.availableEntities.delete(selectedId);
     }
-    this.populateAvailableEntities();
   }
 
   protected removeEntityFromUser() {
     const len = this.userEntitiesSelect.nativeElement.selectedOptions.length;
-    let toRemove: string[] = [];
     for (let i = 0; i < len; i++) {
-      toRemove.push(this.userEntitiesSelect.nativeElement.selectedOptions.item(i).text);
+      const selectedId = this.userEntitiesSelect.nativeElement.selectedOptions.item(i).value;
+      this.availableEntities.set(selectedId, this.selectedEntities.get(selectedId));
+      this.selectedEntities.delete(selectedId);
     }
-    this.selectedUser.entities = (this.selectedUser.entities.filter(e => !toRemove.includes(e.name)));
-    this.populateAvailableEntities();
   }
 
   protected searchEntities(searchTerm: string) {
@@ -190,8 +197,9 @@ export class UserInfoComponent implements OnInit, OnDestroy {
 
     return {
       ...this.form.value,
-      entities: this.selectedUser.entities,
-      roles: roles
+      entities: (this.selectedEntities.values() as any).toArray(),
+      roles: roles,
+      rolesGroup: undefined
     } as User;
   }
 
@@ -204,9 +212,10 @@ export class UserInfoComponent implements OnInit, OnDestroy {
   }
 
   private populateAvailableEntities() {
-    const selectedEntities = this.selectedUser?.entities ?? [];
-    this.availableEntities = this.allEntities
-      .filter(e => !selectedEntities.find(se => se.name === e.name))
-      .filter(e => !this.searchTerm || e.name.toLowerCase().includes(this.searchTerm.toLowerCase()));
+    this.availableEntities.clear();
+    this.allEntities
+      .filter(e => !this.selectedEntities.has(e.id))
+      .filter(e => !this.searchTerm || e.name.toLowerCase().includes(this.searchTerm.toLowerCase()))
+      .forEach(e => this.availableEntities.set(e.id, e));
   }
 }
