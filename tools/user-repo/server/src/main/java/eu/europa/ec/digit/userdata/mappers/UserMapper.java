@@ -8,9 +8,9 @@ import org.mapstruct.*;
 
 import java.util.*;
 
-@Mapper(componentModel = "spring", uses = {EntityMapper.class})
+@Mapper(componentModel = "spring", uses = {EntityMapper.class, StringTrimMapper.class})
 public interface UserMapper {
-    Map<String, String> SORT_COLUMN_MAPPING = new HashMap<String, String>(){{
+    Map<String, String> SORT_COLUMN_MAPPING = new HashMap<>(){{
         this.put("login", "USER_LOGIN");
         this.put("lastName", "USER_LASTNAME");
         this.put("firstName", "USER_FIRSTNAME");

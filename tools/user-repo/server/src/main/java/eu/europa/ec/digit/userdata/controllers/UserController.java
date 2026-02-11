@@ -14,6 +14,7 @@
 package eu.europa.ec.digit.userdata.controllers;
 
 import eu.europa.ec.digit.userdata.dto.UserDto;
+import eu.europa.ec.digit.userdata.dto.validationgroup.Create;
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import eu.europa.ec.digit.userdata.entities.SpecialUser;
 import eu.europa.ec.digit.userdata.entities.User;
@@ -114,7 +115,7 @@ public class UserController {
 
     @PostMapping()
     @Transactional
-    public UserDto createUser(@RequestBody @Validated final UserDto userDto) {
+    public UserDto createUser(@RequestBody @Validated(Create.class) final UserDto userDto) {
         final SpecialUser specialUser = userMapper.mapToSpecial(userDto);
         final SpecialUser created = this.userService.addSpecialUser(specialUser);
         return userMapper.mapToDto(created);

@@ -1,161 +1,119 @@
 package eu.europa.ec.digit.userdata.controllers;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.europa.ec.digit.userdata.dto.EntityDto;
 import eu.europa.ec.digit.userdata.entities.Entity;
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
-import eu.europa.ec.digit.userdata.entities.User;
-import eu.europa.ec.digit.userdata.mappers.EntityMapper;
-import eu.europa.ec.digit.userdata.services.EntityService;
-import eu.europa.ec.digit.userdata.services.UserService;
+import eu.europa.ec.digit.userdata.repositories.EntityRepository;
+import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.when;
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(EntityController.class)
-class EntityControllerTest {
-
+@ActiveProfiles({"test", "h2"})
+@SpringBootTest
+@AutoConfigureMockMvc
+public class EntityControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockitoBean
-    private EntityService entityService;
-
-    @MockitoBean
-    private UserService userService;
-
-    @MockitoBean
-    private EntityMapper entityMapper;
+    @Autowired
+    private SpecialEntityRepository specialEntityRepo;
 
     @Autowired
     private ObjectMapper objectMapper;
+    @Autowired
+    private EntityRepository entityRepository;
 
     @Test
-    void getAllOrganizations_ShouldReturnOrganizations() throws Exception {
-        List<String> organizations = Arrays.asList("Org1", "Org2");
-        when(entityService.getAllOrganizations()).thenReturn(organizations);
-
-        mockMvc.perform(get("/entities"))
+    void GIVEN_no_orgName_WHEN_special_THEN_all_special_entities_returned() throws Exception {
+        long count = specialEntityRepo.count();
+        mockMvc.perform(get("/entities/special")
+                .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath("$.length()").value(2));
+                .andExpect(jsonPath("$.length()").value(count));
     }
 
     @Test
-    void searchUsersByOrganizationAndKey_ShouldReturnUsers() throws Exception {
-        List<User> users = Arrays.asList(
-                new User("1", 1L, "first", "last", "a@b.com", "job", new ArrayList<>(), new ArrayList<>()),
-                new User("2", 2L, "first", "last", "XXXXXXX", "job", new ArrayList<>(), new ArrayList<>()));
-        when(userService.search(anyString(), anyString(), any(Long.class))).thenReturn(users);
-
-        mockMvc.perform(get("/entities/testOrg/users")
-                        .param("searchKey", "test"))
+    void GIVEN_orgName_WHEN_special_THEN_filtered_special_entities_returned() throws Exception {
+        Collection<SpecialEntity> cnectEntities = specialEntityRepo.findAllByOrganizationName("CNECT");
+        assertTrue(cnectEntities.size() > 1);
+        Entity cnectOrg = entityRepository.findFirstByNameAndOrganizationNameAndParentIdIsNull("CNECT", "CNECT").get();
+        Set<String> uniqueIds = Stream.concat(cnectEntities.stream().map(SpecialEntity::getId), Stream.of(cnectOrg.getId())).collect(Collectors.toSet());
+        long countUniqueIds = uniqueIds.size();
+        mockMvc.perform(get("/entities/special").param("orgName", "CNECT")
+                .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath("$.length()").value(2));
+                .andExpect(jsonPath("$.length()").value(countUniqueIds))
+                .andDo(r -> {
+                    List<EntityDto> returnedEntities = objectMapper.readValue(r.getResponse().getContentAsString(), new TypeReference<>(){});
+                    assertEquals(countUniqueIds, returnedEntities.size());
+                    assertEquals(uniqueIds, returnedEntities.stream().map(EntityDto::getId).collect(Collectors.toSet()));
+                });
     }
 
     @Test
-    void getAllFullPathEntitiesForUser_ShouldReturnEntities() throws Exception {
-        User user = new User();
-        List<Entity> entities = Arrays.asList(new Entity(), new Entity());
-        when(userService.getUser(anyString())).thenReturn(user);
-        when(entityService.getEntitiesForUser(any(User.class))).thenReturn(entities);
-
-        mockMvc.perform(get("/entities/userId123"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath("$.length()").value(2));
-    }
-
-    @Test
-    void getUsersForEntity_ShouldReturnUsers() throws Exception {
-        List<User> users = Arrays.asList(
-                new User("1", 1L, "first", "last", "a@b.com", "job", new ArrayList<>(), new ArrayList<>()),
-                new User("2", 2L, "first", "last", "XXXXXXX", "job", new ArrayList<>(), new ArrayList<>()));
-        when(userService.getUsersForEntity(anyString())).thenReturn(users);
-
-        mockMvc.perform(get("/entities/entityId123/entityusers"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath("$.length()").value(2));
-    }
-
-    @Test
-    void createEntity_ShouldReturnCreatedEntity() throws Exception {
-        EntityDto inputDto = new EntityDto();
-        inputDto.setName("TestEntity");
-        
-        SpecialEntity entity = new SpecialEntity();
-        SpecialEntity savedEntity = new SpecialEntity();
-        EntityDto outputDto = new EntityDto();
-        outputDto.setId("123");
-        outputDto.setName("TestEntity");
-
-        when(entityMapper.toSpecialEntity(any(EntityDto.class))).thenReturn(entity);
-        when(entityService.createEntity(any(SpecialEntity.class))).thenReturn(savedEntity);
-        when(entityMapper.toDto(any(SpecialEntity.class))).thenReturn(outputDto);
-
+    void GIVEN_valid_dto_WHEN_create_THEN_entity_persisted_and_returned() throws Exception {
+        EntityDto entityDto = new EntityDto(null, "TEST.123", "CNECT");
+        String entityAsJson = objectMapper.writeValueAsString(entityDto);
         mockMvc.perform(post("/entities")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(inputDto)))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(entityAsJson))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value("123"))
-                .andExpect(jsonPath("$.name").value("TestEntity"));
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.name").value(entityDto.getName()))
+                .andExpect(jsonPath("$.organizationName").value(entityDto.getOrganizationName()));
+        SpecialEntity createdEntity = specialEntityRepo.findByName(entityDto.getName());
+        assertNotNull(createdEntity);
+        assertEquals(entityDto.getName(), createdEntity.getName());
+        assertEquals(entityDto.getOrganizationName(), createdEntity.getOrganizationName());
     }
 
     @Test
-    void GIVEN_entity_name_empty_WHEN_createEntity_THEN_validation_error() throws Exception {
-        EntityDto inputDto = new EntityDto();
-
-        SpecialEntity entity = new SpecialEntity();
-        SpecialEntity savedEntity = new SpecialEntity();
-        EntityDto outputDto = new EntityDto();
-        outputDto.setId("123");
-        outputDto.setName("Test Entity");
-
-        when(entityMapper.toSpecialEntity(any(EntityDto.class))).thenReturn(entity);
-        when(entityService.createEntity(any(SpecialEntity.class))).thenReturn(savedEntity);
-        when(entityMapper.toDto(any(SpecialEntity.class))).thenReturn(outputDto);
-
+    void GIVEN_name_with_spaces_WHEN_create_THEN_bad_request() throws Exception {
+        EntityDto entityDto = new EntityDto(null, "TEST 123", "CNECT");
+        String entityAsJson = objectMapper.writeValueAsString(entityDto);
         mockMvc.perform(post("/entities")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(inputDto)))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(entityAsJson))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
-    void GIVEN_entity_id_NOT_empty_WHEN_createEntity_THEN_validation_error() throws Exception {
-        EntityDto inputDto = new EntityDto();
-        inputDto.setId("123");
-        inputDto.setName("Test Entity");
-
-        SpecialEntity entity = new SpecialEntity();
-        SpecialEntity savedEntity = new SpecialEntity();
-        EntityDto outputDto = new EntityDto();
-        outputDto.setId("123");
-        outputDto.setName("Test Entity");
-
-        when(entityMapper.toSpecialEntity(any(EntityDto.class))).thenReturn(entity);
-        when(entityService.createEntity(any(SpecialEntity.class))).thenReturn(savedEntity);
-        when(entityMapper.toDto(any(SpecialEntity.class))).thenReturn(outputDto);
-
+    void GIVEN_id_not_null_WHEN_create_THEN_bad_request() throws Exception {
+        EntityDto entityDto = new EntityDto("1234567", "TEST.234", "CNECT");
+        String entityAsJson = objectMapper.writeValueAsString(entityDto);
         mockMvc.perform(post("/entities")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(inputDto)))
+                        .content(entityAsJson))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void GIVEN_name_exists_with_different_letter_case_WHEN_create_THEN_conflict() throws Exception {
+        EntityDto entityDto = new EntityDto(null, "cnect", "CNECT");
+        String entityAsJson = objectMapper.writeValueAsString(entityDto);
+        mockMvc.perform(post("/entities")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(entityAsJson))
+                .andExpect(status().isConflict());
     }
 }

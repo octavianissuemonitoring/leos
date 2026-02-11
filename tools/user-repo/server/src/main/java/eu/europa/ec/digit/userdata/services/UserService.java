@@ -2,6 +2,8 @@ package eu.europa.ec.digit.userdata.services;
 
 import eu.europa.ec.digit.userdata.entities.SpecialUser;
 import eu.europa.ec.digit.userdata.entities.User;
+import eu.europa.ec.digit.userdata.exception.ConflictException;
+import eu.europa.ec.digit.userdata.exception.NotFoundException;
 import eu.europa.ec.digit.userdata.mappers.PageMapper;
 import eu.europa.ec.digit.userdata.mappers.UserMapper;
 import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
@@ -70,14 +72,13 @@ public class UserService {
      * @throws IllegalArgumentException if a user with the same login already exists.
      */
     public SpecialUser addSpecialUser(@NonNull final SpecialUser user) {
-        final User existing = userRepository.findByLogin(user.getLogin());
-        if (existing != null) {
-            throw new IllegalArgumentException("page.workspace.administration.user-info.user-login-conflict");
+        if (!userRepository.findByLoginIgnoreCase(user.getLogin()).isEmpty()) {
+            throw new ConflictException("page.workspace.administration.user-info.user-login-conflict");
         }
         if (user.getEntities() != null) {
             user.getEntities().forEach(e -> {
                 if (!specialEntityRepository.existsById(e.getId())) {
-                    throw new IllegalArgumentException("Entity with id " + e.getId() + " does not exist or not a SpecialEntity");
+                    throw new NotFoundException("page.workspace.administration.user-info.entity-not-found");
                 }
             });
         }

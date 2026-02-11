@@ -118,10 +118,10 @@ export class UserInfoComponent implements OnInit, OnDestroy {
       }));
     }
     this.form = this.fb.group({
-      firstName: ['', [Validators.required, Validators.maxLength(50)]],
-      lastName: ['', [Validators.required, Validators.maxLength(50)]],
+      firstName: ['', [Validators.required, Validators.maxLength(50), Validators.pattern(/^[\p{L}\s'-]+$/u)]],
+      lastName: ['', [Validators.required, Validators.maxLength(50), Validators.pattern(/^[\p{L}\s'-]+$/u)]],
       email: ['', [Validators.required, Validators.email]],
-      login: ['', [Validators.required, Validators.maxLength(50)]],
+      login: ['', [Validators.required, Validators.maxLength(50), Validators.pattern(/^\w+$/)]],
       rolesGroup: this.rolesGroup
     });
     this.selectedEntities.clear();

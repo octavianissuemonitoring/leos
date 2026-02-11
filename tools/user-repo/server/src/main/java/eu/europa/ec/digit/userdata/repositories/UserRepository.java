@@ -21,6 +21,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.stream.Stream;
 
 public interface UserRepository extends JpaRepository<User, Long> {
@@ -69,17 +70,19 @@ public interface UserRepository extends JpaRepository<User, Long> {
             + " OR "
             + " deAccent(USER_FIRSTNAME || ' ' || USER_LASTNAME) LIKE deAccent(:searchKey) "
             + " OR "
-            + " deAccent(USER_EMAIL) LIKE deAccent(:searchKey) "
+            + " USER_EMAIL LIKE deAccent(:searchKey) "
             + " OR "
-            + " deAccent(USER_LOGIN) LIKE deAccent(:searchKey) ",
+            + " USER_LOGIN LIKE deAccent(:searchKey) ",
             countQuery =  "SELECT count(*) FROM LEOS_USER " + " WHERE "
                     + " deAccent(USER_LASTNAME || ' ' || USER_FIRSTNAME) LIKE deAccent(:searchKey) "
                     + " OR "
                     + " deAccent(USER_FIRSTNAME || ' ' || USER_LASTNAME) LIKE deAccent(:searchKey) "
                     + " OR "
-                    + " deAccent(USER_EMAIL) LIKE deAccent(:searchKey) "
+                    + " USER_EMAIL LIKE deAccent(:searchKey) "
                     + " OR "
-                    + " deAccent(USER_LOGIN) LIKE deAccent(:searchKey) ",
+                    + " USER_LOGIN LIKE deAccent(:searchKey) ",
             nativeQuery = true)
     Page<User> findByKeyPaginated(@Param("searchKey") String searchKey, Pageable pageable);
+
+    Collection<User> findByLoginIgnoreCase(String login);
 }

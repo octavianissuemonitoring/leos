@@ -15,6 +15,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @RestController
@@ -75,13 +76,14 @@ public class EntityController {
      */
     @GetMapping("/special")
     public Collection<EntityDto> special(@RequestParam(required = false) final String orgName) {
-        final Stream<EntityDto> special = entityService.getSpecial(orgName).stream().map(entityMapper::toDto);
-        final Stream<EntityDto> all = StringUtils.isNotBlank(orgName)
-                ? special
-                : Stream.concat(
-                        entityService.getEntityByName(orgName).map(entityMapper::toDto).stream(),
-                        special);
-        return all.toList();
+        final Stream<EntityDto> all;
+        if (StringUtils.isBlank(orgName)) {
+            all = entityService.getAllSpecial().stream().map(entityMapper::toDto);
+        } else {
+            all = Stream.concat(
+                    entityService.getOrganization(orgName).map(entityMapper::toDto).stream(),
+                    entityService.getSpecialForOrganization(orgName).stream().map(entityMapper::toDto));
+        }
+        return all.collect(Collectors.toSet());
     }
-
 }
