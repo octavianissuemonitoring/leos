@@ -6,6 +6,8 @@ import eu.europa.ec.digit.userdata.Application;
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import eu.europa.ec.digit.userdata.entities.SpecialUser;
 import eu.europa.ec.digit.userdata.entities.User;
+import eu.europa.ec.digit.userdata.exception.ConflictException;
+import eu.europa.ec.digit.userdata.exception.NotFoundException;
 import eu.europa.ec.digit.userdata.repositories.SpecialUserRepository;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -95,17 +97,25 @@ public class UserServiceTest {
 
         SpecialUser specialUser = new SpecialUser("lordvader", 0L, "Darth", "Vader", "vader@deathstar.com",
                 null, entities, null);
-        assertThrows(IllegalArgumentException.class,
-                () -> userService.addSpecialUser(specialUser),
-                "Entity with id 9999 does not exist or not a SpecialEntity");
+        NotFoundException e = assertThrows(NotFoundException.class, () -> userService.addSpecialUser(specialUser));
+        assertEquals("page.workspace.administration.user-info.entity-not-found", e.getMessage());
     }
 
     @Test
     @Rollback
     public void GIVEN_user_login_exists_WHEN_addSpecialUser_THEN_exception_thrown() {
         SpecialUser specialUser = new SpecialUser("vader", 0L, "Darth", "Vader", "vader@deathstar.com");
-        assertThrows(IllegalArgumentException.class,
-                () -> userService.addSpecialUser(specialUser),
-                "Entity with id 9999 does not exist or not a SpecialEntity");
+        ConflictException e = assertThrows(ConflictException.class,
+                () -> userService.addSpecialUser(specialUser));
+        assertEquals("page.workspace.administration.user-info.user-login-conflict", e.getMessage());
+    }
+
+    @Test
+    @Rollback
+    public void GIVEN_user_login_exists_ignore_case_WHEN_addSpecialUser_THEN_exception_thrown() {
+        SpecialUser specialUser = new SpecialUser("VADER", 0L, "Darth", "Vader", "vader@deathstar.com");
+        ConflictException e = assertThrows(ConflictException.class,
+                () -> userService.addSpecialUser(specialUser));
+        assertEquals("page.workspace.administration.user-info.user-login-conflict", e.getMessage());
     }
 }

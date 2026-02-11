@@ -3,10 +3,10 @@ package eu.europa.ec.digit.userdata.services;
 import eu.europa.ec.digit.userdata.entities.Entity;
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import eu.europa.ec.digit.userdata.entities.User;
+import eu.europa.ec.digit.userdata.exception.ConflictException;
 import eu.europa.ec.digit.userdata.repositories.EntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,9 +27,8 @@ public class EntityService {
             throw new IllegalArgumentException("page.workspace.administration.entity-info.invalid-request");
         }
         final String name = entity.getName();
-        final Optional<Entity> byName = entityRepository.findByName(name);
-        if (byName.isPresent()) {
-            throw new IllegalArgumentException("page.workspace.administration.entity-info.entity-name-conflict");
+        if (!entityRepository.findByNameIgnoreCase(name).isEmpty()) {
+            throw new ConflictException("page.workspace.administration.entity-info.entity-name-conflict");
         }
         return specialEntityRepository.save(entity);
     }
@@ -47,24 +46,33 @@ public class EntityService {
     }
 
     /**
-     * Get all the special entities for the given organization.
-     * If the orgName is null or blank, all the special entities are returned.
-     * @param orgName the organization name
-     * @return The special entities for the given organization or all of them if orgName is null or blank.
+     * Returns all the special entities.
+     * @return collection of SpecialEntity
      */
-    public Collection<SpecialEntity> getSpecial(@Nullable final String orgName) {
-        final Collection<SpecialEntity> entities;
-        if (StringUtils.isBlank(orgName)) {
-            entities = specialEntityRepository.findAll();
-        } else {
-            entityRepository.findFirstByNameAndOrganizationNameAndParentIdIsNull(orgName, orgName)
-                    .orElseThrow(() -> new IllegalArgumentException("Organization with name " + orgName + " does not exist"));
-            entities = specialEntityRepository.findAllByOrganizationName(orgName);
-        }
-        return entities;
+    public Collection<SpecialEntity> getAllSpecial() {
+        return specialEntityRepository.findAll();
     }
 
-    public Optional<Entity> getEntityByName(final String name) {
-        return entityRepository.findByName(name);
+    /**
+     * Returns all the special entities for the given organization.
+     * @param orgName the organization name;
+     * @return collection of SpecialEntity for the given orgName
+     */
+    public Collection<SpecialEntity> getSpecialForOrganization(@Nullable final String orgName) {
+        return specialEntityRepository.findAllByOrganizationName(orgName);
+    }
+
+    /**
+     * Get an Entity (LEOS_ENTITY) record matching the following criteria:
+     * <ol>
+     *     <li>entity.organizationName = entity.name = name</li>
+     *     <li>parentId = null</li>
+     * </ol>
+     * @param name the organization name
+     * @return Optional of Entity
+     * @see EntityRepository#findFirstByNameAndOrganizationNameAndParentIdIsNull(String, String)
+     */
+    public Optional<Entity> getOrganization(final String name) {
+        return entityRepository.findFirstByNameAndOrganizationNameAndParentIdIsNull(name, name);
     }
 }

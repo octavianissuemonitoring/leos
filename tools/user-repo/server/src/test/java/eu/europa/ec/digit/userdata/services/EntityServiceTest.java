@@ -1,6 +1,7 @@
 package eu.europa.ec.digit.userdata.services;
 
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
+import eu.europa.ec.digit.userdata.exception.ConflictException;
 import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,13 +49,13 @@ public class EntityServiceTest {
     @Test
     @Transactional
     @Rollback
-    public void GIVEN_id_NOT_set_AND_name_NOT_unique_WHEN_createEntity_THEN_IllegalArgumentException() {
+    public void GIVEN_name_NOT_unique_WHEN_createEntity_THEN_IllegalArgumentException() {
         List<SpecialEntity> page = specialEntityRepository.findAll();
         SpecialEntity any = page.getFirst();
 
         SpecialEntity entity = new SpecialEntity();
         entity.setName(any.getName());
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ConflictException.class,
                 () -> entityService.createEntity(entity),
                 "page.workspace.administration.entity-info.entity-name-conflict");
     }
@@ -62,7 +63,7 @@ public class EntityServiceTest {
     @Test
     @Transactional
     @Rollback
-    public void GIVEN_id_set_AND_name_unique_WHEN_createEntity_THEN_IllegalArgumentException() {
+    public void GIVEN_id_set_WHEN_createEntity_THEN_IllegalArgumentException() {
         SpecialEntity entity = new SpecialEntity();
         entity.setId("123");
         entity.setName("test");
@@ -71,4 +72,20 @@ public class EntityServiceTest {
                 "page.workspace.administration.entity-info.invalid-request");
     }
 
+    @Test
+    @Transactional
+    @Rollback
+    public void GIVEN_same_name_different_case_WHEN_createEntity_THEN_IllegalArgumentException() {
+        List<SpecialEntity> page = specialEntityRepository.findAll();
+        SpecialEntity any = page.getFirst();
+
+        SpecialEntity entity = new SpecialEntity();
+        int firstLetter = any.getName().chars().filter(Character::isLetter).findFirst().getAsInt();
+        entity.setName(Character.isUpperCase(firstLetter)
+                        ? any.getName().toLowerCase()
+                        : any.getName().toUpperCase());
+        assertThrows(ConflictException.class,
+                () -> entityService.createEntity(entity),
+                "page.workspace.administration.entity-name-conflict");
+    }
 }

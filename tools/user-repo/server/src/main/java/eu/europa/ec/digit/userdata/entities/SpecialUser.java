@@ -23,7 +23,9 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.LazyCollection;
 import org.hibernate.annotations.LazyCollectionOption;
 
+import java.io.Serial;
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -38,6 +40,7 @@ import java.util.stream.Stream;
 @AllArgsConstructor
 public class SpecialUser implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = -242509624358432413L;
 
     @Id
@@ -89,7 +92,7 @@ public class SpecialUser implements Serializable {
     public List<String> getRoles() {
         return Stream
                 .concat(
-                        roleEntities.stream().map(Role::getRole),
+                        (roleEntities != null ? roleEntities : new ArrayList<Role>()).stream().map(Role::getRole),
                         Stream.of("USER"))
                 .collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }

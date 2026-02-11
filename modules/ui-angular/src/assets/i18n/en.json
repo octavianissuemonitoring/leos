@@ -162,6 +162,7 @@
   "page.workspace.administration.user-info.user-login-conflict": "User with the same login name already exists",
   "page.workspace.administration.user-info.entity-adding-hint": "Available organizations are listed below in the column on the right. To assign any of them to this user, select and move them to the left using the arrows.",
   "page.workspace.administration.user-info.entity-adding-placeholder": "Choose entities from the list on the right",
+  "page.workspace.administration.user-info.entity-not-found": "The selected entity does not exist",
   "page.workspace.administration.groups": "Groups",
   "page.workspace.administration.users": "Users",
   "page.workspace.administration.users-info.approle.ADMIN": "Administrator",
