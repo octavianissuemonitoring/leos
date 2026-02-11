@@ -736,48 +736,51 @@
       </eui-card-header>
       <eui-card-content>
         <div class="row details-gen-rows">
-          <div class="col-sm-8 label-column inline-field-group">
-            <label style="font-weight: bold;">{{'{'}}</label>
-            <select [(ngModel)]="selectedProposalRefType" class="details-tab-first-select" >
-              <option *ngFor="let type of proposalRefTypeList" [value]="type">
-                {{ type }}
-              </option>
-            </select>
-            <label style="font-weight: bold;">{{'('}}</label>
+          <div class="col-sm-12 label-column">
+            <div class="inline-field-group" style="display: flex; align-items: center; flex-wrap: nowrap; white-space: nowrap;">
+              <label style="font-weight: bold;">{{'{'}}</label>
+              <select [(ngModel)]="selectedProposalRefType" class="details-tab-first-select" >
+                <option *ngFor="let type of proposalRefTypeList" [value]="type">
+                  {{ type }}
+                </option>
+              </select>
+              <label style="font-weight: bold;">{{'('}}</label>
 
-            <select [(ngModel)]="selectedYear" class="year-selector details-tab-select" size="1">
-              <option *ngFor="let year of years" [value]="year">{{ year }}</option>
-            </select>
+              <select [(ngModel)]="selectedYear" class="year-selector details-tab-select" size="1">
+                <option *ngFor="let year of years" [value]="year">{{ year }}</option>
+              </select>
 
-            <label style="font-weight: bold;">{{')'}}</label>
+              <label style="font-weight: bold;">{{')'}}</label>
 
-            <input
-              id="cross-ref-number"
-              [(ngModel)]="crossReferenceProposalNumber"
-              type="number"
-              (keypress)="checkCrossRefNumberInput($event)"
-              placeholder="Reference Numer"
-              euiInputText
-              class="eui-input-text--clearable eui-input-text small-textarea"
-            />
-            <div *ngIf="invalidCrossRefNumberInput" class="tooltip">
-            {{ 'page.collection.details.invalid.number.label' | translate}}
+              <input
+                id="cross-ref-number"
+                [(ngModel)]="crossReferenceProposalNumber"
+                type="text"
+                (input)="checkCrossRefNumberInput($event)"
+                (keypress)="preventInvalidChars($event)"
+                placeholder="Reference Numer"
+                euiInputText
+                class="eui-input-text--clearable eui-input-text small-textarea"
+              />
+              <div *ngIf="invalidCrossRefNumberInput" class="tooltip" style="display: inline-block; margin: 0 5px; white-space: nowrap;">
+                {{ crossRefErrorKey | translate }}
+              </div>
+
+              <input
+                id="cross-ref-text"
+                [(ngModel)]="crossReferenceProposalText"
+                type="text"
+                placeholder="Reference Text"
+                euiInputText
+                class="eui-input-text--clearable eui-input-text small-textarea"
+              />
+
+              <label style="font-weight: bold;">{{'}'}}</label>
+
+              <button (click)="addCrossRef()" [disabled]="!enableAddCrossRef()" class="cross-ref-edit-button">
+                <span class="eui-icon eui-icon-add"></span>
+              </button>
             </div>
-
-            <input
-              id="cross-ref-text"
-              [(ngModel)]="crossReferenceProposalText"
-              type="text"
-              placeholder="Reference Text"
-              euiInputText
-              class="eui-input-text--clearable eui-input-text small-textarea"
-            />
-
-            <label style="font-weight: bold;">{{'}'}}</label>
-
-            <button (click)="addCrossRef()" [disabled]="!enableAddCrossRef()" class="cross-ref-edit-button">
-              <span class="eui-icon eui-icon-add"></span>
-            </button>
           </div>
         </div>
         <div class="row details-gen-rows">
