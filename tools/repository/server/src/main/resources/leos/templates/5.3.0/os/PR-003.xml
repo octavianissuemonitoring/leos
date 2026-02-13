@@ -68,11 +68,6 @@
                     <docNumber class="template"/>
                 </block>
             </container>
-            <container name="procedureIdentifier" class="template" >
-                <p>
-                    <docketNumber class="template" />
-                </p>
-            </container>
             <longTitle>
                 <p>
                     <docType refersTo="~REG_DEL">COMMISSION DELEGATED REGULATION (EU) .../...</docType> of <date date="2999-01-01">XXX</date>

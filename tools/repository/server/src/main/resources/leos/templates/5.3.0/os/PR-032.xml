@@ -66,12 +66,6 @@
                 <block name="reference" class="template">
                     <docNumber class="template"/>
                 </block>
-            </container>
-            <container name="procedureIdentifier" class="template" >
-                <p>
-                    <docketNumber class="template" />
-                </p>
-            </container>
             <longTitle>
                 <p>
                     <docType refersTo="~DEC_IMPL">COMMISSION IMPLEMENTING DECISION (EU) .../... </docType> of <date date="2999-01-01">XXX</date>
