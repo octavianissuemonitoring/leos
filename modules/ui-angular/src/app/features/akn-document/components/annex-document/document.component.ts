@@ -34,8 +34,6 @@ import {CoEditionUpdate} from "@/shared/models/coEditionVO.model";
 import {getUserDetails, UserDetails} from "@eui/base";
 import {Store} from "@ngrx/store";
 import {MergeContributionsService} from "@/features/akn-document/services/merge-contributions.service";
-import {AnalysisResults} from "@/shared/models/leos.ai.model";
-import {TableOfContentItemVO} from "@/shared/models/toc.model";
 import {scrollInParent} from "@/shared/utils";
 
 const MAIN_CONTAINER_WIDTH = 500.6;
