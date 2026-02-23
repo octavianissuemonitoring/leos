@@ -31,6 +31,7 @@ export class ProposalDetailsComponent implements OnInit, OnDestroy {
   @ViewChild('resetConfirmation') resetConfirmation: EuiDialogComponent;
   leosConfig: LeosConfig;
   permissions: Permission[];
+  templateId: string;
   eeaRelevance: boolean;
   isAuthenticLang: boolean;
   isVerticalShift: boolean;
@@ -99,6 +100,7 @@ export class ProposalDetailsComponent implements OnInit, OnDestroy {
   crossReferenceProposalListing: string[] = [];
   selectedIndex: number | null = null;
   invalidCrossRefNumberInput: boolean;
+  crossRefErrorKey: string = '';
   invalidInstitutionalNumberInput: boolean;
   invalidInterInstitutionalNumberInput: boolean;
   invalidTargetProposalReferenceInput: boolean;
@@ -257,10 +259,6 @@ export class ProposalDetailsComponent implements OnInit, OnDestroy {
     this.proposalRefTypeList = this.proposalDetails.proposalRefTypes;
     this.adoptionPlaces = this.proposalDetails.adoptionPlaces;
     this.proposalLanguage = this.proposal.metadata.language;
-    this.languages = [];
-    for (const lang of this.proposalDetails.languages) {
-      this.languages.push(lang.toUpperCase());
-    }
     this.institutionalRefActingEntities = this.proposalDetails.institionalRefsTypes;
     this.interInstitutionalRefTypes = this.proposalDetails.interInstitionalRefsTypes;
     this.specialMentions = this.proposalDetails.specialMentions;
@@ -273,6 +271,8 @@ export class ProposalDetailsComponent implements OnInit, OnDestroy {
       this.selectedLanguages[lang] = false;
     });
 
+    const index = this.proposal.metadata.template.lastIndexOf('_');
+    this.templateId = index > -1 ? this.proposal.metadata.template.substring(0, index) : this.proposal.metadata.template;
     this.eeaRelevance = this.proposal.metadata.eeaRelevance;
     this.packageTitle = this.proposal.metadata.packageTitle;
     this.authenticLang = cloneDeep(this.proposal.metadata.authenticLang);
@@ -485,6 +485,11 @@ export class ProposalDetailsComponent implements OnInit, OnDestroy {
   }
 
   initializeAdoptionInfo() {
+    this.institutionalRef = false;
+    this.institutionalRefActingEntity = null;
+    this.institutionalRefYear = null;
+    this.institutionalRefNumber = null;
+
     this.adoptionPlace = this.proposal.metadata.adoptionPlace;
     this.adoptionDate = this.proposal.metadata.adoptionDate != null ? moment(this.proposal.metadata.adoptionDate) : null;
     let institutionalRef = this.proposal.metadata.institutionalReference;
@@ -497,6 +502,11 @@ export class ProposalDetailsComponent implements OnInit, OnDestroy {
     }
     this.institutionalReferenceFinalVersion = this.proposal.metadata.institutionalReferenceFinalVersion;
     this.diffusionVersion = this.proposal.metadata.diffusionVersion;
+
+    this.interInstitutionalRef = false;
+    this.interInstitutionalRefYear = null;
+    this.interInstitutionalRefNumber = null;
+    this.interInstitutionalRefType = null;
 
     let interInstitutionalRef = this.proposal.metadata.interInstitutionalReference;
     if (interInstitutionalRef != null && this.interInstitutionalRefRegEx.test(interInstitutionalRef)) {
@@ -519,6 +529,7 @@ export class ProposalDetailsComponent implements OnInit, OnDestroy {
       .subscribe((config) => {
         this.leosConfig = config;
       });
+    this.languages = this.leosConfig.languages.map(language => language.toUpperCase());
     this.greffeUser = this.leosConfig.user.greffeUser;
     this.isAutonomousAct = this.proposal.metadata.documentCollectionName == 'ACT_AUTO_COM';
     this.detailsService.proposalDetailsRefreshedBS.subscribe((proposal) => {
@@ -529,6 +540,13 @@ export class ProposalDetailsComponent implements OnInit, OnDestroy {
         } else {
           this.proposal = proposal;
         }
+        this.enableSave = false;
+        this.invalidCorrectionInfoInput = false;
+        this.invalidInstitutionalNumberInput = false;
+        this.invalidCrossRefNumberInput = false;
+        this.invalidInterInstitutionalNumberInput = false;
+        this.invalidTargetProposalDateInput = false;
+        this.invalidTargetProposalReferenceInput = false;
         this.initializeLists();
         this.initializeGeneral();
         this.initializeCoverPageType();
@@ -694,12 +712,14 @@ export class ProposalDetailsComponent implements OnInit, OnDestroy {
       && !this.institutionalRef
       && !this.institutionalReferenceFinalVersion
       && !this.interInstitutionalRef
-      && !this.stamp) {
+      && !this.stamp
+      && this.signatures.length === this.proposalDetails.templateSignatures.length) {
       for (let i = 0; i < this.signatures.length; i++) {
+        let templateSignature = this.proposalDetails.templateSignatures[i];
         let signature = this.signatures[i];
-        if (signature.commissionerTitle != this.proposalDetails.templateSignatures[i].commissionerTitle
-            || signature.signingCommissioner != this.proposalDetails.templateSignatures[i].signingCommissioner
-            || signature.specialMention != this.proposalDetails.templateSignatures[i].specialMention) {
+        if (signature.commissionerTitle != templateSignature.commissionerTitle
+            || signature.signingCommissioner != templateSignature.signingCommissioner
+            || signature.specialMention != templateSignature.specialMention) {
           return true;
         }
       }
@@ -903,6 +923,19 @@ export class ProposalDetailsComponent implements OnInit, OnDestroy {
   }
 
   private initializeCorrigendumAddendumFields(): void {
+    this.showCorrigendumAddendum = false;
+    this.targetProposalReferenceActingEntity = null;
+    this.targetProposalReferenceYear = null;
+    this.targetProposalReferenceNumber = null;
+    this.correctionInformation = null;
+    this.targetProposalDate = null;
+    this.isTargetLang = false;
+    this.allTargetLangSelected = false;
+    this.languages.forEach(lang => {
+      this.selectedTargetLanguages[lang.toUpperCase()] = false;
+    });
+    this.proposalTargetLang = null;
+
     if (this.proposal.showCorrigendumAddendum) {
       const proposal = this.proposal;
       this.showCorrigendumAddendum = proposal.showCorrigendumAddendum;
@@ -995,22 +1028,81 @@ export class ProposalDetailsComponent implements OnInit, OnDestroy {
     this.handleChange();
   }
 
-  checkCrossRefNumberInput(event: KeyboardEvent) {
-    if (this.checkNumberInput(event)) {
+  preventInvalidChars(event: KeyboardEvent) {
+    const char = event.key;
+    const currentValue = (event.target as HTMLInputElement).value;
+
+    // Allow control keys (backspace, delete, arrow keys, etc.)
+    if (event.ctrlKey || event.altKey || ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(char)) {
+      return;
+    }
+
+    // Check for non-digits (letters, special chars)
+    if (!/^\d$/.test(char)) {
+      event.preventDefault();
       this.invalidCrossRefNumberInput = true;
+      this.crossReferenceProposalNumber = '';
+      this.crossRefErrorKey = 'page.collection.details.invalid.number.label';
       setTimeout(() => {
         this.invalidCrossRefNumberInput = false;
-      }, 1500)
+      }, 1500);
+      return;
+    }
+
+    // Prevent starting with 0
+    if (currentValue === '' && char === '0') {
+      event.preventDefault();
+      this.invalidCrossRefNumberInput = true;
+      this.crossRefErrorKey = 'page.collection.details.number.range.label';
+      setTimeout(() => {
+        this.invalidCrossRefNumberInput = false;
+      }, 1500);
+      return;
+    }
+
+    // Check if new value would exceed 9999
+    const newValue = currentValue + char;
+    if (parseInt(newValue) > 9999) {
+      event.preventDefault();
+      this.invalidCrossRefNumberInput = true;
+      this.crossRefErrorKey = 'page.collection.details.number.range.label';
+      setTimeout(() => {
+        this.invalidCrossRefNumberInput = false;
+      }, 1500);
     }
   }
 
-  checkNumberInput(event: KeyboardEvent): boolean {
-    const char = event.key;
-    if (!/^\d$/.test(char)) {
-      event.preventDefault();
-      return true;
+
+  checkCrossRefNumberInput(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const value = input.value;
+
+    if (value !== '') {
+      // Check if value contains any non-numeric characters
+      if (!/^\d+$/.test(value)) {
+        this.invalidCrossRefNumberInput = true;
+        this.crossRefErrorKey = 'page.collection.details.invalid.number.label';
+        input.value = '';
+        this.crossReferenceProposalNumber = '';
+        setTimeout(() => {
+          this.invalidCrossRefNumberInput = false;
+        }, 1500);
+        return;
+      }
+
+      const numValue = parseInt(value);
+
+      // Check for invalid range
+      if (numValue < 1 || numValue > 9999) {
+        this.invalidCrossRefNumberInput = true;
+        this.crossRefErrorKey = 'page.collection.details.number.range.label';
+        input.value = '';
+        this.crossReferenceProposalNumber = '';
+        setTimeout(() => {
+          this.invalidCrossRefNumberInput = false;
+        }, 1500);
+      }
     }
-    return false;
   }
 
   enableAddCrossRef() {
@@ -1066,7 +1158,7 @@ export class ProposalDetailsComponent implements OnInit, OnDestroy {
       var key = event.keyCode || event.which;
       key = String.fromCharCode(key);
     }
-    var regex = /[0-9]|\./;
+    var regex = /[0-9]/;
     return regex.test(key);
   }
 }

@@ -22,6 +22,7 @@ import eu.europa.ec.leos.domain.repository.LeosCategory;
 import eu.europa.ec.leos.domain.repository.LeosPackage;
 import eu.europa.ec.leos.domain.repository.common.VersionType;
 import eu.europa.ec.leos.domain.repository.document.LeosDocument;
+import eu.europa.ec.leos.domain.repository.document.LegDocument;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
 import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.domain.repository.metadata.CorrigendumAddendumMetadata;
@@ -61,11 +62,13 @@ import eu.europa.ec.leos.services.support.XercesUtils;
 import eu.europa.ec.leos.services.tracking.TrackChangesContext;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import io.atlassian.fugue.Option;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.support.ScopeNotActiveException;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -94,11 +97,15 @@ import static eu.europa.ec.leos.services.support.XmlHelper.XML_DOC_EXT;
 import static eu.europa.ec.leos.services.utils.LanguageMapUtils.getTranslatedProposalReference;
 import static eu.europa.ec.leos.util.LeosDomainUtil.CMIS_PROPERTY_SPLITTER;
 import static eu.europa.ec.leos.util.LeosDomainUtil.getLeosDateFromString;
+import static eu.europa.ec.leos.util.LeosDomainUtil.getLeosDateFromInstant;
 
-@AllArgsConstructor
+@RequiredArgsConstructor
 public abstract class ProposalServiceImpl implements ProposalService {
 
     private static final Logger LOG = LoggerFactory.getLogger(ProposalServiceImpl.class);
+
+    @Value("${leos.clone.originRef}")
+    private String cloneOriginRef;
 
     protected final ProposalRepository proposalRepository;
     private final XmlNodeProcessor xmlNodeProcessor;
@@ -109,12 +116,12 @@ public abstract class ProposalServiceImpl implements ProposalService {
     private final TableOfContentProcessor tableOfContentProcessor;
     private final MessageHelper messageHelper;
     protected final TrackChangesContext trackChangesContext;
-    protected DocumentLanguageContext documentLanguageContext;
-    protected SecurityContext securityContext;
-    protected WorkflowCollaboratorService workflowCollaboratorService;
-    protected ExternalSystemACLService externalSystemACLService;
-    protected PackageService packageService;
-    protected MetadataService metadataService;
+    protected final DocumentLanguageContext documentLanguageContext;
+    protected final SecurityContext securityContext;
+    protected final WorkflowCollaboratorService workflowCollaboratorService;
+    protected final ExternalSystemACLService externalSystemACLService;
+    protected final PackageService packageService;
+    protected final MetadataService metadataService;
 
     protected static final String PROPOSAL_NAME_PREFIX = "main";
 
@@ -299,7 +306,8 @@ public abstract class ProposalServiceImpl implements ProposalService {
             billMetadata = xmlNodeProcessor.getValuesFromXml(billContent, new String[]{XmlNodeConfigProcessor.STAMP},
                     xmlNodeConfigProcessor.getConfig(LeosCategory.BILL));
             signatures = xmlNodeProcessor.getMultipleValuesFromXml(billContent,
-                    new String[]{XmlNodeConfigProcessor.SIGNATURE_ORG, XmlNodeConfigProcessor.SIGNATURE_ROLE, XmlNodeConfigProcessor.SIGNATURE_PERSON},
+                    new String[]{XmlNodeConfigProcessor.SIGNATURE_ORG, XmlNodeConfigProcessor.SIGNATURE_ROLE, XmlNodeConfigProcessor.SIGNATURE_PERSON,
+                            XmlNodeConfigProcessor.SIGNATURE_ORG_TC_DEL, XmlNodeConfigProcessor.SIGNATURE_ROLE_TC_DEL, XmlNodeConfigProcessor.SIGNATURE_PERSON_TC_DEL},
                     xmlNodeConfigProcessor.getConfig(LeosCategory.BILL));
         }
         metadataVO.setPackageTitle(detailsMetadata.get(XmlNodeConfigProcessor.PROPOSAL_PACKAGE_TITLE));
@@ -332,21 +340,32 @@ public abstract class ProposalServiceImpl implements ProposalService {
         metadataVO.setDiffusionVersion(finalCote != null && finalCote.contains("/") ? finalCote.substring(finalCote.indexOf("/")) : "");
         metadataVO.setInterInstitutionalReference(detailsMetadata.get(XmlNodeConfigProcessor.INTERINSTITUTIONAL_COTE));
         metadataVO.setStamp(billMetadata.get(XmlNodeConfigProcessor.STAMP) != null);
+        metadataVO.setSignatures(extractSignaturesMetadata(signatures));
+        return metadataVO;
+    }
+
+    private List<SignatureMetadata> extractSignaturesMetadata(Map<String, List<String>> signatures) {
         List<SignatureMetadata> signaturesMetadata = new ArrayList<>();
         if (signatures != null) {
-            List<String> signaturesOrg = signatures.get(XmlNodeConfigProcessor.SIGNATURE_ORG);
-            List<String> signaturesRole = signatures.get(XmlNodeConfigProcessor.SIGNATURE_ROLE);
-            List<String> signaturesPerson = signatures.get(XmlNodeConfigProcessor.SIGNATURE_PERSON);
-            for (int index = 0; index < signaturesOrg.size(); index++) {
+            List<String> signaturesOrg = getSignatureList(signatures, XmlNodeConfigProcessor.SIGNATURE_ORG, XmlNodeConfigProcessor.SIGNATURE_ORG_TC_DEL);
+            List<String> signaturesRole = getSignatureList(signatures, XmlNodeConfigProcessor.SIGNATURE_ROLE, XmlNodeConfigProcessor.SIGNATURE_ROLE_TC_DEL);
+            List<String> signaturesPerson = getSignatureList(signatures, XmlNodeConfigProcessor.SIGNATURE_PERSON, XmlNodeConfigProcessor.SIGNATURE_PERSON_TC_DEL);
+            int size = Math.max(Math.max(signaturesOrg.size(), signaturesRole.size()), signaturesPerson.size());
+            for (int index = 0; index < size; index++) {
                 SignatureMetadata signatureMetadata = new SignatureMetadata();
-                signatureMetadata.setSpecialMention(signaturesOrg.get(index) != null ? signaturesOrg.get(index).replaceAll("~","") : null);
+                signatureMetadata.setSpecialMention(index < signaturesOrg.size() && signaturesOrg.get(index) != null ? signaturesOrg.get(index).replaceAll("~","") : null);
                 signatureMetadata.setCommissionerTitle(index < signaturesRole.size() && signaturesRole.get(index) != null ? signaturesRole.get(index).replaceAll("~","") : null);
                 signatureMetadata.setSigningCommissioner(index < signaturesPerson.size() ? signaturesPerson.get(index) : null);
                 signaturesMetadata.add(signatureMetadata);
             }
         }
-        metadataVO.setSignatures(signaturesMetadata);
-        return metadataVO;
+        return signaturesMetadata;
+    }
+
+    private List<String> getSignatureList(Map<String, List<String>> signatures, String key, String delKey) {
+        List<String> result = signatures.getOrDefault(key, new ArrayList<>());
+        signatures.getOrDefault(delKey, new ArrayList<>()).forEach(result::remove);
+        return result;
     }
 
     private Date convertToDate(String dateStr) {
@@ -473,24 +492,122 @@ public abstract class ProposalServiceImpl implements ProposalService {
     }
 
     @Override
-    public CloneProposalMetadataVO getClonedProposalMetadata(byte[] xmlContent) {
-        CloneProposalMetadataVO cloneProposalMetadataVO = new CloneProposalMetadataVO();
-        try {
-            boolean isClonedProposal = xmlContentProcessor.evalXPath(xmlContent, xPathCatalog.getXPathClonedProposal(), true);
-            if (isClonedProposal) {
-                String clonedFromRef = xmlContentProcessor.getElementValue(xmlContent, xPathCatalog.getXPathRefOriginForCloneRefAttr(), true);
-                String legFileName = xmlContentProcessor.getElementValue(xmlContent, xPathCatalog.getXPathRefOriginForCloneOriginalMilestone(), true);
-                String iscRef = xmlContentProcessor.getElementValue(xmlContent, xPathCatalog.getXPathRefOriginForCloneIscRef(), true);
-                String clonedFromObjectId = xmlContentProcessor.getElementValue(xmlContent, xPathCatalog.getXPathRefOriginForCloneObjectId(), true);
+    public List<Proposal> searchClonesOfOriginalProposal(String proposalRef) throws Exception {
+        return proposalRepository.findClonedProposal(proposalRef);
+    }
 
-                cloneProposalMetadataVO.setClonedFromRef(clonedFromRef);
-                cloneProposalMetadataVO.setClonedFromObjectId(clonedFromObjectId);
-                cloneProposalMetadataVO.setLegFileName(legFileName);
-                cloneProposalMetadataVO.setOriginRef(iscRef);
-                cloneProposalMetadataVO.setClonedProposal(true);
+    public List<CloneProposalMetadataVO> getClonedProposalMetadataVOs(String proposalRef, String proposalId,  String docVersion, String legDocumentName) {
+        try {
+            Proposal originalProposal = findProposal(proposalId);
+            List<CloneProposalMetadataVO> clonedProposalMetadataVOs = new ArrayList<>();
+            byte[] xmlContent = originalProposal.getContent().get().getSource().getBytes();
+            String xPath = xPathCatalog.getXPathCPMilestoneRefByNameAndVersionAttr(legDocumentName, docVersion);
+            Node node = xmlContentProcessor.getElementByXpath(xmlContent, xPath);
+
+            if (node != null) {
+                List<Node> clonedList = getChildren(node, CLONED_PROPOSAL_REF);
+                for (int i = 0; i < clonedList.size(); i++) {
+                    CloneProposalMetadataVO cloneProposalMetadataVO = new CloneProposalMetadataVO();
+                    Node cloned = clonedList.get(i);
+                    String clonedProposalRef = cloned.getAttributes().item(0).getNodeValue();
+                    // Cloned proposals with contribution marked as done are listed in the cloned milestone ids property
+                    boolean isContributionDone = originalProposal.getClonedMilestoneIds().stream().filter(c -> {
+                        if(c.startsWith(clonedProposalRef)) {
+                            cloneProposalMetadataVO.setRevisionStatus(messageHelper.getMessage("clone.proposal.status.contribution.done"));
+                            String[] milestoneIds = c.split(CMIS_PROPERTY_SPLITTER);
+                            cloneProposalMetadataVO.setLegFileName(milestoneIds[1]);
+                            cloneProposalMetadataVO.setCloneProposalRef(clonedProposalRef);
+                            return true;
+                        } else {
+                            cloneProposalMetadataVO.setRevisionStatus(XercesUtils.getChildContent(cloned, CLONED_STATUS));
+                            return false;
+                        }
+                    }).count() > 0;
+
+                    Proposal clonedProposal = getProposalByRef(clonedProposalRef);
+                    String creationDate = XercesUtils.getChildContent(cloned, CLONED_CREATION_DATE);
+                    String status = isContributionDone ?
+                            messageHelper.getMessage("clone.proposal.status.contribution.done") :
+                            XercesUtils.getChildContent(cloned, CLONED_STATUS);
+                    cloneProposalMetadataVO.setTargetUser(clonedProposal.getCreatedBy());
+                    cloneProposalMetadataVO.setCreationDate(getLeosDateFromString(creationDate));
+                    cloneProposalMetadataVO.setRevisionStatus(status);
+
+                    clonedProposalMetadataVOs.add(cloneProposalMetadataVO);
+                }
+            } else {
+                final List<Proposal> clonedProposals = this.searchClonesOfOriginalProposal(proposalRef+"_"+docVersion);
+                for (Proposal clonedProposal : clonedProposals) {
+                    String clonedProposalRef = clonedProposal.getDocumentRef();
+                    CloneProposalMetadataVO cloneProposalMetadataVO = new CloneProposalMetadataVO();
+                    // Cloned proposals with contribution marked as done are listed in the cloned milestone ids property
+                    boolean isContributionDone = originalProposal.getClonedMilestoneIds().stream().filter(c -> {
+                        if (c.startsWith(clonedProposalRef)) {
+                            cloneProposalMetadataVO.setRevisionStatus(messageHelper.getMessage("clone.proposal.status.contribution.done"));
+                            String[] milestoneIds = c.split(CMIS_PROPERTY_SPLITTER);
+                            cloneProposalMetadataVO.setLegFileName(milestoneIds[1]);
+                            cloneProposalMetadataVO.setCloneProposalRef(clonedProposalRef);
+                            return true;
+                        } else {
+                            cloneProposalMetadataVO.setRevisionStatus(clonedProposal.getRevisionStatus());
+                            return false;
+                        }
+                    }).count() > 0;
+                    String status = isContributionDone ?
+                            messageHelper.getMessage("clone.proposal.status.contribution.done") :
+                            clonedProposal.getRevisionStatus();
+                    cloneProposalMetadataVO.setTargetUser(clonedProposal.getCreatedBy());
+                    cloneProposalMetadataVO.setCreationDate(getLeosDateFromInstant(clonedProposal.getCreationInstant()));
+                    cloneProposalMetadataVO.setRevisionStatus(status);
+                    clonedProposalMetadataVOs.add(cloneProposalMetadataVO);
+                }
             }
+            clonedProposalMetadataVOs.sort(Comparator.comparing(CloneProposalMetadataVO::getCreationDate).reversed());
+            return clonedProposalMetadataVOs;
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+
+    @Override
+    public CloneProposalMetadataVO getClonedProposalMetadata(XmlDocument xmlDocument) {
+
+        CloneProposalMetadataVO cloneProposalMetadataVO = new CloneProposalMetadataVO();
+        boolean isClonedProposal = false;
+        byte[] xmlContent = xmlDocument.getContent().get().getSource().getBytes();
+        try {
+            isClonedProposal = xmlContentProcessor.evalXPath(xmlContent, xPathCatalog.getXPathClonedProposal(), true);
         } catch (Exception e) {
             LOG.error("Error occurred while evaluation xpath expression", e);
+        }
+        if (isClonedProposal) {
+            String clonedFromRef = xmlContentProcessor.getElementValue(xmlContent, xPathCatalog.getXPathRefOriginForCloneRefAttr(), true);
+            String legFileName = xmlContentProcessor.getElementValue(xmlContent, xPathCatalog.getXPathRefOriginForCloneOriginalMilestone(), true);
+            String iscRef = xmlContentProcessor.getElementValue(xmlContent, xPathCatalog.getXPathRefOriginForCloneIscRef(), true);
+            String clonedFromObjectId = xmlContentProcessor.getElementValue(xmlContent, xPathCatalog.getXPathRefOriginForCloneObjectId(), true);
+            boolean isExternalClone = !Strings.CS.equals(cloneOriginRef, iscRef);
+
+            cloneProposalMetadataVO.setClonedFromRef(clonedFromRef);
+            cloneProposalMetadataVO.setClonedFromObjectId(clonedFromObjectId);
+            cloneProposalMetadataVO.setLegFileName(legFileName);
+            cloneProposalMetadataVO.setOriginRef(iscRef);
+            cloneProposalMetadataVO.setClonedProposal(true);
+            cloneProposalMetadataVO.setExternalClone(isExternalClone);
+        } else {
+            String docRef = xmlContentProcessor.getElementValue(xmlDocument.getContent().get().getSource().getBytes(), xPathCatalog.getXPathRef(), true);
+            LeosPackage CPlegPackage = packageService.findPackageByDocumentRef(docRef, Proposal.class);
+            List<LegDocument> CPlegDoc = packageService.findDocumentsByPackageId(CPlegPackage.getId(), LegDocument.class, false, true);
+            String CPlegDocName = null;
+            if (CPlegDoc != null && !CPlegDoc.isEmpty()) {
+                CPlegDocName = CPlegDoc.get(0).getName();
+            }
+            if (StringUtils.isNotEmpty((xmlDocument.getClonedFrom()))) {
+                cloneProposalMetadataVO.setClonedProposal(true);
+                cloneProposalMetadataVO.setClonedFromRef(xmlDocument.getClonedFrom());
+                cloneProposalMetadataVO.setLegFileName(CPlegDocName);
+                cloneProposalMetadataVO.setOriginRef(xmlDocument.getOriginRef());
+            }
         }
         return cloneProposalMetadataVO;
     }
@@ -522,51 +639,6 @@ public abstract class ProposalServiceImpl implements ProposalService {
             }
             updateProposal(proposalId, updatedProposalContent);
         }
-    }
-
-    @Override
-    public List<CloneProposalMetadataVO> getClonedProposalMetadataVOs(String proposalId, String legDocumentName, String docVersion) {
-        Proposal proposal = findProposal(proposalId);
-        List<CloneProposalMetadataVO> clonedProposalMetadataVOs = new ArrayList<>();
-        byte[] xmlContent = proposal.getContent().get().getSource().getBytes();
-
-        String xPath = xPathCatalog.getXPathCPMilestoneRefByNameAndVersionAttr(legDocumentName, docVersion);
-        Node node = xmlContentProcessor.getElementByXpath(xmlContent, xPath);
-
-        if (node != null) {
-            List<Node> clonedList = getChildren(node, CLONED_PROPOSAL_REF);
-            for (int i = 0; i < clonedList.size(); i++) {
-                CloneProposalMetadataVO cloneProposalMetadataVO = new CloneProposalMetadataVO();
-                Node cloned = clonedList.get(i);
-                String clonedProposalRef = cloned.getAttributes().item(0).getNodeValue();
-                // Cloned proposals with contribution marked as done are listed in the cloned milestone ids property
-                boolean isContributionDone = proposal.getClonedMilestoneIds().stream().filter(c -> {
-                    if(c.startsWith(clonedProposalRef)) {
-                        cloneProposalMetadataVO.setRevisionStatus(messageHelper.getMessage("clone.proposal.status.contribution.done"));
-                        String[] milestoneIds = c.split(CMIS_PROPERTY_SPLITTER);
-                        cloneProposalMetadataVO.setLegFileName(milestoneIds[1]);
-                        cloneProposalMetadataVO.setCloneProposalRef(clonedProposalRef);
-                        return true;
-                    } else {
-                        cloneProposalMetadataVO.setRevisionStatus(XercesUtils.getChildContent(cloned, CLONED_STATUS));
-                        return false;
-                    }
-                }).count() > 0;
-
-                Proposal clonedProposal = getProposalByRef(clonedProposalRef);
-                String creationDate = XercesUtils.getChildContent(cloned, CLONED_CREATION_DATE);
-                String status = isContributionDone ?
-                        messageHelper.getMessage("clone.proposal.status.contribution.done") :
-                        XercesUtils.getChildContent(cloned, CLONED_STATUS);
-                cloneProposalMetadataVO.setTargetUser(clonedProposal.getCreatedBy());
-                cloneProposalMetadataVO.setCreationDate(getLeosDateFromString(creationDate));
-                cloneProposalMetadataVO.setRevisionStatus(status);
-
-                clonedProposalMetadataVOs.add(cloneProposalMetadataVO);
-            }
-        }
-        clonedProposalMetadataVOs.sort(Comparator.comparing(CloneProposalMetadataVO::getCreationDate).reversed());
-        return clonedProposalMetadataVOs;
     }
     
     @Override
@@ -695,8 +767,11 @@ public abstract class ProposalServiceImpl implements ProposalService {
     @Override
     public Proposal createProposal(String templateId, String path, ProposalMetadata metadata, byte[] content) {
         LOG.trace("Creating Proposal... [templateId={}, path={}, metadata={}]", templateId, path, metadata);
-        documentLanguageContext.setDocumentLanguage(metadata.getLanguage());
-        String ref = generateProposalReference(metadata.getLanguage());
+        final String language = metadata.getLanguage();
+        documentLanguageContext.setDocumentLanguage(language);
+        String ref = metadata.getRef() != null ?
+                getTranslatedProposalReference(metadata.getRef(), language) :
+                generateProposalReference(language);
         String creationOptions = metadata.getCreationOptions();
         metadata = metadata
                 .builder()
@@ -834,5 +909,11 @@ public abstract class ProposalServiceImpl implements ProposalService {
 
     protected String generateProposalReference(String language) {
         return PROPOSAL_NAME_PREFIX + "-" + Cuid.createCuid() + "-" + language.toLowerCase();
+    }
+
+    @Override
+    public String findDocumentRefByPackageIdAndCategory(String packageId, String category) {
+        final String documentRef = proposalRepository.findDocumentRefByPackageIdAndCategory(packageId, category);
+        return documentRef;
     }
 }

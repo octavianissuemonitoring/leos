@@ -78,7 +78,9 @@ define(function leosTrackChangesPluginModule(require) {
                     },
 
                     init: function () {
-                        this.add('acceptAll', 'Accept All', 'Accept All');
+                        if (canUserAcceptChanges) {
+                            this.add('acceptAll', 'Accept All', 'Accept All');
+                        }
                         this.add('rejectAll', 'Reject All', 'Reject All');
                         if($(editor.getData()).attr('leos\:action') === 'insert'){
                             this.disable();
@@ -116,6 +118,8 @@ define(function leosTrackChangesPluginModule(require) {
                     exec: function(editor, element) {
                         if(element.getName() === 'tr') {
                             actions.rejectRowChange(editor, element, numberModule);
+                        } else  if(element.getName() === 'td') {
+                                actions.rejectColumnChange(editor, element, numberModule);
                         } else {
                             actions.rejectChange(editor, element, numberModule);
                         }
@@ -749,7 +753,13 @@ define(function leosTrackChangesPluginModule(require) {
                     case "rowDelete":
                     case "rowInsertBefore":
                     case "rowInsertAfter":
-                        if (isTrackChangesEnabled) {
+                    case "columnDelete":
+                        var rightClickElement = editor.getSelection().getRanges()[0].startContainer;
+                        if (isTrackChangesEnabled
+                            || (rightClickElement && rightClickElement.getAscendant('table', true)
+                                && (rightClickElement.getAscendant('table', true).getAttribute('leos:deletable') === 'false'
+                                    || rightClickElement.getAscendant('table', true).getAttribute('leos:predefinedTable') ==="true"))
+                            ) {
                             if (editor.getSelection().isCollapsed() && originalSelectedElement) {
                                 editor.getSelection().fake(originalSelectedElement);
                                 originalSelectedElement = null;

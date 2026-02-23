@@ -65,6 +65,9 @@ public class LeosDocument {
 
     private String packageId;
 
+    private Date pkgLastUpdatedOn;
+    private String pkgLastUpdatedBy;
+
     private String category;
 
     private BigDecimal documentId;
@@ -75,11 +78,57 @@ public class LeosDocument {
 
     @Setter
     @Getter
+    private String clonedFrom;
+
+    @Setter
+    @Getter
+    private String originRef;
+
+    @Setter
+    @Getter
+    private String revisionStatus;
+
+    @Setter
+    @Getter
     private String validationStatus;
 
     private Map<String, Object> metadata = new HashMap<>();
 
     public LeosDocument() {}
+
+    public LeosDocument(Document document) {
+        if (document == null) {
+            return;
+        }
+        this.clonedFrom = document.getClonedFrom();
+        this.originRef = document.getOriginRef();
+        this.revisionStatus = document.getRevisionStatus();
+
+
+        this.documentId = document.getId();
+        this.ref = document.getRef();
+        this.name = document.getName();
+
+        this.packageId = document.getPackageId() != null
+                ? document.getPackageId().getId().toString()
+                : null;
+
+        this.category = document.getCategoryCode();
+
+        this.createdBy = document.getAuditCBy();
+        this.createdOn = document.getAuditCDate() != null
+                ? Date.from(document.getAuditCDate()
+                .atZone(ZoneId.systemDefault()).toInstant())
+                : null;
+
+        this.updatedBy = document.getAuditLastMBy();
+        this.updatedOn = document.getAuditLastMDate() != null
+                ? Date.from(document.getAuditLastMDate()
+                .atZone(ZoneId.systemDefault()).toInstant())
+                : null;
+
+        this.isVersionArchived = Boolean.TRUE.equals(document.isArchived());
+    }
 
     public LeosDocument(DocumentV doc, List<Collaborator> collaborators, List<DocumentPropertyValues> otherMetadata) {
         Validate.notNull(doc, "Document must not be null");
@@ -231,6 +280,8 @@ public class LeosDocument {
                 containedDocuments.add(milestone.getContainedDocuments());
             }
             this.metadata.put("containedDocuments", containedDocuments);
+
+            this.metadata.put("customTemplateAct", documentMilestoneV.getCustomTemplateAct());
         }
     }
 
@@ -270,6 +321,8 @@ public class LeosDocument {
                 containedDocuments.add(milestone.getContainedDocuments());
             }
             this.metadata.put("containedDocuments", containedDocuments);
+
+            this.metadata.put("customTemplateAct", documentMilestoneV.getCustomTemplateAct());
         }
     }
 
@@ -466,6 +519,8 @@ public class LeosDocument {
         this.setCreatedOn(null);
         this.setUpdatedBy(null);
         this.setUpdatedOn(null);
+        this.setPkgLastUpdatedBy(null);
+        this.setPkgLastUpdatedOn(null);
     }
 
     public void setName(String name) {
@@ -490,6 +545,22 @@ public class LeosDocument {
 
     public void setMilestoneId(BigDecimal milestoneId) {
         this.milestoneId = milestoneId;
+    }
+
+    public Date getPkgLastUpdatedOn() {
+        return pkgLastUpdatedOn;
+    }
+
+    public void setPkgLastUpdatedOn(Date pkgLastUpdatedOn) {
+        this.pkgLastUpdatedOn = pkgLastUpdatedOn;
+    }
+
+    public String getPkgLastUpdatedBy() {
+        return pkgLastUpdatedBy;
+    }
+
+    public void setPkgLastUpdatedBy(String pkgLastUpdatedBy) {
+        this.pkgLastUpdatedBy = pkgLastUpdatedBy;
     }
 
 }

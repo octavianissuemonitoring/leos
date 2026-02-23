@@ -94,5 +94,10 @@ public interface DocumentService {
 
     LeosDocument findTemplateByName(String ref) throws RepositoryException;
 
+    String findDocumentRefByPackageIdAndCategory(final String pkgId, final String categoryCode);
+
     boolean setDocumentValidationStatus(List<String> documentIDs) throws RepositoryException;
+
+    List<LeosDocument> searchClonesOfOriginalDocument(String proposalRef) throws RepositoryException;
+
 }

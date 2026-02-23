@@ -137,6 +137,12 @@ public class ProposalRepositoryImpl implements ProposalRepository {
     }
 
     @Override
+    public List<Proposal> findClonedProposal(String proposalRef) {
+        logger.debug("Finding Proposal versions... [proposalRef=" + proposalRef + "]");
+        return leosRepository.findClonedProposalsForOriginalProposal(proposalRef, Proposal.class);
+    }
+
+    @Override
     public List<Proposal> findAllMinorsForIntermediate(String docRef, String currIntVersion, int startIndex, int maxResults) {
         logger.debug("Finding Proposal versions between intermediates...");
         return leosRepository.findAllMinorsForIntermediate(Proposal.class, docRef, currIntVersion, startIndex, maxResults);
@@ -162,6 +168,12 @@ public class ProposalRepositoryImpl implements ProposalRepository {
     public List<Proposal> findRecentMinorVersions(String documentId, String documentRef, int startIndex, int maxResults) {
         final Proposal proposal = leosRepository.findLatestMajorVersionById(Proposal.class, documentId, documentRef);
         return leosRepository.findRecentMinorVersions(Proposal.class, documentRef, proposal.getCmisVersionLabel(), startIndex, maxResults);
+    }
+
+    @Override
+    public String findDocumentRefByPackageIdAndCategory(String packageId, String category) {
+        final String documentRef = leosRepository.findDocumentRefByPackageIdAndCategory(Proposal.class, packageId, category);
+        return documentRef;
     }
 
     @Override

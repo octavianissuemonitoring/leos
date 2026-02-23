@@ -6,6 +6,7 @@ import { PageNotFoundComponent } from './features/error/components/page-not-foun
 import { UnathorizedComponent } from './features/error/components/unathorized/unathorized.component';
 import { DocumentUserGuard } from './shared/guards/document-user.guard';
 import { roleGuard } from './shared/guards/role.guard';
+import {adminGuard} from "@/shared/guards/admin-guard";
 
 const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -28,6 +29,14 @@ const routes: Routes = [
       import('./features/landing-page/landing-page.module').then(
         (m) => m.LandingPageModule,
       ),
+  },
+  {
+    path: 'admin',
+    loadChildren: () =>
+      import('./features/landing-page/landing-page.module').then(
+        (m) => m.LandingPageModule,
+      ),
+    canActivate: [adminGuard]
   },
   {
     path: 'workspace',

@@ -638,9 +638,9 @@ Feature: Legal Act Page Regression Features
     Then ck editor window is displayed
     When click at offset 59 of child 0 of citation in edition mode
     And  click on internal reference icon present in ck editor panel
-   Then cke dialog window is displayed with title "Internal reference"
+    Then cke dialog window is displayed with title "Internal reference"
     When click on "Article 3 - Subject matter and scope 1.In order..." link in enacting terms on the left side of internal reference window
-   And  click on point 2 of list 1 of paragraph 3 of article on the right side of internal reference window
+    And  click on point 2 of list 1 of paragraph 3 of article on the right side of internal reference window
     And  click on ok button in cke dialog window
     And  click save and close button of ck editor
     Then "Article 3(3), point (b)" is added as internal reference 1 of citation 2
@@ -883,7 +883,6 @@ Feature: Legal Act Page Regression Features
     When click close button of ck editor
     Then ck editor window is not displayed
 
-
   @checksForStory1703And2060And2208 @local
   Scenario: Checks related to specific stories: 1703, 2060 and 2208. Tests for alternatives and some track changes related to paragraph mode
     Given navigate to leos application with "User1"
@@ -1042,8 +1041,8 @@ Feature: Legal Act Page Regression Features
     When click search button in ribbon toolbar
     Then document search bar is displayed
     When put keyword "the" in document search input box
-    Then search result is showing "1 of 26"
-    Then total occurrences of keyword "the" is "26"
+    Then search result is showing "1 of 17"
+    Then total occurrences of keyword "the" is "17"
     When click on the replace button from search bar
     Then document replace bar is displayed
     When put keyword "that" in replace document search input box
@@ -1312,7 +1311,7 @@ Feature: Legal Act Page Regression Features
     And  click on toc edit button
     And click on three vertical dots for the element contains text "(1) Recital..." in toc
     And click on move option from dropdown content
-    And  click on three vertical dots for the element contains text "Recitals 1. RECITAL SECTION HEADING" in toc
+    And  click on three vertical dots for the element contains text "Recitals 1. Recital Section Heading" in toc
     And click on place as child option from dropdown content
     And  click on save and close button in navigation pane
     Then no warning symbol should be displayed in the navigation pane
@@ -1321,9 +1320,9 @@ Feature: Legal Act Page Regression Features
     Then total recital count is 2
     And recital section count is 1
     And recital section 1 contains "num" tag with value "1."
-    And  recital section 1 contains "heading" tag with value "RECITAL SECTION HEADING"
+    And  recital section 1 contains "heading" tag with value "Recital Section Heading"
     When click on toc edit button
-    And click on three vertical dots for the element contains text "Recitals 1. RECITAL SECTION HEADING" in toc
+    And click on three vertical dots for the element contains text "Recitals 1. Recital Section Heading" in toc
     And click on delete option from eui dropdown content
     Then "Delete Element: confirmation" dialog confirm box window is displayed
     When click on ok button in dialog box window
@@ -1332,3 +1331,36 @@ Feature: Legal Act Page Regression Features
     And click on save and close button in navigation pane
     Then total recital count is 1
     And recital section count is 0
+
+
+  @OutdentScenerio @local
+  Scenario: Outdent Scenerio for article #2982
+    Given navigate to leos application with "User1"
+    Then user is on home page
+    When click on Create act button
+    Then user is on create new legislative document window
+    When click on template "SJ-023" in create new legislative document window
+    When click on next button in create document page
+    And  provide document title "Automation Testing for Outdent Scenerio" in create document page
+    And  click on create button
+    Then user is on act viewer page
+    When click on legal act link present in act viewer page
+    Then user is on legal act page
+    When mouseover and click on article 1
+    Then ck editor window is displayed
+    Then  li 1 with data-akn-element "paragraph" of article contains "Text..." in edition mode
+    When click at offset 7 of li 1 with data-akn-element "paragraph" of article in edition mode
+    And click enter from keyboard in edition mode
+    And click on increase indent icon present in ck editor panel
+    And click on increase indent icon present in ck editor panel
+    And  add "point a" at current cursor position in edition mode
+    And click enter from keyboard in edition mode
+    And  add "sub point a" at current cursor position in edition mode
+    And click on decrease indent icon present in ck editor panel
+    When click save and close button of ck editor
+    Then ck editor window is not displayed
+    And content of subparagraph 1 of list 1 of paragraph 1 of article 1 contains "Text..."
+    And content of point 1 of list 1 of paragraph 1 of article 1 contains "point a"
+    And content of subparagraph 2 of list 1 of paragraph 1 of article 1 contains "sub point a"
+
+

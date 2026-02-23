@@ -51,6 +51,8 @@ import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.Objects;
 
+import static eu.europa.ec.leos.rest.extensions.LeosRepositoryMetadataExtensions.getMetadataCustomTemplateAct;
+
 public class LeosDocumentExtensions {
 
     private static final Logger logger = LoggerFactory.getLogger(LeosDocumentExtensions.class);
@@ -176,7 +178,10 @@ public class LeosDocumentExtensions {
                 getClonedMilestoneId(d),
                 getContributionStatus(d),
                 isTrackChangesEnabled(d),
-                getValidationStatus(d));
+                getValidationStatus(d),
+                getPackageLastUpdatedOn(d),
+                getPackageLastUpdatedBy(d),
+                getDocumentRef(d));
     }
 
     private static Explanatory toCouncilExplanatory(eu.europa.ec.leos.rest.support.model.LeosDocument d, boolean fetchContent) {
@@ -320,7 +325,8 @@ public class LeosDocumentExtensions {
                 getStatus(d),
                 getContainedDocuments(d),
                 d.getRef(),
-                d.getPackageId());
+                d.getPackageId(),
+                getMetadataCustomTemplateAct(d));
     }
 
     private static ExportDocument toLeosExportDocument(eu.europa.ec.leos.rest.support.model.LeosDocument d, boolean fetchContent) {
@@ -350,9 +356,12 @@ public class LeosDocumentExtensions {
     }
 
     static Instant getLastModificationInstant(eu.europa.ec.leos.rest.support.model.LeosDocument document) {
-        GregorianCalendar lastModificationDate = new GregorianCalendar();
-        lastModificationDate.setTime(document.getUpdatedOn());
-        return lastModificationDate != null ? lastModificationDate.toInstant() : Instant.MIN;
+        if (document.getUpdatedOn() != null) {
+            GregorianCalendar lastModificationDate = new GregorianCalendar();
+            lastModificationDate.setTime(document.getUpdatedOn());
+            return lastModificationDate.toInstant();
+        }
+        return Instant.MIN;
     }
 
     private static Option<Content> contentOption(eu.europa.ec.leos.rest.support.model.LeosDocument document, boolean fetchContent) {
@@ -466,18 +475,23 @@ public class LeosDocumentExtensions {
         }
     }
 
+    private static String getDocumentRef(eu.europa.ec.leos.rest.support.model.LeosDocument document) {
+        String documentRef =  document.getRef();
+        return documentRef != null ? documentRef : "";
+    }
+
     private static String getOriginRef(eu.europa.ec.leos.rest.support.model.LeosDocument document) {
-        String originRef = (String) document.getMetadata().get(repositoryPropertiesMapper.getId(RepositoryProperties.ORIGIN_REF));
+        String originRef =  document.getOriginRef() != null ? document.getOriginRef() : (String) document.getMetadata().get(repositoryPropertiesMapper.getId(RepositoryProperties.ORIGIN_REF));;
         return originRef != null ? originRef : "";
     }
 
     private static String getClonedFrom(eu.europa.ec.leos.rest.support.model.LeosDocument document) {
-        String clonedFrom = (String) document.getMetadata().get(repositoryPropertiesMapper.getId(RepositoryProperties.CLONED_FROM));
+        String clonedFrom = document.getClonedFrom() != null ? document.getClonedFrom() :  (String) document.getMetadata().get(repositoryPropertiesMapper.getId(RepositoryProperties.CLONED_FROM));
         return clonedFrom != null ? clonedFrom : "";
     }
 
     private static String getRevisionStatus(eu.europa.ec.leos.rest.support.model.LeosDocument document) {
-        String revisionStatus = (String) document.getMetadata().get(repositoryPropertiesMapper.getId(RepositoryProperties.REVISION_STATUS));
+        String revisionStatus = document.getRevisionStatus() != null ? document.getRevisionStatus() : (String) document.getMetadata().get(repositoryPropertiesMapper.getId(RepositoryProperties.REVISION_STATUS));
         return revisionStatus != null ? revisionStatus : "";
     }
 
@@ -540,5 +554,18 @@ public class LeosDocumentExtensions {
 
     private static String getValidationStatus(eu.europa.ec.leos.rest.support.model.LeosDocument document) {
         return document.getValidationStatus();
+    }
+
+    private static Instant getPackageLastUpdatedOn(eu.europa.ec.leos.rest.support.model.LeosDocument document) {
+        if (document.getPkgLastUpdatedOn() != null) {
+            GregorianCalendar packageDate = new GregorianCalendar();
+            packageDate.setTime(document.getPkgLastUpdatedOn());
+            return packageDate.toInstant();
+        }
+        return null;
+    }
+
+    private static String getPackageLastUpdatedBy(eu.europa.ec.leos.rest.support.model.LeosDocument document) {
+        return document.getPkgLastUpdatedBy();
     }
 }

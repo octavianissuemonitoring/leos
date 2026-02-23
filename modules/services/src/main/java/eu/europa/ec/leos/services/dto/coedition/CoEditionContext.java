@@ -37,8 +37,14 @@ public class CoEditionContext {
     public void sendUpdatedElements(String documentRef, String presenterId, SaveElementResponse updatedElement, String alternateElementId) {
         if (Boolean.TRUE.equals(kubernetesEnabled) && hazelcastInstance != null) {
             IMap<String, UpdateElementsEvent> map = hazelcastInstance.getMap("updateElementsCache");
-            map.put(documentRef + "-" + System.currentTimeMillis(), 
+            List<Element> movedElements = new ArrayList<>();
+            movedElements.addAll(updatedElement.getElementsMoved());
+            movedElements.addAll(this.getUpdatedElements());
+            updatedElement = new SaveElementResponse(updatedElement.getElementId(), updatedElement.getElementTagName(), updatedElement.getElementFragment(),
+                    updatedElement.getElementToEditAfterClose(), updatedElement.getSplittedContentIsEmpty(), movedElements);
+            map.put(documentRef + "-" + System.currentTimeMillis(),
                    new UpdateElementsEvent(documentRef, presenterId, updatedElement, alternateElementId));
+            updatedElements.clear();
         } else {
             processUpdatedElements(documentRef, presenterId, updatedElement, alternateElementId);
         }

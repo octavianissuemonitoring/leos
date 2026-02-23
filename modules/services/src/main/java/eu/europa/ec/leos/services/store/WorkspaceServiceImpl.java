@@ -16,14 +16,14 @@ package eu.europa.ec.leos.services.store;
 import eu.europa.ec.leos.domain.repository.document.LeosDocument;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
 import eu.europa.ec.leos.domain.vo.DocumentVO;
-import eu.europa.ec.leos.services.dto.response.WorkspaceProposalResponse;
 import eu.europa.ec.leos.model.filter.QueryFilter;
 import eu.europa.ec.leos.repository.store.WorkspaceRepository;
 import eu.europa.ec.leos.security.LeosPermissionAuthorityMap;
 import eu.europa.ec.leos.security.SecurityContext;
+import eu.europa.ec.leos.services.dto.request.FilterProposalsRequest;
+import eu.europa.ec.leos.services.dto.response.WorkspaceProposalResponse;
 import eu.europa.ec.leos.services.user.UserHelper;
 import eu.europa.ec.leos.vo.catalog.CatalogItem;
-import eu.europa.ec.leos.services.dto.request.FilterProposalsRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +32,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -103,6 +104,8 @@ class WorkspaceServiceImpl implements WorkspaceService {
                 DocumentVO documentVO = new DocumentVO(proposal);
                 documentVO.setUpdatedBy(userHelper.convertToPresentation(documentVO.getUpdatedBy()));
                 documentVO.setCreatedBy(userHelper.convertToPresentation(documentVO.getCreatedBy()));
+                documentVO.setPkgLastUpdatedBy(userHelper.convertToPresentation(proposal.getPkgLastUpdatedBy()));
+                documentVO.setPkgLastUpdatedOn(Date.from(proposal.getPkgLastUpdatedOn()));
                 proposalList.add(documentVO);
             });
             Integer count = findDocumentCount(Proposal.class, workspaceFilter);

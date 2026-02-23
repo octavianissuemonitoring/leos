@@ -16,7 +16,9 @@ package eu.europa.ec.leos.services.controllers;
 
 import com.google.common.eventbus.EventBus;
 import eu.europa.ec.leos.domain.common.Result;
+import eu.europa.ec.leos.domain.repository.LeosCategory;
 import eu.europa.ec.leos.domain.repository.LeosLegStatus;
+import eu.europa.ec.leos.domain.repository.common.ConvalValidationResponse;
 import eu.europa.ec.leos.domain.repository.common.LeosFile;
 import eu.europa.ec.leos.domain.repository.document.ExportDocument;
 import eu.europa.ec.leos.domain.repository.document.LegDocument;
@@ -56,6 +58,7 @@ import eu.europa.ec.leos.services.store.LegService;
 import eu.europa.ec.leos.services.store.WorkspaceService;
 import eu.europa.ec.leos.services.support.LeosXercesUtils;
 import eu.europa.ec.leos.services.support.XercesUtils;
+import eu.europa.ec.leos.services.template.CustomTemplateService;
 import eu.europa.ec.leos.services.user.UserService;
 import eu.europa.ec.leos.vo.coedition.CoEditionVO;
 import eu.europa.ec.leos.vo.coedition.InfoType;
@@ -92,15 +95,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.text.MessageFormat;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Properties;
+import java.util.*;
 
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.ATTR_NAME;
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.CONTENT_ADDED_CLASS;
@@ -139,6 +134,7 @@ public class LeosApiController {
     private final CoEditionInfoHandler coEditionInfoHandler;
     private ConValidatorService conValidatorService;
     private NotificationService notificationService;
+    private final CustomTemplateService customTemplateService;
 
     private final ConfigService configService;
     private final SecurityContext securityContext;
@@ -154,6 +150,9 @@ public class LeosApiController {
     @Value("${leos.api.jwt.auth.access.token.expire.min}")
     private String accessTokenExpirationInMin;
 
+    @Value("${notification.functional.mailbox}")
+    private String notificationRecipient;
+
     @Autowired
     public LeosApiController(LegService legService, WorkspaceService workspaceService, TokenService tokenService,
                              TransformationService transformationService, ContentComparatorService comparatorService,
@@ -162,7 +161,7 @@ public class LeosApiController {
                              ExportPackageService exportPackageService, ApiService apiService, ConfigService configService,
                              SecurityContext securityContext, UserService userService, CoEditionInfoHandler coEditionInfoHandler,
                              DocumentContentService documentContentService, ConValidatorService conValidatorService,
-                             NotificationService notificationService) {
+                             NotificationService notificationService, CustomTemplateService customTemplateService) {
         this.legService = legService;
         this.workspaceService = workspaceService;
         this.tokenService = tokenService;
@@ -178,6 +177,7 @@ public class LeosApiController {
         this.securityContext = securityContext;
         this.userService = userService;
         this.coEditionInfoHandler = coEditionInfoHandler;
+        this.customTemplateService = customTemplateService;
         this.documentContentService = documentContentService;
         this.conValidatorService = conValidatorService;
         this.notificationService = notificationService;
@@ -868,17 +868,51 @@ public class LeosApiController {
             receivedFile.setName(zipFile.getOriginalFilename());
             receivedFile.setOriginalFileName(zipFile.getOriginalFilename());
             LeosFile legFile = ZipPackageUtil.unzipFile(receivedFile, ZipPackageUtil.unzipFiles(receivedFile).entrySet().stream().filter(entry -> entry.getKey().toLowerCase().endsWith(".leg")).findFirst().get().getKey());
-            String validationResult = conValidatorService.validate(legFile);
+            ConvalValidationResponse validationResult = conValidatorService.validate(legFile);
             Map<String, Object> contentToZip = new HashMap<>();
-            contentToZip.put("result.xml", validationResult);
+            contentToZip.put("result.xml", validationResult.getResult());
             contentToZip.put(legFile.getOriginalFileName(), legFile);
             LeosFile resultZipFile = ZipPackageUtil.zipLeosFiles("validation.zip", contentToZip, "");
-            notificationService.sendNotification(new DocumentExternalValidationNotification(email, "", new Date(), "", legFile.getOriginalFileName(), resultZipFile.getBytes()));
+
+            if (!validationResult.isValid()) {
+                if (email != null) {
+                    notificationService.sendNotification(new DocumentExternalValidationNotification(email, "", new Date(), "", legFile.getOriginalFileName(), resultZipFile.getBytes()));
+                }
+                if (email == null || !notificationRecipient.equals(email)) {
+                    notificationService.sendNotification(new DocumentExternalValidationNotification(notificationRecipient, "", new Date(), "", legFile.getOriginalFileName(), resultZipFile.getBytes()));
+                }
+            }
+
             return new ResponseEntity<>(HttpStatus.OK);
         }
         catch (Exception e) {
             LOG.error("Error occurred running conValidation - {}", e.getMessage());
             return new ResponseEntity<>("Error occurred running conValidation", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+
+    @RequestMapping(value = "/secured/organizations", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<Object> getOrganizations() {
+        try {
+            List<String> organizations = userService.getAllOrganizations();
+            return new ResponseEntity<>(organizations, HttpStatus.OK);
+        } catch (Exception ex) {
+            LOG.error("Error occurred while retrieving organizations: " + ex.getMessage());
+            return new ResponseEntity<>("Error occurred while retrieving organizations", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @RequestMapping(value = "/secured/document-ref/{packageId}", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<Object> findDocumentRefByPackageIdAndCategory(@PathVariable("packageId") String packageId) {
+        try {
+            String documentRef = apiService.findDocumentRefByPackageIdAndCategory(packageId,LeosCategory.PROPOSAL.name());
+            return new ResponseEntity<>(documentRef, HttpStatus.OK);
+        } catch (Exception ex) {
+            LOG.error("Error occurred while find DocumentRef By PackageId and Category: " + ex.getMessage());
+            return new ResponseEntity<>("Error occurred while find DocumentRef By PackageId and Category", HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 

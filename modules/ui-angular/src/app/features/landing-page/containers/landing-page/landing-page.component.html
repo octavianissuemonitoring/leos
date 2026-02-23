@@ -6,24 +6,31 @@
       <!-- Hero Banner and Buttons-->
       <div class="hero-image"></div>
       <!-- Searchbar-->
-      <div class="eui-b-pl-xl middle-body-content">
-        <app-searchbox #searchbox
-                       label="{{ 'page.home.search-act' | translate }}"
-                       placeholder="{{ 'page.home.search-act' | translate }}"
-                       class="filter-container"
-                       (searchInitiation)="toggleProposalCardVisibility($event)">
-          <button afterSearchInput euiButton euiPrimary routerLink="/workspace">
-            {{ 'page.home.search.button' | translate }}
-          </button>
-        </app-searchbox>
+      <div class="eui-b-pl-xl middle-body-content"  *ngIf="!isAdminView">
+        <app-proposal-filter-home
+          class="filter-container"
+          (searchInitiation)="toggleProposalCardVisibility($event)"
+        ></app-proposal-filter-home>
         <app-proposal-home-card
           *ngIf="showProposalCard"
           class="search-card-container"
           [proposals]="proposals$ | async"
         ></app-proposal-home-card>
       </div>
+
+      <!-- TODO: MERGE mine below -->
+      <app-searchbox #searchbox
+                     label="{{ 'page.home.search-act' | translate }}"
+                     placeholder="{{ 'page.home.search-act' | translate }}"
+                     class="filter-container"
+                     (searchInitiation)="toggleProposalCardVisibility($event)">
+        <button afterSearchInput euiButton euiPrimary routerLink="/workspace">
+          {{ 'page.home.search.button' | translate }}
+        </button>
+      </app-searchbox>
+
       <!-- Cards-->
-      <div class="cards-containers">
+      <div class="cards-containers"  *ngIf="!isAdminView">
         <app-proposal-home-card
           class="card-container"
           icon="pulse:sharp"
@@ -37,6 +44,16 @@
           labelKey="page.home.my-favourites"
           [packages]="favouritesPackages$ | async"
         ></app-proposal-home-card>
+      </div>
+      <!--Admin View-->
+      <div class="cards-containers-large" *ngIf="isAdminView">
+        <app-proposal-view-custom-template
+          class="card-container-large"
+          [documentCollectionName]="documentCollectionName"
+          [proposalTemplate]="proposalTemplate"
+          [isCustomTemplatesCatalog]=true
+          [userRoles]="userRoles"
+        ></app-proposal-view-custom-template>
       </div>
     </div>
   </eui-page-content>

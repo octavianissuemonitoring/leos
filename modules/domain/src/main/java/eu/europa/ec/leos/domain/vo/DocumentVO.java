@@ -35,6 +35,8 @@ public class DocumentVO {
     private Date createdOn;
     private String updatedBy;
     private Date updatedOn;
+    private Date pkgLastUpdatedOn;
+    private String pkgLastUpdatedBy;
     private String language;
     private String template;
     private int docNumber;// optional
@@ -117,6 +119,8 @@ public class DocumentVO {
                 this.getMetadata().setTemplateName(metadataB.getTemplate());
                 this.getMetadata().setEeaRelevance(metadataB.getEeaRelevance());
                 this.setRef(metadataB.getRef());
+                this.getMetadata().setCustomTemplateAct(metadataB.isCustomTemplateAct());
+
                 break;
             case ANNEX:
                 AnnexMetadata metadataA = ((Annex) xmlDocument).getMetadata()
@@ -137,6 +141,8 @@ public class DocumentVO {
                 this.getMetadata().setTemplateName(metadataA.getTemplate());
                 this.getMetadata().setEeaRelevance(metadataA.getEeaRelevance());
                 this.setRef(metadataA.getRef());
+                this.getMetadata().setCustomTemplateAct(metadataA.isCustomTemplateAct());
+
                 break;
             case COUNCIL_EXPLANATORY:
                 ExplanatoryMetadata metadataE = ((Explanatory) xmlDocument).getMetadata()
@@ -154,6 +160,7 @@ public class DocumentVO {
                 this.getMetadata().setTemplateName(metadataE.getTemplate());
                 this.getMetadata().setEeaRelevance(metadataE.getEeaRelevance());
                 this.setRef(metadataE.getRef());
+                this.getMetadata().setCustomTemplateAct(metadataE.isCustomTemplateAct());
 
                 break;
             case PROPOSAL:
@@ -172,6 +179,9 @@ public class DocumentVO {
                 this.getMetadata().setAuthenticLang(metadataP.getAuthenticLang());
                 this.getMetadata().setIsAuthenticLang(metadataP.getIsAuthenticLang());
                 this.getMetadata().setCrossReferences(metadataP.getCrossReferences());
+                this.getMetadata().setCustomTemplateAct(metadataP.isCustomTemplateAct());
+                this.getMetadata().setAvailableLangs(metadataP.getAvailableLangs());
+                this.getMetadata().setIsPublished(metadataP.getIsPublished());
 
                 this.setRef(metadataP.getRef());
                 Proposal proposal = ((Proposal) xmlDocument);
@@ -193,6 +203,7 @@ public class DocumentVO {
                 this.getMetadata().setDocTemplate(metadataM.getDocTemplate());
                 this.getMetadata().setTemplateName(metadataM.getTemplate());
                 this.getMetadata().setEeaRelevance(metadataM.getEeaRelevance());
+                this.getMetadata().setCustomTemplateAct(metadataM.isCustomTemplateAct());
                 this.setRef(metadataM.getRef());
 
                 break;
@@ -503,6 +514,8 @@ public class DocumentVO {
         this.setProcedureType(null);
         this.getChildDocuments().clear();
         this.getCollaborators().clear();
+        this.setPkgLastUpdatedBy(null);
+        this.setPkgLastUpdatedOn(null);
     }
 
     public void setName(String name) {
@@ -585,5 +598,21 @@ public class DocumentVO {
 
     public void setDetailsTabExclusions(DetailsTabExclusions detailsTabExclusions) {
         this.detailsTabExclusions = detailsTabExclusions;
+    }
+
+    public Date getPkgLastUpdatedOn() {
+        return pkgLastUpdatedOn;
+    }
+
+    public void setPkgLastUpdatedOn(Date pkgLastUpdatedOn) {
+        this.pkgLastUpdatedOn = pkgLastUpdatedOn;
+    }
+
+    public String getPkgLastUpdatedBy() {
+        return pkgLastUpdatedBy;
+    }
+
+    public void setPkgLastUpdatedBy(String pkgLastUpdatedBy) {
+        this.pkgLastUpdatedBy = pkgLastUpdatedBy;
     }
 }

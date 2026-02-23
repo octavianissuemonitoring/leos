@@ -81,11 +81,9 @@ public interface ProposalService {
 
     Proposal findProposalByRef(String ref);
 
-    CloneProposalMetadataVO getClonedProposalMetadata(byte[] xmlContent);
+    CloneProposalMetadataVO getClonedProposalMetadata(XmlDocument xmlDocument);
 
     void removeClonedProposalMetadata(String proposalId, String clonedProposalId, CloneProposalMetadataVO cloneProposalMetadataVO);
-
-    List<CloneProposalMetadataVO> getClonedProposalMetadataVOs(String proposalId, String legDocumentName, String docVersion);
 
     String generateProposalName(String ref, String language);
 
@@ -138,4 +136,10 @@ public interface ProposalService {
     Proposal populateProposalMetadataFromXml(Proposal proposal);
 
     MetadataVO populateProposalMetadataFromXml(byte[] xmlContent, byte[] billContent, MetadataVO metadataVO);
+
+    String findDocumentRefByPackageIdAndCategory(String packageId, String categoryCode);
+
+    List<Proposal> searchClonesOfOriginalProposal(String proposalRef) throws Exception;
+
+    List<CloneProposalMetadataVO> getClonedProposalMetadataVOs(String proposalRef, String proposalId, String docVersion, String legDocumentName);
 }

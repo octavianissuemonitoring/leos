@@ -16,9 +16,10 @@ package eu.europa.ec.leos.services.api;
 
 import eu.europa.ec.leos.domain.common.InstanceType;
 import eu.europa.ec.leos.domain.common.TocMode;
-import eu.europa.ec.leos.domain.repository.LeosPackage;
+import eu.europa.ec.leos.domain.repository.common.ConvalValidationResponse;
 import eu.europa.ec.leos.domain.repository.common.LeosFile;
 import eu.europa.ec.leos.domain.repository.document.Proposal;
+import eu.europa.ec.leos.i18n.LanguageHelper;
 import eu.europa.ec.leos.domain.repository.document.XmlDocument;
 import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.instance.Instance;
@@ -60,6 +61,7 @@ import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.store.TemplateService;
 import eu.europa.ec.leos.services.store.WorkspaceService;
 import eu.europa.ec.leos.services.structure.details.ProposalDetailsService;
+import eu.europa.ec.leos.services.template.CustomTemplateService;
 import eu.europa.ec.leos.services.template.TemplateConfigurationService;
 import eu.europa.ec.leos.services.tracking.TrackChangesContext;
 import eu.europa.ec.leos.services.user.UserHelper;
@@ -73,10 +75,6 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import jakarta.inject.Provider;
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Date;
@@ -84,7 +82,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
-import java.util.zip.ZipOutputStream;
 
 import static java.util.stream.Collectors.toList;
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -96,7 +93,7 @@ public class ProposalApiServiceImpl extends ApiServiceImpl {
 
     private ConValidatorService conValidatorService;
 
-    public ProposalApiServiceImpl(TemplateService templateService,
+    public ProposalApiServiceImpl(CustomTemplateService customTemplateService, TemplateService templateService,
             WorkspaceService workspaceService,
             UserService userService, CreateCollectionService createCollectionService,
             ProposalService proposalService, SecurityContext securityContext,
@@ -116,13 +113,13 @@ public class ProposalApiServiceImpl extends ApiServiceImpl {
             DocumentViewService documentViewService, ConValidatorService conValidatorService,
             GenericDocumentTocApiService genericDocumentTocApiService, CoverPageApiService coverPageApiService,
             ProposalDetailsService proposalDetailsService, TemplateConfigurationService templateConfigurationService,
-            PackageRepository packageRepository) {
-        super(templateService, workspaceService, userService, createCollectionService, proposalService, securityContext, authorityMap, exportService,
+            LanguageHelper languageHelper, PackageRepository packageRepository) {
+        super(customTemplateService, templateService, workspaceService, userService, createCollectionService, proposalService, securityContext, authorityMap, exportService,
                 collectionContextProvider, documentContentService, messageHelper, billContextProvider, packageService, billService, xmlContentProcessor,
                 archiveService, annexService, cloneContext, milestoneService, proposalConverterService, postProcessingDocumentService, validationService,
                 applicationProperties, explanatoryService, exportPackageService, notificationService, legService, userHelper, leosRepository, trackChangesContext,
                 documentViewService, genericDocumentTocApiService, coverPageApiService, proposalDetailsService, templateConfigurationService,
-                packageRepository);
+                languageHelper, packageRepository);
         this.conValidatorService = conValidatorService;
     }
 
@@ -150,10 +147,10 @@ public class ProposalApiServiceImpl extends ApiServiceImpl {
             throw new IllegalStateException("User does not have permission to perform the operation");
         }
         legPackage = legService.createLegPackage(proposal.getId(), new ExportLeos());
-        String validationResult = conValidatorService.validate(legPackage.getFile());
+        ConvalValidationResponse validationResult = conValidatorService.validate(legPackage.getFile());
 
         Map<String, Object> contentToZip = new HashMap<>();
-        contentToZip.put("result.xml", validationResult.getBytes(UTF_8));
+        contentToZip.put("result.xml", validationResult.getResult().getBytes(UTF_8));
         contentToZip.put(legPackage.getFile().getName(), legPackage.getFile().getBytes());
         resultZipFile = ZipPackageUtil.zipLeosFiles("validation.zip", contentToZip, "");
 
@@ -182,14 +179,17 @@ public class ProposalApiServiceImpl extends ApiServiceImpl {
                         String legFileName = proposalRef + ".leg";
                         validationFile.setName(legFileName);
                         validationFile.setOriginalFileName(legFileName);
-                        String validationResult = conValidatorService.validate(validationFile);
+                        ConvalValidationResponse validationResult = conValidatorService.validate(validationFile);
 
-                        if(StringUtils.isNotEmpty(validationResult)) {
+                        if(StringUtils.isNotEmpty(validationResult.getResult())) {
                             Map<String, Object> validationResultContent = new HashMap<>();
-                            validationResultContent.put("result.xml", validationResult.getBytes(UTF_8));
+                            validationResultContent.put("result.xml", validationResult.getResult().getBytes(UTF_8));
                             validationResultContent.put(legFileName, validationFile.getBytes());
                             LeosFile resultZipFile = ZipPackageUtil.zipLeosFiles("validation.zip", validationResultContent, "");
-                            sendNotification(proposalTitle, proposalRef, email, userName, resultZipFile.getBytes());
+
+                            if (!validationResult.isValid()) {
+                                sendNotification(proposalTitle, proposalRef, email, userName, resultZipFile.getBytes());
+                            }
                             setDocumentsValidationStatus(xmlDocuments);
                         }
 
