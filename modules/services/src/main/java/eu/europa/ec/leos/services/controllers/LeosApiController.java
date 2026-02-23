@@ -874,10 +874,14 @@ public class LeosApiController {
             contentToZip.put(legFile.getOriginalFileName(), legFile);
             LeosFile resultZipFile = ZipPackageUtil.zipLeosFiles("validation.zip", contentToZip, "");
 
+            LOG.info("Conval validation for file {} is completed with result: {}", legFile.getOriginalFileName(), validationResult.isValid());
             if (!validationResult.isValid()) {
+                LOG.info("Sending notification for email: " + email);
                 if (email != null) {
                     notificationService.sendNotification(new DocumentExternalValidationNotification(email, "", new Date(), "", legFile.getOriginalFileName(), resultZipFile.getBytes()));
                 }
+                LOG.info("Sending notification for email: " + notificationRecipient);
+                LOG.info("Entering: " + (email == null || !notificationRecipient.equals(email)));
                 if (email == null || !notificationRecipient.equals(email)) {
                     notificationService.sendNotification(new DocumentExternalValidationNotification(notificationRecipient, "", new Date(), "", legFile.getOriginalFileName(), resultZipFile.getBytes()));
                 }
