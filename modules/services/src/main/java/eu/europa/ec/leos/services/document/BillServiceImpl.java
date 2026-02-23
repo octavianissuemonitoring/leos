@@ -306,27 +306,6 @@ public abstract class BillServiceImpl implements BillService {
         return bill;
     }
 
-
-    @Override
-    public Bill updateAllAttachments(Bill bill, LeosPackage leosPackage, String actionMsg) {
-        LOG.trace("Update all attachments in bill ... [id={}]", bill.getId());
-        Stopwatch stopwatch = Stopwatch.createStarted();
-
-        documentLanguageContext.setDocumentLanguage(bill.getMetadata().get().getLanguage());
-
-        List<Annex> annexes = packageRepository.findDocumentsByPackagePath(leosPackage.getPath(), Annex.class, false);
-        //Do the xml update
-        byte[] xmlBytes = getContent(bill);
-        byte[] updatedBytes = attachmentProcessor.updateAllAttachmentsInBill(xmlBytes, annexes);
-
-        //save updated xml
-        bill = billRepository.updateBill(bill.getId(), bill.getMetadata().get(), updatedBytes, VersionType.TECHNICAL, actionMsg);
-
-        LOG.trace("Update attachments in Bill ...({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
-        trackChangesContext.setTrackChangesEnabled(bill.isTrackChangesEnabled());
-        return bill;
-    }
-
     @Override
     public Bill createVersion(String id, VersionType versionType, String comment) {
         LOG.trace("Creating Bill version... [id={}, versionType={}, comment={}]", id, versionType, comment);

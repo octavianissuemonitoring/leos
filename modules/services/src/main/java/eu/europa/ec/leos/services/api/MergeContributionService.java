@@ -2862,14 +2862,6 @@ public class MergeContributionService {
         return siblingNode;
     }
 
-    private Node getSiblingAndNotImpacted(Node node, boolean before, List<String> impactedElements, String nodeToBeAddedOrRemovedId) {
-        Node siblingNode = before ? node.getPreviousSibling() : node.getNextSibling();
-        while (siblingNode != null && isNodeAddedAndNotImpacted(siblingNode, impactedElements, nodeToBeAddedOrRemovedId)) {
-            siblingNode = before ? siblingNode.getPreviousSibling() : siblingNode.getNextSibling();
-        }
-        return siblingNode;
-    }
-
     private String cleanContent(@NotNull String str) {
         return str.replaceAll("(\\n[\\s]+)$", " ")
                 .replaceAll("([\\s]+\\n)$", " ")

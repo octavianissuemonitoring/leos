@@ -189,32 +189,6 @@ public class CollaboratorsServiceImpl implements CollaboratorsService {
         return packageIdsList;
     }
 
-    @Override
-    public List<BigDecimal> findDocumentsByCollaboratorName(final String userId) {
-        List<BigDecimal> packageIdsList = new ArrayList<>();
-        List<BigDecimal> packageIdsListBD = packageCollaboratorsRepository.findPackageIdByCollaboratorName(userId);
-        for (BigDecimal packageIdBD : packageIdsListBD) {
-            packageIdsList.add(packageIdBD);
-        }
-        return packageIdsList;
-    }
-
-    @Override
-    public List<BigDecimal> findDocumentsByCollaboratorNames(String collaboratorNames) {
-        List<BigDecimal> packageIdsList = new ArrayList<>();
-        List<String> entityList = Arrays.asList(collaboratorNames.split("_"));
-
-        List<BigDecimal> matchedCollaboratorIds = collaboratorsRepository.findAllCollaborators().stream()
-                .filter(collab -> entityList.stream().anyMatch(input -> input.startsWith(collab.getCollaboratorName())))
-                .map(Collaborators::getId).collect(Collectors.toList());
-
-        List<BigDecimal> packageIdsListBD = packageCollaboratorsRepository.findPackageIdsByCollaboratorIds(matchedCollaboratorIds);
-        for (BigDecimal packageIdBD : packageIdsListBD) {
-            packageIdsList.add(packageIdBD);
-        }
-        return packageIdsList;
-    }
-
     @Transactional
     public void updateCollaborators(String pkgId, List<Collaborator> collaboratorList, String userId) {
         Optional<Package> pkg = packageRepository.findById(BigDecimal.valueOf(Long.parseLong(pkgId)));
