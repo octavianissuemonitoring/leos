@@ -80,7 +80,8 @@ public interface DocumentVRepository extends JpaRepository<DocumentV, String> {
     @Query(value = "SELECT d FROM DocumentV d WHERE d.isMajorVersion = true AND d.ref = ?1")
     Page<DocumentV> findAllMajors(String docRef, Pageable pageable);
 
-    @Query(value = "SELECT d FROM DocumentV d WHERE d.isMajorVersion = false AND d.ref = ?1 AND d.versionLabel LIKE ?2 AND d.isVersionArchived = false AND d.versionType != '4'")
+    // BUG - https://hibernate.atlassian.net/browse/HHH-16277 Remove ESCAPE '\\' when fixed
+    @Query(value = "SELECT d FROM DocumentV d WHERE d.isMajorVersion = false AND d.ref = ?1 AND d.versionLabel LIKE ?2 ESCAPE '\\' AND d.isVersionArchived = false AND d.versionType != '4'")
     Page<DocumentV> findRecentMinorVersions(String docRef, String lastMajorId, Pageable pageable);
 
     @Query(value = "SELECT * FROM (SELECT COUNT(DISTINCT VERSION_ID) mvc FROM DOCUMENT_V d WHERE d.is_major_version = 0 and d.ref = ?1 and version_label LIKE" +

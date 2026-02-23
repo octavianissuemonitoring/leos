@@ -70,6 +70,7 @@ import {
   STRUCTURE_SECTION_ID,
   VIEW_SYNC_PANELS_ACTION,
   VIEW_VERSION_SECTION_ID,
+  MERGE_CONTRIBUTION_CANCEL_CHANGES_ID,
 } from '@/shared/constants/document-actions.constants';
 import { DocumentService } from '@/shared/services/document.service';
 import { EnvironmentService } from '@/shared/services/enviroment.service';
@@ -164,6 +165,48 @@ export abstract class DocumentActionsService {
       const newActions = this.buildActions();
       this.actionItemsBS.next(newActions);
     });
+
+    this.mergeContributionApplyDropdownOptions = [
+      {
+        id: MERGE_CONTRIBUTION_APPLY_CHANGES_ID,
+        command: () => this.onClickApplyAllChanges(),
+        label: this.translateService.instant(
+          'page.editor.contribution.actions.view.and.merge.actions.apply.changes',
+        ),
+        disabled: true,
+      },
+      {
+        id: MERGE_CONTRIBUTION_APPLY_CHANGES_TC_ID,
+        command: () => this.onClickApplyAllChangesWithTC(),
+        label: this.translateService.instant(
+          'page.editor.contribution.actions.view.and.merge.actions.apply.changes.tc',
+        ),
+        disabled: true,
+      },
+      {
+        id: MERGE_CONTRIBUTION_CANCEL_CHANGES_ID,
+        command: () => this.onClickCancelAllChanges(),
+        label: this.translateService.instant(
+          'page.editor.contribution.actions.view.and.merge.actions.cancel.changes',
+        ),
+        disabled: true,
+      },
+      {
+        id: MERGE_CONTRIBUTION_MARK_AS_PROCESSED_ID,
+        command: () => this.mergeContributionService.onClickMarkAsProcessed(),
+        label: this.translateService.instant(
+          'page.editor.contribution.actions.view.and.merge.actions.mark',
+        ),
+        disabled: true,
+      },
+    ];
+  }
+
+  existMergeChanges(existsMerged: boolean, existsNotProcessed: boolean) {
+    this.mergeContributionApplyDropdownOptions[0].disabled = !(existsNotProcessed && this.canAcceptTrackChanges());
+    this.mergeContributionApplyDropdownOptions[1].disabled = !(existsNotProcessed && this.canAcceptTrackChanges());
+    this.mergeContributionApplyDropdownOptions[2].disabled = !(existsMerged && this.canAcceptTrackChanges());
+    this.mergeContributionApplyDropdownOptions[3].disabled = !this.canRejectTrackChanges();
   }
 
   get documentActionItems() {
@@ -735,7 +778,7 @@ export abstract class DocumentActionsService {
   }
 
   private buildMergeContributionsSectionItems(): IRibbonToolbarItem[] {
-    return [
+    return [/*
       {
         type: IRibbonToolbarType.GROUP,
         id: MERGE_CONTRIBUTION_GROUP_PREV_NEXT_ID,
@@ -770,7 +813,7 @@ export abstract class DocumentActionsService {
             ),
           },
         ],
-      },
+      }*/
       {
         type: IRibbonToolbarType.CHECKBOX,
         id: COMPARE_SYNC_PANELS_ACTION,
@@ -783,7 +826,7 @@ export abstract class DocumentActionsService {
         cssClasses:
           'eui-u-flex eui-u-flex-align-items-start eui-u-flex-column eui-u-flex-justify-content-center',
       },
-      {
+      /*{
         type: IRibbonToolbarType.DROPDOWN,
         id: COMPARE_EXPORT_DROPDOWN_ID,
         euiSize: 's',
@@ -791,10 +834,10 @@ export abstract class DocumentActionsService {
         description: this.translateService.instant(
           'page.editor.contribution.actions-button.tooltip',
         ),
-        icon: 'eui-more-vertical',
-        items: this.buildMergeContributionApplyDropdownOptions(),
-        cssClasses: 'eui-button--basic eui-button--icon-only',
-      },
+        icon: 'eui-ellipsis-vertical',
+        items: this.mergeContributionApplyDropdownOptions,
+        disabled: this.mergeContributionService.isContributionDeclinedOrProcessed$,
+      },*/
       {
         type: IRibbonToolbarType.BUTTON,
         id: 'apply-id',
@@ -820,34 +863,7 @@ export abstract class DocumentActionsService {
     ];
   }
 
-  private buildMergeContributionApplyDropdownOptions(): DropdownModel[] {
-    return [
-      {
-        id: MERGE_CONTRIBUTION_APPLY_CHANGES_ID,
-        command: () => this.onClickApplyAllChanges(),
-        label: this.translateService.instant(
-          'page.editor.contribution.actions.view.and.merge.actions.apply.changes',
-        ),
-        disabled: !this.canAcceptTrackChanges(),
-      },
-      {
-        id: MERGE_CONTRIBUTION_APPLY_CHANGES_TC_ID,
-        command: () => this.onClickApplyAllChangesWithTC(),
-        label: this.translateService.instant(
-          'page.editor.contribution.actions.view.and.merge.actions.apply.changes.tc',
-        ),
-        disabled: !this.canAcceptTrackChanges(),
-      },
-      {
-        id: MERGE_CONTRIBUTION_MARK_AS_PROCESSED_ID,
-        command: () => this.mergeContributionService.onClickMarkAsProcessed(),
-        label: this.translateService.instant(
-          'page.editor.contribution.actions.view.and.merge.actions.mark',
-        ),
-        disabled: !this.canRejectTrackChanges(),
-      },
-    ];
-  }
+  private mergeContributionApplyDropdownOptions: DropdownModel[];
 
   private onClickApplyAllChanges() {
     this.mergeWithTrackChanges = false;
@@ -859,6 +875,10 @@ export abstract class DocumentActionsService {
     this.openMergeAllContributionsChangesDialog();
   }
 
+  private onClickCancelAllChanges() {
+    this.openCancelAllContributionsChangesDialog();
+  }
+
   private openMergeAllContributionsChangesDialog() {
     const content = this.translateService.instant(
       `page.editor.contribution.view.merge-contributions.accept-all.modal-text`,
@@ -867,13 +887,32 @@ export abstract class DocumentActionsService {
 
     this.dialogService.openDialog({
       title: this.translateService.instant(
-        'page.editor.contribution.view.merge-contributions.accept-all.modal-title',
+        'page.editor.contribution.view.merge-contributions.all.modal-title',
       ),
       content: conteSanitized as TemplatePortal,
       acceptLabel: this.translateService.instant('global.actions.continue'),
       dismissLabel: this.translateService.instant('global.actions.cancel'),
       accept: () => {
         this.onAcceptMergeAllContributions();
+      },
+    });
+  }
+
+  private openCancelAllContributionsChangesDialog() {
+    const content = this.translateService.instant(
+      `page.editor.contribution.view.merge-contributions.cancel-all.modal-text`,
+    );
+    const conteSanitized = this.domSanitizer.bypassSecurityTrustHtml(content);
+
+    this.dialogService.openDialog({
+      title: this.translateService.instant(
+        'page.editor.contribution.view.merge-contributions.all.modal-title',
+      ),
+      content: conteSanitized as TemplatePortal,
+      acceptLabel: this.translateService.instant('global.actions.continue'),
+      dismissLabel: this.translateService.instant('global.actions.cancel'),
+      accept: () => {
+        this.onCancelMergeAllContributions();
       },
     });
   }
@@ -885,7 +924,9 @@ export abstract class DocumentActionsService {
     );
   }
 
-  private onCancelMergeAllContributions() {}
+  private onCancelMergeAllContributions() {
+    this.ckEditorService.undoAllChanges();
+  }
 
   private handleMerge() {
     this.ckEditorService.handleMergeContributionsActions(
@@ -1098,10 +1139,6 @@ export abstract class DocumentActionsService {
   private reloadComponent() {
     this.documentService.reloadDocument();
     this.documentService.reloadView();
-  }
-
-  private handleReload() {
-    this.documentService.reloadDocument();
   }
 
   private isCN() {
