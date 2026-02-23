@@ -32,4 +32,5 @@ public interface DocumentVersionRepository extends JpaRepository<DocumentVersion
     @Query(value = "SELECT * FROM (SELECT * FROM DOCUMENT_VERSION d WHERE d.IS_LATEST_MAJOR_VERSION = 1 and d.DOCUMENT_ID = ?1 ORDER BY d.AUDIT_C_DATE DESC) " +
             "WHERE ROWNUM <= 1", nativeQuery = true)
     Optional<DocumentVersion> findLastMajorVersionByDocumentId(BigDecimal documentId);
+
 }

@@ -22,7 +22,7 @@ import static eu.europa.ec.leos.services.support.XmlHelper.encodeParam;
 @RequestScope
 public class CoEditionContext {
     public static final String TOPIC_DOCUMENT_SLASH = "/topic/document/";
-    
+
     @Autowired
     private SecurityContext securityContext;
     @Autowired
@@ -31,14 +31,19 @@ public class CoEditionContext {
     private HazelcastInstance hazelcastInstance;
     @Value("${leos.hazelcast.kubernetes.enabled:true}")
     private Boolean kubernetesEnabled;
-    
+
     private List<Element> updatedElements = new ArrayList<Element>();
 
     public void sendUpdatedElements(String documentRef, String presenterId, SaveElementResponse updatedElement, String alternateElementId) {
         if (Boolean.TRUE.equals(kubernetesEnabled) && hazelcastInstance != null) {
             IMap<String, UpdateElementsEvent> map = hazelcastInstance.getMap("updateElementsCache");
-            map.put(documentRef + "-" + System.currentTimeMillis(), 
+            map.put(documentRef + "-" + System.currentTimeMillis(),
                    new UpdateElementsEvent(documentRef, presenterId, updatedElement, alternateElementId));
+            for (Element elt: this.getUpdatedElements()) {
+                map.put(documentRef + "-" + System.currentTimeMillis(),
+                        new UpdateElementsEvent(documentRef, presenterId, new SaveElementResponse(elt.getElementId(), elt.getElementTagName(),
+                                elt.getElementFragment()), alternateElementId));
+            }
         } else {
             processUpdatedElements(documentRef, presenterId, updatedElement, alternateElementId);
         }
@@ -58,6 +63,28 @@ public class CoEditionContext {
             }
             simpMessagingTemplate.convertAndSend(CoEditionContext.TOPIC_DOCUMENT_SLASH + documentRef,
                     new UpdateCoEditionResponse(user, presenterIdFinal, documentRefFinal, InfoType.DOCUMENT_UPDATED,
+                            getUpdatedElements()));
+        }).start();
+    }
+
+    public void sendUpdatedElements(String documentRef, String presenterId) {
+        final String presenterIdFinal = encodeParam(presenterId);
+        final String documentRefFinal = encodeParam(documentRef);
+        new Thread(() -> {
+            User user = securityContext.getUser();
+            simpMessagingTemplate.convertAndSend(CoEditionContext.TOPIC_DOCUMENT_SLASH + documentRef,
+                    new UpdateCoEditionResponse(user, presenterIdFinal, documentRefFinal, InfoType.DOCUMENT_UPDATED,
+                            getUpdatedElements()));
+        }).start();
+    }
+
+    public void sendUpdatedElements(String documentRef, String presenterId, InfoType infoType) {
+        final String presenterIdFinal = encodeParam(presenterId);
+        final String documentRefFinal = encodeParam(documentRef);
+        new Thread(() -> {
+            User user = securityContext.getUser();
+            simpMessagingTemplate.convertAndSend(CoEditionContext.TOPIC_DOCUMENT_SLASH + documentRef,
+                    new UpdateCoEditionResponse(user, presenterIdFinal, documentRefFinal, infoType,
                             getUpdatedElements()));
         }).start();
     }

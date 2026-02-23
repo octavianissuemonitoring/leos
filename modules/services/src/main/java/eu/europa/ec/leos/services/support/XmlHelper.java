@@ -20,7 +20,7 @@ import eu.europa.ec.leos.vo.structure.OptionsType;
 import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import io.atlassian.fugue.Pair;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.ImmutableTriple;
 import org.jsoup.Jsoup;
 import org.jsoup.parser.Parser;
@@ -29,8 +29,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.web.util.UriUtils;
 
 import javax.xml.XMLConstants;
-import javax.xml.bind.JAXBContext;
-import javax.xml.bind.Unmarshaller;
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.Unmarshaller;
 import javax.xml.datatype.DatatypeConfigurationException;
 import javax.xml.datatype.DatatypeFactory;
 import javax.xml.stream.XMLInputFactory;
@@ -121,6 +121,7 @@ public class XmlHelper {
     public static final String POINT = "point";
     public static final String INDENT = "indent";
     public static final String SUBPOINT = "alinea";
+    public static final String TABLE = "table";
     public static final String SUBPOINT_LABEL = "subparagraph";
     public static final String CLAUSE = "clause";
     public static final String CONCLUSIONS = "conclusions";

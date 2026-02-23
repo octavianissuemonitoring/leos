@@ -28,6 +28,7 @@ import eu.europa.ec.leos.i18n.MessageHelper;
 import eu.europa.ec.leos.model.action.ContributionVO;
 import eu.europa.ec.leos.model.notification.trackChanges.SendFeedbackNotification;
 import eu.europa.ec.leos.model.user.User;
+import eu.europa.ec.leos.model.xml.Element;
 import eu.europa.ec.leos.repository.LeosRepository;
 import eu.europa.ec.leos.repository.mapping.RepositoryProperties;
 import eu.europa.ec.leos.repository.mapping.RepositoryPropertiesMapper;
@@ -79,11 +80,12 @@ import eu.europa.ec.leos.services.tracking.TrackChangesContext;
 import eu.europa.ec.leos.services.user.UserService;
 import eu.europa.ec.leos.vo.structure.TocItem;
 import org.apache.commons.io.FilenameUtils;
-import org.apache.commons.lang.StringEscapeUtils;
+import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -93,7 +95,7 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.w3c.dom.Text;
 
-import javax.inject.Provider;
+import jakarta.inject.Provider;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -171,7 +173,7 @@ public class ContributionApiServiceImpl implements ContributionApiService {
                                       SecurityContext securityContext,
                                       ContributionService contributionService,
                                       NotificationService notificationService,
-                                      MilestoneService milestoneService, Properties applicationProperties,
+                                      MilestoneService milestoneService, @Qualifier("applicationProperties") Properties applicationProperties,
                                       LeosRepository leosRepository,
                                       Provider<StructureContext> structureContextProvider,
                                       AttachmentProcessor attachmentProcessor,
@@ -814,5 +816,10 @@ public class ContributionApiServiceImpl implements ContributionApiService {
             documentViewService.contextExecuteUpdateProposalAsync(proposal);
         }
 
+    }
+
+    @Override
+    public List<Element> extractElementsFromMergeActions(byte[] xmlContent, List<MergeActionVO> mergeActions) {
+        return contributionService.extractElementsFromMergeActions(xmlContent, mergeActions);
     }
 }
