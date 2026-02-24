@@ -123,7 +123,7 @@ fortify-sast:
     - if: $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web"
       when: always
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TITLE !~ /^Draft.*$/
-      when: never
+      when: always
 
 sonatype-lifecycle:
   rules:
@@ -136,7 +136,7 @@ sonatype-lifecycle:
     - if: $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web"
       when: always
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TITLE !~ /^Draft.*$/
-      when: never
+      when: always
 
 #fortify-import-issues-ssc:
 #  rules:
