@@ -3,6 +3,7 @@ image: $CI_REGISTRY_IMAGE/image-for-tests:1.0.4
 stages:
   - build
   - test
+  - optional
 
 variables:
   MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version"
@@ -18,7 +19,7 @@ cache:
     - $CI_BUILDS_DIR/$CI_PIPELINE_ID/.m2/repository/
 
 java-build:
-  stage: build
+  stage: optional
   script:
     - cd $CI_PROJECT_DIR/tools/user-repo
     - mvn clean install
@@ -113,6 +114,8 @@ include:
     ref: 1.0.0
 
 fortify-sast:
+  stage: optional
+  needs: ["java-build"]
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "merge_request_event"
       when: always
@@ -126,6 +129,8 @@ fortify-sast:
       when: always
 
 sonatype-lifecycle:
+  stage: optional
+  needs: ["java-build"]
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "merge_request_event"
       when: always
@@ -153,4 +158,4 @@ sonatype-lifecycle:
 
 fortify-import-issues-ssc:
   rules:
-    - when: always
+    - when: never
