@@ -38,7 +38,7 @@ java-build:
       - "**/yarn.lock"
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      when: never
+      when: always
     - if: $CI_PIPELINE_SOURCE == "web" && $TAGS_TO_RUN == "@fortify"
     - if: $CI_PIPELINE_SOURCE == "schedule" && $TAGS_TO_RUN == "@fortify"
       when: always
@@ -153,4 +153,4 @@ sonatype-lifecycle:
 
 fortify-import-issues-ssc:
   rules:
-    - when: never
+    - when: always
