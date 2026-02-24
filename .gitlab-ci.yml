@@ -158,7 +158,6 @@ sonatype-lifecycle:
 
 fortify-import-issues-ssc:
   needs: 
-    - java-build
     - fortify-sast
     - sonatype-lifecycle
   rules:
