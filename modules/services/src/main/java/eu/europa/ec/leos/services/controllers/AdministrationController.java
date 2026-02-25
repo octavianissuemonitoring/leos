@@ -6,14 +6,15 @@ import eu.europa.ec.leos.integration.dto.UserDTO;
 import eu.europa.ec.leos.integration.rest.PaginationHelper;
 import eu.europa.ec.leos.model.user.Entity;
 import eu.europa.ec.leos.model.user.User;
+import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.SecurityContext;
-import eu.europa.ec.leos.services.api.exception.EntityManagementException;
 import eu.europa.ec.leos.services.api.exception.ForbiddenException;
+import eu.europa.ec.leos.services.api.exception.LeosApiException;
+import eu.europa.ec.leos.services.controllers.aspects.HasAnyPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.annotation.Secured;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,39 +28,34 @@ public class AdministrationController {
     private final SecurityContext securityContext;
     private final UsersProvider usersClient;
 
-    private final static Set<String> ROLES_ALLOWED = new HashSet<>(Arrays.asList("ADMIN", "SUPPORT", "USER_MANAGER"));
-    private final static Set<String> ADMIN_AND_SUPPORT = new HashSet<>(Arrays.asList("ADMIN", "SUPPORT"));
-
-    @RequestMapping("/entities")
-    @Secured({"ADMIN", "SUPPORT", "USER_MANAGER"}) // TODO: This currently has no effect - to be configured
-    public List<EntityDTO> getEntities() throws ForbiddenException, EntityManagementException {
-        final User user = checkUser(ROLES_ALLOWED);
-        final boolean adminOrSupport = user.getRoles().stream().anyMatch(ADMIN_AND_SUPPORT::contains);
-        if (!adminOrSupport && user.getDefaultEntity() == null) {
-            throw new EntityManagementException("User " + user.getLogin() + " has no default entity", HttpStatus.PRECONDITION_FAILED);
+    @GetMapping("/entities")
+    @HasAnyPermission({LeosPermission.CAN_MANAGE_ALL_ENTITIES, LeosPermission.CAN_MANAGE_OWN_ENTITIES})
+    public List<EntityDTO> getEntities() throws LeosApiException {
+        final User user = securityContext.getUser();
+        final boolean canManageAll = securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_ALL_ENTITIES);
+        if (user.getDefaultEntity() == null && !canManageAll) {
+            throw new LeosApiException("User " + user.getLogin() + " has no default entity", HttpStatus.PRECONDITION_FAILED);
         }
-        return usersClient.specialEntities(adminOrSupport ? null : user.getDefaultEntity().getOrganizationName());
+        return usersClient.specialEntities(canManageAll ? null : user.getDefaultEntity().getOrganizationName());
     }
 
-    @RequestMapping("/entities/{entityId}/users")
-    @Secured({"ADMIN", "SUPPORT", "USER_MANAGER"})  // TODO: This currently has no effect - to be configured
-    public List<UserDTO> getUsersForEntity(@PathVariable String entityId) throws ForbiddenException {
-        checkUser(ROLES_ALLOWED);
+    @GetMapping("/entities/{entityId}/users")
+    @HasAnyPermission({LeosPermission.CAN_MANAGE_ALL_ENTITIES, LeosPermission.CAN_MANAGE_OWN_ENTITIES})
+    public List<UserDTO> getUsersForEntity(@PathVariable String entityId) {
         return usersClient.getUsersForEntity(entityId);
     }
 
     @PostMapping("/entities")
-    @Secured({"ADMIN", "SUPPORT", "USER_MANAGER"})  // TODO: This currently has no effect - to be configured
-    public EntityDTO saveEntity(@RequestBody final Entity requestEntity) throws EntityManagementException, ForbiddenException {
-        final User user = checkUser(ROLES_ALLOWED);
-        final boolean adminOrSupport = user.getRoles().stream().anyMatch(ADMIN_AND_SUPPORT::contains);
+    @HasAnyPermission({LeosPermission.CAN_MANAGE_ALL_ENTITIES, LeosPermission.CAN_MANAGE_OWN_ENTITIES})
+    public EntityDTO addEntity(@RequestBody final Entity requestEntity) throws LeosApiException {
+        final User user = securityContext.getUser();
         final Entity usersEntity = user.getDefaultEntity();
         final String name;
-        if (adminOrSupport) {
+        if (securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_ALL_ENTITIES)) {
             name = requestEntity.getName();
         } else {
             if (usersEntity == null) {
-                throw new EntityManagementException("User " + user.getLogin() + " has no default entity", HttpStatus.PRECONDITION_FAILED);
+                throw new LeosApiException("User " + user.getLogin() + " has no default entity", HttpStatus.PRECONDITION_FAILED);
             }
             name = usersEntity.getOrganizationName() + '.' + requestEntity.getName();
         }
@@ -68,49 +64,41 @@ public class AdministrationController {
     }
 
     @GetMapping("/users")
-    @Secured({"ADMIN", "SUPPORT", "USER_MANAGER"})  // TODO: This currently has no effect - to be configured
+    @HasAnyPermission({LeosPermission.CAN_MANAGE_ALL_USERS})
     public Page<UserDTO> getUsers(@RequestParam final String query,
                                   // TODO: Replace custom pagination params with Spring Pageable
                                   @RequestParam(required = false) final Integer page,
                                   @RequestParam(required = false) final Integer size,
-                                  @RequestParam final String sort
-                                  ) throws ForbiddenException {
+                                  @RequestParam final String sort) {
 
-        checkUser(ROLES_ALLOWED);
         final Pageable pageable = PaginationHelper.preparePaginationObject(page, size, sort);
         return usersClient.searchSpecialUsers(query, pageable);
     }
 
     @PostMapping("/users")
-    @Secured({"ADMIN", "SUPPORT", "USER_MANAGER"})  // TODO: This currently has no effect - to be configured
+    @HasAnyPermission({LeosPermission.CAN_MANAGE_ALL_USERS})
+    @HasAnyPermission({LeosPermission.CAN_MANAGE_ALL_ENTITIES, LeosPermission.CAN_MANAGE_OWN_ENTITIES})
     public UserDTO addUser(@RequestBody @Validated final UserDTO dto) throws ForbiddenException {
-        final User user = checkUser(ROLES_ALLOWED);
+        final User user = securityContext.getUser();
         final Set<EntityDTO> entitiesInDto = dto.getEntities() != null
                 ? new HashSet<>(dto.getEntities())
                 : null;
-        final boolean adminOrSupport = user.getRoles().stream().anyMatch(ADMIN_AND_SUPPORT::contains);
-        if (!adminOrSupport) {
+        if (!securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_USERS_ROLES)) {
             if (dto.getRoles() != null && !dto.getRoles().isEmpty()) {
                 throw new ForbiddenException("User " + user.getLogin() + " is not allowed to assign roles");
             }
-            if(entitiesInDto != null && !entitiesInDto.isEmpty()) {
-                final Set<EntityDTO> allowedEntities = new HashSet<>(usersClient
-                        .specialEntities(user.getDefaultEntity().getOrganizationName()));
-                if(!allowedEntities.containsAll(entitiesInDto)) {
-                    throw new ForbiddenException(
-                            "User " + user.getLogin() + " tried to add a user to an entity he/she cannot manage.");
-                }
+        }
+        if(!securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_ALL_ENTITIES)
+            && entitiesInDto != null
+            && !entitiesInDto.isEmpty()
+        ) {
+            final Set<EntityDTO> allowedEntities = new HashSet<>(usersClient
+                    .specialEntities(user.getDefaultEntity().getOrganizationName()));
+            if(!allowedEntities.containsAll(entitiesInDto)) {
+                throw new ForbiddenException(
+                        "User " + user.getLogin() + " tried to add a user to an entity he/she cannot manage.");
             }
         }
         return usersClient.addSpecialUser(dto);
-    }
-
-    private User checkUser(final Set<String> rolesAllowed) throws ForbiddenException {
-        final User user = securityContext.getUser();
-        final boolean allowed = user.getRoles().stream().anyMatch(rolesAllowed::contains);
-        if (!allowed) {
-            throw new ForbiddenException();
-        }
-        return user;
     }
 }

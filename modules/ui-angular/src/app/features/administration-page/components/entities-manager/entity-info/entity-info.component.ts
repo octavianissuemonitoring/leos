@@ -97,7 +97,7 @@ export class EntityInfoComponent {
           error: (error) => {
             this.dialogService.showError(
               'page.workspace.administration.entity-info.entity-create-error-title',
-              error.error?.messageKey ?? error.message ?? 'global.actions.unknown-error',
+              error.error?.message ?? error.message ?? 'global.actions.unknown-error',
               {},
               true);
           }

@@ -1,6 +1,6 @@
 package eu.europa.ec.leos.services.api.exception;
 
-import eu.europa.ec.leos.rest.handlers.ExceptionResponse;
+import eu.europa.ec.leos.rest.handlers.ExceptionType;
 import eu.europa.ec.leos.rest.handlers.RestTemplateResponseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,17 +27,26 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
                 HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
-    @ExceptionHandler(LeosApiException.class)
-    public ResponseEntity<ExceptionResponse> handleException(LeosApiException ex) {
+    @ExceptionHandler(CreateMilestoneException.class)
+    public ResponseEntity<ExceptionResponse> handleException(CreateMilestoneException ex) {
         if (Arrays.stream(ex.getStackTrace()).findFirst().isPresent()) {
             LOG.error("Unexpected error occurred :" + Arrays.stream(ex.getStackTrace()).findFirst().get(), ex);
         }
-        return new ResponseEntity<>(new ExceptionResponse(ex.getErrorCode().toString(), ex.getMessageKey(), ex.getType()),
+        return new ResponseEntity<>(new ExceptionResponse(ex.getErrorCode().toString(), ex.getMessageKey()),
+                HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(LeosApiException.class)
+    public ResponseEntity<eu.europa.ec.leos.rest.handlers.ExceptionResponse> handleException(LeosApiException ex) {
+        if (Arrays.stream(ex.getStackTrace()).findFirst().isPresent()) {
+            LOG.error("Unexpected error occurred :" + Arrays.stream(ex.getStackTrace()).findFirst().get(), ex);
+        }
+        return new ResponseEntity<>(new eu.europa.ec.leos.rest.handlers.ExceptionResponse(ex.getMessage(), ExceptionType.ERROR),
                 ex.getHttpStatus());
     }
 
     @ExceptionHandler(RestTemplateResponseException.class)
-    public ResponseEntity<ExceptionResponse> handleException(RestTemplateResponseException ex) {
+    public ResponseEntity<eu.europa.ec.leos.rest.handlers.ExceptionResponse> handleException(RestTemplateResponseException ex) {
         if (Arrays.stream(ex.getStackTrace()).findFirst().isPresent()) {
             LOG.error("Unexpected error occurred :" + Arrays.stream(ex.getStackTrace()).findFirst().get(), ex);
         }

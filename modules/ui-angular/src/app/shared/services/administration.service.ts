@@ -67,7 +67,4 @@ export class AdministrationService implements OnDestroy {
     );
   }
 
-  hasAnyRole(roles: string[]): boolean {
-    return roles.some(r => this.userInfos.roles.includes(r));
-  }
 }

@@ -18,8 +18,7 @@ public class ExceptionControllerAdvice {
     public ResponseEntity<UserRepoExceptionResponse> onIllegalArgument(IllegalArgumentException e) {
         log.error(e.getMessage(), e);
         return ResponseEntity.badRequest().body(new UserRepoExceptionResponse(
-                e.getMessage(),
-                UserRepoExceptionResponse.ExceptionType.ERROR));
+                e.getMessage()));
     }
 
     @ExceptionHandler(BindException.class)
@@ -29,24 +28,21 @@ public class ExceptionControllerAdvice {
                 .map(ObjectError::getDefaultMessage)
                 .collect(Collectors.joining("; "));
         return ResponseEntity.badRequest().body(new UserRepoExceptionResponse(
-                message,
-                UserRepoExceptionResponse.ExceptionType.ERROR));
+                message));
     }
 
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<UserRepoExceptionResponse> onConflict(ConflictException e) {
         log.error(e.getMessage(), e);
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new UserRepoExceptionResponse(
-                e.getMessage(),
-                UserRepoExceptionResponse.ExceptionType.ERROR));
+                e.getMessage()));
     }
 
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<UserRepoExceptionResponse> onNotFound(NotFoundException e) {
         log.error(e.getMessage(), e);
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new UserRepoExceptionResponse(
-                e.getMessage(),
-                UserRepoExceptionResponse.ExceptionType.ERROR));
+                e.getMessage()));
     }
 
     @ExceptionHandler(Exception.class)

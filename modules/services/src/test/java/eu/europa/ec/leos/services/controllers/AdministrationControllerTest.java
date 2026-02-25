@@ -7,8 +7,7 @@ import eu.europa.ec.leos.integration.dto.UserDTO;
 import eu.europa.ec.leos.integration.rest.RestPageImpl;
 import eu.europa.ec.leos.model.user.Entity;
 import eu.europa.ec.leos.model.user.User;
-import eu.europa.ec.leos.rest.handlers.ExceptionResponse;
-import eu.europa.ec.leos.rest.handlers.ExceptionType;
+import eu.europa.ec.leos.security.LeosPermission;
 import eu.europa.ec.leos.security.SecurityContext;
 import eu.europa.ec.leos.services.api.exception.ResponseExceptionHandler;
 import org.junit.jupiter.api.BeforeEach;
@@ -67,6 +66,7 @@ public class AdministrationControllerTest {
                 "a@b.com",
                 Collections.singletonList("ADMIN"));
         when(securityContext.getUser()).thenReturn(user);
+        when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_ALL_ENTITIES)).thenReturn(true);
         ArgumentCaptor<Entity> captor = ArgumentCaptor.forClass(Entity.class);
         EntityDTO response = new EntityDTO("2", "test", "Entity");
         when(usersClient.createEntity(captor.capture())).thenReturn(response);
@@ -81,27 +81,7 @@ public class AdministrationControllerTest {
     }
 
     @Test
-    public void GIVEN_user_is_SUPPORT_WHEN_createEntity_THEN_entity_created_with_no_prefix() throws Exception {
-        User user = new User(1L, "user", "User",
-                Collections.singletonList(new Entity("1", "Entity", "Entity")), // user's default entity
-                "a@b.com",
-                Collections.singletonList("SUPPORT"));
-        when(securityContext.getUser()).thenReturn(user);
-        ArgumentCaptor<Entity> captor = ArgumentCaptor.forClass(Entity.class);
-        EntityDTO response = new EntityDTO("2", "test", "Entity");
-        when(usersClient.createEntity(captor.capture())).thenReturn(response);
-
-        mockMvc.perform(post("/secured/administration/entities")
-                        .content("{\"name\":\"test\"}")
-                        .contentType("application/json"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(objectMapper.writeValueAsString(response)));
-        assertEquals("test", captor.getValue().getName());
-        assertEquals("Entity", captor.getValue().getOrganizationName());
-    }
-
-    @Test
-    public void GIVEN_user_is_USER_MANAGER_WHEN_createEntity_THEN_entity_created_with_no_prefix() throws Exception {
+    public void GIVEN_user_is_USER_MANAGER_WHEN_createEntity_THEN_entity_created_with_prefix() throws Exception {
         User user = new User(1L, "user", "User",
                 Collections.singletonList(new Entity("1", "Entity", "Entity")), // user's default entity
                 "a@b.com",
@@ -110,6 +90,7 @@ public class AdministrationControllerTest {
         ArgumentCaptor<Entity> captor = ArgumentCaptor.forClass(Entity.class);
         EntityDTO response = new EntityDTO("2", "test", "Entity");
         when(usersClient.createEntity(captor.capture())).thenReturn(response);
+        when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_OWN_ENTITIES)).thenReturn(true);
 
         mockMvc.perform(post("/secured/administration/entities")
                         .content("{\"name\":\"test\"}")
@@ -121,33 +102,21 @@ public class AdministrationControllerTest {
     }
 
     @Test
-    public void GIVEN_user_is_TEMPLATE_MANAGER_WHEN_createEntity_THEN_error() throws Exception {
+    public void GIVEN_user_is_USER_MANAGER_AND_no_default_entity_WHEN_createEntity_THEN_error() throws Exception {
         User user = new User(1L, "user", "User",
-                Collections.singletonList(new Entity("1", "Entity", "Entity")), // user's default entity
+                new ArrayList<>(), // user's default entity
                 "a@b.com",
-                Collections.singletonList("TEMPLATE_MANAGER"));
+                Collections.singletonList("USER_MANAGER"));
         when(securityContext.getUser()).thenReturn(user);
-        ExceptionResponse exceptionResponse = new ExceptionResponse("G001", "Operation not allowed", ExceptionType.ERROR);
-        mockMvc.perform(post("/secured/administration/entities")
-                        .content("{\"name\":\"test\"}")
-                        .contentType("application/json"))
-                .andExpect(status().isForbidden())
-                .andExpect(content().string(objectMapper.writeValueAsString(exceptionResponse)));
-    }
+        ArgumentCaptor<Entity> captor = ArgumentCaptor.forClass(Entity.class);
+        EntityDTO response = new EntityDTO("2", "test", "Entity");
+        when(usersClient.createEntity(captor.capture())).thenReturn(response);
+        when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_OWN_ENTITIES)).thenReturn(true);
 
-    @Test
-    public void GIVEN_user_has_no_role_WHEN_createEntity_THEN_error() throws Exception {
-        User user = new User(1L, "user", "User",
-                Collections.singletonList(new Entity("1", "Entity", "Entity")), // user's default entity
-                "a@b.com",
-                new ArrayList<>());
-        when(securityContext.getUser()).thenReturn(user);
-        ExceptionResponse exceptionResponse = new ExceptionResponse("G001", "Operation not allowed", ExceptionType.ERROR);
         mockMvc.perform(post("/secured/administration/entities")
                         .content("{\"name\":\"test\"}")
                         .contentType("application/json"))
-                .andExpect(status().isForbidden())
-                .andExpect(content().string(objectMapper.writeValueAsString(exceptionResponse)));
+                .andExpect(status().isPreconditionFailed());;
     }
 
     @Test
@@ -184,6 +153,8 @@ public class AdministrationControllerTest {
                 "a@b.com",
                 Collections.singletonList("SUPPORT"));
         when(securityContext.getUser()).thenReturn(user);
+        when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_ALL_USERS)).thenReturn(true);
+        when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_ALL_ENTITIES)).thenReturn(true);
 
         List<EntityDTO> entitiesForDto = Arrays.asList(
                 new EntityDTO("1", "Entity", "Entity"));
@@ -208,7 +179,8 @@ public class AdministrationControllerTest {
                 "a@b.com",
                 Collections.singletonList("USER_MANAGER"));
         when(securityContext.getUser()).thenReturn(user);
-
+        when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_ALL_USERS)).thenReturn(true);
+        when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_OWN_ENTITIES)).thenReturn(true);
         List<EntityDTO> entitiesForLoggedInUser = Arrays.asList(
                 new EntityDTO("1", "Entity1", "Org1"),
                 new EntityDTO("2", "Entity2", "Org1"));
@@ -260,6 +232,9 @@ public class AdministrationControllerTest {
                 "a@b.com",
                 Collections.singletonList("SUPPORT"));
         when(securityContext.getUser()).thenReturn(user);
+        when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_ALL_USERS)).thenReturn(true);
+        when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_ALL_ENTITIES)).thenReturn(true);
+        when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_USERS_ROLES)).thenReturn(true);
 
         List<String> roles = Arrays.asList("ADMIN", "USER_MANAGER", "SUPPORT", "TEMPLATE_MANAGER");
 
@@ -283,6 +258,8 @@ public class AdministrationControllerTest {
                 "a@b.com",
                 Collections.singletonList("USER_MANAGER"));
         when(securityContext.getUser()).thenReturn(user);
+        when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_ALL_USERS)).thenReturn(true);
+        when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_OWN_ENTITIES)).thenReturn(true);
 
         List<String> roles = Arrays.asList("ADMIN", "USER_MANAGER", "SUPPORT", "TEMPLATE_MANAGER");
 

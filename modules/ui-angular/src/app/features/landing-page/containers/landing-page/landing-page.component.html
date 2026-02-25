@@ -17,18 +17,6 @@
           [proposals]="proposals$ | async"
         ></app-proposal-home-card>
       </div>
-
-      <!-- TODO: MERGE mine below -->
-      <app-searchbox #searchbox
-                     label="{{ 'page.home.search-act' | translate }}"
-                     placeholder="{{ 'page.home.search-act' | translate }}"
-                     class="filter-container"
-                     (searchInitiation)="toggleProposalCardVisibility($event)">
-        <button afterSearchInput euiButton euiPrimary routerLink="/workspace">
-          {{ 'page.home.search.button' | translate }}
-        </button>
-      </app-searchbox>
-
       <!-- Cards-->
       <div class="cards-containers"  *ngIf="!isAdminView">
         <app-proposal-home-card
