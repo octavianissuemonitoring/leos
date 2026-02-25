@@ -1,10 +1,7 @@
-import {Component, Inject, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import {Component, OnDestroy, OnInit} from '@angular/core';
 import {ActivatedRoute, NavigationEnd, ParamMap, Params, Router} from '@angular/router';
 import { UserState } from '@eui/base';
-import {
-  EuiPaginationEvent,
-  EuiPaginatorComponent,
-} from '@eui/components/eui-paginator';
+import {EuiPaginationEvent} from '@eui/components/eui-paginator';
 import { Store } from '@ngrx/store';
 import {
   combineLatest,
@@ -32,7 +29,6 @@ import { ProposalService } from '@/shared/services/proposal.service';
 import { PackagesFavourite } from '../../models/packages-favourite.model';
 import { PackagesRecentlyChanged } from '../../models/packages-recent-changed.model';
 import { LandingPageService } from '../../services/landing-page.service';
-import {SearchBoxComponent} from "@/shared/components/searchbox/searchbox.component";
 
 type ProposalsState = {
   filters: ProposalFilter;
@@ -52,9 +48,6 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   totalResults$: Observable<number>;
   sortOrder = DEFAULT_SORT_ORDER;
   latestPackages$: Observable<PackagesRecentlyChanged[]>;
-  @ViewChild('paginatorComponent')
-  paginatorComponent: EuiPaginatorComponent;
-  @ViewChild('searchbox') filtersComponent: SearchBoxComponent;
   showProposalCard = false;
   isAdminView = false;
   documentCollectionName: string;
@@ -62,8 +55,10 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   canCreateDraft = false;
   canCreateMandate = false;
   canCreateProposal = false;
+  canUpload = false;
   isNotificationShown = true;
   userName: string;
+  userRoles: ApplicationRole[];
   protected readonly homeUrl = document.baseURI;
   public searchTerm: string;
   private destroy$: Subject<any> = new Subject();
@@ -145,6 +140,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+
   handlePagerChange($event: EuiPaginationEvent) {
     this.proposalService.setLimit($event.pageSize);
     this.proposalService.setPage($event.page);
@@ -167,6 +163,8 @@ export class LandingPageComponent implements OnInit, OnDestroy {
       this.canCreateDraft = CN && CAN_UPLOAD;
       this.canCreateMandate = CN;
       this.canCreateProposal = !CN;
+      this.canUpload = CAN_UPLOAD;
+      this.userRoles =  config.user.roles;
     });
   }
 

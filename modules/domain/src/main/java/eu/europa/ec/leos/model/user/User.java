@@ -70,7 +70,7 @@ public class User implements Serializable {
         if (getConnectedEntity() != null) {
             return connectedEntity;
         }
-        return entities != null && !entities.isEmpty() ? entities.get(0) : null;
+        return entities != null && !entities.isEmpty() ? entities.getFirst() : null;
     }
 
     public boolean isEntityUser() {

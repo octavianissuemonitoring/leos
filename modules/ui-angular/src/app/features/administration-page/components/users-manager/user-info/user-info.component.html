@@ -148,8 +148,7 @@
           </div>
         </div>
         <div class="col-2">
-          <div euiInputGroup formGroupName="rolesGroup"
-               [ngStyle]="{'display': adminService.hasAnyRole(['ADMIN', 'SUPPORT']) ? 'block' : 'none'}">
+          <div euiInputGroup formGroupName="rolesGroup" *appUserHasPermission="['CAN_MANAGE_USERS_ROLES']">
             <label euiLabel>{{ 'page.workspace.administration.user-info.application-roles' | translate }}</label>
             <div *ngFor="let role of APPLICATION_ROLES" class="eui-u-mb-s">
               <input euiInputCheckBox [id]="'role-checkbox-' + role" [formControlName]="role" [disabled]="!isEditActive"/>
