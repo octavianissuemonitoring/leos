@@ -21,7 +21,7 @@
     <parent>
         <groupId>eu.europa.ec.leos</groupId>
         <artifactId>user-repo</artifactId>
-        <version>5.7.0</version>
+        <version>5.7.0-SNAPSHOT</version>
     </parent>
 
     <groupId>eu.europa.ec.leos.user-repo</groupId>
