@@ -70,17 +70,17 @@ public interface UserRepository extends JpaRepository<User, Long> {
             + " OR "
             + " deAccent(USER_FIRSTNAME || ' ' || USER_LASTNAME) LIKE deAccent(:searchKey) "
             + " OR "
-            + " USER_EMAIL LIKE deAccent(:searchKey) "
+            + " deAccent(USER_EMAIL) LIKE deAccent(:searchKey) "
             + " OR "
-            + " USER_LOGIN LIKE deAccent(:searchKey) ",
+            + " deAccent(USER_LOGIN) LIKE deAccent(:searchKey) ",
             countQuery =  "SELECT count(*) FROM LEOS_USER " + " WHERE "
                     + " deAccent(USER_LASTNAME || ' ' || USER_FIRSTNAME) LIKE deAccent(:searchKey) "
                     + " OR "
                     + " deAccent(USER_FIRSTNAME || ' ' || USER_LASTNAME) LIKE deAccent(:searchKey) "
                     + " OR "
-                    + " USER_EMAIL LIKE deAccent(:searchKey) "
+                    + " deAccent(USER_EMAIL) LIKE deAccent(:searchKey) "
                     + " OR "
-                    + " USER_LOGIN LIKE deAccent(:searchKey) ",
+                    + " deAccent(USER_LOGIN) LIKE deAccent(:searchKey) ",
             nativeQuery = true)
     Page<User> findByKeyPaginated(@Param("searchKey") String searchKey, Pageable pageable);
 
