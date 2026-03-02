@@ -48,7 +48,7 @@
                   <label euiLabel [euiRequired]="isEditActive" for="login">{{ 'page.workspace.administration.entity-info.login' | translate }}</label>
                   <input
                     euiInputText
-                    [readonly]="!isEditActive"
+                    [readonly]="!isEditActive || !!selectedUser.login"
                     formControlName="login"
                     placeholder="{{ 'page.workspace.administration.entity-info.login' | translate }}"
                   />
@@ -151,7 +151,7 @@
           <div euiInputGroup formGroupName="rolesGroup" *appUserHasPermission="['CAN_MANAGE_USERS_ROLES']">
             <label euiLabel>{{ 'page.workspace.administration.user-info.application-roles' | translate }}</label>
             <div *ngFor="let role of APPLICATION_ROLES" class="eui-u-mb-s">
-              <input euiInputCheckBox [id]="'role-checkbox-' + role" [formControlName]="role" [disabled]="!isEditActive"/>
+              <input euiInputCheckBox [id]="'role-checkbox-' + role" [formControlName]="role" [readonly]="!isEditActive"/>
               <label euiLabel [for]="'role-checkbox-' + role">{{ ('page.workspace.administration.users-info.approle.' + role) | translate}}</label>
             </div>
           </div>
@@ -164,7 +164,7 @@
 <ng-template #actionButtons>
   <div class="eui-u-flex" *ngIf="!isEditActive">
     <button
-      euiDisabled
+      [euiDisabled]="!canBeEdited"
       euiButton
       euiBasicButton
       euiPrimary
@@ -185,6 +185,7 @@
       {{ 'global.actions.cancel' | translate }}
     </button>
     <button
+      [euiDisabled]="!canBeEdited"
       euiButton
       euiPrimary
       class="eui-u-ml-s"

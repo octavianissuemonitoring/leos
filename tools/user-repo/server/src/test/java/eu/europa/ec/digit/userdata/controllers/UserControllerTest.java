@@ -33,7 +33,7 @@ public class UserControllerTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private UserRepository userRepository;
+    private UserRepository userRepo;
 
     @Autowired
     private SpecialEntityRepository specialEntityRepo;
@@ -43,7 +43,7 @@ public class UserControllerTest {
 
     @Test
     void GIVEN_no_term_AND_no_pagination_WHEN_search_THEN_all_users_returned() throws Exception {
-        long count = userRepository.count();
+        long count = userRepo.findAll().stream().filter(u -> u.getPerId() != -1).count();
         mockMvc.perform(get("/users/search"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content").isArray())
@@ -63,7 +63,7 @@ public class UserControllerTest {
 
     @Test
     void GIVEN_no_term_AND_sorted_by_valid_field_WHEN_search_THEN_sorted_users_returned() throws Exception {
-        final long count = userRepository.count();
+        long count = userRepo.findAll().stream().filter(u -> u.getPerId() != -1).count();
         mockMvc.perform(get("/users/search")
                         .param("sort", "firstName")
                         .param("size", String.valueOf(count)))
@@ -96,12 +96,12 @@ public class UserControllerTest {
                 .limit(5)
                 .toList();
 
-        UserDto userDto = new UserDto(login, "O'Brien", "émily-Claire", "email@email", addedEntities, Arrays.asList("ADMIN", "SUPPORT"), null);
+        UserDto userDto = new UserDto(login, "O'Brien", "émily-Claire", "email@email", addedEntities, Arrays.asList("ADMIN", "SUPPORT"), null, true);
         mockMvc.perform(post("/users")
                 .contentType("application/json")
                 .content(objectMapper.writeValueAsString(userDto))).andExpect(status().isOk());
 
-        User user = userRepository.findByLogin(login);
+        User user = userRepo.findByLogin(login);
         assertEquals("émily-Claire", user.getFirstName());
         assertEquals("O'Brien", user.getLastName());
         assertEquals("email@email", user.getEmail());
@@ -118,13 +118,13 @@ public class UserControllerTest {
         List<EntityDto> addedEntities = List.of(new EntityDto("nonexistent", "name", "org"));
 
 
-        UserDto userDto = new UserDto(login, "last", "first", "email@email", addedEntities, Arrays.asList("ADMIN", "SUPPORT"), null);
+        UserDto userDto = new UserDto(login, "last", "first", "email@email", addedEntities, Arrays.asList("ADMIN", "SUPPORT"), null, true);
         mockMvc.perform(post("/users")
                 .contentType("application/json")
                 .content(objectMapper.writeValueAsString(userDto)))
                 .andExpect(status().isNotFound());
 
-        User user = userRepository.findByLogin(login);
+        User user = userRepo.findByLogin(login);
         assertNull(user);
     }
 
@@ -133,12 +133,12 @@ public class UserControllerTest {
         Random random = new Random();
         String login = "login" + random.nextInt(10000);
 
-        UserDto userDto = new UserDto(login, "last", "first", "email@email", null, null, new Date(0));
+        UserDto userDto = new UserDto(login, "last", "first", "email@email", null, null, new Date(0), true);
         mockMvc.perform(post("/users")
                 .contentType("application/json")
                 .content(objectMapper.writeValueAsString(userDto))).andExpect(status().isOk());
 
-        User user = userRepository.findByLogin(login);
+        User user = userRepo.findByLogin(login);
         assertTrue(user.getDateCreated().getTime() > userDto.getDateCreated().getTime(),
                 "Expected user.DATE_CREATED " + user.getDateCreated() + " to be greater than the dto.dateCreated " + userDto.getDateCreated().getTime());
         assertArrayEquals(new String[]{"USER"}, user.getRoles().toArray());
@@ -148,7 +148,7 @@ public class UserControllerTest {
 
     @Test
     void GIVEN_an_existing_login_WHEN_create_THEN_conflict() throws Exception {
-        UserDto userDto = new UserDto("admin", "last", "first", "email@email", null, null, null);
+        UserDto userDto = new UserDto("admin", "last", "first", "email@email", null, null, null, true);
         mockMvc.perform(post("/users")
                 .contentType("application/json")
                 .content(objectMapper.writeValueAsString(userDto)))
@@ -158,7 +158,7 @@ public class UserControllerTest {
 
     @Test
     void GIVEN_login_with_spaces_WHEN_create_THEN_bad_request() throws Exception {
-        UserDto userDto = new UserDto("admin 123", "last", "first", "email@email", null, null, null);
+        UserDto userDto = new UserDto("admin 123", "last", "first", "email@email", null, null, null, true);
         mockMvc.perform(post("/users")
                 .contentType("application/json")
                 .content(objectMapper.writeValueAsString(userDto)))
@@ -170,19 +170,19 @@ public class UserControllerTest {
         Random random = new Random();
         String login = "login" + random.nextInt(10000);
 
-        UserDto userDto = new UserDto(login, "  la st", " fi rst ", "email@email", null, null, null);
+        UserDto userDto = new UserDto(login, "  la st", " fi rst ", "email@email", null, null, null, true);
         mockMvc.perform(post("/users")
                 .contentType("application/json")
                 .content(objectMapper.writeValueAsString(userDto))).andExpect(status().isOk());
 
-        User user = userRepository.findByLogin(login);
+        User user = userRepo.findByLogin(login);
         assertEquals("fi rst", user.getFirstName());
         assertEquals("la st", user.getLastName());
     }
 
     @Test
     void GIVEN_login_exists_with_different_letter_case_WHEN_create_THEN_conflict() throws Exception {
-        UserDto userDto = new UserDto("Admin", "last", "first", "email@email", null, null, null);
+        UserDto userDto = new UserDto("Admin", "last", "first", "email@email", null, null, null, true);
         mockMvc.perform(post("/users")
                 .contentType("application/json")
                 .content(objectMapper.writeValueAsString(userDto)))
@@ -196,18 +196,124 @@ public class UserControllerTest {
         for (char c : charsToAvoid) {
             Random random = new Random();
             String login = "login" + random.nextInt(10000);
-            UserDto userDto = new UserDto(login, "last" + c, "first", "email@email", null, null, null);
+            UserDto userDto = new UserDto(login, "last" + c, "first", "email@email", null, null, null, true);
             mockMvc.perform(post("/users")
                             .contentType("application/json")
                             .content(objectMapper.writeValueAsString(userDto)))
                     .andExpect(result -> assertEquals(400, result.getResponse().getStatus(),
                         "Expected 400 for lastName with character: '" + c + "'"));
-            userDto = new UserDto(login, "last", "first" + c, "email@email", null, null, null);
+            userDto = new UserDto(login, "last", "first" + c, "email@email", null, null, null, true);
             mockMvc.perform(post("/users")
                             .contentType("application/json")
                             .content(objectMapper.writeValueAsString(userDto)))
                     .andExpect(result -> assertEquals(400, result.getResponse().getStatus(),
                             "Expected 400 for firstName with character: '" + c + "'"));
         }
+    }
+
+    @Test
+    void GIVEN_valid_dto_WHEN_update_THEN_user_updated() throws Exception {
+        UserDto userDto = new UserDto("iluser1", "NewLast", "NewFirst", "newemail@email.com", null, List.of("SUPPORT"), null, true);
+
+        mockMvc.perform(patch("/users")
+                .contentType("application/json")
+                .content(objectMapper.writeValueAsString(userDto)))
+                .andExpect(status().isOk());
+
+        User updatedUser = userRepo.findByLogin("iluser1");
+        assertEquals("NewFirst", updatedUser.getFirstName());
+        assertEquals("NewLast", updatedUser.getLastName());
+        assertEquals("newemail@email.com", updatedUser.getEmail());
+        assertArrayEquals(new String[]{"SUPPORT", "USER"}, updatedUser.getRoles().toArray(new String[0]));
+    }
+
+    @Test
+    void GIVEN_nonexistent_login_WHEN_update_THEN_not_found() throws Exception {
+        UserDto userDto = new UserDto("nonexistent", "last", "first", "email@email", null, null, null, true);
+        mockMvc.perform(patch("/users")
+                .contentType("application/json")
+                .content(objectMapper.writeValueAsString(userDto)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void GIVEN_invalid_names_WHEN_update_THEN_bad_request() throws Exception {
+        UserDto userDto = new UserDto("admin", "last@", "first", "email@email", null, null, null, true);
+        mockMvc.perform(patch("/users")
+                .contentType("application/json")
+                .content(objectMapper.writeValueAsString(userDto)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void GIVEN_entities_update_WHEN_update_THEN_entities_updated() throws Exception {
+        List<SpecialEntity> allEntities = specialEntityRepo.findAll();
+        List<EntityDto> newEntities = allEntities.stream()
+                .map(e -> new EntityDto(e.getId(), e.getName(), e.getOrganizationName()))
+                .limit(3)
+                .toList();
+
+        UserDto userDto = new UserDto("iluser1", "Last", "First", "email@email", newEntities, List.of("USER_MANAGER"), null, true);
+        mockMvc.perform(patch("/users")
+                .contentType("application/json")
+                .content(objectMapper.writeValueAsString(userDto)))
+                .andExpect(status().isOk());
+
+        User updatedUser = userRepo.findByLogin("iluser1");
+        assertEquals(newEntities.stream().map(EntityDto::getId).collect(Collectors.toSet()),
+                updatedUser.getEntities().stream().map(Entity::getId).collect(Collectors.toSet()));
+        assertArrayEquals(new String[]{"USER_MANAGER", "USER"}, updatedUser.getRoles().toArray(new String[0]));
+    }
+
+    @Test
+    void GIVEN_no_roles_WHEN_update_THEN_user_has_user_role() throws Exception {
+        UserDto userDto = new UserDto("iluser1", "Last", "First", "email@email", null, Collections.emptyList(), null, true);
+        mockMvc.perform(patch("/users")
+                .contentType("application/json")
+                .content(objectMapper.writeValueAsString(userDto)))
+                .andExpect(status().isOk());
+
+        User updatedUser = userRepo.findByLogin("iluser1");
+        assertArrayEquals(new String[]{"USER"}, updatedUser.getRoles().toArray(new String[0]));
+    }
+
+    @Test
+    void GIVEN_null_values_WHEN_update_THEN_old_values_kept() throws Exception {
+        User oldUser = userRepo.findByLogin("admin");
+        UserDto userDto = new UserDto("admin", null, null, null, null, null, null, true);
+        mockMvc.perform(patch("/users")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(userDto)))
+                .andExpect(status().isOk());
+
+        User updatedUser = userRepo.findByLogin("admin");
+        assertArrayEquals(oldUser.getRoles().toArray(), updatedUser.getRoles().toArray(new String[0]));
+        assertEquals(oldUser.getFirstName(), updatedUser.getFirstName());
+        assertEquals(oldUser.getLastName(), updatedUser.getLastName());
+        assertEquals(oldUser.getEmail(), updatedUser.getEmail());
+        assertArrayEquals(oldUser.getEntities().stream().map(Entity::getId).toArray(),
+                          updatedUser.getEntities().stream().map(Entity::getId).toArray());
+    }
+
+    @Test
+    void GIVEN_existing_user_without_entities_WHEN_delete_THEN_user_deleted() throws Exception {
+        assertNotNull(userRepo.findByLogin("cabinet03"));
+        mockMvc.perform(delete("/users/cabinet03"))
+                .andExpect(status().isNoContent());
+        assertNull(userRepo.findByLogin("cabinet03"));
+    }
+
+    @Test
+    void GIVEN_existing_user_with_entities_WHEN_delete_THEN_user_not_deleted() throws Exception {
+        assertNotNull(userRepo.findByLogin("gjuser17"));
+        mockMvc.perform(delete("/users/gjuser17"))
+                .andExpect(status().isBadRequest());
+        assertNotNull(userRepo.findByLogin("gjuser17"));
+    }
+
+    @Test
+    void GIVEN_nonexistent_user_WHEN_delete_THEN_not_found() throws Exception {
+        mockMvc.perform(delete("/users/nonexistent"))
+                .andExpect(status().isNotFound());
     }
 }

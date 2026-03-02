@@ -46,4 +46,6 @@ public class UserDto {
     private List<String> roles;
 
     private Date dateCreated;
+
+    private Boolean special;
 }

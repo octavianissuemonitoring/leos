@@ -50,12 +50,6 @@ public class EntityController {
         return entityService.getEntitiesForUser(user);
     }
 
-    @GetMapping("/{entityId}/entityusers")
-    @Transactional(readOnly = true)
-    public Collection<User> getUsersForEntity(@PathVariable String entityId) {
-        return userService.getUsersForEntity(entityId);
-    }
-
     @PostMapping
     @Transactional
     public EntityDto createEntity(@RequestBody @Validated(Create.class) final EntityDto dto) {

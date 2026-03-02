@@ -13,6 +13,7 @@
  */
 package eu.europa.ec.digit.userdata.entities;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Collections;
 import java.util.Date;
@@ -20,13 +21,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.OrderBy;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -46,6 +41,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 @AllArgsConstructor
 public class User implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = -242509624358432413L;
 
     @Id
@@ -82,6 +78,9 @@ public class User implements Serializable {
     @JoinTable(name = "LEOS_USER_ENTITY", joinColumns = @JoinColumn(name = "USER_LOGIN"), inverseJoinColumns = @JoinColumn(name = "ENTITY_ID"))
     @OrderBy("ENTITY_ORG_NAME, ENTITY_NAME")
     private List<Entity> entities;
+
+    @Column(name = "SPECIAL", insertable = false, updatable = false)
+    private Boolean special;
 
     public User(String login, Long perId, String lastName, String firstName, String email, String jobTitle, List<Role> roleEntities, List<Entity> entities) {
         this.login = login;

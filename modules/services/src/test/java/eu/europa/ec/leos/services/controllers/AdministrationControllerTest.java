@@ -116,7 +116,7 @@ public class AdministrationControllerTest {
         mockMvc.perform(post("/secured/administration/entities")
                         .content("{\"name\":\"test\"}")
                         .contentType("application/json"))
-                .andExpect(status().isPreconditionFailed());;
+                .andExpect(status().isPreconditionFailed());
     }
 
     @Test
@@ -128,11 +128,11 @@ public class AdministrationControllerTest {
         when(securityContext.getUser()).thenReturn(user);
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
 
-        UserDTO returnedUser = new UserDTO("login", null, null, null, null, null, null, null, null, null);
+        UserDTO returnedUser = new UserDTO("login", null, null, null, null, null, null, null, null, null, null);
 
         Page<UserDTO> response = new RestPageImpl<>(Collections.singletonList(returnedUser), PageRequest.of(0, 10), 1);
 
-        when(usersClient.searchSpecialUsers(eq(""), captor.capture())).thenReturn(response);
+        when(usersClient.searchSpecialUsers(eq(""), any(), captor.capture())).thenReturn(response);
 
         mockMvc.perform(get("/secured/administration/users")
                         .param("query", "")
@@ -159,7 +159,7 @@ public class AdministrationControllerTest {
         List<EntityDTO> entitiesForDto = Arrays.asList(
                 new EntityDTO("1", "Entity", "Entity"));
 
-        UserDTO dto = new UserDTO("login",null, null, null, null, null, null, null, entitiesForDto, null);
+        UserDTO dto = new UserDTO("login",null, null, null, null, null, null, null, entitiesForDto, null, null);
 
         when(usersClient.addSpecialUser(dto)).thenReturn(dto);
 
@@ -189,7 +189,7 @@ public class AdministrationControllerTest {
         List<EntityDTO> entitiesForDto = Arrays.asList(
                 new EntityDTO("1", "Entity1", "Org1"));
 
-        UserDTO dto = new UserDTO("login",null, null, null, null, null, null, null, entitiesForDto, null);
+        UserDTO dto = new UserDTO("login",null, null, null, null, null, null, null, entitiesForDto, null, null);
 
         when(usersClient.addSpecialUser(dto)).thenReturn(dto);
 
@@ -215,7 +215,7 @@ public class AdministrationControllerTest {
         List<EntityDTO> entitiesForDto = Arrays.asList(
                 new EntityDTO("1", "Entity", "Entity"));
 
-        UserDTO dto = new UserDTO("login",null, null, null, null, null, null, null, entitiesForDto, null);
+        UserDTO dto = new UserDTO("login",null, null, null, null, null, null, null, entitiesForDto, null, null);
 
         mockMvc.perform(post("/secured/administration/users")
                         .content(objectMapper.writeValueAsString(dto))
@@ -238,7 +238,7 @@ public class AdministrationControllerTest {
 
         List<String> roles = Arrays.asList("ADMIN", "USER_MANAGER", "SUPPORT", "TEMPLATE_MANAGER");
 
-        UserDTO dto = new UserDTO("login",null, null, null, null, null, roles, null, null, null);
+        UserDTO dto = new UserDTO("login",null, null, null, null, null, roles, null, null, null, null);
 
         when(usersClient.addSpecialUser(dto)).thenReturn(dto);
 
@@ -263,7 +263,7 @@ public class AdministrationControllerTest {
 
         List<String> roles = Arrays.asList("ADMIN", "USER_MANAGER", "SUPPORT", "TEMPLATE_MANAGER");
 
-        UserDTO dto = new UserDTO("login",null, null, null, null, null, roles, null, null, null);
+        UserDTO dto = new UserDTO("login",null, null, null, null, null, roles, null, null, null, null);
 
         mockMvc.perform(post("/secured/administration/users")
                         .content(objectMapper.writeValueAsString(dto))

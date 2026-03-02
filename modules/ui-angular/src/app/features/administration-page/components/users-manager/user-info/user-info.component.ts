@@ -47,6 +47,13 @@ import {validate} from "@/shared/utils/form.utils";
 })
 export class UserInfoComponent implements OnInit, OnDestroy {
 
+  private static readonly VALIDATORS_MAP = new Map<string, any[]>([
+    ['firstName', [Validators.required, Validators.maxLength(50), Validators.pattern(/^[\p{L}\s'-]+$/u)]],
+    ['lastName', [Validators.required, Validators.maxLength(50), Validators.pattern(/^[\p{L}\s'-]+$/u)]],
+    ['email', [Validators.required, Validators.email]],
+    ['login', [Validators.required, Validators.maxLength(50), Validators.pattern(/^\w+$/)]]
+  ]);
+
   protected readonly APPLICATION_ROLES = APPLICATION_ROLES.filter(role => role !== 'USER');
 
   @ViewChild('userEntitiesSelect') userEntitiesSelect: ElementRef<HTMLSelectElement>;
@@ -114,14 +121,15 @@ export class UserInfoComponent implements OnInit, OnDestroy {
     for (const role of APPLICATION_ROLES) {
       this.rolesGroup.addControl(role, new FormControl({
         value: this.selectedUser?.roles?.includes(role) || false,
-        disabled: !this.isEditActive
+        disabled: false
       }));
     }
     this.form = this.fb.group({
-      firstName: ['', [Validators.required, Validators.maxLength(50), Validators.pattern(/^[\p{L}\s'-]+$/u)]],
-      lastName: ['', [Validators.required, Validators.maxLength(50), Validators.pattern(/^[\p{L}\s'-]+$/u)]],
-      email: ['', [Validators.required, Validators.email]],
-      login: ['', [Validators.required, Validators.maxLength(50), Validators.pattern(/^\w+$/)]],
+      // Will add validators dynamically, so no validators at init time
+      firstName: ['', []],
+      lastName: ['', []],
+      email: ['', []],
+      login: ['', []],
       rolesGroup: this.rolesGroup
     });
     this.selectedEntities.clear();
@@ -134,26 +142,46 @@ export class UserInfoComponent implements OnInit, OnDestroy {
       roles: [],
       entities: []
     });
+
+    UserInfoComponent.VALIDATORS_MAP.forEach((validators, fieldName) => {
+      const control = this.form.get(fieldName)!;
+      if (this.selectedUser?.login) { // User update
+        // Add validators on valueChanges, allows skipping validation for the fields that are not modified
+        control.valueChanges.subscribe(() => {
+          if (!control.hasValidator(validators[0])) {
+            control.setValidators(validators);
+            control.updateValueAndValidity({emitEvent: false});
+          }
+        });
+      } else { // User creation
+        // Add validators directly as the fields will always be validated
+        control.setValidators(validators);
+      }
+    });
   }
 
   protected onSave() {
-    if (validate(this.form, this.dialogService)) {
-      const method: ((user: User) => Observable<User>) = !!this.selectedUser.login
-        ? this.adminService.updateUser
-        : this.adminService.createUser;
+    const method: ((user: User) => Observable<User>) = !!this.selectedUser.login
+      ? this.adminService.updateUser
+      : this.adminService.createUser;
+    if (validate(this.form, {
+      service: this.dialogService,
+      title: `page.workspace.administration.user-info.${method.name}-error-title`,
+      content: 'page.workspace.administration.user-info.form-validation-error'
+    })) {
       method.apply(this.adminService, [this.toModel()]).subscribe({
         next: (updated) => {
           this.selectedUser = updated;
           this.onToggleEdit();
           this.userEditComplete.next(updated);
           this.dialogService.showSuccess(
-            'page.workspace.administration.user-info.user-create-success-title',
-            'page.workspace.administration.user-info.user-create-success-content',
+            `page.workspace.administration.user-info.${method.name}-success-title`,
+            `page.workspace.administration.user-info.${method.name}-success-content`,
             {firstName: this.selectedUser.firstName, lastName: this.selectedUser.lastName});
         },
         error: (error) => {
           this.dialogService.showError(
-            'page.workspace.administration.user-info.user-create-error-title',
+            `page.workspace.administration.user-info.${method.name}-error-title`,
             error.error?.message ?? error.message ?? 'global.actions.unknown-error',
             {},
             true);
@@ -164,7 +192,7 @@ export class UserInfoComponent implements OnInit, OnDestroy {
 
   protected onCancel() {
     this.isEditActive = false;
-    this.userEditComplete.next(null);
+    this.userEditComplete.next(this.selectedUser);
   }
 
   protected addEntityToUser() {
@@ -197,6 +225,10 @@ export class UserInfoComponent implements OnInit, OnDestroy {
 
     return {
       ...this.form.value,
+      firstName: this.form.get("firstName")?.dirty ? this.form.value.firstName : null,
+      lastName: this.form.get("lastName")?.dirty ? this.form.value.lastName : null,
+      email: this.form.get("email")?.dirty ? this.form.value.email : null,
+
       entities: (this.selectedEntities.values() as any).toArray(),
       roles: roles,
       rolesGroup: undefined
@@ -217,5 +249,9 @@ export class UserInfoComponent implements OnInit, OnDestroy {
       .filter(e => !this.selectedEntities.has(e.id))
       .filter(e => !this.searchTerm || e.name.toLowerCase().includes(this.searchTerm.toLowerCase()))
       .forEach(e => this.availableEntities.set(e.id, e));
+  }
+
+  get canBeEdited() {
+    return !this.selectedUser.login || this.selectedUser.special;
   }
 }

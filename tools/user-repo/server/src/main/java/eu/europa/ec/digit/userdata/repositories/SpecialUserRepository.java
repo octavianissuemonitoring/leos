@@ -20,6 +20,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Optional;
+
 public interface SpecialUserRepository extends JpaRepository<SpecialUser, Long> {
 
     /**
@@ -28,7 +30,9 @@ public interface SpecialUserRepository extends JpaRepository<SpecialUser, Long> 
      * @param login the user's login
      * @return the found {@link SpecialUser} object, or {@literal null}
      */
-    SpecialUser findByLogin(String login);
+    SpecialUser getByLogin(String login);
+
+    Optional<SpecialUser> findByLogin(String login);
 
     /**
      * Search for users in the LEOS_SPECIAL_USER table, matching the given searchKey on the

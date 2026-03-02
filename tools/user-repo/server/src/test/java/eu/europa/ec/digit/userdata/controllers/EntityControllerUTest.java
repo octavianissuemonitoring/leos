@@ -85,19 +85,6 @@ class EntityControllerUTest {
     }
 
     @Test
-    void getUsersForEntity_ShouldReturnUsers() throws Exception {
-        List<User> users = Arrays.asList(
-                new User("1", 1L, "first", "last", "a@b.com", "job", new ArrayList<>(), new ArrayList<>()),
-                new User("2", 2L, "first", "last", "XXXXXXX", "job", new ArrayList<>(), new ArrayList<>()));
-        when(userService.getUsersForEntity(anyString())).thenReturn(users);
-
-        mockMvc.perform(get("/entities/entityId123/entityusers"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath("$.length()").value(2));
-    }
-
-    @Test
     void createEntity_ShouldReturnCreatedEntity() throws Exception {
         EntityDto inputDto = new EntityDto();
         inputDto.setName("TestEntity");
