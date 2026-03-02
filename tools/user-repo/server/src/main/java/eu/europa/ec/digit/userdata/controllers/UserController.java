@@ -15,9 +15,11 @@ package eu.europa.ec.digit.userdata.controllers;
 
 import eu.europa.ec.digit.userdata.dto.UserDto;
 import eu.europa.ec.digit.userdata.dto.validationgroup.Create;
+import eu.europa.ec.digit.userdata.dto.validationgroup.Update;
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import eu.europa.ec.digit.userdata.entities.SpecialUser;
 import eu.europa.ec.digit.userdata.entities.User;
+import eu.europa.ec.digit.userdata.exception.NotFoundException;
 import eu.europa.ec.digit.userdata.mappers.UserMapper;
 import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialUserRepository;
@@ -29,6 +31,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
@@ -78,7 +81,7 @@ public class UserController {
     @Transactional
     public Boolean addSpecialEntityForUser(@RequestBody SpecialEntityRequest request) {
         LOG.debug("Adding special entity to LEOS_SPECIAL_ENTITY table in ud-repo ---Started");
-        SpecialUser specialUser = specialUserRepository.findByLogin(request.getUserId());
+        SpecialUser specialUser = specialUserRepository.getByLogin(request.getUserId());
         if (specialUser == null) {
             LOG.debug("Special user does not exists, adding to the special user table");
             User user = userRepository.findByLogin(request.getUserId());
@@ -109,8 +112,9 @@ public class UserController {
 
     @GetMapping("/search")
     public Page<UserDto> searchUsers(@RequestParam(required = false) final String searchKey,
+                                     @RequestParam(required = false) final String entityId,
                                      final Pageable pageable) {
-        return userService.search(searchKey, pageable).map(userMapper::mapToDto);
+        return userService.search(searchKey, entityId, pageable).map(userMapper::mapToDto);
     }
 
     @PostMapping()
@@ -119,5 +123,21 @@ public class UserController {
         final SpecialUser specialUser = userMapper.mapToSpecial(userDto);
         final SpecialUser created = this.userService.addSpecialUser(specialUser);
         return userMapper.mapToDto(created);
+    }
+
+    @PatchMapping
+    @Transactional
+    public UserDto updateUser(@RequestBody @Validated(Update.class) final UserDto userDto) {
+        final SpecialUser specialUser = userService.getSpecialUser(userDto.getLogin())
+                .map(user -> userMapper.merge(userDto, user))
+                .orElseThrow(NotFoundException::new);
+        return userMapper.mapToDto(userService.updateSpecialUser(specialUser));
+    }
+
+    @DeleteMapping("/{userLogin}")
+    @Transactional
+    public ResponseEntity<Void> deleteUser(@PathVariable final String userLogin) {
+        userService.deleteSpecialUser(userLogin);
+        return ResponseEntity.noContent().build();
     }
 }

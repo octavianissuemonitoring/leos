@@ -9,6 +9,7 @@ import eu.europa.ec.digit.userdata.entities.User;
 import eu.europa.ec.digit.userdata.exception.ConflictException;
 import eu.europa.ec.digit.userdata.exception.NotFoundException;
 import eu.europa.ec.digit.userdata.repositories.SpecialUserRepository;
+import eu.europa.ec.digit.userdata.repositories.UserRepository;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +34,8 @@ public class UserServiceTest {
 
     @Autowired
     private SpecialUserRepository specialUserRepository;
+    @Autowired
+    private UserRepository userRepository;
 
     @BeforeAll
     public static void initH2() {
@@ -42,7 +45,7 @@ public class UserServiceTest {
     @Test
     public void GIVEN_empty_search_term_AND_unpaged_WHEN_search_THEN_all_users_returned() {
         Page<User> pageOfUsers = userService.search("", Pageable.unpaged());
-        long count = specialUserRepository.count();
+        long count = userRepository.findAll().stream().filter(u -> u.getPerId() != -1).count();
         assertEquals(count, pageOfUsers.getNumberOfElements());
     }
 
@@ -60,7 +63,7 @@ public class UserServiceTest {
         SpecialUser created = userService.addSpecialUser(specialUser);
 
         assertTrue(created.getDateCreated().getTime() >= now);
-        SpecialUser repoUser = specialUserRepository.findByLogin("obiwan");
+        SpecialUser repoUser = specialUserRepository.getByLogin("obiwan");
         assertEquals("Kenobi", repoUser.getLastName());
     }
 
@@ -80,7 +83,7 @@ public class UserServiceTest {
         SpecialUser created = userService.addSpecialUser(specialUser);
 
         assertTrue(created.getDateCreated().getTime() >= now);
-        SpecialUser repoUser = specialUserRepository.findByLogin("chewbacca");
+        SpecialUser repoUser = specialUserRepository.getByLogin("chewbacca");
         assertEquals("Kenobi", repoUser.getLastName());
         assertEquals(3, repoUser.getEntities().size());
     }

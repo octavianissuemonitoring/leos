@@ -4,7 +4,7 @@
       <app-searchbox
         placeholder="{{ 'page.workspace.administration.search-users' | translate }}"
         class="filter-container"
-        (searchInitiation)="search($event, 0)">
+        (searchInitiation)="search($event,0)">
         <eui-label beforeSearchInput class="eui-u-mt-s eui-u-mb-xs eui-u-font-xl eui-u-font-bold">
           {{ 'page.workspace.administration.users' | translate }}
         </eui-label>
@@ -27,8 +27,8 @@
         >
           <ng-template euiTemplate="header">
             <tr class="ng-star-inserted entity">
-              <th sortable [sortOn]="'firstName'" >{{ 'page.workspace.administration.entity-info.firstname' | translate }}</th>
-              <th sortable [sortOn]="'lastName'">{{ 'page.workspace.administration.entity-info.lastname' | translate }}</th>
+              <th sortable [sortOn]="'firstName'">{{ 'page.workspace.administration.entity-info.firstname' | translate }}</th>
+              <th sortable [sortOn]="'lastName'" [defaultOrder]="'asc'">{{ 'page.workspace.administration.entity-info.lastname' | translate }}</th>
               <th sortable [sortOn]="'login'">{{ 'page.workspace.administration.entity-info.login' | translate }}</th>
               <th sortable [sortOn]="'dateCreated'">{{ 'page.workspace.administration.entity-info.creationdate' | translate }}</th>
               <th>{{ 'page.collection.collaborators.table.td-actions' | translate }}</th>
@@ -40,7 +40,7 @@
               <td><a (click)="onUserSelect(row)">{{ row.lastName }}</a></td>
               <td><a (click)="onUserSelect(row)">{{ row.login }}</a></td>
               <td><a (click)="onUserSelect(row)">{{ row.dateCreated | date:'dd/MM/yyyy' }}</a></td>
-              <td><a><eui-icon-svg icon="eui-delete" fillColor="danger-100"></eui-icon-svg></a></td>
+              <td><a *ngIf="row.special" (click)="deleteUser(row)"><eui-icon-svg icon="eui-delete" fillColor="danger-100"></eui-icon-svg></a></td>
             </tr>
           </ng-template>
         </table>

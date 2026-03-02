@@ -57,6 +57,9 @@ public class PaginationHelper {
             final Sort.Order sort = sortIterator.next();
             params.put(SORT, sort.getProperty());
             params.put(SORT_DIRECTION, sort.getDirection().name().toLowerCase());
+        } else {
+            params.put(SORT, "");
+            params.put(SORT_DIRECTION, "");
         }
     }
 }

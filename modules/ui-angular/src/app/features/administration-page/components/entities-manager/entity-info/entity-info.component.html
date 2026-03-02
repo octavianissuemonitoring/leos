@@ -45,15 +45,16 @@
                  euiTable
                  euiTableResponsive
                  euiLoading
-                 [rows]="paginatedUsers"
+                 [rows]="users"
                  [loading]="loading"
+                 (sortChange)="sortChanged($event)"
           >
             <ng-template euiTemplate="header">
               <tr class="ng-star-inserted">
-                <th>{{ 'page.workspace.administration.entity-info.firstname' | translate }}</th>
-                <th>{{ 'page.workspace.administration.entity-info.lastname' | translate }}</th>
-                <th>{{ 'page.workspace.administration.entity-info.login' | translate }}</th>
-                <th>{{ 'page.workspace.administration.entity-info.creationdate' | translate }}</th>
+                <th sortable [sortOn]="'firstName'">{{ 'page.workspace.administration.entity-info.firstname' | translate }}</th>
+                <th sortable [sortOn]="'lastName'" [defaultOrder]="'asc'">{{ 'page.workspace.administration.entity-info.lastname' | translate }}</th>
+                <th sortable [sortOn]="'login'">{{ 'page.workspace.administration.entity-info.login' | translate }}</th>
+                <th sortable [sortOn]="'dateCreated'">{{ 'page.workspace.administration.entity-info.creationdate' | translate }}</th>
                 <th>{{ 'global.actions' | translate }}</th>
               </tr>
             </ng-template>
@@ -71,16 +72,16 @@
           </table>
         </div>
       </div>
-      <eui-label *ngIf="!paginatedUsers?.length && !loading"
+      <eui-label *ngIf="!users?.length && !loading"
                  class="eui-u-mt-s eui-u-mb-xs eui-u-font-xl eui-u-font-bold">
         {{ 'page.workspace.administration.entity-info.no-user' | translate }}
       </eui-label>
-      <div *ngIf="paginatedUsers?.length" class="row">
+      <div *ngIf="users?.length" class="row">
         <div class="col-8">
           <eui-paginator
             [pageSize]="pageSize"
-            [page]="0"
-            [length]="users.length"
+            [page]="page"
+            [length]="totalElements"
             [hasPageNumberNavigation]="true"
             [nbPageNumberNavigation]="5"
             (pageChange)="onPageChange($event)">

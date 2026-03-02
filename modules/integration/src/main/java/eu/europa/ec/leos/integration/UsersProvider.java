@@ -21,6 +21,8 @@ import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.SecurityUserProvider;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.lang.Nullable;
 
 import java.util.List;
 
@@ -37,15 +39,15 @@ public interface UsersProvider extends SecurityUserProvider {
 
     List<UserJSON> searchUsersByJobTitle(String jobTitle);
 
-    List<UserDTO> getUsersForEntity(String entityId);
-
     EntityDTO createEntity(Entity entity);
 
-    Page<UserDTO> searchSpecialUsers(String searchKey, Pageable pageable);
+    Page<UserDTO> searchSpecialUsers(@Nullable String searchKey, @Nullable String entityId, Pageable pageable);
 
     UserDTO addSpecialUser(UserDTO userDTO);
 
-    void updateSpecialUser(UserDTO userDTO);
+    UserDTO updateSpecialUser(UserDTO userDTO);
 
     List<EntityDTO> specialEntities(String orgName);
+
+    ResponseEntity<Void> deleteSpecialUser(String userId);
 }

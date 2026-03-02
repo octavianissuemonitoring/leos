@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -39,12 +40,6 @@ public class AdministrationController {
         return usersClient.specialEntities(canManageAll ? null : user.getDefaultEntity().getOrganizationName());
     }
 
-    @GetMapping("/entities/{entityId}/users")
-    @HasAnyPermission({LeosPermission.CAN_MANAGE_ALL_ENTITIES, LeosPermission.CAN_MANAGE_OWN_ENTITIES})
-    public List<UserDTO> getUsersForEntity(@PathVariable String entityId) {
-        return usersClient.getUsersForEntity(entityId);
-    }
-
     @PostMapping("/entities")
     @HasAnyPermission({LeosPermission.CAN_MANAGE_ALL_ENTITIES, LeosPermission.CAN_MANAGE_OWN_ENTITIES})
     public EntityDTO addEntity(@RequestBody final Entity requestEntity) throws LeosApiException {
@@ -65,14 +60,15 @@ public class AdministrationController {
 
     @GetMapping("/users")
     @HasAnyPermission({LeosPermission.CAN_MANAGE_ALL_USERS})
-    public Page<UserDTO> getUsers(@RequestParam final String query,
+    public Page<UserDTO> getUsers(@RequestParam(required = false) final String query,
+                                  @RequestParam(required = false) final String entityId,
                                   // TODO: Replace custom pagination params with Spring Pageable
                                   @RequestParam(required = false) final Integer page,
                                   @RequestParam(required = false) final Integer size,
-                                  @RequestParam final String sort) {
+                                  @RequestParam(required = false) final String sort) {
 
         final Pageable pageable = PaginationHelper.preparePaginationObject(page, size, sort);
-        return usersClient.searchSpecialUsers(query, pageable);
+        return usersClient.searchSpecialUsers(query, entityId, pageable);
     }
 
     @PostMapping("/users")
@@ -101,4 +97,18 @@ public class AdministrationController {
         }
         return usersClient.addSpecialUser(dto);
     }
+
+    @PatchMapping("/users")
+    @HasAnyPermission({LeosPermission.CAN_MANAGE_ALL_USERS})
+    public UserDTO updateUser(@RequestBody @Validated final UserDTO dto) {
+        return usersClient.updateSpecialUser(dto);
+
+    }
+
+    @DeleteMapping("/users/{userLogin}")
+    @HasAnyPermission({LeosPermission.CAN_MANAGE_ALL_USERS})
+    public ResponseEntity<Void> deleteUser(@PathVariable final String userLogin) {
+        return usersClient.deleteSpecialUser(userLogin);
+    }
+
 }

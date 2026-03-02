@@ -9,6 +9,7 @@ import {CommonModule} from "@angular/common";
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {LeosDialogService} from "@/shared/services/leos-dialog.service";
 import {validate} from "@/shared/utils/form.utils";
+import {SortEvent} from "@eui/components/eui-table";
 
 @Component({
   selector: 'app-entity-info',
@@ -32,6 +33,16 @@ export class EntityInfoComponent {
   public entityForm: FormGroup;
 
   private _selectedEntity: Entity;
+  page = 0;
+  pageSize = 10;
+  sort: string = 'lastName';
+  order: string = 'asc';
+  totalElements: number = 0;
+
+  private firstFromPageChange = true;
+  private firstFromSortChange = true;
+
+
   @Input() set selectedEntity(value: Entity) {
     this._selectedEntity = value;
     if (!!value) {
@@ -39,17 +50,11 @@ export class EntityInfoComponent {
       if (value.id === undefined) {
         this.editing = true;
         this.users = [];
-        this.paginatedUsers = [];
       } else {
         this.editing = false;
         this.loading = true;
         this.users = [];
-        this.paginatedUsers = [];
-        this.adminService.getEntityUsers(value.id).subscribe(users => {
-          this.users = users;
-          this.paginatedUsers = users.slice(this.pageStart, this.pageSize);
-          this.loading = false;
-        });
+        this.loadUsers();
       }
     }
   }
@@ -58,9 +63,6 @@ export class EntityInfoComponent {
   }
 
   protected entities: Entity[] =  [];
-  public pageStart = 0;
-  public pageSize = 10;
-  public paginatedUsers: any[] = [];
   protected loading = false;
   protected editing = false;
 
@@ -72,16 +74,44 @@ export class EntityInfoComponent {
     });
   }
 
-  public onPageChange(e: EuiPaginationEvent): void {
-    this.pagination = e;
-    this.paginatedUsers = this.users.slice(
-      (e.page * e.pageSize),                  // Start
-      (e.page * e.pageSize ) + e.pageSize,    // End
-    );
+  private loadUsers() {
+    this.adminService.getEntityUsers(this.selectedEntity.id, this.page, this.pageSize, this.sort, this.order)
+      .subscribe((response) => {
+        this.users = response.content;
+        this.page = response.number;
+        this.totalElements = response.totalElements;
+        this.loading = false;
+      });
+  }
+
+  protected onPageChange(event: EuiPaginationEvent) {
+    this.page = event.page;
+    this.pageSize = event.pageSize;
+    if (this.firstFromPageChange) {
+      // workaround for fake event at page load
+      this.firstFromPageChange = false;
+    } else {
+      this.loadUsers();
+    }
+  }
+
+  sortChanged(event: SortEvent) {
+    this.sort = event.sort;
+    this.order = event.order;
+    if (this.firstFromSortChange) {
+      // workaround for fake event at page load
+      this.firstFromSortChange = false;
+    } else {
+      this.loadUsers();
+    }
   }
 
   protected editSaveEntity() {
-    if (validate(this.entityForm, this.dialogService)) {
+    if (validate(this.entityForm, {
+      service: this.dialogService,
+      title: 'page.workspace.administration.entity-info.entity-create-error-title',
+      content: 'page.workspace.administration.entity-info.entity-create-error-validation'
+    })) {
       this.editing = false;
       if (this.entityForm.valid) {
         this.selectedEntity = this.entityForm.value;

@@ -8,7 +8,9 @@ import org.mapstruct.*;
 
 import java.util.*;
 
-@Mapper(componentModel = "spring", uses = {EntityMapper.class, StringTrimMapper.class})
+@Mapper(componentModel = "spring",
+        uses = {EntityMapper.class, StringTrimMapper.class},
+        nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface UserMapper {
     Map<String, String> SORT_COLUMN_MAPPING = new HashMap<>(){{
         this.put("login", "USER_LOGIN");
@@ -28,9 +30,15 @@ public interface UserMapper {
     @Mapping(target = "roles", ignore = true)
     SpecialUser mapToSpecial(UserDto dto);
 
+    @Mapping(target = "special", constant = "true")
     UserDto mapToDto(SpecialUser entity);
 
     UserDto mapToDto(User entity);
+
+    @Mapping(target = "perId", constant = "0L")
+    @Mapping(target = "roleEntities", source = "roles", qualifiedByName = "mapRole")
+    @Mapping(target = "roles", ignore = true)
+    SpecialUser merge(UserDto dto, @MappingTarget SpecialUser user);
 
     @Named("mapRole")
     default Role mapRole(String role) {

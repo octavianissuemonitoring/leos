@@ -42,7 +42,10 @@ import org.springframework.web.util.UriComponentsBuilder;
 @Component
 class UsersClientImpl implements UsersProvider {
     private static final String SEARCH_KEY_MUST_NOT_BE_NULL = "Search Key must not be null!";
-    private static final String SEARCH_KEY = "searchKey";
+    private static final String QUERY_PARAM_SEARCH_KEY = "searchKey";
+    private static final String QUERY_PARAM_ENTITY_ID = "entityId";
+    private static final String QUERY_PARAM_ORG_NAME = "orgName";
+    private static final String QUERY_PARAM_USER_LOGIN = "userLogin";
     private static final Logger LOG = LoggerFactory.getLogger(UsersClientImpl.class);
 
 
@@ -61,17 +64,17 @@ class UsersClientImpl implements UsersProvider {
     @Value("#{integrationProperties['leos.user.repository.searchbyJobTitle.uri']}")
     private String findByJobTitleUri;
 
-    @Value("#{integrationProperties['leos.user.repository.getUsersForEntity.uri']}")
-    private String usersForEntityUri;
-
-    @Value("#{integrationProperties['leos.user.repository.createEntity.uri']}")
+    @Value("#{integrationProperties['leos.user.repository.entities.create_update.uri']}")
     private String createEntityUri;
 
-    @Value("#{integrationProperties['leos.user.repository.searchSpecial.uri']}")
+    @Value("#{integrationProperties['leos.user.repository.users.search.uri']}")
     private String searchSpecialUsersUri;
 
-    @Value("#{integrationProperties['leos.user.repository.createUpdateUser.uri']}")
+    @Value("#{integrationProperties['leos.user.repository.users.create_update.uri']}")
     private String createUpdateUserUri;
+
+    @Value("#{integrationProperties['leos.user.repository.users.get_delete.uri']}")
+    private String getDeleteUserUri;
 
     @Value("#{integrationProperties['leos.user.repository.entities.special.uri']}")
     private String specialEntitiesUri;
@@ -86,7 +89,7 @@ class UsersClientImpl implements UsersProvider {
 
         final String uri = repositoryUrl +  searchByKeyUri;
         Map<String, String> params = new HashMap<>();
-        params.put(SEARCH_KEY, searchKey);
+        params.put(QUERY_PARAM_SEARCH_KEY, searchKey);
 
         List<UserJSON> results = null;
         try {
@@ -105,7 +108,7 @@ class UsersClientImpl implements UsersProvider {
         final String uri = repositoryUrl +  "/users";
 
         UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(uri)
-                .queryParam(SEARCH_KEY, searchKey)
+                .queryParam(QUERY_PARAM_SEARCH_KEY, searchKey)
                 .queryParam("searchContext", searchContext.replace(" ",""))
                 .queryParam("searchReference", searchReference);
 
@@ -146,7 +149,7 @@ class UsersClientImpl implements UsersProvider {
 
         Map<String, String> params = new HashMap<>();
         params.put("entity", entity);
-        params.put(SEARCH_KEY, searchKey);
+        params.put(QUERY_PARAM_SEARCH_KEY, searchKey);
 
         List<String> results = null;
         try {
@@ -196,20 +199,6 @@ class UsersClientImpl implements UsersProvider {
     }
 
     @Override
-    public List<UserDTO> getUsersForEntity(String entityId) {
-        final String uri = repositoryUrl + usersForEntityUri;
-        final Map<String, Object> params = Collections.singletonMap("entityId", entityId);
-        final UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(uri).uriVariables(params);
-
-        try {
-            return restTemplate.exchange(builder.toUriString(), HttpMethod.GET, null,
-                    new ParameterizedTypeReference<List<UserDTO>>() {}).getBody();
-        } catch (RestClientException e) {
-            throw new RuntimeException("Unable to get users for entity" + entityId + ". Failed calling: " + uri, e);
-        }
-    }
-
-    @Override
     public EntityDTO createEntity(@NonNull Entity entity) {
         final String uri = repositoryUrl + createEntityUri;
         try {
@@ -220,12 +209,13 @@ class UsersClientImpl implements UsersProvider {
     }
 
     @Override
-    public Page<UserDTO> searchSpecialUsers(String searchKey, Pageable pageable) {
+    public Page<UserDTO> searchSpecialUsers(String searchKey, String entityId, Pageable pageable) {
         final String uri = repositoryUrl + searchSpecialUsersUri;
         final Map<String, Object> params = new HashMap<>();
-        params.put(SEARCH_KEY, searchKey);
+        params.put(QUERY_PARAM_SEARCH_KEY, searchKey);
+        params.put(QUERY_PARAM_ENTITY_ID, entityId);
         PaginationHelper.preparePagingParams(pageable, params);
-        final UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(uri).uriVariables(params);
+        final UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(uri).uriVariables(params);
 
         try {
             // Use ParameterizedTypeReference with our RestPageImpl until spring-data integration is configured
@@ -233,7 +223,7 @@ class UsersClientImpl implements UsersProvider {
                     builder.toUriString(),
                     HttpMethod.GET,
                     null,
-                    new ParameterizedTypeReference<RestPageImpl<UserDTO>>() {}
+                    new ParameterizedTypeReference<>() {}
             );
             return response.getBody();
         } catch (RestClientException e) {
@@ -252,10 +242,10 @@ class UsersClientImpl implements UsersProvider {
     }
 
     @Override
-    public void updateSpecialUser(final UserDTO userDTO) {
+    public UserDTO updateSpecialUser(final UserDTO userDTO) {
         final String uri = repositoryUrl + createUpdateUserUri;
         try {
-            restTemplate.put(uri, userDTO);
+            return restTemplate.patchForObject(uri, userDTO, UserDTO.class);
         } catch (RestClientException e) {
             throw new RuntimeException("Unable to update user with login " + userDTO.getLogin() + ". Failed calling: " + uri, e);
         }
@@ -264,7 +254,7 @@ class UsersClientImpl implements UsersProvider {
     @Override
     public List<EntityDTO> specialEntities(String orgName) {
         final String uri = repositoryUrl + specialEntitiesUri;
-        final Map<String, Object> params = Collections.singletonMap("orgName", orgName);
+        final Map<String, Object> params = Collections.singletonMap(QUERY_PARAM_ORG_NAME, orgName);
         final UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(uri).uriVariables(params);
         try {
             return restTemplate.exchange(builder.toUriString(), HttpMethod.GET, null,
@@ -274,4 +264,15 @@ class UsersClientImpl implements UsersProvider {
         }
     }
 
+    @Override
+    public ResponseEntity<Void> deleteSpecialUser(final String userLogin) {
+        final String uri = repositoryUrl + getDeleteUserUri;
+        final Map<String, Object> params = Collections.singletonMap(QUERY_PARAM_USER_LOGIN, userLogin);
+        final UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(uri).uriVariables(params);
+        try {
+            return restTemplate.exchange(builder.toUriString(), HttpMethod.DELETE, null, Void.class);
+        } catch (RestClientException e) {
+            throw new RuntimeException("Unable to delete user with login " + userLogin + ". Failed calling: " + uri, e);
+        }
+    }
 }

@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -61,7 +62,26 @@ public class UserService {
         final String term = StringUtils.isBlank(searchKey)
                 ? "%"
                 : searchKey.trim().replace(" ", "%").concat("%");
-        return userRepository.findByKeyPaginated(term, mappedPageable);
+        return userRepository.findNonEntityUsersByKey(term, mappedPageable);
+    }
+
+    /**
+     * Search users by the passed search key. The key match criteria is firstName OR lastName OR email OR login.
+     * @param searchKey the search key. Could be null - then all users are returned (paginated).
+     * @param entityId optional entity ID. If passed, then only the users with a relationship to the given entity are returned
+     * @param pageable pagination parameters. Could be null - then default sorting is applied and page size is Integer.MAX_VALUE
+     *                 The first sorting field is considered only (if any).
+     *                 Both class field and column name are supported.
+     * @return a {@link Page} of {@link SpecialUser} objects.
+     */
+    public Page<User> search(@Nullable final String searchKey, @Nullable final String entityId, @Nullable final Pageable pageable) {
+        final Pageable mappedPageable = pageMapper.map(pageable, UserMapper.SORT_COLUMN_MAPPING, DEFAULT_SORT_COLUMN);
+        final String term = StringUtils.isBlank(searchKey)
+                ? "%"
+                : searchKey.trim().replace(" ", "%").concat("%");
+        return StringUtils.isBlank(entityId)
+                ? userRepository.findNonEntityUsersByKey(term, mappedPageable)
+                : userRepository.findNonEntityUsersByKeyAndEntity(term, entityId, mappedPageable);
     }
 
     /**
@@ -83,5 +103,28 @@ public class UserService {
             });
         }
         return specialUserRepository.save(user);
+    }
+
+    public SpecialUser updateSpecialUser(@NonNull final SpecialUser user) {
+        final SpecialUser existing = specialUserRepository.getByLogin(user.getLogin());
+        if (existing == null) {
+            throw new IllegalArgumentException("page.workspace.administration.user-info.cannot-update");
+        }
+        return specialUserRepository.save(user);
+    }
+
+    public void deleteSpecialUser(@NonNull final String login) {
+        final SpecialUser existing = specialUserRepository.getByLogin(login);
+        if (existing == null) {
+            throw new NotFoundException("page.workspace.administration.user-info.cannot-delete");
+        }
+        if (existing.getEntities() != null && !existing.getEntities().isEmpty()) {
+            throw new IllegalArgumentException("page.workspace.administration.user-info.user-has-entities");
+        }
+        specialUserRepository.delete(existing);
+    }
+
+    public Optional<SpecialUser> getSpecialUser(String userId) {
+        return specialUserRepository.findByLogin(userId);
     }
 }

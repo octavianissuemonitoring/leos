@@ -32,4 +32,6 @@ public class UserDTO {
     private Collection<EntityDTO> entities;
 
     private Date dateCreated;
+
+    private Boolean special;
 }
