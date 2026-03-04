@@ -26,9 +26,9 @@ public interface UserMapper {
     }};
 
     @Mapping(target = "perId", constant = "0L")
-    @Mapping(target = "roleEntities", source = "roles", qualifiedByName = "mapRole")
+    @Mapping(target = "roleEntities", source = "roles", qualifiedByName = "mapRoles")
     @Mapping(target = "roles", ignore = true)
-    SpecialUser mapToSpecial(UserDto dto);
+    SpecialUser mapToSpecial(UserDto dto, @Context Map<String, Role> contextRoles);
 
     @Mapping(target = "special", constant = "true")
     UserDto mapToDto(SpecialUser entity);
@@ -36,12 +36,14 @@ public interface UserMapper {
     UserDto mapToDto(User entity);
 
     @Mapping(target = "perId", constant = "0L")
-    @Mapping(target = "roleEntities", source = "roles", qualifiedByName = "mapRole")
+    @Mapping(target = "roleEntities", source = "roles", qualifiedByName = "mapRoles")
     @Mapping(target = "roles", ignore = true)
-    SpecialUser merge(UserDto dto, @MappingTarget SpecialUser user);
+    SpecialUser merge(UserDto dto, @MappingTarget SpecialUser user, @Context Map<String, Role> contextRoles);
 
-    @Named("mapRole")
-    default Role mapRole(String role) {
-        return new Role(role, role);
+    @Named("mapRoles")
+    default List<Role> mapRoles(List<String> roles, @Context Map<String, Role> rolesMap) {
+        return roles != null
+                ? roles.stream().filter(rolesMap::containsKey).map(rolesMap::get).toList()
+                : null;
     }
 }
