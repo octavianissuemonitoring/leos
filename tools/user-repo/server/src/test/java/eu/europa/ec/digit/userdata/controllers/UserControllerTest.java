@@ -71,7 +71,7 @@ public class UserControllerTest {
                 .andExpect(jsonPath("$.content").isArray())
                 .andExpect(jsonPath("$.content.length()").value(count))
                 .andExpect(jsonPath("$.content[0].firstName").value("ADMIN"))
-                .andExpect(jsonPath("$.content[" + (count - 1) + "].firstName").value("r2d2"))
+                .andExpect(jsonPath("$.content[" + (count - 1) + "].firstName").value("émily-Claire"))
                 .andExpect(jsonPath("$.totalElements").value(count));
 
         mockMvc.perform(get("/users/search")
@@ -80,7 +80,7 @@ public class UserControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content").isArray())
                 .andExpect(jsonPath("$.content.length()").value(count))
-                .andExpect(jsonPath("$.content[0].firstName").value("r2d2"))
+                .andExpect(jsonPath("$.content[0].firstName").value("émily-Claire"))
                 .andExpect(jsonPath("$.content[" + (count - 1) + "].firstName").value("ADMIN"))
                 .andExpect(jsonPath("$.totalElements").value(count));
     }
@@ -315,5 +315,50 @@ public class UserControllerTest {
     void GIVEN_nonexistent_user_WHEN_delete_THEN_not_found() throws Exception {
         mockMvc.perform(delete("/users/nonexistent"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void GIVEN_nonexistent_role_WHEN_update_THEN_role_ignored() throws Exception {
+        List<SpecialEntity> allEntities = specialEntityRepo.findAll();
+        List<EntityDto> newEntities = allEntities.stream()
+                .map(e -> new EntityDto(e.getId(), e.getName(), e.getOrganizationName()))
+                .limit(3)
+                .toList();
+
+        UserDto userDto = new UserDto("iluser1", "Last", "First", "email@email", newEntities, List.of("USER_MANAGER", "XXX"), null, true);
+        mockMvc.perform(patch("/users")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(userDto)))
+                .andExpect(status().isOk());
+
+        User updatedUser = userRepo.findByLogin("iluser1");
+        assertEquals(newEntities.stream().map(EntityDto::getId).collect(Collectors.toSet()),
+                updatedUser.getEntities().stream().map(Entity::getId).collect(Collectors.toSet()));
+        assertArrayEquals(new String[]{"USER_MANAGER", "USER"}, updatedUser.getRoles().toArray(new String[0]));
+    }
+
+    @Test
+    void GIVEN_nonexistent_role_WHEN_create_THEN_user_persisted_with_other_roles() throws Exception {
+        Random random = new Random();
+        String login = "login" + random.nextInt(10000);
+
+        List<SpecialEntity> allEntities = specialEntityRepo.findAll();
+        List<EntityDto> addedEntities = allEntities.stream()
+                .map(e -> new EntityDto(e.getId(), e.getName(), e.getOrganizationName()))
+                .limit(5)
+                .toList();
+
+        UserDto userDto = new UserDto(login, "O'Brien", "émily-Claire", "email@email", addedEntities, Arrays.asList("ADMIN", "SUPPORT", "XXX"), null, true);
+        mockMvc.perform(post("/users")
+                .contentType("application/json")
+                .content(objectMapper.writeValueAsString(userDto))).andExpect(status().isOk());
+
+        User user = userRepo.findByLogin(login);
+        assertEquals("émily-Claire", user.getFirstName());
+        assertEquals("O'Brien", user.getLastName());
+        assertEquals("email@email", user.getEmail());
+        assertEquals(addedEntities.stream().map(EntityDto::getId).collect(Collectors.toSet()),
+                user.getEntities().stream().map(Entity::getId).collect(Collectors.toSet()));
+        assertTrue(user.getRoles().containsAll(Arrays.asList("ADMIN", "SUPPORT", "USER")), "Expected user to have roles [ADMIN, SUPPORT, USER]");
     }
 }

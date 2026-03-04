@@ -25,6 +25,7 @@ import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialUserRepository;
 import eu.europa.ec.digit.userdata.repositories.UserRepository;
 import eu.europa.ec.digit.userdata.request.SpecialEntityRequest;
+import eu.europa.ec.digit.userdata.services.RoleService;
 import eu.europa.ec.digit.userdata.services.UserService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -53,6 +54,7 @@ public class UserController {
     private final SpecialUserRepository specialUserRepository;
     private final UserService userService;
     private final UserMapper userMapper;
+    private final RoleService roleService;
 
     @GetMapping
     @Transactional(readOnly = true)
@@ -120,7 +122,7 @@ public class UserController {
     @PostMapping()
     @Transactional
     public UserDto createUser(@RequestBody @Validated(Create.class) final UserDto userDto) {
-        final SpecialUser specialUser = userMapper.mapToSpecial(userDto);
+        final SpecialUser specialUser = userMapper.mapToSpecial(userDto, roleService.getRoles());
         final SpecialUser created = this.userService.addSpecialUser(specialUser);
         return userMapper.mapToDto(created);
     }
@@ -129,7 +131,7 @@ public class UserController {
     @Transactional
     public UserDto updateUser(@RequestBody @Validated(Update.class) final UserDto userDto) {
         final SpecialUser specialUser = userService.getSpecialUser(userDto.getLogin())
-                .map(user -> userMapper.merge(userDto, user))
+                .map(user -> userMapper.merge(userDto, user, roleService.getRoles()))
                 .orElseThrow(NotFoundException::new);
         return userMapper.mapToDto(userService.updateSpecialUser(specialUser));
     }
