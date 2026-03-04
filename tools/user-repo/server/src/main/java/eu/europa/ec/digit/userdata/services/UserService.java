@@ -17,8 +17,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
-import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -32,10 +33,6 @@ public class UserService {
     private final SpecialEntityRepository specialEntityRepository;
 
     private final PageMapper pageMapper;
-
-    public List<User> getUsersForEntity(@NonNull final String entityId) {
-        return userRepository.findByEntitiesId(entityId).collect(Collectors.toList());
-    }
 
     public User getUser(String userId) {
         return userRepository.findByLogin(userId);
@@ -58,11 +55,7 @@ public class UserService {
      * @return a {@link Page} of {@link SpecialUser} objects.
      */
     public Page<User> search(@Nullable final String searchKey, @Nullable final Pageable pageable) {
-        final Pageable mappedPageable = pageMapper.map(pageable, UserMapper.SORT_COLUMN_MAPPING, DEFAULT_SORT_COLUMN);
-        final String term = StringUtils.isBlank(searchKey)
-                ? "%"
-                : searchKey.trim().replace(" ", "%").concat("%");
-        return userRepository.findNonEntityUsersByKey(term, mappedPageable);
+        return this.search(searchKey, null, pageable);
     }
 
     /**
@@ -76,9 +69,12 @@ public class UserService {
      */
     public Page<User> search(@Nullable final String searchKey, @Nullable final String entityId, @Nullable final Pageable pageable) {
         final Pageable mappedPageable = pageMapper.map(pageable, UserMapper.SORT_COLUMN_MAPPING, DEFAULT_SORT_COLUMN);
-        final String term = StringUtils.isBlank(searchKey)
+        final String decodedKey = StringUtils.isBlank(searchKey)
+                ? null
+                : URLDecoder.decode(searchKey, StandardCharsets.UTF_8).trim();
+        final String term = StringUtils.isBlank(decodedKey)
                 ? "%"
-                : searchKey.trim().replace(" ", "%").concat("%");
+                : "%" + decodedKey.replaceAll("\\s+", "% %") + "%";
         return StringUtils.isBlank(entityId)
                 ? userRepository.findNonEntityUsersByKey(term, mappedPageable)
                 : userRepository.findNonEntityUsersByKeyAndEntity(term, entityId, mappedPageable);
