@@ -1,4 +1,4 @@
-const { Before, After } = require('@cucumber/cucumber');
+const { Before, After, Status} = require('@cucumber/cucumber');
 const { chromium } = require('playwright');
 
 Before(async function () {
@@ -13,8 +13,16 @@ Before(async function () {
     this.page.setDefaultNavigationTimeout(30000);
 });
 
-After(async function () {
-    if (this.browser) {
-        await this.browser.close();
+After(async function (scenario) {
+    if (scenario.result?.status === Status.FAILED &&
+        this.page &&
+        !this.page.isClosed()) {
+        const screenshot = await this.page.screenshot({
+            path: `reports/allure-results/screenshots/${scenario.pickle.name}.png`,
+            type: 'png'
+        });
+        await this.attach(screenshot, 'image/png');
     }
+    // Close AFTER screenshot
+    await this.browser?.close();
 });

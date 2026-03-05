@@ -6,7 +6,7 @@ Feature: repository browser page Regression Features
 
   @uploadFileNotVisibleNonSupportUser
   Scenario: upload button is not present for non support user
-    Given navigate to leos application with "User3"
+    Given navigate to leos application
     Then user is on home page
 #    Then upload act button is not present
 #    When click on view all acts button
@@ -14,5 +14,5 @@ Feature: repository browser page Regression Features
 #    Then upload act button is not present
   @uploadFileNotVisibleNonSupportUser2
   Scenario: upload button is not present for non support user2
-    Given navigate to leos application with "User3"
+    Given navigate to leos application
     Then user is on home page

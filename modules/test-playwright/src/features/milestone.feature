@@ -6,7 +6,7 @@ Feature: milestone section regression features
 
   @validateMilestoneExplorer
   Scenario: validate milestone explorer
-    Given navigate to leos application with "User1"
+    Given navigate to leos application
     Then user is on home page
 #    When click on Create act button
 #    Then user is on create new legislative document window
@@ -48,5 +48,5 @@ Feature: milestone section regression features
 
   @validateMilestoneExplorer2
   Scenario: validate milestone explorer2
-    Given navigate to leos application with "User1"
-    Then user is on home page
+    Given navigate to leos application
+    Then  user is on home page

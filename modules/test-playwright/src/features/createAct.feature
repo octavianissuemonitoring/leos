@@ -6,7 +6,7 @@ Feature: create act regression features
 
   @createProposalByUploadingAndDownloadingLegFile @ValidateAct
   Scenario Outline: user is able to create the act using different templates successfully
-    Given navigate to leos application with "User1"
+    Given navigate to leos application
     Then user is on home page
 #    When click on Create act button
 #    Then user is on create new legislative document window
@@ -56,5 +56,5 @@ Feature: create act regression features
 
   @createProposalByUploadingAndDownloadingLegFile2 @ValidateAct2
   Scenario: user is able to create the act using different templates successfully2
-    Given navigate to leos application with "User1"
+    Given navigate to leos application
     Then user is on home page

@@ -17,7 +17,7 @@ Feature: act viewer page Regression Features
 
   @createMilestone
   Scenario: verify that user is able to create milestone
-    Given navigate to leos application with "User1"
+    Given navigate to leos application
     Then user is on home page
 #    When click on details tab in act view page
 #    Then active tab name is "Details"
