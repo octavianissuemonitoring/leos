@@ -162,26 +162,27 @@ export class UserInfoComponent implements OnInit, OnDestroy {
 
   protected onSave() {
     const method: ((user: User) => Observable<User>) = !!this.selectedUser.login
-      ? this.adminService.updateUser
-      : this.adminService.createUser;
+      ? this.adminService.updateUser.bind(this.adminService)
+      : this.adminService.createUser.bind(this.adminService);
+    const methodName = method.name.substring(6); // 'bound ' prepended to the method name after binding
     if (validate(this.form, {
       service: this.dialogService,
-      title: `page.workspace.administration.user-info.${method.name}-error-title`,
+      title: `page.workspace.administration.user-info.${methodName}-error-title`,
       content: 'page.workspace.administration.user-info.form-validation-error'
     })) {
-      method.apply(this.adminService, [this.toModel()]).subscribe({
+      method(this.toModel()).subscribe({
         next: (updated) => {
           this.selectedUser = updated;
           this.onToggleEdit();
           this.userEditComplete.next(updated);
           this.dialogService.showSuccess(
-            `page.workspace.administration.user-info.${method.name}-success-title`,
-            `page.workspace.administration.user-info.${method.name}-success-content`,
+            `page.workspace.administration.user-info.${methodName}-success-title`,
+            `page.workspace.administration.user-info.${methodName}-success-content`,
             {firstName: this.selectedUser.firstName, lastName: this.selectedUser.lastName});
         },
         error: (error) => {
           this.dialogService.showError(
-            `page.workspace.administration.user-info.${method.name}-error-title`,
+            `page.workspace.administration.user-info.${methodName}-error-title`,
             error.error?.message ?? error.message ?? 'global.actions.unknown-error',
             {},
             true);

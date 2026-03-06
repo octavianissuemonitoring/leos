@@ -110,6 +110,5 @@ export class UsersManagerComponent implements OnInit {
         }
       })
     })
-
   }
 }

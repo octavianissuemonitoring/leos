@@ -1,11 +1,14 @@
 package eu.europa.ec.digit.userdata.services;
 
+import eu.europa.ec.digit.userdata.dto.EntityDto;
 import eu.europa.ec.digit.userdata.entities.Entity;
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import eu.europa.ec.digit.userdata.entities.User;
 import eu.europa.ec.digit.userdata.exception.ConflictException;
+import eu.europa.ec.digit.userdata.exception.NotFoundException;
 import eu.europa.ec.digit.userdata.repositories.EntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
+import eu.europa.ec.digit.userdata.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
@@ -20,6 +23,7 @@ import java.util.stream.Collectors;
 public class EntityService {
     private final EntityRepository entityRepository;
     private final SpecialEntityRepository specialEntityRepository;
+    private final UserRepository userRepository;
 
     @Transactional
     public SpecialEntity createEntity(final SpecialEntity entity) {
@@ -74,5 +78,50 @@ public class EntityService {
      */
     public Optional<Entity> getOrganization(final String name) {
         return entityRepository.findFirstByNameAndOrganizationNameAndParentIdIsNull(name, name);
+    }
+
+    /**
+     * Update the name for the special entity with the given ID. All other attributes are ignored.
+     * @param dto the special entity
+     * @return the saved special entity
+     * @throws NotFoundException if there is no special entity with the given id
+     */
+    @Transactional
+    public SpecialEntity updateEntityName(final EntityDto dto) {
+        SpecialEntity current = specialEntityRepository.findById(dto.getId()).orElseThrow(() ->
+                new NotFoundException("page.workspace.administration.entity-info.special-entity-not-found"));
+        final String name = dto.getName();
+        if (!entityRepository.findByNameIgnoreCase(name).isEmpty()) {
+            throw new ConflictException("page.workspace.administration.entity-info.entity-name-conflict");
+        }
+        current.setName(name);
+        return specialEntityRepository.save(current);
+    }
+
+    /**
+     * Delete the special entity with the given id.
+     * Note that for all the child entities, the parentId will be replaced with the parent of the deleted entity.
+     * @param id entity id
+     * @throws ConflictException if the entity has users associated with it
+     * @throws NotFoundException if there is no special entity with the given id
+     */
+    @Transactional
+    public void deleteEntity(final String id) {
+        final SpecialEntity entity = specialEntityRepository.findById(id).orElseThrow(() ->
+                new NotFoundException("page.workspace.administration.entity-info.special-entity-not-found"));
+        if (hasUsers(id)) {
+            throw new ConflictException("page.workspace.administration.entity-info.entity-has-users");
+        }
+        specialEntityRepository.replaceParents(id, entity.getParentId());
+        specialEntityRepository.deleteById(id);
+    }
+
+    /**
+     * Count the users associated with the given entity apart from the fake entity user.
+     * @param entityId the entity ID
+     * @return true if there are users associated with the given entity; false otherwise
+     */
+    public boolean hasUsers(final String entityId) {
+        return userRepository.countByEntitiesIdAndPerIdNotAndEmailNot(entityId, -1L, "entity@mail.com") > 0;
     }
 }

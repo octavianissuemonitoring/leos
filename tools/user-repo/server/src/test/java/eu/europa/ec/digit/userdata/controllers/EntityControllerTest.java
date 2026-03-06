@@ -116,4 +116,74 @@ public class EntityControllerTest {
                         .content(entityAsJson))
                 .andExpect(status().isConflict());
     }
+
+    @Test
+    void GIVEN_valid_dto_WHEN_update_THEN_entity_updated_and_returned() throws Exception {
+        SpecialEntity entity = specialEntityRepo.findByName("CNECT.DDG2");
+        assertNotNull(entity);
+        EntityDto entityDto = new EntityDto(entity.getId(), "CNECT.DDG2.Updated", "DGT");
+        String entityAsJson = objectMapper.writeValueAsString(entityDto);
+        mockMvc.perform(patch("/entities")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(entityAsJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(entity.getId()))
+                // only name is updated
+                .andExpect(jsonPath("$.name").value(entityDto.getName()))
+                // organizationName is ignored
+                .andExpect(jsonPath("$.organizationName").value(entity.getOrganizationName()));
+        SpecialEntity updatedEntity = specialEntityRepo.findById(entity.getId()).get();
+        // only name is updated
+        assertEquals(entityDto.getName(), updatedEntity.getName());
+        // organizationName is preserved
+        assertEquals(entity.getOrganizationName(), updatedEntity.getOrganizationName());
+        // parentId is preserved
+        assertEquals(entity.getParentId(), updatedEntity.getParentId());
+    }
+
+    @Test
+    void GIVEN_non_existent_id_WHEN_update_THEN_not_found() throws Exception {
+        EntityDto entityDto = new EntityDto("non-existent-id", "TEST.999", "CNECT");
+        String entityAsJson = objectMapper.writeValueAsString(entityDto);
+        mockMvc.perform(patch("/entities")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(entityAsJson))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void GIVEN_invalid_name_WHEN_update_THEN_not_bad_request() throws Exception {
+        EntityDto entityDto = new EntityDto("CNECT.DDG2", "CNECT.DDG2 1", "CNECT");
+        String entityAsJson = objectMapper.writeValueAsString(entityDto);
+        mockMvc.perform(patch("/entities")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(entityAsJson))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void GIVEN_valid_id_WHEN_delete_THEN_entity_deleted() throws Exception {
+        SpecialEntity entity = specialEntityRepo.save(new SpecialEntity(null, "TEST.ToDelete", null, "CNECT"));
+        String entityId = entity.getId();
+        mockMvc.perform(delete("/entities/" + entityId))
+                .andExpect(status().isOk());
+        assertFalse(specialEntityRepo.findById(entityId).isPresent());
+    }
+
+    @Test
+    void GIVEN_non_existent_id_WHEN_delete_THEN_not_found() throws Exception {
+        mockMvc.perform(delete("/entities/non-existent-id"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void GIVEN_entity_with_users_WHEN_delete_THEN_conflict() throws Exception {
+        // luke and demo are members of DGT.R.3.002T (id = 8)
+        SpecialEntity entity = specialEntityRepo.findById("8").get();
+        assertNotNull(entity);
+        mockMvc.perform(delete("/entities/" + entity.getId()))
+                .andExpect(status().isConflict());
+    }
+
+
 }

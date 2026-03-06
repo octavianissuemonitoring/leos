@@ -1,5 +1,5 @@
-import {Component, EventEmitter, Input, Output} from '@angular/core';
-import {Entity, User} from "@/shared";
+import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
+import {Entity, LeosAppConfig, LeosConfig, User} from "@/shared";
 import {EuiPaginationEvent} from "@eui/components/eui-paginator";
 import {EuiButtonModule} from "@eui/components/eui-button";
 import {SharedModule} from "@/shared/shared.module";
@@ -10,6 +10,8 @@ import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/
 import {LeosDialogService} from "@/shared/services/leos-dialog.service";
 import {validate} from "@/shared/utils/form.utils";
 import {SortEvent} from "@eui/components/eui-table";
+import {AppConfigService} from "@/core/services/app-config.service";
+import {Observable} from "rxjs";
 
 @Component({
   selector: 'app-entity-info',
@@ -24,12 +26,11 @@ import {SortEvent} from "@eui/components/eui-table";
   templateUrl: './entity-info.component.html',
   styleUrl: './entity-info.component.scss'
 })
-export class EntityInfoComponent {
+export class EntityInfoComponent implements OnInit {
 
-  @Output() onEntityAdded = new EventEmitter<Entity>();
+  @Output() entityEditComplete = new EventEmitter<Entity>();
 
   @Input() users: User[] = [];
-  public pagination: EuiPaginationEvent;
   public entityForm: FormGroup;
 
   private _selectedEntity: Entity;
@@ -41,12 +42,15 @@ export class EntityInfoComponent {
 
   private firstFromPageChange = true;
   private firstFromSortChange = true;
+  private config: LeosConfig & LeosAppConfig
 
 
   @Input() set selectedEntity(value: Entity) {
     this._selectedEntity = value;
     if (!!value) {
-      this.entityForm.patchValue(value);
+      if (this.config) {
+        this.setupNameValue(value.name);
+      }
       if (value.id === undefined) {
         this.editing = true;
         this.users = [];
@@ -65,13 +69,37 @@ export class EntityInfoComponent {
   protected entities: Entity[] =  [];
   protected loading = false;
   protected editing = false;
+  protected entityPrefix = '';
 
   constructor(private adminService: AdministrationService,
               private fb: FormBuilder,
-              private dialogService: LeosDialogService) {
+              private dialogService: LeosDialogService,
+              private appConfig: AppConfigService) {
     this.entityForm = this.fb.group({
       name: ['', [Validators.required, Validators.pattern(/^([a-zA-Z0-9_])+(\.?[a-zA-Z0-9_])*$/)]]
     });
+  }
+
+  ngOnInit(): void {
+    this.appConfig.config.subscribe( config => {
+      this.config = config;
+      this.setupNameValue(this.selectedEntity?.name);
+    });
+  }
+
+  private setupNameValue(name: string) {
+    if (!this.config.userAppPermissions.includes('CAN_MANAGE_ALL_ENTITIES')) {
+      this.entityPrefix = !this.isTheDefaultEntityOrganization
+        ? this.config.user.defaultEntity.organizationName + '.'
+        : '';
+      if (this.selectedEntity) {
+        const dotIndex = name?.indexOf(this.entityPrefix);
+        const editablePart = !name || dotIndex < 0 ? name : name.substring(this.entityPrefix.length);
+        this.entityForm.patchValue({name: editablePart}, {emitEvent: false});
+      }
+    } else {
+      this.entityForm.patchValue({name: name}, {emitEvent: false});
+    }
   }
 
   private loadUsers() {
@@ -84,7 +112,7 @@ export class EntityInfoComponent {
       });
   }
 
-  protected onPageChange(event: EuiPaginationEvent) {
+  onPageChange(event: EuiPaginationEvent) {
     this.page = event.page;
     this.pageSize = event.pageSize;
     if (this.firstFromPageChange) {
@@ -106,27 +134,31 @@ export class EntityInfoComponent {
     }
   }
 
-  protected editSaveEntity() {
+  editSaveEntity() {
+    const method: ((user: Entity) => Observable<Entity>) = !!this.selectedEntity.id
+      ? this.adminService.updateEntity.bind(this.adminService)
+      : this.adminService.addEntity.bind(this.adminService);
+    const methodName = method.name.substring(6); // 'bound ' prepended to the method name after binding
     if (validate(this.entityForm, {
       service: this.dialogService,
-      title: 'page.workspace.administration.entity-info.entity-create-error-title',
+      title: `page.workspace.administration.entity-info.${methodName}-error-title`,
       content: 'page.workspace.administration.entity-info.entity-create-error-validation'
     })) {
-      this.editing = false;
+
       if (this.entityForm.valid) {
-        this.selectedEntity = this.entityForm.value;
-        this.adminService.addEntity(this.selectedEntity).subscribe({
+        method(this.toModel()).subscribe({
           next: (entity: Entity) => {
+            this.editing = false;
             this.selectedEntity = entity;
-            this.onEntityAdded.emit(entity);
+            this.entityEditComplete.emit(entity);
             this.dialogService.showSuccess(
-              'page.workspace.administration.entity-info.entity-create-success-title',
-              'page.workspace.administration.entity-info.entity-create-success-content',
+              `page.workspace.administration.entity-info.${methodName}-success-title`,
+              `page.workspace.administration.entity-info.${methodName}-success-content`,
               {entityName: this.selectedEntity.name});
           },
           error: (error) => {
             this.dialogService.showError(
-              'page.workspace.administration.entity-info.entity-create-error-title',
+              `page.workspace.administration.entity-info.${methodName}-error-title`,
               error.error?.message ?? error.message ?? 'global.actions.unknown-error',
               {},
               true);
@@ -136,8 +168,30 @@ export class EntityInfoComponent {
     }
   }
 
-  protected cancelEdit() {
+  private toModel(): Entity {
+    return {
+      name: this.entityForm.value.name,
+      id: this.selectedEntity?.id
+    } as Entity
+  }
+
+  cancelEdit() {
     this.editing = false;
-    this.selectedEntity = undefined;
+    this.entityEditComplete.emit(this.selectedEntity?.id ? this.selectedEntity : null);
+  }
+
+  onToggleEdit() {
+    this.editing = !this.editing;
+  }
+
+  get canBeEdited() {
+    if (!this.config?.userAppPermissions.includes('CAN_MANAGE_ALL_ENTITIES')) {
+      return !this.isTheDefaultEntityOrganization;
+    }
+    return true;
+  };
+
+  private get isTheDefaultEntityOrganization() {
+    return this.selectedEntity?.name === this.config?.user.defaultEntity.organizationName;
   }
 }

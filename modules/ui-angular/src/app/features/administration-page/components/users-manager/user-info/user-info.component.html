@@ -59,7 +59,7 @@
           </div>
           <div *ngIf="isEditActive" class="row">
             <div class="col-11">
-              <eui-alert isCloseable>
+              <eui-alert isCloseable="true">
                 {{'page.workspace.administration.user-info.entity-adding-hint' | translate }}
               </eui-alert>
             </div>
@@ -67,7 +67,7 @@
           <div class="row">
             <div class="col-5">
               <label euiLabel for="entities">
-                <eui-icon-svg class="u-move-down-5" iconUrl="assets/icons/group-svgrepo-ofl.svg"></eui-icon-svg>
+                <span class="eui-icon eui-icon-person-group u-move-down-5"></span>
                 &nbsp;{{ 'page.workspace.administration.user-info.user-entities-label' | translate}}</label>
               <label euiSublabel for="entities">
                 {{ 'page.workspace.administration.user-info.user-entities-sublabel' | translate}}
@@ -166,7 +166,6 @@
     <button
       [euiDisabled]="!canBeEdited"
       euiButton
-      euiBasicButton
       euiPrimary
       euiOutline
       euiTooltip="{{ 'page.workspace.administration.user-info.edit-user-tooltip' | translate }}"

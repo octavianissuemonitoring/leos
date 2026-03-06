@@ -1,5 +1,6 @@
 package eu.europa.ec.digit.userdata.controllers;
 
+import eu.europa.ec.digit.userdata.dto.validationgroup.Update;
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import eu.europa.ec.digit.userdata.services.EntityService;
 import eu.europa.ec.digit.userdata.dto.EntityDto;
@@ -79,5 +80,18 @@ public class EntityController {
                     entityService.getSpecialForOrganization(orgName).stream().map(entityMapper::toDto));
         }
         return all.collect(Collectors.toSet());
+    }
+
+    @PatchMapping
+    @Transactional
+    public EntityDto updateEntity(@RequestBody @Validated(Update.class) final EntityDto dto) {
+        final SpecialEntity savedEntity = entityService.updateEntityName(dto);
+        return entityMapper.toDto(savedEntity);
+    }
+
+    @DeleteMapping("/{id}")
+    @Transactional
+    public void deleteEntity(@PathVariable final String id) {
+        entityService.deleteEntity(id);
     }
 }

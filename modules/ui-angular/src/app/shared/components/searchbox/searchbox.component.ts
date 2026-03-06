@@ -4,7 +4,6 @@ import { Subject } from 'rxjs';
 
 import {
   DEFAULT_SORT_ORDER,
-  ProposalFilter,
 } from '@/features/proposals/models';
 import {SharedModule} from "@/shared/shared.module";
 
@@ -21,15 +20,17 @@ export class SearchBoxComponent implements OnInit {
   @Output() searchInitiation: EventEmitter<string | null> = new EventEmitter();
   @Output() searchTermChange: EventEmitter<string> = new EventEmitter();
   searchTerm = '';
-  private destroy$ = new Subject<void>();
-
-  constructor(
-    private router: Router,
-  ) {}
 
   ngOnInit(): void {}
 
   buttonWatchForChanges() {
     this.searchInitiation.emit(this.searchTerm || null);
+  }
+
+  protected clear() {
+    if (!!this.searchTerm) {
+      this.searchTerm = '';
+      this.searchInitiation.emit('');
+    }
   }
 }

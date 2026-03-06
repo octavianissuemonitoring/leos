@@ -47,6 +47,13 @@ export class AdministrationService implements OnDestroy {
     );
   }
 
+  updateEntity(entity: Entity) {
+    return this.httpClient.patch(
+      `${apiBaseUrl}/secured/administration/entities`,
+      entity,
+    );
+  }
+
   searchUsers(query: string, page: number, size: number, sortBy: string, sortOrder: string): Observable<Page<User>> {
     return this.httpClient.get<Page<User>>(
       `${apiBaseUrl}/secured/administration/users?query=${query}&page=${page}&size=${size}&sort=${sortBy},${sortOrder}`,
@@ -69,5 +76,9 @@ export class AdministrationService implements OnDestroy {
 
   deleteUser(login: string) {
       return this.httpClient.delete(`${apiBaseUrl}/secured/administration/users/${login}`);
+  }
+
+  deleteEntity(id: string) {
+    return this.httpClient.delete(`${apiBaseUrl}/secured/administration/entities/${id}`);
   }
 }
