@@ -23,8 +23,6 @@ import eu.europa.ec.leos.domain.repository.metadata.LeosJobTitle;
 import eu.europa.ec.leos.integration.UsersProvider;
 import eu.europa.ec.leos.integration.dto.EntityDTO;
 import eu.europa.ec.leos.integration.dto.UserDTO;
-import eu.europa.ec.leos.model.user.Entity;
-import lombok.NonNull;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -78,6 +76,9 @@ class UsersClientImpl implements UsersProvider {
 
     @Value("#{integrationProperties['leos.user.repository.entities.special.uri']}")
     private String specialEntitiesUri;
+
+    @Value("#{integrationProperties['leos.user.repository.entities.get_delete.uri']}")
+    private String getDeleteEntityUri;
 
     @Autowired
     private RestOperations restTemplate;
@@ -199,7 +200,7 @@ class UsersClientImpl implements UsersProvider {
     }
 
     @Override
-    public EntityDTO createEntity(@NonNull Entity entity) {
+    public EntityDTO createEntity(EntityDTO entity) {
         final String uri = repositoryUrl + createEntityUri;
         try {
             return restTemplate.postForObject(uri, entity, EntityDTO.class);
@@ -273,6 +274,28 @@ class UsersClientImpl implements UsersProvider {
             return restTemplate.exchange(builder.toUriString(), HttpMethod.DELETE, null, Void.class);
         } catch (RestClientException e) {
             throw new RuntimeException("Unable to delete user with login " + userLogin + ". Failed calling: " + uri, e);
+        }
+    }
+
+    @Override
+    public EntityDTO updateEntity(final EntityDTO entityDto) {
+        final String uri = repositoryUrl + createEntityUri;
+        try {
+            return restTemplate.patchForObject(uri, entityDto, EntityDTO.class);
+        } catch (RestClientException e) {
+            throw new RuntimeException("Unable to update entity " + entityDto.getId() + ". Failed calling: " + uri, e);
+        }
+    }
+
+    @Override
+    public ResponseEntity<Void> deleteEntity(String entityId) {
+        final String uri = repositoryUrl + getDeleteEntityUri;
+        final Map<String, Object> params = Collections.singletonMap(QUERY_PARAM_ENTITY_ID, entityId);
+        final UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(uri).uriVariables(params);
+        try {
+            return restTemplate.exchange(builder.toUriString(), HttpMethod.DELETE, null, Void.class);
+        } catch (RestClientException e) {
+            throw new RuntimeException("Unable to delete entity " + entityId + ". Failed calling: " + uri, e);
         }
     }
 }

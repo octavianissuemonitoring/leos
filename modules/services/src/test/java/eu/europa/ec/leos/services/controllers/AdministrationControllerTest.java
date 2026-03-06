@@ -19,6 +19,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
@@ -67,7 +68,7 @@ public class AdministrationControllerTest {
                 Collections.singletonList("ADMIN"));
         when(securityContext.getUser()).thenReturn(user);
         when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_ALL_ENTITIES)).thenReturn(true);
-        ArgumentCaptor<Entity> captor = ArgumentCaptor.forClass(Entity.class);
+        ArgumentCaptor<EntityDTO> captor = ArgumentCaptor.forClass(EntityDTO.class);
         EntityDTO response = new EntityDTO("2", "test", "Entity");
         when(usersClient.createEntity(captor.capture())).thenReturn(response);
 
@@ -87,7 +88,7 @@ public class AdministrationControllerTest {
                 "a@b.com",
                 Collections.singletonList("USER_MANAGER"));
         when(securityContext.getUser()).thenReturn(user);
-        ArgumentCaptor<Entity> captor = ArgumentCaptor.forClass(Entity.class);
+        ArgumentCaptor<EntityDTO> captor = ArgumentCaptor.forClass(EntityDTO.class);
         EntityDTO response = new EntityDTO("2", "test", "Entity");
         when(usersClient.createEntity(captor.capture())).thenReturn(response);
         when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_OWN_ENTITIES)).thenReturn(true);
@@ -108,7 +109,7 @@ public class AdministrationControllerTest {
                 "a@b.com",
                 Collections.singletonList("USER_MANAGER"));
         when(securityContext.getUser()).thenReturn(user);
-        ArgumentCaptor<Entity> captor = ArgumentCaptor.forClass(Entity.class);
+        ArgumentCaptor<EntityDTO> captor = ArgumentCaptor.forClass(EntityDTO.class);
         EntityDTO response = new EntityDTO("2", "test", "Entity");
         when(usersClient.createEntity(captor.capture())).thenReturn(response);
         when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_OWN_ENTITIES)).thenReturn(true);
@@ -271,5 +272,111 @@ public class AdministrationControllerTest {
                 .andExpect(status().isForbidden());
 
         verify(usersClient, times(0)).addSpecialUser(any());
+    }
+
+    @Test
+    public void GIVEN_user_is_ADMIN_WHEN_updateEntity_THEN_entity_updated() throws Exception {
+        User user = new User(1L, "user", "User",
+                Collections.singletonList(new Entity("1", "Entity", "Entity")),
+                "a@b.com",
+                Collections.singletonList("ADMIN"));
+        when(securityContext.getUser()).thenReturn(user);
+        when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_ALL_ENTITIES)).thenReturn(true);
+        EntityDTO dto = new EntityDTO("1", "updatedName", "Entity");
+        when(usersClient.updateEntity(dto)).thenReturn(dto);
+
+        mockMvc.perform(patch("/secured/administration/entities")
+                        .content(objectMapper.writeValueAsString(dto))
+                        .contentType("application/json"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(objectMapper.writeValueAsString(dto)));
+        verify(usersClient, times(1)).updateEntity(dto);
+    }
+
+    @Test
+    public void GIVEN_user_is_USER_MANAGER_WHEN_updateEntity_THEN_entity_updated_with_prefix() throws Exception {
+        User user = new User(1L, "user", "User",
+                Collections.singletonList(new Entity("1", "Entity", "Entity")),
+                "a@b.com",
+                Collections.singletonList("USER_MANAGER"));
+        when(securityContext.getUser()).thenReturn(user);
+        when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_OWN_ENTITIES)).thenReturn(true);
+        ArgumentCaptor<EntityDTO> captor = ArgumentCaptor.forClass(EntityDTO.class);
+        EntityDTO response = new EntityDTO("1", "Entity.updatedName", "Entity");
+        when(usersClient.updateEntity(captor.capture())).thenReturn(response);
+        when(usersClient.specialEntities(eq("Entity"))).thenReturn(Collections.singletonList(new EntityDTO("1", "Entity.updatedName", "Entity")));
+
+        mockMvc.perform(patch("/secured/administration/entities")
+                        .content("{\"id\":\"1\",\"name\":\"updatedName\"}")
+                        .contentType("application/json"))
+                .andExpect(status().isOk());
+        assertEquals("Entity.updatedName", captor.getValue().getName());
+    }
+
+    @Test
+    public void GIVEN_user_is_USER_MANAGER_AND_cannot_access_entity_WHEN_updateEntity_THEN_entity_updated_with_prefix() throws Exception {
+        User user = new User(1L, "user", "User",
+                Collections.singletonList(new Entity("1", "Entity", "Entity")),
+                "a@b.com",
+                Collections.singletonList("USER_MANAGER"));
+        when(securityContext.getUser()).thenReturn(user);
+        when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_OWN_ENTITIES)).thenReturn(true);
+        ArgumentCaptor<EntityDTO> captor = ArgumentCaptor.forClass(EntityDTO.class);
+        EntityDTO response = new EntityDTO("1", "Entity.updatedName", "Entity");
+        when(usersClient.updateEntity(captor.capture())).thenReturn(response);
+        when(usersClient.specialEntities(eq("Entity"))).thenReturn(Collections.singletonList(new EntityDTO("2", "Entity.updatedName", "Entity")));
+
+        mockMvc.perform(patch("/secured/administration/entities")
+                        .content("{\"id\":\"1\",\"name\":\"updatedName\"}")
+                        .contentType("application/json"))
+                .andExpect(status().isForbidden());
+        verify(usersClient, times(0)).deleteEntity(anyString());
+    }
+
+    @Test
+    public void GIVEN_user_is_ADMIN_WHEN_deleteEntity_THEN_entity_deleted() throws Exception {
+        User user = new User(1L, "user", "User",
+                Collections.singletonList(new Entity("1", "Entity", "Entity")),
+                "a@b.com",
+                Collections.singletonList("ADMIN"));
+        when(securityContext.getUser()).thenReturn(user);
+        when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_ALL_ENTITIES)).thenReturn(true);
+        when(usersClient.deleteEntity("1")).thenReturn(ResponseEntity.ok().build());
+
+        mockMvc.perform(delete("/secured/administration/entities/1"))
+                .andExpect(status().isOk());
+        verify(usersClient, times(1)).deleteEntity("1");
+    }
+
+    @Test
+    public void GIVEN_user_is_USER_MANAGER_WHEN_deleteEntity_THEN_entity_deleted() throws Exception {
+        User user = new User(1L, "user", "User",
+                Collections.singletonList(new Entity("1", "Entity", "Entity")),
+                "a@b.com",
+                Collections.singletonList("USER_MANAGER"));
+        when(securityContext.getUser()).thenReturn(user);
+        when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_OWN_ENTITIES)).thenReturn(true);
+        when(usersClient.deleteEntity("1")).thenReturn(ResponseEntity.ok().build());
+        when(usersClient.specialEntities(eq("Entity"))).thenReturn(Collections.singletonList(new EntityDTO("1", "Entity.updatedName", "Entity")));
+
+        mockMvc.perform(delete("/secured/administration/entities/1"))
+                .andExpect(status().isOk());
+        verify(usersClient, times(1)).deleteEntity("1");
+    }
+
+    @Test
+    public void GIVEN_user_is_USER_MANAGER_AND_cannot_access_entity_WHEN_deleteEntity_THEN_forbidden() throws Exception {
+        User user = new User(1L, "user", "User",
+                Collections.singletonList(new Entity("1", "Entity", "Entity")),
+                "a@b.com",
+                Collections.singletonList("USER_MANAGER"));
+        when(securityContext.getUser()).thenReturn(user);
+        when(securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_OWN_ENTITIES)).thenReturn(true);
+        when(usersClient.deleteEntity("1")).thenReturn(ResponseEntity.ok().build());
+        when(usersClient.specialEntities(eq("Entity"))).thenReturn(Collections.singletonList(new EntityDTO("2", "Entity.updatedName", "Entity")));
+
+        mockMvc.perform(delete("/secured/administration/entities/1"))
+                .andExpect(status().isForbidden());
+        verify(usersClient, times(0)).deleteEntity(anyString());
     }
 }

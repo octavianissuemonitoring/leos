@@ -88,4 +88,43 @@ public class EntityServiceTest {
                 () -> entityService.createEntity(entity),
                 "page.workspace.administration.entity-name-conflict");
     }
+
+    @Test
+    @Rollback
+    public void GIVEN_children_entities_exist_WHEN_deleteEntity_THEN_children_parentId_updated_to_grandparent() {
+        SpecialEntity dgtR = specialEntityRepository.findByName("DGT.R");
+        assertNotNull(dgtR);
+        
+        String dgtRId = dgtR.getId();
+        String grandparentId = dgtR.getParentId();
+
+        jdbcTemplate.update("DELETE FROM LEOS_SPECIAL_USER_ENTITY WHERE ENTITY_ID = ? ", dgtRId);
+        
+        List<SpecialEntity> children = specialEntityRepository.findByParentId(dgtRId);
+        assertFalse(children.isEmpty());
+        
+        entityService.deleteEntity(dgtRId);
+
+        for (SpecialEntity child : children) {
+            Optional<SpecialEntity> updated = specialEntityRepository.findById(child.getId());
+            assertTrue(updated.isPresent());
+            assertEquals(grandparentId, updated.get().getParentId());
+        }
+    }
+
+    @Test
+    @Rollback
+    public void GIVEN_users_associated_WHEN_deleteEntity_THEN_error() {
+        SpecialEntity dgtR = specialEntityRepository.findByName("DGT.R");
+        assertNotNull(dgtR);
+
+        String dgtRId = dgtR.getId();
+        String grandparentId = dgtR.getParentId();
+
+        List<SpecialEntity> children = specialEntityRepository.findByParentId(dgtRId);
+        assertFalse(children.isEmpty());
+
+        ConflictException exception = assertThrows(ConflictException.class, () -> entityService.deleteEntity(dgtRId));
+        assertEquals("page.workspace.administration.entity-info.entity-has-users", exception.getMessage());
+    }
 }

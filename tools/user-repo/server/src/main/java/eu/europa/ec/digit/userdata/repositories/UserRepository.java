@@ -92,8 +92,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
             + " ORDER BY USER_LASTNAME, USER_FIRSTNAME ", nativeQuery = true)
     Stream<User> findUsersByKeyAndOrganization(String key, String organization);
 
-    Stream<User> findByEntitiesId(String entityId);
-
+    Long countByEntitiesIdAndPerIdNotAndEmailNot(String entityId, Long perId, String email);
 
     /**
      * Search for users in the LEOS_USER view, matching the given searchKey on the

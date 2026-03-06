@@ -42,19 +42,9 @@ public class AdministrationController {
 
     @PostMapping("/entities")
     @HasAnyPermission({LeosPermission.CAN_MANAGE_ALL_ENTITIES, LeosPermission.CAN_MANAGE_OWN_ENTITIES})
-    public EntityDTO addEntity(@RequestBody final Entity requestEntity) throws LeosApiException {
+    public EntityDTO addEntity(@RequestBody final EntityDTO requestEntity) throws LeosApiException {
         final User user = securityContext.getUser();
-        final Entity usersEntity = user.getDefaultEntity();
-        final String name;
-        if (securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_ALL_ENTITIES)) {
-            name = requestEntity.getName();
-        } else {
-            if (usersEntity == null) {
-                throw new LeosApiException("User " + user.getLogin() + " has no default entity", HttpStatus.PRECONDITION_FAILED);
-            }
-            name = usersEntity.getOrganizationName() + '.' + requestEntity.getName();
-        }
-        final Entity entity = new Entity(null, name, usersEntity.getOrganizationName());
+        final EntityDTO entity= prepareEntityDTO(user, requestEntity);
         return usersClient.createEntity(entity);
     }
 
@@ -111,4 +101,44 @@ public class AdministrationController {
         return usersClient.deleteSpecialUser(userLogin);
     }
 
+    @PatchMapping("/entities")
+    @HasAnyPermission({LeosPermission.CAN_MANAGE_ALL_ENTITIES, LeosPermission.CAN_MANAGE_OWN_ENTITIES})
+    public EntityDTO updateEntity(@RequestBody @Validated final EntityDTO requestEntity) throws LeosApiException {
+        final User user = securityContext.getUser();
+        checkAccessToEntity(user, requestEntity);
+        final EntityDTO entity = prepareEntityDTO(user, requestEntity);
+        return usersClient.updateEntity(entity);
+    }
+
+    @DeleteMapping("/entities/{entityId}")
+    @HasAnyPermission({LeosPermission.CAN_MANAGE_ALL_ENTITIES, LeosPermission.CAN_MANAGE_OWN_ENTITIES})
+    public ResponseEntity<Void> deleteEntity(@PathVariable final String entityId) throws ForbiddenException {
+        final User user = securityContext.getUser();
+        checkAccessToEntity(user, new EntityDTO(entityId));
+        return usersClient.deleteEntity(entityId);
+    }
+
+    private EntityDTO prepareEntityDTO(final User user, final EntityDTO requestEntity) throws LeosApiException {
+        final Entity userEntity = user.getDefaultEntity();
+        final String name;
+        if (securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_ALL_ENTITIES)) {
+            name = requestEntity.getName();
+        } else {
+            if (userEntity == null) {
+                throw new LeosApiException("User " + user.getLogin() + " has no default entity", HttpStatus.PRECONDITION_FAILED);
+            }
+            name = userEntity.getOrganizationName() + '.' + requestEntity.getName();
+        }
+        return new EntityDTO(requestEntity.getId(), name, userEntity.getOrganizationName());
+    }
+
+    private void checkAccessToEntity(User user, EntityDTO requestEntity) throws ForbiddenException {
+        if (!securityContext.hasPermission(null, LeosPermission.CAN_MANAGE_ALL_ENTITIES)) {
+            final Set<EntityDTO> allowedEntities = new HashSet<>(usersClient
+                    .specialEntities(user.getDefaultEntity().getOrganizationName()));
+            if (!allowedEntities.contains(requestEntity)) {
+                throw new ForbiddenException("User " + user.getLogin() + " tried to update an entity he/she cannot manage.");
+            }
+        }
+    }
 }

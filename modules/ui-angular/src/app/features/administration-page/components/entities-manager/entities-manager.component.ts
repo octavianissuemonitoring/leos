@@ -1,7 +1,10 @@
 import {Component, OnInit} from '@angular/core';
 import {AdministrationService} from "@/shared/services/administration.service";
-import {Entity} from "@/shared";
+import {Entity, LeosAppConfig, LeosConfig} from "@/shared";
 import {EuiPaginationEvent} from "@eui/components/eui-paginator";
+import {EuiDialogService} from "@eui/components/eui-dialog";
+import {LeosDialogService} from "@/shared/services/leos-dialog.service";
+import {AppConfigService} from "@/core/services/app-config.service";
 
 @Component({
   selector: 'app-entities-manager',
@@ -10,26 +13,33 @@ import {EuiPaginationEvent} from "@eui/components/eui-paginator";
   providers: [AdministrationService]
 })
 export class EntitiesManagerComponent implements OnInit {
-  public entityPagination: EuiPaginationEvent;
   protected entities: Entity[] =  [];
   public paginatedEntities: any[] = [];
   public page = 0;
   public pageSize = 10;
   selectedEntity: Entity;
   protected loading = false;
+  private config: LeosConfig & LeosAppConfig;
+  private searchTerm: string | undefined;
 
-  constructor(private adminService: AdministrationService) {
+  constructor(private adminService: AdministrationService,
+              private euiDialogService: EuiDialogService,
+              private leosDialogService: LeosDialogService,
+              private appConfig: AppConfigService) {
   }
 
   ngOnInit(): void {
+    this.appConfig.config.subscribe( config => {
+      this.config = config;
+    });
     this.loadEntities();
     this.updatePagination();
   }
 
   protected search($event: string) {
-    const searchTerm = $event?.toLowerCase().trim();
+    this.searchTerm = $event?.toLowerCase().trim();
     this.selectedEntity = null;
-    this.loadEntities(searchTerm);
+    this.loadEntities(this.searchTerm);
   }
 
 
@@ -62,7 +72,43 @@ export class EntitiesManagerComponent implements OnInit {
     });
   }
 
-  protected onDelete(row: any) {
+  protected onEntityEditComplete(entity: Entity) {
+    if (!entity?.id) {
+      this.selectedEntity = null;
+    } else {
+      this.selectedEntity = entity;
+      this.loadEntities(this.searchTerm);
+    }
+  }
 
+  protected onDelete(entity: Entity) {
+    this.euiDialogService.openDialog({
+      title: "page.workspace.administration.entity-info.entity-delete-dialog.title",
+      content: "page.workspace.administration.entity-info.entity-delete-dialog.content",
+      typeClass: "warning",
+      isMessageBox: true,
+      accept: () => this.adminService.deleteEntity(entity.id).subscribe({
+        next: () => {
+          this.selectedEntity = null;
+          this.loadEntities(this.searchTerm);
+        },
+        error: (error) => {
+          this.leosDialogService.showError(
+            "page.workspace.administration.entity-info.entity-delete-error-title",
+            error.error?.message ?? error.message ?? "global.actions.unknown-error", {}, true)
+        }
+      })
+    })
+  }
+
+  canBeDeleted(entity: Entity) {
+    if (!this.config?.userAppPermissions.includes('CAN_MANAGE_ALL_ENTITIES')) {
+      return !this.isTheDefaultEntityOrganization(entity);
+    }
+    return true;
+  };
+
+  private isTheDefaultEntityOrganization(entity: Entity) {
+    return entity.name === this.config?.user.defaultEntity.organizationName;
   }
 }

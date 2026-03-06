@@ -15,28 +15,27 @@ package eu.europa.ec.digit.userdata.repositories;
 
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.stream.Stream;
 
 public interface SpecialEntityRepository extends JpaRepository<SpecialEntity, String> {
+
+    // language=SQL
+    String QUERY_UPDATE_PARENTS = """
+            UPDATE LEOS_SPECIAL_ENTITY
+                SET ENTITY_PARENT_ID = :newParentId
+                WHERE ENTITY_PARENT_ID = :oldParentId""";
+
     SpecialEntity findByName(String entity);
 
-    @Query(value =
-            "WITH ANCESTORS(ENTITY_ID, ENTITY_NAME, ENTITY_PARENT_ID, ENTITY_ORG_NAME) AS "
-                    + " ( "
-                    + " SELECT ENTITY_ID, ENTITY_NAME, ENTITY_PARENT_ID, ENTITY_ORG_NAME"
-                    + "     FROM LEOS_SPECIAL_ENTITY WHERE ENTITY_ID IN (?1) "
-                    + " UNION ALL "
-                    + " SELECT T2.ENTITY_ID, T2.ENTITY_NAME, T2.ENTITY_PARENT_ID, T2.ENTITY_ORG_NAME"
-                    + "     FROM ANCESTORS T1"
-                    + " INNER JOIN LEOS_SPECIAL_ENTITY T2 ON T1.ENTITY_PARENT_ID = T2.ENTITY_ID"
-                    + " ) "
-                    + " SELECT DISTINCT ENTITY_ID, ENTITY_NAME, ENTITY_PARENT_ID, ENTITY_ORG_NAME"
-                    +        " FROM ANCESTORS ORDER BY ENTITY_ORG_NAME, ENTITY_NAME ", nativeQuery = true)
-    Stream<SpecialEntity> findAllFullPathEntities(List<String> entitiesIds);
-
     Collection<SpecialEntity> findAllByOrganizationName(String organizationName);
+
+    @Modifying
+    @Query(value = QUERY_UPDATE_PARENTS, nativeQuery = true)
+    void replaceParents(String oldParentId, String newParentId);
+
+    List<SpecialEntity> findByParentId(String parentId);
 }

@@ -3,12 +3,12 @@ package eu.europa.ec.digit.userdata.mappers;
 import eu.europa.ec.digit.userdata.dto.EntityDto;
 import eu.europa.ec.digit.userdata.entities.Entity;
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.Named;
+import org.mapstruct.*;
 import org.springframework.util.StringUtils;
 
-@Mapper(componentModel = "spring", uses = StringTrimMapper.class)
+@Mapper(componentModel = "spring",
+        uses = StringTrimMapper.class,
+        nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface EntityMapper {
 
     EntityDto toDto(SpecialEntity entity);

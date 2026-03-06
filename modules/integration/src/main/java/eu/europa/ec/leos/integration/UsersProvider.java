@@ -16,7 +16,6 @@ package eu.europa.ec.leos.integration;
 import eu.europa.ec.leos.integration.dto.EntityDTO;
 import eu.europa.ec.leos.integration.dto.UserDTO;
 import eu.europa.ec.leos.integration.rest.UserJSON;
-import eu.europa.ec.leos.model.user.Entity;
 import eu.europa.ec.leos.model.user.User;
 import eu.europa.ec.leos.security.SecurityUserProvider;
 import org.springframework.data.domain.Page;
@@ -39,7 +38,7 @@ public interface UsersProvider extends SecurityUserProvider {
 
     List<UserJSON> searchUsersByJobTitle(String jobTitle);
 
-    EntityDTO createEntity(Entity entity);
+    EntityDTO createEntity(EntityDTO entity);
 
     Page<UserDTO> searchSpecialUsers(@Nullable String searchKey, @Nullable String entityId, Pageable pageable);
 
@@ -50,4 +49,8 @@ public interface UsersProvider extends SecurityUserProvider {
     List<EntityDTO> specialEntities(String orgName);
 
     ResponseEntity<Void> deleteSpecialUser(String userId);
+
+    EntityDTO updateEntity(EntityDTO entity);
+
+    ResponseEntity<Void> deleteEntity(String entityId);
 }
