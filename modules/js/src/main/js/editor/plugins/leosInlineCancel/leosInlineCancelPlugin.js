@@ -58,11 +58,25 @@ define(function leosInlineCancelPluginModule(require) {
 
     function cleanup(elementData) {
         return elementData
-            .replaceAll('\u00a0', ' ').replaceAll('&nbsp;', ' ')           // remove special spaces
-            .replaceAll(/\s+leos:\w+="\s*\w+\s*"/g, '')                    // remove leos:* attributes
-            .replaceAll(/\s+class="(\s*\w+\s*)+"/g, '')                    // remove class attributes
-            .replaceAll(/\s+xml:id="\s*\w+\s*"/g, '')                      // remove xml:id attributes
-            .replace(/<div\b[^>]*>.*?<\/div>/, '').replace('</div>', '');  // remove CoEdition tags
+            .replaceAll('\u00a0', ' ').replaceAll('&nbsp;', ' ')            // remove special spaces
+            .replaceAll(/\s+leos:[^=]+="[^"]+"/g, '')                       // remove leos:* attributes
+            .replaceAll(/\s+class="[^"]+"/g, '')                            // remove class attributes
+            .replaceAll(/\s+xml:id="[^"]+"/g, '')                           // remove xml:id attributes
+            .replaceAll(/\s+onclick="[^"]+"/g, '')                          // remove onclick attributes
+            .replace(/<div\b[^>]*>.*?<\/div>/, '').replace('</div>', '')    // remove CoEdition tags
+            // convert all tags to lowercase: handle cases like docPurpose -> docpurpose discrepancies
+            .replaceAll(/<\/?(\S+)/g, (match, tagName) => match.replace(tagName, tagName.toLowerCase()))
+            // convert all attributes to lowercase: handle cases like refersTo -> refersto discrepancies
+            .replaceAll(/<([^>]+)>/g, (match, tagContent) => 
+                '<' + tagContent.replace(/(\s+)(\w+)=/g, (m, space, attr) => space + attr.toLowerCase() + '=') + '>')
+            .replaceAll(/<\/?tbody\b[^>]*>/g, '')                           // tbody tag missing in the editor data
+            .replaceAll(/<td\b[^>]*>(\s*<p>\s*<\/p>\s*)<\/td>/g, (match, emptyParagraph) => match.replace(emptyParagraph, ''))
+            .replaceAll(/<td\b[^>]*>(\s*)<\/td>/g, (match, spaceInCell) => match.replace(spaceInCell, ''))
+            .replaceAll('<br>', '<br/>')                                    // close unclosed br tags
+            .replaceAll(/<img\b([^>]*[^/])>/g, '<img$1/>')                  // close unclosed img tags
+            .replaceAll(/\s+\/>/g, '/>')                                    // remove trailing spaces
+            .replaceAll(/(\S)\s+</g, '$1<')                                // remove trailing spaces in text nodes
+            .trim();
     }
 
     pluginTools.addPlugin(pluginName, pluginDefinition);

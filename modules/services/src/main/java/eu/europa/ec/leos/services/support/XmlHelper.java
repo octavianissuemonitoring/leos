@@ -20,6 +20,7 @@ import eu.europa.ec.leos.vo.structure.OptionsType;
 import eu.europa.ec.leos.vo.structure.TocItem;
 import eu.europa.ec.leos.vo.toc.TableOfContentItemVO;
 import io.atlassian.fugue.Pair;
+import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.ImmutableTriple;
 import org.apache.tika.Tika;
@@ -41,11 +42,12 @@ import javax.xml.transform.stream.StreamSource;
 import javax.xml.validation.Schema;
 import javax.xml.validation.SchemaFactory;
 import java.io.ByteArrayInputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -97,6 +99,8 @@ public class XmlHelper {
     public static final String HEADING = "heading";
     public static final String NUM = "num";
     public static final String P = "p";
+    public static final String AKNP = "aknp";
+    public static final String IMG = "img";
     public static final String COVERPAGE = "coverPage";
     public static final String ATTACHMENTS = "attachments";
     public static final String ATTACHMENT = "attachment";
@@ -245,6 +249,7 @@ public class XmlHelper {
     public static final String LEOS_SPLIT_CONTENT_ATTR = "leos:split-content";
     public static final String LEOS_SPLIT_PARENT = "parent";
     public static final String LEOS_SPLIT_CHILD = "child";
+    public static final String LEOS_UPDATE_TRANSLATION = "leos:update-translation";
 
     public static final String EMPTY_STRING = "";
     public static final String NON_BREAKING_SPACE = "\u00A0";
@@ -850,22 +855,34 @@ public class XmlHelper {
         }
     }
 
-    public static void validateBasePath(String path, String basePath) {
-        try {
-            if (path != null && path.contains("../")) {
-                path = encodeParam(path);
-                throw new SecurityException("Invalid path manipulation detected:" + path);
-            }
-            File baseDir = new File(basePath);
-            File targetDir = new File(path);
-
-            // Ensure the target directory is within the base directory
-            if (!targetDir.getCanonicalPath().startsWith(baseDir.getCanonicalPath())) {
-                throw new SecurityException("Invalid path manipulation detected: " + path);
-            }
-        } catch(Exception e) {
-            throw new SecurityException("File path IO exception: " + path);
+    public static Path validateBasePath(Path path, String baseDir) {
+        if (path == null || baseDir == null) {
+            throw new SecurityException("Invalid path");
         }
+        try {
+            Path basePath = Paths.get(baseDir).toRealPath();
+            Path resolved = basePath.resolve(path).toRealPath();
+            if (!resolved.startsWith(basePath)) {
+                throw new SecurityException("Access outside allowed directory");
+            }
+            return resolved;
+        } catch (IOException e) {
+            throw new SecurityException("Invalid path", e);
+        }
+    }
+
+    public static String sanitizeFilename(String filename) {
+        if (filename == null || filename.isEmpty()) {
+            throw new SecurityException("Invalid filename: " + filename);
+        }
+        String normalized = FilenameUtils.normalize(filename);
+        if (normalized == null || normalized.isEmpty()) {
+            throw new SecurityException("Invalid filename: " + filename);
+        }
+        if (normalized.contains("..") || !normalized.matches("^[A-Za-z0-9._-]+$")) {
+            throw new SecurityException("Filename contains invalid characters: " + filename);
+        }
+        return normalized;
     }
 
     public static boolean isValidFileName(String fileName) {
