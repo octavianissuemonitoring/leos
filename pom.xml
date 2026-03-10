@@ -126,7 +126,7 @@
         <junit-platform-engine.version>1.12.2</junit-platform-engine.version>
         <lombok.version>1.18.38</lombok.version>
         <slf4j.version>2.0.9</slf4j.version>
-        <logback.version>1.4.14</logback.version>
+        <logback.version>1.5.32</logback.version>
         <log4j.version>2.17.2</log4j.version>
         <hamcrest.version>1.3</hamcrest.version>
         <mockito.version>5.20.0</mockito.version>
@@ -167,7 +167,7 @@
         <apache-tika.version>3.2.3</apache-tika.version>
         <!-- JUnit 5 -->
         <junit-jupiter.version>5.12.2</junit-jupiter.version>
-        <assertj.version>3.24.2</assertj.version>
+        <assertj.version>3.27.7</assertj.version>
         <byte-buddy.version>1.14.9</byte-buddy.version>
         <!-- httpclient -->
        <httpclient5.version>5.5.1</httpclient5.version>
@@ -183,7 +183,11 @@
         <spring-boot-actuator.version>3.4.3</spring-boot-actuator.version>
         <h2.version>2.3.232</h2.version>
         <hikari.version>7.0.2</hikari.version>
-        <spring-data.version>3.5.8</spring-data.version>
+        <springdoc-openapi.version>2.7.0</springdoc-openapi.version>
+        <snakeyaml.version>2.3</snakeyaml.version>
+        <jackson-dataformat-yaml.version>2.16.1</jackson-dataformat-yaml.version>
+        <poi-ooxml.version>5.3.0</poi-ooxml.version>
+        <spring-data.version>3.5.9</spring-data.version>
         <!-- Default authentication -->
         <leos.web.auth.method>BASIC</leos.web.auth.method>
     </properties>
@@ -591,6 +595,16 @@
                 <version>${jackson-core.version}</version>
             </dependency>
             <dependency>
+                <groupId>com.fasterxml.jackson.dataformat</groupId>
+                <artifactId>jackson-dataformat-yaml</artifactId>
+                <version>${jackson-dataformat-yaml.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.yaml</groupId>
+                <artifactId>snakeyaml</artifactId>
+                <version>${snakeyaml.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>org.apache.cxf</groupId>
                 <artifactId>cxf-core</artifactId>
                 <version>${cxf.version}</version>
@@ -639,6 +653,26 @@
                 <groupId>com.fasterxml.woodstox</groupId>
                 <artifactId>woodstox-core</artifactId>
                 <version>6.6.2</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-autoconfigure</artifactId>
+                <version>${spring-boot-actuator.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot</artifactId>
+                <version>${spring-boot-actuator.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${springdoc-openapi.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi-ooxml</artifactId>
+                <version>${poi-ooxml.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.springframework.boot</groupId>
