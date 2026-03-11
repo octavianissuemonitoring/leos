@@ -33,12 +33,18 @@
     <properties>
         <failOnMissingWebXml>false</failOnMissingWebXml>
         <spring-boot-maven-plugin.version>2.6.7</spring-boot-maven-plugin.version>
+        <leos.web.descriptor.folder>src/etc/web-xml/default</leos.web.descriptor.folder>
     </properties>
 
     <dependencies>
         <dependency>
             <groupId>eu.europa.ec.leos.ai</groupId>
             <artifactId>angular</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>eu.europa.ec.leos.ai</groupId>
+            <artifactId>config</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
@@ -83,6 +89,37 @@
                         <phase>none</phase>
                     </execution>
                 </executions>
+            </plugin>
+            <!-- WAR -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <configuration>
+                    <webResources>
+                        <resource>
+                            <filtering>true</filtering>
+                            <directory>src/main/webapp/WEB-INF</directory>
+                            <includes>
+                                <include>client-dispatcher-servlet.xml</include>
+                                <include>dispatcher-servlet.xml</include>
+                            </includes>
+                            <targetPath>WEB-INF</targetPath>
+                        </resource>
+                        <resource>
+                            <filtering>true</filtering>
+                            <directory>${leos.web.descriptor.folder}</directory>
+                            <includes>
+                                <include>web.xml</include>
+                            </includes>
+                            <targetPath>WEB-INF</targetPath>
+                        </resource>
+                    </webResources>
+                    <overlays>
+                        <overlay>
+                            <!-- empty overlay represents the current build -->
+                        </overlay>
+                    </overlays>
+                </configuration>
             </plugin>
         </plugins>
     </build>

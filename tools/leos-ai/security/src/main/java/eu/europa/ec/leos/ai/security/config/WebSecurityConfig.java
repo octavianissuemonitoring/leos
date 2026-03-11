@@ -9,18 +9,15 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.ImportResource;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.CachingUserDetailsService;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserCache;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.cache.SpringCacheBasedUserCache;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.firewall.StrictHttpFirewall;
 import org.springframework.web.client.RestTemplate;
 
@@ -40,6 +37,16 @@ public class WebSecurityConfig {
 
 	@Value("${ai.jwt.auth.user.details.cache.expiration.min}")
 	private int userDetailsCacheExpirationInMin;
+
+	@Bean
+	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+		http.headers((headers) -> headers
+						.frameOptions((frameOptions) -> frameOptions
+								.disable()
+						)
+				);
+		return http.build();
+	}
 
 	@Bean
 	public JwtAuthenticationEntryPoint JwtAuthenticationEntryPoint() {
@@ -97,17 +104,9 @@ public class WebSecurityConfig {
 		return authConfig.getAuthenticationManager();
 	}
 
-	// New way: Use SecurityFilterChain bean
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-		http.csrf(csrf -> csrf.disable());
-		http.headers(headers -> headers
-				.frameOptions(frame -> frame.deny())
-				.xssProtection(xss -> xss.disable())
-				.contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'none';"))
-		);
-
-		if (jwtAuthEnabled) {
+		/*if (jwtAuthEnabled) {
 			http.authorizeHttpRequests(authz -> authz
 					.requestMatchers("/token").permitAll()
 					.anyRequest().authenticated()
@@ -117,7 +116,13 @@ public class WebSecurityConfig {
 					.authorizeHttpRequests(authz -> authz
 							.requestMatchers("/**").permitAll()
 					);
-		}
+		}*/
+		http.anonymous(anon -> anon.disable())
+				.authorizeHttpRequests(authz -> authz
+						.requestMatchers("/**").permitAll()
+						.requestMatchers("/client").permitAll()
+						.requestMatchers("/client/**").permitAll()
+				);
 
 		return http.build();
 	}

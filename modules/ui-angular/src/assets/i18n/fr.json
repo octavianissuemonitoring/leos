@@ -461,6 +461,7 @@
   "page.editor.annotations-button.tooltip-enable": "Activer les annotations",
   "page.editor.annotations-button.tooltip-disable": "Désactiver les annotations",
   "page.editor.annotations-pane.label": "Annotations & notes de document",
+  "page.editor.ai-pane.label": "Classifications du texte",
   "page.editor.article.convert.depth.warning.title": "Conversion non autorisée!",
   "page.editor.article.convert.depth.warning.content": "Non autorisé à convertir l'article en {{newType}}, parce que la profondeur actuelle de {{currentMaxDepth}} dépasse le niveau de profondeur maximum autorisé de {{allowedDepth}}.",
   "page.editor.close-compare-view-button.tooltip": "Fermer le mode de comparaison",

@@ -70,6 +70,7 @@ export type LeosConfig = {
   linguisticVersionsEnabled: boolean;
   languages: string[];
   aiFeatureActive: boolean;
+  aiClientUrl: string;
 };
 
 export type LeosAppConfig = LeosConfig & {

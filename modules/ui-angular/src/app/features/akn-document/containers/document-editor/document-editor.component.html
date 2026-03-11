@@ -553,28 +553,79 @@
         "
       ></app-resize-handle>
       <!-- document annotations -->
-      <eui-page-column
-        #annotationsPane
-        class="eui-page-column--right-column annotations-pane"
-        [label]="'page.editor.annotations-pane.label' | translate"
-        isCollapsible
-        [isCollapsed]="isAnnotationsPaneCollapsed"
-        (collapsed)="onToggleAnnotationsPaneCollapsed()"
-        style="flex-basis: 580px"
-        *ngIf="showAnnotations">
-        <eui-page-column-body class="eui-u-flex-grow">
-          <app-document-annotations
-            [containerId]="mainContainerId"
-            [connectedEntity]="connectedEntity"
-            [proposalRef]="proposalRef"
-            [permissions]="documentService.permissions$ | async"
-            [showStatusFilter]="showStatusFilter"
-            [collapsed]="isAnnotationsPaneCollapsed"
-            (sidebarShown)="onSidebarShown()"
-            *ngIf="!milestoneViewData"
-          ></app-document-annotations>
-        </eui-page-column-body>
-      </eui-page-column>
+          @if (this.getDocumentTypeEnum() === DocumentTypeEnum.BILL) {
+            <eui-page-column
+              #annotationsPane
+              class="eui-page-column--right-column annotations-pane"
+              isCollapsible
+              [isCollapsed]="isAnnotationsPaneCollapsed"
+              (collapsed)="onToggleAnnotationsPaneCollapsed()"
+              style="flex-basis: 580px"
+              *ngIf="showAnnotations">
+              <eui-page-column-body id="annotationsColumnBody" class="eui-u-flex-grow">
+                <!-- AI -->
+                <eui-fieldset
+                  id="aiFieldSet"
+                  class="eui-u-mt-s"
+                  label="{{ 'page.editor.ai-pane.label' | translate }}"
+                  isExpandable
+                  [isExpanded]="isAIPaneExpanded"
+                  (expand)="onAIPaneExpanded($event)"
+                >
+                    <app-ai-annotations style="height: 80vh;"
+                      [containerId]="mainContainerId"
+                      [connectedEntity]="connectedEntity"
+                      [proposalRef]="proposalRef"
+                      [permissions]="documentService.permissions$ | async"
+                      *ngIf="!milestoneViewData"
+                    ></app-ai-annotations>
+                </eui-fieldset>
+                <hr/>
+                <eui-fieldset
+                  id="annotationsFieldSet"
+                  class="eui-u-mt-s"
+                  label="{{ 'page.editor.annotations-pane.label' | translate }}"
+                  isExpandable
+                  [isExpanded]="isAnnotatePaneExpanded"
+                  (expand)="onAnnotatePaneExpanded($event)"
+                >
+                  <app-document-annotations style="height: 80vh;"
+                                            [containerId]="mainContainerId"
+                                            [connectedEntity]="connectedEntity"
+                                            [proposalRef]="proposalRef"
+                                            [permissions]="documentService.permissions$ | async"
+                                            [showStatusFilter]="showStatusFilter"
+                                            [collapsed]="isAnnotationsPaneCollapsed"
+                                            (sidebarShown)="onSidebarShown()"
+                                            *ngIf="!milestoneViewData"
+                  ></app-document-annotations>
+                </eui-fieldset>
+                </eui-page-column-body>
+            </eui-page-column>
+          }  @else {
+            <eui-page-column
+              #annotationsPane
+              class="eui-page-column--right-column annotations-pane"
+              [label]="'page.editor.annotations-pane.label' | translate"
+              isCollapsible
+              [isCollapsed]="isAnnotationsPaneCollapsed"
+              (collapsed)="onToggleAnnotationsPaneCollapsed()"
+              style="flex-basis: 580px"
+              *ngIf="showAnnotations">
+              <eui-page-column-body class="eui-u-flex-grow">
+                <app-document-annotations
+                  [containerId]="mainContainerId"
+                  [connectedEntity]="connectedEntity"
+                  [proposalRef]="proposalRef"
+                  [permissions]="documentService.permissions$ | async"
+                  [showStatusFilter]="showStatusFilter"
+                  [collapsed]="isAnnotationsPaneCollapsed"
+                  (sidebarShown)="onSidebarShown()"
+                  *ngIf="!milestoneViewData"
+                ></app-document-annotations>
+                </eui-page-column-body>
+            </eui-page-column>
+          }
 
       <!-- splitter: document annotations & document:contribution
                  Note: It actually resizes the two document panes -->

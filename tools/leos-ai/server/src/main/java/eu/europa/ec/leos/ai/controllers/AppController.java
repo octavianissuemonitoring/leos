@@ -18,7 +18,6 @@ import eu.europa.ec.leos.ai.controllers.dto.PrepareAnalysisRequest;
 import eu.europa.ec.leos.ai.controllers.dto.UpdateClassificationRequest;
 import eu.europa.ec.leos.ai.model.AnalysisStatus;
 import eu.europa.ec.leos.ai.services.AIService;
-import eu.europa.ec.leos.ai.services.AIServiceImpl;
 import io.atlassian.fugue.Pair;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -31,7 +30,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.util.StringUtils;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -153,10 +151,13 @@ public class AppController {
     }
 
     @RequestMapping(value = "/test", method = RequestMethod.GET)
+    @ResponseBody
     public String test() {
-        return "Test RESTful service"; }
+        return "Test RESTful service";
+    }
 
-    @GetMapping(value = "app.html")
+    @RequestMapping(value = "/app.html", method = RequestMethod.GET)
+    @ResponseBody
     public ModelAndView getAppHtml(final HttpServletRequest request, final HttpServletResponse response) {
         String basePath = request.getParameter("basePath");
         if (!StringUtils.hasLength(basePath)) {
