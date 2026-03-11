@@ -89,6 +89,8 @@ public class AIServiceImpl implements AIService {
 
     @Autowired
     private RestOperations restTemplate;
+    @Autowired
+    private ToAknService aknService;
 
     @Data
     public static class UpdateClassificationRequest {
@@ -202,23 +204,27 @@ public class AIServiceImpl implements AIService {
     }
 
     @Override
-    public void prepareAnalysis(final byte[] billContent, final String billRef, final Document billDocument) {
+    public void prepareAnalysis(String billContent, final String billRef) {
+        billContent = aknService.toAkn(billContent);
         String celex = billRef;
         LOG.info("Prepare Analysis: " + celex);
         deleteResource(celex);
-        importBill(billContent, celex);
+        importBill(billContent.getBytes(StandardCharsets.UTF_8), celex);
         GetResourceResponse getResourceResponse = getResource(celex);
-        ImportResponse importResponse = getProvisions(getResourceResponse, billDocument);
-        StartClassificationResponse startClassificationResponse = startClassification(importResponse, billDocument);
+        ImportResponse importResponse = getProvisions(getResourceResponse);
+        StartClassificationResponse startClassificationResponse = startClassification(importResponse);
     }
 
 
     @Override
-    public void startClassification(final String billRef, final Document billDocument) {
+    public void startClassification(final String billRef, String billContent) {
+        billContent = aknService.toAkn(billContent);
         String celex = billRef;
+        deleteResource(celex);
+        importBill(billContent.getBytes(StandardCharsets.UTF_8), celex);
         GetResourceResponse getResourceResponse = getResource(celex);
-        ImportResponse importResponse = getProvisions(getResourceResponse, billDocument);
-        StartClassificationResponse startClassificationResponse = startClassification(importResponse, billDocument);
+        ImportResponse importResponse = getProvisions(getResourceResponse);
+        startClassification(importResponse);
     }
 
     @Override
@@ -552,7 +558,7 @@ public class AIServiceImpl implements AIService {
         }
     }
 
-    private ImportResponse getProvisions(final GetResourceResponse resourceResponse, final Document billDocument) {
+    private ImportResponse getProvisions(final GetResourceResponse resourceResponse) {
         if (resourceResponse == null || resourceResponse.getResults().isEmpty()) {
             return null;
         }
@@ -571,7 +577,7 @@ public class AIServiceImpl implements AIService {
         }
     }
 
-    private StartClassificationResponse startClassification(final ImportResponse importResponse, final Document billDocument) {
+    private StartClassificationResponse startClassification(final ImportResponse importResponse) {
         if (importResponse == null) {
             return null;
         }
@@ -690,7 +696,6 @@ public class AIServiceImpl implements AIService {
     private HttpHeaders getDefaultHttpHeaders() {
         HttpHeaders headers = new HttpHeaders();
         this.getToken();
-        // FIX ME In ticket LEOS-2862 Annotations: improve authentication provider
         String token  = encodeParam(this.token);
         headers.set("Authorization", "Bearer " + token);
         headers.set("Accept", "application/json");

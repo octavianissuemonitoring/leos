@@ -101,6 +101,8 @@ public class ConfigServiceImpl implements ConfigService {
         boolean repetitiveActsEnabled = Boolean.parseBoolean(applicationProperties.getProperty("leos.repetitive.acts.enabled"));
         boolean linguisticVersionsEnabled = Boolean.parseBoolean(applicationProperties.getProperty("leos.custom.template.linguistic.versions.enabled"));
         String aiClientUrl = applicationProperties.getProperty("leos.ai.client.url");
+        String aiSidebartUrl = applicationProperties.getProperty("leos.ai.sidebar.url");
+        String aiHost = applicationProperties.getProperty("leos.ai.host");
 
         appConfigResponse.setMappingUrl(mappingUrl);
         appConfigResponse.setImplicitSaveAndClose(implicitSaveEnabled);
@@ -113,7 +115,9 @@ public class ConfigServiceImpl implements ConfigService {
         appConfigResponse.setSupportDocumentCatalogKey(supportDocumentCatalogKey);
         appConfigResponse.setSupportDocumentEnabled(supportDocumentEnabled);
         appConfigResponse.setPermissionsMap(permissionsMap);
+        appConfigResponse.setAiHost(aiHost);
         appConfigResponse.setAiClientUrl(aiClientUrl);
+        appConfigResponse.setAiSidebarUrl(aiSidebartUrl);
         User user = securityContext.getUser();
         boolean isGreffeUser = user.getEntities().stream().filter(entity -> entity.getOrganizationName().equals("GREFFE")).findAny().isPresent();
         user.setGreffeUser((remoteClientSystemID != null && remoteClientSystemID.equals(decisionClientId))

@@ -1,0 +1,13 @@
+<div style="display: block; align-content: flex-end; align-items: flex-end; text-align: right; width: 100%">
+    <button
+        class="eui-u-ml-xs eui-u-mr-xs"
+        euiButton
+        euiSizeS
+        euiPrimary
+        (click)="startClassification()"
+    >{{ 'classify-text' | translate }}</button>
+</div>
+<app-classifications-statistics>
+</app-classifications-statistics>
+<app-classifications-list>
+</app-classifications-list>

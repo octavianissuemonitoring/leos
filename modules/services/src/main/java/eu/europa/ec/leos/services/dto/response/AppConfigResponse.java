@@ -50,7 +50,9 @@ public class AppConfigResponse {
     private String annotatePopupDefaultStatus;
     private boolean collectionCloseButtonEnabled;
     private boolean aiFeatureActive;
+    private String aiHost;
     private String aiClientUrl;
+    private String aiSidebarUrl;
 
     private boolean showRevisionEnabled;
     private boolean leosSwitchLevelArticle;

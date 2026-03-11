@@ -1,0 +1,19 @@
+<div class="save-classification-btn__btn">
+    <button class="save-classification-save-btn btn-clean"
+            euiButton
+            euiSizeS
+            euiPrimary
+            (click)="onSaveClick($event)"
+            title="Save changes to this classification"
+    >
+        {{ 'validate' | translate }}
+    </button>
+    <eui-dropdown class="eui-u-ml-s" (click)="dropdownClick($event)">
+        <eui-icon-svg icon="eui-ellipsis-vertical" size="s"></eui-icon-svg>
+        <eui-dropdown-content>
+            <div>
+                <button euiDropdownItem (click)="onEditClick()">{{'edit' | translate}}</button>
+            </div>
+        </eui-dropdown-content>
+    </eui-dropdown>
+</div>

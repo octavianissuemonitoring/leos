@@ -1,0 +1,29 @@
+@import '../../../../../shared/styles/mixins.scss';
+
+.select-checkbox {
+    height: 19px;
+    width: 19px;
+    background-color: white;
+    border: solid 1px $gray;
+    margin:auto;
+}
+
+.deselect-checkbox {
+    height: 19px;
+    width: 19px;
+    background-color: $MAIN_BLUE;
+    border: solid 1px $gray;
+    color: white;
+    padding: 2px;
+
+    i {
+        width: 13px;
+        height: 13px;
+        filter: invert(1);
+    }
+}
+
+.classification__checkmark-icon {
+    content: url("../../../../../../assets/images/icons/checkmark.svg");
+    filter: invert(1);
+}

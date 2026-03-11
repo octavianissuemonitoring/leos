@@ -39,7 +39,12 @@
     <dependencies>
         <dependency>
             <groupId>eu.europa.ec.leos.ai</groupId>
-            <artifactId>angular</artifactId>
+            <artifactId>angular-client</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>eu.europa.ec.leos.ai</groupId>
+            <artifactId>angular-sidebar</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>

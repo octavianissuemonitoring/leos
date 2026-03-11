@@ -30,7 +30,7 @@ import { TableOfContentService } from '@/features/akn-document/services/table-of
 import {
   AnnotateOperationMode, ApplicationRole,
   Collaborator,
-  DocumentConfig, DocumentRole,
+  DocumentConfig, DocumentRole, DocumentTypeEnum,
   LeosAppConfig,
   Permission,
 } from '@/shared';
@@ -50,6 +50,7 @@ import { CoEditionServiceWS } from './coEdition.websocket.service';
 import {SearchAndReplaceAllResponse} from "@/features/akn-document/models/search-replace-response.model";
 import {AIService} from "@/shared/services/ai.service";
 import {AnalysisStatus} from "@/shared/models/leos.ai.model";
+import {DocInfo} from "@/shared/components/ai-annotations/ai-annotations.component";
 
 export enum RelevantElements {
   ALL = 'ALL',
@@ -247,6 +248,7 @@ export class DocumentService {
   private pendingSavingElements: Map<string, string> = new Map<string, string>();
   private currentCount: number;
   analysisStatus: AnalysisStatus;
+  aiFeatureActive = false;
 
   constructor(
     private http: HttpClient,
@@ -260,7 +262,9 @@ export class DocumentService {
     private envService: EnvironmentService,
     private aiService: AIService,
   ) {
-    this.aiService.getAnalysisStatus(this.proposalRef);
+    appConfig.config.subscribe((conf) => {
+      this.aiFeatureActive = conf.aiFeatureActive;
+    });
     appConfig.config.subscribe((conf) => {
       this.minSearchChar = conf.searchOnMinimumCharacter;
     });
@@ -1021,9 +1025,6 @@ export class DocumentService {
     });
   }
 
-  setVersionCompareIds(versions: Version[]) {
-    // this.compares.next(versions);
-  }
 
   setVersionFilter(filterValue: string) {
     this.versionFilterBS.next(filterValue);
@@ -1771,5 +1772,10 @@ export class DocumentService {
 
   clearPendingSavingElements() {
     this.pendingSavingElements.clear();
+  }
+
+  getDocXml() {
+    return this.http
+      .get<{xml: string, documentRef: string}>(`${apiBaseUrl}/secured/document/document-xml/${this.documentType}/${this.documentRef}`);
   }
 }

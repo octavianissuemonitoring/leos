@@ -13,6 +13,7 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.userdetails.UserCache;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.cache.SpringCacheBasedUserCache;
@@ -45,6 +46,7 @@ public class WebSecurityConfig {
 								.disable()
 						)
 				);
+		http.csrf(AbstractHttpConfigurer::disable);
 		return http.build();
 	}
 
@@ -120,6 +122,7 @@ public class WebSecurityConfig {
 		http.anonymous(anon -> anon.disable())
 				.authorizeHttpRequests(authz -> authz
 						.requestMatchers("/**").permitAll()
+						.requestMatchers("/api/**").permitAll()
 						.requestMatchers("/client").permitAll()
 						.requestMatchers("/client/**").permitAll()
 				);
