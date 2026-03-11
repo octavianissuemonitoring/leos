@@ -1,42 +1,103 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-
-    Copyright 2022 European Commission
-
-    Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
-    You may not use this work except in compliance with the Licence.
-    You may obtain a copy of the Licence at:
-
-        https://joinup.ec.europa.eu/software/page/eupl
-
-    Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-    See the Licence for the specific language governing permissions and limitations under the Licence.
-
--->
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
+
     <groupId>eu.europa.ec.leos.ai</groupId>
     <artifactId>angular</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
     <packaging>jar</packaging>
 
-    <parent>
-        <groupId>eu.europa.ec.leos</groupId>
-        <artifactId>leos-ai</artifactId>
+	<parent>
+		<groupId>eu.europa.ec.leos</groupId>
+		<artifactId>leos-ai</artifactId>
         <version>1.0.0-SNAPSHOT</version>
-    </parent>
-
-    <name>angular</name>
-    <description>LEOS AI Client Build</description>
+	</parent>
 
     <properties>
-        <frontend.plugin.version>1.15.0</frontend.plugin.version>
-        <nodejs.version>v24.6.0</nodejs.version>
-        <mvn.resource.plugin.version>3.0.2</mvn.resource.plugin.version>
-        <mvn.frontend.plugin.execution.phase>generate-resources</mvn.frontend.plugin.execution.phase>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <java.version>21</java.version>
     </properties>
 
-    <modules>
-    </modules>
+    <dependencies>
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>javax.servlet-api</artifactId>
+            <version>4.0.1</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- clean the dist directory used by Angular -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-clean-plugin</artifactId>
+                <configuration>
+                    <filesets>
+                        <fileset>
+                            <directory>src/main/angular/dist</directory>
+                        </fileset>
+                        <fileset>
+                            <directory>target</directory>
+                        </fileset>
+                    </filesets>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.1.0</version>
+                <executions>
+                    <execution>
+                        <id>npm_package_install</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>yarn</executable>
+                            <workingDirectory>src/main/angular</workingDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>ng_build</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>yarn</executable>
+                            <workingDirectory>src/main/angular</workingDirectory>
+                            <arguments>
+                                <argument>build-prod</argument>
+                                <argument>--base-href</argument>
+                                <argument>/leos-ai/client/</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>3.4.0</version>
+                <configuration>
+                    <webResources>
+                        <resource>
+                            <directory>src/main/angular/dist</directory>
+                        </resource>
+                    </webResources>
+                </configuration>
+            </plugin>
+        </plugins>
+        <resources>
+            <resource>
+                <directory>src/main/angular/dist</directory>
+                <targetPath>client</targetPath>
+            </resource>
+        </resources>
+    </build>
 </project>

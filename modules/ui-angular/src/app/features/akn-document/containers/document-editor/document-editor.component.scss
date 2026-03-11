@@ -281,6 +281,15 @@ app-document {
   width: 10px;
 }
 
+app-ai-annotations {
+  padding-left: 0;
+  width: 100%;
+}
+
+app-document-annotations {
+  width: 100%;
+}
+
 @media (max-width: 768px) {
   eui-page-columns {
     flex-direction: column !important;

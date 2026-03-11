@@ -88,6 +88,7 @@
                         <configuration>
                             <outputDirectory>target/generated-config</outputDirectory>
                             <filters>
+                                <filter>src/etc/config/filters/common.properties</filter>
                                 <filter>src/etc/config/filters/${build.env}.properties</filter>
                             </filters>
                             <resources>

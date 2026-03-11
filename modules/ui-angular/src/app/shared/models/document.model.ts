@@ -271,6 +271,21 @@ export type DocumentType =
   | 'EXPORT'
   | 'COVERPAGE';
 
+export enum DocumentTypeEnum {
+    PROPOSAL = 'PROPOSAL',
+    MEMORANDUM = 'MEMORANDUM',
+    BILL = 'BILL',
+    ANNEX = 'ANNEX',
+    STAT_DIGIT_FINANC_LEGIS = 'STAT_DIGIT_FINANC_LEGIS',
+    COUNCIL_EXPLANATORY = 'COUNCIL_EXPLANATORY',
+    MEDIA = 'MEDIA',
+    CONFIG = 'CONFIG',
+    LEG = 'LEG',
+    STRUCTURE = 'STRUCTURE',
+    EXPORT = 'EXPORT',
+    COVERPAGE = 'COVERPAGE',
+}
+
 export type ProcedureType =
   | 'ORDINARY_LEGISLATIVE_PROC'
   | 'AUTONOMOUS_ACT'

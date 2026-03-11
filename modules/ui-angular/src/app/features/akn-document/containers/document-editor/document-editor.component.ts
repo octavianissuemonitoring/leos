@@ -42,7 +42,7 @@ import { ViewVersionService } from '@/features/akn-document/services/view-versio
 import {
   ContributionStatus,
   DOCUMENT_STYLES,
-  DocumentConfig, NumberingType,
+  DocumentConfig, DocumentTypeEnum, NumberingType,
   Profile,
 } from '@/shared';
 import { CoEditionDetectedDialogComponent } from '@/shared/components/co-edition-detected-dialog/co-edition-detected-dialog.component';
@@ -108,6 +108,8 @@ export class DocumentEditorComponent
   contributionForView: string;
 
   isTocPaneExpanded = true;
+  isAnnotatePaneExpanded = true;
+  isAIPaneExpanded = false;
   tocLoading = false;
   isAnnotationsPaneCollapsed = true;
   isContributionAnnotationsPaneCollapsed = true;
@@ -432,7 +434,6 @@ export class DocumentEditorComponent
           });
         }
       });
-
   }
 
   onSearch() {
@@ -730,6 +731,24 @@ export class DocumentEditorComponent
   onContributionAnnotationsSidebarShown() {
     if (this.isContributionAnnotationsPaneCollapsed) {
       this.onToggleContributionAnnotationsPaneCollapsed(false);
+    }
+  }
+
+  onAnnotatePaneExpanded(e: any) {
+    this.isAnnotatePaneExpanded = !this.isAnnotatePaneExpanded;
+    if (this.isAnnotatePaneExpanded) {
+      if (this.isAIPaneExpanded) {
+        this.isAIPaneExpanded = false;
+      }
+    }
+  }
+
+  onAIPaneExpanded(e: any) {
+    this.isAIPaneExpanded = !this.isAIPaneExpanded;
+    if (this.isAIPaneExpanded) {
+      if (this.isAnnotatePaneExpanded) {
+        this.isAnnotatePaneExpanded = false;
+      }
     }
   }
 
@@ -1098,4 +1117,10 @@ export class DocumentEditorComponent
   get showAnnotations() {
     return !this.profile || this.profile.annotations;
   }
+
+  getDocumentTypeEnum(): DocumentTypeEnum {
+    return DocumentTypeEnum[this.documentService.documentType.toUpperCase()];
+  }
+
+  protected readonly DocumentTypeEnum = DocumentTypeEnum;
 }

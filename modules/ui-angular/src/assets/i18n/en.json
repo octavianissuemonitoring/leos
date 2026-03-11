@@ -462,6 +462,7 @@
   "page.editor.annotations-button.tooltip-enable": "Enable annotations' popup",
   "page.editor.annotations-button.tooltip-disable": "Disable annotations' popup",
   "page.editor.annotations-pane.label": "Annotations & document notes",
+  "page.editor.ai-pane.label": "Text Classifier",
   "page.editor.article.convert.depth.warning.title": "Conversion not allowed!",
   "page.editor.article.convert.depth.warning.content": "Not allowed to convert article to {{newType}}, because the current depth of {{currentMaxDepth}} is exceeding the maximum allowed depth level of {{allowedDepth}}.",
   "page.editor.close-compare-view-button.tooltip": "Close compare view",
