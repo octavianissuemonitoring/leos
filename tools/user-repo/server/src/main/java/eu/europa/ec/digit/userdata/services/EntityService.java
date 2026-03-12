@@ -4,8 +4,7 @@ import eu.europa.ec.digit.userdata.dto.EntityDto;
 import eu.europa.ec.digit.userdata.entities.Entity;
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import eu.europa.ec.digit.userdata.entities.User;
-import eu.europa.ec.digit.userdata.exception.ConflictException;
-import eu.europa.ec.digit.userdata.exception.NotFoundException;
+import eu.europa.ec.digit.userdata.exception.BadRequestException;
 import eu.europa.ec.digit.userdata.repositories.EntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
 import eu.europa.ec.digit.userdata.repositories.UserRepository;
@@ -28,11 +27,13 @@ public class EntityService {
     @Transactional
     public SpecialEntity createEntity(final SpecialEntity entity) {
         if (entity.getId() != null) {
-            throw new IllegalArgumentException("page.workspace.administration.entity-info.invalid-request");
+            throw new BadRequestException("Cannot create entity with existing ID");
         }
         final String name = entity.getName();
         if (!entityRepository.findByNameIgnoreCase(name).isEmpty()) {
-            throw new ConflictException("page.workspace.administration.entity-info.entity-name-conflict");
+            throw new BadRequestException(
+                    "Cannot create entity: Entity with the same name (case-insensitive) already exists",
+                    "page.workspace.administration.entity-info.entity-name-conflict");
         }
         return specialEntityRepository.save(entity);
     }
@@ -84,15 +85,20 @@ public class EntityService {
      * Update the name for the special entity with the given ID. All other attributes are ignored.
      * @param dto the special entity
      * @return the saved special entity
-     * @throws NotFoundException if there is no special entity with the given id
+     * @throws BadRequestException if there is no special entity with the given id,
+     *                              or the updated name conflicts with an existing entity.
      */
     @Transactional
     public SpecialEntity updateEntityName(final EntityDto dto) {
-        SpecialEntity current = specialEntityRepository.findById(dto.getId()).orElseThrow(() ->
-                new NotFoundException("page.workspace.administration.entity-info.special-entity-not-found"));
+        final SpecialEntity current = specialEntityRepository.findById(dto.getId()).orElseThrow(() ->
+                new BadRequestException(
+                        "SpecialEntity with the given ID does not exist.",
+                        "page.workspace.administration.entity-info.special-entity-not-found"));
         final String name = dto.getName();
         if (!entityRepository.findByNameIgnoreCase(name).isEmpty()) {
-            throw new ConflictException("page.workspace.administration.entity-info.entity-name-conflict");
+            throw new BadRequestException(
+                    "Cannot update SpecialEntity(%s): Entity with the same name (case-insensitive) already exists".formatted(dto.getId()),
+                    "page.workspace.administration.entity-info.entity-name-conflict");
         }
         current.setName(name);
         return specialEntityRepository.save(current);
@@ -102,15 +108,18 @@ public class EntityService {
      * Delete the special entity with the given id.
      * Note that for all the child entities, the parentId will be replaced with the parent of the deleted entity.
      * @param id entity id
-     * @throws ConflictException if the entity has users associated with it
-     * @throws NotFoundException if there is no special entity with the given id
+     * @throws BadRequestException if the entity has users associated with it, or if there is no special entity with the given id
      */
     @Transactional
     public void deleteEntity(final String id) {
         final SpecialEntity entity = specialEntityRepository.findById(id).orElseThrow(() ->
-                new NotFoundException("page.workspace.administration.entity-info.special-entity-not-found"));
+                new BadRequestException(
+                        "SpecialEntity with the given ID does not exist.",
+                        "page.workspace.administration.entity-info.special-entity-not-found"));
         if (hasUsers(id)) {
-            throw new ConflictException("page.workspace.administration.entity-info.entity-has-users");
+            throw new BadRequestException(
+                    "Cannot delete SpecialEntity(%s): Entity has users associated with it.",
+                    "page.workspace.administration.entity-info.entity-has-users");
         }
         specialEntityRepository.replaceParents(id, entity.getParentId());
         specialEntityRepository.deleteById(id);

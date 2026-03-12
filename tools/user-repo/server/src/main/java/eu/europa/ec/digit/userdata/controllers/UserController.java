@@ -19,7 +19,7 @@ import eu.europa.ec.digit.userdata.dto.validationgroup.Update;
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import eu.europa.ec.digit.userdata.entities.SpecialUser;
 import eu.europa.ec.digit.userdata.entities.User;
-import eu.europa.ec.digit.userdata.exception.NotFoundException;
+import eu.europa.ec.digit.userdata.exception.BadRequestException;
 import eu.europa.ec.digit.userdata.mappers.UserMapper;
 import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialUserRepository;
@@ -132,7 +132,7 @@ public class UserController {
     public UserDto updateUser(@RequestBody @Validated(Update.class) final UserDto userDto) {
         final SpecialUser specialUser = userService.getSpecialUser(userDto.getLogin())
                 .map(user -> userMapper.merge(userDto, user, roleService.getRoles()))
-                .orElseThrow(NotFoundException::new);
+                .orElseThrow(BadRequestException::new);
         return userMapper.mapToDto(userService.updateSpecialUser(specialUser));
     }
 

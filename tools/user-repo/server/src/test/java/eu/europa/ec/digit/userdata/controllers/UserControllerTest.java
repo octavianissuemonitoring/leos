@@ -122,7 +122,7 @@ public class UserControllerTest {
         mockMvc.perform(post("/users")
                 .contentType("application/json")
                 .content(objectMapper.writeValueAsString(userDto)))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isBadRequest());
 
         User user = userRepo.findByLogin(login);
         assertNull(user);
@@ -152,7 +152,7 @@ public class UserControllerTest {
         mockMvc.perform(post("/users")
                 .contentType("application/json")
                 .content(objectMapper.writeValueAsString(userDto)))
-                .andExpect(status().isConflict());
+                .andExpect(status().isBadRequest());
     }
 
 
@@ -186,7 +186,7 @@ public class UserControllerTest {
         mockMvc.perform(post("/users")
                 .contentType("application/json")
                 .content(objectMapper.writeValueAsString(userDto)))
-                .andExpect(status().isConflict());
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -233,7 +233,7 @@ public class UserControllerTest {
         mockMvc.perform(patch("/users")
                 .contentType("application/json")
                 .content(objectMapper.writeValueAsString(userDto)))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -314,7 +314,7 @@ public class UserControllerTest {
     @Test
     void GIVEN_nonexistent_user_WHEN_delete_THEN_not_found() throws Exception {
         mockMvc.perform(delete("/users/nonexistent"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isBadRequest());
     }
 
     @Test

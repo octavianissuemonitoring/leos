@@ -1,7 +1,7 @@
 package eu.europa.ec.digit.userdata.services;
 
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
-import eu.europa.ec.digit.userdata.exception.ConflictException;
+import eu.europa.ec.digit.userdata.exception.BadRequestException;
 import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,7 +55,7 @@ public class EntityServiceTest {
 
         SpecialEntity entity = new SpecialEntity();
         entity.setName(any.getName());
-        assertThrows(ConflictException.class,
+        assertThrows(BadRequestException.class,
                 () -> entityService.createEntity(entity),
                 "page.workspace.administration.entity-info.entity-name-conflict");
     }
@@ -67,9 +67,9 @@ public class EntityServiceTest {
         SpecialEntity entity = new SpecialEntity();
         entity.setId("123");
         entity.setName("test");
-        assertThrows(IllegalArgumentException.class,
-                () -> entityService.createEntity(entity),
-                "page.workspace.administration.entity-info.invalid-request");
+        BadRequestException badRequestException = assertThrows(BadRequestException.class,
+                () -> entityService.createEntity(entity));
+        assertEquals("page.workspace.administration.entity-info.invalid-request", badRequestException.getMessageKey());
     }
 
     @Test
@@ -84,9 +84,9 @@ public class EntityServiceTest {
         entity.setName(Character.isUpperCase(firstLetter)
                         ? any.getName().toLowerCase()
                         : any.getName().toUpperCase());
-        assertThrows(ConflictException.class,
-                () -> entityService.createEntity(entity),
-                "page.workspace.administration.entity-name-conflict");
+        BadRequestException badRequestException = assertThrows(BadRequestException.class,
+                () -> entityService.createEntity(entity));
+        assertEquals("page.workspace.administration.entity-info.entity-name-conflict", badRequestException.getMessageKey());
     }
 
     @Test
@@ -124,7 +124,7 @@ public class EntityServiceTest {
         List<SpecialEntity> children = specialEntityRepository.findByParentId(dgtRId);
         assertFalse(children.isEmpty());
 
-        ConflictException exception = assertThrows(ConflictException.class, () -> entityService.deleteEntity(dgtRId));
-        assertEquals("page.workspace.administration.entity-info.entity-has-users", exception.getMessage());
+        BadRequestException exception = assertThrows(BadRequestException.class, () -> entityService.deleteEntity(dgtRId));
+        assertEquals("page.workspace.administration.entity-info.entity-has-users", exception.getMessageKey());
     }
 }
