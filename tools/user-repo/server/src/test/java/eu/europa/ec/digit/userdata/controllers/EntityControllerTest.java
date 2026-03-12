@@ -114,7 +114,7 @@ public class EntityControllerTest {
         mockMvc.perform(post("/entities")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(entityAsJson))
-                .andExpect(status().isConflict());
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -148,7 +148,7 @@ public class EntityControllerTest {
         mockMvc.perform(patch("/entities")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(entityAsJson))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -173,7 +173,7 @@ public class EntityControllerTest {
     @Test
     void GIVEN_non_existent_id_WHEN_delete_THEN_not_found() throws Exception {
         mockMvc.perform(delete("/entities/non-existent-id"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -182,7 +182,7 @@ public class EntityControllerTest {
         SpecialEntity entity = specialEntityRepo.findById("8").get();
         assertNotNull(entity);
         mockMvc.perform(delete("/entities/" + entity.getId()))
-                .andExpect(status().isConflict());
+                .andExpect(status().isBadRequest());
     }
 
 

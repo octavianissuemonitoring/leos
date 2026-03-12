@@ -5,6 +5,7 @@ import {EuiPaginationEvent} from "@eui/components/eui-paginator";
 import {SortEvent} from "@eui/components/eui-table";
 import {EuiDialogService} from "@eui/components/eui-dialog";
 import {LeosDialogService} from "@/shared/services/leos-dialog.service";
+import {TranslateService} from "@ngx-translate/core";
 
 @Component({
   selector: 'app-users-manager',
@@ -30,7 +31,8 @@ export class UsersManagerComponent implements OnInit {
 
   constructor(private adminService: AdministrationService,
               private euiDialogService: EuiDialogService,
-              private leosDialogService: LeosDialogService) {
+              private leosDialogService: LeosDialogService,
+              private translateService: TranslateService) {
   }
 
   ngOnInit(): void {
@@ -95,7 +97,7 @@ export class UsersManagerComponent implements OnInit {
     this.onUserSelect(user);
     this.euiDialogService.openDialog({
       title: "page.workspace.administration.user-info.user-delete-dialog.title",
-      content: "page.workspace.administration.user-info.user-delete-dialog.content",
+      content: this.translateService.instant("page.workspace.administration.user-info.user-delete-dialog.content", {user: user}),
       typeClass: "warning",
       isMessageBox: true,
       accept: () => this.adminService.deleteUser(user.login).subscribe({

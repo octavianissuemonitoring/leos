@@ -2,8 +2,7 @@ package eu.europa.ec.digit.userdata.services;
 
 import eu.europa.ec.digit.userdata.entities.SpecialUser;
 import eu.europa.ec.digit.userdata.entities.User;
-import eu.europa.ec.digit.userdata.exception.ConflictException;
-import eu.europa.ec.digit.userdata.exception.NotFoundException;
+import eu.europa.ec.digit.userdata.exception.BadRequestException;
 import eu.europa.ec.digit.userdata.mappers.PageMapper;
 import eu.europa.ec.digit.userdata.mappers.UserMapper;
 import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
@@ -85,16 +84,21 @@ public class UserService {
      *
      * @param user the special user to be added; must not be null.
      * @return the saved special user.
-     * @throws IllegalArgumentException if a user with the same login already exists.
+     * @throws BadRequestException if a user with the same login (case-insensitive) already exists,
+     *                              or if the user cannot be associated to any entity.
      */
     public SpecialUser addSpecialUser(@NonNull final SpecialUser user) {
         if (!userRepository.findByLoginIgnoreCase(user.getLogin()).isEmpty()) {
-            throw new ConflictException("page.workspace.administration.user-info.user-login-conflict");
+            throw new BadRequestException(
+                    "Cannot create SpecialUser(%s): User with the same login (case-insensitive) already exists".formatted(user.getLogin()),
+                    "page.workspace.administration.user-info.user-login-conflict");
         }
         if (user.getEntities() != null) {
             user.getEntities().forEach(e -> {
                 if (!specialEntityRepository.existsById(e.getId())) {
-                    throw new NotFoundException("page.workspace.administration.user-info.entity-not-found");
+                    throw new BadRequestException(
+                            "Cannot create SpecialUser(%s): Cannot associate to Entity(%s): Entity does not exist.".formatted(user.getLogin(), e.getId()),
+                            "page.workspace.administration.user-info.entity-not-found");
                 }
             });
         }
@@ -104,7 +108,9 @@ public class UserService {
     public SpecialUser updateSpecialUser(@NonNull final SpecialUser user) {
         final SpecialUser existing = specialUserRepository.getByLogin(user.getLogin());
         if (existing == null) {
-            throw new IllegalArgumentException("page.workspace.administration.user-info.cannot-update");
+            throw new BadRequestException(
+                    "Cannot update SpecialUser(%s): User does not exist.".formatted(user.getLogin()),
+                    "page.workspace.administration.user-info.cannot-update");
         }
         return specialUserRepository.save(user);
     }
@@ -112,10 +118,14 @@ public class UserService {
     public void deleteSpecialUser(@NonNull final String login) {
         final SpecialUser existing = specialUserRepository.getByLogin(login);
         if (existing == null) {
-            throw new NotFoundException("page.workspace.administration.user-info.cannot-delete");
+            throw new BadRequestException(
+                    "Cannot delete SpecialUser(%s): User does not exist.".formatted(login),
+                    "page.workspace.administration.user-info.cannot-delete");
         }
         if (existing.getEntities() != null && !existing.getEntities().isEmpty()) {
-            throw new IllegalArgumentException("page.workspace.administration.user-info.user-has-entities");
+            throw new BadRequestException(
+                    "Cannot delete SpecialUser(%s): User has entities associated with her.".formatted(login),
+                    "page.workspace.administration.user-info.user-has-entities");
         }
         specialUserRepository.delete(existing);
     }

@@ -1,13 +1,13 @@
 package eu.europa.ec.digit.userdata.exception;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindException;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @ControllerAdvice
@@ -17,7 +17,8 @@ public class ExceptionControllerAdvice {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<UserRepoExceptionResponse> onIllegalArgument(IllegalArgumentException e) {
         log.error(e.getMessage(), e);
-        return ResponseEntity.badRequest().body(new UserRepoExceptionResponse(e.getMessage()));
+        return ResponseEntity.badRequest().body(new UserRepoExceptionResponse(
+                "page.workspace.administration.entity-info.invalid-request"));
     }
 
     @ExceptionHandler(BindException.class)
@@ -29,21 +30,19 @@ public class ExceptionControllerAdvice {
         return ResponseEntity.badRequest().body(new UserRepoExceptionResponse(message));
     }
 
-    @ExceptionHandler(ConflictException.class)
-    public ResponseEntity<UserRepoExceptionResponse> onConflict(ConflictException e) {
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<UserRepoExceptionResponse> onBadRequest(BadRequestException e) {
         log.error(e.getMessage(), e);
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(new UserRepoExceptionResponse(e.getMessage()));
-    }
-
-    @ExceptionHandler(NotFoundException.class)
-    public ResponseEntity<UserRepoExceptionResponse> onNotFound(NotFoundException e) {
-        log.error(e.getMessage(), e);
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new UserRepoExceptionResponse(e.getMessage()));
+        return ResponseEntity.badRequest().body(new UserRepoExceptionResponse(
+                e.getMessageKey() != null ? e.getMessageKey() :
+                "page.workspace.administration.entity-info.invalid-request"));
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<String> onException(Exception e) {
-        log.error(e.getMessage(), e);
-        return ResponseEntity.internalServerError().body(e.getMessage());
+    public ResponseEntity<UserRepoExceptionResponse> onException(Exception e) {
+        final String messageId = UUID.randomUUID().toString();
+        log.error("[{}] {}", messageId, e.getMessage(), e);
+        return ResponseEntity.internalServerError().body(
+                new UserRepoExceptionResponse("An unexpected error occurred. Log Message ID: " + messageId));
     }
 }

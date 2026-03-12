@@ -50,7 +50,7 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         if (Arrays.stream(ex.getStackTrace()).findFirst().isPresent()) {
             LOG.error("Unexpected error occurred :" + Arrays.stream(ex.getStackTrace()).findFirst().get(), ex);
         }
-        return new ResponseEntity<>(new eu.europa.ec.leos.rest.handlers.ExceptionResponse(ex.getMessage(), ExceptionType.ERROR),
+        return new ResponseEntity<>(new eu.europa.ec.leos.rest.handlers.ExceptionResponse(ex.getMessageKey(), ExceptionType.ERROR),
                 ex.getHttpStatus());
     }
 
