@@ -3,20 +3,20 @@ import { DebugElement } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
-import { LandingPageCard } from './proposal-home-card.component';
+import { ProposalHomeCardComponent } from './proposal-home-card.component';
 
 describe('LandingPageCardComponent', () => {
-  let component: LandingPageCard;
-  let fixture: ComponentFixture<LandingPageCard>;
+  let component: ProposalHomeCardComponent;
+  let fixture: ComponentFixture<ProposalHomeCardComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [LandingPageCard],
+      declarations: [ProposalHomeCardComponent],
     }).compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(LandingPageCard);
+    fixture = TestBed.createComponent(ProposalHomeCardComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

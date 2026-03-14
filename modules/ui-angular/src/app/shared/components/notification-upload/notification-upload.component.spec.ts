@@ -3,20 +3,20 @@ import { DebugElement } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
-import { NotificationUploadWizardComponent } from './notification-upload.component';
+import {NotificationUploadComponent} from './notification-upload.component';
 
 describe('NotificationUploadWizardComponent', () => {
   let component: NotificationUploadComponent;
-  let fixture: ComponentFixture<NotificationUploadWizardComponent>;
+  let fixture: ComponentFixture<NotificationUploadComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [NotificationUploadWizardComponent],
+      declarations: [NotificationUploadComponent],
     }).compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(NotificationUploadWizardComponent);
+    fixture = TestBed.createComponent(NotificationUploadComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

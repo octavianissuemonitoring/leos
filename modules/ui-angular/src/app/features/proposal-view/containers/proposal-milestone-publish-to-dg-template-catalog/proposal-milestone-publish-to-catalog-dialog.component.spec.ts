@@ -69,7 +69,7 @@ describe('ProposalMilestonePublishToCatalogDialogComponent', () => {
   });
 
   it('should call service when form is valid', () => {
-    const milestone = { id: '1', title: 'Test Milestone' };
+    const milestone = { id: '1', title: 'Test Milestone' } as any;
     component.milestone = milestone;
     component.targetUserForm.patchValue({
       templateName: 'Test Template',
@@ -79,7 +79,7 @@ describe('ProposalMilestonePublishToCatalogDialogComponent', () => {
     component.publishTemplate();
 
     expect(mockDetailsService.publishTemplateToDgCatalog).toHaveBeenCalledWith(
-      milestone, 'Test Template', ['CLIMA']
+      milestone, 'Test Template', ['CLIMA'], true
     );
   });
 
