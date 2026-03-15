@@ -38,9 +38,6 @@ import { downloadBlob } from '@/shared/utils';
 import { ExportPackageVO } from '../models/export-package.model';
 import { Milestone } from '../models/milestone.model';
 import { EuiDialogConfig, EuiDialogService } from "@eui/components/eui-dialog";
-import {
-  ProposalCreateWizardComponent
-} from "@/shared/components/proposal-create-wizard/proposal-create-wizard.component";
 
 @Injectable({ providedIn: 'root' })
 export class ProposalDetailsService implements OnDestroy {
@@ -928,8 +925,9 @@ export class ProposalDetailsService implements OnDestroy {
     return [...new Set(permissions)];
   }
 
-  openProposalChangeCopyDialog(nonEditablePartOfTitle: string, editableTitle: string, proposalTemplate: string,
+  async openProposalChangeCopyDialog(nonEditablePartOfTitle: string, editableTitle: string, proposalTemplate: string,
                                proposalLanguage: string, documentCollectionName:string) {
+    const { ProposalCreateWizardComponent } = await import('@/shared/components/proposal-create-wizard/proposal-create-wizard.component');
     const dialog = this.dialogService.openDialog(
       new EuiDialogConfig({
         dialogId: 'change-copy-dialog',

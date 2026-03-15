@@ -1,4 +1,9 @@
+import { DOCUMENT } from '@angular/common';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { EuiGrowlService } from '@eui/core';
+import { TranslateModule } from '@ngx-translate/core';
+import { StoreModule } from '@ngrx/store';
 
 import { DocumentService } from './document.service';
 
@@ -6,7 +11,13 @@ describe('DocumentService', () => {
   let service: DocumentService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule, TranslateModule.forRoot(), StoreModule.forRoot({})],
+      providers: [
+        { provide: EuiGrowlService, useValue: jasmine.createSpyObj('EuiGrowlService', ['growl']) },
+        { provide: DOCUMENT, useValue: document },
+      ],
+    });
     service = TestBed.inject(DocumentService);
   });
 

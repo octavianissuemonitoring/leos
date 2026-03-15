@@ -1,7 +1,9 @@
 /* tslint:disable:no-unused-variable */
-import { DebugElement } from '@angular/core';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
+import { ReactiveFormsModule } from '@angular/forms';
+import { DIALOG_COMPONENT_CONFIG } from '@eui/components/eui-dialog';
+import { TranslateModule } from '@ngx-translate/core';
 
 import {NotificationUploadComponent} from './notification-upload.component';
 
@@ -12,6 +14,11 @@ describe('NotificationUploadWizardComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [NotificationUploadComponent],
+      imports: [ReactiveFormsModule, TranslateModule.forRoot()],
+      providers: [
+        { provide: DIALOG_COMPONENT_CONFIG, useValue: { closeDialog: () => {} } },
+      ],
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
   }));
 

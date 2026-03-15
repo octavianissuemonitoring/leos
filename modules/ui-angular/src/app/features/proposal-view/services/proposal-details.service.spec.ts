@@ -8,6 +8,7 @@ describe('ProposalDetailsService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
+      providers: [ProposalDetailsService],
       imports: [HttpClientTestingModule],
     });
     service = TestBed.inject(ProposalDetailsService);
