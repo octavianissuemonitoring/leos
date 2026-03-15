@@ -1,0 +1,16 @@
+<eui-dialog #dialog [title]="'Document Preview'" height="90vh" width="90vw" hasNoBodyPadding [hasFooter]="false" (dialogClose)="onClose()">
+  @if (isLoading) {
+    <div style="padding: 40px; text-align: center;">
+      <p>Loading PDF preview...</p>
+    </div>
+  } @else if (filepathNeme) {
+    <ngx-extended-pdf-viewer 
+      [src]="filepathNeme" 
+      [height]="'75vh'">
+    </ngx-extended-pdf-viewer>
+  } @else {
+    <div style="padding: 20px; text-align: center;">
+      <p>No PDF file available.</p>
+    </div>
+  }
+</eui-dialog>

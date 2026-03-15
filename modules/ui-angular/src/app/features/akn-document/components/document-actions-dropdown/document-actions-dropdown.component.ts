@@ -191,5 +191,9 @@ export class DocumentActionsDropdownComponent implements OnInit, OnDestroy {
       });
   }
 
+  previewDocument() {
+    this.doc.openPreviewDialog();
+  }
+
   setTrackChangesEnabled() {}
 }

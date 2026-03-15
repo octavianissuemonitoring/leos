@@ -32,6 +32,7 @@ import eu.europa.ec.leos.services.document.TransformationService;
 import eu.europa.ec.leos.services.document.util.DocumentViewService;
 import eu.europa.ec.leos.services.dto.request.DownloadComparedVersionRequest;
 import eu.europa.ec.leos.services.dto.request.ExportToConsiliumRequest;
+import eu.europa.ec.leos.services.dto.response.DownloadPreviewResponse;
 import eu.europa.ec.leos.services.dto.response.DownloadVersionResponse;
 import eu.europa.ec.leos.services.exception.ExportException;
 import eu.europa.ec.leos.services.export.ExportDW;
@@ -49,7 +50,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 
-@Instance(InstanceType.OS)
+@Instance(InstanceType.COMMISSION)
 @Service
 public class DocumentApiServiceOSImpl extends DocumentApiServiceImpl {
     private static final String NOT_AVAILABLE_FOR_THIS_INSTANCE = "External system to export documents not available for this instance";
@@ -110,6 +111,11 @@ public class DocumentApiServiceOSImpl extends DocumentApiServiceImpl {
 
     @Override
     protected DownloadVersionResponse doDownloadVersion(String proposalId, ExportOptions exportOptions) {
+        throw new ExportException(NOT_AVAILABLE_FOR_THIS_INSTANCE);
+    }
+
+    @Override
+    protected DownloadPreviewResponse doDocumentPreview(ExportOptions exportOptions) {
         throw new ExportException(NOT_AVAILABLE_FOR_THIS_INSTANCE);
     }
 }

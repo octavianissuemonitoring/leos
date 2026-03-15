@@ -14,6 +14,7 @@
 
 package eu.europa.ec.leos.services.controllers;
 
+import com.google.common.base.Stopwatch;
 import eu.europa.ec.leos.domain.repository.LeosCategory;
 import eu.europa.ec.leos.domain.repository.LeosCategoryClass;
 import eu.europa.ec.leos.domain.repository.LeosExportStatus;
@@ -26,6 +27,7 @@ import eu.europa.ec.leos.services.dto.request.DownloadComparedVersionRequest;
 import eu.europa.ec.leos.services.dto.request.DownloadVersionRequest;
 import eu.europa.ec.leos.services.dto.request.ExportToConsiliumRequest;
 import eu.europa.ec.leos.services.dto.response.DocumentViewResponse;
+import eu.europa.ec.leos.services.dto.response.DownloadPreviewResponse;
 import eu.europa.ec.leos.services.dto.response.DownloadVersionResponse;
 import eu.europa.ec.leos.services.dto.response.FetchElementResponse;
 import eu.europa.ec.leos.services.dto.response.TocAndAncestorsResponse;
@@ -49,6 +51,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import static eu.europa.ec.leos.services.support.XmlHelper.encodeParam;
 
@@ -109,6 +112,27 @@ public class DocumentController {
             return new ResponseEntity<>(response.getResponseData(), headers, HttpStatus.OK);
         } catch (Exception e) {
             LOG.error("Error occurred while requesting Annotation filtering", e);
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+
+    @RequestMapping(value = "/documentPreview/{documentType}/{documentRef}", method = RequestMethod.POST)
+    @ResponseBody
+    public ResponseEntity<Object> documentPreview(@PathVariable("documentType") String documentType, @PathVariable("documentRef") String documentRef) {
+        Stopwatch stopwatch = Stopwatch.createStarted();
+        try {
+            documentType = encodeParam(documentType);
+            documentRef = encodeParam(documentRef);
+            final LeosCategoryClass documentCategory = LeosCategoryClass.caseInsensitiveValueOf(documentType);
+            DownloadPreviewResponse response = documentApiService.documentPreview(documentCategory, documentRef, null, false);
+            LOG.info("downloaded in {} milliseconds",  stopwatch.elapsed(TimeUnit.MILLISECONDS));
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_PDF);
+            headers.set(CONTENT_DISPOSITION, "inline; filename=\"preview.pdf\"");
+            return new ResponseEntity<>(response.getResponseData(), headers, HttpStatus.OK);
+        } catch (Exception e) {
+            LOG.error("Error occurred while requesting document preview", e);
             return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
