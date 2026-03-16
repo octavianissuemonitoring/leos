@@ -1,7 +1,6 @@
 /* tslint:disable:no-unused-variable */
-import { DebugElement } from '@angular/core';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 
 import { NotificationCardComponent } from './notification-card.component';
 
@@ -11,7 +10,8 @@ describe('NotificationCardComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ NotificationCardComponent ]
+      declarations: [ NotificationCardComponent ],
+      schemas: [NO_ERRORS_SCHEMA],
     })
     .compileComponents();
   }));
@@ -19,6 +19,7 @@ describe('NotificationCardComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(NotificationCardComponent);
     component = fixture.componentInstance;
+    component.notification = { newsTimestamp: null, title: '', body: '', start: null, end: null } as any;
     fixture.detectChanges();
   });
 

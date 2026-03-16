@@ -171,7 +171,12 @@
             "polyfills": "src/polyfills.ts",
             "tsConfig": "src/tsconfig.spec.json",
             "karmaConfig": "src/karma.conf.js",
-            "inlineStyleLanguage": "scss"
+            "inlineStyleLanguage": "scss",
+            "include": [
+              "src/app/core/**/*.spec.ts",
+              "src/app/shared/**/*.spec.ts",
+              "src/app/features/**/*.spec.ts"
+            ]
           }
         }
       }

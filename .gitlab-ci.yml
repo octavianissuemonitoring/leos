@@ -27,7 +27,7 @@ java-build:
 #    - cd $CI_PROJECT_DIR/tools/akn4euutil
 #    - mvn clean install
     - cd $CI_PROJECT_DIR
-    - mvn clean install -DskipKarmaTests
+    - mvn clean install
   artifacts:
     expire_in: 1 hour
     when: always

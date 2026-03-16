@@ -36,8 +36,9 @@
         <nodejs.version>v20.19.1</nodejs.version>
         <mvn.frontend.plugin.version>1.11.2</mvn.frontend.plugin.version>
         <mvn.frontend.plugin.execution.phase>generate-resources</mvn.frontend.plugin.execution.phase>
-        <npm.build.command>run build-prod-skip-test</npm.build.command>
-        <skipTests>true</skipTests>
+        <npm.build.command>run build-prod-skip-lint</npm.build.command>
+        <skipTests>false</skipTests>
+        <skipLint>true</skipLint>
         <!-- _CSDR=K1:V1,K2:V2
            We initialize them with `:` (noop key-value pair) so that profiles can
            set proper values such as `skipTest:true`.
@@ -131,7 +132,7 @@
                         <phase>${mvn.frontend.plugin.execution.phase}</phase>
                         <configuration>
                             <arguments>run lint</arguments>
-                            <skip>${skipTests}</skip>
+                            <skip>${skipLint}</skip>
                         </configuration>
                     </execution>
                     <!-- build app -->
@@ -194,19 +195,6 @@
                 <skipTests>true</skipTests>
                 <_CSDR.skipTest>skipTest:true</_CSDR.skipTest>
                 <_CSDR.skipLint>skipLint:true</_CSDR.skipLint>
-            </properties>
-        </profile>
-        <!-- FIXME: force-skip karma tests until they are fixed -->
-        <profile>
-            <id>forceSkipKarmaTests</id>
-            <activation>
-                <property>
-                    <name>skipTests</name>
-                    <value>!true</value>
-                </property>
-            </activation>
-            <properties>
-                <_CSDR.skipTest>skipTest:true</_CSDR.skipTest>
             </properties>
         </profile>
         <!-- SET build instance -->

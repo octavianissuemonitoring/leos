@@ -6,7 +6,9 @@ describe('NamespacedLocalStorageService', () => {
   let service: NamespacedLocalStorageService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [{ provide: NamespacedLocalStorageService, useValue: new NamespacedLocalStorageService('test') }],
+    });
     service = TestBed.inject(NamespacedLocalStorageService);
   });
 

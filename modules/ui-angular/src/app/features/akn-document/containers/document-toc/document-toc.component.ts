@@ -18,7 +18,7 @@ import {
 import { MatTreeNestedDataSource } from '@angular/material/tree';
 import { EuiDialogService } from '@eui/components/eui-dialog';
 import { TranslateService } from '@ngx-translate/core';
-import { cloneDeep, keys } from 'lodash-es';
+import { cloneDeep } from 'lodash-es';
 import {
   BehaviorSubject,
   combineLatest,
@@ -184,7 +184,7 @@ export class DocumentTocComponent
   }
 
   ngOnDestroy(): void {
-    this.resizeObserver.disconnect();
+    this.resizeObserver?.disconnect();
     this.clearNodeTooltips();
     this.destroy$.next(null);
     this.destroy$.complete();

@@ -18,9 +18,8 @@ import { AppConfigService } from '@/core/services/app-config.service';
 import { VersionsPaneGroupComponent } from '@/features/akn-document/components/versions-pane-group/versions-pane-group.component';
 
 import { ViewVersionService } from '../../services/view-version.service';
-import {of} from "rxjs";
 import {EuiMessageBoxComponent} from "@eui/components/eui-message-box";
-import {DOCUMENT_ACTIONS_SERVICE} from "@/features/akn-document/akn-document.module";
+import {DOCUMENT_ACTIONS_SERVICE} from "@/features/akn-document/services/document-actions.token";
 import {DocumentActionsService} from "@/features/akn-document/services/document-actions.service";
 
 @Component({

@@ -1,7 +1,7 @@
 /* tslint:disable:no-unused-variable */
-import { DebugElement } from '@angular/core';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
+import { TranslateModule } from '@ngx-translate/core';
 
 import { ZoomScrollbarComponent } from './zoom-scrollbar.component';
 
@@ -12,6 +12,8 @@ describe('ZoomScrollbarComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ZoomScrollbarComponent],
+      imports: [TranslateModule.forRoot()],
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
   }));
 

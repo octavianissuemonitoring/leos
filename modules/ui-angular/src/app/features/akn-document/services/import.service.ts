@@ -5,7 +5,6 @@ import { EuiDialogConfig, EuiDialogService } from '@eui/components/eui-dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { apiBaseUrl } from 'src/config';
 
-import { ImportFromJournalComponent } from '@/features/akn-document/components/import-from-journal/import-from-journal.component';
 import { ImportManager } from '@/features/akn-document/components/import-from-journal-dialog/import-manager';
 import { DocType } from '@/features/akn-document/models/import.model';
 import { LeosLegacyService } from '@/features/leos-legacy/services/leos-legacy.service';
@@ -56,7 +55,8 @@ export class ImportService {
     );
   }
 
-  public openImportOJDialog() {
+  public async openImportOJDialog() {
+    const { ImportFromJournalComponent } = await import('@/features/akn-document/components/import-from-journal/import-from-journal.component');
     const docContainer = this.document.getElementById('docContainer');
     const importManager = new ImportManager(this.leos, docContainer);
     let activeSearchData = { year: null, number: null, type: null };
