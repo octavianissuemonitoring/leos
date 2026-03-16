@@ -9,6 +9,7 @@ import { Subject } from 'rxjs';
 import { ProposalDetailsService } from '@/features/proposal-view/services/proposal-details.service';
 import { ProposalMilestonesService } from '@/shared/services/proposal-milestones.service';
 import { LoadingService } from '@/shared/services/loading.service';
+import { EscapeHtmlPipe } from '@/shared/pipes/escape-html.pipe';
 import { ProposalMilestoneViewComponent } from './proposal-milestone-view.component';
 
 describe('ProposalMilestoneViewComponent', () => {
@@ -17,7 +18,7 @@ describe('ProposalMilestoneViewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ProposalMilestoneViewComponent],
+      declarations: [ProposalMilestoneViewComponent, EscapeHtmlPipe],
       imports: [HttpClientTestingModule, TranslateModule.forRoot()],
       providers: [
         { provide: EuiDialogService, useValue: jasmine.createSpyObj('EuiDialogService', ['openDialog']) },

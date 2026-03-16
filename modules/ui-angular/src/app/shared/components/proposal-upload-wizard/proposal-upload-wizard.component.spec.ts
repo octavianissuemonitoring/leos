@@ -35,7 +35,6 @@ describe('ProposalUploadWizardComponent', () => {
 
     fixture = TestBed.createComponent(ProposalUploadWizardComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {

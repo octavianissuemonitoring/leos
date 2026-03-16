@@ -18,13 +18,14 @@ describe('TocActionMenuComponent', () => {
       imports: [TranslateModule.forRoot()],
       providers: [
         { provide: TocInlineEditMenuService, useValue: { items$: new Subject() } },
-        { provide: TableOfContentService, useValue: { isEditMode$: new Subject() } },
+        { provide: TableOfContentService, useValue: { isEditMode$: new Subject(), getCurrentTocItems: jasmine.createSpy('getCurrentTocItems').and.returnValue([]) } },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TocActionMenuComponent);
     component = fixture.componentInstance;
+    component.node = { tagName: 'article', deletable: true } as any;
     fixture.detectChanges();
   });
 

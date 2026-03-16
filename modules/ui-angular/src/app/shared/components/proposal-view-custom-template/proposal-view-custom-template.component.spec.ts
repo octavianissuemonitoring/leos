@@ -1,6 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Router } from '@angular/router';
-import { of } from 'rxjs';
+import { GLOBAL_CONFIG_TOKEN } from '@eui/core';
+import { TranslateModule } from '@ngx-translate/core';
+import { of, Subject } from 'rxjs';
 
 import { AppConfigService } from '@/core/services/app-config.service';
 import { ProposalDetailsService } from '@/features/proposal-view/services/proposal-details.service';
@@ -14,7 +17,7 @@ describe('ProposalViewCustomTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ProposalViewCustomTemplateComponent],
+      imports: [ProposalViewCustomTemplateComponent, HttpClientTestingModule, TranslateModule.forRoot()],
       providers: [
         {
           provide: ProposalService,
@@ -24,7 +27,9 @@ describe('ProposalViewCustomTemplateComponent', () => {
         },
         {
           provide: ProposalDetailsService,
-          useValue: jasmine.createSpyObj('ProposalDetailsService', ['getDetails']),
+          useValue: jasmine.createSpyObj('ProposalDetailsService', { getDetails: undefined, getAllOrganizations: of([]) }, {
+            permissions$: new Subject(),
+          }),
         },
         {
           provide: AppConfigService,
@@ -32,6 +37,7 @@ describe('ProposalViewCustomTemplateComponent', () => {
         },
         { provide: LoadingService, useValue: jasmine.createSpyObj('LoadingService', ['setLoading']) },
         { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate']) },
+        { provide: GLOBAL_CONFIG_TOKEN, useValue: { i18n: { i18nService: { defaultLanguage: 'en', languages: ['en'] }, i18nLoader: { i18nFolders: [] } }, user: { defaultUserPreferences: { lang: 'en' } } } },
       ],
     }).compileComponents();
 

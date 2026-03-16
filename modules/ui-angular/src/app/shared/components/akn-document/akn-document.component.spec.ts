@@ -32,7 +32,6 @@ describe('AknDocumentComponent', () => {
     fixture = TestBed.createComponent(AknDocumentComponent);
     component = fixture.componentInstance;
     component.documentType = 'bill';
-    fixture.detectChanges();
   });
 
   it('should create', () => {

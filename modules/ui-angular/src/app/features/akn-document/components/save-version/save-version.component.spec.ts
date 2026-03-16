@@ -2,6 +2,7 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { DIALOG_COMPONENT_CONFIG, EuiDialogService } from '@eui/components/eui-dialog';
+import { TranslateModule } from '@ngx-translate/core';
 
 import { SaveVersionComponent } from './save-version.component';
 
@@ -17,7 +18,7 @@ describe('SaveVersionComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SaveVersionComponent],
-      imports: [ReactiveFormsModule],
+      imports: [ReactiveFormsModule, TranslateModule.forRoot()],
       providers: [
         { provide: DIALOG_COMPONENT_CONFIG, useValue: { closeDialog: () => {}, saveForm } },
         { provide: EuiDialogService, useValue: jasmine.createSpyObj('EuiDialogService', ['disableAcceptButton', 'enableAcceptButton', 'openDialog']) },

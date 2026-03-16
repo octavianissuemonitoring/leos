@@ -21,7 +21,7 @@ describe('ProposalDetailsComponent', () => {
         { provide: AppConfigService, useValue: { config: new Subject() } },
         { provide: ProposalDetailsService, useValue: jasmine.createSpyObj('ProposalDetailsService',
           ['getTranslated', 'saveProposalDetails'],
-          { permissions$: new Subject(), milestones$: new Subject() }) },
+          { permissions$: new Subject(), milestones$: new Subject(), proposalDetailsRefreshedBS: new Subject() }) },
         { provide: EuiGrowlService, useValue: jasmine.createSpyObj('EuiGrowlService', ['growl']) },
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -29,7 +29,6 @@ describe('ProposalDetailsComponent', () => {
 
     fixture = TestBed.createComponent(ProposalDetailsComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {

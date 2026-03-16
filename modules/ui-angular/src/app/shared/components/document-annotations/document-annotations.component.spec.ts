@@ -34,7 +34,7 @@ describe('DocumentAnnotationsComponent', () => {
         }) },
         { provide: AnnotateService, useValue: jasmine.createSpyObj('AnnotateService', ['init', 'destroy']) },
         { provide: AppConfigService, useValue: { config: new Subject() } },
-        { provide: CKEditorService, useValue: jasmine.createSpyObj('CKEditorService', ['init']) },
+        { provide: CKEditorService, useValue: { init: jasmine.createSpy('init'), openState$: new Subject() } },
         { provide: MergeContributionsService, useValue: jasmine.createSpyObj('MergeContributionsService', ['init']) },
         { provide: LeosLegacyService, useValue: { require$: new Subject() } },
         { provide: LoadingService, useValue: jasmine.createSpyObj('LoadingService', ['setLoading']) },
