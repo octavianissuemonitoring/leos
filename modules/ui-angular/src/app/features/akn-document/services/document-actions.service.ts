@@ -98,6 +98,7 @@ export abstract class DocumentActionsService {
   protected leosConfig: LeosConfig;
   protected documentConfig: DocumentConfig;
   protected isEditorOpen = false;
+  protected isPreviewReady = false;
 
   private profile: Profile;
   private permissions: Permission[];
@@ -133,6 +134,12 @@ export abstract class DocumentActionsService {
 
     this.documentService.isEditorOpen$.subscribe((isOpen) => {
       this.isEditorOpen = isOpen;
+    });
+
+    this.documentService.previewReady$.subscribe((isReady) => {
+      this.isPreviewReady = isReady;
+      const newActions = this.buildActions();
+      this.actionItemsBS.next(newActions);
     });
 
     this.mergeContributionService.contributionSelected$.subscribe((value) => {
@@ -419,6 +426,8 @@ export abstract class DocumentActionsService {
     const exportVersionWithAnnotations =
       !this.isMandateMemorandum() &&
       this.buildExportVersionWithAnnotationsItem();
+    const generatePreview = this.buildGeneratePreviewItem();
+    const viewPreview = this.buildViewPreviewItem();
     const exportCleanVersion =
       ((!this.isMandateMemorandum() && this.isCN()) ||
         this.isClonedProposal()) &&
@@ -427,6 +436,8 @@ export abstract class DocumentActionsService {
     return [
       versionExport,
       exportVersionWithAnnotations,
+      generatePreview,
+      viewPreview,
       exportCleanVersion,
     ].filter(Boolean);
   }
@@ -462,6 +473,29 @@ export abstract class DocumentActionsService {
       ),
       icon: 'eui-ecl-download',
       command: () => this.documentService.download(true),
+    };
+  }
+
+  private buildGeneratePreviewItem(): DropdownModel {
+    return {
+      id: 'EXPORT_DROPDOWN_GENERATE_PREVIEW_ID',
+      label: this.translateService.instant(
+        'page.editor.actions-dropdown.generate-preview',
+      ),
+      icon: 'eui-refresh',
+      command: () => this.documentService.generatePreview(),
+    };
+  }
+
+  private buildViewPreviewItem(): DropdownModel {
+    return {
+      id: 'EXPORT_DROPDOWN_VIEW_PREVIEW_ID',
+      label: this.translateService.instant(
+        'page.editor.actions-dropdown.view-preview',
+      ),
+      icon: 'eui-eye',
+      command: () => this.documentService.openPreviewDialog(),
+      disabled: !this.isPreviewReady,
     };
   }
 

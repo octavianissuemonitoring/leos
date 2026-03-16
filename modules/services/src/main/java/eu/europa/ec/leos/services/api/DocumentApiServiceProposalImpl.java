@@ -34,12 +34,14 @@ import eu.europa.ec.leos.services.document.TransformationService;
 import eu.europa.ec.leos.services.document.util.DocumentViewService;
 import eu.europa.ec.leos.services.dto.request.DownloadComparedVersionRequest;
 import eu.europa.ec.leos.services.dto.request.ExportToConsiliumRequest;
+import eu.europa.ec.leos.services.dto.response.DownloadPreviewResponse;
 import eu.europa.ec.leos.services.dto.response.DownloadVersionResponse;
 import eu.europa.ec.leos.services.exception.ExportException;
 import eu.europa.ec.leos.services.export.ExportLW;
 import eu.europa.ec.leos.services.export.ExportOptions;
 import eu.europa.ec.leos.services.export.ExportService;
 import eu.europa.ec.leos.services.export.ExportVersions;
+import eu.europa.ec.leos.services.export.ZipPackageUtil;
 import eu.europa.ec.leos.services.label.ReferenceLabelService;
 import eu.europa.ec.leos.services.notification.NotificationService;
 import eu.europa.ec.leos.services.processor.ElementProcessor;
@@ -85,6 +87,17 @@ public class DocumentApiServiceProposalImpl extends DocumentApiServiceImpl {
             }
             LOG.info("Sent ToolBox Document: {}", jobFileName);
             return new DownloadVersionResponse(jobFileName, byteArray);
+        } catch (Exception e) {
+            LOG.error("Unexpected error occurred while using ExportService", e);
+            throw new ExportException(messageHelper.getMessage("export.package.error.message.contact"));
+        }
+    }
+
+    @Override
+    public DownloadPreviewResponse doDocumentPreview(ExportOptions exportOptions) {
+        try {
+            byte[] responseData = ZipPackageUtil.extractPdfFromNestedZip(exportService.createDocumentPackage(exportOptions, securityContext.getUser()));
+            return new DownloadPreviewResponse(responseData);
         } catch (Exception e) {
             LOG.error("Unexpected error occurred while using ExportService", e);
             throw new ExportException(messageHelper.getMessage("export.package.error.message.contact"));

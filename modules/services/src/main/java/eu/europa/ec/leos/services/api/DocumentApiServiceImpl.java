@@ -36,6 +36,7 @@ import eu.europa.ec.leos.services.document.ProposalService;
 import eu.europa.ec.leos.services.document.TransformationService;
 import eu.europa.ec.leos.services.document.util.DocumentViewService;
 import eu.europa.ec.leos.services.dto.response.DocumentViewResponse;
+import eu.europa.ec.leos.services.dto.response.DownloadPreviewResponse;
 import eu.europa.ec.leos.services.dto.response.DownloadVersionResponse;
 import eu.europa.ec.leos.services.dto.response.FetchElementResponse;
 import eu.europa.ec.leos.services.export.ExportOptions;
@@ -142,6 +143,19 @@ public abstract class DocumentApiServiceImpl implements DocumentApiService {
 
         return doDownloadVersion(proposalId, exportOptions);
     }
+
+    @Override
+    public DownloadPreviewResponse documentPreview(LeosCategoryClass documentType, String documentRef, String filteredAnnotations, boolean isWithAnnotations) {
+        Class<XmlDocument> clazz = LeosCategoryClass.valueOf(documentType.name()).getClazz();
+        XmlDocument currentDocument = documentContentService.getDocumentByRef(documentRef, documentType);
+        XmlDocument original = documentContentService.getOriginalDocument(currentDocument);
+        ExportOptions exportOptions = getExportOptions(original, currentDocument, clazz, isWithAnnotations);
+        exportOptions.setFilteredAnnotations(filteredAnnotations);
+        exportOptions.setWithCoverPage(false);
+        return doDocumentPreview(exportOptions);
+    }
+
+    protected abstract DownloadPreviewResponse doDocumentPreview(ExportOptions exportOptions);
 
     protected abstract DownloadVersionResponse doDownloadVersion(String proposalId, ExportOptions exportOptions);
 

@@ -154,6 +154,17 @@ export class DocumentService {
   }>;
   public annexDocNumber = 0;
 
+  private openPreviewDialogBS = new BehaviorSubject<boolean>(false);
+  public openPreviewDialog$ = this.openPreviewDialogBS.asObservable();
+  
+  private previewReadyBS = new BehaviorSubject<boolean>(false);
+  public previewReady$ = this.previewReadyBS.asObservable();
+  
+  private previewLoadTimeBS = new BehaviorSubject<number>(0);
+  public previewLoadTime$ = this.previewLoadTimeBS.asObservable();
+  
+  private cachedPreviewBlob: Blob = null;
+
   private documentPageTitleBS = new BehaviorSubject<string>('');
   private resetZoomBS = new BehaviorSubject<void>(null);
   private searchPaneOpenBS = new BehaviorSubject(false);
@@ -402,6 +413,9 @@ export class DocumentService {
     this.getElementContentBS.next(null);
     this.getAnnotations = null;
     this.setAnnotationMode = null;
+    this.cachedPreviewBlob = null;
+    this.previewReadyBS.next(false);
+    this.previewLoadTimeBS.next(0);
   }
 
   updateTrackChangesStatus(status: {
@@ -439,6 +453,37 @@ export class DocumentService {
       )
       .subscribe((resp) => this.handleDownloadResponse(resp));
     this.notifyExportEmailSent();
+  }
+
+  documentPreview(withAnnotations = false) {
+    const documentType = this.documentType.toUpperCase();
+    const documentRef = this.documentRef;
+    const startTime = Date.now();
+    
+    return new Observable<HttpResponse<Blob>>((observer) => {
+      this.http
+        .post(
+          `${apiBaseUrl}/secured/document/documentPreview/${documentType}/${documentRef}`,
+          {},
+          {
+            observe: 'response',
+            responseType: 'blob',
+          },
+        )
+        .subscribe({
+          next: (response) => {
+            const loadTime = Date.now() - startTime;
+            this.cachedPreviewBlob = response.body;
+            this.previewLoadTimeBS.next(loadTime);
+            this.previewReadyBS.next(true);
+            observer.next(response);
+            observer.complete();
+          },
+          error: (error) => {
+            observer.error(error);
+          },
+        });
+    });
   }
 
   downloadCleanVersion() {
@@ -1741,5 +1786,43 @@ export class DocumentService {
 
   clearPendingSavingElements() {
     this.pendingSavingElements.clear();
+  }
+
+  openPreviewDialog() {
+    if (this.cachedPreviewBlob) {
+      this.openPreviewDialogBS.next(true);
+    } else {
+      this.growlService.growl({
+        severity: 'warning',
+        detail: 'Please generate preview first',
+        life: 3000,
+      });
+    }
+  }
+  
+  generatePreview() {
+    this.growlService.growl({
+      severity: 'info',
+      detail: 'Preparing document preview...',
+      life: 3000,
+    });
+    
+    this.documentPreview(false).subscribe({
+      next: () => {
+        // Preview is ready, notification will be shown
+      },
+      error: (error) => {
+        console.error('Error preparing preview:', error);
+        this.growlService.growl({
+          severity: 'danger',
+          detail: 'Failed to prepare document preview',
+          sticky: true,
+        });
+      },
+    });
+  }
+  
+  getCachedPreview(): Blob {
+    return this.cachedPreviewBlob;
   }
 }

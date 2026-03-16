@@ -460,6 +460,7 @@
   "page.editor.actions-dropdown.structure": "Structure",
   "page.editor.actions-dropdown.apply-continuous-numbering": "Appliquer la numérotation continue",
   "page.editor.actions-dropdown.apply-continuous-numbering.confirmation.title": "Appliquer une numérotation continue",
+  "page.editor.actions-dropdown.preview-document": "Aperçu du document",
   "page.editor.actions-dropdown.annex.apply-continuous-numbering.confirmation.message": "Cela renumérotera tous les éléments afin d'avoir une numérotation continue dans toute l'annexe. Cette opération ne peut pas être annulée. <br/> Veuillez noter que les éléments numérotés manuellement, y compris les subdivisions de haut niveau (Partie, Titre, Chapitre, Section) ne font pas partie du processus de renumérotation.",
   "page.editor.actions-dropdown.bill.apply-continuous-numbering.confirmation.message": "Cela renumérotera tous les éléments afin d'avoir une numérotation continue dans tout l'acte juridique. Cette opération ne peut pas être annulée. <br/> Veuillez noter que les éléments numérotés manuellement, y compris les subdivisions de haut niveau (Partie, Titre, Chapitre, Section) ne font pas partie du processus de renumérotation.",
   "page.editor.annotations-button.tooltip-enable": "Activer les annotations",
