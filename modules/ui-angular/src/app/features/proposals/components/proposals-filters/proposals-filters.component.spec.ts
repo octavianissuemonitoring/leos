@@ -1,6 +1,6 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { StoreModule } from '@ngrx/store';
 import { Subject } from 'rxjs';
@@ -16,8 +16,9 @@ describe('ProposalsFiltersComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ProposalsFiltersComponent],
-      imports: [ReactiveFormsModule, TranslateModule.forRoot(), StoreModule.forRoot({})],
+      imports: [TranslateModule.forRoot(), StoreModule.forRoot({})],
       providers: [
+        FormBuilder,
         {
           provide: ProposalService,
           useValue: jasmine.createSpyObj('ProposalService', ['setFilters'], {

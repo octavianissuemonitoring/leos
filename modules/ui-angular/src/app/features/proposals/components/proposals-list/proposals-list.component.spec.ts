@@ -17,7 +17,6 @@ describe('ProposalsListComponent', () => {
 
     fixture = TestBed.createComponent(ProposalsListComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {

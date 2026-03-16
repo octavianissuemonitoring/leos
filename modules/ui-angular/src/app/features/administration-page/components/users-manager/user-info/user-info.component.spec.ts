@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { EuiAppShellService } from '@eui/core';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -12,7 +13,7 @@ describe('UserInfoComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [UserInfoComponent, TranslateModule.forRoot()],
+      imports: [UserInfoComponent, HttpClientTestingModule, TranslateModule.forRoot()],
       providers: [
         { provide: AdministrationService, useValue: jasmine.createSpyObj('AdministrationService', ['getUsers', 'getEntities', 'saveUser', 'deleteUser']) },
         { provide: EuiAppShellService, useValue: {} },
