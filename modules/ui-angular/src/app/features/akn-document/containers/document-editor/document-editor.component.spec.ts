@@ -37,7 +37,7 @@ describe('DocumentEditorComponent', () => {
       declarations: [DocumentEditorComponent],
       imports: [TranslateModule.forRoot()],
       providers: [
-        { provide: DocumentService, useValue: jasmine.createSpyObj('DocumentService', ['reloadDocument', 'setDocumentRefAndCategory', 'setIsEditorOpen'], { documentView$: new Subject() }) },
+        { provide: DocumentService, useValue: jasmine.createSpyObj('DocumentService', ['reloadDocument', 'setDocumentRefAndCategory', 'setIsEditorOpen', 'updateElementContent'], { documentView$: new Subject(), refreshConnectors$: new Subject() }) },
         { provide: BlockDocumentEditorService, useValue: jasmine.createSpyObj('BlockDocumentEditorService', ['init']) },
         { provide: DomService, useValue: jasmine.createSpyObj('DomService', ['setDynamicStyle']) },
         { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate']) },
@@ -56,7 +56,7 @@ describe('DocumentEditorComponent', () => {
         { provide: DOCUMENT_ACTIONS_SERVICE, useValue: jasmine.createSpyObj('DocumentActionsService', ['getActions']) },
         { provide: VersionCompareService, useValue: jasmine.createSpyObj('VersionCompareService', ['init']) },
         { provide: ViewVersionService, useValue: jasmine.createSpyObj('ViewVersionService', ['init']) },
-        { provide: PageModeService, useValue: jasmine.createSpyObj('PageModeService', ['getPageMode']) },
+        { provide: PageModeService, useValue: { pageMode$: new Subject(), getPageMode: jasmine.createSpy('getPageMode') } },
         { provide: MergeContributionsService, useValue: jasmine.createSpyObj('MergeContributionsService', ['init', 'getContributions']) },
         { provide: ProposalMilestonesService, useValue: jasmine.createSpyObj('ProposalMilestonesService', ['init']) },
         { provide: LeosLightService, useValue: jasmine.createSpyObj('LeosLightService', ['init']) },
