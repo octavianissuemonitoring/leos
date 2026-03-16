@@ -23,7 +23,6 @@ import { cloneDeep } from 'lodash-es';
 import {
   BehaviorSubject,
   combineLatest,
-  debounceTime,
   filter, finalize,
   Observable,
   Subject, Subscription,
@@ -32,7 +31,7 @@ import {
 } from 'rxjs';
 import { v4 as uuidv4 } from 'uuid';
 import { AppConfigService } from '@/core/services/app-config.service';
-import { DOCUMENT_ACTIONS_SERVICE } from '@/features/akn-document/akn-document.module';
+import { DOCUMENT_ACTIONS_SERVICE } from '@/features/akn-document/services/document-actions.token';
 import { DocumentTocComponent } from '@/features/akn-document/containers/document-toc/document-toc.component';
 import { Version } from '@/features/akn-document/models';
 import { DocumentActionsService } from '@/features/akn-document/services/document-actions.service';
@@ -42,7 +41,7 @@ import { ViewVersionService } from '@/features/akn-document/services/view-versio
 import {
   ContributionStatus,
   DOCUMENT_STYLES,
-  DocumentConfig, NumberingType,
+  DocumentConfig,
   Profile,
 } from '@/shared';
 import { CoEditionDetectedDialogComponent } from '@/shared/components/co-edition-detected-dialog/co-edition-detected-dialog.component';
@@ -212,8 +211,6 @@ export class DocumentEditorComponent
     private viewVersionService: ViewVersionService,
     private pageModeService: PageModeService,
     public mergeContributionService: MergeContributionsService,
-    private milestoneService: ProposalMilestonesService,
-    private leosLightService: LeosLightService,
   ) {
     this.contributionChanges$ = this.contributionChangesBS.asObservable();
 

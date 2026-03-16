@@ -17,15 +17,10 @@ import {
 import { cloneDeep } from 'lodash-es';
 import { Observable, Subject } from 'rxjs';
 
-import { DOCUMENT_ACTIONS_SERVICE } from '@/features/akn-document/akn-document.module';
-import {
-  IRibbonToolbarItem,
-  IRibbonToolbarSection,
-} from '@/features/akn-document/models/document-actions.model';
+import { DOCUMENT_ACTIONS_SERVICE } from '@/features/akn-document/services/document-actions.token';
+import { IRibbonToolbarSection } from '@/features/akn-document/models/document-actions.model';
 import { DocumentActionsService } from '@/features/akn-document/services/document-actions.service';
 import { DocumentService } from '@/shared/services/document.service';
-
-import { RibbonToolbarBaseComponent } from '../../components/ribbon-toolbar-base/ribbon-toolbar-base.component';
 
 @Component({
   selector: 'app-ribbon-toolbar-container',
@@ -196,7 +191,6 @@ export class RibbonToolbarContainerComponent
   }
 
   private async handleCaseToolbarIsShorterNow() {
-    const sections = document.querySelectorAll('.section-content');
     let overflowItems = this.checkIfAnySectionOverflow();
     if (this.checkOverflowItemsHaveResized(overflowItems)) {
       do {

@@ -2,6 +2,7 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 
 import { ProposalService } from '@/shared/services/proposal.service';
 import { ProposalFilterHomeComponent } from './proposal-filter-home.component';
@@ -13,7 +14,7 @@ describe('ProposalFilterHomeComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ProposalFilterHomeComponent],
-      imports: [FormsModule],
+      imports: [FormsModule, TranslateModule.forRoot()],
       providers: [
         { provide: ProposalService, useValue: jasmine.createSpyObj('ProposalService', ['setFilters', 'setSortOrder']) },
         { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate']) },
