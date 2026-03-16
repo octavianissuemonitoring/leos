@@ -1,22 +1,24 @@
-/* tslint:disable:no-unused-variable */
-import { DebugElement } from '@angular/core';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 
+import { ProposalService } from '@/shared/services/proposal.service';
 import { ProposalFilterHomeComponent } from './proposal-filter-home.component';
 
 describe('ProposalFilterHomeComponent', () => {
   let component: ProposalFilterHomeComponent;
   let fixture: ComponentFixture<ProposalFilterHomeComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ ProposalFilterHomeComponent ]
-    })
-    .compileComponents();
-  }));
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [ProposalFilterHomeComponent],
+      providers: [
+        { provide: ProposalService, useValue: jasmine.createSpyObj('ProposalService', ['setFilters', 'setSortOrder']) },
+        { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate']) },
+      ],
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(ProposalFilterHomeComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

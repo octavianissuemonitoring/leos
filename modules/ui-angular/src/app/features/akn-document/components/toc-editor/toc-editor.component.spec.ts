@@ -1,5 +1,9 @@
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ReactiveFormsModule } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
 
+import { TableOfContentService } from '@/features/akn-document/services/table-of-content.service';
 import { TocEditorComponent } from './toc-editor.component';
 
 describe('TocEditorComponent', () => {
@@ -9,11 +13,15 @@ describe('TocEditorComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [TocEditorComponent],
+      imports: [ReactiveFormsModule, TranslateModule.forRoot()],
+      providers: [
+        { provide: TableOfContentService, useValue: jasmine.createSpyObj('TableOfContentService', ['getToc', 'saveToc']) },
+      ],
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TocEditorComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {

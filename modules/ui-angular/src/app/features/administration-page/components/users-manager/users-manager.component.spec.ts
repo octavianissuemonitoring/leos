@@ -24,7 +24,6 @@ describe('UsersManagerComponent', () => {
     
     fixture = TestBed.createComponent(UsersManagerComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {

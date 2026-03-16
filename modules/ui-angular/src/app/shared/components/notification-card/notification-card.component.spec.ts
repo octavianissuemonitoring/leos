@@ -19,6 +19,7 @@ describe('NotificationCardComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(NotificationCardComponent);
     component = fixture.componentInstance;
+    component.notification = { newsTimestamp: null, title: '', body: '', start: null, end: null } as any;
     fixture.detectChanges();
   });
 

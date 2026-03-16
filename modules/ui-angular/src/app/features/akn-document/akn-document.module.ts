@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { InjectionToken, NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatTreeModule } from '@angular/material/tree';
@@ -13,7 +13,7 @@ import { RevisionPaneGroupComponent } from '@/features/akn-document/components/r
 import { RibbonToolbarDropdownComponent } from '@/features/akn-document/components/ribbon-toolbar-dropdown/ribbon-toolbar-dropdown.component';
 import { SearchVersionsPaneComponent } from '@/features/akn-document/components/search-versions-pane/search-versions-pane.component';
 import { RevisionPaneComponent } from '@/features/akn-document/containers/revision-pane/revision-pane.component';
-import { DocumentActionsService } from '@/features/akn-document/services/document-actions.service';
+import { DOCUMENT_ACTIONS_SERVICE } from '@/features/akn-document/services/document-actions.token';
 import { DocumentActionsMandateService } from '@/features/akn-document/services/document-actions-mandate.service';
 import { DocumentActionsProposalService } from '@/features/akn-document/services/document-actions-proposal.service';
 import { TocInlineEditMenuMandateService } from '@/features/akn-document/services/toc-inline-edit-menu.mandate.service';
@@ -58,8 +58,7 @@ import { ValidateTocProposalService } from './services/validate-node-drop.propos
 import { ValidateTocService } from './services/validate-node-drop.service';
 import { DocumentUploadComponent } from './components/document-upload/document-upload.component';
 
-export const DOCUMENT_ACTIONS_SERVICE =
-  new InjectionToken<DocumentActionsService>('DocumentActionsService');
+export { DOCUMENT_ACTIONS_SERVICE };
 
 @NgModule({
   declarations: [

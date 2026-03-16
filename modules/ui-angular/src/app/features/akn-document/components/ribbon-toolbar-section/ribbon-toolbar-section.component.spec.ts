@@ -13,6 +13,8 @@ describe('RibbonToolbarSectionComponent', () => {
 
     fixture = TestBed.createComponent(RibbonToolbarSectionComponent);
     component = fixture.componentInstance;
+    component.item = { disabled: false, label: '', visible: true } as any;
+    component.resizeMap = new Map();
     fixture.detectChanges();
   });
 

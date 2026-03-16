@@ -5,6 +5,7 @@ import { EuiGrowlService } from '@eui/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { StoreModule } from '@ngrx/store';
 
+import { LoadingService } from '@/shared/services/loading.service';
 import { DocumentService } from './document.service';
 
 describe('DocumentService', () => {
@@ -16,6 +17,7 @@ describe('DocumentService', () => {
       providers: [
         { provide: EuiGrowlService, useValue: jasmine.createSpyObj('EuiGrowlService', ['growl']) },
         { provide: DOCUMENT, useValue: document },
+        { provide: LoadingService, useValue: jasmine.createSpyObj('LoadingService', ['setLoading', 'showTask', 'hideTask']) },
       ],
     });
     service = TestBed.inject(DocumentService);

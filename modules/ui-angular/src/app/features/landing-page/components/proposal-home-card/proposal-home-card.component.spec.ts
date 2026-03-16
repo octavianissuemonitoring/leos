@@ -1,21 +1,38 @@
-/* tslint:disable:no-unused-variable */
-import { DebugElement } from '@angular/core';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
 
+import { ProposalService } from '@/shared/services/proposal.service';
 import { ProposalHomeCardComponent } from './proposal-home-card.component';
 
 describe('LandingPageCardComponent', () => {
   let component: ProposalHomeCardComponent;
   let fixture: ComponentFixture<ProposalHomeCardComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ProposalHomeCardComponent],
-    }).compileComponents();
-  }));
+  beforeEach(async () => {
+    const proposalServiceMock = {
+      totalResults$: new BehaviorSubject(0),
+      filters$: new BehaviorSubject({}),
+      page$: new BehaviorSubject(0),
+      limit$: new BehaviorSubject(10),
+      sortOrder$: new BehaviorSubject(true),
+      setLimit: jasmine.createSpy('setLimit'),
+      setPage: jasmine.createSpy('setPage'),
+      setSortOrder: jasmine.createSpy('setSortOrder'),
+    };
 
-  beforeEach(() => {
+    await TestBed.configureTestingModule({
+      declarations: [ProposalHomeCardComponent],
+      providers: [
+        { provide: ProposalService, useValue: proposalServiceMock },
+        { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate'], { events: new BehaviorSubject(null) }) },
+        { provide: ActivatedRoute, useValue: { queryParams: new BehaviorSubject({}) } },
+      ],
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
+
     fixture = TestBed.createComponent(ProposalHomeCardComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

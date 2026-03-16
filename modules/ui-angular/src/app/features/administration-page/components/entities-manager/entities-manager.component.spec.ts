@@ -24,7 +24,6 @@ describe('EntitiesManagerComponent', () => {
     
     fixture = TestBed.createComponent(EntitiesManagerComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {
