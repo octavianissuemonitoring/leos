@@ -14,6 +14,7 @@
     "build": "cross-env NODE_ENV=production eui-scripts build-app",
     "build-dev": "cross-env NODE_ENV=development eui-scripts build-app --configuration=development --configEnvTarget=dev",
     "build-prod": "cross-env NODE_ENV=production eui-scripts build-app --configuration=production-optimized --configEnvTarget=prod",
+    "build-prod-skip-lint": "cross-env NODE_ENV=production eui-scripts build-app --configuration=production-optimized --configEnvTarget=prod --skipLint",
     "build-prod-skip-test": "cross-env NODE_ENV=production eui-scripts build-app --configuration=production-optimized --configEnvTarget=prod --skipTest --skipLint",
     "build-prod-stats": "cross-env NODE_ENV=production eui-scripts build-app --configuration=production-optimized --configEnvTarget=prod --statsJson",
     "app:build": "cross-env NODE_ENV=production eui-scripts build-app",

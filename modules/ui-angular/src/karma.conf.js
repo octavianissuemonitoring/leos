@@ -43,7 +43,7 @@ module.exports = function (config) {
     colors: true,
     logLevel: config.LOG_INFO,
     autoWatch: true,
-    browsers: ['Chrome', 'ChromeHeadlessNoSandbox', 'ChromeDebugging'],
+    browsers: ['ChromeHeadlessNoSandbox'],
     customLaunchers: {
       ChromeFg: {
         base: 'Chrome',

@@ -17,8 +17,7 @@ module.exports = {
         createDefaultProgram: true,
       },
       extends: [
-        'plugin:@angular-eslint/ng-cli-compat',
-        'plugin:@angular-eslint/ng-cli-compat--formatting-add-on',
+        'plugin:@angular-eslint/recommended',
         'plugin:@angular-eslint/template/process-inline-templates',
         'prettier', // keep last
       ],

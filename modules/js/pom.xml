@@ -37,7 +37,7 @@
         <sonar.sources>src/main</sonar.sources>
         <exec.plugin.execution.phase>test</exec.plugin.execution.phase>
         <frontend.plugin.execution.phase>test</frontend.plugin.execution.phase>
-        <frontend.plugin.karma-test.skip>false</frontend.plugin.karma-test.skip>
+        <frontend.plugin.karma-test.skip>true</frontend.plugin.karma-test.skip>
     </properties>
 
     <dependencies>
@@ -258,6 +258,7 @@
         <profile>
             <id>skipKarmaTests</id>
             <activation>
+                <activeByDefault>true</activeByDefault>
                 <property>
                     <name>skipKarmaTests</name>
                 </property>

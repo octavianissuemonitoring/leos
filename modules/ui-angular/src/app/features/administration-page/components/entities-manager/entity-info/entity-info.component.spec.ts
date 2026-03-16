@@ -6,7 +6,7 @@ import { AppConfigService } from '@/core/services/app-config.service';
 import { LeosDialogService } from '@/shared/services/leos-dialog.service';
 import { AdministrationService } from '@/shared/services/administration.service';
 import { EntityInfoComponent } from './entity-info.component';
-import {SharedTestModule} from "@/test/shared-test.module";
+import {SharedTestModule} from "../../../../../../test/shared-test.module";
 
 describe('EntityInfoComponent', () => {
   let component: EntityInfoComponent;
