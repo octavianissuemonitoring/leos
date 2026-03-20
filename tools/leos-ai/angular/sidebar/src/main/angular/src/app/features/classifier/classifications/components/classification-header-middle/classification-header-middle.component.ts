@@ -1,10 +1,15 @@
-import { Component, Input, inject } from '@angular/core';
-import { Classification } from "@shared/models/classifications.models";
+import { Component, Input, inject, OnDestroy } from '@angular/core';
+import { Classification } from "../../../../../../../../../../../shared/models/classifications.models";
 import {TimestampComponent} from "../timestamp/timestamp.component";
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { EUI_CARD } from '@eui/components/eui-card';
 import { HtmlUtil } from '@shared/util/html-util';
 import {StoreService} from "@shared/services/store.service";
+import {DocInfo} from "@shared/models/document.model";
+import {AIBridgeService} from "@shared/services/ai-bridge";
+import {
+    Subscription,
+} from 'rxjs';
 
 @Component({
     selector: 'app-classification-header-middle',
@@ -16,10 +21,14 @@ import {StoreService} from "@shared/services/store.service";
         ...EUI_CARD,
     ]
 })
-export class ClassificationHeaderMiddleComponent {
+export class ClassificationHeaderMiddleComponent implements OnDestroy {
     translate = inject(TranslateService);
     store = inject(StoreService);
+    bridge = inject(AIBridgeService);
+    docInfoSubs: Subscription;
 
+    @Input()
+    docInfo: DocInfo;
     @Input()
     classification: Classification;
     @Input()
@@ -28,6 +37,12 @@ export class ClassificationHeaderMiddleComponent {
     htmlUtil = new HtmlUtil();
 
     classificationRef() {
-        return this.htmlUtil.extractEltInfoById(this.store.getDocument(), this.classification.legal_provision_eId) + ', ' + this.translate.instant('provision') + " " + this.index;
+        return this.htmlUtil.extractEltInfoById(this.docInfo, this.classification.legal_provision_eId);
+    }
+
+    ngOnDestroy(): void {
+        if (this.docInfoSubs) {
+            this.docInfoSubs.unsubscribe();
+        }
     }
 }

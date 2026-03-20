@@ -1,12 +1,16 @@
-<eui-card #card
-              [euiHoverable]="true" euiCollapsible euiCollapsed [class]="this.classification.selected ? 'classification-wrapper__selected' : 'classification-wrapper'">
-    <eui-card-header>
+<eui-card #card (collapse)="onCollapse($event)"
+              [euiHoverable]="true" [euiCollapsible]="true" [euiCollapsed]="this.isCollapsed"
+              [class]="this.classification.selected ?
+                'classification-wrapper__selected' :
+                'classification-wrapper'"
+              (mouseover)="onMouseOver($event)" (mouseout)="onMouseOut()">
+    <eui-card-header [hasBottomExpander]="true">
         <eui-card-header-title>
-            <app-classification-header-middle [classification]="classification" [index]="index">
+            <app-classification-header-middle [classification]="classification" [docInfo]="docInfo" [index]="index">
             </app-classification-header-middle>
         </eui-card-header-title>
         <eui-card-header-left-content>
-            <app-classification-header-left [classification]="classification" [index]="index">
+            <app-classification-header-left [classification]="classification" [index]="index" (selectCard)="select()">
             </app-classification-header-left>
         </eui-card-header-left-content>
         <eui-card-header-right-content class="classification-header__main">
@@ -15,9 +19,9 @@
         </eui-card-header-right-content>
     </eui-card-header>
     <eui-card-content class="classification-body">
-        @if (!card.euiCollapsed) {
-            {{classification.explanation}}
-            <div style="width: 100%;">
+        <div style="width: 100%;" #content id="">
+            @if (!card.euiCollapsed) {
+                {{classification.explanation}}
                 <h4 class="section-title" style="margin-top: -1em">{{"categories" | translate}}</h4>
                 <eui-chip-list>
                     @for (category of this.selectedCategories; track $index) {
@@ -28,11 +32,15 @@
                     }
                 </eui-chip-list>
                 @if (isEdit) {
-                <eui-autocomplete #autoComplete euiSizeS id="autoComplete" [autocompleteData]="getAutocompleteData()"
-                                  (selectionChange)="selected($event)">
-                </eui-autocomplete>
+                    <div class="selection-group">
+                        @for (category of getAutocompleteData(); track category.id) {
+                            <button class="selection-button" (click)="selected(category)" class="eui-u-mr-s eui-u-mb-s" euiButton euiSizeXS euiRounded
+                                    euiPrimary [id]="category.id">{{
+                                    category.label }}</button>
+                        }
+                    </div>
                 }
-            </div>
-        }
+            }
+        </div>
     </eui-card-content>
 </eui-card>

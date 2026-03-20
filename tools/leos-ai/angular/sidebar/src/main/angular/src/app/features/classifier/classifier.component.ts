@@ -39,6 +39,6 @@ export class ClassifierComponent {
     startClassification() {
         console.log("start classification");
         this.loadingService.isBlockDocumentActive = true;
-        this.apiService.startClassifications(this.store);
+        this.apiService.startClassifications(this.store.getDocumentHref() as string);
     }
 }

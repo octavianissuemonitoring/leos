@@ -1,4 +1,4 @@
-export class Classification {
+export type Classification = {
     id: number;
     legal_provision_eId: string;
     legal_resource_celex: string;
@@ -10,6 +10,6 @@ export class Classification {
     pipeline: string;
     updated_at: Date;
     selected: boolean;
+    hover: boolean;
+    coordinates: DOMRect;
 }
-
-export type Classifications = Classification[];

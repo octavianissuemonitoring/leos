@@ -20,7 +20,7 @@ export class HtmlUtil {
                         const listElt = listElts[i-1];
                         if (listElt.id === elt.id) {
                             if (str !== '') {
-                                return elt.tagName.toLowerCase() + ' ' + i + ' of ' + str;
+                                return str + ' (' + i + ')';
                             } else {
                                 return elt.tagName.toLowerCase() + ' ' + i;
                             }

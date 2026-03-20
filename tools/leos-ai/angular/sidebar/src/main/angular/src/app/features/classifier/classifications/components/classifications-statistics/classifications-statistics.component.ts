@@ -1,5 +1,5 @@
 import { Component, inject, ChangeDetectorRef } from '@angular/core';
-import {Classification} from "@shared/models/classifications.models";
+import { Classification } from "../../../../../../../../../../../shared/models/classifications.models";
 import {EUI_PROGRESS_BAR} from '@eui/components/eui-progress-bar';
 import {EUI_FEEDBACK_MESSAGE} from '@eui/components/eui-feedback-message';
 import {EUI_ICON} from '@eui/components/eui-icon';
@@ -38,7 +38,7 @@ export class ClassificationsStatisticsComponent {
 
     validatedClassifications(): number {
         if (this.classifications && this.valClassificationsList) {
-            return this.valClassificationsList.length/this.classifications.length;
+            return this.valClassificationsList.length/this.classifications.length*100;
         } else {
             return 0;
         }
@@ -54,7 +54,7 @@ export class ClassificationsStatisticsComponent {
 
     claClassifications(): number {
         if (this.classifications && this.claClassificationsList) {
-            return this.claClassificationsList.length/this.classifications.length;
+            return this.claClassificationsList.length/this.classifications.length*100;
         } else {
             return 0;
         }

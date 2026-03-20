@@ -1,25 +1,35 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, OnDestroy } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import {Classification} from "@shared/models/classifications.models";
+import { Classification } from "../../../../../../../../shared/models/classifications.models";
 import {
     BehaviorSubject,
     Observable,
+    Subscription,
 } from 'rxjs';
-import {StoreService} from "@shared/services/store.service";
+import {AIBridgeService} from "@shared/services/ai-bridge";
+import {DocInfo} from "@shared/models/document.model";
 
 @Injectable({providedIn: 'root'})
-export class ApiService {
+export class ApiService implements OnDestroy {
     private http = inject(HttpClient);
+    private bridge = inject(AIBridgeService);
     private apiBaseUrl: string;
     public classifications$: Observable<Classification[]>;
     private classificationBS = new BehaviorSubject<Classification[]>(null);
     public categories$: Observable<string[]>;
     private categoriesBS = new BehaviorSubject<string[]>(null);
+    private startClassificationSubs: Subscription;
 
     constructor() {
         this.apiBaseUrl = document.baseURI.replace(/[^/]+\/$/, 'api');
         this.classifications$ = this.classificationBS.asObservable();
         this.categories$ = this.categoriesBS.asObservable();
+    }
+
+    ngOnDestroy(): void {
+        if (this.startClassificationSubs) {
+            this.startClassificationSubs.unsubscribe();
+        }
     }
 
     getClassifications(billRef: string) {
@@ -43,33 +53,33 @@ export class ApiService {
             });
     }
 
-    startClassifications(store: StoreService) {
-        if (!store.getDocumentHref()) {
+    startClassifications(documentRef: string) {
+        if (!documentRef) {
             return;
         }
-        if (!store.getDocument() || !store.getDocument().xml) {
-            return;
-        }
-        const headerDict = {
-            'Content-Type': 'text/plain',
-        }
-        const requestOptions = {
-            headers: new HttpHeaders(headerDict),
-        };
-        this.http
-            .put(
-                `${this.apiBaseUrl}/startClassification/${store.getDocumentHref()}`,
-                store.getDocument().xml,
-                requestOptions
-            )
-            .subscribe({
-                next: () => {
-                    setTimeout(function(){ this.getClassifications(store.getDocumentHref()) }.bind(this), 5000);
-                },
-                error: (err) => {
-                    console.error(err);
-                }
-            });
+        this.startClassificationSubs = this.bridge.docInfo$.subscribe((data: DocInfo) => {
+            const headerDict = {
+                'Content-Type': 'text/plain',
+            }
+            const requestOptions = {
+                headers: new HttpHeaders(headerDict),
+            };
+            this.http
+                .put(
+                    `${this.apiBaseUrl}/startClassification/${documentRef}`,
+                    data.xml,
+                    requestOptions
+                )
+                .subscribe({
+                    next: () => {
+                        setTimeout(function(){ this.getClassifications(documentRef) }.bind(this), 5000);
+                    },
+                    error: (err) => {
+                        console.error(err);
+                    }
+                });
+        });
+        this.bridge.requestDocInfo();
     }
 
     getCategories() {

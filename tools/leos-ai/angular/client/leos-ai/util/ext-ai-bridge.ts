@@ -4,6 +4,7 @@ import {Message} from "../leos-ai";
 
 const REQUEST_TYPES = ['SecurityToken',
     'Document',
+    'Select',
     'ListCollaborators'];
 
 export default class ExtAiBridge {

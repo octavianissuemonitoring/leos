@@ -1,5 +1,5 @@
-import { Component, OnInit, Input, model, inject, ViewChild } from '@angular/core';
-import { Classification } from "@shared/models/classifications.models";
+import { Component, OnInit, Input, inject, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Classification } from "../../../../../../../../../../../shared/models/classifications.models";
 import { ClassificationHeaderRightComponent } from "../classification-header-right/classification-header-right.component";
 import { ClassificationHeaderLeftComponent } from "../classification-header-left/classification-header-left.component";
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -7,8 +7,15 @@ import { EUI_ICON } from '@eui/components/eui-icon';
 import { EUI_CHIP_LIST } from '@eui/components/eui-chip-list';
 import { EUI_CHIP } from '@eui/components/eui-chip';
 import { EUI_CARD, EuiCardComponent } from '@eui/components/eui-card';
-import {EUI_AUTOCOMPLETE, EuiAutoCompleteItem, EuiAutocompleteComponent} from '@eui/components/eui-autocomplete';
+import { EUI_BUTTON } from '@eui/components/eui-button';
 import {ClassificationHeaderMiddleComponent} from "../classification-header-middle/classification-header-middle.component";
+import {EventsService} from "@shared/services/events.service";
+import {DocInfo} from "@shared/models/document.model";
+
+export interface CategoryItem {
+    id: string;
+    label: string;
+}
 
 @Component({
     selector: 'app-classification',
@@ -22,36 +29,47 @@ import {ClassificationHeaderMiddleComponent} from "../classification-header-midd
         ...EUI_ICON,
         ...EUI_CHIP_LIST,
         ...EUI_CHIP,
-        ...EUI_AUTOCOMPLETE,
+        ...EUI_BUTTON,
         ...EUI_CARD,
     ]
 })
-export class ClassificationComponent implements OnInit {
+export class ClassificationComponent implements OnInit, AfterViewInit {
     @Input()
     classification!: Classification;
     @Input()
     index: number;
     @Input()
     categories!: string[];
+    @Input()
+    map: Map<number, ElementRef>;
+    @Input()
+    docInfo: DocInfo;
     @ViewChild("card")
     card: EuiCardComponent;
+    @ViewChild("content")
+    htmlCard: ElementRef<HTMLDivElement>;
 
     translate = inject(TranslateService);
+    events = inject(EventsService);
+    changes = inject(ChangeDetectorRef);
 
-    currentCategory = model('');
     selectedCategories: string[];
-    autocompleteData: EuiAutoCompleteItem[] = [];
+
+    categoriesData: CategoryItem[] = [];
     isSaving = false;
     isEdit = false;
-
-    @ViewChild('autoComplete')
-    autoCompleteElt?: EuiAutocompleteComponent;
+    isCollapsed: boolean;
 
     ngOnInit(): void {
         this.selectedCategories = this.classification.category;
         for (const category of this.categories) {
-            this.autocompleteData.push({"id": category, "label": this.translate.instant(category)});
+            this.categoriesData.push({"id": category, "label": this.translate.instant(category)});
         }
+        this.isCollapsed = true;
+    }
+
+    ngAfterViewInit(): void {
+        this.map.set(this.classification.id, this.htmlCard);
     }
 
     remove(value: string): void {
@@ -61,14 +79,12 @@ export class ClassificationComponent implements OnInit {
         }
     }
 
-    selected(items: EuiAutoCompleteItem[]): void {
-        this.selectedCategories.push(items[0].id as string);
-        this.autoCompleteElt.autocompleteDataSelected = null;
-        this.autoCompleteElt.autocompleteControl.setValue('');
+    selected(event: CategoryItem): void {
+        this.selectedCategories.push(event.id as string);
     }
 
-    getAutocompleteData() {
-        return this.autocompleteData.filter((d) => !this.selectedCategories.includes(d.id as string))
+    getAutocompleteData(): CategoryItem[] {
+        return this.categoriesData.filter((d) => !this.selectedCategories.includes(d.id as string))
     }
 
     save() {
@@ -78,6 +94,29 @@ export class ClassificationComponent implements OnInit {
 
     edit() {
         this.isEdit = true;
-        this.card.euiCollapsed = false;
+        this.isCollapsed = false;
+        this.changes.detectChanges();
+        this.events.changeSize(this.classification);
+
+    }
+
+    select() {
+        this.events.select(this.classification);
+    }
+
+    onCollapse(event) {
+        this.isCollapsed = event as boolean;
+        this.events.changeSize(this.classification);
+    }
+
+    onMouseOut() {
+        this.classification.hover = false;
+        this.events.hover(this.classification);
+    }
+
+    onMouseOver(event) {
+        event.stopPropagation();
+        this.classification.hover = true;
+        this.events.hover(this.classification);
     }
 }
