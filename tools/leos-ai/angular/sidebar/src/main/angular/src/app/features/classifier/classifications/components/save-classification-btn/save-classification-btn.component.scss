@@ -1,0 +1,77 @@
+@import '../../../../../shared/styles/mixins.scss';
+
+.save-classification-btn {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+    "post cancel space"
+    "dd dd dd";
+    width: 100%;
+
+    &__btn {
+        position: relative;
+    }
+}
+
+.arrow-at-top{
+    &:before, &:after {
+        transform: scale(.9999);
+        border-color: rgba(0, 0, 0, 0);
+
+        border-style: solid;
+        border-width: 0 7px 6px 7px;
+        content: '';
+        position: absolute;
+        height: 0;
+        left: 1rem;
+        width: 0;
+    }
+
+    &:before {
+        border-bottom-color: $gray-lighter;
+        top: -7px;
+    }
+
+    &:after {
+        border-bottom-color: $white;
+        top: -6px;
+        z-index: 3;
+    }
+}
+
+.arrow-at-bottom{
+    &:before, &:after {
+        transform: scale(.9999);
+        border-color: rgba(0, 0, 0, 0);
+
+        border-style: solid;
+        border-width: 6px 7px 0px 7px;
+        content: '';
+        position: absolute;
+        height: 0;
+        left: 1rem;
+        width: 0;
+    }
+
+    &:before {
+        border-top-color: $gray-lighter;
+        top: 1px;
+    }
+
+    &:after {
+        border-top-color: $white;
+        z-index: 3;
+    }
+}
+
+.save-classification-cancel-btn {
+    @extend .btn--cancel;
+
+    font-weight: normal;
+
+    &__icon {
+        margin-right: 3px;
+        transform: translateY(10%);
+    }
+}

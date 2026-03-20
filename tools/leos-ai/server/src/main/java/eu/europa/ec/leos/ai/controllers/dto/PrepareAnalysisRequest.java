@@ -7,9 +7,5 @@ import java.util.List;
 
 @Data
 public class PrepareAnalysisRequest {
-    private String classificationId;
-    private Document billDocument;
-    private byte[] billContent;
-    private String content;
-    private boolean validated;
+    private String billDocument;
 }

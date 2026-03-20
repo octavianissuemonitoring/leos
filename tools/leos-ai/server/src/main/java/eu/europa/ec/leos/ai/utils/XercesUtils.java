@@ -1,0 +1,1250 @@
+package eu.europa.ec.leos.ai.utils;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Validate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.xml.SimpleNamespaceContext;
+import org.w3c.dom.Attr;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NamedNodeMap;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+
+import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Source;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerConfigurationException;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+import javax.xml.xpath.XPath;
+import javax.xml.xpath.XPathConstants;
+import javax.xml.xpath.XPathExpressionException;
+import javax.xml.xpath.XPathFactory;
+import java.io.ByteArrayInputStream;
+import java.io.StringWriter;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.GregorianCalendar;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+
+public class XercesUtils {
+    public static final String NAMESPACE_AKN_NAME = "akn";
+    public static final String NAMESPACE_AKN_URI = "http://docs.oasis-open.org/legaldocml/ns/akn/3.0";
+    public static final String NAMESPACE_AKN4EU_NAME = "akn4eu";
+    public static final String NAMESPACE_AKN4EU_URI = "http://imfc.europa.eu/akn4eu";
+    public static final String ID = "id";
+    public static final String XMLID = "xml:id";
+
+
+    private static final String XML_DEFINITION_REGEX = "^<\\?xml *version=[\"\']1\\.[01][\"\'] *encoding=([\"\'])UTF-8([\"\'])?( *standalone=([\"\'])((yes)|(no))([\"\']))? *\\?>";
+
+    private static final Logger LOG = LoggerFactory.getLogger(XercesUtils.class);
+
+    private static DocumentBuilder getDocumentBuilder(boolean namespaceEnabled) throws ParserConfigurationException {
+        DocumentBuilderFactory builderFactory = DocumentBuilderFactory.newInstance();
+        builderFactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        builderFactory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+        builderFactory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+        builderFactory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+        builderFactory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        builderFactory.setExpandEntityReferences(false);
+        builderFactory.setNamespaceAware(namespaceEnabled);
+        builderFactory.setXIncludeAware(false);
+        DocumentBuilder builder = builderFactory.newDocumentBuilder();
+        return builder;
+    }
+
+    public static Document createXercesDocument(byte[] xmlContent, boolean namespaceEnabled) {
+        try {
+            DocumentBuilder builder = getDocumentBuilder(namespaceEnabled);
+            Document doc = builder.parse(new ByteArrayInputStream(fixUtf8Bytes(xmlContent)));
+            doc.getDocumentElement().normalize();
+            return doc;
+        } catch (Exception e) {
+            throw new IllegalStateException("Wrong XML Structure!", e);
+        }
+    }
+
+    private static byte[] fixUtf8Bytes(byte[] originalBytes) {
+        if (originalBytes == null) return null;
+
+        String content = new String(originalBytes, UTF_8);
+        return content.getBytes(UTF_8);
+    }
+
+    public static Document createXercesDocument(byte[] xmlContent) {
+        return createXercesDocument(xmlContent, true);
+    }
+
+    public static Node createNodeFromXmlFragment(byte[] xmlFragment) {
+        Document document = createXercesDocument(xmlFragment, true);
+        return document.getFirstChild();
+    }
+
+    public static Node createNodeFromXmlFragment(byte[] xmlFragment, boolean namespaceEnabled) {
+        Document document = createXercesDocument(xmlFragment, namespaceEnabled);
+        return document.getFirstChild();
+    }
+
+    public static Node createNodeFromXmlFragment(Document document, byte[] xmlFragment) {
+        return createNodeFromXmlFragment(document, xmlFragment, true);
+    }
+
+    public static Node createNodeFromXmlFragment(Document document, byte[] xmlFragment, boolean namespaceEnabled) {
+        Document externalDoc = createXercesDocument(xmlFragment, namespaceEnabled);
+        Node externalNode = externalDoc.getDocumentElement();
+        return document.importNode(externalNode, true);
+    }
+
+    public static byte[] nodeToByteArray(Node node, boolean omitXmlDeclaration) {
+        return nodeToStringWithTransformer(node, omitXmlDeclaration).getBytes(UTF_8);
+    }
+
+    public static String nodeToString(Node node, boolean omitXmlDeclaration) {
+        return nodeToStringWithTransformer(node, omitXmlDeclaration);
+    }
+    public static byte[] nodeToByteArray(Node node) {
+        return nodeToStringWithTransformer(node, true).getBytes(UTF_8);
+    }
+
+    public static String nodeToString(Node node) {
+        return nodeToStringWithTransformer(node, true);
+    }
+    /**
+     * This method performs better that nodeToStringSimple() for normal/big documents.
+     * For small fragments nodeToStringSimple() performs better
+     */
+    public static String nodeToStringWithTransformer(Node node, boolean omitXmlDeclaration) {
+        StringWriter sw = new StringWriter();
+        StreamResult output = new StreamResult(sw);
+        saveNodeToOutput(node, output, omitXmlDeclaration);
+        String xmlString = sw.getBuffer().toString();
+        xmlString = xmlString.replaceAll("xmlns:leos=\""+NAMESPACE_AKN_URI+"\"", "");
+        return xmlString;
+    }
+
+    private static void saveNodeToOutput(Node node, StreamResult output,boolean omitXmlDeclaration) {
+        try {
+            final Source input = new DOMSource(node);
+            Transformer transformer = getTransformer();
+            transformer.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
+            if(omitXmlDeclaration){
+                transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+            }else{
+                transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "no");
+                transformer.setOutputProperty(OutputKeys.STANDALONE, "no");
+            }
+            transformer.transform(input, output);
+        } catch (Exception e) {
+            throw new IllegalStateException("Cannot save Node to output", e);
+        }
+    }
+
+    private static Transformer getTransformer() throws TransformerConfigurationException {
+        final TransformerFactory transformerFactory = TransformerFactory.newInstance();
+        // Secure the factory to prevent XXE attacks
+        transformerFactory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+
+        Transformer transformer = transformerFactory.newTransformer();
+        return transformer;
+    }
+
+    private static DOMSource createNamespaceAwareDOMSource(Node node) throws Exception {
+        Document document = getDocumentBuilder(true).newDocument();
+        document.appendChild(document.importNode(node, true));
+        return new DOMSource(document);
+    }
+
+    public static String getStartTagNodeAsXmlFragment(Node node) {
+        String startTagContent = "<" + node.getNodeName();
+        for (int i = 0; i < node.getAttributes().getLength(); i++) {
+            Node attr = node.getAttributes().item(i);
+            startTagContent += " " + attr.getNodeName() + "=\"" + attr.getNodeValue() + "\"";
+        }
+        startTagContent += ">";
+        return startTagContent;
+    }
+
+    public static String getEndTagNodeAsXmlFragment(Node node) {
+        return "</" + node.getNodeName() + ">";
+    }
+
+    public static Node getElementById(byte[] xmlContent, String elementId) {
+        Document document = createXercesDocument(xmlContent);
+        return getElementById(document, elementId, true);
+    }
+
+    public static Node getElementById(Node node, String elementId) {
+        return getElementById(node, elementId, true);
+    }
+
+    public static List<Node> getElementsById(Node node, String elementId) {
+        return getElementsById(node, elementId, true);
+    }
+
+    public static List<Node> getElementsById(Node node, String elementId, boolean namespaceEnabled) {
+        String attrId = namespaceEnabled ? XMLID : ID;
+        // Preferred to use XPath for finding elements by ID.
+        // In order to use API method getElementById(elementId) rules has to be set to Xerces to indicate which
+        // from the parameters will be considered as ID.
+        NodeList nodes = getElementsByXPath(node, String.format("//*[@%s = '%s']", attrId, elementId), namespaceEnabled);
+        if (nodes.getLength() == 0) {
+            if (namespaceEnabled) { //try without namespace.
+                // TODO Is a bad design! Actually we shouldn't be in a situation when we load the DOM tree with namespace enabled
+                // while  we keep treating the ID attribute without namespace. Is happening in comparison when converting the
+                // files in transformerService.formatToHtml()
+                nodes = getElementsByXPath(node, String.format("//*[@%s = '%s']", ID, elementId), false);
+            }
+        }
+        List<Node> listNodes = new ArrayList<>();
+        for (int i = 0; i < nodes.getLength(); i++) {
+            listNodes.add(nodes.item(i));
+        }
+        return listNodes;
+    }
+
+    public static Node getElementById(Node node, String elementId, boolean namespaceEnabled) {
+        String attrId = namespaceEnabled ? XMLID : ID;
+        // Preferred to use XPath for finding elements by ID.
+        // In order to use API method getElementById(elementId) rules has to be set to Xerces to indicate which
+        // from the parameters will be considered as ID.
+        NodeList nodes = getElementsByXPath(node, String.format("//*[@%s = '%s']", attrId, elementId), namespaceEnabled);
+        if (nodes.getLength() == 0) {
+            if (namespaceEnabled) { //try without namespace.
+                // TODO Is a bad design! Actually we shouldn't be in a situation when we load the DOM tree with namespace enabled
+                // while  we keep treating the ID attribute without namespace. Is happening in comparison when converting the
+                // files in transformerService.formatToHtml()
+                nodes = getElementsByXPath(node, String.format("//*[@%s = '%s']", ID, elementId), false);
+            }
+            if (nodes.getLength() == 0) {
+                return null;
+            }
+        }
+
+        if (nodes.getLength() > 1) {
+            LOG.warn("Found more than 1 element with the same ID '{}', returning the first one ", elementId);
+        }
+        return nodes.item(0);
+    }
+
+    public static Node getElementByNameAndId(Node node, String tagName, String elementId) {
+        NodeList nodeList = getElementsByName(node, tagName);
+        if (elementId == null && nodeList.getLength() > 0) {
+            return nodeList.item(0);
+        }
+
+        //TODO consider to remove the old logic in favor of: getElementById(node, elementId);
+        for (int i = 0; i < nodeList.getLength(); i++) {
+            Node child = nodeList.item(i);
+            String childId = getAttributeValue(child, XMLID);
+            if (elementId.equals(childId)) {
+                return child;
+            }
+        }
+        return null;
+    }
+
+    public static Node getFirstElementByXPath(Node node, String xPath) {
+        NodeList nodeList = getElementsByXPath(node, xPath);
+        return nodeList.item(0);
+    }
+
+    public static Node getFirstElementByXPath(Node node, String xPath, boolean namespaceEnabled) {
+        NodeList nodeList = getElementsByXPath(node, xPath, namespaceEnabled);
+        return nodeList.item(0);
+    }
+
+    public static int getElementCountByXpath(Node node, String xPath, boolean namespaceEnabled) {
+        NodeList list = getElementsByXPath(node, xPath, namespaceEnabled);
+        return list.getLength();
+    }
+
+    public static NodeList getElementsByXPath(Node node, String xPath) {
+        return getElementsByXPath(node, xPath, true);
+    }
+
+    public static NodeList getElementsByXPath(Node node, String xPathExpression, boolean namespaceEnabled) {
+        try {
+            xPathExpression = XPathSanitizer.sanitizeXPath(xPathExpression);
+            XPath xPathParser = XPathFactory.newInstance().newXPath();
+            if (namespaceEnabled) {
+                xPathParser.setNamespaceContext(getSimpleNamespaceContext());
+            }
+            NodeList nodes = (NodeList) xPathParser.evaluate(xPathExpression, node, XPathConstants.NODESET);
+            return nodes;
+        } catch (XPathExpressionException e) {
+            throw new IllegalArgumentException("Cannot find xpath " + xPathExpression);
+        }
+    }
+
+    public static boolean evalXPath(Node node, String xPath) {
+        return evalXPath(node, xPath, true);
+    }
+
+    public static boolean evalXPath(Node node, String xPath, boolean namespaceEnabled) {
+        boolean elementFound = false;
+        try {
+            XPath xPathParser = XPathFactory.newInstance().newXPath();
+            if (namespaceEnabled) {
+                xPathParser.setNamespaceContext(getSimpleNamespaceContext());
+            }
+            NodeList nodes = (NodeList) xPathParser.evaluate(xPath, node, XPathConstants.NODESET);
+            if (nodes != null && nodes.getLength() > 0) {
+                elementFound = true;
+            }
+        } catch (XPathExpressionException e) {
+            elementFound = false;
+        }
+
+        return elementFound;
+    }
+
+    private static SimpleNamespaceContext getSimpleNamespaceContext() {
+        SimpleNamespaceContext nsc = new SimpleNamespaceContext();
+        nsc.bindNamespaceUri("xml", "http://www.w3.org/XML/1998/namespace");
+        nsc.bindNamespaceUri("leos", "urn:eu:europa:ec:leos");
+        nsc.bindNamespaceUri(NAMESPACE_AKN4EU_NAME, NAMESPACE_AKN4EU_URI);
+        nsc.bindNamespaceUri(NAMESPACE_AKN_NAME, NAMESPACE_AKN_URI); //fake to trick the parser for the default ns
+        return nsc;
+    }
+
+    public static Node getFirstElementByName(Node node, String elementName) {
+        NodeList nodeList = getElementsByName(node, elementName);
+        return nodeList.item(0);
+    }
+
+    public static NodeList getElementsByName(Node node, String elementName) {
+        NodeList nodeList;
+        if (node.getNodeType() == Node.ELEMENT_NODE) {
+            nodeList = ((Element) node).getElementsByTagName(elementName);
+        } else if (node.getNodeType() == Node.DOCUMENT_NODE) {
+            nodeList = ((Document) node).getElementsByTagName(elementName);
+        } else {
+            throw new IllegalArgumentException("Cannot get elements of type " + elementName + " inside node " + node.getNodeName());
+        }
+        return nodeList;
+    }
+
+    public static Node deleteElement(Node node) {
+        return node.getParentNode().removeChild(node);
+    }
+
+    public static Node deleteElementById(Node node, String elementId) {
+        node = getElementById(node, elementId);
+        return node != null ? node.getParentNode().removeChild(node): null;
+    }
+
+    public static List<Node> deleteElementsByXPath(Node node, String xPath) {
+        return deleteElementsByXPath(node, xPath, true);
+    }
+
+    public static List<Node> deleteElementsByXPath(Node node, String xPath, boolean namespaceEnabled) {
+        List<Node> deletedNodes = new ArrayList<>();
+        NodeList nodeList = getElementsByXPath(node, xPath, namespaceEnabled);
+        for (int i = 0; i < nodeList.getLength(); i++) {
+            if (nodeList.item(i).getParentNode() != null) {
+                deletedNodes.add(nodeList.item(i).getParentNode().removeChild(nodeList.item(i)));
+            }
+        }
+        return deletedNodes;
+    }
+
+    public static void removeElementKeepingChildren(Node node) {
+        Validate.notNull(node, "Node cannot be null!");
+        NodeList children = node.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            Node child = children.item(i);
+            node.getParentNode().insertBefore(child, node);
+        }
+        node.getParentNode().removeChild(node);
+    }
+
+    public static Node replaceNodeContent(Node node, String newContentInsideNode) {
+        Validate.notNull(node, "Node cannot be null!");
+        String startTagContent = "<" + node.getNodeName();
+        String endTagContent = "</" + node.getNodeName() + ">";
+        for (int i = 0; i < node.getAttributes().getLength(); i++) {
+            Node attr = node.getAttributes().item(i);
+            startTagContent += " " + attr.getNodeName() + "=\"" + attr.getNodeValue() + "\"";
+        }
+        startTagContent += ">";
+        Node nodeWithNewContent = createNodeFromXmlFragment(node.getOwnerDocument(), (startTagContent + newContentInsideNode + endTagContent).getBytes(UTF_8), false);
+        if (node.getParentNode() != null) {
+            addSibling(nodeWithNewContent, node, false);
+            deleteElement(node);
+            return nodeWithNewContent;
+        }
+        return node;
+    }
+
+    public static Node replaceElement(Node newNode, Node oldNode) {
+        Validate.notNull(newNode, "New node cannot be null!");
+        Validate.notNull(oldNode, "Old node cannot be null!");
+        Validate.notNull(oldNode.getParentNode(), "Parent of Old Node '" + oldNode.getNodeName() + "' cannot be null!");
+        return oldNode.getParentNode().replaceChild(newNode, oldNode);
+    }
+
+    public static Node replaceElement(Node node, String newContent) {
+        Node fakeNodeWithNewContent = createNodeFromXmlFragment(node.getOwnerDocument(), ("<fake>" + removeXmlDefinition(newContent) + "</fake>").getBytes(UTF_8), false);
+        NodeList fakeNodeChildNodes = fakeNodeWithNewContent.getChildNodes();
+        for (int i = fakeNodeChildNodes.getLength() - 1; i >= 0 ; i--) {
+            Node childNode = fakeNodeChildNodes.item(i);
+            addSibling(childNode, node, false);
+        }
+        deleteElement(node);
+        return node.getOwnerDocument();
+    }
+
+    public static Node replaceNodeWithSelfContent(Node node) {
+        String text = node.getTextContent();
+        Node fakeNodeWithNewContent = createNodeFromXmlFragment(node.getOwnerDocument(), ("<fake>" + text + "</fake>").getBytes(UTF_8), false);
+        NodeList fakeNodeChildNodes = fakeNodeWithNewContent.getChildNodes();
+        for (int i = fakeNodeChildNodes.getLength() - 1; i >= 0; i--) {
+            Node childNode = fakeNodeChildNodes.item(i);
+            replaceElement(childNode, node);
+        }
+        return node.getOwnerDocument();
+    }
+
+    public static Node importNodeInDocument(Document document, Node node) {
+        if(node.getNodeType() == Node.DOCUMENT_NODE) {
+            node = node.getFirstChild();
+        }
+        return document.importNode(node, true);
+    }
+
+    public static Node getSibling(Node node, boolean before) {
+        Node sibling;
+        if (before) {
+            sibling = getPrevSibling(node);
+        } else {
+            sibling = getNextSibling(node);
+        }
+        return sibling;
+    }
+
+    public static Node getNextSibling(Node node) {
+        while ((node = node.getNextSibling()) != null) {
+            if (node.getNodeType() == Node.ELEMENT_NODE) {
+                break;
+            }
+        }
+        return node;
+    }
+
+    public static Node getNextSibling(Node node, String elementName) {
+        while ((node = node.getNextSibling()) != null) {
+            if (node.getNodeType() == Node.ELEMENT_NODE && node.getNodeName().equals(elementName)) {
+                break;
+            }
+        }
+        return node;
+    }
+
+    public static Node getPrevSibling(Node node) {
+        while ((node = node.getPreviousSibling()) != null) {
+            if (node.getNodeType() == Node.ELEMENT_NODE) {
+                break;
+            }
+        }
+        return node;
+    }
+
+    public static List<Node> getSiblings(Node node, boolean before) {
+        List<Node> siblings = new ArrayList<>();
+        String nodeName = node.getNodeName();
+        Node sibling = before ? node.getPreviousSibling() : node.getNextSibling();
+        while (sibling != null) {
+            if (sibling.getNodeType() == Node.ELEMENT_NODE && nodeName.equals(sibling.getNodeName())) {
+                siblings.add(sibling);
+            }
+            sibling = before ? sibling.getPreviousSibling() : sibling.getNextSibling();
+        }
+        return siblings;
+    }
+
+    public static Node getPrevSibling(Node node, String elementName) {
+        while ((node = node.getPreviousSibling()) != null) {
+            if (node.getNodeType() == Node.ELEMENT_NODE && elementName.equals(node.getNodeName())) {
+                break;
+            }
+        }
+        return node;
+    }
+
+    public static Node addSibling(Node newNode, Node node, boolean before) {
+        Validate.notNull(node, "Node cannot be null!");
+        Validate.notNull(node.getParentNode(), "Node do not have a parent!");
+
+        final Node parentNode = node.getParentNode();
+
+        if (before) {
+            newNode = parentNode.insertBefore(newNode, node);
+        } else {
+            Node nextSibling = node.getNextSibling();
+            if (nextSibling != null) {
+                newNode = parentNode.insertBefore(newNode, nextSibling);
+            } else {
+                newNode = parentNode.appendChild(newNode);
+            }
+        }
+        return newNode;
+    }
+
+    public static Node addChild(Node newNode, Node node) {
+        return node.appendChild(newNode);
+    }
+
+    public static Node addFirstChild(Node newNode, Node node) {
+        Node firstChild = getFirstChild(node);
+        return firstChild != null ? addSibling(newNode, firstChild, true) : addChild(newNode, node);
+    }
+
+    public static Node addLastChild(Node newNode, Node node) {
+        node = node.getLastChild();
+        return addSibling(newNode, node, false);
+    }
+
+    public static Element addLeosNamespace(Node node) {
+        return addAttribute(node, "xmlns:leos", "urn:eu:europa:ec:leos");
+    }
+
+    public static Element addAttribute(Node node, String attrName, String attrValue) {
+        Validate.notNull(node, "Node cannot be null!");
+        Validate.notNull(attrName, "Attribute name should not be null");
+        Element element;
+        if (node instanceof Document) {
+            Document document = (Document) node;
+            element = document.getDocumentElement();
+        } else if (node instanceof Element) {
+            element = (Element) node;
+        } else {
+            throw new IllegalArgumentException("Not handled!");
+        }
+
+        if (attrValue != null) {
+            element.setAttribute(attrName, attrValue);
+        } else {
+            element.removeAttribute(attrName);
+        }
+
+        return element;
+    }
+
+    public static void removeAttributeRecursively(Node node, String attName) {
+        removeAttribute(node, XMLID);
+        NodeList nodeList = node.getChildNodes();
+        for (int i = 0; i < nodeList.getLength(); i++) {
+            removeAttributeRecursively(nodeList.item(i), attName);
+        }
+    }
+
+    public static void removeAttribute(Node node, String attName) {
+        if (node == null || node.getNodeType() != Node.ELEMENT_NODE) {
+            return;
+        }
+        Element element = (Element) node;
+        if (element.hasAttribute(attName)) {
+            element.removeAttribute(attName);
+        }
+    }
+
+    public static Node removeAllAttributes(Node node, String attrName, boolean namespaceEnabled) {
+        String xPath = String.format("//*[@%s]", attrName);
+        NodeList nodeList = getElementsByXPath(node, xPath, namespaceEnabled);
+        for (int i = 0; i < nodeList.getLength(); i++) {
+            Node eachNode = nodeList.item(i);
+            removeAttribute(eachNode, attrName);
+        }
+        return node;
+    }
+
+    public static String getAttributeValueForElementId(Node node, String elementId, String attrName) {
+        node = getElementById(node, elementId);
+        String attrVal = null;
+        if(node != null) {
+            NamedNodeMap attributesMap = node.getAttributes();
+            Node nodeAttribute = attributesMap.getNamedItem(attrName);
+            if (nodeAttribute != null) {
+                attrVal = nodeAttribute.getTextContent();
+            }
+        }
+        return attrVal;
+    }
+
+    public static String getAttributeValue(Node node, String attrName) {
+        String attrVal = null;
+        if(node != null) {
+            NamedNodeMap attributesMap = node.getAttributes();
+            if (attributesMap != null) {
+                Node nodeAttribute = attributesMap.getNamedItem(attrName);
+                if (nodeAttribute != null) {
+                    attrVal = nodeAttribute.getTextContent();
+                }
+            }
+        }
+        return attrVal;
+    }
+
+    public static boolean getAttributeValueAsSimpleBoolean(Node node, String attrName) {
+        Boolean attrVal = getAttributeValueAsBoolean(node, attrName);
+        return Boolean.TRUE.equals(attrVal);
+    }
+
+    public static boolean containsAttribute(Node node, String attrName) {
+        if (node != null) {
+            String attrVal = getAttributeValue(node, attrName);
+            if (!StringUtils.isEmpty(attrVal)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean containsAttributeWithValue(Node node, String attrName, String attrVal) {
+        if (node != null) {
+            String attrValue = getAttributeValue(node, attrName);
+            if (!StringUtils.isEmpty(attrValue) && attrValue.equals(attrVal)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static Map<String, String> getAttributes(Node node) {
+        Map<String, String> attrs = new HashMap<>();
+        NamedNodeMap attributesMap = node.getAttributes();
+        if (attributesMap != null) {
+            for (int i = 0; i < attributesMap.getLength(); i++) {
+                Node nodeAttribute = attributesMap.item(i);
+                attrs.put(nodeAttribute.getNodeName(), nodeAttribute.getTextContent());
+            }
+        }
+        return attrs;
+    }
+
+    public static Integer getAttributeValueAsIntegerOrZero(Node node, String attrName) {
+        Integer val = getAttributeValueAsInteger(node, attrName);
+        return val != null ? val : 0;
+    }
+
+    public static Integer getAttributeValueAsInteger(Node node, String attrName) {
+        String attrVal = getAttributeValue(node, attrName);
+        return attrVal != null ? Integer.valueOf(attrVal) : null;
+    }
+
+    public static Boolean getAttributeValueAsBoolean(Node node, String attrName) {
+        String attrVal = getAttributeValue(node, attrName);
+        return attrVal != null ? Boolean.valueOf(attrVal) : null;
+    }
+
+    // Works only if name and value are of the  same value.
+    public static <T extends Enum<T>> T getAttributeForType(Node node, String attrName, Class<T> enumClass) {
+        String attrValue = getAttributeValue(node, attrName);
+        return !StringUtils.isEmpty(attrValue) ? Enum.valueOf(enumClass, attrValue) : null;
+    }
+
+    public static boolean checkAttributeValue(Node node, String attribute, String attributeValue) {
+        String value = getAttributeValue(node, attribute);
+        if (value != null && value.equals(attributeValue)) {
+            return true;
+        }
+        return false;
+    }
+
+    public static List<Node> getNodesAsList(NodeList nodeList) {
+        List<Node> children = new ArrayList<>();
+        for (int i = 0; i < nodeList.getLength(); i++) {
+            children.add(nodeList.item(i));
+        }
+        return children;
+    }
+
+    public static Node getFirstChild(Node node) {
+        Node firstChild = null;
+        NodeList nodeList = node.getChildNodes();
+        for (int i = 0; i < nodeList.getLength(); i++) {
+            node = nodeList.item(i);
+            if (node.getNodeType() == Node.ELEMENT_NODE) {
+                firstChild = node;
+                break;
+            }
+        }
+        return firstChild;
+    }
+
+    public static Node getLastChild(Node node) {
+        Node lastChild = null;
+        NodeList nodeList = node.getChildNodes();
+        for (int i = nodeList.getLength()-1; i >= 0; i--) {
+            node = nodeList.item(i);
+            if (node.getNodeType() == Node.ELEMENT_NODE) {
+                lastChild = node;
+                break;
+            }
+        }
+        return lastChild;
+    }
+
+    public static Node getLastChildOfType(Node node, String name) {
+        Node lastChild = null;
+        NodeList nodeList = node.getChildNodes();
+        for (int i = nodeList.getLength()-1; i >= 0; i--) {
+            node = nodeList.item(i);
+            if (node.getNodeType() == Node.ELEMENT_NODE && node.getNodeName().equals(name) ) {
+                lastChild = node;
+                break;
+            }
+        }
+        return lastChild;
+    }
+
+    public static Node getFirstChild(Node node, String elementName) {
+        Node firstChild = null;
+        if(node != null) {
+            NodeList nodeList = node.getChildNodes();
+            for (int i = 0; i < nodeList.getLength(); i++) {
+                node = nodeList.item(i);
+                if (node.getNodeType() == Node.ELEMENT_NODE) {
+                    if (elementName.equals(node.getNodeName())) {
+                        firstChild = node;
+                        break;
+                    }
+                }
+            }
+        }
+        return firstChild;
+    }
+
+    public static Node getFirstChild(Node node, List<String> elementNames) {
+        Node firstChild = null;
+        NodeList nodeList = node.getChildNodes();
+        for (int i = 0; i < nodeList.getLength(); i++) {
+            node = nodeList.item(i);
+            if (node.getNodeType() == Node.ELEMENT_NODE) {
+                if (elementNames.contains(node.getNodeName())) {
+                    firstChild = node;
+                    break;
+                }
+            }
+        }
+        return firstChild;
+    }
+
+    public static String getFirstChildType(Node node, List<String> types) {
+        String firstChildType = null;
+        List<Node> children = getChildren(node, types);
+        if (!CollectionUtils.isEmpty(children)) {
+            firstChildType = children.get(0).getNodeName();
+        }
+        return firstChildType;
+    }
+
+    public static int countChildren(Node node, List<String> elementsName) {
+        List<Node> children = getChildren(node, elementsName);
+        return children.size();
+    }
+
+    public static List<Node> getChildrenExcluding(Node node, List<String> elementsName) {
+        List<Node> children = new ArrayList<>();
+        NodeList nodeList = node.getChildNodes();
+        for (int i = 0; i < nodeList.getLength(); i++) {
+            node = nodeList.item(i);
+            if (node.getNodeType() == Node.ELEMENT_NODE
+                    && !elementsName.contains(node.getNodeName())) {
+                children.add(node);
+            }
+        }
+        return children;
+    }
+
+    public static List<Node> getChildren(Node node, List<String> elementsName) {
+        return getChildren(node, elementsName, false);
+    }
+
+    public static List<Node> getChildren(Node node, List<String> elementsName, boolean includeTextNodes) {
+        elementsName =
+                elementsName.stream().filter((elt) -> elt != null)
+                        .map((eltName) -> eltName.toLowerCase()).collect(Collectors.toList());
+        List<Node> children = new ArrayList<>();
+        NodeList nodeList = node.getChildNodes();
+        for (int i = 0; i < nodeList.getLength(); i++) {
+            Node child = nodeList.item(i);
+            if (child.getNodeType() == Node.ELEMENT_NODE
+                    && (elementsName.contains(child.getNodeName().toLowerCase()) || elementsName.isEmpty())
+                    || includeTextNodes && child.getNodeType() == Node.TEXT_NODE && !child.getNodeValue().trim().isEmpty()) {
+                children.add(child);
+            }
+        }
+        return children;
+    }
+
+    public static List<Node> getChildren(Node node, String elementName) {
+        return getChildren(node, Arrays.asList(elementName));
+    }
+
+    public static List<Node> getChildren(Node node) {
+        List<Node> children = new ArrayList<>();
+        NodeList nodeList = node.getChildNodes();
+        for (int i = 0; i < nodeList.getLength(); i++) {
+            node = nodeList.item(i);
+            if (node.getNodeType() == Node.ELEMENT_NODE) {
+                children.add(node);
+            }
+        }
+        return children;
+    }
+
+    public static List<Node> getDescendantsWithAttribute(Node node, String attribute) {
+        List<Node> descendants = new ArrayList<>();
+        List<Node> children = getChildren(node);
+        for (Node child : children) {
+            if (hasAttribute(child, attribute)) {
+                descendants.add(child);
+            }
+            descendants.addAll(getDescendantsWithAttribute(child, attribute));
+        }
+        return descendants;
+    }
+
+    public static List<Node> getDescendants(Node node, List<String> tagNames) {
+        List<Node> descendants = new ArrayList<>();
+        List<Node> children = getChildren(node);
+        for (Node child : children) {
+            if (tagNames.contains(child.getNodeName())) {
+                descendants.add(child);
+            }
+            descendants.addAll(getDescendants(child, tagNames));
+        }
+        return descendants;
+    }
+
+    public static boolean hasDescendantWithId(Node node, String id) {
+        if (getId(node).equals(id)) {
+            return true;
+        }
+        List<Node> children = getChildren(node);
+        for (Node child : children) {
+            if (hasDescendantWithId(child, id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean hasAscendantWithId(Node node, String id) {
+        if (getId(node).equals(id)) {
+            return true;
+        }
+        Node parent = node.getParentNode();
+        while (parent != null && (getId(parent) == null || !getId(parent).equals(id))) {
+            parent = parent.getParentNode();
+        }
+        return parent != null;
+    }
+
+    public static Node getFirstAscendant(Node node, List<String> tagNames) {
+        Node parent = node.getParentNode();
+        while (parent != null && !tagNames.contains(parent.getNodeName())) {
+            parent = parent.getParentNode();
+        }
+        return parent;
+    }
+
+    public static Node getFirstAncestorWithTagNames(Node node, List<String> tagNames) {
+        Node parent = node;
+        while (parent != null && !tagNames.contains(parent.getNodeName())) {
+            parent = parent.getParentNode();
+        }
+        return parent;
+    }
+
+    public static Node getFirstDescendant(Node node, List<String> tagNames) {
+        List<Node> children = getChildren(node);
+        for (Node child : children) {
+            if (tagNames.contains(child.getNodeName())) {
+                return child;
+            }
+            Node childDescendant = getFirstDescendant(child, tagNames);
+            if (childDescendant != null) {
+                return childDescendant;
+            }
+        }
+        return null;
+    }
+
+    public static boolean hasDescendantWithAttribute(Node node, String attrName) {
+        List<Node> children = getChildren(node);
+        for (Node child : children) {
+            if (hasAttribute(child, attrName) || hasDescendantWithAttribute(child, attrName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean hasAscendantWithAttribute(Node node, String attrName) {
+        Node parent = node;
+        while (parent != null) {
+            if (hasAttribute(parent, attrName)) {
+                return true;
+            }
+            parent = parent.getParentNode();
+        }
+        return false;
+    }
+
+    public static Node getAscendantWithAttributeExceptValue(Node node, String attrName, String value) {
+        Node parent = node;
+        while (parent != null) {
+            if (hasAttribute(parent, attrName) && hasAttributeValue(attrName, value, parent)) {
+                return null;
+            } else if (hasAttribute(parent, attrName)) {
+                return parent;
+            }
+            parent = parent.getParentNode();
+        }
+        return null;
+    }
+
+    public static boolean hasAscendantOfType(Node node, String type) {
+        Node parent = node;
+        while (parent != null) {
+            if (parent.getNodeType() == Node.ELEMENT_NODE && parent.getNodeName().equalsIgnoreCase(type)) {
+                return true;
+            }
+            parent = parent.getParentNode();
+        }
+        return false;
+    }
+
+    public static boolean checkFirstChildType(Node node, String type) {
+        List<Node> children = getChildren(node, type);
+        if (children != null && !children.isEmpty()) {
+            return true;
+        }
+        return false;
+    }
+
+    public static String getChildContent(Node node, String childTagName) {
+        String childContent = null;
+        Node child = getFirstChild(node, childTagName);
+        if (child != null) {
+            childContent = child.getTextContent();
+        }
+        return childContent;
+    }
+
+    public static String getParentTagName(Node node) {
+        String elementTagName = null;
+        Node parentNode = node.getParentNode();
+        if (parentNode != null) {
+            elementTagName = parentNode.getNodeName();
+        }
+        return elementTagName;
+    }
+
+    public static String getParentId(Node node) {
+        String id = "";
+        Node parentNode = node.getParentNode();
+        if (parentNode != null) {
+            id = getAttributeValue(parentNode, XMLID);
+        }
+        return id;
+    }
+
+    public static Node getParentWithTagName(Node node, String tagName) {
+        Node parentNode = node.getParentNode();
+        while (parentNode != null && !(parentNode.getNodeName().equalsIgnoreCase(tagName))) {
+            parentNode = parentNode.getParentNode();
+        }
+        return parentNode;
+    }
+
+    public static String getId(Node node) {
+        String id = getAttributeValue(node, XMLID);
+        if (id == null) {
+            id = getAttributeValue(node, ID);
+        }
+        return id;
+    }
+
+    public static Node setId(Node node, String id) {
+        return addAttribute(node, XMLID, id);
+    }
+
+    public static String getFirstAscendantId(Node node) {
+        Node parentNode = node.getParentNode();
+        while (parentNode != null) {
+            String parentId = getId(parentNode);
+            if (parentId != null) {
+                return parentId;
+            }
+            parentNode = parentNode.getParentNode();
+        }
+        return StringUtils.EMPTY;
+    }
+
+    public static String getPreviousSiblingId(Node node) {
+        Node previousSibling = node.getPreviousSibling();
+        while (previousSibling != null) {
+            String previousSiblingId = getId(previousSibling);
+            if (previousSiblingId != null) {
+                return previousSiblingId;
+            }
+            previousSibling = previousSibling.getPreviousSibling();
+        }
+        return StringUtils.EMPTY;
+    }
+
+    public static String getContentByTagName(Node node, String tagName) {
+        Node element = getFirstElementByName(node, tagName);
+        String content = null;
+        if (element != null) {
+            content = element.getTextContent();
+        }
+        return content;
+    }
+
+    public static Node createElementAsFirstChildOfNode(Node node, String elementName, String elementContent) {
+        Node newNode = createElement(node.getOwnerDocument(), elementName, elementContent);
+        newNode = addFirstChild(newNode, node);
+        return newNode;
+    }
+
+    public static Node createElementAsLastChildOfNode(Document document, Node node, String elementName, String elementContent) {
+        Node newNode = createElement(document, elementName, elementContent);
+        node.appendChild(newNode);
+        return newNode;
+    }
+
+    public static Element createElementWithAknNS(Document document, String elementName, String elementContent) {
+        Element element = document.createElementNS(NAMESPACE_AKN_URI, elementName);
+        element.setTextContent(elementContent);
+        return element;
+    }
+
+    public static Element createElement(Document document, String elementName, String elementContent) {
+        Element element = document.createElement(elementName);
+        element.setTextContent(elementContent);
+        return element;
+    }
+
+    public static Element createElement(Document document, String elementName, String attr, String attrValue, String elementContent) {
+        Element element = createElement(document, elementName, elementContent);
+        XercesUtils.addAttribute(element, attr, attrValue);
+        return element;
+    }
+
+    public static Element createElement(Document document, String elementName, String elementId, String content) {
+        Element element = document.createElement(elementName);
+
+        Attr attr = document.createAttribute(XMLID);
+        attr.setValue(elementId);
+        element.setAttributeNode(attr);
+
+        element.appendChild(document.createTextNode(content));
+        return element;
+    }
+
+    public static void updateXMLIDAttributeFullStructureNode(Node node) {
+        updateXMLIDAttribute(node);
+        List<Node> children = getChildren(node);
+        for (int i = 0; i < children.size(); i++) {
+            updateXMLIDAttributeFullStructureNode(children.get(i));
+        }
+    }
+
+    public static void updateXMLIDAttribute(Node node) {
+        String id = getId(node);
+        if(id != null) {
+            String newId = id;
+            addAttribute(node, XMLID, newId);
+        }
+    }
+
+    public static void insertOrUpdateAttributeValue(Node node, String attrName, String attrValue) {
+        addAttribute(node, attrName, attrValue);
+    }
+
+    public static void insertAttributeIfNotPresent(Node node, String attrName, String attrValue) {
+        String currentAttrValue = getAttributeValue(node, attrName);
+        if(currentAttrValue == null) {
+            addAttribute(node, attrName, attrValue);
+        }
+    }
+
+    /**
+     * If the Node is already in the Tree, appendChild() moves it from source to target. That's why we are using '0' index instead of 'i'
+     *
+     * @param source Node from where we want to copy the list of children
+     * @param target Node to which we want to bring the list of children
+     * @return target node
+     */
+    public static Node copyContent(Node source, Node target) {
+        NodeList nodeList = source.getChildNodes();
+        int length = nodeList.getLength();
+        for (int i = 0; i < length; i++) {
+            Node node = nodeList.item(0); //always the first child
+            target.appendChild(node);
+        }
+        return target;
+    }
+
+    public static Node renameNode(Document document, Node node, String tagName) {
+        return document.renameNode(node, node.getNamespaceURI(), tagName);
+    }
+
+    public static void insertOrUpdateAttributeValueRecursively(Node node, String attrName, String attrValue) {
+        insertOrUpdateAttributeValue(node, attrName, attrValue);
+        if(node.hasChildNodes()) {
+            for(Node child : getChildren(node)) {
+                insertOrUpdateAttributeValueRecursively(child, attrName, attrValue);
+            }
+        }
+    }
+
+    public static String removeXmlNSAttributes(String input) {
+        if(!StringUtils.isEmpty(input)) {
+            Document document = createXercesDocument(input.getBytes(UTF_8), true);
+            Node node = document.getFirstChild();
+            Map<String, String> attrMap = getAttributes(node);
+            attrMap.keySet().forEach(attrName -> {
+                if (attrName != null && attrName.startsWith("xmlns")) {
+                    removeAttribute(node, attrName);
+                }
+            });
+            return nodeToString(node);
+        }
+        return "";
+    }
+    public static Node getNodeContainingAttributeValue(Node node, String attrName, String attrValue) {
+        if (hasAttributeValue(attrName, attrValue, node)) {
+            return node;
+        } else if (node.hasChildNodes()) {
+            for (Node childNode : getChildren(node)) {
+                if (hasAttributeValue(attrName, attrValue, childNode)) {
+                    return childNode;
+                }
+            }
+        }
+        return null;
+    }
+    public static Node getChildContainingAttributeValue(Node node, String attrName, String attrValue) {
+        if (node.hasChildNodes()) {
+            for (Node childNode : getChildren(node)) {
+                if (hasAttributeValue(attrName, attrValue, childNode)) {
+                    return childNode;
+                }
+            }
+        }
+        return null;
+    }
+
+    public static boolean hasAttributeWithValue(Node node, String attrName, String attrVal) {
+        if (node != null) {
+            String attrValue = getAttributeValue(node, attrName);
+            if (!StringUtils.isEmpty(attrValue) && attrValue.contains(attrVal)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean hasAttribute(Node node, String attrName) {
+        if (node != null) {
+            String attrValue = getAttributeValue(node, attrName);
+            if (!StringUtils.isEmpty(attrValue)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasChildContainsAttributeValue(Node node, String attrName, String attrValue) {
+        NodeList children = node.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            if(hasAttributeWithValue(children.item(i), attrName, attrValue)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean hasNodeContainingAttributeValue(NodeList bodyNodes, String attrName, String attrValue) {
+        for (int i=0; i<bodyNodes.getLength(); i++) {
+            List<Node> children = XercesUtils.getChildren(bodyNodes.item(i));
+            for (Node childNode : children) {
+                if (hasAttributeValue(attrName, attrValue, childNode)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasAttributeValue(String attrName, String attrValue, Node childNode) {
+        String attributeValue;
+        attributeValue = getAttributeValue(childNode, attrName);
+        return (attributeValue != null && attributeValue.equalsIgnoreCase(attrValue));
+    }
+
+    public static boolean is(Node node, String tagName) {
+        if (node != null && node.getNodeType() == Node.ELEMENT_NODE) {
+            return node.getNodeName().equalsIgnoreCase(tagName);
+        }
+        return false;
+    }
+
+    public static boolean is(Node node, List<String> tagNames) {
+        if (node != null && node.getNodeType() == Node.ELEMENT_NODE) {
+            return tagNames.contains(node.getNodeName().toLowerCase());
+        }
+        return false;
+    }
+
+    static class XPathSanitizer {
+
+        // Define a pattern for allowed characters in
+        // The following provided is not compiling but gives an hint
+        //private static final Pattern VALID_XPATH_PATTERN = Pattern.compile("\"^(/|(\\.\\./)|(\\./)|\\.\\.//)?([a-zA-Z_][a-zA-Z0-9_\\-]*|\\\\*)(/([a-zA-Z_][a-zA-Z0-9_\\-]*|\\\\*))*((\\\\[@?[a-zA-Z_][a-zA-Z0-9_\\-]*\\\\s*(=|!=|<|>|<=|>=|\\\\s*contains\\\\(|\\\\s*starts-with\\\\()\\\\s*('[^']*'|\\\"[^\\\"]*\\\")\\\\s*\\\\])|\\\\s*::\\\\s*[a-zA-Z_][a-zA-Z0-9_\\-]*\\\\s*)*)*$\"");
+
+        //TODO The current pattern is mundane and needs to be replaced by a more restrictive one since any string is accpted
+        private static String XPATH_PATTERN_STRING = "^(/|(\\.\\./)|(\\./)|\\.\\.//)?.*";
+        private static final Pattern VALID_XPATH_PATTERN = Pattern.compile(XPATH_PATTERN_STRING);
+
+        public static String sanitizeXPath(String xPath) throws IllegalArgumentException {
+            if (xPath == null) {
+                throw new IllegalArgumentException("XPath cannot be null");
+            }
+
+            // Validate against the allowed pattern
+            if (!VALID_XPATH_PATTERN.matcher(xPath).matches()) {
+                throw new IllegalArgumentException("XPath contains invalid characters "+xPath);
+            }
+
+            return xPath;
+        }
+
+    }
+
+    public static String removeXmlDefinition(String xmlFragment) {
+        return (xmlFragment != null ? xmlFragment.replaceAll(XML_DEFINITION_REGEX,"") : "");
+    }
+}

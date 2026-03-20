@@ -19,6 +19,7 @@ import eu.europa.ec.leos.domain.repository.LeosCategoryClass;
 import eu.europa.ec.leos.domain.repository.LeosExportStatus;
 import eu.europa.ec.leos.domain.repository.common.VersionType;
 import eu.europa.ec.leos.model.action.VersionVO;
+import eu.europa.ec.leos.model.document.DocInfo;
 import eu.europa.ec.leos.services.api.DocumentApiService;
 import eu.europa.ec.leos.services.api.GenericDocumentApiService;
 import eu.europa.ec.leos.services.dto.request.DoubleCompareRequest;
@@ -48,6 +49,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import static eu.europa.ec.leos.services.support.XmlHelper.encodeParam;
@@ -359,6 +361,22 @@ public class DocumentController {
             return new ResponseEntity<>(versionVO, HttpStatus.OK);
         } catch (Exception e) {
             LOG.error("Error occurred while getting document version: " + version, e);
+            return new ResponseEntity<>(e.getCause().getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @GetMapping(value = "/document-xml/{documentType}/{documentRef}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<Object> getDocumentXml(@PathVariable("documentType") String documentType,
+                                                     @PathVariable("documentRef") String documentRef) {
+        try {
+            documentType = encodeParam(documentType);
+            documentRef = encodeParam(documentRef);
+            final LeosCategoryClass documentCategory = LeosCategoryClass.caseInsensitiveValueOf(documentType);
+            byte[] xml = genericDocumentApiService.getDocumentXml(documentCategory, documentRef);
+            return new ResponseEntity<>(new DocInfo(new String(xml, StandardCharsets.UTF_8), documentRef), HttpStatus.OK);
+        } catch (Exception e) {
+            LOG.error("Error occurred while getting document xml: " + documentRef, e);
             return new ResponseEntity<>(e.getCause().getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }

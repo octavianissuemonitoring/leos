@@ -1,0 +1,18 @@
+<div style="margin-right: 1em; margin-top: 5px;">
+    <div class="eui-u-flex eui-u-flex-justify-content-between eui-u-mb-s">
+        <div class="eui-u-flex">
+            <eui-icon-svg icon="chart-bar:regular" size="m"></eui-icon-svg>
+            <div class="eui-u-f-size-s eui-u-f-bold">{{'classified' | translate}}</div>
+        </div>
+        <div class="eui-u-ml-auto">{{claClassificationsText()}}</div>
+    </div>
+    <eui-progress-bar [progress]="claClassifications()" euiSizeS></eui-progress-bar>
+    <div class="eui-u-flex eui-u-flex-justify-content-between eui-u-mb-s">
+        <div class="eui-u-flex">
+            <eui-icon-svg icon="check:regular" size="m"></eui-icon-svg>
+            <div class="eui-u-f-size-s eui-u-f-bold">{{'validated' | translate}}</div>
+        </div>
+        <div class="eui-u-ml-auto">{{validatedClassificationsText()}}</div>
+    </div>
+    <eui-progress-bar [progress]="validatedClassifications()" euiSizeS></eui-progress-bar>
+</div>

@@ -13,11 +13,11 @@ import java.util.List;
 public interface AIService {
     List<String> getCategories();
 
-    void prepareAnalysis(final byte[] billContent, final String billRef, final Document billDocument);
+    void prepareAnalysis(final String billContent, final String billRef);
 
     Pair<AnalysisStatus, LinkedHashMap<String, String>> getAnalysisStatus(final String billRef, final String metadataAI);
 
-    void startClassification(final String billRef, final Document billDocument);
+    void startClassification(final String billRef, final String billDocument);
 
     ClassificationResponse getClassifications(final String billRef);
 

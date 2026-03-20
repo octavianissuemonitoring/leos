@@ -1,0 +1,10 @@
+<div class="classification-form-actions">
+    <app-save-classification-btn class="publish-classification-btn"
+                                 (save)="save()" (edit)="edit()"
+    ></app-save-classification-btn>
+</div>
+@if (isSaving) {
+    <div class="classification-actions">
+        Saving...
+    </div>
+}

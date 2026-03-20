@@ -1,0 +1,20 @@
+<div style="display: block; width: 100%">
+    <div class="classification-header__ref">
+        <span>
+            <span [title]="classificationRef()"
+                  target="_blank"
+                  style="pointer-events: none;cursor: default;"
+            >{{this.classificationRef()}}</span>
+        </span>
+    </div>
+    <!-- Timestamp -->
+    <div class="classification-header__timestamp">
+        @if (this.classification.updated_at !== undefined) {
+            <app-timestamp
+                [className]="'classification-header__timestamp'"
+                [timestamp]="this.classification.updated_at"
+                style="pointer-events: none;cursor: default;"
+            ></app-timestamp>
+        }
+    </div>
+</div>

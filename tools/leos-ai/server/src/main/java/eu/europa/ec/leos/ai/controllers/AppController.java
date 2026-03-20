@@ -46,10 +46,8 @@ import java.util.Objects;
 import static eu.europa.ec.leos.ai.services.AIServiceImpl.encodeParam;
 
 @Controller
-@RequestMapping("/")
+@RequestMapping("/api/")
 public class AppController {
-    @Value("${leos-ai.client.basePath}")
-    private String defaultBasePath;
 
     private static final Logger LOG = LoggerFactory.getLogger(AppController.class);
 
@@ -65,7 +63,7 @@ public class AppController {
     public ResponseEntity<Object> prepareAnalysis(@PathVariable String billRef, @RequestBody PrepareAnalysisRequest prepareAnalysisRequest) {
         try {
             billRef = encodeParam(billRef);
-            aiService.prepareAnalysis(prepareAnalysisRequest.getBillContent(), billRef, prepareAnalysisRequest.getBillDocument());
+            aiService.prepareAnalysis(prepareAnalysisRequest.getBillDocument(), billRef);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (Exception e) {
             LOG.error("Error occurred while preparing analysis - " + e.getMessage());
@@ -78,7 +76,7 @@ public class AppController {
     public ResponseEntity<Object> getClassifications(@PathVariable String billRef) {
         try {
             billRef = encodeParam(billRef);
-            return new ResponseEntity<>(aiService.getClassifications(billRef), HttpStatus.OK);
+            return new ResponseEntity<>(aiService.getClassifications(billRef).getResults(), HttpStatus.OK);
         } catch (Exception e) {
             LOG.error("Error occurred while getting classifications - " + e.getMessage());
             return new ResponseEntity<>("Error occurred while getting classifications: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
@@ -87,7 +85,7 @@ public class AppController {
 
     @RequestMapping(value = "/startClassification/{billRef}", method = RequestMethod.PUT)
     @ResponseBody
-    public ResponseEntity<Object> startClassification(@PathVariable String billRef, @RequestBody Document billDocument) {
+    public ResponseEntity<Object> startClassification(@PathVariable String billRef, @RequestBody String billDocument) {
         try {
             billRef = encodeParam(billRef);
             aiService.startClassification(billRef, billDocument);
@@ -154,27 +152,5 @@ public class AppController {
     @ResponseBody
     public String test() {
         return "Test RESTful service";
-    }
-
-    @RequestMapping(value = "/app.html", method = RequestMethod.GET)
-    @ResponseBody
-    public ModelAndView getAppHtml(final HttpServletRequest request, final HttpServletResponse response) {
-        String basePath = request.getParameter("basePath");
-        if (!StringUtils.hasLength(basePath)) {
-            basePath = defaultBasePath;
-        }
-        if (!basePath.startsWith("/")) {
-            basePath = "/" + basePath;
-        }
-        if (!basePath.endsWith("/")) {
-            basePath =  basePath + "/";
-        }
-
-        final ModelAndView modelAndView = new ModelAndView("app");
-        final ModelMap model = new ModelMap();
-        model.addAttribute("basePath", basePath);
-        model.addAttribute("version", String.valueOf(Instant.now().toEpochMilli()));
-        modelAndView.addAllObjects(model);
-        return modelAndView;
     }
 }

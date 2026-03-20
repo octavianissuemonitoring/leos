@@ -1,0 +1,15 @@
+<ul class="classifications-list">
+    <li class="classifications-list__spacer"></li>
+    @for (classification of this.visibleClassifications; track classification) {
+        <li>
+            <div [id]="classification.id"
+                 class="classifications-list__card">
+                <app-classification
+                    [classification]="classification" [categories]="categories" [index]="getIndex(classification)">
+                </app-classification>
+            </div>
+        </li>
+    }
+    <li class="classifications-list__spacer">
+    </li>
+</ul>

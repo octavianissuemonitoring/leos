@@ -1,0 +1,17 @@
+{
+    "page.home.title": "Welcome to eUI!",
+    "app.search.button": "Search",
+    "classify-text": "Classify Text With AI",
+    "data": "Data",
+    "data_flow": "Data Flows",
+    "digital_public_service": "Data Public Service",
+    "digital_solution": "Digital Solution",
+    "process_automation": "Process Automation",
+    "add_category": "Add Category...",
+    "categories": "Categories",
+    "validate": "Validate",
+    "provision": "Provision",
+    "validated": "Validated classifications",
+    "classified": "Provisions classified as relevant for Digital Dimensions",
+    "edit": "Edit"
+}

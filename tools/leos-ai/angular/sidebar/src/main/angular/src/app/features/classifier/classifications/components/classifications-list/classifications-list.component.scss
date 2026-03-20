@@ -1,0 +1,36 @@
+@import '../../../../../shared/styles/variables.scss';
+
+li {
+    display: block;
+}
+
+.classifications-list {
+    margin-left: -3.1em;
+    margin-right: 1em;
+}
+
+.classifications_list__card {
+    border-radius: 2px;
+    cursor: pointer;
+    background-color: $white;
+}
+
+.classifications_list__card--theme-clean {
+    box-shadow: none;
+
+    &:hover {
+        box-shadow: none;
+    }
+}
+
+.classifications_list__spacer {
+    margin: 0;
+}
+
+.classifications_list__separator--theme-clean {
+    border: 0;
+    border-top: 1px solid #E1E1E1;
+    margin: -8px 15px 10px 15px;
+}
+
+
