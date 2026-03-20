@@ -15,8 +15,6 @@ public interface CustomTemplateService {
 
     void publishTemplate(String legFileId, String templateName, List<String> dgCodes) throws PendingTranslationException;
 
-    void cleanPendingTranslations(String legFileId) throws Exception;
-
     CustomTemplateInfoResponse getTemplateInfo(String packageId);
 
     void updateTemplate(String packageId,String templateName, List<String> dgCodes);

@@ -48,6 +48,8 @@ import java.util.*;
 
 import eu.europa.ec.leos.services.api.exception.PendingTranslationException;
 
+import static eu.europa.ec.leos.services.support.XercesUtils.createXercesDocument;
+import static eu.europa.ec.leos.services.support.XercesUtils.hasDescendantWithAttribute;
 import static eu.europa.ec.leos.services.support.XmlHelper.*;
 
 @Service
@@ -187,42 +189,26 @@ class CustomTemplateServiceImpl implements CustomTemplateService {
         return new CustomTemplateInfoResponse(templateName, templateVisibility);
     }
 
-    @Override
-    public void cleanPendingTranslations(String legFileId) throws Exception {
-        findPendingTranslationsInLinkedPackages(legFileId, true);
-    }
-
     private void validateNoPendingTranslations(String legFileId) throws PendingTranslationException {
-        findPendingTranslationsInLinkedPackages(legFileId, false);
-    }
-    
-    private void findPendingTranslationsInLinkedPackages(String legFileId, boolean clean) throws PendingTranslationException {
         LeosPackage mainPackage = packageService.findPackageByLegFileId(legFileId);
         if (mainPackage == null) {
             throw new IllegalArgumentException("Package not found for leg file: " + legFileId);
         }
 
-        List<LinkedPackage> linkedPackages = packageService.findLinkedPackagesByPackageId(mainPackage.getId());
-        for (LinkedPackage linkedPackage : linkedPackages) {
-            findPendingTranslationsInPackage(linkedPackage.getLinkedPackageId(), clean);
+        List<String> pendingLanguages = packageService.findLinkedPackagesByPackageId(mainPackage.getId()).stream()
+                .map(lp -> findPendingTranslationsInPackage(lp.getLinkedPackageId()))
+                .flatMap(Optional::stream).toList();
+
+        if (!pendingLanguages.isEmpty()) {
+            throw new PendingTranslationException(String.join(", ", pendingLanguages));
         }
     }
-    
-    private void findPendingTranslationsInPackage(String packageId, boolean clean) throws PendingTranslationException {
-        List<XmlDocument> xmlDocuments = packageService.findDocumentsByPackageId(packageId, XmlDocument.class, false, true);
-        for (XmlDocument xmlDocument : xmlDocuments) {
-            byte[] cleanedContent = xmlContentProcessor.findAndCleanPendingTranslations(xmlDocument, clean);
-            if (cleanedContent != null) {
-                LOG.info("Cleaning pending translations in document: {}", xmlDocument.getName());
-                leosRepository.updateDocument(
-                    xmlDocument.getId(),
-                    cleanedContent,
-                    VersionType.TECHNICAL,
-                    "Cleaned pending translations",
-                    XmlDocument.class
-                );
-            }
-        }
+
+    private Optional<String> findPendingTranslationsInPackage(String packageId) {
+        return packageService.findDocumentsByPackageId(packageId, XmlDocument.class, false, true).stream()
+                .filter(doc -> hasDescendantWithAttribute(createXercesDocument(doc), LEOS_UPDATE_TRANSLATION))
+                .map(doc -> doc.getMetadata().get().getLanguage())
+                .findFirst();
     }
 
     public void alignDocumentsFromBaseVersion(List<? extends XmlDocument> sourceXmlDocs, List<? extends XmlDocument> targetXmlDocs, DocumentVO documentToAlignWith, String ref) {
