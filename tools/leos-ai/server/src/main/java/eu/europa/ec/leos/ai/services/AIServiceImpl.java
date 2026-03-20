@@ -87,6 +87,9 @@ public class AIServiceImpl implements AIService {
     @Value("${leos.ai.client.secret}")
     private String aiClientSecret;
 
+    @Value("${leos.ai.auth}")
+    private boolean aiAuth;
+
     @Autowired
     private RestOperations restTemplate;
     @Autowired
@@ -695,9 +698,11 @@ public class AIServiceImpl implements AIService {
 
     private HttpHeaders getDefaultHttpHeaders() {
         HttpHeaders headers = new HttpHeaders();
-        this.getToken();
-        String token  = encodeParam(this.token);
-        headers.set("Authorization", "Bearer " + token);
+        if (aiAuth) {
+            this.getToken();
+            String token  = encodeParam(this.token);
+            headers.set("Authorization", "Bearer " + token);
+        }
         headers.set("Accept", "application/json");
         return headers;
     }
