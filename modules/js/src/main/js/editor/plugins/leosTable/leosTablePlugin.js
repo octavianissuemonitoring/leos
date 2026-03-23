@@ -453,13 +453,17 @@ define(function leosTablePluginModule(require) {
         }
     }
 
+    /**
+     * Handle Tab key inside a table cell: navigate to the next cell
+     */
     function _onTabKey(context) {
         let target = context.selection.getStartElement()
             .getAscendant((e) => e.is?.('td') || e.is?.('th'), true);
-        if (target) {
+        if (target) { // Tab was pressed inside a table cell
+            context.event.cancel();
             let nextCell
-                =  target.getNext((e) => e.is?.('td') || e.is?.('th'))
-                ?? target.getParent(e => e.is?.('tr'))
+                =  target.getNext((e) => e.is?.('td') || e.is?.('th'))  // Select the next cell
+                ?? target.getParent(e => e.is?.('tr'))          // Or the first cell from the next row
                     ?.getNext(e => e.is?.('tr'))
                     ?.getChildren((e) => e.is?.('td') || e.is?.('th'))
                     ?.getItem(0)
@@ -469,17 +473,21 @@ define(function leosTablePluginModule(require) {
                 range.select();
             }
         }
-        context.event.cancel();
+
     }
 
+    /**
+     * Handle Shift+Tab key inside a table cell: navigate to the previous cell
+     */
     function _onShiftTabKey(context) {
         let target = context.selection.getStartElement()
             .getAscendant((e) => e.is?.('td') || e.is?.('th'), true);
-        if (target) {
+        if (target) { // Shift+Tab was pressed inside a table cell
+            context.event.cancel();
             let childrenCells;
             let previousCell
-                =  target.getPrevious((e) => e.is?.('td') || e.is?.('th'))
-                ?? (childrenCells = target.getParent(e => e.is?.('tr'))
+                =  target.getPrevious((e) => e.is?.('td') || e.is?.('th'))      // Select the previous cell
+                ?? (childrenCells = target.getParent(e => e.is?.('tr')) // Or the last cell from the previous row
                     ?.getPrevious(e => e.is?.('tr'))
                     ?.getChildren((e) => e.is?.('td') || e.is?.('th')))
                     ?.getItem(childrenCells.count() - 1)
@@ -489,7 +497,6 @@ define(function leosTablePluginModule(require) {
                 range.select();
             }
         }
-        context.event.cancel();
     }
 
     /*
