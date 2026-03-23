@@ -1519,6 +1519,7 @@ public abstract class ApiServiceImpl implements ApiService {
             createMajorVersions(proposalRef, correctedMilestone, versionComment, collectionContextProvider.get());
             LegDocument legDocument = milestoneService.createMilestone(proposalId, correctedMilestone);
             alignLinguisticVersionsForCustomTemplateMainLanguage(previousLegDocument, legDocument, packageId);
+            return legDocument;
         }
         return null;
     }

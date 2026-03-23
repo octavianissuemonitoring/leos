@@ -307,7 +307,10 @@ export class ProposalMilestonePublishToCatalogDialogComponent implements OnInit,
       this.dialogService.openDialog({
         title: this.translateService.instant('page.collection.milestones.publish-to-catalog.linguistic-versions.title'),
         content: this.translateService.instant('page.collection.milestones.publish-to-catalog.linguistic-versions.message'),
-        accept: () => { this.publishTemplateToDgCatalog() }
+        accept: () => {
+          this.publishTemplateToDgCatalog();
+          this.sendMilestonePublishToDgTemplateCatalog.closeDialog();
+        }
       });
     } else {
       this.publishTemplateToDgCatalog();
