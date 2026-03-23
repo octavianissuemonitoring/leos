@@ -161,7 +161,7 @@ export class AiAnnotationsComponent
       script.className = 'js-leos-ai-config';
     }
 
-    let aiUrl = new URL(this.conf.aiClientUrl);
+    let aiUrl = new URL(this.conf.aiHost);
     let webSocketUrl = this.conf.aiHost.replace('https','wss').replace('http','ws')+"/ws";
     let innerHtmlJson = {
       "sidebarContainer": "aiContainer",
