@@ -118,7 +118,7 @@ public class XmlNodeProcessorImpl implements XmlNodeProcessor {
                 XercesUtils.deleteElementsByXPath(parentNode, parentXPath);
             } else if (node != null) {
                 // Update existing node
-                if(isGivenNodeContaningTrackChangeTags(node, value)){
+                if(isGivenNodeContaningTrackChangeTags(node, value) || isGivenNodeKeyDocPurpose(key)){
                     String newValue = XercesUtils.generateNewIds(value);
                     XercesUtils.addContentToNode(node, newValue);
                 } else {
@@ -132,6 +132,10 @@ public class XmlNodeProcessorImpl implements XmlNodeProcessor {
         }
         LOG.trace("Values set in xml ({} milliseconds)", stopwatch.elapsed(TimeUnit.MILLISECONDS));
         return XercesUtils.nodeToByteArray(document, false);
+    }
+
+    private static boolean isGivenNodeKeyDocPurpose(String key) {
+        return "docPurposeMeta".equalsIgnoreCase(key) || "docPurposeCover".equalsIgnoreCase(key);
     }
 
     private static boolean isGivenNodeContaningTrackChangeTags(Node node, String value) {
