@@ -13,7 +13,8 @@ class euiDialogBoxPage {
         input: () => cy.get('input.eui-input-text'),
         exampleBox: () => cy.get('div.example-box'),
         exampleBoxNgContent: () => this.elements.exampleBox().find('div'),
-        dialogTitle :()=>this.elements.dialogBox().find('div')
+        dialogTitle :()=>this.elements.dialogBox().find('div'),
+        dialogFooterPrimaryButton: () => cy.get('eui-dialog-footer button.eui-button--primary'),
     }
     
     clickDangerButton(){
@@ -50,6 +51,10 @@ class euiDialogBoxPage {
     clickArchiveBtn(){
         this.elements.acceptBtn().click();
         cy.wait(2000);
+    }
+
+    addTextInTemplateNameInAddToCatalogdialog(TemplateName,) {
+        this.elements.input().type('{insert}' +TemplateName);
     }
 }
 export default new euiDialogBoxPage();

@@ -95,6 +95,12 @@ Then('contains message {string} in dialog box', function (message) {
     euiDialogBoxPage.elements.dialogBox().should('include.text', message);
 });
 
+Then('publish to catalog button is disabled in add to catalog window', function () {
+    euiDialogBoxPage.elements.dialogFooterPrimaryButton().should('be.disabled')});
+
+When ('add {string} in template name textBox', function (templateName) {
+    euiDialogBoxPage.addTextInTemplateNameInAddToCatalogdialog(templateName);
+});
 
 
 
