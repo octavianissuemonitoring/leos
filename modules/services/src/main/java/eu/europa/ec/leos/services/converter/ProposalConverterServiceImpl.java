@@ -29,6 +29,7 @@ import eu.europa.ec.leos.services.processor.node.XmlNodeProcessor;
 import eu.europa.ec.leos.services.store.TemplateService;
 import eu.europa.ec.leos.services.support.XPathCatalog;
 import eu.europa.ec.leos.vo.catalog.CatalogItem;
+import org.apache.commons.text.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -205,7 +206,7 @@ public abstract class ProposalConverterServiceImpl implements ProposalConverterS
                 String docType = templateService.getDocTypeFromCatalog(templatesCatalog, metadataVOMap.get(DOC_TEMPLATE));
 
                 metadata.setDocVersion(metadataVOMap.get(DOC_VERSION));
-                metadata.setDocPurpose(metadataVOMap.get(DOC_PURPOSE_META));
+                metadata.setDocPurpose(StringEscapeUtils.escapeXml11(metadataVOMap.get(DOC_PURPOSE_META)));
                 metadata.setDocStage(metadataVOMap.get(DOC_STAGE_META));
                 metadata.setDocType(docType);
                 metadata.setLanguage(metadataVOMap.get(DOC_LANGUAGE));
