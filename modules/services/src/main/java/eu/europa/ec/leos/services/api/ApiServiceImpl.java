@@ -116,6 +116,7 @@ import eu.europa.ec.leos.vo.response.FavouritePackageResponse;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.Validate;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.text.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -475,9 +476,9 @@ public abstract class ApiServiceImpl implements ApiService {
             Proposal proposal = proposalService.findProposalByRef(proposalRef);
             context.useProposal(proposal);
             if (docPurpose != null) {
-                context.usePurpose(docPurpose);
+                context.usePurpose(StringEscapeUtils.escapeXml11(docPurpose));
             } else {
-                context.usePurpose(proposal.getMetadata().get().getPurpose());
+                context.usePurpose(StringEscapeUtils.escapeXml11(proposal.getMetadata().get().getPurpose()));
             }
             if (eeaRelevance != null) {
                 context.useEeaRelevance(eeaRelevance);
