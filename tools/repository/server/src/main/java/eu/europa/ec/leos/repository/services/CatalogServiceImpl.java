@@ -723,7 +723,6 @@ public class CatalogServiceImpl implements CatalogService {
                 templateEl.setAttribute("original-dg", originalDg);
                 if (isTranslated) {
                     templateEl.setAttribute("hidden", "true");
-                    updateLangKeysOnOriginalTemplate(existingCatalogDoc, templateKey, mainLanguagePackageId, templateEl.getAttribute("key"));
                 }
 
                 // Add custom-id to all child items
@@ -741,19 +740,6 @@ public class CatalogServiceImpl implements CatalogService {
             return documentToString(existingCatalogDoc);
         } catch (Exception e) {
             throw new CatalogException(CatalogException.CatalogExceptionCode.ERROR_WHILE_CREATING, e.getMessage());
-        }
-    }
-
-    private void updateLangKeysOnOriginalTemplate(org.w3c.dom.Document catalogDoc, String templateKey, String mainLanguagePackageId, String translatedKey) {
-        String mainLanguageKey = templateKey + CUSTOM_TEMPLATE_SEPARATOR + mainLanguagePackageId;
-        Element mainLanguageTemplate = findTemplateByKey(catalogDoc, mainLanguageKey);
-        if (mainLanguageTemplate != null) {
-            String langKeys = mainLanguageTemplate.getAttribute("langKeys");
-            if (StringUtils.isBlank(langKeys)) {
-                mainLanguageTemplate.setAttribute("langKeys", translatedKey);
-            } else {
-                mainLanguageTemplate.setAttribute("langKeys", langKeys + ";" + translatedKey);
-            }
         }
     }
 
