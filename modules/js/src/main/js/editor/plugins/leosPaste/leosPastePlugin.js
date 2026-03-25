@@ -29,37 +29,108 @@ define(function leosPastePluginModule(require) {
         init: function init(editor) {
 
             editor.on('paste', function (evt) {
-                // Parse the HTML string to pseudo-DOM structure.
-                var dataValue = evt.data.dataValue.replaceAll(/\sid=".*?"/g, '')
-                    .replaceAll(/\sdata-akn-mp-id=".*?"/g, '')
-                    .replaceAll(/<em /g, '<i ')
-                    .replaceAll(/<em>/g, '<i>')
-                    .replaceAll(/<\/em>/g, '<\/i>')
-                    .replaceAll(/<strong/g, '<b')
-                    .replaceAll(/strong>/g, 'b>')
-                    .replace(/&amp;nbsp;/g, ' ')// process non breaking spaces
-                    .replace(/&nbsp;/g, ' ')
-                    .replace(/&#xa0;/g, ' ')
-                    .replace(/&amp;#xa0;/g, ' ')
-                    .replace(/\u00A0/g, ' ')
-                    .replace(/&#160;/g, ' ');
+                var dataValue = evt.data.dataValue;
+                if((dataValue.startsWith('<img') || dataValue.startsWith('<table'))) {
+                    if(dataValue.startsWith('<table')) {
+                        evt.data.dataValue = cleanWordTable(dataValue);
+                    }
+                } else {
 
-                dataValue = _stripHtmlSecurely(dataValue);
-                var fragment = CKEDITOR.htmlParser.fragment.fromHtml(dataValue);
-                fragment.forEach( function( node ) {//saving editor to reuse later
-                    node.editor = editor;
-                });
+                    // Parse the HTML string to pseudo-DOM structure.
+                    dataValue = dataValue.replaceAll(/\sid=".*?"/g, '')
+                        .replaceAll(/\sdata-akn-mp-id=".*?"/g, '')
+                        .replaceAll(/<em /g, '<i ')
+                        .replaceAll(/<em>/g, '<i>')
+                        .replaceAll(/<\/em>/g, '<\/i>')
+                        .replaceAll(/<strong/g, '<b')
+                        .replaceAll(/strong>/g, 'b>')
+                        .replace(/&amp;nbsp;/g, ' ')// process non breaking spaces
+                        .replace(/&nbsp;/g, ' ')
+                        .replace(/&#xa0;/g, ' ')
+                        .replace(/&amp;#xa0;/g, ' ')
+                        .replace(/\u00A0/g, ' ')
+                        .replace(/&#160;/g, ' ');
 
-                //Process the structure
-                _processPaste(editor, fragment, evt.data.type);
+                    dataValue = _stripHtmlSecurely(dataValue);
+                    var fragment = CKEDITOR.htmlParser.fragment.fromHtml(dataValue);
+                    fragment.forEach(function (node) {//saving editor to reuse later
+                        node.editor = editor;
+                    });
 
-                //Write back the object structure in dataValue
-                var writer = new CKEDITOR.htmlParser.basicWriter();
-                fragment.writeHtml(writer);
-                evt.data.dataValue = writer.getHtml(false);
+                    //Process the structure
+                    _processPaste(editor, fragment, evt.data.type);
+
+                    //Write back the object structure in dataValue
+                    var writer = new CKEDITOR.htmlParser.basicWriter();
+                    fragment.writeHtml(writer);
+                    evt.data.dataValue = writer.getHtml(false);
+                }
             }, 7);
         }
     };
+
+    function cleanWordTable(htmlString) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(htmlString, 'text/html');
+        const table = doc.querySelector('table');
+
+        if (!table) return '';
+
+        // 1. Remove tbody but preserve the rows (tr)
+        const tbody = table.querySelector('tbody');
+        if (tbody) {
+            while (tbody.firstChild) {
+                // Move rows from tbody to table level
+                table.insertBefore(tbody.firstChild, tbody);
+            }
+            tbody.remove();
+        }
+
+        // 2. Process all Rows
+        const rows = table.querySelectorAll('tr');
+        rows.forEach(row => {
+            // Strip all attributes (class, style, aria-rowindex, etc.)
+            while (row.attributes.length > 0) {
+                row.removeAttribute(row.attributes[0].name);
+            }
+
+            // 3. Process all Cells
+            const cells = row.querySelectorAll('td');
+            cells.forEach(cell => {
+                // Capture only the visible text, ignoring nested divs/spans
+                const cleanText = cell.textContent.trim();
+
+                // Strip all attributes from the td
+                while (cell.attributes.length > 0) {
+                    cell.removeAttribute(cell.attributes[0].name);
+                }
+
+                // Replace messy innerHTML with a clean <p> tag
+                if (cleanText) {
+                    cell.innerHTML = `<p>${cleanText}</p>`;
+                } else {
+                    // Handle empty cells with a non-breaking space to maintain layout
+                    cell.innerHTML = '<p>&nbsp;</p>';
+                }
+            });
+        });
+
+        // 4. Strip all table-level attributes
+        while (table.attributes.length > 0) {
+            table.removeAttribute(table.attributes[0].name);
+        }
+
+        // Optional: Add a standard border for the editor view
+        table.setAttribute('border', '1');
+        table.setAttribute('style', 'border-collapse: collapse; width: 100%;');
+
+        return table.outerHTML;
+    }
+
+// Usage:
+    const rawHtml = `... your table string ...`;
+    const cleanHtml = cleanWordTable(rawHtml);
+    console.log(cleanHtml);
 
     var numberingRegex = new RegExp(/^\s*[([{]?.{1,3}(\..{1,2})*[.)\]}]?\s*$/);
     var htmlFilter = new CKEDITOR.htmlParser.filter({

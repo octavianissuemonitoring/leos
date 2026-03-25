@@ -1388,10 +1388,12 @@
 	}
 
 	function filterContent( editor, data, filter ) {
-		var fragment = CKEDITOR.htmlParser.fragment.fromHtml( data ),
+		var fragment = CKEDITOR.htmlParser.fragment.fromHtml( data.trim() ),
 			writer = new CKEDITOR.htmlParser.basicWriter();
 
-		filter.applyTo( fragment, true, false, editor.activeEnterMode );
+		if(!(fragment.children[0].name === 'table' || fragment.children[0].name === 'img')) {
+			filter.applyTo( fragment, true, false, editor.activeEnterMode );
+		}
 		fragment.writeHtml( writer );
 
 		return writer.getHtml();
