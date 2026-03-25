@@ -28,10 +28,49 @@
             <scope>provided</scope>
         </dependency>
     </dependencies>
+    <profiles>
+        <profile>
+            <id>env-default</id>
+            <activation>
+                <property>
+                    <name>!env</name>
+                </property>
+            </activation>
+            <properties>
+                <leos.build.env>local</leos.build.env>
+                <leos.build.path>/leos-ai</leos.build.path>
+            </properties>
+        </profile>
+        <profile>
+            <id>env</id>
+            <activation>
+                <property>
+                    <name>env</name>
+                    <value>!ftr</value>
+                </property>
+            </activation>
+            <properties>
+                <leos.build.env>${env}</leos.build.env>
+                <leos.build.path>/leos-ai</leos.build.path>
+            </properties>
+        </profile>
+        <profile>
+            <id>env-ftr</id>
+            <activation>
+                <property>
+                    <name>env</name>
+                    <value>ftr</value>
+                </property>
+            </activation>
+            <properties>
+                <leos.build.env>${env}</leos.build.env>
+                <leos.build.path>/feature-leos-ai</leos.build.path>
+            </properties>
+        </profile>
+    </profiles>
 
-  <build>
+    <build>
     <plugins>
-      <!-- Plugin pour nettoyer les dossiers -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-clean-plugin</artifactId>
@@ -95,7 +134,7 @@
                   <arguments>
                     <argument>build-dev</argument>
                     <argument>--base-href</argument>
-                    <argument>/feature-leos-ai/sidebar/</argument>
+                    <argument>${leos.build.path}/sidebar/</argument>
                   </arguments>
                 </configuration>
           </execution>
