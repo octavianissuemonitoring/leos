@@ -134,7 +134,7 @@
                   <arguments>
                     <argument>build-dev</argument>
                     <argument>--base-href</argument>
-                    <argument>${leos.build.path}/sidebar/</argument>
+                    <argument>/feature-leos-ai/sidebar/</argument>
                   </arguments>
                 </configuration>
           </execution>
