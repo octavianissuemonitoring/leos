@@ -94,7 +94,7 @@ define(function aknInlineArticleProfileModule(require) {
         // disable Advanced Content Filter (allow all content)
         allowedContent: true,
         //only allow elements configured in transformer while paste
-        pasteFilter:leosPasteFilter,
+        //pasteFilter:leosPasteFilter,
         defaultPasteElement:'text',
         // force Paste as plain text
         forcePasteAsPlainText: false,

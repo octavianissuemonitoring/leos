@@ -29,13 +29,12 @@ define(function leosPastePluginModule(require) {
         init: function init(editor) {
 
             editor.on('paste', function (evt) {
-                var dataValue = evt.data.dataValue;
-                if((dataValue.startsWith('<img') || dataValue.startsWith('<table'))) {
-                    if(dataValue.startsWith('<table')) {
-                        evt.data.dataValue = cleanWordTable(dataValue);
-                    }
-                } else {
+                var dataValue = evt.data.dataValue.trim();
+                if(dataValue.startsWith('<img')) {
 
+                } else if(dataValue.startsWith('<table')) {
+                    evt.data.dataValue = cleanWordTable(dataValue);
+                } else {
                     // Parse the HTML string to pseudo-DOM structure.
                     dataValue = dataValue.replaceAll(/\sid=".*?"/g, '')
                         .replaceAll(/\sdata-akn-mp-id=".*?"/g, '')
@@ -126,11 +125,6 @@ define(function leosPastePluginModule(require) {
 
         return table.outerHTML;
     }
-
-// Usage:
-    const rawHtml = `... your table string ...`;
-    const cleanHtml = cleanWordTable(rawHtml);
-    console.log(cleanHtml);
 
     var numberingRegex = new RegExp(/^\s*[([{]?.{1,3}(\..{1,2})*[.)\]}]?\s*$/);
     var htmlFilter = new CKEDITOR.htmlParser.filter({
