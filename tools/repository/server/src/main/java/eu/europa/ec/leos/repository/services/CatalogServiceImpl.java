@@ -165,19 +165,33 @@ public class CatalogServiceImpl implements CatalogService {
     @Override
     @Transactional
      public synchronized Boolean unpublishCustomTemplate(String packageId, String userId) throws CatalogException {
-        LOG.info("un-publish Custom  Template: legFileId={}, userId={}", packageId, userId);
+        boolean result = unpublishSingleLanguage(packageId, userId);
 
-       // Package pkg = validateAndExtractPackage(packageId);
-        Package pkg = packageRepository.findById(new BigDecimal(packageId)).orElseThrow(() -> new CatalogException(CatalogException.CatalogExceptionCode.DB_NOT_FOUND, "Package not found"));
-        // List<String> existingEntities = getCustomTemplateEntitiesByPackage(pkg);
+        List<LinkedPackage> linkedPackages = linkedPackagedRepository.findByPkgId(new BigDecimal(packageId));
+        for (LinkedPackage lp : linkedPackages) {
+            try {
+                unpublishSingleLanguage(lp.getLinkedPackageId().toString(), userId);
+            } catch (CatalogException e) {
+                LOG.info("Failed to unpublish language package {}: {}", lp.getLinkedPackageId(), e.getMessage());
+            }
+        }
+
+        return result;
+    }
+
+    private boolean unpublishSingleLanguage(String packageId, String userId) throws CatalogException {
+        LOG.info("un-publish Custom  Template: packageId={}, userId={}", packageId, userId);
+
+        Package pkg = packageRepository.findById(new BigDecimal(packageId))
+                .orElseThrow(() -> new CatalogException(CatalogException.CatalogExceptionCode.DB_NOT_FOUND, "Package not found"));
         CustomTemplateInfo customTemplateInfo = getTemplateInfo(new BigDecimal(packageId));
         if (customTemplateInfo == null || CollectionUtils.isEmpty(customTemplateInfo.getTemplateVisibility())) {
             return false;
         }
         List<String> dgs = customTemplateInfo.getTemplateVisibility();
-        updateCustomTemplateEntities(pkg, dgs, userId);
+        updateCustomTemplateEntities(pkg, Collections.emptyList(), userId);
         updateUnpublishstatusMilestones(pkg, userId);
-        dgs.forEach(entity->removeTemplateFromEntityCatalog(entity,packageId,userId));
+        dgs.forEach(entity -> removeTemplateFromEntityCatalog(entity, packageId, userId));
         return true;
     }
 
@@ -224,19 +238,31 @@ public class CatalogServiceImpl implements CatalogService {
 
     @Override
     @Transactional
-    public synchronized void updateCustomTemplate(String packageId, String templateName, List<String> dgs, String userId, String originalDg) throws CatalogException {
+    public synchronized void updateCustomTemplate(String packageId, String templateName, List<String> dgs, String userId, String originalDg)
+            throws CatalogException {
         try {
-            LOG.info("Updating custom template: name={}, description={}, categories={}", templateName, packageId, dgs);
+            updateSinglePublishedLanguage(packageId, templateName, dgs, userId, originalDg);
 
-            //Package pkg = validateAndExtractPackage(packageId);
-            Package pkg = packageRepository.findById(new BigDecimal(packageId)).orElseThrow(() -> new CatalogException(CatalogException.CatalogExceptionCode.DB_NOT_FOUND, "Package not found"));
-            List<String> existingEntities = getCustomTemplateEntitiesByPackage(pkg);
-
-            updateCustomTemplateEntities(pkg, dgs, userId);
-            updateExistingPublication( existingEntities, dgs, templateName, userId, pkg, originalDg);
+            List<LinkedPackage> linkedPackages = linkedPackagedRepository.findByPkgId(new BigDecimal(packageId));
+            for (LinkedPackage lp : linkedPackages) {
+                updateSinglePublishedLanguage(lp.getLinkedPackageId().toString(), templateName, dgs, userId, originalDg);
+            }
         } catch (CatalogException e) {
             e.printStackTrace();
             throw e;
+        }
+    }
+
+    private void updateSinglePublishedLanguage(String packageId, String templateName, List<String> dgs, String userId, String originalDg)
+            throws CatalogException {
+        LOG.info("Updating custom template: name={}, packageId={}, dgs={}", templateName, packageId, dgs);
+
+        Package pkg = packageRepository.findById(new BigDecimal(packageId))
+                .orElseThrow(() -> new CatalogException(CatalogException.CatalogExceptionCode.DB_NOT_FOUND, "Package not found"));
+        List<String> existingEntities = getCustomTemplateEntitiesByPackage(pkg);
+        if (!existingEntities.isEmpty()) {
+            updateCustomTemplateEntities(pkg, dgs, userId);
+            updateExistingPublication(existingEntities, dgs, templateName, userId, pkg, originalDg);
         }
     }
 
@@ -306,7 +332,7 @@ public class CatalogServiceImpl implements CatalogService {
      */
     private List<String> getCustomTemplateEntitiesByPackage(Package pkg) {
         Optional<CustomTemplateEntities> entities = customTemplateEntitiesRepository.findByPackageId(pkg);
-        if (entities.isPresent() && entities.get().getEntities() != null) {
+        if (entities.isPresent() && entities.get().getEntities() != null && !entities.get().getEntities().isEmpty()) {
             return Arrays.asList(entities.get().getEntities().split(","));
         }
         return Collections.emptyList();
