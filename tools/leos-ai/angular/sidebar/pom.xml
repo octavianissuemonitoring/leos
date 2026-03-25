@@ -79,7 +79,7 @@
               <goal>exec</goal>
             </goals>
             <configuration>
-              <executable>yarn</executable>
+              <executable>node/yarn/dist/bin/yarn</executable>
               <workingDirectory>src/main/angular</workingDirectory>
               <arguments>
                 <argument>build-dev</argument>
