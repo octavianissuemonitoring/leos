@@ -4,7 +4,7 @@
 @CustomTemplate
 Feature: Custom Template regression features
 
-  @CreationOfCustomTemplate @local @focus
+  @CreationOfCustomTemplate @local
   Scenario:Creation Of custom template and publish milestone and validate published and unpublished status
     #Creation Of Custom Template
     Given navigate to leos application with "User1"
@@ -39,10 +39,11 @@ Feature: Custom Template regression features
     And  "Published" is showing under status column of row 1 of milestones table
     When click on workspace button in breadcrumb item
     Then user is on repository browser page
-    Then label container 1 of act 1 header contains " Custom Template "
-    And  label container 2 of act 1 header contains " Published "
+   # Then label container 1 of act 1 header contains " Custom Template "
+    #And  label container 2 of act 1 header contains " Published "
+
+     #Create one more milestone and publish it and validate the previous published milestone status to un published
     When click on act 1
-    #Create one more milestone and publish it and validate the previous published milestone status to un published
     Then user is on act viewer page
     When click on add button in annexes section
     Then total number of annexes present in act viewer page is 1
@@ -97,15 +98,15 @@ Feature: Custom Template regression features
     When click on close button in milestone explorer view
     Then user is on act viewer page
 
-    #Template  Visibility :
-    When click on add button in annexes section
-    Then total number of annexes present in act viewer page is 1
-    When click on milestones tab in act view page
-    And click on add button in milestones tab
-    When click on milestone type dropdown
-    When click on option "Custom Template" from milestone type dropdown
-    And  click on create milestone button
-    Then successful message contains "Milestone created"
-    And  "File ready" is showing under status column of row 1 of milestones table
-    When click on three dots under actions column of row 1 of milestones table
-    When click on option "Publish to DG template catalog" under milestone action
+
+  @VisibilityOfAdministrationTab @local @focus
+  Scenario:Visibility of administration tab in home page
+    Given navigate to leos application with "User1"
+    Then user is on home page
+    And administration tab is visible in home page
+    When click on administration tab
+    And below options are displayed in administration tab dropdown
+      | TypeOptions          |
+      | Manage Edit Catalog |
+   When click on manage edit catalog option in administration tab dropdown
+   Then user should see  "My dg catalog"

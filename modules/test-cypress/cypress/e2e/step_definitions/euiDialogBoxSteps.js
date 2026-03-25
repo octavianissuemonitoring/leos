@@ -102,5 +102,12 @@ When ('add {string} in template name textBox', function (templateName) {
     euiDialogBoxPage.addTextInTemplateNameInAddToCatalogdialog(templateName);
 });
 
+Then('publish to catalog button is enabled in add to catalog window', function () {
+    euiDialogBoxPage.elements.dialogFooterPrimaryButton().should('be.enabled');});
+
+When ('click on publish to catalog button', function () {
+    euiDialogBoxPage.clickdialogFooterPublishToCatalogBtn()
+});
+
 
 

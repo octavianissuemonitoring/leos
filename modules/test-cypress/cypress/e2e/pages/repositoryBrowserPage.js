@@ -45,5 +45,10 @@ class repositoryBrowserPage {
     getNameOfProposal(proposalIndex) {
         return this.elements.proposalTable().eq(proposalIndex-1).find('eui-card-header-title');
     }
+
+    getLabelContainerNumberOfAct(proposalIndex, containerNumber){
+        return this.elements.proposalTable().eq(proposalIndex-1).find('eui-card-header-label').eq(containerNumber-1);
+    }
+
 }
 export default new repositoryBrowserPage();

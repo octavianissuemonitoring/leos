@@ -56,5 +56,9 @@ class euiDialogBoxPage {
     addTextInTemplateNameInAddToCatalogdialog(TemplateName,) {
         this.elements.input().type('{insert}' +TemplateName);
     }
+
+    clickdialogFooterPublishToCatalogBtn(){
+        this.elements.dialogFooterPrimaryButton().contains('Publish to catalog').click();
+    }
 }
 export default new euiDialogBoxPage();

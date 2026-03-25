@@ -18,7 +18,9 @@ class homePage {
         myLatestActivityHomeCard: () => cy.get("app-proposal-home-card[labelkey='page.home.my-latest-activity']"),
         myLatestActivityItemHomeCard: () => this.elements.myLatestActivityHomeCard().find('app-proposal-item-home-card'),
         myFavouritesHomeCard: () => cy.get("app-proposal-home-card[labelkey='page.home.my-favourites']"),
-        myFavouritesItemHomeCard: () => this.elements.myFavouritesHomeCard().find('app-proposal-item-home-card')
+        myFavouritesItemHomeCard: () => this.elements.myFavouritesHomeCard().find('app-proposal-item-home-card'),
+        AdministrationBtn: () => cy.get('.eui-button').contains('Administration'),
+        ManageEdiTCatalog: () => cy.get('eui-dropdown-content a').contains('Manage EdiT catalog'),
     }
 
 /*    clickCreateProposalBtn() {
@@ -71,6 +73,10 @@ class homePage {
 
     clickProposalFromMyFavouritesTable(rowIndex) {
         this.getProposalFromMyLatestFavouritesTable(rowIndex).click();
+    }
+
+    clickManageEdiTCatalog(){
+        this.elements.ManageEdiTCatalog().click();
     }
 }
 export default new homePage();

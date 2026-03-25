@@ -56,3 +56,8 @@ Then(/^"([^"]*)" button is disabled in milestone explorer window$/, function (ac
 When('click on {string} button in milestone explorer window', (action) => {
     milestoneExplorer.clickOnActionBtn(action);
 });
+
+
+Then ('the milestone type should be {string}', (milestoneType) => {
+    milestoneExplorer.elements.typeOfMilestone().should('contain.text', milestoneType)
+});

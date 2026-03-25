@@ -8,6 +8,8 @@ class milestoneExplorer {
         btnContainer: () => cy.get('span.eui-button__container'),
        ActionBtn:()=>cy.get('div.eui-dialog__body-content div button span'),
         ContainerBtn :()=>cy.get('div.eui-dialog__body-content div button'),
+        btnContainer1: () => cy.get('span.eui-button__container'),
+        typeOfMilestone: () => cy.get('.milestone-view-dialog__body').contains('Type:').parent()
     }
 
     getTabItemDanger(tabName){

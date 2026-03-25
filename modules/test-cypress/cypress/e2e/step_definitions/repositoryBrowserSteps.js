@@ -29,3 +29,8 @@ Then('name of act {int} contains {string}', (proposalIndex, name) => {
 Then('contribution status of act {int} contains {string}', (proposalIndex, status) => {
     repositoryBrowserPage.getRightContentOfProposal(proposalIndex).should('include.text', status)
 });
+
+Then ('label container {int} of act {int} header contains {string}', (containerNumber, proposalIndex, headerValue) => {
+    repositoryBrowserPage.getLabelContainerNumberOfAct(proposalIndex, containerNumber)
+        .should('have.text',headerValue);
+});

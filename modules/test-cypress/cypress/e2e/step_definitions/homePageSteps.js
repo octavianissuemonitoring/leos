@@ -96,3 +96,30 @@ Then(/^name of the proposal in row (\d+) of my favourites table contains "([^"]*
 When(/^click on proposal (\d+) in my favourites table$/, function (rowIndex) {
     homePage.clickProposalFromMyFavouritesTable(rowIndex);
 });
+
+Then('administration tab is visible in home page', () => {
+    homePage.elements.AdministrationBtn().should('be.visible');
+});
+
+When('click on administration tab', () => {
+    homePage.elements.AdministrationBtn().click();
+});
+
+Then('below options are displayed in administration tab dropdown', (dataTable) => {
+
+    const expectedText = dataTable.raw()[1][0].trim().toLowerCase();
+
+    homePage.elements.ManageEdiTCatalog()
+        .invoke('text')
+        .then(text => {
+            expect(text.trim().toLowerCase()).to.eq(expectedText);
+        });
+});
+
+When ('click on manage edit catalog option in administration tab dropdown', () => {
+    homePage.elements.ManageEdiTCatalog().click();
+});
+
+Then ('user should see  {string} page', (headerName) => {
+    homePage.elements.pageHeaderTitle().should('have.text', pageName);
+})
