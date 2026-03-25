@@ -15,7 +15,7 @@ public interface CustomTemplateService {
 
     void publishTemplate(String legFileId, String templateName, List<String> dgCodes) throws Exception;
 
-    CustomTemplateInfoResponse getTemplateInfo(String packageId);
+    CustomTemplateInfoResponse getTemplateInfo(String proposalRef);
 
     void updateTemplate(String packageId,String templateName, List<String> dgCodes);
 
