@@ -16,11 +16,13 @@ package eu.europa.ec.digit.userdata.controllers;
 import eu.europa.ec.digit.userdata.dto.UserDto;
 import eu.europa.ec.digit.userdata.dto.validationgroup.Create;
 import eu.europa.ec.digit.userdata.dto.validationgroup.Update;
+import eu.europa.ec.digit.userdata.entities.Entity;
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import eu.europa.ec.digit.userdata.entities.SpecialUser;
 import eu.europa.ec.digit.userdata.entities.User;
 import eu.europa.ec.digit.userdata.exception.BadRequestException;
 import eu.europa.ec.digit.userdata.mappers.UserMapper;
+import eu.europa.ec.digit.userdata.repositories.EntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialUserRepository;
 import eu.europa.ec.digit.userdata.repositories.UserRepository;
@@ -44,7 +46,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/users")
 @RequiredArgsConstructor
-public class UserController {
+public class UserController implements UserApi {
 
     private static final Logger LOG = LoggerFactory.getLogger(UserController.class);
     private static final int MAX_RECORDS = 100;
@@ -55,8 +57,9 @@ public class UserController {
     private final UserService userService;
     private final UserMapper userMapper;
     private final RoleService roleService;
+    private final EntityRepository entityRepository;
 
-    @GetMapping
+    @Override
     @Transactional(readOnly = true)
     public Collection<User> searchUsers(
             @RequestParam(value = "searchKey") String searchKey,
@@ -67,19 +70,30 @@ public class UserController {
                 .limit(MAX_RECORDS).toList();
     }
 
-    @GetMapping( "/{userId}")
+    @Override
     @Transactional(readOnly = true)
     public User getUser(@PathVariable(value = "userId") String userId) {
         return userRepository.findByLogin(userId);
     }
 
-    @GetMapping("/jobTitle/{jobTitle}")
+    @Override
     @Transactional(readOnly = true)
     public Collection<User> getUsersForJobTitle(@PathVariable(value = "jobTitle") String jobTitle) {
         return userRepository.findByJobTitle(jobTitle).collect(Collectors.toList());
     }
 
-    @GetMapping("/connectedEntity")
+    @Override
+    public Collection<User> searchUsersByOrganizationAndKey(
+            @PathVariable(value = "org", required = false) String organization,
+            @RequestParam(value = "searchKey", required = true) String searchKey) {
+        return userRepository
+                .findUsersByKeyAndOrganization(
+                        searchKey.trim().replace(" ", "%").concat("%"),
+                        organization)
+                .limit(MAX_RECORDS).toList();
+    }
+
+    @Override
     @Transactional
     public Boolean addSpecialEntityForUser(@RequestBody SpecialEntityRequest request) {
         LOG.debug("Adding special entity to LEOS_SPECIAL_ENTITY table in ud-repo ---Started");
@@ -112,6 +126,15 @@ public class UserController {
         return false;
     }
 
+    @Override
+    public Collection<Entity> getAllFullPathEntitiesForUser(@PathVariable(value = "userId") String userId) {
+        User user = userRepository.findByLogin(userId);
+        return entityRepository
+                .findAllFullPathEntities(user.getEntities().stream()
+                        .map(Entity::getId).toList())
+                .toList();
+    }
+    
     @GetMapping("/search")
     public Page<UserDto> searchUsers(@RequestParam(required = false) final String searchKey,
                                      @RequestParam(required = false) final String entityId,
