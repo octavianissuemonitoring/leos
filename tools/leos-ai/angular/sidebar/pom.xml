@@ -72,21 +72,32 @@
         <artifactId>exec-maven-plugin</artifactId>
         <version>3.1.0</version>
         <executions>
-          <execution>
-            <id>ng_build</id>
-            <phase>generate-sources</phase>
-            <goals>
-              <goal>exec</goal>
-            </goals>
-            <configuration>
-              <executable>node/yarn/dist/bin/yarn</executable>
-              <workingDirectory>src/main/angular</workingDirectory>
-              <arguments>
-                <argument>build-dev</argument>
-                <argument>--base-href</argument>
-                <argument>/leos-ai/sidebar/</argument>
-              </arguments>
-            </configuration>
+            <execution>
+                <id>npm_package_install</id>
+                <phase>generate-sources</phase>
+                <goals>
+                    <goal>exec</goal>
+                </goals>
+                <configuration>
+                    <executable>node/yarn/dist/bin/yarn</executable>
+                    <workingDirectory>src/main/angular</workingDirectory>
+                </configuration>
+            </execution>
+            <execution>
+                <id>ng_build</id>
+                <phase>generate-sources</phase>
+                <goals>
+                  <goal>exec</goal>
+                </goals>
+                <configuration>
+                  <executable>node/yarn/dist/bin/yarn</executable>
+                  <workingDirectory>src/main/angular</workingDirectory>
+                  <arguments>
+                    <argument>build-dev</argument>
+                    <argument>--base-href</argument>
+                    <argument>/leos-ai/sidebar/</argument>
+                  </arguments>
+                </configuration>
           </execution>
         </executions>
       </plugin>
