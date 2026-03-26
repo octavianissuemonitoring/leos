@@ -58,18 +58,18 @@ public class AIServiceImpl implements AIService {
 
     private static final Logger LOG = LoggerFactory.getLogger(AIServiceImpl.class);
 
-    private static final String tokenUri = "/api/auth/login";
-    private static final String importUri = "/api/v1/resources/import";
-    private static final String updateProvisionUri = "/api/v1/provisions";
-    private static final String getResourceUri = "/api/v1/resources";
-    private static final String getProvisionsUri = "/api/v1/provisions";
-    private static final String startClassificationUri = "/api/v1/classifications";
-    private static final String updateClassificationUri = "/api/v1/classifications";
-    private static final String getClassificationUri = "/api/v1/classifications";
-    private static final String startAnalysisUri = "/api/v1/analyses";
-    private static final String getAnalysisUri = "/api/v1/analyses";
-    private static final String getCategoriesUri = "/api/v1/categories";
-    private static final String checkTasksUri = "/api/v1/system/tasks";
+    private static final String tokenUri = "api/auth/login";
+    private static final String importUri = "api/v1/resources/import";
+    private static final String updateProvisionUri = "api/v1/provisions";
+    private static final String getResourceUri = "api/v1/resources";
+    private static final String getProvisionsUri = "api/v1/provisions";
+    private static final String startClassificationUri = "api/v1/classifications";
+    private static final String updateClassificationUri = "api/v1/classifications";
+    private static final String getClassificationUri = "api/v1/classifications";
+    private static final String startAnalysisUri = "api/v1/analyses";
+    private static final String getAnalysisUri = "api/v1/analyses";
+    private static final String getCategoriesUri = "api/v1/categories";
+    private static final String checkTasksUri = "api/v1/system/tasks";
 
     private String token;
 
