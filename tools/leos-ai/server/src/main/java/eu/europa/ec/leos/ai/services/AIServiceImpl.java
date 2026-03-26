@@ -68,7 +68,7 @@ public class AIServiceImpl implements AIService {
     private static final String getClassificationUri = "api/v1/classifications";
     private static final String startAnalysisUri = "api/v1/analyses";
     private static final String getAnalysisUri = "api/v1/analyses";
-    private static final String getCategoriesUri = "api/v1/categories";
+    private static final String getCategoriesUri = "api/v1/categories/";
     private static final String checkTasksUri = "api/v1/system/tasks";
 
     private String token;
