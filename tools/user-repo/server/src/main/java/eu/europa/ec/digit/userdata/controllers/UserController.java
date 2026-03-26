@@ -135,14 +135,14 @@ public class UserController implements UserApi {
                 .toList();
     }
     
-    @GetMapping("/search")
+    @Override
     public Page<UserDto> searchUsers(@RequestParam(required = false) final String searchKey,
                                      @RequestParam(required = false) final String entityId,
                                      final Pageable pageable) {
         return userService.search(searchKey, entityId, pageable).map(userMapper::mapToDto);
     }
 
-    @PostMapping()
+    @Override
     @Transactional
     public UserDto createUser(@RequestBody @Validated(Create.class) final UserDto userDto) {
         final SpecialUser specialUser = userMapper.mapToSpecial(userDto, roleService.getRoles());
@@ -150,7 +150,7 @@ public class UserController implements UserApi {
         return userMapper.mapToDto(created);
     }
 
-    @PatchMapping
+    @Override
     @Transactional
     public UserDto updateUser(@RequestBody @Validated(Update.class) final UserDto userDto) {
         final SpecialUser specialUser = userService.getSpecialUser(userDto.getLogin())
@@ -159,7 +159,7 @@ public class UserController implements UserApi {
         return userMapper.mapToDto(userService.updateSpecialUser(specialUser));
     }
 
-    @DeleteMapping("/{userLogin}")
+    @Override
     @Transactional
     public ResponseEntity<Void> deleteUser(@PathVariable final String userLogin) {
         userService.deleteSpecialUser(userLogin);

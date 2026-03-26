@@ -810,7 +810,7 @@ public class OpenApiToPdfConverter {
 
         // Split text into lines based on actual text width
         java.util.List<String> lines = new ArrayList<>();
-        String[] words = text.split(" ");
+        String[] words = text.split("\\s+");
         StringBuilder currentLine = new StringBuilder();
 
         for (String word : words) {

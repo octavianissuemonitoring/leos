@@ -13,8 +13,13 @@
  */
 package eu.europa.ec.digit.userdata.controllers;
 
+import eu.europa.ec.digit.userdata.dto.UserDto;
+import eu.europa.ec.digit.userdata.dto.validationgroup.Create;
+import eu.europa.ec.digit.userdata.dto.validationgroup.Update;
 import eu.europa.ec.digit.userdata.entities.Entity;
+import eu.europa.ec.digit.userdata.entities.SpecialUser;
 import eu.europa.ec.digit.userdata.entities.User;
+import eu.europa.ec.digit.userdata.exception.BadRequestException;
 import eu.europa.ec.digit.userdata.request.SpecialEntityRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -22,12 +27,16 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
 
-@Tag(name = "User Management", description = "User and entity management API")
+@Tag(name = "User Management", description = "User management API")
 public interface UserApi {
 
     @Operation(summary = "Search users", description = "Search users by key with optional context and reference")
@@ -52,15 +61,6 @@ public interface UserApi {
     @GetMapping(path = "/users/{userId}")
     @Transactional(readOnly = true)
     User getUser(@Parameter(description = "User ID") @PathVariable(value = "userId") String userId);
-
-    @Operation(summary = "Get all organizations", description = "Retrieves list of all organizations")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Organizations retrieved successfully"),
-            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
-    })
-    @GetMapping(path = "/entities")
-    @Transactional(readOnly = true)
-    Collection<String> getAllOrganizations();
 
     @Operation(summary = "Get users by job title", description = "Retrieves users with specified job title")
     @ApiResponses({
@@ -101,4 +101,21 @@ public interface UserApi {
     @GetMapping(path = "/entities/{userId}")
     @Transactional(readOnly = true)
     Collection<Entity> getAllFullPathEntitiesForUser(@Parameter(description = "User ID") @PathVariable(value = "userId") String userId);
+
+    @Operation(summary = "Search for users by term and/or entity", description = "Retrieves special user by login")
+    @GetMapping("/search")
+    Page<UserDto> searchUsers(@Parameter(description = "Search key matching First Name, Last Name, Username, Email")
+                              @RequestParam(required = false) final String searchKey,
+                              @Parameter(description = "If passed, will look for users only belonging to the given entity")
+                              @RequestParam(required = false) final String entityId,
+                              Pageable pageable);
+
+    @PostMapping
+    UserDto createUser(@RequestBody @Validated(Create.class) final UserDto userDto);
+
+    @PatchMapping
+    UserDto updateUser(@RequestBody @Validated(Update.class) final UserDto userDto);
+
+    @DeleteMapping("/{userLogin}")
+    ResponseEntity<Void> deleteUser(@PathVariable final String userLogin);
 }
