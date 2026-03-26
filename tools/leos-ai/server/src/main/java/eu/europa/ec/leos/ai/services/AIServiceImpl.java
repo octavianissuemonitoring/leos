@@ -26,6 +26,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestOperations;
 import org.springframework.web.util.UriComponents;
@@ -533,6 +534,12 @@ public class AIServiceImpl implements AIService {
             HttpEntity<?> request = new HttpEntity<>(map, headers);
             ResponseEntity<ImportResponse> entity = restTemplate.exchange(uri, HttpMethod.POST, request, ImportResponse.class);
             return entity.getBody();
+        } catch (HttpServerErrorException ex) {
+            if (ex.getStatusCode() == HttpStatus.GATEWAY_TIMEOUT) {
+                return null;
+            } else {
+                throw new RestClientException("Error importing Bill. - ", ex);
+            }
         } catch (Exception ex) {
             throw new RestClientException("Error importing Bill. - ", ex);
         } finally {
