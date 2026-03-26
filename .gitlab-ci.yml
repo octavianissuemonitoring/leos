@@ -74,7 +74,7 @@ build-and-test:
     - cd $CI_PROJECT_DIR/modules/test-playwright
     - npm ci
     - npx playwright install --with-deps
-    - BROWSER=chrome ENVIRONMENT=local npx cucumber-js --config cucumber.js
+    - xvfb-run -a BROWSER=chrome ENVIRONMENT=local npx cucumber-js --config cucumber.js
   #    - npx cypress run --quiet -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --browser chrome --headed
   #    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --browser chrome --headed
   after_script:
