@@ -1,6 +1,6 @@
 module.exports = {
     default: {
-        require: ["./src/step_definitions/**/*.js"],
+        require: ['./src/support/timeout.js','./src/step_definitions/**/*.js'],
         paths: ["./src/features"],
         format: [
             'progress',

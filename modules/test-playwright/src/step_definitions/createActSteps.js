@@ -1,4 +1,5 @@
 const {When, Then} = require("@cucumber/cucumber");
+const {expect} = require("../../src/support/timeout.js");
 
 When(/^click on create act button$/, async function () {
     await this.page.locator('.hero-image button.eui-button--primary:nth-child(2)').click();

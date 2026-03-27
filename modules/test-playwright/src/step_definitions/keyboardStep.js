@@ -1,5 +1,5 @@
 const {When, Then, Given} = require("@cucumber/cucumber");
-const {expect} = require("@playwright/test");
+const {expect} = require("../../src/support/timeout.js");
 
 
 When(/^click enter from keyboard in edition mode$/, async function () {
