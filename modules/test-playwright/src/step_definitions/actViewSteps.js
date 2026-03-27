@@ -1,5 +1,5 @@
 const {When, Then} = require("@cucumber/cucumber");
-const {expect} = require("@playwright/test");
+const {expect} = require("../../src/support/timeout.js");
 
 Then(/^user is on act view page$/, async function () {
     await expect(this.page.locator('eui-breadcrumb-item span.eui-label--secondary')).toHaveText('Act View');
