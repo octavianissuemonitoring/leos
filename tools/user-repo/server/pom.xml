@@ -34,6 +34,8 @@
         <mapstruct.version>1.6.3</mapstruct.version>
         <commons-lang3.version>3.20.0</commons-lang3.version>
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
+        <spring-boot-maven-plugin.version>3.5.13</spring-boot-maven-plugin.version>
+        <springdoc-openapi-maven-plugin.version>1.5</springdoc-openapi-maven-plugin.version>
     </properties>
 
     <build>
@@ -66,36 +68,67 @@
                     </execution>
                 </executions>
             </plugin>
+            <!-- Launch the server at pre-integration-test and stop it at post-integration-test -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>${spring-boot-maven-plugin.version}</version>
+                <configuration>
+                    <jvmArguments>-Dspring.application.admin.enabled=true -Dspring.profiles.active=h2</jvmArguments>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>pre-integration-test</id>
+                        <goals>
+                            <goal>start</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>post-integration-test</id>
+                        <goals>
+                            <goal>stop</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Export the openapi.json from the running server during integration-test -->
+            <plugin>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-maven-plugin</artifactId>
+                <version>${springdoc-openapi-maven-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>integration-test</id>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <outputFileName>openapi.json</outputFileName>
+                    <outputDir>${project.build.directory}/openapi</outputDir>
+                    <skip>false</skip>
+                    <failOnError>true</failOnError>
+                </configuration>
+            </plugin>
+            <!-- Generate PDF from the exported openapi.json -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>${exec-maven-plugin.version}</version>
                 <executions>
                     <execution>
-                        <id>generate-openapi</id>
-                        <phase>process-classes</phase>
-                        <goals><goal>java</goal></goals>
-                        <configuration>
-                            <mainClass>eu.europa.ec.digit.userdata.openapi.OpenApiGenerator</mainClass>
-                            <arguments>
-                                <argument>${project.build.directory}\openapi\openapi.json</argument>
-                            </arguments>
-                            <includeProjectDependencies>true</includeProjectDependencies>
-                            <includePluginDependencies>true</includePluginDependencies>
-                        </configuration>
-                    </execution>
-                    <execution>
                         <id>generate-api-pdf</id>
-                        <phase>package</phase>
+                        <phase>post-integration-test</phase>
                         <goals>
                             <goal>java</goal>
                         </goals>
                         <configuration>
                             <mainClass>eu.europa.ec.digit.userdata.openapi.OpenApiToPdfConverter</mainClass>
                             <arguments>
-                                <argument>${project.build.directory}\openapi\openapi.json</argument>
-                                <argument>${project.basedir}\src\main\resources\openapi/openapi.json</argument>
-                                <argument>${project.basedir}\..\..\..\docs\REST\API\leos_user_repo_api-documentation.pdf</argument>
+                                <argument>${project.build.directory}/openapi/openapi.json</argument>
+                                <argument>${project.basedir}/src/main/resources/openapi/openapi.json</argument>
+                                <argument>${project.basedir}/../../../docs/REST/API/leos_user_repo_api-documentation.pdf</argument>
                             </arguments>
                         </configuration>
                     </execution>
@@ -108,6 +141,7 @@
                     </dependency>
                 </dependencies>
             </plugin>
+
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
