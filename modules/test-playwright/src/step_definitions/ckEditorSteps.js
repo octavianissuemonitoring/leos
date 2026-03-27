@@ -1,5 +1,5 @@
 const {When, Then, Given} = require("@cucumber/cucumber");
-const {expect} = require("@playwright/test");
+const {expect} = require("../../src/support/timeout.js");
 
 Then(/^ck editor window is displayed$/, async function () {
     await this.page.waitForTimeout(1000);
