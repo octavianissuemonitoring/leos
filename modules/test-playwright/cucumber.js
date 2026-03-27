@@ -14,7 +14,7 @@ module.exports = {
         },
         defaultTimeout: 30 * 1000,
         publishQuiet: false,
-        parallel: 4,
+        parallel: 1,
         "retry": 0
     }
 };
