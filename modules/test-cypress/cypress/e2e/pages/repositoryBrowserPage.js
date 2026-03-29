@@ -46,9 +46,14 @@ class repositoryBrowserPage {
         return this.elements.proposalTable().eq(proposalIndex-1).find('eui-card-header-title');
     }
 
-    getLabelContainerNumberOfAct(proposalIndex, containerNumber){
-        return this.elements.proposalTable().eq(proposalIndex-1).find('eui-card-header-label').eq(containerNumber-1);
+    getLabelContainerNumberOfAct(proposalIndex,containerNumber, ) {
+        return this.elements.proposalTable()
+            .eq(proposalIndex-1)
+            .find('eui-card-header-right-content div.eui-u-font-bold')
+            .eq(containerNumber-1)
+
     }
+
 
 }
 export default new repositoryBrowserPage();

@@ -1,5 +1,7 @@
 import { When, Then } from "@badeball/cypress-cucumber-preprocessor";
 import homePage from "../pages/homePage";
+import tableOfContent from "../pages/tableOfContent";
+import importOfficeJournalWindow from "../pages/importOfficeJournalWindow";
 
 Then('user is on home page', () => {
     cy.wait(1000);
@@ -117,9 +119,53 @@ Then('below options are displayed in administration tab dropdown', (dataTable) =
 });
 
 When ('click on manage edit catalog option in administration tab dropdown', () => {
-    homePage.elements.ManageEdiTCatalog().click();
+    homePage.clickManageEdiTCatalog()
 });
 
-Then ('user should see  {string} page', (headerName) => {
-    homePage.elements.pageHeaderTitle().should('have.text', pageName);
+
+Then ('user should see My dg catalog in home page', () => {
+    homePage.elements.pageHeader().should('have.text', 'My dg catalog');
 })
+
+Then ('user should see {string} in home page',(headername) => {
+    homePage.elements.euCardContentHeader().should('have.text',headername)
+});
+
+
+
+Then('user can see the following templates in manage edit catalog', function(datatable) {
+
+    const expectedList = datatable.raw().flat()
+        .map(name => name.replace(/\s+/g, ' ').trim())
+        .filter(name => name.startsWith("SJ"));
+
+    homePage.elements.templateList()
+        .then($els => {
+            const actualList = Cypress.$.makeArray($els)
+                .map(el => el.innerText.replace(/\s+/g, ' ').trim())
+                .filter(name => name.startsWith("SJ"));
+
+            expect(actualList).to.deep.equal(expectedList);
+        });
+
+});
+
+When(`click on three vertical dots for the element contains text {string} in manage edit catalog`, (ngContent) => {
+    homePage.clickThreeDotsOfmanageEditCatalog(ngContent)
+});
+
+Then(`user should see the following options in dropdown`, (datatable) => {
+    const expectedOptions = datatable.hashes().map(row => row.options);
+
+    homePage.elements.euCardContentDropdown()
+        .should('have.length', expectedOptions.length)
+        .each(($el, index) => {
+            cy.wrap($el).should('contain.text', expectedOptions[index]);
+        });
+});
+
+When('click on option "Edit template" in dropdown', () => {
+    homePage.clickEditTemplateOptionInDropdown();
+});
+
+

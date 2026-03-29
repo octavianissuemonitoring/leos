@@ -1,3 +1,6 @@
+import {When} from "@badeball/cypress-cucumber-preprocessor";
+import importOfficeJournalWindow from "./importOfficeJournalWindow";
+
 class homePage {
     elements = {
         //createProposalBtn: () => cy.contains('Create act'),
@@ -21,6 +24,13 @@ class homePage {
         myFavouritesItemHomeCard: () => this.elements.myFavouritesHomeCard().find('app-proposal-item-home-card'),
         AdministrationBtn: () => cy.get('.eui-button').contains('Administration'),
         ManageEdiTCatalog: () => cy.get('eui-dropdown-content a').contains('Manage EdiT catalog'),
+        pageHeader: () => cy.get('.eui-card-header__title-container span').contains('My dg catalog'),
+        euCardContentHeader : () => cy.get('eui-card-content').contains(' No custom templates available '),
+        templateList: () => cy.get('cdk-nested-tree-node label'),
+        euCardContent: () => cy.get('eui-card-content.eui-card-content'),
+        euCardContentDropdown: () => cy.get("eui-dropdown-content[role='menu'] button .eui-dropdown-item__content-text"),
+
+
     }
 
 /*    clickCreateProposalBtn() {
@@ -78,5 +88,19 @@ class homePage {
     clickManageEdiTCatalog(){
         this.elements.ManageEdiTCatalog().click();
     }
+
+    clickThreeDotsOfmanageEditCatalog(ngContent) {
+        this.elements.euCardContent()
+        .contains('label', ngContent)
+            .closest('.eui-tree-node-wrapper')
+            .find('[data-e2e="eui-dropdown"] button')
+            .click()
+        //this.elements.euCardContent1().contains(ngContent).parent().find("button *[icon='eui-ellipsis-vertical']").realHover({pointer: "mouse", position: "center"}).click();
+    }
+    clickEditTemplateOptionInDropdown(){
+        this.elements.euCardContentDropdown().contains('Edit template').click();
+    }
+
+
 }
 export default new homePage();
