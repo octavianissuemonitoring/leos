@@ -106,6 +106,7 @@ import static eu.europa.ec.leos.services.compare.ContentComparatorService.CONTEN
 import static eu.europa.ec.leos.services.compare.ContentComparatorService.CONTENT_REMOVED_CLASS;
 import static eu.europa.ec.leos.services.support.XmlHelper.UTF_8;
 import static eu.europa.ec.leos.services.support.XmlHelper.encodeParam;
+import static eu.europa.ec.leos.services.support.XmlHelper.isPdfA;
 import static eu.europa.ec.leos.services.support.XmlHelper.isValidFileNameForBinaryFile;
 import static eu.europa.ec.leos.services.support.XmlHelper.isValidSizeFileForBinaryFile;
 import static eu.europa.ec.leos.services.support.XmlHelper.isValidMimeTypeForBinaryFile;
@@ -603,13 +604,16 @@ public class LeosApiController {
     @RequestMapping(value = "/secured/proposals/{proposalRef}/createForeignAnnex", method = RequestMethod.POST,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<Object> createProposalForeignAnnex(@PathVariable("proposalRef") String proposalRef, @RequestParam("foreignAnnexFile") MultipartFile foreignAnnexFile) throws IOException {
+    public ResponseEntity<Object> createProposalForeignAnnex(@PathVariable("proposalRef") String proposalRef, @RequestParam("foreignAnnexFile") MultipartFile foreignAnnexFile) throws Exception {
         validatePath(FilenameUtils.normalize(foreignAnnexFile.getOriginalFilename()));
         if (!isValidFileNameForBinaryFile(foreignAnnexFile.getOriginalFilename()) || !isValidMimeTypeForBinaryFile(foreignAnnexFile.getBytes(), foreignAnnexFile.getOriginalFilename())) {
             throw new LeosExceptionResponse(CA001.name(), "page.collection.drafts.annex.invalid.file");
         }
         if (!isValidSizeFileForBinaryFile(foreignAnnexFile.getSize())) {
             throw new LeosExceptionResponse(CA001.name(), "page.collection.drafts.annex.max.size.error");
+        }
+        if (!isPdfA(foreignAnnexFile.getBytes())) {
+            throw new LeosExceptionResponse(CA001.name(), "page.collection.drafts.annex.not.pdfa");
         }
         proposalRef = encodeParam(proposalRef);
         this.apiService.createProposalAnnex(proposalRef, null, AnnexType.FOREIGN, foreignAnnexFile.getBytes(), foreignAnnexFile.getOriginalFilename(), String.format("%.2f KB", foreignAnnexFile.getSize() / 1024.0));

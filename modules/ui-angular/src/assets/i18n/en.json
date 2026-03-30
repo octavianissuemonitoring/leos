@@ -434,6 +434,8 @@
   "page.collection.drafts.annex.same.name.error.no": "No",
   "page.collection.drafts.annex.invalid.file.title": "Annexes",
   "page.collection.drafts.annex.invalid.file.message": "Invalid file",
+  "page.collection.drafts.annex.not.pdfa.title": "Annexes",
+  "page.collection.drafts.annex.not.pdfa.message": "The pdf needs to be PDF/A. Please upload a valid document.",
   "page.collection.drafts.annex.max.size.error.title": "Annexes",
   "page.collection.drafts.annex.max.size.error.message": "Maximum file size exceeded",
   "page.collection.drafts.foreign.annex.download": "Download",

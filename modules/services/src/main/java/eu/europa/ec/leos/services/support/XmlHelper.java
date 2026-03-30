@@ -34,6 +34,16 @@ import org.springframework.web.util.UriUtils;
 import javax.xml.XMLConstants;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.Unmarshaller;
+
+import org.verapdf.gf.foundry.VeraGreenfieldFoundryProvider;
+import org.verapdf.pdfa.Foundries;
+import org.verapdf.pdfa.PDFAParser;
+import org.verapdf.pdfa.PDFAValidator;
+import org.verapdf.pdfa.results.ValidationResult;
+
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+
 import javax.xml.datatype.DatatypeConfigurationException;
 import javax.xml.datatype.DatatypeFactory;
 import javax.xml.stream.XMLInputFactory;
@@ -41,9 +51,7 @@ import javax.xml.stream.XMLStreamReader;
 import javax.xml.transform.stream.StreamSource;
 import javax.xml.validation.Schema;
 import javax.xml.validation.SchemaFactory;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -909,6 +917,19 @@ public class XmlHelper {
                 "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         return allowedTypes.contains(mimeType);
+    }
+
+    static {
+        VeraGreenfieldFoundryProvider.initialise();
+    }
+
+    public static boolean isPdfA(byte[] binaryContent) throws Exception {
+        try (InputStream is = new ByteArrayInputStream(binaryContent);
+                PDFAParser parser = Foundries.defaultInstance().createParser(is);
+                PDFAValidator validator = Foundries.defaultInstance().createValidator(parser.getFlavour(), false)) {
+            ValidationResult result = validator.validate(parser);
+            return result.isCompliant();
+        }
     }
 
     public static String getMimeType(String extension) {
