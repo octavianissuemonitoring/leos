@@ -9,9 +9,6 @@ import { Subject } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ActivatedRoute } from '@angular/router';
 import {AIBridgeService} from "@shared/services/ai-bridge";
-import { Subscription } from 'rxjs';
-import {StoreService} from "@shared/services/store.service";
-import {DocInfo} from "@shared/models/document.model";
 
 @Component({
     selector: 'app-root',
@@ -32,8 +29,6 @@ export class AppComponent implements OnInit, OnDestroy {
     translateService = inject(TranslateService);
     private route = inject(ActivatedRoute);
     private bridge = inject(AIBridgeService);
-    private store = inject(StoreService);
-    private messageSubscription!: Subscription;
 
     constructor() {
         this.translateService.use('en');
@@ -46,27 +41,11 @@ export class AppComponent implements OnInit, OnDestroy {
                this.translateService.use(lang);
            }
         });
-        if (window.location.ancestorOrigins && window.location.ancestorOrigins.length > 0) {
-            this.messageSubscription = this.bridge.listenForMessages(window.location.ancestorOrigins[0])
-                .subscribe(message => {
-                    console.log('Received message from parent:', message);
-                    if (message.type === 'config') {
-                        this.store.setConfig(message.data);
-                    }
-                    if (message.type === 'responseDocument') {
-                        this.store.setDocument(message.data as DocInfo);
-                    }
-                });
-            this.bridge.sendMessageToParent({type: 'getConfig', data: ''}, window.location.ancestorOrigins[0]);
-            this.bridge.sendMessageToParent({type: 'requestDocument', data: ''}, window.location.ancestorOrigins[0]);
-        }
+        this.bridge.requestConfig();
      }
 
     ngOnDestroy() {
         this.destroy$.next();
         this.destroy$.complete();
-        if (this.messageSubscription) {
-            this.messageSubscription.unsubscribe();
-        }
     }
 }

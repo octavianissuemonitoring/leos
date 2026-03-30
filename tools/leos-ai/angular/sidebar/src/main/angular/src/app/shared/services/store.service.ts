@@ -1,6 +1,4 @@
 import { Injectable } from '@angular/core';
-import { Classification } from "@shared/models/classifications.models";
-import { DocInfo } from "@shared/models/document.model";
 import { ILeosAIJsonConfig } from "../../../../../../../../shared/models/config.model";
 import {
     BehaviorSubject,
@@ -11,9 +9,7 @@ import {
 export class StoreService {
     private documentHrefKey = "documentHref";
     private userKey = "user";
-    private classificationsKey = "classifications";
     private configKey = "config";
-    private documentKey = "document";
     public config$: Observable<boolean>;
     private configBS = new BehaviorSubject<boolean>(false);
 
@@ -49,14 +45,6 @@ export class StoreService {
         localStorage.clear();
     }
 
-    setClassifications(classifications: Classification[]) {
-        this.setItem(this.classificationsKey, classifications);
-    }
-
-    getClassfications() {
-        this.getItem(this.classificationsKey);
-    }
-
     setDocumentHref(documentHref: string) {
         this.setItem(this.documentHrefKey, documentHref);
     }
@@ -83,13 +71,5 @@ export class StoreService {
 
     getConfig(): ILeosAIJsonConfig {
         return this.getItem(this.configKey);
-    }
-
-    setDocument(doc: DocInfo) {
-        this.setItem(this.documentKey, doc);
-    }
-
-    getDocument(): DocInfo {
-        return this.getItem(this.documentKey) as DocInfo;
     }
 }
