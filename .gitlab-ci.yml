@@ -80,6 +80,7 @@ build-and-test:
   after_script:
     - cd $CI_PROJECT_DIR/modules/test-playwright
     - npx allure-commandline generate reports/allure-results --clean -o reports/allure-report
+    - rm -f .workers
     - rm -rf $CI_BUILDS_DIR/$CI_PIPELINE_ID/.m2/repository/
   artifacts:
     expire_in: 1 day

@@ -19,5 +19,9 @@
     "dotenv": "^17.2.3",
     "playwright": "^1.58.1",
     "rimraf": "^6.1.2"
+  },
+  "scripts": {
+    "pretest": "rm -f .workers",
+    "test": "cucumber-js"
   }
 }
