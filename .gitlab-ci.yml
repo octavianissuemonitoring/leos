@@ -1,4 +1,4 @@
-image: $CI_REGISTRY_IMAGE/image-for-playwright:0.0.2
+image: $CI_REGISTRY_IMAGE/image-for-playwright:0.0.1
 
 stages:
   - build
@@ -10,12 +10,12 @@ variables:
   GIT_CLEAN_FLAGS: -ffdx -e .yarn -e .m2/repository -e .npm
   npm_config_cache: '$CI_PROJECT_DIR/$CI_MERGE_REQUEST_ID/.npm'
   CYPRESS_CACHE_FOLDER: '$CI_PROJECT_DIR/cache/Cypress'
-  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/$CI_PIPELINE_ID"
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_BUILDS_DIR/$CI_PIPELINE_ID/.m2/repository"
 
 cache:
   key: $CI_COMMIT_REF_SLUG
   paths:
-    - $CI_BUILDS_DIR/.m2/$CI_PIPELINE_ID
+    - $CI_BUILDS_DIR/$CI_PIPELINE_ID/.m2/repository/
 
 java-build:
   stage: build
@@ -74,13 +74,13 @@ build-and-test:
     - cd $CI_PROJECT_DIR/modules/test-playwright
     - npm ci
     - npx playwright install --with-deps
-    - BROWSER=chrome ENVIRONMENT=local xvfb-run -a npx cucumber-js --config cucumber.js
+    - BROWSER=chrome ENVIRONMENT=local npx cucumber-js --config cucumber.js
   #    - npx cypress run --quiet -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --browser chrome --headed
   #    - npx cypress run -e CE_ENV="$TAGS_TO_RUN",TAGS="$TAGS_TO_RUN" --browser chrome --headed
   after_script:
     - cd $CI_PROJECT_DIR/modules/test-playwright
-    - npx allure-commandline generate reports/allure-results --clean -o reports/allure-report
-    - rm -rf $CI_BUILDS_DIR/.m2/$CI_PIPELINE_ID
+    - allure generate reports/allure-results --clean -o reports/allure-report
+    - rm -rf $CI_BUILDS_DIR/$CI_PIPELINE_ID/.m2/repository
   artifacts:
     expire_in: 1 day
     when: always

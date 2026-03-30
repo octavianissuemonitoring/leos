@@ -1,5 +1,7 @@
-const {When, Then} = require("@cucumber/cucumber");
-const {expect} = require("../../src/support/timeout.js");
+import {setDefaultTimeout, Then, When} from '@cucumber/cucumber';
+import { expect } from '@playwright/test';
+// import '../support/stepTimeout.js';
+setDefaultTimeout(30 * 1000);
 
 When(/^mouseover and click on article (\d+)$/, async function (articleNumber) {
     const article = this.page.locator("//article").nth(articleNumber-1);
