@@ -32,12 +32,7 @@ export class ClassifierComponent {
     protected loadingService = inject(EuiAppShellService);
     store = inject(StoreService);
 
-    constructor() {
-        console.log(this.config);
-    }
-
     startClassification() {
-        console.log("start classification");
         this.loadingService.isBlockDocumentActive = true;
         this.apiService.startClassifications(this.store.getDocumentHref() as string);
     }

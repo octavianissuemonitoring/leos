@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectorRef, OnDestroy, ElementRef, OnInit } from '@angular/core';
+import { Component, inject, ChangeDetectorRef, OnDestroy, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Classification } from "../../../../../../../../../../../shared/models/classifications.models";
 import { ApiService } from "@shared/services/api.service";
@@ -6,10 +6,11 @@ import {ClassificationComponent} from "../classification/classification.componen
 import { EuiAppShellService } from "@eui/core";
 import {StoreService} from "@shared/services/store.service";
 import {AIBridgeService} from "@shared/services/ai-bridge";
-import { Subscription, BehaviorSubject, Observable } from 'rxjs';
+import { Subscription, BehaviorSubject, Observable, combineLatest, takeUntil, Subject } from 'rxjs';
 import {EventsService} from "@shared/services/events.service";
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import {DocInfo} from "@shared/models/document.model";
+import {HtmlUtil} from "@shared/util/html-util";
 
 @Component({
     selector: 'app-classifications-list',
@@ -21,9 +22,10 @@ import {DocInfo} from "@shared/models/document.model";
         ClassificationComponent
     ]
 })
-export class ClassificationsListComponent implements OnDestroy, OnInit {
+export class ClassificationsListComponent implements OnDestroy {
     classifications: Classification[];
     private linkedClassifications: Classification[];
+    private destroy$ = new Subject<void>();
     private visibleClassificationsBS = new BehaviorSubject<Classification[]>(null);
     visibleClassification$: Observable<Classification[]>;
     mapClassificationHTML: Map<number, ElementRef>;
@@ -44,21 +46,32 @@ export class ClassificationsListComponent implements OnDestroy, OnInit {
     private docInfoSubs: Subscription;
 
     docInfo: DocInfo;
+    isAscending = true;
+
+    htmlUtil = new HtmlUtil();
 
     constructor() {
         this.visibleClassification$ = this.visibleClassificationsBS.asObservable();
         this.mapClassificationHTML = new Map();
-        this.classificationsSubscription = this.apiService.classifications$.subscribe((classifications) => {
-            this.loadingService.isBlockDocumentActive = false;
-            if (classifications) {
-                this.classifications = classifications;
-                this.initMap();
-                this.visibleClassificationsBS.next(this.classifications.filter((c) => c.category && c.category.length>0));
-                this.updateLinkedClassifications();
-                this.bridge.sendMessage({type: 'classifications', data: this.linkedClassifications});
-                this.changes.detectChanges();
-            }
-        });
+        this.classificationsSubscription = combineLatest([this.apiService.classifications$, this.bridge.docInfo$])
+            .pipe(takeUntil(this.destroy$))
+            .subscribe(([classifications, docInfo]) => {
+                this.docInfo = docInfo;
+                this.loadingService.isBlockDocumentActive = false;
+                if (classifications) {
+                    this.classifications = classifications;
+                    this.initMap();
+                    const classificationsWithCategory = this.classifications.filter((c) => c.category && c.category.length>0);
+                    const sortedClassifications = classificationsWithCategory
+                        .map((c) => this.htmlUtil.extractEltInfoById(this.docInfo, c))
+                        .sort((a, b) => (this.isAscending ? a.order - b.order : b.order - a.order));
+                    ;
+                    this.visibleClassificationsBS.next(sortedClassifications);
+                    this.updateLinkedClassifications();
+                    this.bridge.sendMessage({type: 'classifications', data: this.linkedClassifications});
+                    this.changes.detectChanges();
+                }
+            });
         this.selectSubscription = this.events.selectEvent$.subscribe((c : Classification) => {
             if (c) {
                 this.setCoordinatesAndSendSelect(c.selected ? c : null);
@@ -85,16 +98,12 @@ export class ClassificationsListComponent implements OnDestroy, OnInit {
             }
         });
         this.apiService.getCategories();
-    }
-
-    ngOnInit(): void {
-        this.docInfoSubs = this.bridge.docInfo$.subscribe((docInfo: DocInfo) => {
-            this.docInfo = docInfo;
-        });
         this.bridge.requestDocInfo();
     }
 
     ngOnDestroy(): void {
+        this.destroy$.next();
+        this.destroy$.complete();
         if (this.classificationsSubscription) {
             this.classificationsSubscription.unsubscribe();
         }

@@ -1,16 +1,19 @@
 import { DocInfo } from "@shared/models/document.model";
+import {Classification} from "../../../../../../../../shared/models/classifications.models";
 
 export class HtmlUtil {
-    extractEltInfoById(docInfo: DocInfo, id: string): string {
+    extractEltInfoById(docInfo: DocInfo, classification: Classification): Classification {
         const parser = new DOMParser();
         const htmlDoc = parser.parseFromString(docInfo.xml.replaceAll(' xml:id=', ' id='), 'text/xml');
         if (!htmlDoc) {
-            return "";
+            return classification;
         }
-        const elt = htmlDoc.getElementById(id);
+        const elt = htmlDoc.getElementById(classification.legal_provision_eId);
         if (elt) {
             if (elt.tagName.toLowerCase() === 'article') {
-                return this.getNum(elt);
+                const num = this.getNum(elt);
+                classification.label = num;
+                classification.order = Number(num.replaceAll('Article ', ''));
             } else {
                 const article = elt.parentElement;
                 if (article) {
@@ -20,15 +23,18 @@ export class HtmlUtil {
                         const listElt = listElts[i-1];
                         if (listElt.id === elt.id) {
                             if (str !== '') {
-                                return str + ' (' + i + ')';
+                                classification.label = str + ' (' + i + ')';
+                                classification.order = Number(str.replaceAll('Article ', '') + '.' + i);
                             } else {
-                                return elt.tagName.toLowerCase() + ' ' + i;
+                                classification.label = elt.tagName.toLowerCase() + ' ' + i;
+                                classification.order = Number('0.' + i);
                             }
                         }
                     }
                 }
             }
         }
+        return classification;
     }
 
     getNum(elt: HTMLElement) {

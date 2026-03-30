@@ -18,7 +18,6 @@ export class AIBridgeService implements OnDestroy {
     this.docInfo$ = this.docInfoBS.asObservable();
     if (window.location && window.location.ancestorOrigins && window.location.ancestorOrigins.length > 0) {
       this.subs = this.listenForMessages(window.location.ancestorOrigins[0]).subscribe(message => {
-        console.log('Received message from parent:', message);
         if (message.type === 'responseDocument') {
           const data = message.data as DocInfo;
           this.docInfoBS.next(data);

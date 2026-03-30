@@ -25,24 +25,20 @@ export default class LeosAi {
 
     this.frameBridge.listenForMessages(<string>config.rpcAllowedOrigin).subscribe((message: Message) => {
       if (message.type === 'getConfig') {
-        console.log('AI Message received' + message);
         this.frameBridge.sendMessage({type: 'config', data: config }, <string>config.rpcAllowedOrigin, config);
         this.setupIntersectionObserver();
       } else if (message.type === 'scroll') {
-        console.log('AI Message received' + message);
         let scrollStarted = message.data as boolean;
         if (scrollStarted) {
           this.clearAnnotationLinkLines();
         }
       } else if (message.type === 'classifications') {
-        console.log('AI Message received' + message);
         this.classifications = message.data as Classification[];
         if (this.classifications && this.classifications.length > 0 && this.container) {
           this.setupCanvas(this.container);
           this.drawGuideLines();
         }
       } else if (message.type === 'select') {
-        console.log('AI Message received' + message);
         let data = message.data as { classification: Classification, classifications: Classification[] };
         if (data && data.classifications) {
           if (data.classification) {

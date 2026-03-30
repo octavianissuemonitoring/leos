@@ -12,4 +12,6 @@ export type Classification = {
     selected: boolean;
     hover: boolean;
     coordinates: DOMRect;
+    order: number;
+    label: string;
 }
