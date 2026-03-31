@@ -13,6 +13,8 @@ Feature: Legal Act Page Regression Features
     And  collapse all button is displayed in create new legislative document window
     When click on template "SJ-023" in create new legislative document window
     When click on next button in create document page
+    When tick guidance approval checkbox in create document page
+    When click on next button in create document page
     And  provide document title "Automation testing citation and recital scenarios" in create document page
     And  click on create button
     Then user is on act viewer page
@@ -74,6 +76,8 @@ Feature: Legal Act Page Regression Features
     Then user is on create new legislative document window
     When click on template "SJ-023" in create new legislative document window
     When click on next button in create document page
+    When tick guidance approval checkbox in create document page
+    When click on next button in create document page
     And  provide document title "Automation testing article ck editor scenario" in create document page
     And  click on create button
     Then user is on act viewer page
@@ -109,6 +113,9 @@ Feature: Legal Act Page Regression Features
     When click on upload button
     Then active upload window label contains "Upload a legislative document"
     When upload a leg file from a relative location "PROP_ACT-3210011215583606762-EN.leg"
+    Then active upload window label contains "Guidance approval"
+    When tick guidance approval checkbox in create document page
+    When click on next button in create document page
     Then active upload window label contains "Document metadata"
     And  document title input field is displayed
     When click on create button in upload document page
@@ -154,6 +161,9 @@ Feature: Legal Act Page Regression Features
     When click on upload button
     Then active upload window label contains "Upload a legislative document"
     When upload a leg file from a relative location "PROP_ACT-clymts48h00018g73xyrc19ma-en.leg"
+    Then active upload window label contains "Guidance approval"
+    When tick guidance approval checkbox in create document page
+    When click on next button in create document page
     Then active upload window label contains "Document metadata"
     And  document title input field is displayed
     When click on create button in upload document page
@@ -247,6 +257,9 @@ Feature: Legal Act Page Regression Features
     When click on upload button
     Then active upload window label contains "Upload a legislative document"
     When upload a leg file from a relative location "PROP_ACT_1383684831844402901.leg"
+    Then active upload window label contains "Guidance approval"
+    When tick guidance approval checkbox in create document page
+    When click on next button in create document page
     Then active upload window label contains "Document metadata"
     And  document title input field is displayed
     When click on create button in upload document page
@@ -371,6 +384,8 @@ Feature: Legal Act Page Regression Features
     When click on Create act button
     Then user is on create new legislative document window
     When click on template "SJ-023" in create new legislative document window
+    When click on next button in create document page
+    When tick guidance approval checkbox in create document page
     When click on next button in create document page
     And  provide document title "Automation Testing Definition Article" in create document page
     And  click on create button
@@ -624,6 +639,9 @@ Feature: Legal Act Page Regression Features
     When click on upload button
     Then active upload window label contains "Upload a legislative document"
     When upload a leg file from a relative location "PROP_ACT_1383684831844402901.leg"
+    Then active upload window label contains "Guidance approval"
+    When tick guidance approval checkbox in create document page
+    When click on next button in create document page
     Then active upload window label contains "Document metadata"
     And  document title input field is displayed
     When click on create button in upload document page
@@ -723,6 +741,8 @@ Feature: Legal Act Page Regression Features
     When click on Create act button
     Then user is on create new legislative document window
     When click on template "SJ-023" in create new legislative document window
+    When click on next button in create document page
+    When tick guidance approval checkbox in create document page
     When click on next button in create document page
     And  provide document title "Automation import OJ Testing" in create document page
     And  click on create button
@@ -834,6 +854,8 @@ Feature: Legal Act Page Regression Features
     Then user is on create new legislative document window
     When click on template "SJ-023" in create new legislative document window
     When click on next button in create document page
+    When tick guidance approval checkbox in create document page
+    When click on next button in create document page
     And  provide document title "Automation Article Testing" in create document page
     And  click on create button
     Then user is on act viewer page
@@ -890,6 +912,9 @@ Feature: Legal Act Page Regression Features
     When click on upload button
     Then active upload window label contains "Upload a legislative document"
     When upload a leg file from a relative location "PROP_ACT-cm65ct0qm005tzg88xg9uph7b-en.leg"
+    Then active upload window label contains "Guidance approval"
+    When tick guidance approval checkbox in create document page
+    When click on next button in create document page
     Then active upload window label contains "Document metadata"
     And  document title input field is displayed
     When click on create button in upload document page
@@ -954,6 +979,8 @@ Feature: Legal Act Page Regression Features
     Then user is on create new legislative document window
     When click on template "SJ-023" in create new legislative document window
     When click on next button in create document page
+    When tick guidance approval checkbox in create document page
+    When click on next button in create document page
     And  provide document title "Automation Article Testing" in create document page
     And  click on create button
     Then user is on act viewer page
@@ -997,6 +1024,8 @@ Feature: Legal Act Page Regression Features
     Then user is on create new legislative document window
     When click on template "SJ-023" in create new legislative document window
     When click on next button in create document page
+    When tick guidance approval checkbox in create document page
+    When click on next button in create document page
     And  provide document title "Automation test add subparagraph plugin for article" in create document page
     And  click on create button
     Then user is on act viewer page
@@ -1029,6 +1058,8 @@ Feature: Legal Act Page Regression Features
     When click on Create act button
     Then user is on create new legislative document window
     When click on template "SJ-023" in create new legislative document window
+    When click on next button in create document page
+    When tick guidance approval checkbox in create document page
     When click on next button in create document page
     And  provide document title "Automation search and replace testing" in create document page
     And  click on create button
@@ -1075,6 +1106,8 @@ Feature: Legal Act Page Regression Features
     When click on Create act button
     Then user is on create new legislative document window
     When click on template "SJ-023" in create new legislative document window
+    When click on next button in create document page
+    When tick guidance approval checkbox in create document page
     When click on next button in create document page
     And  provide document title "Automation multi drag and drop testing" in create document page
     And  click on create button
@@ -1176,6 +1209,8 @@ Feature: Legal Act Page Regression Features
     Then user is on create new legislative document window
     When click on template "SJ-023" in create new legislative document window
     When click on next button in create document page
+    When tick guidance approval checkbox in create document page
+    When click on next button in create document page
     And  provide document title "Automation Testing Alternative clause" in create document page
     And  click on create button
     Then user is on act viewer page
@@ -1217,6 +1252,8 @@ Feature: Legal Act Page Regression Features
     When click on Create act button
     Then user is on create new legislative document window
     When click on template "SJ-007" in create new legislative document window
+    When click on next button in create document page
+    When tick guidance approval checkbox in create document page
     When click on next button in create document page
     And  provide document title "Automation Testing Alternative Article and Alternative Signature" in create document page
     And  click on create button
@@ -1282,6 +1319,8 @@ Feature: Legal Act Page Regression Features
     Then user is on create new legislative document window
     When click on template "SJ-003" in create new legislative document window
     When click on next button in create document page
+    When tick guidance approval checkbox in create document page
+    When click on next button in create document page
     And  provide document title "Automation Testing for recital Section in Autonomous act" in create document page
     And  click on create button
     Then user is on act viewer page
@@ -1340,6 +1379,8 @@ Feature: Legal Act Page Regression Features
     When click on Create act button
     Then user is on create new legislative document window
     When click on template "SJ-023" in create new legislative document window
+    When click on next button in create document page
+    When tick guidance approval checkbox in create document page
     When click on next button in create document page
     And  provide document title "Automation Testing for Outdent Scenerio" in create document page
     And  click on create button

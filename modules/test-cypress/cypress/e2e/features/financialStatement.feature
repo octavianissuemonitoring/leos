@@ -14,6 +14,8 @@ Feature: financial statement page regression features
     Then user is on create new legislative document window
     When click on template "SJ-023" in create new legislative document window
     When click on next button in create document page
+    When tick guidance approval checkbox in create document page
+    When click on next button in create document page
     And  provide document title "Automation Testing FS" in create document page
     And  click on create button
     Then user is on act viewer page
@@ -128,6 +130,8 @@ Feature: financial statement page regression features
     Then user is on create new legislative document window
     When click on template "SJ-023" in create new legislative document window
     When click on next button in create document page
+    When tick guidance approval checkbox in create document page
+    When click on next button in create document page
     And  provide document title "Automation Testing FS" in create document page
     And  click on create button
     Then user is on act viewer page
@@ -161,6 +165,8 @@ Feature: financial statement page regression features
     When click on Create act button
     Then user is on create new legislative document window
     When click on template "SJ-023" in create new legislative document window
+    When click on next button in create document page
+    When tick guidance approval checkbox in create document page
     When click on next button in create document page
     And  provide document title "Automation Testing FS" in create document page
     And  click on create button
@@ -217,6 +223,8 @@ Feature: financial statement page regression features
     Then user is on create new legislative document window
     When click on template "SJ-023" in create new legislative document window
     When click on next button in create document page
+    When tick guidance approval checkbox in create document page
+    When click on next button in create document page
     And  provide document title "Automation Testing FS" in create document page
     And  click on create button
     Then user is on act viewer page
@@ -233,6 +241,8 @@ Feature: financial statement page regression features
     When click on Create act button
     Then user is on create new legislative document window
     When click on template "SJ-023" in create new legislative document window
+    When click on next button in create document page
+    When tick guidance approval checkbox in create document page
     When click on next button in create document page
     And  provide document title "Automation Testing LFDS configuration SJ-023" in create document page
     And  click on create button
@@ -252,6 +262,8 @@ Feature: financial statement page regression features
     When click on Create act button
     Then user is on create new legislative document window
     When click on template "SJ-025" in create new legislative document window
+    When click on next button in create document page
+    When tick guidance approval checkbox in create document page
     When click on next button in create document page
     And  provide document title "Automation Testing LFDS configuration SJ-025" in create document page
     And  click on create button
