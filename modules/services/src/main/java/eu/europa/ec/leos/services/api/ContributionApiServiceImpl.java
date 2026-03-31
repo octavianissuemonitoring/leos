@@ -80,6 +80,7 @@ import eu.europa.ec.leos.services.support.url.CollectionIdsAndUrlsHolder;
 import eu.europa.ec.leos.services.support.url.CollectionUrlBuilder;
 import eu.europa.ec.leos.services.tracking.TrackChangesContext;
 import eu.europa.ec.leos.services.user.UserService;
+import eu.europa.ec.leos.services.utils.FileUtils;
 import eu.europa.ec.leos.vo.structure.TocItem;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -236,7 +237,7 @@ public class ContributionApiServiceImpl implements ContributionApiService {
         CreateCollectionResult createCollectionResult = null;
         Collection<? extends GrantedAuthority> loggedInUserAuthorities = SecurityContextHolder.getContext().getAuthentication().getAuthorities();
         try {
-            String sanitizedFilename = sanitizeFilename(legDocumentName);
+            String sanitizedFilename = FileUtils.sanitizeFilename(legDocumentName);
             LeosFile content = new LeosFile(sanitizedFilename);
             writeContentToFile(legDocument, content);
             userService.switchUser(user.getLogin());

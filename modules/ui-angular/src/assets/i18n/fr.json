@@ -438,6 +438,8 @@
   "page.collection.drafts.annex.same.name.error.no": "Non",
   "page.collection.drafts.annex.invalid.file.title": "Annexes",
   "page.collection.drafts.annex.invalid.file.message": "Fichier invalide",
+  "page.collection.drafts.annex.not.pdfa.title": "Annexes",
+  "page.collection.drafts.annex.not.pdfa.message": "Le pdf doit être au format PDF/A. Veuillez chargez un document valide.",
   "page.collection.drafts.annex.max.size.error.title": "Annexes",
   "page.collection.drafts.annex.max.size.error.message": "La taille maximale de 50 MB à été dépassée",
   "page.collection.drafts.foreign.annex.download": "Télécharger",
