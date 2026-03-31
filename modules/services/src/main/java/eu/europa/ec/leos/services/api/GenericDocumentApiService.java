@@ -725,7 +725,7 @@ public class GenericDocumentApiService {
 
     public byte[] getDocumentXml(LeosCategoryClass documentType, String docRef) {
         XmlDocument leosDocument = (XmlDocument) leosRepository.findDocumentByRef(docRef, LeosCategoryClass.valueOf(documentType.name()).getClazz());
-        return leosDocument.getContent().get().getSource().getBytes();
+        return xmlContentProcessor.cleanTrackChanges(leosDocument.getContent().get().getSource().getBytes());
     }
 
     private List<String> getAncestorsIdsForElementId(XmlDocument xmlDocument, List<String> elementIds) {

@@ -1,5 +1,5 @@
 import { Component, Input, Output, inject, EventEmitter } from '@angular/core';
-import { Classification } from "@shared/models/classifications.models";
+import { Classification } from "../../../../../../../../../../../shared/models/classifications.models";
 import {SaveClassificationBtnComponent} from "../save-classification-btn/save-classification-btn.component";
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { EUI_CARD } from '@eui/components/eui-card';

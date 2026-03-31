@@ -1,5 +1,13 @@
 @import '../../../../../shared/styles/mixins.scss';
 
+.selection-group {
+    margin-top: 10px;
+}
+
+.selection-button {
+    margin: 2px;
+}
+
 .classification-wrapper {
     border: 1px solid black;
     border-radius: 6px;

@@ -7,6 +7,7 @@ li {
 .classifications-list {
     margin-left: -3.1em;
     margin-right: 1em;
+    width: calc(100% + 30px);
 }
 
 .classifications_list__card {
@@ -33,4 +34,12 @@ li {
     margin: -8px 15px 10px 15px;
 }
 
+.classifications_list-container-scroll {
+    overflow-y: scroll;
+    background: #edf2fa;
+    display: block;
+    position: fixed;
+    height: 70vh;
+    width: 100%;
+}
 

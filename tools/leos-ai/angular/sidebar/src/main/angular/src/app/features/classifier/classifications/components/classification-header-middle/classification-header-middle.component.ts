@@ -1,9 +1,8 @@
 import { Component, Input, inject } from '@angular/core';
-import { Classification } from "@shared/models/classifications.models";
+import { Classification } from "../../../../../../../../../../../shared/models/classifications.models";
 import {TimestampComponent} from "../timestamp/timestamp.component";
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { EUI_CARD } from '@eui/components/eui-card';
-import { HtmlUtil } from '@shared/util/html-util';
 import {StoreService} from "@shared/services/store.service";
 
 @Component({
@@ -25,9 +24,7 @@ export class ClassificationHeaderMiddleComponent {
     @Input()
     index: number;
 
-    htmlUtil = new HtmlUtil();
-
     classificationRef() {
-        return this.htmlUtil.extractEltInfoById(this.store.getDocument(), this.classification.legal_provision_eId) + ', ' + this.translate.instant('provision') + " " + this.index;
+        return this.classification.label;
     }
 }
