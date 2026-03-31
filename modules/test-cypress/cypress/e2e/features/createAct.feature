@@ -115,6 +115,9 @@ Feature: create act regression features
         When click on upload button
         Then active upload window label contains "Upload a legislative document"
         When upload recent leg file from downloads folder
+        Then active upload window label contains "Guidance approval"
+        When tick guidance approval checkbox in create document page
+        When click on next button in create document page
         Then active upload window label contains "Document metadata"
         And  document title input field is displayed
         When provide document title "<NewProposalName>" in upload document page
