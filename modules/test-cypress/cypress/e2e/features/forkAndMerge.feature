@@ -77,7 +77,7 @@ Feature: fork and merge features
     And  enable track changes is disabled
     And  see track changes is enabled
 
-  @moveLabelWithTrackChanges @local @focus
+  @moveLabelWithTrackChanges @local
   Scenario: Basic test to move element inside legal act when track changes is on
     Given navigate to leos application with "User1"
     Then user is on home page
