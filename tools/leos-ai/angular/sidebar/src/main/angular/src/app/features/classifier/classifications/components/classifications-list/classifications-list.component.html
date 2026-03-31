@@ -1,15 +1,25 @@
-<ul class="classifications-list">
-    <li class="classifications-list__spacer"></li>
-    @for (classification of this.visibleClassifications; track classification) {
-        <li>
-            <div [id]="classification.id"
-                 class="classifications-list__card">
-                <app-classification
-                    [classification]="classification" [categories]="categories" [index]="getIndex(classification)">
-                </app-classification>
-            </div>
-        </li>
+<cdk-virtual-scroll-viewport itemSize="8" class="classifications_list-container-scroll" (scrollend)="scrollEndClassifications()"
+                             (scroll)="scrollClassifications()">
+    @if (this.visibleClassification$ | async; as classifications) {
+        <ul class="classifications-list">
+            <li class="classifications-list__spacer"></li>
+            @for (classification of classifications; track classification.id) {
+                <li>
+                    <div [id]="classification.id"
+                         class="classifications-list__card">
+                        <app-classification
+                            [classification]="classification" [docInfo]="docInfo" [map]="mapClassificationHTML" [categories]="categories"
+                        [index]="getIndex(classification)">
+                        </app-classification>
+                    </div>
+                </li>
+            }
+            <li class="classifications-list__spacer">
+            </li>
+        </ul>
+    } @else {
+        <ng-template>
+            <p>Chargement des articles...</p>
+        </ng-template>
     }
-    <li class="classifications-list__spacer">
-    </li>
-</ul>
+</cdk-virtual-scroll-viewport>

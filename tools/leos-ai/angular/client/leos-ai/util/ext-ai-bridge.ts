@@ -4,6 +4,7 @@ import {Message} from "../leos-ai";
 
 const REQUEST_TYPES = ['SecurityToken',
     'Document',
+    'Select',
     'ListCollaborators'];
 
 export default class ExtAiBridge {
@@ -26,7 +27,6 @@ export default class ExtAiBridge {
                     if (this.aiBridge[`request${requestType}`] && (typeof this.aiBridge[`request${requestType}`] === 'function')) {
                         // Add handler on ai bridge to let leos application responds
                         this.aiBridge[`response${requestType}`] = function (data: any) {
-                            console.log(`Received message from host for request ${requestType}`);
                             self.crossframe.sendMessage({type: `response${requestType}`, data: data}, <string>config.rpcAllowedOrigin, config);
                         };
                     }
@@ -34,7 +34,6 @@ export default class ExtAiBridge {
                 this.crossframe.listenForMessages(<string>config.rpcAllowedOrigin).subscribe((message: Message) => {
                     for (const requestType of REQUEST_TYPES) {
                         if (message.type === `request${requestType}`) {
-                            console.log('AI Message received' + message);
                             if (this.aiBridge[`request${requestType}`] && (typeof this.aiBridge[`request${requestType}`] === 'function')) {
                                 this.aiBridge[`request${requestType}`](message.data);
                             }

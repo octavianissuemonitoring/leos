@@ -18,6 +18,7 @@ import {DomSanitizer, SafeResourceUrl} from "@angular/platform-browser";
 import {AppConfigService} from "@/core/services/app-config.service";
 import {LangChangeEvent, TranslateService} from "@ngx-translate/core";
 import {DocumentViewResponse} from "@/shared/models/document-view-response.model";
+import {scrollInParent} from "@/shared/utils";
 
 export class DocInfo {
   private xml: string;
@@ -43,8 +44,7 @@ export class DocInfo {
   styleUrls: ['./ai-annotations.component.scss'],
 })
 export class AiAnnotationsComponent
-  implements OnDestroy, AfterViewInit, OnChanges
-{
+  implements OnDestroy, AfterViewInit, OnChanges {
   @Input() documentId: string;
   @Input() connectedEntity?: string;
   @Input() containerId: any;
@@ -52,8 +52,9 @@ export class AiAnnotationsComponent
   @Input() proposalRef?: string;
   @Input() showGuideLinesButton = true;
   @Input() sidebarAppId?: string;
-  @ViewChild('aiContainer', { static: true })
+  @ViewChild('aiContainer', {static: true})
   iframeEl?: HTMLIFrameElement;
+  aiBridge;
 
   private mutationObserver?: MutationObserver;
   private canvasMutationObserver?: MutationObserver;
@@ -74,10 +75,10 @@ export class AiAnnotationsComponent
     protected domSanitizer: DomSanitizer,
     private translateService: TranslateService,
   ) {
-      this.documentService.getDocXml().subscribe((dI: {xml: string, documentRef: string}) => {
-          this.docInfo = new DocInfo(dI.xml, this.proposalRef);
-          this._sendDocInfo();
-      });
+    this.documentService.getDocXml().subscribe((dI: { xml: string, documentRef: string }) => {
+      this.docInfo = new DocInfo(dI.xml, this.proposalRef);
+      this._sendDocInfo();
+    });
   }
 
   ngAfterViewInit() {
@@ -114,7 +115,7 @@ export class AiAnnotationsComponent
     }
   }
 
-  private  _addScript(doc, url) {
+  private _addScript(doc, url) {
     let script = doc.createElement('script');
     script.addEventListener('error', _onErrorLoad, false);
     script.type = 'text/javascript';
@@ -134,6 +135,7 @@ export class AiAnnotationsComponent
   }
 
   private _configAiBridge(self: AiAnnotationsComponent) {
+    let that = this;
     let docContainerElt = document.querySelector(`#${self.containerId}`) as any;
     if (docContainerElt) {
       docContainerElt.aiBridge = {};
@@ -142,13 +144,19 @@ export class AiAnnotationsComponent
           docContainerElt.aiBridge.responseDocument(self.docInfo);
         }
       };
+      docContainerElt.aiBridge.requestSelect = function (id) {
+        if (id) {
+          that.scrollTo(id);
+        }
+      };
+      this.aiBridge = docContainerElt.aiBridge;
     }
   }
 
   private _sendDocInfo() {
     let docContainerElt = document.querySelector(`#${this.containerId}`) as any;
     if (docContainerElt && docContainerElt.aiBridge && docContainerElt.aiBridge.responseDocument) {
-       docContainerElt.aiBridge.responseDocument(this.docInfo);
+      docContainerElt.aiBridge.responseDocument(this.docInfo);
     }
   }
 
@@ -162,7 +170,7 @@ export class AiAnnotationsComponent
     }
 
     let aiUrl = new URL(this.conf.aiHost);
-    let webSocketUrl = this.conf.aiHost.replace('https','wss').replace('http','ws')+"/ws";
+    let webSocketUrl = this.conf.aiHost.replace('https', 'wss').replace('http', 'ws') + "/ws";
     let innerHtmlJson = {
       "sidebarContainer": "aiContainer",
       "docContainer": `#${this.containerId}`,
@@ -173,16 +181,31 @@ export class AiAnnotationsComponent
       "services": [{
         "authority": "edit",
         "apiUrl": `${this.conf.aiHost}/api/`,
-        "websocketUrl":`${webSocketUrl}`
+        "websocketUrl": `${webSocketUrl}`
       }],
     };
     //if (annotateState.sidebarAppId) {
-      innerHtmlJson["sidebarAppId"] = 1;
+    innerHtmlJson["sidebarAppId"] = 1;
     //}
 
     script.innerHTML = JSON.stringify(innerHtmlJson);
     if (addElement) {
       doc.body.appendChild(script);
     }
+  }
+
+  private scrollTo(
+    id: string
+  ) {
+    const el = document.getElementById(id);
+    if (el instanceof HTMLElement) {
+      el.style.background = 'cornsilk';
+      setTimeout(() => {
+        el.style.background = '';
+      }, 1000);
+
+      scrollInParent(el, {topOffset: 100, behavior: 'smooth', left: null});
+    }
+
   }
 }

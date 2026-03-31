@@ -18,7 +18,18 @@ export interface BootSettings {
 }
 
 export function bootLeosAIApp(_document: Document, settings: BootSettings = {}): void {
-  var config: ILeosAIJsonConfig = jsonConfigsFrom(window.document);
+    var config: ILeosAIJsonConfig = jsonConfigsFrom(window.document);
 
-  const leosAI = new LeosAi(document.body, config);
+    const leosAI = new LeosAi(document.body, config);
+    injectStylesheet(`${config.assetRoot}/leos-ai.css`);
+
 }
+
+function injectStylesheet(href: string): void {
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.type = 'text/css';
+    link.href = href;
+    document.head.appendChild(link);
+}
+
