@@ -1,0 +1,92 @@
+@import '../../../../../shared/styles/mixins.scss';
+
+.selection-group {
+    margin-top: 10px;
+}
+
+.selection-button {
+    margin: 2px;
+}
+
+.classification-wrapper {
+    border: 1px solid black;
+    border-radius: 6px;
+}
+
+.classification-wrapper:hover {
+    border: $highlight 3px solid;
+    border-radius: 6px;
+    color: black;
+}
+
+.classification-wrapper__selected {
+    border: $selected-tab-blue 3px solid;
+    border-radius: 6px;
+    color: black;
+}
+
+.classification-header__ref {
+    grid-row: 1;
+    height: 17px;
+
+    @include font-normal;
+    color: $leos-header-user-color;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.classification-header__categories {
+    grid-row: 2;
+    height: 13px;
+
+    @include font-small;
+    font-size: 12px;
+    color: $leos-classification-text-color;
+}
+
+.classification {
+    display: block;
+    font-family: $sans-font-family;
+    position: relative;
+}
+
+.classification-body {
+    @include font-normal;
+    color: $grey-6;
+    padding: $layout-v-margin;
+    background-color: $grey-1;
+    margin-bottom: 10px;
+}
+
+.classification-footer {
+    @include font-normal;
+    color: $grey-5;
+    margin: 0px $layout-v-margin $layout-v-margin $layout-v-margin;
+}
+
+.u-flex-spacer {
+    flex-grow: 1;
+}
+
+.classification-header__main {
+    grid-template-rows: auto auto;
+    padding-left: $layout-h-margin;
+    flex-grow: 2;
+    width: 60%;
+    display: flex;
+    flex-shrink: initial !important;
+}
+
+.classification-quote {
+    color: $leos-classification-text-color;
+}
+
+eui-autocomplete {
+    margin-top: 10px;
+}
+
+eui-card {
+    margin: $layout-v-margin $layout-h-margin 0px $layout-v-margin;
+}

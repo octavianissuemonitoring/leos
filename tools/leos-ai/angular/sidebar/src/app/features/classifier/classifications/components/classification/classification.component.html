@@ -1,0 +1,50 @@
+<eui-card #card
+          (collapse)="onCollapse($event)"
+          [euiSelected]="classification.selected"
+          [euiHoverable]="true" [euiCollapsible]="true"
+          [euiCollapsed]="this.isCollapsed"
+          [class]="this.classification.selected ?
+                'classification-wrapper__selected' :
+                'classification-wrapper'"
+          (mouseover)="onMouseOver($event)"
+          (mouseout)="onMouseOut()">
+    <eui-card-header [hasBottomExpander]="true">
+        <eui-card-header-title>
+            <app-classification-header-middle [classification]="classification"
+                                              [index]="index"
+                                              [selectedCategories]="selectedCategories"
+                                              [isCollapsed]="isCollapsed">
+            </app-classification-header-middle>
+        </eui-card-header-title>
+        <eui-card-header-left-content>
+            <input euiInputCheckBox id="checkbox-select" name="checkbox-select" [(ngModel)]="classification.selected">
+        </eui-card-header-left-content>
+        <eui-card-header-right-content class="classification-header__main">
+            <app-classification-header-right (saving)="save()" (editing)="edit()" [classification]="classification" [index]="index">
+            </app-classification-header-right>
+        </eui-card-header-right-content>
+    </eui-card-header>
+    <eui-card-content class="classification-body">
+        <div style="width: 100%;" #content id="">
+            {{classification.explanation}}
+            <h4 class="section-title" style="margin-top: -1em">{{"categories" | translate}}</h4>
+            <eui-chip-list>
+                @for (category of this.selectedCategories; track $index) {
+                    <eui-chip euiSizeS euiOutline [euiDisabled]="!isEdit" [isChipRemovable]="isEdit" [id]="category" [data]="category | translate"
+                              (remove)="remove(category)">
+                        <span euiLabel>{{category | translate}}</span>
+                    </eui-chip>
+                }
+            </eui-chip-list>
+            @if (isEdit) {
+                <div class="selection-group">
+                    @for (category of getAutocompleteData(); track category.id) {
+                        <button class="selection-button" (click)="selected(category)" class="eui-u-mr-s eui-u-mb-s" euiButton euiSizeXS euiRounded
+                                euiPrimary [id]="category.id">{{
+                                category.label }}</button>
+                    }
+                </div>
+            }
+        </div>
+    </eui-card-content>
+</eui-card>
