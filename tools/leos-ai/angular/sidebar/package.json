@@ -1,43 +1,39 @@
 {
-  "name": "sidebar",
-  "version": "0.0.0",
-  "scripts": {
-    "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test"
-  },
-  "prettier": {
-    "printWidth": 100,
-    "singleQuote": true,
-    "overrides": [
-      {
-        "files": "*.html",
-        "options": {
-          "parser": "angular"
-        }
-      }
-    ]
-  },
-  "private": true,
-  "packageManager": "npm@8.12.2",
-  "dependencies": {
-    "@angular/common": "^21.1.0",
-    "@angular/compiler": "^21.1.0",
-    "@angular/core": "^21.1.0",
-    "@angular/forms": "^21.1.0",
-    "@angular/platform-browser": "^21.1.0",
-    "@angular/router": "^21.1.0",
-    "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
-  },
-  "devDependencies": {
-    "@angular/build": "^21.1.4",
-    "@angular/cli": "^21.1.4",
-    "@angular/compiler-cli": "^21.1.0",
-    "jsdom": "^27.1.0",
-    "typescript": "~5.9.2",
-    "vitest": "^4.0.8"
-  }
+    "name": "eui-angular-app",
+    "version": "21.0.4",
+    "license": "EUPL-1.1",
+    "scripts": {
+        "ng": "node_modules/.bin/ng",
+        "start-mock-server": "nodemon --watch ./mock ./mock/server.js",
+        "start-serve": "node_modules/.bin/eui-cli serve-app --configuration=proxy-mock --configEnvTarget=mock",
+        "start": "npm-run-all --parallel start-mock-server start-serve",
+        "start-proxy": "node_modules/.bin/eui-cli serve-app --configuration=proxy",
+        "start-local": "node_modules/.bin/eui-cli serve-app",
+        "build": "node_modules/.bin/eui-cli build-app",
+        "build-dev": "node_modules/.bin/eui-cli build-app --configuration=development --configEnvTarget=dev",
+        "build-prod": "node_modules/.bin/eui-cli build-app --configuration=production-optimized --configEnvTarget=prod",
+        "build-prod-skip-test": "node_modules/.bin/eui-cli build-app --configuration=production-optimized --configEnvTarget=prod --skipTest",
+        "build-prod-stats": "node_modules/.bin/eui-cli build-app --configuration=production-optimized --configEnvTarget=prod",
+        "app:build": "node_modules/.bin/eui-cli build-app",
+        "app:inject-config": "node_modules/.bin/eui-cli inject-config-app",
+        "generate-sprite": "node_modules/.bin/eui-cli generate-sprite"
+    },
+    "private": true,
+    "dependencies": {
+        "@eui/deps-base": "21.0.4"
+    },
+    "devDependencies": {
+        "npm-run-all": "4.1.5",
+        "json-server": "1.0.0-beta.3",
+        "nodemon": "3.1.11",
+        "lowdb": "1.0.0",
+        "body-parser": "1.20.3",
+        "express": "4.21.2"
+    },
+    "resolutions": {
+        "semver": ">=7.5.2",
+        "dompurify": ">=3.2.4",
+        "tmp": ">0.2.4",
+        "tablesort": "5.6.0"
+    }
 }

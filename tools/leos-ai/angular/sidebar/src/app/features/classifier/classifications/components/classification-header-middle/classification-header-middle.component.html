@@ -1,0 +1,23 @@
+<div style="display: block; width: 100%">
+    <div [class]="this.isCollapsed ?
+                'classification-header__ref' :
+                'classification-header__ref-not-collapsed'">
+        <span>
+            <span [title]="classificationRef()"
+                  target="_blank"
+                  style="pointer-events: none;cursor: default;"
+            >{{this.classificationRef()}}</span>
+        </span>
+    </div>
+    @if (isCollapsed) {
+        <div class="classification-header__categories">
+            <eui-chip-list>
+                @for (category of this.selectedCategories; track $index) {
+                    <eui-chip euiSizeS euiOutline [euiDisabled]="true" [isChipRemovable]="false" [id]="category" [data]="category | translate">
+                        <span euiLabel>{{category | translate}}</span>
+                    </eui-chip>
+                }
+            </eui-chip-list>
+        </div>
+    }
+</div>
