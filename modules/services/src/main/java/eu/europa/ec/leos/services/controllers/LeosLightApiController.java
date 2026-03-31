@@ -32,7 +32,6 @@ import eu.europa.ec.leos.services.leoslight.service.LeosLightXmlDocumentService;
 import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.validation.ValidationService;
 import io.atlassian.fugue.Pair;
-import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,7 +50,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.servlet.http.HttpServletRequest;
-import java.io.File;
+
 import java.io.IOException;
 import java.util.Properties;
 
@@ -59,7 +58,7 @@ import static eu.europa.ec.leos.services.leoslight.util.DocumentApiUtil.APPLICAT
 import static eu.europa.ec.leos.services.leoslight.util.DocumentApiUtil.APPLICATION_ZIP_VALUE;
 import static eu.europa.ec.leos.services.leoslight.util.DocumentApiUtil.buildFileAttachment;
 import static eu.europa.ec.leos.services.support.XmlHelper.encodeParam;
-import static eu.europa.ec.leos.services.support.XmlHelper.validatePath;
+import static eu.europa.ec.leos.services.utils.FileUtils.validatePath;
 
 @RestController
 public class LeosLightApiController {

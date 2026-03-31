@@ -14,6 +14,7 @@
 package eu.europa.ec.leos.services.export;
 
 import eu.europa.ec.leos.domain.repository.common.LeosFile;
+import eu.europa.ec.leos.services.utils.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -72,7 +73,7 @@ public class ZipPackageUtil {
             String key = entry.getKey();
             Object value = entry.getValue();
             if (value instanceof File fileValue) {
-                Path safePath = validateBasePath(fileValue.toPath(), "./");
+                Path safePath = FileUtils.validateBasePath(fileValue.toPath(), "./");
                 ZipEntry ze = new ZipEntry(key);
                 zipOutputStream.putNextEntry(ze);
                 try (InputStream is = Files.newInputStream(safePath)) {
@@ -115,7 +116,7 @@ public class ZipPackageUtil {
             String key = entry.getKey();
             Object value = entry.getValue();
             if (value instanceof File fileValue) {
-                Path safePath = validateBasePath(fileValue.toPath(), "./");
+                Path safePath = FileUtils.validateBasePath(fileValue.toPath(), "./");
                 ZipEntry ze = new ZipEntry(key);
                 zipOutputStream.putNextEntry(ze);
                 try (InputStream is = Files.newInputStream(safePath)) {

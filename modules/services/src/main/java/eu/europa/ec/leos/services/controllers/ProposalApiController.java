@@ -29,6 +29,7 @@ import eu.europa.ec.leos.services.dto.request.ExplanatoryRequest;
 import eu.europa.ec.leos.services.dto.request.UpdateProposalRequest;
 import eu.europa.ec.leos.services.dto.response.LegFileValidation;
 import eu.europa.ec.leos.services.export.ExportPackageVO;
+import eu.europa.ec.leos.services.utils.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -323,7 +324,7 @@ public class ProposalApiController {
     public ResponseEntity<Object> uploadProposal(@RequestParam("legFile") MultipartFile legFile) {
         CreateCollectionResult createCollectionResult;
         try {
-            String sanitizedFilename = sanitizeFilename(legFile.getName());
+            String sanitizedFilename = FileUtils.sanitizeFilename(legFile.getName());
             LeosFile content = new LeosFile(sanitizedFilename);
             try {
                 content.setBytes(legFile.getBytes());
@@ -342,7 +343,7 @@ public class ProposalApiController {
     @RequestMapping(value = "/validateLegFile", method = RequestMethod.POST)
     @ResponseBody
     public ResponseEntity<LegFileValidation> validateLegFile(@RequestParam("legFile") MultipartFile legFile) {
-        String sanitizedFilename = sanitizeFilename(legFile.getName());
+        String sanitizedFilename = FileUtils.sanitizeFilename(legFile.getName());
         LeosFile content = new LeosFile(sanitizedFilename);
         try {
             content.setBytes(legFile.getBytes());
@@ -356,8 +357,8 @@ public class ProposalApiController {
 
     @RequestMapping(value = "/conValidateLegFile", method = RequestMethod.POST)
     public ResponseEntity<String> conValidateLegFile(@RequestParam("legFile") MultipartFile legFile) throws IOException {
-        String sanitizedFilename = sanitizeFilename(legFile.getName());
-        if (!isValidFileName(sanitizedFilename)) {
+        String sanitizedFilename = FileUtils.sanitizeFilename(legFile.getName());
+        if (!FileUtils.isValidFileName(sanitizedFilename)) {
             new ResponseEntity<>("Invalid file name", HttpStatus.BAD_REQUEST);
         }
         LeosFile content = new LeosFile(sanitizedFilename);

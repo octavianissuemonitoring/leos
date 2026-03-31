@@ -45,6 +45,7 @@ import eu.europa.ec.leos.services.store.PackageService;
 import eu.europa.ec.leos.services.structure.StructureContext;
 import eu.europa.ec.leos.services.support.url.CollectionIdsAndUrlsHolder;
 import eu.europa.ec.leos.services.support.url.CollectionUrlBuilder;
+import eu.europa.ec.leos.services.utils.FileUtils;
 import eu.europa.ec.leos.services.utils.LanguageMapUtils;
 import eu.europa.ec.leos.services.validation.ValidationService;
 import eu.europa.ec.leos.vo.light.SystemName;
@@ -221,7 +222,7 @@ public class LeosLightApiServiceImpl implements LeosLightApiService {
 
     @Override
     public Pair<Object, HttpStatus> importProposal(MultipartFile file) throws IOException {
-        String sanitizedFilename = sanitizeFilename(file.getOriginalFilename());
+        String sanitizedFilename = FileUtils.sanitizeFilename(file.getOriginalFilename());
         LeosFile content = new LeosFile(sanitizedFilename);
         byte[] fileContent = file.getBytes();
         content.setBytes(fileContent);
