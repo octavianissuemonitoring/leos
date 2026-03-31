@@ -14,13 +14,12 @@
 package eu.europa.ec.digit.userdata.controllers;
 
 import eu.europa.ec.digit.userdata.dto.UserDto;
-import eu.europa.ec.digit.userdata.dto.validationgroup.Create;
-import eu.europa.ec.digit.userdata.dto.validationgroup.Update;
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import eu.europa.ec.digit.userdata.entities.SpecialUser;
 import eu.europa.ec.digit.userdata.entities.User;
 import eu.europa.ec.digit.userdata.exception.BadRequestException;
 import eu.europa.ec.digit.userdata.mappers.UserMapper;
+import eu.europa.ec.digit.userdata.repositories.EntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialEntityRepository;
 import eu.europa.ec.digit.userdata.repositories.SpecialUserRepository;
 import eu.europa.ec.digit.userdata.repositories.UserRepository;
@@ -34,17 +33,15 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Collection;
 import java.util.Random;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/users")
 @RequiredArgsConstructor
-public class UserController {
+public class UserController implements UserApi {
 
     private static final Logger LOG = LoggerFactory.getLogger(UserController.class);
     private static final int MAX_RECORDS = 100;
@@ -56,32 +53,29 @@ public class UserController {
     private final UserMapper userMapper;
     private final RoleService roleService;
 
-    @GetMapping
     @Transactional(readOnly = true)
-    public Collection<User> searchUsers(
-            @RequestParam(value = "searchKey") String searchKey,
-            @RequestParam(value = "searchContext", required = false) String searchContext,
-            @RequestParam(value = "searchReference", required = false) String searchReference) {
+    @Override
+    public Collection<User> searchUsers(String searchKey, String searchContext, String searchReference) {
         return userRepository
                 .findUsersByKey(searchKey.trim().replace(" ", "%").concat("%"))
                 .limit(MAX_RECORDS).toList();
     }
 
-    @GetMapping( "/{userId}")
     @Transactional(readOnly = true)
-    public User getUser(@PathVariable(value = "userId") String userId) {
+    @Override
+    public User getUser(String userId) {
         return userRepository.findByLogin(userId);
     }
 
-    @GetMapping("/jobTitle/{jobTitle}")
     @Transactional(readOnly = true)
-    public Collection<User> getUsersForJobTitle(@PathVariable(value = "jobTitle") String jobTitle) {
+    @Override
+    public Collection<User> getUsersForJobTitle(String jobTitle) {
         return userRepository.findByJobTitle(jobTitle).collect(Collectors.toList());
     }
 
-    @GetMapping("/connectedEntity")
     @Transactional
-    public Boolean addSpecialEntityForUser(@RequestBody SpecialEntityRequest request) {
+    @Override
+    public Boolean addSpecialEntityForUser(SpecialEntityRequest request) {
         LOG.debug("Adding special entity to LEOS_SPECIAL_ENTITY table in ud-repo ---Started");
         SpecialUser specialUser = specialUserRepository.getByLogin(request.getUserId());
         if (specialUser == null) {
@@ -112,33 +106,31 @@ public class UserController {
         return false;
     }
 
-    @GetMapping("/search")
-    public Page<UserDto> searchUsers(@RequestParam(required = false) final String searchKey,
-                                     @RequestParam(required = false) final String entityId,
-                                     final Pageable pageable) {
+    @Override
+    public Page<UserDto> searchUsers(String searchKey, String entityId, Pageable pageable) {
         return userService.search(searchKey, entityId, pageable).map(userMapper::mapToDto);
     }
 
-    @PostMapping()
     @Transactional
-    public UserDto createUser(@RequestBody @Validated(Create.class) final UserDto userDto) {
+    @Override
+    public UserDto createUser(UserDto userDto) {
         final SpecialUser specialUser = userMapper.mapToSpecial(userDto, roleService.getRoles());
         final SpecialUser created = this.userService.addSpecialUser(specialUser);
         return userMapper.mapToDto(created);
     }
 
-    @PatchMapping
     @Transactional
-    public UserDto updateUser(@RequestBody @Validated(Update.class) final UserDto userDto) {
+    @Override
+    public UserDto updateUser(UserDto userDto) {
         final SpecialUser specialUser = userService.getSpecialUser(userDto.getLogin())
                 .map(user -> userMapper.merge(userDto, user, roleService.getRoles()))
                 .orElseThrow(BadRequestException::new);
         return userMapper.mapToDto(userService.updateSpecialUser(specialUser));
     }
 
-    @DeleteMapping("/{userLogin}")
     @Transactional
-    public ResponseEntity<Void> deleteUser(@PathVariable final String userLogin) {
+    @Override
+    public ResponseEntity<Void> deleteUser(String userLogin) {
         userService.deleteSpecialUser(userLogin);
         return ResponseEntity.noContent().build();
     }
