@@ -12,6 +12,8 @@ Feature: fork and merge features
     Then user is on create new legislative document window
     When click on template "SJ-023" in create new legislative document window
     When click on next button in create document page
+    When tick guidance approval checkbox in create document page
+    When click on next button in create document page
     And  provide document title "Automation Fork Merge Testing" in create document page
     And  click on create button
     Then user is on act viewer page
@@ -75,13 +77,16 @@ Feature: fork and merge features
     And  enable track changes is disabled
     And  see track changes is enabled
 
-  @moveLabelWithTrackChanges @local
+  @moveLabelWithTrackChanges @local @focus
   Scenario: Basic test to move element inside legal act when track changes is on
     Given navigate to leos application with "User1"
     Then user is on home page
     When click on upload button
     Then active upload window label contains "Upload a legislative document"
     When upload a leg file from a relative location "PROP_ACT-clymts48h00018g73xyrc19ma-en.leg"
+    Then active upload window label contains "Guidance approval"
+    When tick guidance approval checkbox in create document page
+    When click on next button in create document page
     Then active upload window label contains "Document metadata"
     And  document title input field is displayed
     When click on create button in upload document page
@@ -453,6 +458,9 @@ Feature: fork and merge features
     When click on upload button
     Then active upload window label contains "Upload a legislative document"
     When upload a leg file from a relative location "PROP_ACT-forkMerge-en.leg"
+    Then active upload window label contains "Guidance approval"
+    When tick guidance approval checkbox in create document page
+    When click on next button in create document page
     Then active upload window label contains "Document metadata"
     And  document title input field is displayed
     When click on create button in upload document page

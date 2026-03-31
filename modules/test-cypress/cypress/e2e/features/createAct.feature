@@ -39,6 +39,8 @@ Feature: create act regression features
             | SJ-037 - Commission decision  (State aid - entry force by its notification)                         |
         When click on template "<templateProposal>" in create new legislative document window
         When click on next button in create document page
+        When tick guidance approval checkbox in create document page
+        When click on next button in create document page
         And  provide document title "<oldProposalName>" in create document page
         And  tick eea relevance in create document page
         And  click on create button
