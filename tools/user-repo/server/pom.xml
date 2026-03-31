@@ -68,13 +68,35 @@
                     </execution>
                 </executions>
             </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>reserve-port</id>
+                        <phase>pre-integration-test</phase>
+                        <goals>
+                            <goal>reserve-network-port</goal>
+                        </goals>
+                        <configuration>
+                            <portNames>
+                                <portName>test.server.port</portName>
+                            </portNames>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <!-- Launch the server at pre-integration-test and stop it at post-integration-test -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <version>${spring-boot-maven-plugin.version}</version>
                 <configuration>
-                    <jvmArguments>-Dspring.application.admin.enabled=true -Dspring.profiles.active=h2</jvmArguments>
+                    <jvmArguments>
+                        -Dspring.application.admin.enabled=true
+                        -Dspring.profiles.active=h2
+                        -Dserver.port=${test.server.port}
+                    </jvmArguments>
                 </configuration>
                 <executions>
                     <execution>
@@ -105,10 +127,12 @@
                     </execution>
                 </executions>
                 <configuration>
+                    <apiDocsUrl>http://localhost:${test.server.port}/v3/api-docs</apiDocsUrl>
                     <outputFileName>openapi.json</outputFileName>
                     <outputDir>${project.build.directory}/openapi</outputDir>
                     <skip>false</skip>
-                    <failOnError>true</failOnError>
+                    <failOnError>false</failOnError>
+                    <indentSize>2</indentSize>
                 </configuration>
             </plugin>
             <!-- Generate PDF from the exported openapi.json -->

@@ -1,18 +1,15 @@
 package eu.europa.ec.digit.userdata.controllers;
 
-import eu.europa.ec.digit.userdata.dto.validationgroup.Update;
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import eu.europa.ec.digit.userdata.services.EntityService;
 import eu.europa.ec.digit.userdata.dto.EntityDto;
 import eu.europa.ec.digit.userdata.mappers.EntityMapper;
-import eu.europa.ec.digit.userdata.dto.validationgroup.Create;
 import eu.europa.ec.digit.userdata.entities.Entity;
 import eu.europa.ec.digit.userdata.entities.User;
 import eu.europa.ec.digit.userdata.services.UserService;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
@@ -20,7 +17,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @RestController
-@RequestMapping("/entities")
 @RequiredArgsConstructor
 public class EntityController implements EntityApi {
 
@@ -51,7 +47,7 @@ public class EntityController implements EntityApi {
 
     @Override
     @Transactional
-    public EntityDto createEntity(@Validated(Create.class) final EntityDto dto) {
+    public EntityDto createEntity(final EntityDto dto) {
         final SpecialEntity entity = entityMapper.toSpecialEntity(dto);
         SpecialEntity savedEntity = entityService.createEntity(entity);
         return entityMapper.toDto(savedEntity);
@@ -72,7 +68,7 @@ public class EntityController implements EntityApi {
 
     @Override
     @Transactional
-    public EntityDto updateEntity(@Validated(Update.class) final EntityDto dto) {
+    public EntityDto updateEntity(final EntityDto dto) {
         final SpecialEntity savedEntity = entityService.updateEntityName(dto);
         return entityMapper.toDto(savedEntity);
     }
