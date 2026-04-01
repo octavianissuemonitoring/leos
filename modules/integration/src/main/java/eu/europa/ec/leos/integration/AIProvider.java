@@ -5,21 +5,20 @@ import eu.europa.ec.leos.domain.ai.AnalysisStatus;
 import eu.europa.ec.leos.domain.ai.ClassificationResponse;
 import eu.europa.ec.leos.domain.ai.AICategories;
 import io.atlassian.fugue.Pair;
-import org.w3c.dom.Document;
 
-import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public interface AIProvider {
     List<String> getCategories();
 
-    void prepareAnalysis(final byte[] billContent, final String billRef, final Document billDocument);
+    void prepareAnalysis(final String billRef, final byte[] billContent);
 
-    Pair<AnalysisStatus, LinkedHashMap<String, String>> getAnalysisStatus(final String billRef, final String metadataAI);
-
-    void startClassification(final String billRef, final Document billDocument);
+    void startClassification(final String billRef, final byte[] billContent);
 
     ClassificationResponse getClassifications(final String billRef);
+
+    Pair<AnalysisStatus, Map<String, String>> getAnalysisStatus(final String billRef, final String metadataAI);
 
     void updateProvision(final String billRef, final String provisionId, final String elementId, final String elementContent);
 

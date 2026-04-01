@@ -5,17 +5,15 @@ import eu.europa.ec.leos.ai.model.AnalysisStatus;
 import eu.europa.ec.leos.ai.model.ClassificationResponse;
 import eu.europa.ec.leos.ai.model.AICategories;
 import io.atlassian.fugue.Pair;
-import org.w3c.dom.Document;
-
-import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public interface AIService {
     List<String> getCategories();
 
     void prepareAnalysis(final String billContent, final String billRef);
 
-    Pair<AnalysisStatus, LinkedHashMap<String, String>> getAnalysisStatus(final String billRef, final String metadataAI);
+    Pair<AnalysisStatus, Map<String, String>> getAnalysisStatus(final String billRef, final String metadataAI);
 
     void startClassification(final String billRef, final String billDocument);
 

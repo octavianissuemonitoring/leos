@@ -14,9 +14,14 @@
 
 package eu.europa.ec.leos.ai.controllers;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.europa.ec.leos.ai.controllers.dto.PrepareAnalysisRequest;
 import eu.europa.ec.leos.ai.controllers.dto.UpdateClassificationRequest;
+import eu.europa.ec.leos.ai.model.AICategories;
+import eu.europa.ec.leos.ai.model.AnalysisResult;
+import eu.europa.ec.leos.ai.model.AnalysisResults;
 import eu.europa.ec.leos.ai.model.AnalysisStatus;
+import eu.europa.ec.leos.ai.model.AnalysisStatusAndMetadata;
 import eu.europa.ec.leos.ai.services.AIService;
 import io.atlassian.fugue.Pair;
 import jakarta.servlet.http.HttpServletRequest;
@@ -41,6 +46,7 @@ import org.w3c.dom.Document;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 
 import static eu.europa.ec.leos.ai.services.AIServiceImpl.encodeParam;
@@ -122,7 +128,6 @@ public class AppController {
         }
     }
 
-
     @RequestMapping(value = "/categories", method = RequestMethod.GET)
     @ResponseBody
     public ResponseEntity<Object> getCategories() {
@@ -136,14 +141,51 @@ public class AppController {
 
     @RequestMapping(value = "/status/{billRef}", method = RequestMethod.GET)
     @ResponseBody
-    public ResponseEntity<Pair<AnalysisStatus, LinkedHashMap<String, String>>> getAnalysisStatus(
+    public ResponseEntity<AnalysisStatusAndMetadata> getAnalysisStatus(
             @PathVariable("billRef") String billRef, @RequestParam String metadataAI) {
         try {
             billRef = encodeParam(billRef);
-            Pair<AnalysisStatus, LinkedHashMap<String, String>> results = aiService.getAnalysisStatus(billRef, metadataAI);
-            return new ResponseEntity<>(results, HttpStatus.OK);
+            Pair<AnalysisStatus, Map<String, String>> results = aiService.getAnalysisStatus(billRef, metadataAI);
+            AnalysisStatusAndMetadata analysisStatusAndMetadata = new AnalysisStatusAndMetadata();
+            analysisStatusAndMetadata.setAnalysisStatus(results.left());
+            if (results.right() == null) {
+                analysisStatusAndMetadata.setMetadataAI(new LinkedHashMap<>());
+            } else {
+                analysisStatusAndMetadata.setMetadataAI(results.right());
+            }
+            return new ResponseEntity<>(analysisStatusAndMetadata, HttpStatus.OK);
         } catch (Exception e) {
             LOG.error("Unexpected error occurred while trying to get analysis status", e);
+            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @RequestMapping(value = "/analysis/{billRef}", method = RequestMethod.GET)
+    @ResponseBody
+    public ResponseEntity<AnalysisResults> getAnalysis(
+            @PathVariable("billRef") String billRef, @RequestParam String metadataAI) {
+        try {
+            billRef = encodeParam(billRef);
+            AnalysisResults results = aiService.prefillAllDigitalDimensionsLFDS(billRef, metadataAI);
+            return new ResponseEntity<>(results, HttpStatus.OK);
+        } catch (Exception e) {
+            LOG.error("Unexpected error occurred while trying to get analysis results", e);
+            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @RequestMapping(value = "/analysis/{billRef}/{category}", method = RequestMethod.GET)
+    @ResponseBody
+    public ResponseEntity<AnalysisResults> getAnalysisFromCategory(
+            @PathVariable("billRef") String billRef, @PathVariable("category") String category, @RequestParam String metadataAI) {
+        try {
+            billRef = encodeParam(billRef);
+            category = encodeParam(category);
+            AICategories aiCategory = AICategories.getCategory(category);
+            AnalysisResults results = aiService.prefillDigitalDimensionsLFDS(billRef, aiCategory, metadataAI);
+            return new ResponseEntity<>(results, HttpStatus.OK);
+        } catch (Exception e) {
+            LOG.error("Unexpected error occurred while trying to get analysis results", e);
             return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
