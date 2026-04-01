@@ -29,6 +29,7 @@ import { NotificationUploadComponent } from './components/notification-upload/no
 import { ProposalCreateDraftComponent } from './components/proposal-create-draft/proposal-create-draft.component';
 import { ProposalCreateFormComponent } from './components/proposal-create-form/proposal-create-form.component';
 import { ProposalCreateTemplateSelectorComponent } from './components/proposal-create-template-selector/proposal-create-template-selector.component';
+import { ProposalCreateApprovalComponent } from './components/proposal-create-approval/proposal-create-approval.component';
 import { ProposalMilestoneViewComponent } from './components/proposal-milestone-view/proposal-milestone-view.component';
 import { ResizeHandleComponent } from './components/resize-handle/resize-handle.component';
 import { ZoomScrollbarComponent } from './components/zoom-scrollbar/zoom-scrollbar.component';
@@ -90,6 +91,7 @@ export const MY_FORMATS = {
     ProposalCreateDraftComponent,
     ProposalCreateFormComponent,
     ProposalCreateTemplateSelectorComponent,
+    ProposalCreateApprovalComponent,
     ConfirmDeleteDialogComponent,
     ConfirmDialogComponent,
     CoEditionInfoComponent,
