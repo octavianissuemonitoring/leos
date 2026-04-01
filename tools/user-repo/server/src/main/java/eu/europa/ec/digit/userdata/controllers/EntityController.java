@@ -1,18 +1,15 @@
 package eu.europa.ec.digit.userdata.controllers;
 
-import eu.europa.ec.digit.userdata.dto.validationgroup.Update;
 import eu.europa.ec.digit.userdata.entities.SpecialEntity;
 import eu.europa.ec.digit.userdata.services.EntityService;
 import eu.europa.ec.digit.userdata.dto.EntityDto;
 import eu.europa.ec.digit.userdata.mappers.EntityMapper;
-import eu.europa.ec.digit.userdata.dto.validationgroup.Create;
 import eu.europa.ec.digit.userdata.entities.Entity;
 import eu.europa.ec.digit.userdata.entities.User;
 import eu.europa.ec.digit.userdata.services.UserService;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
@@ -20,9 +17,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @RestController
-@RequestMapping("/entities")
 @RequiredArgsConstructor
-public class EntityController {
+public class EntityController implements EntityApi {
 
     private static final int MAX_RECORDS = 100;
 
@@ -30,47 +26,35 @@ public class EntityController {
     private final UserService userService;
     private final EntityMapper entityMapper;
 
-    @GetMapping
+    @Override
     @Transactional(readOnly = true)
     public Collection<String> getAllOrganizations() {
         return entityService.getAllOrganizations();
     }
 
-    @GetMapping("/{org}/users")
+    @Override
     @Transactional(readOnly = true)
-    public Collection<User> searchUsersByOrganizationAndKey(
-            @PathVariable(value = "org", required = false) String organization,
-            @RequestParam(value = "searchKey") String searchKey) {
+    public Collection<User> searchUsersByOrganizationAndKey(final String organization, final String searchKey) {
         return userService.search(searchKey, organization, (long) MAX_RECORDS);
     }
 
-    @GetMapping("/{userId}")
+    @Override
     @Transactional(readOnly = true)
-    public Collection<Entity> getAllFullPathEntitiesForUser(@PathVariable String userId) {
+    public Collection<Entity> getAllFullPathEntitiesForUser(final String userId) {
         User user = userService.getUser(userId);
         return entityService.getEntitiesForUser(user);
     }
 
-    @PostMapping
+    @Override
     @Transactional
-    public EntityDto createEntity(@RequestBody @Validated(Create.class) final EntityDto dto) {
+    public EntityDto createEntity(final EntityDto dto) {
         final SpecialEntity entity = entityMapper.toSpecialEntity(dto);
         SpecialEntity savedEntity = entityService.createEntity(entity);
         return entityMapper.toDto(savedEntity);
     }
 
-    /**
-     * Gets the special entities for the given organization or all special entities if no organization name is passed.
-     * If organization name is provided, then the organization is included in the result.
-     * @param orgName
-     * <ol>
-     *     <li>If orgName is null or empty, then all SpecialEntity records are returned</li>
-     *     <li>Matching special entities + the organization itself are returned otherwise</li>
-     * </ol>
-     * @return The special entities + organization
-     */
-    @GetMapping("/special")
-    public Collection<EntityDto> special(@RequestParam(required = false) final String orgName) {
+    @Override
+    public Collection<EntityDto> special(final String orgName) {
         final Stream<EntityDto> all;
         if (StringUtils.isBlank(orgName)) {
             all = entityService.getAllSpecial().stream().map(entityMapper::toDto);
@@ -82,16 +66,16 @@ public class EntityController {
         return all.collect(Collectors.toSet());
     }
 
-    @PatchMapping
+    @Override
     @Transactional
-    public EntityDto updateEntity(@RequestBody @Validated(Update.class) final EntityDto dto) {
+    public EntityDto updateEntity(final EntityDto dto) {
         final SpecialEntity savedEntity = entityService.updateEntityName(dto);
         return entityMapper.toDto(savedEntity);
     }
 
-    @DeleteMapping("/{id}")
+    @Override
     @Transactional
-    public void deleteEntity(@PathVariable final String id) {
+    public void deleteEntity(final String id) {
         entityService.deleteEntity(id);
     }
 }

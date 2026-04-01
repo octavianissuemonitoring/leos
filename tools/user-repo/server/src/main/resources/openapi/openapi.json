@@ -3,53 +3,50 @@
   "info" : {
     "title" : "LEOS USER REPO API",
     "description" : "API documentation for LEOS User Repo",
-    "version" : "5.4.0-SNAPSHOT"
+    "version" : "5.5.0-SNAPSHOT"
   },
+  "security" : [ {
+    "bearerAuth" : [ ]
+  } ],
   "paths" : {
-    "/users/{userId}" : {
+    "/" : {
       "get" : {
-        "tags" : [ "UserController" ],
-        "operationId" : "getUser",
-        "parameters" : [ {
-          "name" : "userId",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "exampleSetFlag" : false
-          }
-        } ],
+        "tags" : [ "App Info" ],
+        "summary" : "Get application information",
+        "description" : "Retrieves application version and build information",
+        "operationId" : "getAppInfo",
         "responses" : {
           "200" : {
-            "description" : "Success",
+            "description" : "Application information retrieved successfully",
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "type" : "User",
+                  "$ref" : "#/components/schemas/Map",
                   "exampleSetFlag" : false
                 },
                 "exampleSetFlag" : false
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request"
-          },
-          "401" : {
-            "description" : "Unauthorized"
-          },
-          "404" : {
-            "description" : "Not Found"
-          },
           "500" : {
-            "description" : "Internal Server Error"
+            "description" : "Internal server error",
+            "content" : {
+              "application/json" : {
+                "exampleSetFlag" : false
+              }
+            }
           }
-        }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
       }
     },
     "/entities/{org}/users" : {
       "get" : {
-        "tags" : [ "UserController" ],
+        "tags" : [ "Entity Management" ],
+        "summary" : "Search users by organization and key",
+        "description" : "Search users by organization and key",
         "operationId" : "searchUsersByOrganizationAndKey",
         "parameters" : [ {
           "name" : "org",
@@ -70,40 +67,291 @@
         } ],
         "responses" : {
           "200" : {
-            "description" : "Success",
+            "description" : "Users found successfully",
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "type" : "array",
-                  "description" : "List<User>",
-                  "exampleSetFlag" : false,
-                  "items" : {
-                    "$ref" : "#/components/schemas/User",
-                    "exampleSetFlag" : false
-                  }
+                  "$ref" : "#/components/schemas/Collection",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          },
+          "500" : {
+            "description" : "Internal server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
+      }
+    },
+    "/entities" : {
+      "get" : {
+        "tags" : [ "Entity Management" ],
+        "summary" : "Get all organizations",
+        "description" : "Retrieves list of all organizations",
+        "operationId" : "getAllOrganizations",
+        "responses" : {
+          "200" : {
+            "description" : "Organizations retrieved successfully",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Collection",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          },
+          "500" : {
+            "description" : "Internal server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "Entity Management" ],
+        "summary" : "Create special entity",
+        "description" : "Creates a special entity",
+        "operationId" : "createEntity",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EntityDto",
+                "exampleSetFlag" : false
+              },
+              "exampleSetFlag" : false
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Special entity created successfully",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityDto",
+                  "exampleSetFlag" : false
                 },
                 "exampleSetFlag" : false
               }
             }
           },
           "400" : {
-            "description" : "Bad Request"
-          },
-          "401" : {
-            "description" : "Unauthorized"
-          },
-          "404" : {
-            "description" : "Not Found"
+            "description" : "Invalid DTO",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
           },
           "500" : {
-            "description" : "Internal Server Error"
+            "description" : "Internal server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
           }
-        }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
+      },
+      "patch" : {
+        "tags" : [ "Entity Management" ],
+        "summary" : "Update special entity",
+        "description" : "Updates a special entity",
+        "operationId" : "updateEntity",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EntityDto",
+                "exampleSetFlag" : false
+              },
+              "exampleSetFlag" : false
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Special entity updated successfully",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntityDto",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          },
+          "400" : {
+            "description" : "Special entity not found or invalid DTO",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          },
+          "500" : {
+            "description" : "Internal server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
+      }
+    },
+    "/entities/special" : {
+      "get" : {
+        "tags" : [ "Entity Management" ],
+        "summary" : "Get special entities",
+        "description" : "Retrieves all special entities for a given organization or all special entities if no organization name is passed.\nIf organization name is provided, then the organization is included in the result.",
+        "operationId" : "special",
+        "parameters" : [ {
+          "name" : "orgName",
+          "in" : "query",
+          "description" : "- If orgName is null or empty, then all SpecialEntity records are returned;\n- Matching special entities + the organization itself are returned otherwise;",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "exampleSetFlag" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Special entities retrieved successfully",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Collection",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          },
+          "500" : {
+            "description" : "Internal server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
+      }
+    },
+    "/entities/{id}" : {
+      "delete" : {
+        "tags" : [ "Entity Management" ],
+        "summary" : "Delete special entity",
+        "description" : "Deletes a special entity",
+        "operationId" : "deleteEntity",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "exampleSetFlag" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Special entity deleted successfully"
+          },
+          "400" : {
+            "description" : "Special entity with that ID was not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          },
+          "500" : {
+            "description" : "Internal server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
       }
     },
     "/entities/{userId}" : {
       "get" : {
-        "tags" : [ "UserController" ],
+        "tags" : [ "Entity Management" ],
+        "summary" : "Get entities for user",
+        "description" : "Retrieves all full path entities for a user",
         "operationId" : "getAllFullPathEntitiesForUser",
         "parameters" : [ {
           "name" : "userId",
@@ -116,83 +364,165 @@
         } ],
         "responses" : {
           "200" : {
-            "description" : "Success",
+            "description" : "Entities retrieved successfully",
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "type" : "array",
-                  "description" : "List<Entity>",
-                  "exampleSetFlag" : false,
-                  "items" : {
-                    "$ref" : "#/components/schemas/Entity",
-                    "exampleSetFlag" : false
-                  }
+                  "$ref" : "#/components/schemas/Collection",
+                  "exampleSetFlag" : false
                 },
                 "exampleSetFlag" : false
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request"
-          },
-          "401" : {
-            "description" : "Unauthorized"
-          },
-          "404" : {
-            "description" : "Not Found"
-          },
           "500" : {
-            "description" : "Internal Server Error"
+            "description" : "Internal server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
           }
-        }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
       }
     },
-    "/entities" : {
+    "/users/search" : {
       "get" : {
-        "tags" : [ "UserController" ],
-        "operationId" : "getAllOrganizations",
+        "tags" : [ "User Management" ],
+        "summary" : "Search for users by term and/or entity",
+        "description" : "Retrieves special user by login",
+        "operationId" : "searchUsers",
+        "parameters" : [ {
+          "name" : "searchKey",
+          "in" : "query",
+          "description" : "Search key matching First Name, Last Name, Username, Email",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "exampleSetFlag" : false
+          }
+        }, {
+          "name" : "entityId",
+          "in" : "query",
+          "description" : "If passed, will look for users only belonging to the given entity",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "exampleSetFlag" : false
+          }
+        } ],
         "responses" : {
           "200" : {
-            "description" : "Success",
+            "description" : "Users search OK",
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "type" : "array",
-                  "description" : "List<String>",
-                  "exampleSetFlag" : false,
-                  "items" : {
-                    "$ref" : "#/components/schemas/String",
-                    "exampleSetFlag" : false
-                  }
+                  "$ref" : "#/components/schemas/Page",
+                  "exampleSetFlag" : false
                 },
                 "exampleSetFlag" : false
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request"
-          },
-          "401" : {
-            "description" : "Unauthorized"
-          },
-          "404" : {
-            "description" : "Not Found"
-          },
           "500" : {
-            "description" : "Internal Server Error"
+            "description" : "Internal server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
           }
-        }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
       }
     },
-    "/users/connectedEntity" : {
+    "/users" : {
+      "get" : {
+        "tags" : [ "User Management" ],
+        "summary" : "Search users",
+        "description" : "Search users by key with optional context and reference",
+        "operationId" : "searchUsers",
+        "parameters" : [ {
+          "name" : "searchKey",
+          "in" : "query",
+          "description" : "Search key",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "exampleSetFlag" : false
+          }
+        }, {
+          "name" : "searchContext",
+          "in" : "query",
+          "description" : "Search context",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "exampleSetFlag" : false
+          }
+        }, {
+          "name" : "searchReference",
+          "in" : "query",
+          "description" : "Search reference",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "exampleSetFlag" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Users found successfully",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Collection",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          },
+          "500" : {
+            "description" : "Internal server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
+      },
       "post" : {
-        "tags" : [ "UserController" ],
-        "operationId" : "addSpecialEntityForUser",
+        "tags" : [ "User Management" ],
+        "summary" : "Create user",
+        "description" : "Creates a new user",
+        "operationId" : "createUser",
         "requestBody" : {
           "content" : {
             "application/json" : {
               "schema" : {
-                "type" : "object",
+                "$ref" : "#/components/schemas/UserDto",
                 "exampleSetFlag" : false
               },
               "exampleSetFlag" : false
@@ -202,7 +532,174 @@
         },
         "responses" : {
           "200" : {
-            "description" : "Success",
+            "description" : "User created successfully",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDto",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          },
+          "400" : {
+            "description" : "On:\n- Username conflict;\n- Any of the passed entities does not exist;\n-Invalid DTO object.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          },
+          "500" : {
+            "description" : "Internal server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
+      },
+      "patch" : {
+        "tags" : [ "User Management" ],
+        "summary" : "Update user",
+        "description" : "Updates an existing user",
+        "operationId" : "updateUser",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UserDto",
+                "exampleSetFlag" : false
+              },
+              "exampleSetFlag" : false
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "User updated successfully",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDto",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          },
+          "400" : {
+            "description" : "User not found or invalid DTO object",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          },
+          "500" : {
+            "description" : "Internal server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
+      }
+    },
+    "/users/jobTitle/{jobTitle}" : {
+      "get" : {
+        "tags" : [ "User Management" ],
+        "summary" : "Get users by job title",
+        "description" : "Retrieves users with specified job title",
+        "operationId" : "getUsersForJobTitle",
+        "parameters" : [ {
+          "name" : "jobTitle",
+          "in" : "path",
+          "description" : "Job Title",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "exampleSetFlag" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Users found successfully",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Collection",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          },
+          "500" : {
+            "description" : "Internal server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
+      }
+    },
+    "/users/connectedEntity" : {
+      "post" : {
+        "tags" : [ "User Management" ],
+        "summary" : "Add special entity for user",
+        "description" : "Adds a special entity connection for a user",
+        "operationId" : "addSpecialEntityForUser",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SpecialEntityRequest",
+                "exampleSetFlag" : false
+              },
+              "exampleSetFlag" : false
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Special entity added successfully",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -213,28 +710,34 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request"
-          },
-          "401" : {
-            "description" : "Unauthorized"
-          },
-          "404" : {
-            "description" : "Not Found"
-          },
           "500" : {
-            "description" : "Internal Server Error"
+            "description" : "Internal server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
           }
-        }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
       }
     },
-    "/users/jobTitle/{jobTitle}" : {
-      "get" : {
-        "tags" : [ "UserController" ],
-        "operationId" : "getUsersForJobTitle",
+    "/users/{userLogin}" : {
+      "delete" : {
+        "tags" : [ "User Management" ],
+        "summary" : "Delete user",
+        "description" : "Deletes a user by login",
+        "operationId" : "deleteUser",
         "parameters" : [ {
-          "name" : "jobTitle",
+          "name" : "userLogin",
           "in" : "path",
+          "description" : "User login",
           "required" : true,
           "schema" : {
             "type" : "string",
@@ -242,130 +745,99 @@
           }
         } ],
         "responses" : {
-          "200" : {
-            "description" : "Success",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "type" : "array",
-                  "description" : "List<User>",
-                  "exampleSetFlag" : false,
-                  "items" : {
-                    "$ref" : "#/components/schemas/User",
-                    "exampleSetFlag" : false
-                  }
-                },
-                "exampleSetFlag" : false
-              }
-            }
+          "204" : {
+            "description" : "User deleted successfully"
           },
           "400" : {
-            "description" : "Bad Request"
-          },
-          "401" : {
-            "description" : "Unauthorized"
-          },
-          "404" : {
-            "description" : "Not Found"
-          },
-          "500" : {
-            "description" : "Internal Server Error"
-          }
-        }
-      }
-    },
-    "/users" : {
-      "get" : {
-        "tags" : [ "UserController" ],
-        "operationId" : "searchUsers",
-        "parameters" : [ {
-          "name" : "searchKey",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "exampleSetFlag" : false
-          }
-        }, {
-          "name" : "searchContext",
-          "in" : "query",
-          "required" : false,
-          "schema" : {
-            "type" : "string",
-            "exampleSetFlag" : false
-          }
-        }, {
-          "name" : "searchReference",
-          "in" : "query",
-          "required" : false,
-          "schema" : {
-            "type" : "string",
-            "exampleSetFlag" : false
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "Success",
+            "description" : "User not found",
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "type" : "array",
-                  "description" : "List<User>",
-                  "exampleSetFlag" : false,
-                  "items" : {
-                    "$ref" : "#/components/schemas/User",
-                    "exampleSetFlag" : false
-                  }
-                },
-                "exampleSetFlag" : false
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request"
-          },
-          "401" : {
-            "description" : "Unauthorized"
-          },
-          "404" : {
-            "description" : "Not Found"
-          },
-          "500" : {
-            "description" : "Internal Server Error"
-          }
-        }
-      }
-    },
-    "/" : {
-      "get" : {
-        "tags" : [ "UserRepoAppInfoController" ],
-        "operationId" : "getAppInfo",
-        "responses" : {
-          "200" : {
-            "description" : "Success",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "type" : "Map",
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
                   "exampleSetFlag" : false
                 },
                 "exampleSetFlag" : false
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request"
-          },
-          "401" : {
-            "description" : "Unauthorized"
-          },
-          "404" : {
-            "description" : "Not Found"
+          "500" : {
+            "description" : "Internal server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
+      }
+    },
+    "/users/{userId}" : {
+      "get" : {
+        "tags" : [ "User Management" ],
+        "summary" : "Get user by ID",
+        "description" : "Retrieves user details by user ID",
+        "operationId" : "getUser",
+        "parameters" : [ {
+          "name" : "userId",
+          "in" : "path",
+          "description" : "User ID",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "exampleSetFlag" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "User found successfully",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/User",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
           },
           "500" : {
-            "description" : "Internal Server Error"
+            "description" : "Internal server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRepoExceptionResponse",
+                  "exampleSetFlag" : false
+                },
+                "exampleSetFlag" : false
+              }
+            }
           }
-        }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
+      }
+    }
+  },
+  "components" : {
+    "securitySchemes" : {
+      "bearerAuth" : {
+        "type" : "HTTP",
+        "description" : "JWT Bearer token authentication",
+        "scheme" : "bearer",
+        "bearerFormat" : "JWT"
+      },
+      "basicAuth" : {
+        "type" : "HTTP",
+        "description" : "Basic HTTP authentication",
+        "scheme" : "basic"
       }
     }
   }
