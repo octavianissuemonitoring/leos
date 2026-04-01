@@ -159,7 +159,7 @@
         <icu4j.version>78.1</icu4j.version>
         <jaxen-version>1.2.0</jaxen-version>
         <commons-text.version>1.14.0</commons-text.version>
-        <spring-security-extensions-saml2.version>1.0.9.RELEASE</spring-security-extensions-saml2.version>
+        <spring-security-extensions-saml2.version>1.0.10.RELEASE</spring-security-extensions-saml2.version>
         <commons-codec.version>1.20.0</commons-codec.version>
         <xml-sec.version>4.0.4</xml-sec.version>
         <xml-apis.version>1.4.01</xml-apis.version>
