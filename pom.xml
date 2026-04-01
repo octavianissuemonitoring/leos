@@ -159,7 +159,7 @@
         <icu4j.version>78.1</icu4j.version>
         <jaxen-version>1.2.0</jaxen-version>
         <commons-text.version>1.14.0</commons-text.version>
-        <spring-security-extensions-saml2.version>1.0.10.RELEASE</spring-security-extensions-saml2.version>
+        <spring-security-extensions-saml2.version>1.0.9.RELEASE</spring-security-extensions-saml2.version>
         <commons-codec.version>1.20.0</commons-codec.version>
         <xml-sec.version>4.0.4</xml-sec.version>
         <xml-apis.version>1.4.01</xml-apis.version>
@@ -180,7 +180,7 @@
         <cxf.version>4.0.5</cxf.version>
         <angus.version>2.0.2</angus.version>
         <jetbrains-annotations.version>24.1.0</jetbrains-annotations.version>
-        <spring-boot-actuator.version>3.4.3</spring-boot-actuator.version>
+        <spring-boot-actuator.version>3.5.13</spring-boot-actuator.version>
         <h2.version>2.3.232</h2.version>
         <hikari.version>7.0.2</hikari.version>
         <!-- Default authentication -->
