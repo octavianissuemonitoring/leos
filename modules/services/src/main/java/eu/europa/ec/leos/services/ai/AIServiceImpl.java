@@ -16,7 +16,6 @@ import eu.europa.ec.leos.repository.document.BillRepository;
 import eu.europa.ec.leos.services.document.FinancialStatementService;
 import eu.europa.ec.leos.services.document.ProposalService;
 import eu.europa.ec.leos.services.store.PackageService;
-import eu.europa.ec.leos.services.support.XercesUtils;
 import eu.europa.ec.leos.services.utils.AIUtils;
 import io.atlassian.fugue.Pair;
 import org.apache.commons.lang3.Validate;
@@ -24,10 +23,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.w3c.dom.Document;
 
-import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 
@@ -75,8 +73,7 @@ public class AIServiceImpl implements AIService {
         proposalService.updateProposal(proposal, proposalMetadata);
 
         byte[] billContent = bill.getContent().get().getSource().getBytes();
-        Document billDoc = XercesUtils.createXercesDocument(billContent, true);
-        provider.prepareAnalysis(billContent, bill.getMetadata().get().getRef(), billDoc);
+        provider.prepareAnalysis(bill.getMetadata().get().getRef(), billContent);
     }
 
     @Override
@@ -99,8 +96,7 @@ public class AIServiceImpl implements AIService {
         proposalService.updateProposal(proposal, proposalMetadata);
 
         byte[] billContent = bill.getContent().get().getSource().getBytes();
-        Document billDoc = XercesUtils.createXercesDocument(billContent, true);
-        provider.startClassification(bill.getMetadata().get().getRef(), billDoc);
+        provider.startClassification(bill.getMetadata().get().getRef(), billContent);
     }
 
     @Override
@@ -166,12 +162,17 @@ public class AIServiceImpl implements AIService {
         Validate.isTrue(!docs.isEmpty(), "docs must not be empty");
         Bill bill = billRepository.findBillById(docs.get(0).getId(), Bill.class, true);
         Validate.notNull(bill, "bill must not be null");
-        Pair<AnalysisStatus, LinkedHashMap<String, String>> result = provider.getAnalysisStatus(bill.getMetadata().get().getRef(), aiMetadata);
+        Pair<AnalysisStatus, Map<String, String>> result = provider.getAnalysisStatus(bill.getMetadata().get().getRef(), aiMetadata);
         try {
-            String resultAiMetadata = new ObjectMapper().writer().withDefaultPrettyPrinter().writeValueAsString(result.right());
+            String resultAiMetadata;
+            if (result.right() != null && !result.right().isEmpty()) {
+                resultAiMetadata = new ObjectMapper().writer().withDefaultPrettyPrinter().writeValueAsString(result.right());
+            } else {
+                resultAiMetadata = "";
+            }
             if (!resultAiMetadata.equals(aiMetadata)) {
                 ProposalMetadata proposalMetadata = proposal.getMetadata().get();
-                proposalMetadata.setAiValues(new ObjectMapper().writer().withDefaultPrettyPrinter().writeValueAsString(result.right()));
+                proposalMetadata.setAiValues(new ObjectMapper().writer().withDefaultPrettyPrinter().writeValueAsString(resultAiMetadata));
                 proposalService.updateProposal(proposal, proposalMetadata);
             }
         } catch (JsonProcessingException e) {

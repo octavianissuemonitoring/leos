@@ -45,6 +45,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -414,27 +415,26 @@ public class AIServiceImpl implements AIService {
     }
 
     @Override
-    public Pair<AnalysisStatus, LinkedHashMap<String, String>> getAnalysisStatus(final String billRef, final String metadataAI) {
+    public Pair<AnalysisStatus, Map<String, String>> getAnalysisStatus(final String billRef, final String metadataAI) {
         String celex = billRef;
         ClassificationResponse getClassificationResponse;
         try {
             getResource(celex);
         } catch (Exception e) {
-            return new Pair(AnalysisStatus.NOT_YET_IMPORTED, "");
+            return new Pair(AnalysisStatus.NOT_YET_IMPORTED, new LinkedHashMap<>());
         }
         try {
             getClassificationResponse = getClassification(celex);
         } catch (Exception e) {
-            return new Pair(AnalysisStatus.CLASSIFICATION_STARTED, "");
+            return new Pair(AnalysisStatus.NOT_YET_IMPORTED, new LinkedHashMap<>());
         }
-        LinkedHashMap<String, String> taskIds = getValuesAIs(metadataAI);
-        Set<String> classifiedCategories = fetchCategoriesFromClassifications(getClassificationResponse);
-        if (taskIds.isEmpty() || taskIds.size() != classifiedCategories.size()) {
+        Map<String, String> taskIds = getValuesAIs(metadataAI);
+        if (taskIds.isEmpty()) {
             if (getClassificationResponse != null && getClassificationResponse.getResults() != null && !getClassificationResponse.getResults().isEmpty()) {
                 taskIds = startAnalysis(getClassificationResponse, celex);
                 return new Pair(AnalysisStatus.ANALYSIS_STARTED, taskIds);
             } else {
-                return new Pair(AnalysisStatus.CLASSIFICATION_STARTED, "");
+                return new Pair(AnalysisStatus.CLASSIFICATION_STARTED, new LinkedHashMap<>());
             }
         }
         try {
@@ -652,7 +652,7 @@ public class AIServiceImpl implements AIService {
         }
     }
 
-    private LinkedHashMap<String, String> startAnalysis(final ClassificationResponse classificationResponse, String celex) {
+    private Map<String, String> startAnalysis(final ClassificationResponse classificationResponse, String celex) {
         LinkedHashMap<String, String> tasksIds = new LinkedHashMap<>();
 
         String uri = aiUrl + startAnalysisUri;
