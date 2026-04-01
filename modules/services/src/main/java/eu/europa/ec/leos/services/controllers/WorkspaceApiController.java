@@ -25,6 +25,7 @@ import eu.europa.ec.leos.services.dto.request.FilterProposalsRequest;
 import eu.europa.ec.leos.services.dto.response.WorkspaceProposalResponse;
 import eu.europa.ec.leos.vo.catalog.CatalogItem;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.text.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -81,7 +82,7 @@ public class WorkspaceApiController implements WorkspaceApi {
         CreateCollectionResult createCollectionResult;
         try {
             createCollectionResult = apiService.createProposal(request.getTemplateId(), request.getTemplateName(), request.getLangCode(),
-                    request.getDocPurpose(), request.isEeaRelevance(), request.isCustomTemplateAct(), request.getKey());
+                    StringEscapeUtils.escapeXml11(request.getDocPurpose()), request.isEeaRelevance(), request.isCustomTemplateAct(), request.getKey());
             LOG.info("A package with proposal is created with proposal ref {} by the user {}", createCollectionResult.getProposalId(),
                     securityContext.getUser().getLogin());
             return new ResponseEntity<>(createCollectionResult, HttpStatus.OK);
