@@ -1,7 +1,5 @@
 package eu.europa.ec.leos.repository.utils;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
 
 import javax.xml.XMLConstants;
@@ -16,18 +14,11 @@ import java.nio.charset.StandardCharsets;
 
 public class XercesUtils {
 
-    private static final Logger LOG = LoggerFactory.getLogger(XercesUtils.class);
-
     public static Transformer createSecureTransformer() throws TransformerConfigurationException {
         TransformerFactory factory = TransformerFactory.newInstance();
         factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-        try {
-            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "");
-        } catch (IllegalArgumentException e) {
-            // Some implementations (Xerces, Xalan 2.7.3 and Saxon) doesn't support JAXP 1.5
-            //LOG.error("Error: {} - {}", factory.getClass().getName(), e.getMessage());
-        }
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "");
         return factory.newTransformer();
     }
 
@@ -38,13 +29,7 @@ public class XercesUtils {
         builderFactory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
         builderFactory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
         builderFactory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-        try {
-            builderFactory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-            builderFactory.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "");
-        } catch (IllegalArgumentException e) {
-            // Some implementations (Xerces, Xalan 2.7.3 and Saxon) doesn't support JAXP 1.5
-            //LOG.error("Error: {} - {}", builderFactory.getClass().getName(), e.getMessage());
-        }
+        builderFactory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
         builderFactory.setExpandEntityReferences(false);
         builderFactory.setNamespaceAware(namespaceEnabled);
         builderFactory.setXIncludeAware(false);
