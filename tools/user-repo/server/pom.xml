@@ -21,7 +21,7 @@
     <parent>
         <groupId>eu.europa.ec.leos</groupId>
         <artifactId>user-repo</artifactId>
-        <version>5.7.0-SNAPSHOT</version>
+        <version>5.5.0-SNAPSHOT</version>
     </parent>
 
     <groupId>eu.europa.ec.leos.user-repo</groupId>
@@ -34,6 +34,8 @@
         <mapstruct.version>1.6.3</mapstruct.version>
         <commons-lang3.version>3.20.0</commons-lang3.version>
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
+        <spring-boot-maven-plugin.version>3.5.13</spring-boot-maven-plugin.version>
+        <springdoc-openapi-maven-plugin.version>1.5</springdoc-openapi-maven-plugin.version>
     </properties>
 
     <build>
@@ -78,24 +80,24 @@
                         <configuration>
                             <mainClass>eu.europa.ec.digit.userdata.openapi.OpenApiGenerator</mainClass>
                             <arguments>
-                                <argument>${project.build.directory}\openapi\openapi.json</argument>
+                                <argument>${project.build.directory}/openapi/openapi.json</argument>
                             </arguments>
                             <includeProjectDependencies>true</includeProjectDependencies>
                             <includePluginDependencies>true</includePluginDependencies>
                         </configuration>
                     </execution>
                     <execution>
-                        <id>generate-api-docs</id>
+                        <id>generate-api-pdf</id>
                         <phase>package</phase>
                         <goals>
                             <goal>java</goal>
                         </goals>
                         <configuration>
-                            <mainClass>eu.europa.ec.digit.userdata.openapi.OpenApiToDocxConverter</mainClass>
+                            <mainClass>eu.europa.ec.digit.userdata.openapi.OpenApiToPdfConverter</mainClass>
                             <arguments>
-                                <argument>${project.build.directory}\openapi\openapi.json</argument>
-                                <argument>${project.basedir}\src\main\resources\openapi/openapi.json</argument>
-                                <argument>${project.basedir}\..\..\..\docs\REST\API\leos_user_repo_api-documentation.docx</argument>
+                                <argument>${project.build.directory}/openapi/openapi.json</argument>
+                                <argument>${project.basedir}/src/main/resources/openapi/openapi.json</argument>
+                                <argument>${project.basedir}/../../../docs/REST/API/leos_user_repo_api-documentation.pdf</argument>
                             </arguments>
                         </configuration>
                     </execution>
@@ -108,6 +110,7 @@
                     </dependency>
                 </dependencies>
             </plugin>
+
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -146,6 +149,10 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -190,8 +197,8 @@
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.apache.poi</groupId>
-            <artifactId>poi-ooxml</artifactId>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
         </dependency>
     </dependencies>
 </project>

@@ -2,6 +2,8 @@ package eu.europa.ec.leos.services.api.exception;
 
 import eu.europa.ec.leos.rest.handlers.ExceptionType;
 import eu.europa.ec.leos.rest.handlers.RestTemplateResponseException;
+import eu.europa.ec.leos.rest.handlers.ExceptionType;
+import eu.europa.ec.leos.rest.handlers.RestTemplateResponseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
