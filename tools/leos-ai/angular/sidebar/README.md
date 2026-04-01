@@ -1,59 +1,26 @@
-# Sidebar
-
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.1.4.
+# eUI starter app
 
 ## Development server
 
-To start a local development server, run:
+````npm start```` to start the angular project with node-express proxy mock server
 
-```bash
-ng serve
-```
+````npm run start-proxy```` to start the angular project with real backend proxy server deployed
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+````npm run build```` to build, lint and test your project for DEV
 
-## Code scaffolding
+````npm run build-prod```` to build, lint and test your project for PROD
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+````npm run build-prod-skip-test```` to build and lint your project for PROD - Unit test skipped - to be used on Bamboo plans
 
-```bash
-ng generate component component-name
-```
+````npm run build-prod-stats```` to build, lint and test your project for PROD - with stats.json file generated for webpack-bundle-analyzer input
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+* check package.json for more info on executable scripts provided
 
-```bash
-ng generate --help
-```
+## Further help
 
-## Building
+- https://eui.ecdevops.eu
 
-To build the project run:
+- register on [MS Teams](https://teams.microsoft.com/l/team/19%3a2f5bb6b7d1e24c4aabaa62229d3e1955%40thread.tacv2/conversations?groupId=fb6def72-c57b-4e8f-a82e-49be65d6e1f5&tenantId=b24c8b06-522c-46fe-9080-70926f8dddb1) with your EC mail account, for extra-muros please send a mail to DIGIT-EUI-SUPPORT@ec.europa.eu
 
-```bash
-ng build
-```
+- For bugs / request new features : Drop us an email at : DIGIT-EUI-SUPPORT@ec.europa.eu
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
