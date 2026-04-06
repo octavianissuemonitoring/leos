@@ -787,3 +787,10 @@ legalActPage.getSubparagraphOfParagraphFromArticle(subparagraphNumber,paragraphN
 Then('subparagraph {int} of paragraph {int} of article {int} does not exist', function (subparagraphNumber, paragraphNumber, articleNumber) {
 legalActPage.getSubparagraphOfParagraphFromArticle(subparagraphNumber,paragraphNumber,articleNumber).should('not.exist');
 });
+
+Then('content of num tag of point {int} of list {int} of point {int} of list {int} of paragraph {int} of article {int} contains {string}', function (pointNumber1, listNumber1, pointNumber2, listNumber2, paragraphNumber, articleNumber, expectedText) {
+    legalActPage
+        .getPointOfPointOfParagraphFromArticle(pointNumber2,listNumber2, pointNumber1, listNumber1, paragraphNumber, articleNumber)
+        .find('aknp').should('have.text', expectedText);
+
+});
