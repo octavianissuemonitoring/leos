@@ -1182,7 +1182,7 @@ Feature: Legal Act Page Regression Features
     When click on cancel button in document search bar
     Then document search bar is not present
 
-  @multiDragAndDrop @higherDivisionValidation @local
+  @multiDragAndDrop @higherDivisionValidation @local @focus
   Scenario: user is able to drag and drop multiple element with same type
     Given navigate to leos application with "User1"
     Then user is on home page
@@ -1238,6 +1238,7 @@ Feature: Legal Act Page Regression Features
       | warning                                                                                                |
       | Higher divisions have a hierarchy, cannot place two hierarchically different element at the same level |
       | A higher division must contain at least one sub-element                                                |
+      | A lower division cannot exist outside a higher division element                                        |
     When click on save and close button in navigation pane
     Then toc editing button is displayed and enabled
     And  warning symbol is displayed in navigation pane
